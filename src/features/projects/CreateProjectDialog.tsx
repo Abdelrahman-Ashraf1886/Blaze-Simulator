@@ -5,12 +5,27 @@ import { FrameGlyph } from '@/components/frame-glyph'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Input, Label } from '@/components/ui/field'
+import { getApi, unwrap } from '@/services/api'
 import { useProjects } from '@/stores/projects'
+import { DRONE_PRESETS, presetAssembly } from './presets'
+
+/** Creates the project, then fills its assembly with the preset's linked parts. */
+async function createFromPreset(name: string, presetId: string) {
+  const preset = DRONE_PRESETS.find((p) => p.id === presetId)!
+  const project = await useProjects.getState().create({ name, frameType: preset.frameType })
+  const api = getApi()
+  const { projectId, revision, ...loaded } = unwrap(await api.assembly.load(project.id))
+  const { updatedAt, ...base } = loaded
+  void updatedAt
+  const components = Object.fromEntries(unwrap(await api.components.list()).map((c) => [c.id, c]))
+  unwrap(await api.assembly.save({ ...presetAssembly(preset, base, components), projectId, baseRevision: revision }))
+}
 
 export function CreateProjectDialog() {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [frameType, setFrameType] = useState<FrameType>('quad-x')
+  const [preset, setPreset] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -19,10 +34,12 @@ export function CreateProjectDialog() {
     setBusy(true)
     setError(null)
     try {
-      await useProjects.getState().create({ name, frameType })
+      if (preset) await createFromPreset(name, preset)
+      else await useProjects.getState().create({ name, frameType })
       setOpen(false)
       setName('')
       setFrameType('quad-x')
+      setPreset('')
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -58,7 +75,35 @@ export function CreateProjectDialog() {
             />
           </div>
 
-          <fieldset>
+          <div>
+            <Label htmlFor="project-preset">Start from</Label>
+            <select
+              id="project-preset"
+              data-testid="project-preset"
+              value={preset}
+              onChange={(e) => {
+                setPreset(e.target.value)
+                const p = DRONE_PRESETS.find((d) => d.id === e.target.value)
+                if (p) {
+                  setFrameType(p.frameType)
+                  if (!name.trim()) setName(p.name)
+                }
+              }}
+              className="h-8 w-full rounded-[var(--radius-sm)] border border-line-strong bg-transparent px-2 text-[13px]"
+            >
+              <option value="">Empty frame</option>
+              {DRONE_PRESETS.map((p) => (
+                <option key={p.id} value={p.id}>
+                  Ready drone: {p.name}
+                </option>
+              ))}
+            </select>
+            {preset && (
+              <p className="mt-1 text-[11.5px] text-fg-subtle">{DRONE_PRESETS.find((p) => p.id === preset)!.description}</p>
+            )}
+          </div>
+
+          <fieldset disabled={!!preset} className="disabled:opacity-60">
             <legend className="mb-1.5 text-[12px] font-medium text-fg-muted">Frame layout</legend>
             <div className="grid grid-cols-3 gap-2">
               {FRAME_TYPES.map((f) => (

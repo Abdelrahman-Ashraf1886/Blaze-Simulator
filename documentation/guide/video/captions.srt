@@ -1,0 +1,367 @@
+1
+00:00:00,000 --> 00:00:01,725
+Welcome to Blaze UAV.
+
+2
+00:00:01,725 --> 00:00:09,055
+This guide takes you from opening the app to flying a virtual multicopter
+and reviewing the results.
+
+3
+00:00:09,055 --> 00:00:13,368
+We will use an example quad in a separate workspace.
+
+4
+00:00:13,368 --> 00:00:15,955
+The example values are demonstration data.
+
+5
+00:00:15,955 --> 00:00:21,561
+For your own aircraft, use component specifications and measurements that
+match your build.
+
+6
+00:00:22,267 --> 00:00:28,895
+Before opening an installer, compare its checksum with the copy supplied by
+the sender.
+
+7
+00:00:28,895 --> 00:00:33,630
+Once Blaze UAV opens, the Dashboard is your starting point.
+
+8
+00:00:33,630 --> 00:00:36,471
+Check that the simulation engine connects.
+
+9
+00:00:36,471 --> 00:00:42,153
+The sidebar takes you through building, checking, flying, and reviewing your
+drone.
+
+10
+00:00:42,153 --> 00:00:45,467
+Existing projects appear in the project list.
+
+11
+00:00:46,200 --> 00:00:48,267
+Here is the live Dashboard.
+
+12
+00:00:48,267 --> 00:00:51,574
+Open the example project to enter Drone Workshop.
+
+13
+00:00:51,574 --> 00:00:56,534
+The frame, four motors, propellers, and battery make up our test quad.
+
+14
+00:00:56,534 --> 00:00:59,015
+Orbit the model to inspect it.
+
+15
+00:00:59,015 --> 00:01:08,936
+In a new project, choose the components you actually own, enter their
+missing values, and work through the readiness checks before trying to fly.
+
+16
+00:01:09,667 --> 00:01:14,556
+Engineering Analysis helps you spot problems before starting a flight.
+
+17
+00:01:14,556 --> 00:01:19,445
+Read mass properties, hover balance, propulsion, electrical checks, and
+readiness.
+
+18
+00:01:19,445 --> 00:01:24,334
+A missing result often means the model needs more information.
+
+19
+00:01:24,334 --> 00:01:27,756
+Follow linked findings to the relevant input.
+
+20
+00:01:27,756 --> 00:01:34,112
+Later, if you need support, Settings lets you preview diagnostics and
+collect logs.
+
+21
+00:01:34,833 --> 00:01:37,716
+Open Engineering Analysis and select the project.
+
+22
+00:01:37,716 --> 00:01:41,423
+Start with total mass and the centre of mass.
+
+23
+00:01:41,423 --> 00:01:45,954
+The balance point should sit near the middle of the motors.
+
+24
+00:01:45,954 --> 00:01:51,308
+Compare the load carried by each rotor, then inspect thrust and power
+estimates.
+
+25
+00:01:51,308 --> 00:01:54,603
+These results depend on the data you entered.
+
+26
+00:01:54,603 --> 00:02:00,369
+A simulation is useful for comparison, but it does not replace real aircraft
+validation.
+
+27
+00:02:01,100 --> 00:02:05,437
+In Flight Simulator, enter ambient altitude and a battery cut-off.
+
+28
+00:02:05,437 --> 00:02:08,473
+Blank air temperature uses standard atmospheric conditions.
+
+29
+00:02:08,473 --> 00:02:12,377
+Resolve any readiness findings and wait for the engine.
+
+30
+00:02:12,377 --> 00:02:19,751
+Position mode is a helpful starting point because it brakes and holds
+position when controls are centred.
+
+31
+00:02:19,751 --> 00:02:24,955
+Enable Record runs now so the flight will be available in Telemetry.
+
+32
+00:02:25,667 --> 00:02:29,930
+We select Position mode, turn on recording, and start.
+
+33
+00:02:29,930 --> 00:02:35,142
+Enter a takeoff height above the starting point, then choose Takeoff.
+
+34
+00:02:35,142 --> 00:02:38,458
+Hold captures the current position and heading.
+
+35
+00:02:38,458 --> 00:02:42,248
+For keyboard flying, focus the flight view first.
+
+36
+00:02:42,248 --> 00:02:50,302
+W and S control throttle, A and D control yaw, and the arrows control pitch
+and roll.
+
+37
+00:02:50,302 --> 00:02:52,197
+Land descends in place.
+
+38
+00:02:52,197 --> 00:02:56,461
+Return follows a straight path home without obstacle avoidance.
+
+39
+00:02:56,461 --> 00:02:57,882
+Finish with Stop.
+
+40
+00:02:58,600 --> 00:03:02,291
+Scenarios turn common flight questions into repeatable tests.
+
+41
+00:03:02,291 --> 00:03:04,137
+Begin with Balanced hover.
+
+42
+00:03:04,137 --> 00:03:10,596
+Other scenarios need extra conditions, such as payload mass, mean wind, or a
+gust.
+
+43
+00:03:10,596 --> 00:03:13,826
+Check those inputs before running a test.
+
+44
+00:03:13,826 --> 00:03:19,363
+To keep scenario recordings, enable Record runs in Settings before you
+begin.
+
+45
+00:03:19,363 --> 00:03:23,515
+Read the checks as well as the overall verdict.
+
+46
+00:03:24,233 --> 00:03:28,134
+Select the project in Scenarios and run Balanced hover.
+
+47
+00:03:28,134 --> 00:03:32,035
+The engine evaluates this build under the selected conditions.
+
+48
+00:03:32,035 --> 00:03:37,670
+When the result appears, inspect the verdict and the individual checks
+underneath it.
+
+49
+00:03:37,670 --> 00:03:43,738
+Some scenarios deliberately create a failure, such as a drone too heavy to
+climb.
+
+50
+00:03:43,738 --> 00:03:49,373
+In those cases, an expected aircraft failure can mean the scenario test
+passed.
+
+51
+00:03:50,100 --> 00:03:54,007
+Try flying with the default controller settings before tuning.
+
+52
+00:03:54,007 --> 00:03:57,913
+Each parameter shows its default, unit, and allowed range.
+
+53
+00:03:57,913 --> 00:04:04,424
+Save a deliberate change before running a step test, because the test uses
+saved settings.
+
+54
+00:04:04,424 --> 00:04:08,331
+Change one thing at a time and compare results.
+
+55
+00:04:08,331 --> 00:04:13,105
+You can reset an individual value or restore all PX4 defaults.
+
+56
+00:04:13,833 --> 00:04:18,805
+Here we choose a roll-rate step and enter a small command amplitude.
+
+57
+00:04:18,805 --> 00:04:23,776
+Hold sets the delay before the command, and duration includes that delay.
+
+58
+00:04:23,776 --> 00:04:28,333
+Run the step test, then compare the commanded and measured response.
+
+59
+00:04:28,333 --> 00:04:31,647
+Rise time tells you how quickly it responds.
+
+60
+00:04:31,647 --> 00:04:34,961
+Overshoot shows how far it passes the target.
+
+61
+00:04:34,961 --> 00:04:39,104
+Settling time and steady-state error show how well it finishes.
+
+62
+00:04:39,833 --> 00:04:42,812
+Telemetry is where you review saved flights.
+
+63
+00:04:42,812 --> 00:04:50,046
+If a run is missing, confirm recording was enabled before the flight, then
+refresh the run list.
+
+64
+00:04:50,046 --> 00:04:53,876
+Replay lets you play, scrub, or step through samples.
+
+65
+00:04:53,876 --> 00:04:57,706
+Graphs expose channels such as altitude and battery voltage.
+
+66
+00:04:57,706 --> 00:05:03,664
+You can compare two runs and align them by run start or selected moments.
+
+67
+00:05:04,367 --> 00:05:07,758
+Open the Flight Simulator recording we just made.
+
+68
+00:05:07,758 --> 00:05:13,694
+Play the replay to follow the movement, pause it, then step through
+individual samples.
+
+69
+00:05:13,694 --> 00:05:17,934
+Use graphs to relate the aircraft motion to recorded values.
+
+70
+00:05:17,934 --> 00:05:22,597
+The Report link collects run details and metrics in one view.
+
+71
+00:05:22,597 --> 00:05:31,076
+Save as PDF creates a shareable report, while Export CSV makes the samples
+available for further analysis in a spreadsheet.
+
+72
+00:05:31,800 --> 00:05:35,871
+Settings brings together graphics, recording, data, and diagnostic tools.
+
+73
+00:05:35,871 --> 00:05:39,489
+Check which drawing card the app is using.
+
+74
+00:05:39,489 --> 00:05:43,560
+A graphics preference needs a restart to take effect.
+
+75
+00:05:43,560 --> 00:05:49,439
+For a complete backup, close the app and copy the whole data folder.
+
+76
+00:05:49,439 --> 00:05:57,581
+Automatic database copies do not include every model, terrain file, or
+recording, so keep a full-folder backup too.
+
+77
+00:05:58,300 --> 00:06:02,937
+Here we inspect the graphics section, then open Preview diagnostics.
+
+78
+00:06:02,937 --> 00:06:07,573
+Review what the support bundle will contain before saving it.
+
+79
+00:06:07,573 --> 00:06:12,674
+Leave Include database off unless support specifically needs your project
+data.
+
+80
+00:06:12,674 --> 00:06:17,310
+Saving diagnostics creates a local file; nothing is sent automatically.
+
+81
+00:06:17,310 --> 00:06:21,483
+About lists versions, which helps someone reproduce a problem.
+
+82
+00:06:21,483 --> 00:06:26,120
+Keep those details with a clear description of what happened.
+
+83
+00:06:26,833 --> 00:06:37,152
+You have seen the complete workflow: open a project, inspect its design,
+fly, run scenarios, measure controller response, and review recordings.
+
+84
+00:06:37,152 --> 00:06:43,049
+Keep reliable component data, save repeatable tests, and back up your work.
+
+85
+00:06:43,049 --> 00:06:47,963
+Remember that wind, sensors, and ground effect are simplified models.
+
+86
+00:06:47,963 --> 00:06:55,333
+Continue with the written guide for detailed steps, troubleshooting, and the
+limits of the simulation.

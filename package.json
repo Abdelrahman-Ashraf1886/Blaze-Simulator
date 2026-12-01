@@ -6,6 +6,8 @@
   "private": true,
   "main": "out/main/index.js",
   "scripts": {
+    "guide:video": "node documentation/guide/video/record.mjs",
+    "guide:pdf": "node documentation/guide/build-pdf.mjs",
     "engine:build": "cargo build --release --manifest-path simulation-engine/Cargo.toml",
     "engine:test": "cargo test --workspace --manifest-path simulation-engine/Cargo.toml",
     "dev": "npm run engine:build && electron-vite dev",

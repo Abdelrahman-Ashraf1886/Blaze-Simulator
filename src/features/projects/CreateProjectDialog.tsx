@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { FRAME_SPECS, FRAME_TYPES, type FrameType } from '../../../electron/ipc/contract'
 import { FrameGlyph } from '@/components/frame-glyph'
 import { Button } from '@/components/ui/button'
@@ -7,7 +7,7 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/
 import { Input, Label } from '@/components/ui/field'
 import { getApi, unwrap } from '@/services/api'
 import { useProjects } from '@/stores/projects'
-import { DRONE_PRESETS, presetAssembly } from './presets'
+import { DRONE_PRESETS, presetAssembly, presetEstimates } from './presets'
 
 /** Creates the project, then fills its assembly with the preset's linked parts. */
 async function createFromPreset(name: string, presetId: string) {
@@ -26,6 +26,9 @@ export function CreateProjectDialog() {
   const [name, setName] = useState('')
   const [frameType, setFrameType] = useState<FrameType>('quad-x')
   const [preset, setPreset] = useState('')
+  /** The name last filled in from a preset; replaced on the next pick unless the user edited it. */
+  const autoName = useRef('')
+  const chosen = DRONE_PRESETS.find((p) => p.id === preset)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -40,6 +43,7 @@ export function CreateProjectDialog() {
       setName('')
       setFrameType('quad-x')
       setPreset('')
+      autoName.current = ''
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -84,9 +88,10 @@ export function CreateProjectDialog() {
               onChange={(e) => {
                 setPreset(e.target.value)
                 const p = DRONE_PRESETS.find((d) => d.id === e.target.value)
-                if (p) {
-                  setFrameType(p.frameType)
-                  if (!name.trim()) setName(p.name)
+                if (p) setFrameType(p.frameType)
+                if (!name.trim() || name === autoName.current) {
+                  autoName.current = p?.name ?? ''
+                  setName(autoName.current)
                 }
               }}
               className="h-8 w-full rounded-[var(--radius-sm)] border border-line-strong bg-transparent px-2 text-[13px]"
@@ -98,8 +103,15 @@ export function CreateProjectDialog() {
                 </option>
               ))}
             </select>
-            {preset && (
-              <p className="mt-1 text-[11.5px] text-fg-subtle">{DRONE_PRESETS.find((p) => p.id === preset)!.description}</p>
+            {chosen && (
+              <div className="mt-1 space-y-1 text-[11.5px] text-fg-subtle" data-testid="preset-details">
+                <p>{chosen.description}</p>
+                <p>
+                  Ready to fly with these preset estimates (no source states them; replace with your own):{' '}
+                  {presetEstimates(chosen).join('; ')}. Part estimates are marked on each part.
+                </p>
+                {chosen.note && <p>{chosen.note}</p>}
+              </div>
             )}
           </div>
 

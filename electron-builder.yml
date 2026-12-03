@@ -23,17 +23,19 @@ files:
   - '!**/*.{test,spec}.{js,cjs,mjs,ts,cts,mts}'
   - '!node_modules/better-sqlite3/{deps,build}/**'
   - '!node_modules/better-sqlite3/binding.gyp'
-  - '!node_modules/better-sqlite3/prebuilds/!(win32-x64.node)'
-asarUnpack:
-  - node_modules/better-sqlite3/prebuilds/win32-x64.node
 extraResources:
-  - from: simulation-engine/target/release/drone-engine.exe
-    to: engine/drone-engine.exe
   - from: build/notices/THIRD-PARTY-NOTICES.txt
     to: notices/THIRD-PARTY-NOTICES.txt
   - from: scripts/release/fixtures/self-check.json
     to: build/self-check/self-check.json
 win:
+  files:
+    - '!node_modules/better-sqlite3/prebuilds/!(win32-x64.node)'
+  asarUnpack:
+    - node_modules/better-sqlite3/prebuilds/win32-x64.node
+  extraResources:
+    - from: simulation-engine/target/release/drone-engine.exe
+      to: engine/drone-engine.exe
   icon: build/icon.png
   target:
     - target: nsis
@@ -44,6 +46,20 @@ win:
   # win.azureSignOptions. Keep the icon and version metadata on unsigned builds.
   signExecutable: false
   signAndEditExecutable: true
+linux:
+  files:
+    - '!node_modules/better-sqlite3/prebuilds/!(linux-x64.node)'
+  asarUnpack:
+    - node_modules/better-sqlite3/prebuilds/linux-x64.node
+  extraResources:
+    - from: simulation-engine/target/release/drone-engine
+      to: engine/drone-engine
+  target:
+    - target: AppImage
+      arch: [x64]
+  icon: build/icon.png
+  category: Science
+  artifactName: BlazeUAV-${version}-${arch}.AppImage
 nsis:
   oneClick: false
   perMachine: false

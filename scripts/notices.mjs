@@ -31,7 +31,7 @@ function run(file, args, env = process.env) {
 // Only reviewed SPDX identifiers. A new identifier must be reviewed even inside an OR.
 const identifiers = new Set([
   '0BSD', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'CC0-1.0', 'ISC', 'MIT',
-  'OFL-1.1', 'Unicode-3.0', 'Unlicense', 'Zlib',
+  'MPL-2.0', 'OFL-1.1', 'Unicode-3.0', 'Unlicense', 'Zlib',
 ])
 
 export function validateExpression(expression, label) {
@@ -57,7 +57,7 @@ export function validateExpression(expression, label) {
 }
 
 // Legacy Cargo syntax with both alternatives shipped in each archive as LICENSE-MIT and LICENSE-APACHE.
-const legacyAlternatives = new Set(['matrixmultiply@0.3.11', 'rawpointer@0.2.1'])
+const legacyAlternatives = new Set(['bitflags@1.3.2', 'matrixmultiply@0.3.11', 'rawpointer@0.2.1', 'mavlink@0.17.1', 'mavlink-core@0.17.1'])
 // These virtual modules carry generated runtime code from the named bundler packages.
 // The IDs come from generateBundle's chunk.modules for the three production builds.
 const virtualOwners = new Map([
@@ -75,6 +75,8 @@ const upstreamLicences = json(join(upstreamDirectory, 'manifest.json'))
 export function packageNotice({ name, version, licence, directory, source, kind, declaredFile }) {
   const key = name + '@' + version
   const label = kind + ' ' + key
+  // Use the MIT alternative offered by unescaper.
+  if (key === 'unescaper@0.1.10' && licence === 'MIT OR GPL-3.0-only') licence = 'MIT'
   const expression = legacyAlternatives.has(key) && licence === 'MIT/Apache-2.0'
     ? 'MIT OR Apache-2.0'
     : licence
@@ -175,7 +177,9 @@ export function rustRuntimePackages() {
   // Follow only normal target edges from the owner of the packaged binary. Proc macros run at compile time.
   const metadata = JSON.parse(run('cargo', [
     'metadata', '--offline', '--locked', '--format-version', '1',
-    '--filter-platform', 'x86_64-pc-windows-msvc', '--manifest-path', 'simulation-engine/Cargo.toml',
+    '--filter-platform', process.platform === 'linux' ? 'x86_64-unknown-linux-gnu' : 'x86_64-pc-windows-msvc',
+    ...(process.platform === 'linux' ? ['--features', 'engine-host/autopilot'] : []),
+    '--manifest-path', 'simulation-engine/Cargo.toml',
   ], { ...process.env, CARGO_BUILD_JOBS: '1' }))
   const host = metadata.packages.find((pkg) => metadata.workspace_members.includes(pkg.id) &&
     pkg.targets.some((target) => target.name === 'drone-engine' && target.kind.includes('bin')))
@@ -204,7 +208,7 @@ function entry(name, version, expression, source, body) {
 
 function platformNotices(px4) {
   const dist = join(root, 'node_modules/electron/dist')
-  const versions = JSON.parse(run(join(dist, 'electron.exe'), ['-p', 'JSON.stringify(process.versions)'], {
+  const versions = JSON.parse(run(join(dist, process.platform === 'win32' ? 'electron.exe' : 'electron'), ['-p', 'JSON.stringify(process.versions)'], {
     ...process.env, ELECTRON_RUN_AS_NODE: '1',
   }))
   const credits = read(join(dist, 'LICENSES.chromium.html'))

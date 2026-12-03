@@ -1,5 +1,7 @@
 //! `drone-engine` sidecar entry point. See `protocol.rs` for the wire format.
 
+#[cfg(feature = "autopilot")]
+mod autopilot;
 mod engine;
 mod flight_session;
 mod flight_environment;
@@ -12,6 +14,16 @@ use protocol::{parse_request, PROTOCOL_VERSION};
 use std::io::{self, BufRead, Write};
 
 fn main() {
+    #[cfg(feature = "autopilot")]
+    let mut args = std::env::args_os().skip(1);
+    #[cfg(feature = "autopilot")]
+    if args.next().is_some_and(|arg| arg == "--autopilot") {
+        if let Err(error) = autopilot::run(args) {
+            eprintln!("Autopilot simulation: {error}");
+            std::process::exit(1);
+        }
+        return;
+    }
     let mut engine = engine::Engine::new();
     let stdin = io::stdin();
     let mut stdout = io::stdout().lock();

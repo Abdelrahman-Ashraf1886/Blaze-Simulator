@@ -13,3 +13,8 @@ path = "src/main.rs"
 engine-core = { path = "../engine-core" }
 serde = { workspace = true }
 serde_json = { workspace = true }
+mavlink = { version = "=0.17.1", optional = true, default-features = false, features = ["std", "common", "emit-extensions"] }
+serialport = { version = "4.7", optional = true, default-features = false }
+
+[features]
+autopilot = ["dep:mavlink", "dep:serialport"]

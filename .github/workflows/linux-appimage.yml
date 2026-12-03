@@ -1,0 +1,44 @@
+name: Linux AppImage
+
+on:
+  push:
+    branches: [Boda]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: rustup update stable && rustup default stable
+      - run: npm ci --ignore-scripts
+      - run: npm exec -- install-electron
+      - run: cargo test --locked --manifest-path simulation-engine/Cargo.toml -p engine-host --features autopilot
+      - run: npm run dist:linux
+      - name: Check the AppImage and its engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=$(find release -maxdepth 2 -name '*.AppImage' -type f)
+          test -n "$image"
+          chmod +x "$image"
+          root="$PWD"
+          temp_dir=$(mktemp -d)
+          cd "$temp_dir"
+          "$root/$image" --appimage-extract > /dev/null
+          printf '%s\n' '{"id":1,"type":"hello"}' | squashfs-root/resources/engine/drone-engine | grep '"ok":true'
+          squashfs-root/resources/engine/drone-engine --autopilot --help
+          xvfb-run -a squashfs-root/AppRun --no-sandbox --autopilot --help | grep 'px4-sitl'
+          test -f squashfs-root/resources/app.asar.unpacked/node_modules/better-sqlite3/prebuilds/linux-x64.node
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlazeUAV-linux-x64
+          path: release/*/*.AppImage
+          if-no-files-found: error

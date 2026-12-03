@@ -1,0 +1,451 @@
+use crate::flight_session::external_plant;
+use engine_core::aero::BodyDrag;
+use engine_core::flight::Flight;
+use engine_core::propulsion::Propulsion;
+use engine_core::sim::{SimState, Simulation, DEFAULT_DT_S};
+use engine_core::vehicle::Vehicle;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::error::Error;
+use std::ffi::OsString;
+use std::fs;
+use std::io::ErrorKind;
+use std::net::{SocketAddr, TcpListener, UdpSocket};
+use std::time::Duration;
+
+mod px4;
+
+type Result<T> = std::result::Result<T, Box<dyn Error>>;
+const SIMULATION_TIMEOUT: Duration = Duration::from_secs(2);
+const DEFAULT_MODEL: &str = include_str!("../../../scripts/release/fixtures/self-check.json");
+const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.json]
+  px4-sitl       TCP simulator listen address, e.g. 127.0.0.1:4560
+  px4-hitl       Serial device and baud, e.g. /dev/ttyACM0:921600
+  ardupilot-sitl UDP listen address, e.g. 127.0.0.1:9002
+  ardupilot-hitl UDP listen address for Simulation on Hardware JSON firmware
+MODEL.json defines the virtual vehicle, environment, and motor channel mapping.";
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Model {
+    vehicle_load: VehicleLoad,
+    flight_start: Value,
+    motor_channels: Vec<usize>,
+    home: Option<Home>,
+    pwm_range: Option<[u16; 2]>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VehicleLoad {
+    vehicle: Value,
+    propulsion: Value,
+    aero: Option<Value>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Home {
+    latitude_deg: f64,
+    longitude_deg: f64,
+    altitude_m: f64,
+}
+
+struct Plant {
+    sim: Simulation,
+    flight: Flight,
+    channels: Vec<usize>,
+    home: Home,
+    pwm_range: [u16; 2],
+}
+
+impl Plant {
+    fn new(model: Model) -> Result<Self> {
+        let describe = |errors| serde_json::to_string_pretty(&errors).unwrap_or_default();
+        let vehicle = Vehicle::from_json(model.vehicle_load.vehicle).map_err(describe)?;
+        let propulsion = Propulsion::from_json(model.vehicle_load.propulsion, &vehicle.definition)
+            .map_err(describe)?;
+        let aero = model
+            .vehicle_load
+            .aero
+            .map(BodyDrag::from_json)
+            .transpose()
+            .map_err(describe)?;
+        let (sim, flight) = external_plant(model.flight_start, &vehicle, &propulsion, aero)?;
+        let mut unique = model.motor_channels.clone();
+        unique.sort_unstable();
+        unique.dedup();
+        if model.motor_channels.len() != flight.motor_count()
+            || unique.len() != flight.motor_count()
+            || unique.iter().any(|channel| !(1..=32).contains(channel))
+        {
+            return Err(
+                "motorChannels must specify one distinct, 1-based output channel per motor".into(),
+            );
+        }
+        let home = model.home.unwrap_or(Home {
+            latitude_deg: 47.397742,
+            longitude_deg: 8.545594,
+            altitude_m: 488.0,
+        });
+        if !(-89.0..=89.0).contains(&home.latitude_deg)
+            || !(-180.0..=180.0).contains(&home.longitude_deg)
+            || !(-1000.0..=10000.0).contains(&home.altitude_m)
+        {
+            return Err("home must contain valid latitude, longitude and AMSL altitude".into());
+        }
+        let pwm_range = model.pwm_range.unwrap_or([1000, 2000]);
+        if pwm_range[0] < 500 || pwm_range[0] >= pwm_range[1] || pwm_range[1] > 2500 {
+            return Err(
+                "pwmRange must contain increasing servo pulse endpoints in microseconds".into(),
+            );
+        }
+        Ok(Self {
+            sim,
+            flight,
+            channels: model.motor_channels,
+            home,
+            pwm_range,
+        })
+    }
+
+    fn advance(&mut self, throttle: &[f64], steps: usize) -> Result<Sample> {
+        let before = self.sim.state();
+        for _ in 0..steps {
+            self.flight.step(&mut self.sim, throttle);
+        }
+        if let Some(reason) = self.flight.ended() {
+            return Err(format!("virtual battery cutoff: {reason:?}").into());
+        }
+        let after = self.sim.state();
+        let dt = after.time_s - before.time_s;
+        let gravity = self.sim.config().gravity_mps2;
+        let world_accel = std::array::from_fn(|axis| {
+            let difference = after.linear_velocity_mps[axis] - before.linear_velocity_mps[axis];
+            if dt > 0.0 {
+                difference / dt
+            } else {
+                0.0
+            }
+        });
+        let [ax, ay, az] = world_accel;
+        let [x, y, z, w] = after.quaternion;
+        let specific_force = rotate([-x, -y, -z, w], [ax, ay, az + gravity]);
+        let sample = Sample {
+            state: after,
+            gyro: change_axes(after.angular_velocity_body_radps),
+            accel: change_axes(specific_force),
+            position: change_axes(after.com_m),
+            velocity: change_axes(after.linear_velocity_mps),
+            quaternion: [w, x, -y, -z],
+        };
+        if sample
+            .gyro
+            .iter()
+            .chain(&sample.accel)
+            .chain(&sample.position)
+            .chain(&sample.velocity)
+            .chain(&sample.quaternion)
+            .any(|value| !value.is_finite())
+        {
+            return Err("non-finite virtual sensor sample".into());
+        }
+        Ok(sample)
+    }
+
+    fn validate_channels(&self, count: usize) -> Result<()> {
+        if self.channels.iter().any(|&channel| channel > count) {
+            return Err(format!(
+                "motorChannels references an output beyond the {count} available channels"
+            )
+            .into());
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Sample {
+    state: SimState,
+    gyro: [f64; 3],
+    accel: [f64; 3],
+    position: [f64; 3],
+    velocity: [f64; 3],
+    quaternion: [f64; 4],
+}
+
+fn change_axes([x, y, z]: [f64; 3]) -> [f64; 3] {
+    [x, -y, -z]
+}
+
+fn rotate([x, y, z, w]: [f64; 4], v: [f64; 3]) -> [f64; 3] {
+    let u = [x, y, z];
+    let cross =
+        |[a, b, c]: [f64; 3], [d, e, f]: [f64; 3]| [b * f - c * e, c * d - a * f, a * e - b * d];
+    let uv = cross(u, v);
+    let uuv = cross(u, uv);
+    std::array::from_fn(|axis| v[axis] + 2.0 * (w * uv[axis] + uuv[axis]))
+}
+
+pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
+    let args: Vec<_> = args.collect();
+    if args.is_empty() || args == ["--help"] {
+        println!("{HELP}");
+        return Ok(());
+    }
+    let [mode, endpoint, model @ ..] = args.as_slice() else {
+        return Err(HELP.into());
+    };
+    if model.len() > 1 {
+        return Err(HELP.into());
+    }
+    let mode = mode.to_str().ok_or("invalid mode")?;
+    let endpoint = endpoint.to_str().ok_or("invalid endpoint")?;
+    let model = if let Some(path) = model.first() {
+        serde_json::from_slice(&fs::read(path)?)?
+    } else {
+        demo_model()?
+    };
+    let plant = Plant::new(model)?;
+    match mode {
+        "px4-sitl" => {
+            plant.validate_channels(16)?;
+            let address: SocketAddr = endpoint.parse()?;
+            if !address.ip().is_loopback() {
+                return Err("PX4 SITL simulator socket must use loopback".into());
+            }
+            let listener = TcpListener::bind(address)?;
+            eprintln!("Waiting for PX4 SITL at {}", listener.local_addr()?);
+            let (stream, _) = listener.accept()?;
+            stream.set_read_timeout(Some(Duration::from_millis(1)))?;
+            stream.set_write_timeout(Some(Duration::from_millis(200)))?;
+            stream.set_nodelay(true)?;
+            px4::run(plant, stream.try_clone()?, stream, false)
+        }
+        "px4-hitl" => {
+            plant.validate_channels(16)?;
+            let (device, baud) = endpoint.rsplit_once(':').ok_or("expected DEVICE:BAUD")?;
+            let port = serialport::new(device, baud.parse::<u32>()?)
+                .timeout(Duration::from_millis(1))
+                .open()?;
+            px4::run(plant, port.try_clone()?, port, true)
+        }
+        "ardupilot-sitl" | "ardupilot-hitl" => {
+            let address: SocketAddr = endpoint.parse()?;
+            if mode == "ardupilot-sitl" && !address.ip().is_loopback() {
+                return Err("ArduPilot SITL simulator socket must use loopback".into());
+            }
+            ardupilot(plant, UdpSocket::bind(address)?)
+        }
+        _ => Err(HELP.into()),
+    }
+}
+
+fn demo_model() -> Result<Model> {
+    let mut fixture: Value = serde_json::from_str(DEFAULT_MODEL)?;
+    let mut vehicle_load = fixture["vehicleLoad"].take();
+    vehicle_load
+        .as_object_mut()
+        .ok_or("invalid demo vehicle")?
+        .remove("type");
+    let mut flight_start = fixture["flight"]["requests"][0].take();
+    let settings = flight_start
+        .as_object_mut()
+        .ok_or("invalid demo environment")?;
+    for key in [
+        "type",
+        "controller",
+        "sensors",
+        "sampleEverySteps",
+        "startPositionM",
+    ] {
+        settings.remove(key);
+    }
+    settings.insert("startClearanceM".into(), json!(0.0));
+    settings.insert(
+        "environment".into(),
+        json!({"ground":{"friction":0.6,"restitution":0.0},"obstacles":[]}),
+    );
+    let channels = [1, 2, 3, 4];
+    Ok(serde_json::from_value(
+        json!({"vehicleLoad":vehicle_load,"flightStart":flight_start,"motorChannels":channels}),
+    )?)
+}
+
+struct ServoFrame<'a> {
+    rate: u16,
+    count: u32,
+    pwm: &'a [u8],
+}
+
+fn servo_frame(bytes: &[u8]) -> Option<ServoFrame<'_>> {
+    let magic = u16::from_le_bytes(bytes.get(..2)?.try_into().ok()?);
+    if !matches!((magic, bytes.len()), (18458, 40) | (29569, 72)) {
+        return None;
+    }
+    let rate = u16::from_le_bytes(bytes[2..4].try_into().ok()?);
+    if !(10..=1000).contains(&rate) {
+        return None;
+    }
+    Some(ServoFrame {
+        rate,
+        count: u32::from_le_bytes(bytes[4..8].try_into().ok()?),
+        pwm: &bytes[8..],
+    })
+}
+
+fn ardupilot(mut plant: Plant, socket: UdpSocket) -> Result<()> {
+    socket.set_read_timeout(Some(SIMULATION_TIMEOUT))?;
+    eprintln!("Waiting for ArduPilot JSON at {}", socket.local_addr()?);
+    let mut bytes = [0; 1024];
+    let mut peer = None;
+    let mut last_count = None;
+    let mut last_packet = String::new();
+    let mut residual = 0.0;
+    loop {
+        let (len, from) = match socket.recv_from(&mut bytes) {
+            Err(error)
+                if matches!(error.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut)
+                    && peer.is_none() =>
+            {
+                continue
+            }
+            result => result?,
+        };
+        if peer.is_some_and(|address| address != from) {
+            continue;
+        }
+        let Some(frame) = servo_frame(&bytes[..len]) else {
+            continue;
+        };
+        plant.validate_channels(frame.pwm.len() / 2)?;
+        if peer.is_none() {
+            eprintln!("ArduPilot JSON connected from {from}");
+            socket.connect(from)?;
+            peer = Some(from);
+        }
+        if last_count == Some(frame.count) {
+            socket.send(last_packet.as_bytes())?;
+            continue;
+        }
+        if let Some(count) = last_count {
+            if frame.count.wrapping_sub(count) > u32::MAX / 2 {
+                return Err("ArduPilot frame counter reset; restart the virtual vehicle".into());
+            }
+        }
+        last_count = Some(frame.count);
+        let [min, max] = plant.pwm_range;
+        let throttle: Vec<_> = plant
+            .channels
+            .iter()
+            .map(|channel| {
+                let index = (channel - 1) * 2;
+                let pulse = u16::from_le_bytes([frame.pwm[index], frame.pwm[index + 1]]);
+                f64::from(pulse.clamp(min, max) - min) / f64::from(max - min)
+            })
+            .collect();
+        residual += 1.0 / (f64::from(frame.rate) * DEFAULT_DT_S);
+        let steps = residual.floor() as usize;
+        residual -= steps as f64;
+        let sample = plant.advance(&throttle, steps)?;
+        let battery = plant.flight.battery();
+        let packet = json!({
+            "timestamp":sample.state.time_s,
+            "imu":{"gyro":sample.gyro,"accel_body":sample.accel},
+            "position":sample.position,"velocity":sample.velocity,"quaternion":sample.quaternion,
+            "battery":{"voltage":battery.voltage_v,"current":battery.current_a}
+        });
+        last_packet = format!("\n{packet}\n");
+        socket.send(last_packet.as_bytes())?;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mavlink::common::{
+        MavAutopilot, MavMessage, MavModeFlag, HEARTBEAT_DATA, HIL_ACTUATOR_CONTROLS_DATA,
+    };
+    use mavlink::{peek_reader::PeekReader, MavHeader};
+    use std::net::TcpStream;
+    use std::thread;
+
+    #[test]
+    fn ardupilot_json_replies_to_virtual_outputs_and_repeats_duplicate_frames() {
+        let plant = Plant::new(demo_model().unwrap()).unwrap();
+        let server = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let client = UdpSocket::bind("127.0.0.1:0").unwrap();
+        client.set_read_timeout(Some(SIMULATION_TIMEOUT)).unwrap();
+        client.connect(server.local_addr().unwrap()).unwrap();
+        let worker = thread::spawn(move || ardupilot(plant, server).unwrap_err().to_string());
+        let mut request = [0_u8; 40];
+        request[0..2].copy_from_slice(&18458_u16.to_le_bytes());
+        request[2..4].copy_from_slice(&400_u16.to_le_bytes());
+        for output in request[8..].chunks_exact_mut(2) {
+            output.copy_from_slice(&1000_u16.to_le_bytes());
+        }
+        let exchange = |request: &[u8]| {
+            client.send(request).unwrap();
+            let mut response = [0_u8; 1024];
+            let len = client.recv(&mut response).unwrap();
+            serde_json::from_slice::<Value>(&response[..len]).unwrap()
+        };
+        let first = exchange(&request);
+        assert_eq!(first["timestamp"], 0.002);
+        assert_eq!(first["quaternion"].as_array().unwrap().len(), 4);
+        assert_eq!(exchange(&request), first);
+        request[4..8].copy_from_slice(&1_u32.to_le_bytes());
+        assert_eq!(exchange(&request)["timestamp"], 0.005);
+        request[4..8].copy_from_slice(&0_u32.to_le_bytes());
+        client.send(&request).unwrap();
+        assert!(worker.join().unwrap().contains("counter reset"));
+    }
+
+    #[test]
+    fn px4_mavlink_provides_virtual_imu_and_accepts_actuator_frames() {
+        let plant = Plant::new(demo_model().unwrap()).unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        client.set_read_timeout(Some(SIMULATION_TIMEOUT)).unwrap();
+        let (server, _) = listener.accept().unwrap();
+        server
+            .set_read_timeout(Some(Duration::from_millis(1)))
+            .unwrap();
+        let worker = thread::spawn(move || {
+            assert!(px4::run(plant, server.try_clone().unwrap(), server, false).is_err());
+        });
+        let header = MavHeader {
+            system_id: 1,
+            component_id: 1,
+            sequence: 0,
+        };
+        let heartbeat = HEARTBEAT_DATA {
+            autopilot: MavAutopilot::MAV_AUTOPILOT_PX4,
+            mavlink_version: 3,
+            ..Default::default()
+        };
+        mavlink::write_v2_msg(&mut client, header, &MavMessage::HEARTBEAT(heartbeat)).unwrap();
+        let controls = HIL_ACTUATOR_CONTROLS_DATA {
+            time_usec: 1,
+            mode: MavModeFlag::MAV_MODE_FLAG_SAFETY_ARMED,
+            controls: [0.2; 16],
+            ..Default::default()
+        };
+        mavlink::write_v2_msg(
+            &mut client,
+            header,
+            &MavMessage::HIL_ACTUATOR_CONTROLS(controls),
+        )
+        .unwrap();
+        let mut reader = PeekReader::new(client);
+        let (_, MavMessage::HIL_SENSOR(sensor)) =
+            mavlink::read_v2_msg::<MavMessage, _>(&mut reader).unwrap()
+        else {
+            panic!("expected simulated IMU");
+        };
+        assert!(sensor.time_usec > 0);
+        assert!(sensor.zacc < 0.0);
+        drop(reader);
+        worker.join().unwrap();
+    }
+}

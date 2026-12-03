@@ -405,6 +405,22 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   }
   const setpoint = mapSticks(pressed, heldHeading)
   const sticks = mapPx4Sticks(pressed)
+  const exportAutopilotModel = () => {
+    if (!gate.ok || !payload.ok) return
+    const { vehicle, propulsion, aero } = payload.payload
+    const { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff } = gate.input
+    const model = {
+      vehicleLoad: { vehicle, propulsion, aero },
+      flightStart: { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff },
+      motorChannels: vehicle.motors.map((_, index) => index + 1),
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(model, null, 2) + '\n'], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'blaze-autopilot-model.json'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
+  }
   const blockers = gate.ok ? [] : gate.blockers
   const reason = endReason(frame.ended)
   return (
@@ -429,6 +445,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
             runDeviceControls.current?.resetButtons()
           } }} />
         <Button size="sm" data-testid="flight-start" disabled={running || deviceBlocked || !gate.ok || engineBlock !== null || tuning === null} title={engineBlock ?? (gate.ok ? undefined : 'Enter the missing values first (Flight setup).')} onClick={start}>Start</Button>
+        {navigator.userAgent.includes('Linux') && <Button size="sm" disabled={!gate.ok || running} onClick={exportAutopilotModel}>Export autopilot model</Button>}
         <Button size="sm" data-testid="flight-stop" disabled={!running} onClick={() => { stopSource(); setRunning(false); clearKeys() }}>Stop</Button>
         <Button size="sm" data-testid="flight-reset" onClick={() => {
           stopSource(); setRunning(false); clearKeys(); historyRef.current = []; setHistory([]); setFrame(idle); latest.current = idle; setEngineError(null)

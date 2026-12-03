@@ -254,36 +254,10 @@ pub fn start(
         Ok(p) => p,
         Err(e) => return bad(e.to_string()),
     };
-    let environment = match parse_environment(id, p.environment) {
-        Ok(e) => e,
-        Err(r) => return r,
+    let (sim, flight, rho) = match build_plant(id, &p, vehicle, propulsion, aero) {
+        Ok(plant) => plant,
+        Err(response) => return response,
     };
-    let Some(rho) = p.air_density_kg_m3.filter(|r| r.is_finite() && *r > 0.0) else {
-        return bad("airDensityKgM3 must be a positive number (ISA at the user's altitude)".into());
-    };
-    let sim = match Simulation::with_start_clearance(
-        vehicle, SimConfig::default(), &environment, p.start_position_m.unwrap_or([0.0; 3]), p.start_clearance_m,
-    ) {
-        Ok(s) => s,
-        Err(e) => return bad(e),
-    };
-    let mut flight = match Flight::new(vehicle, propulsion.clone(), aero, Some(rho)) {
-        Ok(f) => f,
-        Err(e) => return bad(e),
-    };
-    let cutoff = match p.cutoff {
-        CutoffRequest::VoltageV(v) => Cutoff::VoltageV(v),
-        CutoffRequest::ChargeMah(q) => Cutoff::ChargeMah(q),
-    };
-    if let Err(e) = flight.scale_to_air_density(rho) {
-        return bad(e.to_string());
-    }
-    if let Err(e) = flight_environment::configure(&mut flight, p.wind.as_ref(), p.ground_effect.as_ref(), "") {
-        return bad(e);
-    }
-    if let Err(e) = flight.set_cutoff(cutoff) {
-        return bad(format!("cutoff: {e}"));
-    }
     let controller = if let Some(c) = p.controller {
         let mut gains = p.gains.unwrap_or_default();
         let return_params = match ReturnParams::take_overrides(&mut gains) {
@@ -333,6 +307,64 @@ pub fn start(
     };
     *slot = Some(session);
     response
+}
+
+fn build_plant(
+    id: u64,
+    p: &StartParams,
+    vehicle: &Vehicle,
+    propulsion: &Propulsion,
+    aero: Option<BodyDrag>,
+) -> Result<(Simulation, Flight, f64), Response> {
+    let bad = |message: String| Err(Response::err(Some(id), ErrorCode::InvalidParams, message));
+    let environment = match parse_environment(id, p.environment.clone()) {
+        Ok(e) => e,
+        Err(r) => return Err(r),
+    };
+    let Some(rho) = p.air_density_kg_m3.filter(|r| r.is_finite() && *r > 0.0) else {
+        return bad("airDensityKgM3 must be a positive number (ISA at the user's altitude)".into());
+    };
+    let sim = match Simulation::with_start_clearance(
+        vehicle, SimConfig::default(), &environment, p.start_position_m.unwrap_or([0.0; 3]), p.start_clearance_m,
+    ) {
+        Ok(s) => s,
+        Err(e) => return bad(e),
+    };
+    let mut flight = match Flight::new(vehicle, propulsion.clone(), aero, Some(rho)) {
+        Ok(f) => f,
+        Err(e) => return bad(e),
+    };
+    let cutoff = match p.cutoff {
+        CutoffRequest::VoltageV(v) => Cutoff::VoltageV(v),
+        CutoffRequest::ChargeMah(q) => Cutoff::ChargeMah(q),
+    };
+    if let Err(e) = flight.scale_to_air_density(rho) {
+        return bad(e.to_string());
+    }
+    if let Err(e) = flight_environment::configure(&mut flight, p.wind.as_ref(), p.ground_effect.as_ref(), "") {
+        return bad(e);
+    }
+    if let Err(e) = flight.set_cutoff(cutoff) {
+        return bad(format!("cutoff: {e}"));
+    }
+    Ok((sim, flight, rho))
+}
+
+#[cfg(feature = "autopilot")]
+pub(crate) fn external_plant(
+    params: Value,
+    vehicle: &Vehicle,
+    propulsion: &Propulsion,
+    aero: Option<BodyDrag>,
+) -> Result<(Simulation, Flight), String> {
+    let params: StartParams = serde_json::from_value(params).map_err(|error| error.to_string())?;
+    if params.controller.is_some() || params.gains.is_some()
+        || params.sample_every_steps.is_some() || params.sensors.is_some() {
+        return Err("external simulation accepts physics settings only".into());
+    }
+    build_plant(0, &params, vehicle, propulsion, aero)
+        .map(|(sim, flight, _)| (sim, flight))
+        .map_err(|response| response.into_line())
 }
 
 pub fn step(id: u64, mut params: Map<String, Value>, line: String, slot: &mut Option<Session>) -> Response {

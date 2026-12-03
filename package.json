@@ -29,6 +29,7 @@
     "notices": "node scripts/notices.mjs",
     "postinstall": "install-electron && electron-builder install-app-deps",
     "dist": "npm run build && electron-builder --win --publish never",
+    "dist:linux": "cargo build --release --locked --features engine-host/autopilot --manifest-path simulation-engine/Cargo.toml && electron-vite build && npm run notices && electron-builder --linux AppImage --x64 --publish never",
     "release": "node scripts/release/build.mjs"
   },
   "author": "Blaze UAV contributors",

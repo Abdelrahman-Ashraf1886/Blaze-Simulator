@@ -66,5 +66,29 @@
     "files": [
       "react-remove-scroll-bar-LICENSE"
     ]
+  },
+  {
+    "kind": "crate",
+    "package": "mavlink",
+    "version": "0.17.1",
+    "url": "https://github.com/mavlink/rust-mavlink/tree/439c1b967b3b6b86b8ed9e3283da33dc8bddd30b",
+    "reference": "439c1b967b3b6b86b8ed9e3283da33dc8bddd30b",
+    "retrieved": "2026-12-03",
+    "files": [
+      "rust-mavlink-LICENSE-APACHE",
+      "rust-mavlink-LICENSE-MIT"
+    ]
+  },
+  {
+    "kind": "crate",
+    "package": "mavlink-core",
+    "version": "0.17.1",
+    "url": "https://github.com/mavlink/rust-mavlink/tree/439c1b967b3b6b86b8ed9e3283da33dc8bddd30b",
+    "reference": "439c1b967b3b6b86b8ed9e3283da33dc8bddd30b",
+    "retrieved": "2026-12-03",
+    "files": [
+      "rust-mavlink-LICENSE-APACHE",
+      "rust-mavlink-LICENSE-MIT"
+    ]
   }
 ]

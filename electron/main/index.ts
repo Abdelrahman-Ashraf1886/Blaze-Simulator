@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process'
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions } from 'electron'
 import { existsSync, statSync } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
@@ -50,7 +51,8 @@ const WINDOW_BACKGROUND = '#131518'
 const launchOptions = releaseLaunchOptions(app.isPackaged, process.env)
 if (launchOptions.userData) app.setPath('userData', launchOptions.userData)
 
-const ownsUserData = app.requestSingleInstanceLock()
+const autopilotArg = process.platform === 'linux' ? process.argv.indexOf('--autopilot', app.isPackaged ? 1 : 2) : -1
+const ownsUserData = autopilotArg < 0 && app.requestSingleInstanceLock()
 const logger = createLogger(join(app.getPath('userData'), 'logs'))
 if (ownsUserData) {
   captureConsole(logger)
@@ -86,7 +88,21 @@ let recorder: SessionRecorder | undefined
 let mainWindow: BrowserWindow | null = null
 let restartRequested = false
 
-if (!ownsUserData) {
+if (autopilotArg >= 0) {
+  const simulation = spawn(engineBinaryPath(), process.argv.slice(autopilotArg), { stdio: 'inherit' })
+  const interrupt = () => simulation.kill()
+  process.once('SIGINT', interrupt)
+  process.once('SIGTERM', interrupt)
+  simulation.once('error', (error) => {
+    console.error(error.message)
+    app.exit(1)
+  })
+  simulation.once('exit', (code, signal) => {
+    process.off('SIGINT', interrupt)
+    process.off('SIGTERM', interrupt)
+    app.exit(code ?? (signal === 'SIGINT' ? 130 : 1))
+  })
+} else if (!ownsUserData) {
   // Another instance owns this userData directory; it will focus its window.
   app.quit()
 } else {

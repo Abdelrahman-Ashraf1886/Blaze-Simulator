@@ -1,4 +1,4 @@
-use super::{rotate, Home, Plant, Result, Sample, SIMULATION_TIMEOUT};
+use super::{rotate, Home, Plant, Result, Sample, SensorProfile, SIMULATION_TIMEOUT};
 use mavlink::common::{
     HilSensorUpdatedFlags, MavAutopilot, MavMessage, MavModeFlag, HIL_ACTUATOR_CONTROLS_DATA,
     HIL_GPS_DATA, HIL_SENSOR_DATA, HIL_STATE_QUATERNION_DATA,
@@ -89,7 +89,7 @@ pub(super) fn run(
             thrust.fill(0.0);
         }
         let sample = plant.advance(&thrust, steps)?;
-        writer.send_sensors(sample, &plant.home, tick, steps)?;
+        writer.send_sensors(sample, &plant.home, plant.sensors, tick, steps)?;
     }
 }
 
@@ -132,7 +132,14 @@ impl<W: Write> SimulatorLink<W> {
         Ok(())
     }
 
-    fn send_sensors(&mut self, sample: Sample, home: &Home, tick: u32, steps: usize) -> Result<()> {
+    fn send_sensors(
+        &mut self,
+        sample: Sample,
+        home: &Home,
+        profile: SensorProfile,
+        tick: u32,
+        steps: usize,
+    ) -> Result<()> {
         let time_usec = sample.state.steps * 1000;
         let [north, east, down] = sample.position;
         let altitude = home.altitude_m - down;
@@ -166,11 +173,15 @@ impl<W: Write> SimulatorLink<W> {
             pressure_alt: altitude as f32,
             temperature: (15.0 - altitude * 0.0065) as f32,
             // IMU, magnetometer and barometer readings; no differential pressure sensor.
-            fields_updated: HilSensorUpdatedFlags::from_bits_retain(0x1bff),
+            fields_updated: HilSensorUpdatedFlags::from_bits_retain(
+                (if profile.imu { 0x003f } else { 0 })
+                    | (if profile.compass { 0x01c0 } else { 0 })
+                    | (if profile.barometer { 0x1a00 } else { 0 }),
+            ),
             ..Default::default()
         }))?;
         let [vn, ve, vd] = sample.velocity.map(|value| (value * 100.0).round() as i16);
-        if (tick as usize * steps).is_multiple_of(100) {
+        if profile.waypoint_aiding() && (tick as usize * steps).is_multiple_of(100) {
             let speed = sample.velocity[0].hypot(sample.velocity[1]);
             let bearing = sample.velocity[1]
                 .atan2(sample.velocity[0])
@@ -197,7 +208,7 @@ impl<W: Write> SimulatorLink<W> {
                 ..Default::default()
             }))?;
         }
-        if (tick as usize * steps).is_multiple_of(20) {
+        if profile.waypoint_aiding() && (tick as usize * steps).is_multiple_of(20) {
             self.send(MavMessage::HIL_STATE_QUATERNION(
                 HIL_STATE_QUATERNION_DATA {
                     time_usec,
@@ -220,5 +231,86 @@ impl<W: Write> SimulatorLink<W> {
         }
         self.writer.flush()?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Cursor;
+
+    #[test]
+    fn px4_missing_compass_masks_it_and_withholds_navigation() {
+        let mut plant = Plant::new(super::super::demo_model().unwrap()).unwrap();
+        let sample = plant.advance(&[0.0; 4], 4).unwrap();
+        let complete = SensorProfile::default();
+        for (profile, mask, navigation) in [
+            (complete, 0x1bff, true),
+            (
+                SensorProfile {
+                    compass: false,
+                    ..complete
+                },
+                0x1a3f,
+                false,
+            ),
+            (
+                SensorProfile {
+                    gps: false,
+                    ..complete
+                },
+                0x1bff,
+                false,
+            ),
+            (
+                SensorProfile {
+                    position_estimator: false,
+                    ..complete
+                },
+                0x1bff,
+                false,
+            ),
+            (
+                SensorProfile {
+                    imu: false,
+                    ..complete
+                },
+                0x1bc0,
+                false,
+            ),
+            (
+                SensorProfile {
+                    barometer: false,
+                    ..complete
+                },
+                0x01ff,
+                true,
+            ),
+        ] {
+            let mut link = SimulatorLink {
+                writer: Vec::new(),
+                sequence: 0,
+            };
+            link.send_sensors(sample, &plant.home, profile, 25, 4)
+                .unwrap();
+            let mut reader = PeekReader::new(Cursor::new(link.writer));
+            let (_, MavMessage::HIL_SENSOR(imu)) =
+                mavlink::read_v2_msg::<MavMessage, _>(&mut reader).unwrap()
+            else {
+                panic!("expected HIL_SENSOR");
+            };
+            assert_eq!(imu.fields_updated.bits(), mask);
+            if navigation {
+                assert!(matches!(
+                    mavlink::read_v2_msg::<MavMessage, _>(&mut reader),
+                    Ok((_, MavMessage::HIL_GPS(_)))
+                ));
+                assert!(matches!(
+                    mavlink::read_v2_msg::<MavMessage, _>(&mut reader),
+                    Ok((_, MavMessage::HIL_STATE_QUATERNION(_)))
+                ));
+            }
+            assert!(mavlink::read_v2_msg::<MavMessage, _>(&mut reader).is_err());
+        }
     }
 }

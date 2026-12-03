@@ -45,6 +45,16 @@ import { rateLoopLabel, sensorSources } from './sensors/settings'
 import { SensorNotice } from './sensors/SensorSection'
 import { mapPx4Sticks, mapSticks, STICK_KEYS, updateHeadingHold, type HeadingHold } from './sticks'
 
+const autopilotSensorLabels = {
+  imu: 'IMU',
+  compass: 'Compass',
+  barometer: 'Barometer',
+  gps: 'GPS',
+  positionEstimator: 'Position estimation',
+} as const
+
+type AutopilotSensors = Record<keyof typeof autopilotSensorLabels, boolean>
+
 export default function FlightPage() {
   const { projectId } = useParams()
   const projects = useProjects((s) => s.projects)
@@ -113,6 +123,16 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   const engineState = useSystem((s) => s.engine?.state)
   const conditions = conditionsOf(doc)
   const sources = useMemo(() => sensorSources(doc.parts, components), [doc.parts, components])
+  const [autopilotSensorOverrides, setAutopilotSensorOverrides] = useState<Partial<AutopilotSensors>>({})
+  const autopilotSensors: AutopilotSensors = {
+    imu: sources.flightControllerPartId.length > 0,
+    compass: false,
+    barometer: sources.flightControllerPartId.length > 0,
+    gps: sources.gpsPartId.length > 0,
+    positionEstimator: true,
+    ...autopilotSensorOverrides,
+  }
+
   const setConditions = (label: string, patch: Partial<FlightConditions>) =>
     useAssembly.getState().edit(label, (d) => ({ ...d, flight: { ...(d.flight ?? EMPTY_CONDITIONS), ...patch } }))
   // The assembly's engine payload (or what is still missing), then the user's flight conditions on top.
@@ -413,6 +433,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
       vehicleLoad: { vehicle, propulsion, aero },
       flightStart: { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff },
       motorChannels: vehicle.motors.map((_, index) => index + 1),
+      sensorProfile: autopilotSensors,
     }
     const url = URL.createObjectURL(new Blob([JSON.stringify(model, null, 2) + '\n'], { type: 'application/json' }))
     const link = document.createElement('a')
@@ -445,7 +466,6 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
             runDeviceControls.current?.resetButtons()
           } }} />
         <Button size="sm" data-testid="flight-start" disabled={running || deviceBlocked || !gate.ok || engineBlock !== null || tuning === null} title={engineBlock ?? (gate.ok ? undefined : 'Enter the missing values first (Flight setup).')} onClick={start}>Start</Button>
-        {navigator.userAgent.includes('Linux') && <Button size="sm" disabled={!gate.ok || running} onClick={exportAutopilotModel}>Export autopilot model</Button>}
         <Button size="sm" data-testid="flight-stop" disabled={!running} onClick={() => { stopSource(); setRunning(false); clearKeys() }}>Stop</Button>
         <Button size="sm" data-testid="flight-reset" onClick={() => {
           stopSource(); setRunning(false); clearKeys(); historyRef.current = []; setHistory([]); setFrame(idle); latest.current = idle; setEngineError(null)
@@ -460,6 +480,24 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
       </div>
       <div className="shrink-0 space-y-1 border-b border-line px-3 py-2 text-[12px] text-fg-muted">
         <FlightModeStatus frame={frame} />
+        {navigator.userAgent.includes('Linux') && <details>
+          <summary className="cursor-pointer">External autopilot sensors</summary>
+          <fieldset className="mt-2 flex flex-wrap items-center gap-3">
+            <legend className="sr-only">Sensors available to PX4 or ArduPilot</legend>
+            {(Object.keys(autopilotSensorLabels) as (keyof AutopilotSensors)[]).map((key) =>
+              <label className="flex items-center gap-1.5" key={key}>
+                <input type="checkbox" checked={autopilotSensors[key]} onChange={(event) => {
+                  const checked = event.target.checked
+                  setAutopilotSensorOverrides((previous) => ({ ...previous, [key]: checked }))
+                }} />
+                {autopilotSensorLabels[key]}
+              </label>
+            )}
+            <Button size="sm" disabled={!gate.ok || running} onClick={exportAutopilotModel}>Export autopilot model</Button>
+          </fieldset>
+          <p className="mt-1">Match the sensors connected to the simulated Pixhawk. Waypoints in this profile require an IMU, compass, GPS and position estimation.</p>
+        </details>}
+
         <div className="flex flex-wrap items-center gap-x-3">
           <label className="flex items-center gap-1.5">
             <input type="checkbox" checked={recordRuns} onChange={(event) => {

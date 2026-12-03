@@ -8,9 +8,25 @@ Build on Linux x86-64 with Node.js 24 and stable Rust. Run `npm ci --ignore-scri
 
 The bridge simulates the vehicle, sends virtual sensor measurements to the autopilot, and advances the physics using the autopilot's motor outputs. Install PX4 or ArduPilot and QGroundControl or Mission Planner separately. Connect the ground station directly to the autopilot's MAVLink telemetry endpoint. Create, upload, execute and monitor autonomous missions in the ground station.
 
-In Blaze UAV, open the vehicle's **Flight Simulator** and select **Export autopilot model** to use your design. Append the exported JSON path to the bridge command. Without that argument the bridge loads a demo Quad X and flat ground. External simulation runs in the terminal. Monitor it through the ground station's map and telemetry.
+In Blaze UAV, open the vehicle's **Flight Simulator**, expand **External autopilot sensors**, and check the inputs available on your simulated Pixhawk. Confirm the compass setting explicitly. Choose **Export autopilot model**, then append the JSON path to the bridge command. Without a model argument the bridge loads a demo Quad X and flat ground. Monitor the external simulation through the ground station's map and telemetry.
 
 The model's `motorChannels` array maps each Blaze motor, in vehicle definition order, to a one-based autopilot output channel. Check output order and rotation against the simulated airframe. ArduPilot's default `pwmRange` is 1000–2000 µs. PX4 accepts an optional `home` object with `latitudeDeg`, `longitudeDeg`, and `altitudeM` (AMSL). ArduPilot gets its geographic origin from its own configuration.
+
+## Sensor availability and waypoint missions
+
+HITL uses virtual sensors, so set the inventory to match the attached hardware you want to model. This profile represents a GPS-based airframe with a single compass as its heading source. Waypoint aiding requires the IMU, compass, GPS, and **Position estimation**. Turning off position estimation removes horizontal navigation aiding while the attitude estimator can still use the IMU. Barometer availability is independent. The firmware can use other configured height sources.
+
+On PX4, Blaze suppresses updates for missing IMU, compass, or barometer inputs and withholds the GPS and position data used for waypoint aiding if any required input is missing. PX4 reports its own preflight and mission readiness in QGroundControl. Restart the firmware and bridge after changing the profile so an estimate from a previous run cannot carry over.
+
+ArduPilot's JSON backend receives physics state, then derives sensors in firmware. Generate the matching parameter file from the exported model:
+
+```sh
+./BlazeUAV-0.8.0-x86_64.AppImage --autopilot ardupilot-params blaze-autopilot-model.json > blaze-sensors.parm
+```
+
+For SITL, use `sim_vehicle.py --add-param-file blaze-sensors.parm` with the existing JSON backend options and a clean simulation instance. For HITL, load and verify the parameters through Mission Planner or MAVProxy on the dedicated Simulation on Hardware firmware, then reboot it. This profile selects EKF3 so it uses the configured sensor sources. If a required input is unavailable, all three EKF source sets have horizontal position and velocity aiding disabled. Check that your simulation firmware accepts the settings before starting the bridge.
+
+After applying the parameters, append the JSON path and `--sensor-profile-applied` to the ArduPilot bridge command. That switch confirms the setup. The bridge does not inspect the board or write firmware parameters. Use the ground station to see how the firmware handles arming and mission entry.
 
 ## Simulator links
 

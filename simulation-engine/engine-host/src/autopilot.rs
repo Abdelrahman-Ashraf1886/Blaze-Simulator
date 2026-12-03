@@ -23,7 +23,9 @@ const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.js
   px4-hitl       Serial device and baud, e.g. /dev/ttyACM0:921600
   ardupilot-sitl UDP listen address, e.g. 127.0.0.1:9002
   ardupilot-hitl UDP listen address for Simulation on Hardware JSON firmware
-MODEL.json defines the virtual vehicle, environment, and motor channel mapping.";
+  ardupilot-params MODEL.json  Print the matching ArduPilot parameter file
+  Add --sensor-profile-applied to ArduPilot runs after loading the parameter file.
+MODEL.json defines the virtual vehicle, environment, motor channels, and sensor availability.";
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -33,6 +35,71 @@ struct Model {
     motor_channels: Vec<usize>,
     home: Option<Home>,
     pwm_range: Option<[u16; 2]>,
+    sensor_profile: Option<SensorProfile>,
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SensorProfile {
+    imu: bool,
+    compass: bool,
+    barometer: bool,
+    gps: bool,
+    position_estimator: bool,
+}
+
+impl Default for SensorProfile {
+    fn default() -> Self {
+        Self {
+            imu: true,
+            compass: true,
+            barometer: true,
+            gps: true,
+            position_estimator: true,
+        }
+    }
+}
+
+impl SensorProfile {
+    // This profile models a single-heading, GPS-based airframe.
+    fn waypoint_aiding(self) -> bool {
+        self.imu && self.compass && self.gps && self.position_estimator
+    }
+
+    fn ardupilot_params(self) -> String {
+        let mut params = String::from("# Blaze UAV simulated vehicle. Use on SITL or dedicated Simulation on Hardware firmware.\n");
+        let gps_position = if self.waypoint_aiding() { 3 } else { 0 };
+        let height = if self.barometer { 1 } else { gps_position };
+        let heading = i32::from(self.compass && self.imu);
+        let entries = [
+            ("AHRS_EKF_TYPE", 3),
+            ("EK3_ENABLE", 1),
+            ("EK3_SRC_OPTIONS", 0),
+            ("SIM_IMU_COUNT", i32::from(self.imu)),
+            ("SIM_BARO_COUNT", i32::from(self.barometer)),
+            ("SIM_GPS1_ENABLE", i32::from(self.gps)),
+            ("SIM_GPS2_ENABLE", 0),
+            ("COMPASS_ENABLE", i32::from(self.compass)),
+            ("COMPASS_USE", heading),
+            ("COMPASS_USE2", 0),
+            ("COMPASS_USE3", 0),
+        ];
+        for (name, value) in entries {
+            params.push_str(&format!("{name},{value}\n"));
+        }
+        for source in 1..=3 {
+            for (key, value) in [
+                ("POSXY", gps_position),
+                ("VELXY", gps_position),
+                ("POSZ", height),
+                ("VELZ", gps_position),
+                ("YAW", heading),
+            ] {
+                params.push_str(&format!("EK3_SRC{source}_{key},{value}\n"));
+            }
+        }
+        params
+    }
 }
 
 #[derive(Deserialize)]
@@ -57,6 +124,7 @@ struct Plant {
     channels: Vec<usize>,
     home: Home,
     pwm_range: [u16; 2],
+    sensors: SensorProfile,
 }
 
 impl Plant {
@@ -106,6 +174,7 @@ impl Plant {
             channels: model.motor_channels,
             home,
             pwm_range,
+            sensors: model.sensor_profile.unwrap_or_default(),
         })
     }
 
@@ -188,7 +257,23 @@ fn rotate([x, y, z, w]: [f64; 4], v: [f64; 3]) -> [f64; 3] {
 }
 
 pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
-    let args: Vec<_> = args.collect();
+    let mut args: Vec<_> = args.collect();
+    if let [mode, path] = args.as_slice() {
+        if mode == "ardupilot-params" {
+            let model: Model = serde_json::from_slice(&fs::read(path)?)?;
+            print!(
+                "{}",
+                model.sensor_profile.unwrap_or_default().ardupilot_params()
+            );
+            return Ok(());
+        }
+    }
+    let profile_applied = args
+        .last()
+        .is_some_and(|arg| arg == "--sensor-profile-applied");
+    if profile_applied {
+        args.pop();
+    }
     if args.is_empty() || args == ["--help"] {
         println!("{HELP}");
         return Ok(());
@@ -206,7 +291,11 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     } else {
         demo_model()?
     };
+    let has_sensor_profile = model.sensor_profile.is_some();
     let plant = Plant::new(model)?;
+    if !plant.sensors.waypoint_aiding() {
+        eprintln!("Waypoint aiding is unavailable in this sensor profile (requires IMU, compass, GPS and a position estimator).");
+    }
     match mode {
         "px4-sitl" => {
             plant.validate_channels(16)?;
@@ -231,6 +320,9 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
             px4::run(plant, port.try_clone()?, port, true)
         }
         "ardupilot-sitl" | "ardupilot-hitl" => {
+            if has_sensor_profile && !profile_applied {
+                return Err("generate the settings with ardupilot-params, apply them to the simulation firmware, then pass --sensor-profile-applied".into());
+            }
             let address: SocketAddr = endpoint.parse()?;
             if mode == "ardupilot-sitl" && !address.ip().is_loopback() {
                 return Err("ArduPilot SITL simulator socket must use loopback".into());
@@ -369,6 +461,45 @@ mod tests {
     use mavlink::{peek_reader::PeekReader, MavHeader};
     use std::net::TcpStream;
     use std::thread;
+
+    #[test]
+    fn ardupilot_removes_horizontal_aiding_for_missing_heading_or_estimator() {
+        let complete = SensorProfile::default();
+        for profile in [
+            SensorProfile {
+                compass: false,
+                ..complete
+            },
+            SensorProfile {
+                gps: false,
+                ..complete
+            },
+            SensorProfile {
+                position_estimator: false,
+                ..complete
+            },
+            SensorProfile {
+                imu: false,
+                ..complete
+            },
+        ] {
+            assert!(!profile.waypoint_aiding());
+            let params = profile.ardupilot_params();
+            assert!(params.contains("AHRS_EKF_TYPE,3\n"));
+            assert!(params.contains("EK3_SRC1_POSZ,1\n"));
+            for source in 1..=3 {
+                assert!(params.contains(&format!("EK3_SRC{source}_POSXY,0\n")));
+                assert!(params.contains(&format!("EK3_SRC{source}_VELXY,0\n")));
+            }
+        }
+        assert!(complete.ardupilot_params().contains("EK3_SRC1_POSXY,3\n"));
+        assert!(SensorProfile {
+            barometer: false,
+            ..complete
+        }
+        .ardupilot_params()
+        .contains("SIM_BARO_COUNT,0\n"));
+    }
 
     #[test]
     fn ardupilot_json_replies_to_virtual_outputs_and_repeats_duplicate_frames() {

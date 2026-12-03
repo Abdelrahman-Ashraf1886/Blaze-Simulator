@@ -47,7 +47,7 @@ After applying the parameters, append the JSON path and `--sensor-profile-applie
 | --- | --- | --- |
 | PX4 SITL | `--autopilot px4-sitl 127.0.0.1:4560` | Start PX4 with the MAVLink external simulator backend, such as `make px4_sitl none_iris` where that target is available. |
 | PX4 HITL | `--autopilot px4-hitl /dev/ttyACM0:921600` | Enable the HIL Quadcopter X configuration on a supported controller. Match the device and baud to the HIL serial link. The bridge waits for a HIL-enabled PX4 heartbeat. |
-| ArduPilot SITL | `--autopilot ardupilot-sitl 127.0.0.1:9002` | Select Quad X and start ArduCopter with `--model JSON:127.0.0.1`. Use the MAVProxy output for ground-station telemetry. |
+| ArduPilot SITL | `--autopilot ardupilot-sitl 127.0.0.1:9002` | Run `Tools/autotest/sim_vehicle.py -v ArduCopter -f X --model JSON:127.0.0.1 --out udp:127.0.0.1:14550` from the ArduPilot checkout. Use the MAVProxy output for ground-station telemetry. |
 | ArduPilot HITL | `--autopilot ardupilot-hitl 192.168.10.20:9002` | Use board-specific Simulation on Hardware firmware with its external JSON backend. Replace the example address with the Linux PC's bench-network address. |
 
 Start the bridge first for network simulations. Use a separate telemetry link for the ground station in HITL and keep physical actuators disconnected. Stop the bridge with **Ctrl+C**. Restart both the bridge and autopilot simulation to reset a session.

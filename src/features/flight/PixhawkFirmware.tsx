@@ -15,7 +15,7 @@ const firmware = [
     extension: '.apj',
     groundStation: 'Mission Planner or QGroundControl',
     bridge: '--autopilot ardupilot-sitl 127.0.0.1:9002',
-    launch: 'sim_vehicle.py -v ArduCopter -f quad --model JSON:127.0.0.1 --out udp:127.0.0.1:14550',
+    launch: 'Tools/autotest/sim_vehicle.py -v ArduCopter -f X --model JSON:127.0.0.1 --out udp:127.0.0.1:14550',
   },
 ] as const
 

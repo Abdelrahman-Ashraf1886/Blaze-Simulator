@@ -1,0 +1,35 @@
+# Blaze UAV Unreal renderer
+
+This Unreal Engine 5.6 C++ project displays a live Blaze SITL flight and can record onboard RGB and metric depth. Rust remains responsible for the vehicle physics. The renderer loads the same warehouse export as the bridge and reconstructs the floor, obstacles and markings from that file. The aircraft preview uses a simplified body and the exported motor positions. A configured Blaze camera supplies the sensor mount and vertical field of view. Other projects get a forward-facing mount.
+
+## Run a warehouse session
+
+1. In Blaze, pick **Warehouse** under **Flight Simulator → World** and export the autopilot model.
+2. Open `BlazeUnreal.uproject` in Unreal Engine 5.6 and build its C++ modules using the platform's Unreal toolchain.
+3. Launch the project in game mode with the exported JSON. On Windows, run the following from the repository root, replacing the Unreal executable and model paths with yours:
+
+   ```powershell
+   & 'C:\Program Files\Epic Games\UE_5.6\Engine\Binaries\Win64\UnrealEditor.exe' `
+     (Resolve-Path '.\unreal-renderer\BlazeUnreal.uproject').Path -game `
+     '-BlazeModel=C:\Sim\blaze-autopilot-model.json' -BlazeCapture
+   ```
+
+   `-BlazeOnboard` selects the onboard view. Without it, the display uses a chase camera. On Linux, use the equivalent `UnrealEditor` executable and absolute paths.
+4. Start the Blaze bridge using the **same** exported model and append `--unreal-view` after the model path. On Windows:
+
+   ```powershell
+   $engine = Join-Path $env:LOCALAPPDATA 'Programs\Blaze UAV\resources\engine\drone-engine.exe'
+   & $engine --autopilot px4-sitl 127.0.0.1:4560 'C:\Sim\blaze-autopilot-model.json' --unreal-view
+   ```
+
+   For ArduPilot, use `ardupilot-sitl 127.0.0.1:9002` and append `--sensor-profile-applied` after loading the exported sensor settings. Start SITL and use your usual ground station for the mission. See the [Blaze SITL guide](../documentation/guide/linux-autopilot.md).
+
+## Capture output
+
+`-BlazeCapture` writes a 640×360 PNG, a grayscale float32 PFM, and a JSON metadata file per capture. The PFM stores camera-forward depth in metres with a little-endian, bottom-up layout. The metadata contains the matching simulation time, step, camera pose in Blaze coordinates, and camera intrinsics. Output defaults to `Saved/BlazeCaptures/<session-id>/`. Use `-BlazeOutput=PATH` to choose another directory. Omit `-BlazeCapture` to preview without recording to disk.
+
+Capture uses the latest received simulation pose at intervals of at least 0.2 simulated seconds. The best-effort UDP pose stream on `127.0.0.1:14681` can skip intermediate physics samples. Blaze's desktop continues to receive its stream on UDP port 14680.
+
+After a recording, run `python unreal-renderer/verify_capture.py <session-directory>` from the repository root to check the PNG and PFM dimensions, the depth payload length, and frame timestamps. To validate metric depth on a new Unreal build, compare a captured floor or wall against a known distance in the exported warehouse. Capture requires a working graphics device.
+
+The renderer currently supports the warehouse preset and saves RGB/depth to disk. LiDAR, other world presets, and a live feed to a perception process are outside this implementation.

@@ -52,7 +52,7 @@ const WINDOW_BACKGROUND = '#131518'
 const launchOptions = releaseLaunchOptions(app.isPackaged, process.env)
 if (launchOptions.userData) app.setPath('userData', launchOptions.userData)
 
-const autopilotArg = process.platform === 'linux' ? process.argv.indexOf('--autopilot', app.isPackaged ? 1 : 2) : -1
+const autopilotArg = process.argv.indexOf('--autopilot', app.isPackaged ? 1 : 2)
 const ownsUserData = autopilotArg < 0 && app.requestSingleInstanceLock()
 const logger = createLogger(join(app.getPath('userData'), 'logs'))
 if (ownsUserData) {

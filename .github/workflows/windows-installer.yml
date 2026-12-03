@@ -1,0 +1,38 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [Boda]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: rustup update stable && rustup default stable
+      - run: npm ci --ignore-scripts
+      - run: npm exec -- install-electron
+      - run: cargo test --locked --manifest-path simulation-engine/Cargo.toml -p engine-host --features autopilot
+      - run: npm run build && npm run notices && npm exec -- electron-builder --win nsis --x64 --publish never
+      - name: Check packaged bridge and engine
+        shell: pwsh
+        run: |
+          $release = Get-ChildItem release -Directory | Select-Object -First 1
+          $engine = Join-Path $release.FullName 'win-unpacked/resources/engine/drone-engine.exe'
+          $helpText = & $engine --autopilot --help
+          if ($LASTEXITCODE -ne 0 -or -not ($helpText -match '--unreal-view')) { throw 'Packaged bridge is missing Unreal view support' }
+          $result = '{"id":1,"type":"hello"}' | & $engine | ConvertFrom-Json
+          if (-not $result.ok) { throw 'Packaged engine did not respond' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlazeUAV-windows-x64
+          path: release/*/BlazeUAV-Setup-*.exe
+          if-no-files-found: error

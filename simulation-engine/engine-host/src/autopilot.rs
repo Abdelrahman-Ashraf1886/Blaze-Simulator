@@ -17,6 +17,7 @@ mod px4;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const TWIN_DESTINATION: &str = "127.0.0.1:14680";
+const UNREAL_DESTINATION: &str = "127.0.0.1:14681";
 const SIMULATION_TIMEOUT: Duration = Duration::from_secs(2);
 const DEFAULT_MODEL: &str = include_str!("../../../scripts/release/fixtures/self-check.json");
 const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.json]
@@ -26,6 +27,7 @@ const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.js
   ardupilot-hitl UDP listen address for Simulation on Hardware JSON firmware
   ardupilot-params MODEL.json  Print the matching ArduPilot parameter file
   Add --sensor-profile-applied to ArduPilot runs after loading the parameter file.
+  Add --unreal-view to forward digital twin poses to the local Unreal renderer.
 MODEL.json defines the virtual vehicle, environment, motor channels, and sensor availability.";
 
 #[derive(Deserialize)]
@@ -39,6 +41,8 @@ struct Model {
     sensor_profile: Option<SensorProfile>,
     twin_project_id: Option<String>,
     twin_world_id: Option<TwinWorldId>,
+    #[serde(rename = "visualization")]
+    _visualization: Option<Value>,
 }
 
 #[derive(Clone, Copy, Deserialize, serde::Serialize)]
@@ -256,6 +260,8 @@ impl Plant {
 // slow desktop must never stall the simulator and autopilot exchange.
 struct TwinStream {
     socket: UdpSocket,
+    destination: SocketAddr,
+    unreal_destination: Option<SocketAddr>,
     project_id: String,
     mode: String,
     session_id: String,
@@ -279,11 +285,12 @@ impl TwinStream {
         }
         let socket = UdpSocket::bind("127.0.0.1:0")?;
         socket.set_nonblocking(true)?;
-        socket.connect(destination)?;
         let started = SystemTime::now().duration_since(UNIX_EPOCH)?.as_micros();
         let session_id = format!("{started}-{}", std::process::id());
         Ok(Self {
             socket,
+            destination,
+            unreal_destination: None,
             project_id,
             mode: mode.to_owned(),
             session_id,
@@ -321,7 +328,10 @@ impl TwinStream {
             diagnostic: external_diagnostic(sim.state(), flight, density_kg_m3),
         };
         if let Ok(bytes) = serde_json::to_vec(&packet) {
-            let _ = self.socket.send(&bytes);
+            let _ = self.socket.send_to(&bytes, self.destination);
+            if let Some(destination) = self.unreal_destination {
+                let _ = self.socket.send_to(&bytes, destination);
+            }
         }
     }
 }
@@ -361,12 +371,19 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
             return Ok(());
         }
     }
-    let profile_applied = args
-        .last()
-        .is_some_and(|arg| arg == "--sensor-profile-applied");
-    if profile_applied {
-        args.pop();
-    }
+    let mut profile_applied = false;
+    let mut unreal_view = false;
+    args.retain(|arg| {
+        if arg == "--sensor-profile-applied" {
+            profile_applied = true;
+            false
+        } else if arg == "--unreal-view" {
+            unreal_view = true;
+            false
+        } else {
+            true
+        }
+    });
     if args.is_empty() || args == ["--help"] {
         println!("{HELP}");
         return Ok(());
@@ -390,12 +407,13 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     let twin_world_id = model.twin_world_id;
     let mut plant = Plant::new(model)?;
     if let Some(project_id) = twin_project_id {
-        plant.twin = Some(TwinStream::new(
-            project_id,
-            mode,
-            TWIN_DESTINATION.parse()?,
-            twin_world_id,
-        )?);
+        let mut twin = TwinStream::new(project_id, mode, TWIN_DESTINATION.parse()?, twin_world_id)?;
+        if unreal_view {
+            twin.unreal_destination = Some(UNREAL_DESTINATION.parse()?);
+        }
+        plant.twin = Some(twin);
+    } else if unreal_view {
+        return Err("--unreal-view requires a model exported from a Blaze project".into());
     }
     if !plant.sensors.waypoint_aiding() {
         eprintln!("Waypoint aiding is unavailable in this sensor profile (requires IMU, compass, GPS and a position estimator).");
@@ -570,6 +588,8 @@ mod tests {
     fn digital_twin_receives_pose_and_motor_states_from_the_same_plant() {
         let receiver = UdpSocket::bind("127.0.0.1:0").unwrap();
         receiver.set_read_timeout(Some(SIMULATION_TIMEOUT)).unwrap();
+        let unreal = UdpSocket::bind("127.0.0.1:0").unwrap();
+        unreal.set_read_timeout(Some(SIMULATION_TIMEOUT)).unwrap();
         let mut plant = Plant::new(demo_model().unwrap()).unwrap();
         plant.twin = Some(
             TwinStream::new(
@@ -580,9 +600,13 @@ mod tests {
             )
             .unwrap(),
         );
+        plant.twin.as_mut().unwrap().unreal_destination = Some(unreal.local_addr().unwrap());
         let sample = plant.advance(&[0.2; 4], 4).unwrap();
         let mut bytes = [0; 16_384];
         let len = receiver.recv(&mut bytes).unwrap();
+        let mut unreal_bytes = [0; 16_384];
+        let unreal_len = unreal.recv(&mut unreal_bytes).unwrap();
+        assert_eq!(&bytes[..len], &unreal_bytes[..unreal_len]);
         let packet: Value = serde_json::from_slice(&bytes[..len]).unwrap();
         assert_eq!(packet["projectId"], "project-123");
         assert_eq!(packet["mode"], "px4-sitl");

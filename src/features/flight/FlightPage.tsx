@@ -35,6 +35,7 @@ import { EngineFlightSource, idleFrame } from './EngineFlightSource'
 import { FlightCommandControls, FlightInputSelector, FlightPauseControls } from './FlightControls'
 import { FlightSetup } from './FlightSetup'
 import { FlightViewport } from './FlightViewport'
+import { cameraMount } from './camera-view'
 import { DigitalTwin } from './DigitalTwin'
 import type { AutoCommand, FlightFrame, FlightMode, Px4Sticks } from './frame'
 import { flightCommandActions, flightPause, flightPauseAction, inputBlocker, pauseLabels, selectFlightCommand, type InputBlocker, type PauseReason } from './flight-controls'
@@ -442,6 +443,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
     if (exportPending || !gate.ok || !payload.ok) return
     const { vehicle, propulsion, aero } = payload.payload
     const { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff } = gate.input
+    const mountedCamera = doc.parts.map((part) => cameraMount(doc, geo, part)).find(Boolean)
     const model = {
       vehicleLoad: { vehicle, propulsion, aero },
       flightStart: { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff },
@@ -449,6 +451,14 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
       sensorProfile: autopilotSensors,
       twinProjectId: project.id,
       ...(worldId && { twinWorldId: worldId }),
+      visualization: {
+        camera: mountedCamera ?? { positionM: [doc.frame.motorDiagonal * 0.65, 0, 0.09], quaternion: [0, 0, 0, 1], fovDeg: 60 },
+        ...(world && {
+          groundColor: world.groundColor,
+          obstacleColors: Object.fromEntries(world.props.map(({ obstacle, color }) => [obstacle.id, color])),
+          markings: world.markings,
+        }),
+      },
     }
     setExportPending(true)
     setExportError(undefined)
@@ -469,7 +479,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
     <div className="flex h-full min-h-0 flex-col" data-testid="flight-test">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-[12.5px]">
         <h1 className="mr-2 font-semibold">{project.name} · Flight Simulator</h1>
-        {navigator.userAgent.includes('Linux') && <Button size="sm" disabled={running} onClick={() => setShowTwin(true)}>Open digital twin</Button>}
+        <Button size="sm" disabled={running} onClick={() => setShowTwin(true)}>Open digital twin</Button>
         <label className="flex items-center gap-2">
           Mode
           <select data-testid="flight-mode" className="h-7 rounded-sm border border-line-strong bg-chrome px-2" value={mode}
@@ -518,8 +528,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
           </div>
           {world && <span>{world.description}</span>}
         </div>
-        {navigator.userAgent.includes('Linux') && <PixhawkFirmware />}
-        {navigator.userAgent.includes('Linux') && <details>
+        <PixhawkFirmware />
+        <details>
           <summary className="cursor-pointer">External autopilot sensors</summary>
           <fieldset className="mt-2 flex flex-wrap items-center gap-3">
             <legend className="sr-only">Sensors available to PX4 or ArduPilot</legend>
@@ -536,7 +546,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
           </fieldset>
           {exportError && <p role="alert" className="mt-1 text-fault">{exportError}</p>}
           <p className="mt-1">Match the sensors connected to the simulated Pixhawk. Waypoints in this profile require an IMU, compass, GPS and position estimation.</p>
-        </details>}
+        </details>
 
         <div className="flex flex-wrap items-center gap-x-3">
           <label className="flex items-center gap-1.5">

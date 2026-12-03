@@ -175,10 +175,12 @@ export async function npmBundleDirectories() {
 
 export function rustRuntimePackages() {
   // Follow only normal target edges from the owner of the packaged binary. Proc macros run at compile time.
+  const hostTarget = /^host: (.+)$/m.exec(run('rustc', ['-vV']))?.[1]?.trim()
+  if (!hostTarget) throw new Error('Could not determine the Rust host target')
   const metadata = JSON.parse(run('cargo', [
     'metadata', '--offline', '--locked', '--format-version', '1',
-    '--filter-platform', process.platform === 'linux' ? 'x86_64-unknown-linux-gnu' : 'x86_64-pc-windows-msvc',
-    ...(process.platform === 'linux' ? ['--features', 'engine-host/autopilot'] : []),
+    '--filter-platform', process.env.CARGO_BUILD_TARGET || hostTarget,
+    '--features', 'engine-host/autopilot',
     '--manifest-path', 'simulation-engine/Cargo.toml',
   ], { ...process.env, CARGO_BUILD_JOBS: '1' }))
   const host = metadata.packages.find((pkg) => metadata.workspace_members.includes(pkg.id) &&

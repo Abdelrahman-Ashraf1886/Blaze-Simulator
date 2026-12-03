@@ -1,8 +1,19 @@
-# Linux AppImage and external autopilots
+# Windows and Linux external autopilot simulation
 
 Download the `BlazeUAV-linux-x64` artifact from the [Linux AppImage workflow](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/actions/workflows/linux-appimage.yml) on `Boda`. Extract the artifact ZIP, make the AppImage executable with `chmod +x`, and open it.
 
 Build on Linux x86-64 with Node.js 24 and stable Rust. Run `npm ci --ignore-scripts`, `npm exec -- install-electron`, and `npm run dist:linux`. The AppImage goes under `release/0.8.0/`.
+
+On Windows, download the `BlazeUAV-windows-x64` artifact from the [Windows installer workflow](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/actions/workflows/windows-installer.yml) on `Boda`. The native Windows app includes the same world selector, model export, and digital twin. Run bridge commands in PowerShell using the installed engine. For example, with the default install location:
+
+```powershell
+$engine = Join-Path $env:LOCALAPPDATA 'Programs\Blaze UAV\resources\engine\drone-engine.exe'
+& $engine --autopilot px4-sitl 127.0.0.1:4560 .\blaze-autopilot-model.json
+```
+
+For ArduPilot, use the same `ardupilot-params` and `--sensor-profile-applied` workflow below, substituting `& $engine` for the AppImage command. For serial PX4 HITL on Windows, use the board's COM port, such as `COM3:921600`. If your SITL firmware runs in WSL2, use [mirrored networking](https://learn.microsoft.com/windows/wsl/networking#mirrored-mode-networking) so its IPv4 loopback connection can reach the Windows bridge. Keep the bridge and the desktop viewer on the same host.
+
+For the separate warehouse renderer with onboard RGB/depth recording, see [Unreal renderer setup](../../unreal-renderer/README.md).
 
 ## Pixhawk 6C firmware
 

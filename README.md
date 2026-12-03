@@ -8,7 +8,7 @@ Blaze UAV is a Windows desktop app for designing hobby multicopters and flying t
 
 Windows 11 x64 is the tested platform. The installer and portable build include the simulation engine. Start with the [user guide](documentation/guide/README.md), [installation](documentation/guide/install.md), or [first build](documentation/guide/workshop.md). See the [release notes and verification instructions](documentation/release/README.md) for the Windows build. [Platform decision](documentation/plans/phase-8-quality.md#L65) · [Engine packaging](electron-builder.yml#L30)
 
-The Boda branch provides a Linux x86-64 AppImage and an external autopilot simulation bridge. [Linux and autopilot setup](documentation/guide/linux-autopilot.md)
+The Boda branch provides Windows x64 and Linux x86-64 builds with the external autopilot bridge and digital twin. [Autopilot setup](documentation/guide/linux-autopilot.md) · [Unreal warehouse renderer](unreal-renderer/README.md)
 
 ## Develop the app
 

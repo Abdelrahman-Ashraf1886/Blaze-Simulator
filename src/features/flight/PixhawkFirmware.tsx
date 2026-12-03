@@ -29,7 +29,7 @@ export function PixhawkFirmware() {
           <li className="min-w-0 rounded-sm border border-line px-2 py-2" key={name}>
             <p className="font-semibold text-fg">{name} · {groundStation}</p>
             <a className="text-accent" href={file} target="_blank" rel="noreferrer">Download {target} ({extension})</a>
-            <p className="mt-1">Blaze AppImage arguments</p>
+            <p className="mt-1">Blaze bridge arguments</p>
             <code className="block break-words">{bridge}</code>
             <p className="mt-1">Autopilot SITL command</p>
             <code className="block break-words">{launch}</code>

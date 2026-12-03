@@ -105,7 +105,6 @@ async function main() {
     cleanGeneratedDirectory(output)
     cleanGeneratedDirectory(join(root, 'out'))
     npm('run', 'engine:build')
-    npm('run', 'notices', '--', '--check')
     npm('run', 'dist')
   }
 

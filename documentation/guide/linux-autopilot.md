@@ -4,6 +4,19 @@ Download the `BlazeUAV-linux-x64` artifact from the [Linux AppImage workflow](ht
 
 Build on Linux x86-64 with Node.js 24 and stable Rust. Run `npm ci --ignore-scripts`, `npm exec -- install-electron`, and `npm run dist:linux`. The AppImage goes under `release/0.8.0/`.
 
+## Pixhawk 6C firmware
+
+Blaze lists the two official board downloads under **Flight Simulator → Pixhawk 6C firmware and SITL**. Both board images identify FMUv6C as board ID 56.
+
+| Stack | Board target | Official image |
+| --- | --- | --- |
+| PX4 1.18.0 | `px4_fmu-v6c_default` | [PX4 board firmware](https://github.com/PX4/PX4-Autopilot/releases/download/v1.18.0/px4_fmu-v6c_default.px4) |
+| ArduCopter 4.7.3 | `Pixhawk6C` | [ArduCopter board firmware](https://firmware.ardupilot.org/Copter/stable-4.7.3/Pixhawk6C/arducopter.apj) |
+
+Use the Linux SITL builds of PX4 and ArduCopter while you have no board. The regular board downloads are for hardware. Use the simulator commands below with the corresponding upstream checkout. For ArduPilot, include the sensor parameter file from the next section when using a model with a sensor profile.
+
+PX4 1.18.0's stock FMUv6C configuration omits `pwm_out_sim`. The external PX4 HITL path requires a build that includes that module. PX4 also documents an onboard SIH mode for FMUv6C, which supplies its own physics. For ArduPilot, the stock Pixhawk6C image is ordinary flight firmware. External JSON HITL requires a Simulation on Hardware build with the JSON backend and a supported network transport. This Pixhawk 6C external HITL path has yet to be verified on a board. [PX4 HITL build requirements](https://docs.px4.io/v1.18/en/simulation/hitl) · [PX4 onboard SIH](https://docs.px4.io/v1.18/en/sim_sih/hardware) · [ArduPilot Simulation on Hardware](https://ardupilot.org/dev/docs/sim-on-hardware.html)
+
 ## Mission control
 
 The bridge simulates the vehicle, sends virtual sensor measurements to the autopilot, and advances the physics using the autopilot's motor outputs. Install PX4 or ArduPilot and QGroundControl or Mission Planner separately. Connect the ground station directly to the autopilot's MAVLink telemetry endpoint. Create, upload, execute and monitor autonomous missions in the ground station.

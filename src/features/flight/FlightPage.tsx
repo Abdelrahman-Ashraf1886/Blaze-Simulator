@@ -39,6 +39,7 @@ import { flightCommandActions, flightPause, flightPauseAction, inputBlocker, pau
 import { createDeviceButtonEdges, runDeviceButton } from './device-buttons'
 import { FLIGHT_MODE_LABELS, flightStartWithTuning } from './flight-mode'
 import { FlightModeStatus } from './FlightModeStatus'
+import { PixhawkFirmware } from './PixhawkFirmware'
 import { assemblyThrust, collisionIndicator, instabilityIndicator, layoutIndicator, massIndicator } from './indicators'
 import { conditionsOf, EMPTY_CONDITIONS, enginePayload, flightGate, terrainLandingWarning, type FlightConditions } from './readiness'
 import { rateLoopLabel, sensorSources } from './sensors/settings'
@@ -480,6 +481,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
       </div>
       <div className="shrink-0 space-y-1 border-b border-line px-3 py-2 text-[12px] text-fg-muted">
         <FlightModeStatus frame={frame} />
+        {navigator.userAgent.includes('Linux') && <PixhawkFirmware />}
         {navigator.userAgent.includes('Linux') && <details>
           <summary className="cursor-pointer">External autopilot sensors</summary>
           <fieldset className="mt-2 flex flex-wrap items-center gap-3">

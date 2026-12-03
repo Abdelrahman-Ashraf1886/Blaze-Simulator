@@ -83,6 +83,7 @@ const api: DesktopApiWithRecordings = {
   viewport: {
     savePng: (input) => ipcRenderer.invoke('viewport:savePng', input),
     twinFrame: (projectId) => ipcRenderer.invoke('viewport:twinFrame', projectId),
+    saveAutopilotModel: (json) => ipcRenderer.invoke('viewport:saveAutopilotModel', json),
   },
   assets: {
     list: () => ipcRenderer.invoke('assets:list'),

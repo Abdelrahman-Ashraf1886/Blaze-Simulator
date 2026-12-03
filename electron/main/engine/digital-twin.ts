@@ -2,6 +2,7 @@ import { createSocket } from 'node:dgram'
 import { z } from 'zod'
 import { FlightDiagnosticSchema } from './protocol'
 import type { IpcResult, TwinFrame } from '../../ipc/contract'
+import { TWIN_WORLD_IDS } from '../../../src/domain/twin-worlds'
 
 const port = 14680
 const freshnessMs = 1_500
@@ -12,6 +13,7 @@ const packet = z.strictObject({
   projectId,
   mode: z.enum(['px4-sitl', 'px4-hitl', 'ardupilot-sitl', 'ardupilot-hitl']),
   sessionId: z.string().regex(/^\d{1,24}-\d{1,12}$/),
+  worldId: z.enum(TWIN_WORLD_IDS).optional(),
   diagnostic: FlightDiagnosticSchema,
 })
 
@@ -29,13 +31,13 @@ export function startTwinReceiver() {
     try {
       const result = packet.safeParse(JSON.parse(bytes.toString('utf8')))
       if (!result.success) return
-      const { projectId: id, mode, sessionId, diagnostic } = result.data
+      const { projectId: id, mode, sessionId, worldId, diagnostic } = result.data
       const started = BigInt(sessionId.split('-')[0]!)
       const previous = frames.get(id)
       if (previous && (previous.started > started
         || (previous.frame.sessionId === sessionId && previous.frame.diagnostic.state.steps >= diagnostic.state.steps))) return
       frames.delete(id)
-      frames.set(id, { at: performance.now(), started, frame: { mode, sessionId, diagnostic } })
+      frames.set(id, { at: performance.now(), started, frame: { mode, sessionId, worldId, diagnostic } })
       if (frames.size > maxProjects) {
         const oldest = frames.keys().next()
         if (!oldest.done) frames.delete(oldest.value)

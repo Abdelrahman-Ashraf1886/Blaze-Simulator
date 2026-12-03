@@ -38,6 +38,15 @@ struct Model {
     pwm_range: Option<[u16; 2]>,
     sensor_profile: Option<SensorProfile>,
     twin_project_id: Option<String>,
+    twin_world_id: Option<TwinWorldId>,
+}
+
+#[derive(Clone, Copy, Deserialize, serde::Serialize)]
+#[serde(rename_all = "kebab-case")]
+enum TwinWorldId {
+    Warehouse,
+    Forest,
+    CityStreet,
 }
 
 #[derive(Clone, Copy, Deserialize)]
@@ -250,11 +259,17 @@ struct TwinStream {
     project_id: String,
     mode: String,
     session_id: String,
+    world_id: Option<TwinWorldId>,
     last_sent: Option<Instant>,
 }
 
 impl TwinStream {
-    fn new(project_id: String, mode: &str, destination: SocketAddr) -> Result<Self> {
+    fn new(
+        project_id: String,
+        mode: &str,
+        destination: SocketAddr,
+        world_id: Option<TwinWorldId>,
+    ) -> Result<Self> {
         if !(1..=100).contains(&project_id.len())
             || !project_id
                 .bytes()
@@ -272,6 +287,7 @@ impl TwinStream {
             project_id,
             mode: mode.to_owned(),
             session_id,
+            world_id,
             last_sent: None,
         })
     }
@@ -292,6 +308,8 @@ impl TwinStream {
             project_id: &'a str,
             mode: &'a str,
             session_id: &'a str,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            world_id: Option<TwinWorldId>,
             diagnostic: T,
         }
         let packet = Packet {
@@ -299,6 +317,7 @@ impl TwinStream {
             project_id: &self.project_id,
             mode: &self.mode,
             session_id: &self.session_id,
+            world_id: self.world_id,
             diagnostic: external_diagnostic(sim.state(), flight, density_kg_m3),
         };
         if let Ok(bytes) = serde_json::to_vec(&packet) {
@@ -368,12 +387,14 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     let has_sensor_profile = model.sensor_profile.is_some();
     let mut model = model;
     let twin_project_id = model.twin_project_id.take();
+    let twin_world_id = model.twin_world_id;
     let mut plant = Plant::new(model)?;
     if let Some(project_id) = twin_project_id {
         plant.twin = Some(TwinStream::new(
             project_id,
             mode,
             TWIN_DESTINATION.parse()?,
+            twin_world_id,
         )?);
     }
     if !plant.sensors.waypoint_aiding() {
@@ -555,6 +576,7 @@ mod tests {
                 "project-123".into(),
                 "px4-sitl",
                 receiver.local_addr().unwrap(),
+                Some(TwinWorldId::Forest),
             )
             .unwrap(),
         );
@@ -564,6 +586,7 @@ mod tests {
         let packet: Value = serde_json::from_slice(&bytes[..len]).unwrap();
         assert_eq!(packet["projectId"], "project-123");
         assert_eq!(packet["mode"], "px4-sitl");
+        assert_eq!(packet["worldId"], "forest");
         let state = &packet["diagnostic"]["state"];
         let position = serde_json::from_value::<[f64; 3]>(state["positionM"].clone()).unwrap();
         let quaternion = serde_json::from_value::<[f64; 4]>(state["quaternion"].clone()).unwrap();

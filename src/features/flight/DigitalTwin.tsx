@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { getApi, unwrap } from '@/services/api'
 import type { AssemblyDocument, TwinFrame } from '../../../electron/ipc/contract'
 import type { FrameGeometry } from '@/three/frame-geometry'
+import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { toFlightFrame } from './EngineFlightSource'
 import { FlightViewport } from './FlightViewport'
 import type { FlightFrame, Vec3 } from './frame'
@@ -14,10 +15,10 @@ const labels: Record<TwinFrame['mode'], string> = {
   'ardupilot-hitl': 'ArduPilot HITL',
 }
 
-export function DigitalTwin({ projectId, name, doc, geo, idle, onBack }: {
-  projectId: string; name: string; doc: AssemblyDocument; geo: FrameGeometry; idle: FlightFrame; onBack: () => void
+export function DigitalTwin({ projectId, name, doc, geo, idle, worldId, onBack }: {
+  projectId: string; name: string; doc: AssemblyDocument; geo: FrameGeometry; idle: FlightFrame; worldId?: TwinWorldId; onBack: () => void
 }) {
-  const [view, setView] = useState<{ mode: TwinFrame['mode']; frame: FlightFrame; trail: Vec3[] }>()
+  const [view, setView] = useState<{ mode: TwinFrame['mode']; frame: FlightFrame; trail: Vec3[]; worldId?: TwinWorldId }>()
   const [receiving, setReceiving] = useState(false)
   const [error, setError] = useState<string>()
 
@@ -43,7 +44,7 @@ export function DigitalTwin({ projectId, name, doc, geo, idle, onBack }: {
           if (!previous || Math.hypot(...frame.positionM.map((axis, i) => axis - previous[i]!)) >= 0.1) {
             trail = [...trail.slice(-399), frame.positionM]
           }
-          setView({ mode: packet.mode, frame, trail })
+          setView({ mode: packet.mode, frame, trail, worldId: packet.worldId })
         }
       } catch (cause) {
         if (!active) return
@@ -59,9 +60,11 @@ export function DigitalTwin({ projectId, name, doc, geo, idle, onBack }: {
     }
   }, [projectId])
 
-  return <div className="flex h-full min-h-0 flex-col" data-testid="digital-twin">
+  const activeWorld = view ? view.worldId : worldId
+  return <div className="flex h-full min-h-0 flex-col" data-testid="digital-twin" data-world={activeWorld ?? 'project'}>
     <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line px-3 py-2 text-[12.5px]">
       <h1 className="font-semibold">{name} · Digital twin</h1>
+      <span>{activeWorld ? TWIN_WORLDS[activeWorld].name : 'Project environment'}</span>
       <span role="status">
         {receiving && view ? `${labels[view.mode]} · ${view.frame.timeS.toFixed(1)} s`
           : view ? 'Simulator link idle · Last received pose' : 'Waiting for this project’s simulator'}
@@ -71,7 +74,7 @@ export function DigitalTwin({ projectId, name, doc, geo, idle, onBack }: {
     {error && <p role="alert" className="px-3 py-2 text-fault">{error}</p>}
     {!view && !error && <p className="px-3 py-2 text-[12.5px] text-fg-muted">Start the bridge with this project’s exported autopilot model. Use your ground station to start the mission.</p>}
     <div className="min-h-0 flex-1">
-      <FlightViewport frame={view?.frame ?? idle} doc={doc} geo={geo} projectId={projectId} running={receiving} twinTrail={view?.trail ?? []} />
+      <FlightViewport frame={view?.frame ?? idle} doc={doc} geo={geo} projectId={projectId} running={receiving} twinTrail={view?.trail ?? []} worldId={activeWorld} />
     </div>
   </div>
 }

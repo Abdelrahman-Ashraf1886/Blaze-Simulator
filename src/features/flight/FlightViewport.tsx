@@ -10,6 +10,8 @@ import { PartsModel } from '../workshop/PartsModel'
 import { mountFrames, shapeExtent, subtreeIds, worldMatrix, type AssetBounds } from '../workshop/assembly-ops'
 import { useAssets } from '../workshop/asset-store'
 import { EnvironmentMeshes } from '../workshop/environment/EnvironmentMeshes'
+import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
+import { TwinWorldScene } from './TwinWorldScene'
 import { useComponentIndex } from '../workshop/component-index'
 import { linkedComponent, type ComponentIndex } from '../workshop/links'
 import { PropellerModel } from '@/three/part-models'
@@ -18,6 +20,7 @@ import { FlightTimingProbe, flightTiming } from './flight-timing'
 import { frameToPose, windArrow, type FlightFrame, type Vec3 } from './frame'
 import { integrateRotorAngle, ROTOR_BLUR_THRESHOLD_RADPS, rotorIsBlurred } from './rotor-spin'
 import { readPref, writePref } from '@/lib/prefs'
+import { Button } from '@/components/ui/button'
 import { CameraRig, FlightCameraControls } from './camera-controls'
 import {
   CAMERA_FAR_M, CAMERA_NEAR_M, cameraMount, cameraPrefKey, cameraSettingsFromPref, cameraSettingValid, followSettings,
@@ -27,6 +30,7 @@ import {
 
 const readCameraSettings = (mode: ExteriorMode, starting: CameraSettings) =>
   cameraSettingsFromPref(readPref<unknown>(cameraPrefKey(mode), null), starting)
+const worldOverview = { distanceM: 26, heightM: 25, fovDeg: 55 }
 
 function FlightParts({ frame, doc, geo, hiddenCameraId }: {
   frame: FlightFrame; doc: AssemblyDocument; geo: FrameGeometry; hiddenCameraId?: string
@@ -154,13 +158,14 @@ function WindArrow({ frame, lengthM }: { frame: FlightFrame; lengthM: number }) 
   </group>
 }
 
-type ViewportProps = { frame: FlightFrame; running?: boolean; twinTrail?: Vec3[] } & (
+type ViewportProps = { frame: FlightFrame; running?: boolean; twinTrail?: Vec3[]; worldId?: TwinWorldId } & (
   | { doc: AssemblyDocument; geo: FrameGeometry; projectId?: string; replay?: never }
   | { doc?: never; geo?: never; projectId?: never; replay: { model: ReactNode; environment: ReactNode; follow: CameraSettings } }
 )
 
-export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail }: ViewportProps) {
+export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail, worldId }: ViewportProps) {
   const pose = frameToPose(frame)
+  const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const follow = useMemo(() => replay?.follow ?? followSettings(geo!), [geo, replay])
   const starting = startingCameraSettings(follow)
   const cameraOptions = useMemo(() => ({
@@ -169,6 +174,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
     near: CAMERA_NEAR_M, far: CAMERA_FAR_M, fov: follow.fovDeg,
   }), [follow])
   const [mode, setMode] = useState<CameraMode>('Follow')
+  const [overview, setOverview] = useState(false)
   const [partId, choosePart] = useState('')
   const [prefs, setPrefs] = useState<Record<ExteriorMode, CameraSettings>>(() => ({
     Chase: readCameraSettings('Chase', starting),
@@ -180,7 +186,8 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
   const cameras = useMemo(() => doc?.parts.filter((part) => part.kind === 'camera') ?? [], [doc])
   const part = cameras.find((entry) => entry.id === partId)
   const mount = useMemo(() => part && doc && geo && cameraMount(doc, geo, part), [doc, geo, part])
-  const activeMode = mode === 'FPV' && !mount ? 'Follow' : mode
+  const showOverview = Boolean(world && overview)
+  const activeMode = showOverview || (mode === 'FPV' && !mount) ? 'Follow' : mode
   const settings = isExterior(activeMode) ? prefs[activeMode] : starting
   const pointerMode = activeMode === 'Orbit' || activeMode === 'Fixed' ? activeMode : null
 
@@ -206,7 +213,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
 
   return (
     <div className="flex h-full flex-col">
-      {projectId && <FlightCameraControls mode={activeMode} setMode={setMode} parts={cameras} part={part} choosePart={(id) => {
+      {projectId && <FlightCameraControls mode={activeMode} setMode={(next) => { setOverview(false); setMode(next) }} parts={cameras} part={part} choosePart={(id) => {
         choosePart(id)
         if (mode === 'FPV' && !cameras.some((entry) => entry.id === id && cameraSettingValid('fovDeg', entry.cameraFovDeg))) setMode('Follow')
       }} projectId={projectId} mount={mount} settings={settings} starting={starting} update={(entry, key, value) => {
@@ -217,12 +224,13 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
       <div className="pointer-events-none relative min-h-[240px] flex-1" aria-label="Z-up flight view" data-testid="flight-viewport" data-camera={activeMode}>
         <Canvas camera={cameraOptions} dpr={[1, 2]} fallback={<p className="p-4 text-warn">WebGL is unavailable. Flight diagnostics remain available.</p>}>
           {!replay && flightTiming && <FlightTimingProbe timing={flightTiming} frame={frame} />}
-          <color attach="background" args={['#101215']} />
+          <color attach="background" args={[world?.skyColor ?? '#101215']} />
+          {world && <fog attach="fog" args={[world.skyColor, 32, 170]} />}
           <ambientLight intensity={0.8} />
           <directionalLight position={[3, -2, 5]} intensity={2} />
-          <CameraRig frame={frame} mode={activeMode} running={running} follow={follow} exterior={settings}
+          <CameraRig frame={frame} mode={activeMode} running={running} follow={showOverview ? worldOverview : follow} exterior={settings}
             drag={pointerMode ? drag[pointerMode] ?? initialDrag : initialDrag} mount={mount} />
-          {replay ? replay.environment : <EnvironmentMeshes environment={doc?.environment} />}
+          {replay ? replay.environment : worldId ? <TwinWorldScene worldId={worldId} /> : <EnvironmentMeshes environment={doc?.environment} />}
           {twinTrail && twinTrail.length > 1 && <Line points={twinTrail} color="#65c9ff" lineWidth={1.5} />}
           <group position={pose.position} quaternion={pose.quaternion}>
             {/* Reused workshop models are display-only here; no editor gizmos or picking. */}
@@ -240,6 +248,10 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
             <sphereGeometry args={[0.012, 16, 12]} />
             <meshBasicMaterial color="#d9a03f" depthTest={false} />
           </mesh>
+          {showOverview && <mesh position={pose.position} renderOrder={20}>
+            <ringGeometry args={[0.52, 0.62, 40]} />
+            <meshBasicMaterial color="#54ecff" side={DoubleSide} depthTest={false} />
+          </mesh>}
           {doc && <WindArrow frame={frame} lengthM={doc.frame.motorDiagonal} />}
           <GizmoHelper alignment="bottom-right" margin={[48, 48]}>
             <GizmoViewport disabled axisColors={['#e0605a', '#6fc27a', '#5aa7e0']} labelColor="#101215" />
@@ -253,7 +265,9 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
           }}
           onPointerMove={(event) => moveCamera(event, pointerMode)}
           onLostPointerCapture={() => { pointer.current = null }} />}
-        <p className="pointer-events-none absolute left-3 top-3 text-[12px] text-warn">{replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'} · {activeMode} camera · Amber sphere: CoM</p>
+        {world && <Button className="pointer-events-auto absolute right-3 top-3" size="sm" aria-pressed={showOverview}
+          onClick={() => setOverview((current) => !current)}>World overview</Button>}
+        <p className="pointer-events-none absolute left-3 top-3 text-[12px] text-warn">{replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'} · {showOverview ? 'Overview' : activeMode} camera · Amber sphere: CoM</p>
         {!replay && <p className="pointer-events-none absolute bottom-3 left-3 max-w-[70%] text-[12px] text-muted">Propeller motion blur: translucent discs at ≥{ROTOR_BLUR_THRESHOLD_RADPS.toFixed(1)} rad/s (900 rpm), or sooner at the display’s blade-sampling limit.</p>}
       </div>
     </div>

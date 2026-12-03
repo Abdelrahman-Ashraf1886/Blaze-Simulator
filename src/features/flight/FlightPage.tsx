@@ -11,7 +11,8 @@ import { readFlightDeviceButtons, readInputCalibration, readPref, readRecordRuns
 import { runChecks } from '@/domain/checks'
 import { lowestPoint } from '@/domain/collisions'
 import { terrainHeightAt } from '@/domain/terrain'
-import { getApi } from '@/services/api'
+import { isTwinWorldId, TWIN_WORLDS, TWIN_WORLD_IDS, type TwinWorldId } from '@/domain/twin-worlds'
+import { getApi, unwrap } from '@/services/api'
 import { useProjects } from '@/stores/projects'
 import { useComponents } from '@/stores/components'
 import { useSystem } from '@/stores/system'
@@ -127,6 +128,14 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   const sources = useMemo(() => sensorSources(doc.parts, components), [doc.parts, components])
   const [autopilotSensorOverrides, setAutopilotSensorOverrides] = useState<Partial<AutopilotSensors>>({})
   const [showTwin, setShowTwin] = useState(false)
+  const [exportPending, setExportPending] = useState(false)
+  const [exportError, setExportError] = useState<string>()
+  const worldPref = `flight.world.${project.id}`
+  const [worldId, setWorldId] = useState<TwinWorldId | undefined>(() => {
+    const saved = readPref<unknown>(worldPref, null)
+    return isTwinWorldId(saved) ? saved : undefined
+  })
+  const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const autopilotSensors: AutopilotSensors = {
     imu: sources.flightControllerPartId.length > 0,
     compass: false,
@@ -139,9 +148,10 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   const setConditions = (label: string, patch: Partial<FlightConditions>) =>
     useAssembly.getState().edit(label, (d) => ({ ...d, flight: { ...(d.flight ?? EMPTY_CONDITIONS), ...patch } }))
   // The assembly's engine payload (or what is still missing), then the user's flight conditions on top.
-  const terrainId = doc.environment?.terrain?.assetId
+  const simulationDoc = useMemo(() => world ? { ...doc, environment: world.environment } : doc, [doc, world])
+  const terrainId = simulationDoc.environment?.terrain?.assetId
   const terrain = useTerrainGrid(terrainId)
-  const payload = useMemo(() => enginePayload(doc, geo, components, assets, { terrain }), [doc, geo, components, assets, terrain])
+  const payload = useMemo(() => enginePayload(simulationDoc, geo, components, assets, { terrain }), [simulationDoc, geo, components, assets, terrain])
   const landingWarning = useMemo(() => terrainLandingWarning(payload), [payload])
   const gate = useMemo(() => flightGate(payload, conditions), [payload, conditions])
   const engineBlock = engineState === 'connected' ? null : 'The engine is not connected.'
@@ -428,8 +438,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   }
   const setpoint = mapSticks(pressed, heldHeading)
   const sticks = mapPx4Sticks(pressed)
-  const exportAutopilotModel = () => {
-    if (!gate.ok || !payload.ok) return
+  const exportAutopilotModel = async () => {
+    if (exportPending || !gate.ok || !payload.ok) return
     const { vehicle, propulsion, aero } = payload.payload
     const { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff } = gate.input
     const model = {
@@ -438,18 +448,22 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
       motorChannels: vehicle.motors.map((_, index) => index + 1),
       sensorProfile: autopilotSensors,
       twinProjectId: project.id,
+      ...(worldId && { twinWorldId: worldId }),
     }
-    const url = URL.createObjectURL(new Blob([JSON.stringify(model, null, 2) + '\n'], { type: 'application/json' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'blaze-autopilot-model.json'
-    link.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1_000)
+    setExportPending(true)
+    setExportError(undefined)
+    try {
+      unwrap(await getApi().viewport.saveAutopilotModel(JSON.stringify(model) + '\n'))
+    } catch (error) {
+      setExportError(error instanceof Error ? error.message : 'Could not export the autopilot model.')
+    } finally {
+      setExportPending(false)
+    }
   }
   const blockers = gate.ok ? [] : gate.blockers
   const reason = endReason(frame.ended)
   if (showTwin) {
-    return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} onBack={() => setShowTwin(false)} />
+    return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} onBack={() => setShowTwin(false)} />
   }
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="flight-test">
@@ -488,6 +502,22 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
       </div>
       <div className="shrink-0 space-y-1 border-b border-line px-3 py-2 text-[12px] text-fg-muted">
         <FlightModeStatus frame={frame} />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="flex items-center gap-2">
+            <label htmlFor="flight-world">World</label>
+            <select id="flight-world" className="h-7 rounded-sm border border-line-strong bg-chrome px-2 text-fg" value={worldId ?? ''} disabled={running}
+              onChange={(event) => {
+                const next = isTwinWorldId(event.target.value) ? event.target.value : undefined
+                writePref(worldPref, next ?? null)
+                setWorldId(next)
+                setFrame(idle)
+              }}>
+              <option value="">Project environment</option>
+              {TWIN_WORLD_IDS.map((id) => <option key={id} value={id}>{TWIN_WORLDS[id].name}</option>)}
+            </select>
+          </div>
+          {world && <span>{world.description}</span>}
+        </div>
         {navigator.userAgent.includes('Linux') && <PixhawkFirmware />}
         {navigator.userAgent.includes('Linux') && <details>
           <summary className="cursor-pointer">External autopilot sensors</summary>
@@ -502,8 +532,9 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
                 {autopilotSensorLabels[key]}
               </label>
             )}
-            <Button size="sm" disabled={!gate.ok || running} onClick={exportAutopilotModel}>Export autopilot model</Button>
+            <Button size="sm" disabled={!gate.ok || running || exportPending} onClick={() => void exportAutopilotModel()}>Export autopilot model</Button>
           </fieldset>
+          {exportError && <p role="alert" className="mt-1 text-fault">{exportError}</p>}
           <p className="mt-1">Match the sensors connected to the simulated Pixhawk. Waypoints in this profile require an IMU, compass, GPS and position estimation.</p>
         </details>}
 
@@ -556,7 +587,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
               headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
               setHeldHeading(headingHold.current.headingRad)
             }}>
-            <FlightViewport frame={frame} doc={display} geo={geo} projectId={project.id} running={running} />
+            <FlightViewport frame={!running && frame.timeS === 0 ? idle : frame} doc={display} geo={geo} projectId={project.id} running={running} worldId={worldId} />
           </div>
           <div className="shrink-0 space-y-1 border-t border-line px-3 py-2 text-[12px] text-fg-muted">
             <p>Live engine: this build&apos;s mass, motors, battery and drag, flown by the PX4-style controller. The start and contacts use the project’s ground surface and obstacles.</p>

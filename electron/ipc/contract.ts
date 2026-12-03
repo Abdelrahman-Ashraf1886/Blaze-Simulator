@@ -10,6 +10,7 @@
 import type { Component, ComponentCategory, ComponentInput, SpecValue } from './component-fields'
 import type { ControllerParam, ParamError, TuningOverrides } from '../../src/domain/controller-params'
 import type { SensorSettings } from '../../src/domain/sensors'
+import type { TwinWorldId } from '../../src/domain/twin-worlds'
 export type * from './component-fields'
 import type { FlightSessionEndResult, FlightSessionStartParams, FlightSessionStartResult, FlightSessionStepParams, FlightSessionStepResult, ScenarioConfigParams, ScenarioRequest, ScenarioRunResult, StepTestRunParams, StepTestRunResult } from '../main/engine/protocol'
 
@@ -18,6 +19,7 @@ import type { FlightSessionEndResult, FlightSessionStartParams, FlightSessionSta
 export interface TwinFrame {
   mode: 'px4-sitl' | 'px4-hitl' | 'ardupilot-sitl' | 'ardupilot-hitl'
   sessionId: string
+  worldId?: TwinWorldId
   diagnostic: FlightStepResult['diagnostic']
 }
 
@@ -769,6 +771,7 @@ export const Channels = {
   /** Shows a save dialog in main and writes a PNG of the viewport. */
   viewportSavePng: 'viewport:savePng',
   viewportTwinFrame: 'viewport:twinFrame',
+  viewportSaveAutopilotModel: 'viewport:saveAutopilotModel',
   /** main → renderer push */
   engineStatusChanged: 'engine:statusChanged',
   /** Loads a vehicle into the engine and drops it in the given environment. */
@@ -877,6 +880,7 @@ export interface DesktopApi {
   }
   viewport: {
     twinFrame(projectId: string): Promise<IpcResult<TwinFrame | null>>
+    saveAutopilotModel(json: string): Promise<IpcResult<{ path: string } | null>>
     /** PNG bytes and a proposed file name; resolves to null when the user cancels. */
     savePng(input: { bytes: Uint8Array; name: string }): Promise<IpcResult<{ path: string } | null>>
   }

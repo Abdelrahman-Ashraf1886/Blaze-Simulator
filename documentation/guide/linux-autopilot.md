@@ -27,6 +27,10 @@ In Blaze UAV, open the vehicle's **Flight Simulator**, expand **External autopil
 
 After exporting, choose **Open digital twin** in that project's Flight Simulator. Start the bridge with the exported JSON, then connect the ground station and run the mission there. Blaze displays the live position, attitude, propeller motion, and recent flight path in the project's 3D environment. Use the Follow, Chase, Orbit, or Fixed cameras to inspect the flight. The ground station remains the source for mission status, arming checks, and commands.
 
+Choose **Warehouse**, **Forest**, or **City streets** in the Flight Simulator's **World** selector before exporting the model. Each preset includes a clear start area, a ground surface, and collision geometry for the main obstacles. Select **World overview** for a wider camera and a cyan marker around the multirotor. The warehouse has an open top for visibility. Tree crowns use simplified collision envelopes. Pavement markings and facade details are decorative. These are stylized worlds in the Blaze renderer.
+
+The selection applies to the flight and its autopilot export while preserving the saved workshop environment. The digital twin uses the world reported by the running bridge. To fly a different world, select it, export again, and restart the bridge with the new model. Waypoints remain in the autopilot's mission planner.
+
 The desktop and bridge use a local telemetry link. Keep them on the same Linux computer and re-export the model after changing the assembly or environment. When the bridge stops, the viewer holds the last pose and marks the link idle. Older exports and the built-in demo still run without the viewer. Export the project again to pair its bridge with the 3D view.
 
 The model's `motorChannels` array maps each Blaze motor, in vehicle definition order, to a one-based autopilot output channel. Check output order and rotation against the simulated airframe. ArduPilot's default `pwmRange` is 1000–2000 µs. PX4 accepts an optional `home` object with `latitudeDeg`, `longitudeDeg`, and `altitudeM` (AMSL). ArduPilot gets its geographic origin from its own configuration.

@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { thirdPartyNoticesPath } from './notices'
 import { checkComputer, formatComputerCheck, releaseLaunchOptions, selfCheckPath } from './self-check'
-import { ASSET_SCHEME, Channels, type AssetInfo, type GpuPreference, type IpcResult } from '../ipc/contract'
+import { ASSET_SCHEME, Channels, MAX_ASSET_BYTES, type AssetInfo, type GpuPreference, type IpcResult } from '../ipc/contract'
 import { createDataOverviewHandler, createDataSafetyHandlers, createDiagnosticsHandlers, createGraphicsHandlers, createHandlers, createIpcGuard, createRecordingCsvHandler, createRecordingHandlers, createRecordingVerifyHandlers, createTerrainHandlers, flightStartForView, flightStepForView, handlePrintReportPdf, importTerrain } from '../ipc/handlers'
 import { createRecordingCsvExporter } from './telemetry/csv'
 import { RecordingStore } from './telemetry/store'
@@ -481,6 +481,25 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
   handle(Channels.viewportTwinFrame, (_event, projectId: unknown) => {
     twinReceiver ??= startTwinReceiver()
     return twinReceiver.read(projectId)
+  })
+  handle(Channels.viewportSaveAutopilotModel, async (event, json: unknown): Promise<IpcResult<{ path: string } | null>> => {
+    if (typeof json !== 'string' || !json.length || Buffer.byteLength(json) > MAX_ASSET_BYTES) {
+      return { ok: false, error: { code: 'VALIDATION', message: 'The autopilot model is empty or too large.' } }
+    }
+    const win = BrowserWindow.fromWebContents(event.sender)
+    const options = {
+      title: 'Export autopilot model',
+      defaultPath: join(app.getPath('documents'), 'blaze-autopilot-model.json'),
+      filters: [{ name: 'Blaze autopilot model', extensions: ['json'] }],
+    }
+    const picked = await (win ? dialog.showSaveDialog(win, options) : dialog.showSaveDialog(options))
+    if (picked.canceled || !picked.filePath) return { ok: true, data: null }
+    try {
+      const path = await writeConfirmedFile(picked.filePath, '.json', (target) => writeFile(target, json, 'utf8'))
+      return { ok: true, data: { path } }
+    } catch (error) {
+      return { ok: false, error: { code: 'INTERNAL', message: `Could not export the model: ${(error as Error).message}` } }
+    }
   })
   handle(Channels.viewportSavePng, async (event, payload: unknown): Promise<IpcResult<{ path: string } | null>> => {
     const parsed = savePngSchema.safeParse(payload)

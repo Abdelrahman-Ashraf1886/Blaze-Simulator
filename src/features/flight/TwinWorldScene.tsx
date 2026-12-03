@@ -1,0 +1,58 @@
+import { memo } from 'react'
+import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
+
+export const TwinWorldScene = memo(function TwinWorldScene({ worldId }: { worldId: TwinWorldId }) {
+  const world = TWIN_WORLDS[worldId]
+  return <>
+    <mesh position-z={-0.004}>
+      <planeGeometry args={[260, 260]} />
+      <meshStandardMaterial color={world.groundColor} roughness={0.95} />
+    </mesh>
+    {world.markings.map((mark, i) => <mesh key={mark.id} position={[...mark.center, 0]} renderOrder={i + 1}>
+      <planeGeometry args={mark.size} />
+      <meshStandardMaterial color={mark.color} roughness={0.9} depthWrite={false}
+        polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-4} />
+    </mesh>)}
+    {world.props.map(({ obstacle, kind, center, color, size }) => {
+      const [width, depth, height] = size
+      const round = obstacle.type === 'cylinder'
+      return <group key={obstacle.id} position={center}>
+        {kind === 'canopy' ? [
+          { position: [0, 0, -height * 0.08] as const, scale: [width * 0.48, width * 0.44, height * 0.38] as const },
+          { position: [width * 0.14, -width * 0.13, height * 0.12] as const, scale: [width * 0.31, width * 0.32, height * 0.31] as const },
+          { position: [-width * 0.13, width * 0.08, height * 0.19] as const, scale: [width * 0.29, width * 0.34, height * 0.29] as const },
+        ].map(({ position, scale }, index) => <mesh key={index} position={position} scale={scale}>
+          <icosahedronGeometry args={[1, 1]} />
+          <meshStandardMaterial color={color} roughness={1} flatShading />
+        </mesh>) : <mesh rotation-x={round ? Math.PI / 2 : 0}>
+          {round ? <cylinderGeometry args={[width / 2, width / 2, height, 16]} /> : <boxGeometry args={size} />}
+          <meshStandardMaterial color={color} roughness={0.85} />
+        </mesh>}
+        {kind === 'building' && Array.from({ length: Math.floor(height / 3) }, (_, floor) => {
+          const z = -height / 2 + 1.8 + floor * 3
+          return <group key={floor} position-z={z}>
+            {[-1, 1].map((side) => <group key={side}>
+              <mesh position-y={side * (depth / 2 + 0.014)}>
+                <boxGeometry args={[width * 0.82, 0.025, 1.05]} />
+                <meshStandardMaterial color="#354956" roughness={0.43} metalness={0.3} />
+              </mesh>
+              <mesh position-x={side * (width / 2 + 0.014)}>
+                <boxGeometry args={[0.025, depth * 0.82, 1.05]} />
+                <meshStandardMaterial color="#405664" roughness={0.43} metalness={0.3} />
+              </mesh>
+            </group>)}
+          </group>
+        })}
+        {kind === 'rack' && [-1, 1].flatMap((side) => [-1.4, 0, 1.4].map((z) =>
+          <mesh key={`${side}-${z}`} position={[0, side * (depth / 2 + 0.015), z]}>
+            <boxGeometry args={[width * 0.96, 0.03, 0.16]} />
+            <meshStandardMaterial color="#d69a49" />
+          </mesh>))}
+        {kind === 'post' && <mesh position-z={height / 2 - 0.14}>
+          <sphereGeometry args={[width * 0.47, 10, 8]} />
+          <meshStandardMaterial color="#f0e7c6" emissive="#715b30" />
+        </mesh>}
+      </group>
+    })}
+  </>
+})

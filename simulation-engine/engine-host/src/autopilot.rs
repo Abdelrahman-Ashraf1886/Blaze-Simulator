@@ -1,4 +1,4 @@
-use crate::flight_session::external_plant;
+use crate::flight_session::{external_diagnostic, external_plant};
 use engine_core::aero::BodyDrag;
 use engine_core::flight::Flight;
 use engine_core::propulsion::Propulsion;
@@ -11,11 +11,12 @@ use std::ffi::OsString;
 use std::fs;
 use std::io::ErrorKind;
 use std::net::{SocketAddr, TcpListener, UdpSocket};
-use std::time::Duration;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 mod px4;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
+const TWIN_DESTINATION: &str = "127.0.0.1:14680";
 const SIMULATION_TIMEOUT: Duration = Duration::from_secs(2);
 const DEFAULT_MODEL: &str = include_str!("../../../scripts/release/fixtures/self-check.json");
 const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.json]
@@ -36,6 +37,7 @@ struct Model {
     home: Option<Home>,
     pwm_range: Option<[u16; 2]>,
     sensor_profile: Option<SensorProfile>,
+    twin_project_id: Option<String>,
 }
 
 #[derive(Clone, Copy, Deserialize)]
@@ -125,6 +127,8 @@ struct Plant {
     home: Home,
     pwm_range: [u16; 2],
     sensors: SensorProfile,
+    density_kg_m3: f64,
+    twin: Option<TwinStream>,
 }
 
 impl Plant {
@@ -139,7 +143,8 @@ impl Plant {
             .map(BodyDrag::from_json)
             .transpose()
             .map_err(describe)?;
-        let (sim, flight) = external_plant(model.flight_start, &vehicle, &propulsion, aero)?;
+        let (sim, flight, density_kg_m3) =
+            external_plant(model.flight_start, &vehicle, &propulsion, aero)?;
         let mut unique = model.motor_channels.clone();
         unique.sort_unstable();
         unique.dedup();
@@ -175,6 +180,8 @@ impl Plant {
             home,
             pwm_range,
             sensors: model.sensor_profile.unwrap_or_default(),
+            density_kg_m3,
+            twin: None,
         })
     }
 
@@ -219,6 +226,9 @@ impl Plant {
         {
             return Err("non-finite virtual sensor sample".into());
         }
+        if let Some(twin) = &mut self.twin {
+            twin.publish(&self.sim, &self.flight, self.density_kg_m3);
+        }
         Ok(sample)
     }
 
@@ -230,6 +240,70 @@ impl Plant {
             .into());
         }
         Ok(())
+    }
+}
+
+// Visualization runs on a separate, best-effort loopback channel. A closed or
+// slow desktop must never stall the simulator and autopilot exchange.
+struct TwinStream {
+    socket: UdpSocket,
+    project_id: String,
+    mode: String,
+    session_id: String,
+    last_sent: Option<Instant>,
+}
+
+impl TwinStream {
+    fn new(project_id: String, mode: &str, destination: SocketAddr) -> Result<Self> {
+        if !(1..=100).contains(&project_id.len())
+            || !project_id
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
+        {
+            return Err("invalid twinProjectId".into());
+        }
+        let socket = UdpSocket::bind("127.0.0.1:0")?;
+        socket.set_nonblocking(true)?;
+        socket.connect(destination)?;
+        let started = SystemTime::now().duration_since(UNIX_EPOCH)?.as_micros();
+        let session_id = format!("{started}-{}", std::process::id());
+        Ok(Self {
+            socket,
+            project_id,
+            mode: mode.to_owned(),
+            session_id,
+            last_sent: None,
+        })
+    }
+
+    fn publish(&mut self, sim: &Simulation, flight: &Flight, density_kg_m3: f64) {
+        let now = Instant::now();
+        if self
+            .last_sent
+            .is_some_and(|last| now.duration_since(last) < Duration::from_millis(33))
+        {
+            return;
+        }
+        self.last_sent = Some(now);
+        #[derive(serde::Serialize)]
+        #[serde(rename_all = "camelCase")]
+        struct Packet<'a, T> {
+            version: u8,
+            project_id: &'a str,
+            mode: &'a str,
+            session_id: &'a str,
+            diagnostic: T,
+        }
+        let packet = Packet {
+            version: 1,
+            project_id: &self.project_id,
+            mode: &self.mode,
+            session_id: &self.session_id,
+            diagnostic: external_diagnostic(sim.state(), flight, density_kg_m3),
+        };
+        if let Ok(bytes) = serde_json::to_vec(&packet) {
+            let _ = self.socket.send(&bytes);
+        }
     }
 }
 
@@ -292,7 +366,16 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
         demo_model()?
     };
     let has_sensor_profile = model.sensor_profile.is_some();
-    let plant = Plant::new(model)?;
+    let mut model = model;
+    let twin_project_id = model.twin_project_id.take();
+    let mut plant = Plant::new(model)?;
+    if let Some(project_id) = twin_project_id {
+        plant.twin = Some(TwinStream::new(
+            project_id,
+            mode,
+            TWIN_DESTINATION.parse()?,
+        )?);
+    }
     if !plant.sensors.waypoint_aiding() {
         eprintln!("Waypoint aiding is unavailable in this sensor profile (requires IMU, compass, GPS and a position estimator).");
     }
@@ -461,6 +544,39 @@ mod tests {
     use mavlink::{peek_reader::PeekReader, MavHeader};
     use std::net::TcpStream;
     use std::thread;
+
+    #[test]
+    fn digital_twin_receives_pose_and_motor_states_from_the_same_plant() {
+        let receiver = UdpSocket::bind("127.0.0.1:0").unwrap();
+        receiver.set_read_timeout(Some(SIMULATION_TIMEOUT)).unwrap();
+        let mut plant = Plant::new(demo_model().unwrap()).unwrap();
+        plant.twin = Some(
+            TwinStream::new(
+                "project-123".into(),
+                "px4-sitl",
+                receiver.local_addr().unwrap(),
+            )
+            .unwrap(),
+        );
+        let sample = plant.advance(&[0.2; 4], 4).unwrap();
+        let mut bytes = [0; 16_384];
+        let len = receiver.recv(&mut bytes).unwrap();
+        let packet: Value = serde_json::from_slice(&bytes[..len]).unwrap();
+        assert_eq!(packet["projectId"], "project-123");
+        assert_eq!(packet["mode"], "px4-sitl");
+        let state = &packet["diagnostic"]["state"];
+        let position = serde_json::from_value::<[f64; 3]>(state["positionM"].clone()).unwrap();
+        let quaternion = serde_json::from_value::<[f64; 4]>(state["quaternion"].clone()).unwrap();
+        for (actual, expected) in position
+            .into_iter()
+            .zip(sample.state.position_m)
+            .chain(quaternion.into_iter().zip(sample.state.quaternion))
+        {
+            assert!((actual - expected).abs() < 1e-12);
+        }
+        assert_eq!(packet["diagnostic"]["motors"].as_array().unwrap().len(), 4);
+        assert_eq!(packet["diagnostic"]["motors"][0]["throttle"], 0.2);
+    }
 
     #[test]
     fn ardupilot_removes_horizontal_aiding_for_missing_heading_or_estimator() {

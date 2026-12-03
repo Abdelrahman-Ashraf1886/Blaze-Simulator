@@ -15,6 +15,12 @@ import type { FlightSessionEndResult, FlightSessionStartParams, FlightSessionSta
 
 // ---- Domain types -----------------------------------------------------------
 
+export interface TwinFrame {
+  mode: 'px4-sitl' | 'px4-hitl' | 'ardupilot-sitl' | 'ardupilot-hitl'
+  sessionId: string
+  diagnostic: FlightStepResult['diagnostic']
+}
+
 export const FRAME_TYPES = ['quad-x', 'hex-x', 'octo-x'] as const
 export type FrameType = (typeof FRAME_TYPES)[number]
 
@@ -762,6 +768,7 @@ export const Channels = {
   componentsImportPack: 'components:importPack',
   /** Shows a save dialog in main and writes a PNG of the viewport. */
   viewportSavePng: 'viewport:savePng',
+  viewportTwinFrame: 'viewport:twinFrame',
   /** main → renderer push */
   engineStatusChanged: 'engine:statusChanged',
   /** Loads a vehicle into the engine and drops it in the given environment. */
@@ -869,6 +876,7 @@ export interface DesktopApi {
     importPack(): Promise<IpcResult<{ imported: number; skipped: number } | null>>
   }
   viewport: {
+    twinFrame(projectId: string): Promise<IpcResult<TwinFrame | null>>
     /** PNG bytes and a proposed file name; resolves to null when the user cancels. */
     savePng(input: { bytes: Uint8Array; name: string }): Promise<IpcResult<{ path: string } | null>>
   }

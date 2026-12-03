@@ -184,6 +184,19 @@ impl<'a> From<&'a StepLoads> for DiagnosticLoads<'a> {
     }
 }
 
+#[cfg(feature = "autopilot")]
+pub(crate) fn external_diagnostic(state: SimState, flight: &Flight, rho: f64) -> impl Serialize + '_ {
+    Diagnostic {
+        state,
+        motors: flight.motors(),
+        battery: flight.battery(),
+        loads: flight.loads().into(),
+        air_density_kg_m3: rho,
+        control: None,
+        flight_loop: None,
+    }
+}
+
 fn diagnostic(s: &Session) -> Diagnostic<'_> {
     let state = s.sim.state();
     let flight = s.controller.flight();
@@ -356,14 +369,13 @@ pub(crate) fn external_plant(
     vehicle: &Vehicle,
     propulsion: &Propulsion,
     aero: Option<BodyDrag>,
-) -> Result<(Simulation, Flight), String> {
+) -> Result<(Simulation, Flight, f64), String> {
     let params: StartParams = serde_json::from_value(params).map_err(|error| error.to_string())?;
     if params.controller.is_some() || params.gains.is_some()
         || params.sample_every_steps.is_some() || params.sensors.is_some() {
         return Err("external simulation accepts physics settings only".into());
     }
     build_plant(0, &params, vehicle, propulsion, aero)
-        .map(|(sim, flight, _)| (sim, flight))
         .map_err(|response| response.into_line())
 }
 

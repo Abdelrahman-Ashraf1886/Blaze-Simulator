@@ -21,7 +21,13 @@ PX4 1.18.0's stock FMUv6C configuration omits `pwm_out_sim`. The external PX4 HI
 
 The bridge simulates the vehicle, sends virtual sensor measurements to the autopilot, and advances the physics using the autopilot's motor outputs. Install PX4 or ArduPilot and QGroundControl or Mission Planner separately. Connect the ground station directly to the autopilot's MAVLink telemetry endpoint. Create, upload, execute and monitor autonomous missions in the ground station.
 
-In Blaze UAV, open the vehicle's **Flight Simulator**, expand **External autopilot sensors**, and check the inputs available on your simulated Pixhawk. Confirm the compass setting explicitly. Choose **Export autopilot model**, then append the JSON path to the bridge command. Without a model argument the bridge loads a demo Quad X and flat ground. Monitor the external simulation through the ground station's map and telemetry.
+In Blaze UAV, open the vehicle's **Flight Simulator**, expand **External autopilot sensors**, and check the inputs available on your simulated Pixhawk. Confirm the compass setting explicitly. Choose **Export autopilot model**, then append the JSON path to the bridge command. Without a model argument the bridge loads a demo Quad X and flat ground.
+
+### View the mission in 3D
+
+After exporting, choose **Open digital twin** in that project's Flight Simulator. Start the bridge with the exported JSON, then connect the ground station and run the mission there. Blaze displays the live position, attitude, propeller motion, and recent flight path in the project's 3D environment. Use the Follow, Chase, Orbit, or Fixed cameras to inspect the flight. The ground station remains the source for mission status, arming checks, and commands.
+
+The desktop and bridge use a local telemetry link. Keep them on the same Linux computer and re-export the model after changing the assembly or environment. When the bridge stops, the viewer holds the last pose and marks the link idle. Older exports and the built-in demo still run without the viewer. Export the project again to pair its bridge with the 3D view.
 
 The model's `motorChannels` array maps each Blaze motor, in vehicle definition order, to a one-based autopilot output channel. Check output order and rotation against the simulated airframe. ArduPilot's default `pwmRange` is 1000–2000 µs. PX4 accepts an optional `home` object with `latitudeDeg`, `longitudeDeg`, and `altitudeM` (AMSL). ArduPilot gets its geographic origin from its own configuration.
 

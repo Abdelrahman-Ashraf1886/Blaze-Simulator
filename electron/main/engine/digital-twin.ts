@@ -1,0 +1,61 @@
+import { createSocket } from 'node:dgram'
+import { z } from 'zod'
+import { FlightDiagnosticSchema } from './protocol'
+import type { IpcResult, TwinFrame } from '../../ipc/contract'
+
+const port = 14680
+const freshnessMs = 1_500
+const maxProjects = 16
+const projectId = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/)
+const packet = z.strictObject({
+  version: z.literal(1),
+  projectId,
+  mode: z.enum(['px4-sitl', 'px4-hitl', 'ardupilot-sitl', 'ardupilot-hitl']),
+  sessionId: z.string().regex(/^\d{1,24}-\d{1,12}$/),
+  diagnostic: FlightDiagnosticSchema,
+})
+
+export function startTwinReceiver() {
+  const socket = createSocket('udp4')
+  const frames = new Map<string, { at: number; started: bigint; frame: TwinFrame }>()
+  let failed = false
+  socket.on('error', () => {
+    failed = true
+    frames.clear()
+    socket.close()
+  })
+  socket.on('message', (bytes, sender) => {
+    if (sender.address !== '127.0.0.1' || bytes.length > 16_384) return
+    try {
+      const result = packet.safeParse(JSON.parse(bytes.toString('utf8')))
+      if (!result.success) return
+      const { projectId: id, mode, sessionId, diagnostic } = result.data
+      const started = BigInt(sessionId.split('-')[0]!)
+      const previous = frames.get(id)
+      if (previous && (previous.started > started
+        || (previous.frame.sessionId === sessionId && previous.frame.diagnostic.state.steps >= diagnostic.state.steps))) return
+      frames.delete(id)
+      frames.set(id, { at: performance.now(), started, frame: { mode, sessionId, diagnostic } })
+      if (frames.size > maxProjects) {
+        const oldest = frames.keys().next()
+        if (!oldest.done) frames.delete(oldest.value)
+      }
+    } catch {
+      // Ignore malformed telemetry and keep receiving.
+    }
+  })
+  socket.bind(port, '127.0.0.1', () => socket.unref())
+  return {
+    read(input: unknown): IpcResult<TwinFrame | null> {
+      const parsed = projectId.safeParse(input)
+      if (!parsed.success) return { ok: false, error: { code: 'VALIDATION', message: 'Invalid project ID.' } }
+      if (failed) return { ok: false, error: { code: 'INTERNAL', message: 'Could not listen for the digital twin on UDP port 14680.' } }
+      const stored = frames.get(parsed.data)
+      if (!stored || performance.now() - stored.at > freshnessMs) return { ok: true, data: null }
+      return { ok: true, data: stored.frame }
+    },
+    close() {
+      if (!failed) socket.close()
+    },
+  }
+}

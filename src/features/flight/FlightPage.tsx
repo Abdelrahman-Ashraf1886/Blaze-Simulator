@@ -34,6 +34,7 @@ import { EngineFlightSource, idleFrame } from './EngineFlightSource'
 import { FlightCommandControls, FlightInputSelector, FlightPauseControls } from './FlightControls'
 import { FlightSetup } from './FlightSetup'
 import { FlightViewport } from './FlightViewport'
+import { DigitalTwin } from './DigitalTwin'
 import type { AutoCommand, FlightFrame, FlightMode, Px4Sticks } from './frame'
 import { flightCommandActions, flightPause, flightPauseAction, inputBlocker, pauseLabels, selectFlightCommand, type InputBlocker, type PauseReason } from './flight-controls'
 import { createDeviceButtonEdges, runDeviceButton } from './device-buttons'
@@ -125,6 +126,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   const conditions = conditionsOf(doc)
   const sources = useMemo(() => sensorSources(doc.parts, components), [doc.parts, components])
   const [autopilotSensorOverrides, setAutopilotSensorOverrides] = useState<Partial<AutopilotSensors>>({})
+  const [showTwin, setShowTwin] = useState(false)
   const autopilotSensors: AutopilotSensors = {
     imu: sources.flightControllerPartId.length > 0,
     compass: false,
@@ -435,6 +437,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
       flightStart: { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff },
       motorChannels: vehicle.motors.map((_, index) => index + 1),
       sensorProfile: autopilotSensors,
+      twinProjectId: project.id,
     }
     const url = URL.createObjectURL(new Blob([JSON.stringify(model, null, 2) + '\n'], { type: 'application/json' }))
     const link = document.createElement('a')
@@ -445,10 +448,14 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   }
   const blockers = gate.ok ? [] : gate.blockers
   const reason = endReason(frame.ended)
+  if (showTwin) {
+    return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} onBack={() => setShowTwin(false)} />
+  }
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="flight-test">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-[12.5px]">
         <h1 className="mr-2 font-semibold">{project.name} · Flight Simulator</h1>
+        {navigator.userAgent.includes('Linux') && <Button size="sm" disabled={running} onClick={() => setShowTwin(true)}>Open digital twin</Button>}
         <label className="flex items-center gap-2">
           Mode
           <select data-testid="flight-mode" className="h-7 rounded-sm border border-line-strong bg-chrome px-2" value={mode}

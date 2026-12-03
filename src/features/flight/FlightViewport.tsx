@@ -1,6 +1,6 @@
 import '@/three/setup'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { GizmoHelper, GizmoViewport, Html } from '@react-three/drei'
+import { GizmoHelper, GizmoViewport, Html, Line } from '@react-three/drei'
 import { Suspense, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { DoubleSide, Quaternion, Vector3, type Group, type Mesh } from 'three'
 import type { AssemblyDocument, AssemblyPart, Spin } from '../../../electron/ipc/contract'
@@ -15,7 +15,7 @@ import { linkedComponent, type ComponentIndex } from '../workshop/links'
 import { PropellerModel } from '@/three/part-models'
 import { toSI, type Unit } from '@/domain/units'
 import { FlightTimingProbe, flightTiming } from './flight-timing'
-import { frameToPose, windArrow, type FlightFrame } from './frame'
+import { frameToPose, windArrow, type FlightFrame, type Vec3 } from './frame'
 import { integrateRotorAngle, ROTOR_BLUR_THRESHOLD_RADPS, rotorIsBlurred } from './rotor-spin'
 import { readPref, writePref } from '@/lib/prefs'
 import { CameraRig, FlightCameraControls } from './camera-controls'
@@ -154,12 +154,12 @@ function WindArrow({ frame, lengthM }: { frame: FlightFrame; lengthM: number }) 
   </group>
 }
 
-type ViewportProps = { frame: FlightFrame; running?: boolean } & (
+type ViewportProps = { frame: FlightFrame; running?: boolean; twinTrail?: Vec3[] } & (
   | { doc: AssemblyDocument; geo: FrameGeometry; projectId?: string; replay?: never }
   | { doc?: never; geo?: never; projectId?: never; replay: { model: ReactNode; environment: ReactNode; follow: CameraSettings } }
 )
 
-export function FlightViewport({ frame, doc, geo, projectId, running = false, replay }: ViewportProps) {
+export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail }: ViewportProps) {
   const pose = frameToPose(frame)
   const follow = useMemo(() => replay?.follow ?? followSettings(geo!), [geo, replay])
   const starting = startingCameraSettings(follow)
@@ -223,6 +223,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
           <CameraRig frame={frame} mode={activeMode} running={running} follow={follow} exterior={settings}
             drag={pointerMode ? drag[pointerMode] ?? initialDrag : initialDrag} mount={mount} />
           {replay ? replay.environment : <EnvironmentMeshes environment={doc?.environment} />}
+          {twinTrail && twinTrail.length > 1 && <Line points={twinTrail} color="#65c9ff" lineWidth={1.5} />}
           <group position={pose.position} quaternion={pose.quaternion}>
             {/* Reused workshop models are display-only here; no editor gizmos or picking. */}
             <group raycast={() => null}>
@@ -252,7 +253,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
           }}
           onPointerMove={(event) => moveCamera(event, pointerMode)}
           onLostPointerCapture={() => { pointer.current = null }} />}
-        <p className="pointer-events-none absolute left-3 top-3 text-[12px] text-warn">{replay ? 'Recorded flight' : 'Live engine'} · {activeMode} camera · Amber sphere: CoM</p>
+        <p className="pointer-events-none absolute left-3 top-3 text-[12px] text-warn">{replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'} · {activeMode} camera · Amber sphere: CoM</p>
         {!replay && <p className="pointer-events-none absolute bottom-3 left-3 max-w-[70%] text-[12px] text-muted">Propeller motion blur: translucent discs at ≥{ROTOR_BLUR_THRESHOLD_RADPS.toFixed(1)} rad/s (900 rpm), or sooner at the display’s blade-sampling limit.</p>}
       </div>
     </div>

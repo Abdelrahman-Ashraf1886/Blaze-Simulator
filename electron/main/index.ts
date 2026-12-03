@@ -31,6 +31,7 @@ import engineManifest from '../../simulation-engine/Cargo.toml?raw'
 import { ConflictError, createRepositories } from './db/repositories'
 import { dropTest } from './engine/drop-test'
 import { flightEnd } from './engine/flight-session'
+import { startTwinReceiver } from './engine/digital-twin'
 import { scenarioRun } from './engine/scenario-run'
 import { stepTest } from './engine/step-test'
 import { EngineSupervisor } from './engine/supervisor'
@@ -86,6 +87,7 @@ let engine: EngineSupervisor | null = null
 let recordingCsv: ReturnType<typeof createRecordingCsvExporter> | undefined
 let recorder: SessionRecorder | undefined
 let mainWindow: BrowserWindow | null = null
+let twinReceiver: ReturnType<typeof startTwinReceiver> | undefined
 let restartRequested = false
 
 if (autopilotArg >= 0) {
@@ -476,6 +478,10 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       return { ok: false, error: { code: 'INTERNAL', message: 'The pack could not be read. See application log.' } }
     }
   })
+  handle(Channels.viewportTwinFrame, (_event, projectId: unknown) => {
+    twinReceiver ??= startTwinReceiver()
+    return twinReceiver.read(projectId)
+  })
   handle(Channels.viewportSavePng, async (event, payload: unknown): Promise<IpcResult<{ path: string } | null>> => {
     const parsed = savePngSchema.safeParse(payload)
     if (!parsed.success) {
@@ -688,6 +694,7 @@ app.on('before-quit', (event) => {
 // The database must outlive the windows: closing a window runs its unload handler,
 // which saves the last edit synchronously. `will-quit` fires after all windows closed.
 app.on('will-quit', () => {
+  twinReceiver?.close()
   shutdownHullWorkers()
   if (db?.open) db.close()
   db = null

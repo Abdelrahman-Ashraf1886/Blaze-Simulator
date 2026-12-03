@@ -80,7 +80,10 @@ const api: DesktopApiWithRecordings = {
     exportPack: (ids, name) => ipcRenderer.invoke('components:exportPack', { ids, name }),
     importPack: () => ipcRenderer.invoke('components:importPack'),
   },
-  viewport: { savePng: (input) => ipcRenderer.invoke('viewport:savePng', input) },
+  viewport: {
+    savePng: (input) => ipcRenderer.invoke('viewport:savePng', input),
+    twinFrame: (projectId) => ipcRenderer.invoke('viewport:twinFrame', projectId),
+  },
   assets: {
     list: () => ipcRenderer.invoke('assets:list'),
     import: () => ipcRenderer.invoke('assets:import'),

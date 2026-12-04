@@ -9,6 +9,8 @@ import { promisify } from 'node:util'
 const run = promisify(execFile)
 const host = '127.0.0.1'
 const telemetryPort = 5760
+const simulationRateHz = 500 // Two 1 ms Blaze steps per virtual sensor update.
+const flightLoopRateHz = 250 // ArduCopter requires gyro updates above 1.8× this rate.
 const base = 'https://firmware.ardupilot.org/Tools/MissionPlanner/sitl/CopterStable/'
 // Windows x64 Mission Planner build from ArduPilot 7881f7523ec89641bd8b12da40573f7bf38ea9d1.
 const files = [
@@ -84,7 +86,27 @@ export class WindowsSitl {
       await writeFile(model, json, 'utf8')
       const engine = this.engine()
       const { stdout } = await run(engine, ['--autopilot', 'ardupilot-params', model], { windowsHide: true, timeout: 15_000, signal })
-      await writeFile(join(cwd, 'defaults.parm'), 'FRAME_CLASS,1\nFRAME_TYPE,1\nSIM_RATE_HZ,400\n' + stdout, 'ascii')
+      const modelData = JSON.parse(json)
+      const capacityC: unknown = modelData.vehicleLoad?.propulsion?.battery?.capacityC
+      // Match ArduPilot's Copter SITL calibration defaults for the sensors
+      // present in this profile. Secondary IMUs are deliberately absent.
+      const defaults = [
+        'FRAME_CLASS,1', 'FRAME_TYPE,1', 'BATT_MONITOR,4',
+        `SIM_RATE_HZ,${simulationRateHz}`, `SCHED_LOOP_RATE,${flightLoopRateHz}`,
+        'COMPASS_OFS_X,5', 'COMPASS_OFS_Y,13', 'COMPASS_OFS_Z,-18',
+        ...['X', 'Y', 'Z'].flatMap((axis) => [
+          `INS_ACCOFFS_${axis},0.001`, `INS_ACCSCAL_${axis},1.001`,
+          `INS_ACC2OFFS_${axis},0`, `INS_ACC2SCAL_${axis},1`,
+          `INS_ACC3OFFS_${axis},0`, `INS_ACC3SCAL_${axis},1`,
+        ]),
+        ...[1, 2, 3, 4].flatMap((channel) => [
+          `RC${channel}_MIN,1000`, `RC${channel}_MAX,2000`, `RC${channel}_TRIM,1500`,
+        ]),
+      ]
+      if (typeof capacityC === 'number' && Number.isFinite(capacityC) && capacityC > 0) {
+        defaults.push(`BATT_CAPACITY,${Math.round(capacityC / 3.6)}`)
+      }
+      await writeFile(join(cwd, 'defaults.parm'), [...defaults, stdout].join('\n'), 'ascii')
       signal.throwIfAborted()
 
       const bridge = this.launch(session, 'Blaze bridge', engine,
@@ -99,7 +121,7 @@ export class WindowsSitl {
       })
       await this.waitFor(session, () => bridgeReady, 'The Blaze physics bridge did not start.')
       const copter = this.launch(session, 'ArduCopter', binary,
-        ['--model', 'JSON:' + host, '--rate', '400', '--defaults', 'defaults.parm', '--serial0', 'tcp:5760'], cwd)
+        ['--model', 'JSON:' + host, '--rate', String(simulationRateHz), '--defaults', 'defaults.parm', '--serial0', 'tcp:5760'], cwd)
       let serialReady = false
       let copterOutput = ''
       copter.stderr?.on('data', (chunk: Buffer) => {

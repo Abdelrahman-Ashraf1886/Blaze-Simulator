@@ -148,7 +148,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
   const autopilotSensors: AutopilotSensors = {
     imu: windowsSitlAvailable || sources.flightControllerPartId.length > 0,
-    compass: false,
+    compass: windowsSitlAvailable && sources.flightControllerPartId.length > 0,
     barometer: sources.flightControllerPartId.length > 0,
     gps: sources.gpsPartId.length > 0,
     positionEstimator: true,

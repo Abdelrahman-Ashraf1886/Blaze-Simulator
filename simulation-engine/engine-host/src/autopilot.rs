@@ -508,6 +508,19 @@ fn servo_frame(bytes: &[u8]) -> Option<ServoFrame<'_>> {
     })
 }
 
+fn ardupilot_timestamp_after(previous_s: f64, steps: usize) -> f64 {
+    // ArduPilot truncates the difference between consecutive JSON timestamps
+    // to whole microseconds. Round up one representable float when needed
+    // so a nominal 4 ms frame cannot arrive as 3999 µs.
+    let elapsed_us = (steps as f64 * DEFAULT_DT_S * 1e6).round();
+    let timestamp = previous_s + elapsed_us / 1e6;
+    if (timestamp - previous_s) * 1e6 < elapsed_us {
+        timestamp.next_up()
+    } else {
+        timestamp
+    }
+}
+
 fn ardupilot(mut plant: Plant, socket: UdpSocket) -> Result<()> {
     socket.set_read_timeout(Some(SIMULATION_TIMEOUT))?;
     eprintln!("Waiting for ArduPilot JSON at {}", socket.local_addr()?);
@@ -516,6 +529,7 @@ fn ardupilot(mut plant: Plant, socket: UdpSocket) -> Result<()> {
     let mut last_count = None;
     let mut last_packet = String::new();
     let mut residual = 0.0;
+    let mut wire_timestamp_s = 0.0;
     loop {
         let (len, from) = match socket.recv_from(&mut bytes) {
             Err(error)
@@ -569,8 +583,9 @@ fn ardupilot(mut plant: Plant, socket: UdpSocket) -> Result<()> {
         }
         let sample = plant.advance(&throttle, steps)?;
         let battery = plant.flight.battery();
+        wire_timestamp_s = ardupilot_timestamp_after(wire_timestamp_s, steps);
         let packet = json!({
-            "timestamp":sample.state.time_s,
+            "timestamp":wire_timestamp_s,
             "imu":{"gyro":sample.gyro,"accel_body":sample.accel},
             "position":sample.position,"velocity":sample.velocity,"quaternion":sample.quaternion,
             "battery":{"voltage":battery.voltage_v,"current":battery.current_a}
@@ -671,6 +686,19 @@ mod tests {
     }
 
     #[test]
+    fn ardupilot_four_millisecond_frames_survive_firmware_clock_conversion() {
+        let mut wire_s = 0.0;
+        let mut firmware_us = 0;
+        for _ in 0..15_000 {
+            let next_s = ardupilot_timestamp_after(wire_s, 4);
+            firmware_us = (firmware_us as f64 + (next_s - wire_s) * 1e6) as u64;
+            wire_s = next_s;
+        }
+        assert_eq!(firmware_us, 60_000_000);
+        assert!((wire_s - 60.0).abs() < 1e-8);
+    }
+
+    #[test]
     fn ardupilot_json_replies_to_virtual_outputs_and_repeats_duplicate_frames() {
         let plant = Plant::new(demo_model().unwrap()).unwrap();
         let server = UdpSocket::bind("127.0.0.1:0").unwrap();
@@ -695,12 +723,13 @@ mod tests {
         assert_eq!(first["quaternion"].as_array().unwrap().len(), 4);
         assert_eq!(exchange(&request), first);
         request[4..8].copy_from_slice(&1_u32.to_le_bytes());
-        assert_eq!(exchange(&request)["timestamp"], 0.005);
+        let second = exchange(&request)["timestamp"].as_f64().unwrap();
+        assert!((second - 0.005).abs() < 1e-14);
         request[2..4].copy_from_slice(&1200_u16.to_le_bytes());
         request[4..8].copy_from_slice(&2_u32.to_le_bytes());
-        assert_eq!(exchange(&request)["timestamp"], 0.005);
+        assert_eq!(exchange(&request)["timestamp"], second);
         request[4..8].copy_from_slice(&3_u32.to_le_bytes());
-        assert_eq!(exchange(&request)["timestamp"], 0.006);
+        assert!((exchange(&request)["timestamp"].as_f64().unwrap() - 0.006).abs() < 1e-14);
         request[4..8].copy_from_slice(&0_u32.to_le_bytes());
         client.send(&request).unwrap();
         assert!(worker.join().unwrap().contains("counter reset"));

@@ -6,7 +6,9 @@ Open a flight-ready Quad X project, choose a world and check the simulated senso
 
 In Mission Planner, choose **TCP**, click **Connect**, and enter `127.0.0.1` and port `5760`. Use Mission Planner to plan and run the mission. Select **Stop SITL** in Blaze to end the session. Each start uses a new simulated vehicle state. The runtime is cached for reuse. WSL is needed only for the separate manual WSL workflow below.
 
-The Windows launcher enables the simulated Pixhawk IMU by default because this ArduCopter build needs it to boot. To test a waypoint mission, enable Compass, GPS, Position estimation and the height source you intend to use. To test loss of navigation aiding, stop SITL, change the sensor selection, and start again.
+The Windows launcher enables the simulated Pixhawk IMU by default because this ArduCopter build needs it to boot. A project with a flight controller starts with its virtual compass and barometer selected. To test a waypoint mission, also enable GPS and Position estimation. To test loss of navigation aiding, stop SITL, change the sensor selection, and start again.
+
+The managed launcher uses 500 Hz simulated sensor updates and a 250 Hz ArduCopter flight loop. It initializes only the virtual IMU and applies the project's virtual battery capacity. Give the compass, barometer and EKF time to initialize after starting.
 
 See the [architecture roadmap inventory](architecture-roadmap.md) for validation status and the next gates.
 

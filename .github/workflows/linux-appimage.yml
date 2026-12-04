@@ -20,6 +20,7 @@ jobs:
       - run: rustup update stable && rustup default stable
       - run: npm ci --ignore-scripts
       - run: npm exec -- install-electron
+      - run: cargo test --locked --manifest-path simulation-engine/Cargo.toml -p engine-core sim::tests
       - run: cargo test --locked --manifest-path simulation-engine/Cargo.toml -p engine-host --features autopilot
       - run: npm run dist:linux
       - name: Check the AppImage and its engine

@@ -58,34 +58,33 @@ fn rejects_bad_config() {
 #[test]
 fn free_fall_matches_half_g_t_squared() {
     let v = asymmetric_vehicle();
-    let mut sim = Simulation::new(&v, SimConfig::default()).unwrap();
-    let start = sim.state().com_m;
-    let z0 = start[2];
-    run(&mut sim, 1000, |_| BodyInput::default());
-    let s = sim.state();
-    let t = s.time_s;
-    assert_eq!(s.steps, 1000);
-    assert!((t - 1.0).abs() < 1e-15);
+    for rate in [250, 500, 1000, 2000] {
+        let dt_s = 1.0 / rate as f64;
+        let mut sim = Simulation::new(&v, SimConfig { dt_s, ..SimConfig::default() }).unwrap();
+        let start = sim.state().com_m;
+        run(&mut sim, rate, |_| BodyInput::default());
+        let s = sim.state();
+        let t = s.time_s;
+        assert_eq!(s.steps, rate);
+        assert!((t - 1.0).abs() < 1e-15);
 
-    let vz = s.linear_velocity_mps[2];
-    assert!((vz + G * t).abs() < 1e-12 * G * t, "v = {vz}, expected {}", -G * t);
+        let vz = s.linear_velocity_mps[2];
+        let velocity_error = (vz + G * t).abs();
+        assert!(velocity_error < 1e-12 * G * t, "v = {vz}, expected {}", -G * t);
 
-    let dz = s.com_m[2] - z0;
-    let exact = -0.5 * G * t * t;
-    // rapier splits each step into 4 substeps (IntegrationParameters::
-    // num_solver_iterations, default 4), so the symplectic-Euler step is
-    // h = dt/4 and the error is ½ g t h: 1.23 mm at 1 s.
-    let h = SimConfig::default().dt_s / 4.0;
-    let bound = 0.5 * G * t * h;
-    let err = (dz - exact).abs();
-    eprintln!("free fall 1 s: dz = {dz} m, ½gt² = {exact} m, |error| = {err:e} m, bound {bound:e} m");
-    assert!(err <= bound * (1.0 + 1e-9), "error {err:e} exceeds the symplectic-Euler bound {bound:e}");
-    // The discrete solution itself: z_N = −g h² N(N+1)/2 with N = 4000 substeps.
-    let n = 4000.0;
-    assert!((dz + G * h * h * n * (n + 1.0) / 2.0).abs() < 1e-12, "not symplectic Euler: {dz}");
-    // No sideways drift and no rotation.
-    assert!((s.com_m[0] - start[0]).abs() < 1e-12 && s.linear_velocity_mps[0] == 0.0);
-    assert_eq!(s.angular_velocity_radps, [0.0; 3]);
+        let dz = s.com_m[2] - start[2];
+        let exact = -0.5 * G * t * t;
+        // Rapier uses four solver substeps by default. The expected position
+        // error is proportional to dt and halves whenever the rate doubles.
+        let h = dt_s / 4.0;
+        let expected_error = 0.5 * G * t * h;
+        let position_error = (dz - exact).abs();
+        eprintln!("free fall {rate} Hz, 1 s: position error {position_error:e} m, velocity error {velocity_error:e} m/s");
+        assert!((position_error - expected_error).abs() < 1e-12, "unexpected free-fall error at {rate} Hz");
+        assert!((s.com_m[0] - start[0]).abs() < 1e-12 && s.linear_velocity_mps[0] == 0.0);
+        assert!((s.com_m[1] - start[1]).abs() < 1e-12 && s.linear_velocity_mps[1] == 0.0);
+        assert_eq!(s.angular_velocity_radps, [0.0; 3]);
+    }
 }
 
 /// A body-frame force of m·g along +Z exactly cancels gravity: the vehicle hovers.

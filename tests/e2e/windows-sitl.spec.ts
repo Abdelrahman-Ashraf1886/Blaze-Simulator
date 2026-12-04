@@ -51,6 +51,8 @@ test('SITL button starts native ArduCopter, the live twin and a Mission Planner 
     await expect(twin).toBeVisible({ timeout: 120_000 })
     await waitForTelemetry()
     await expect(twin.getByRole('status')).toContainText('ArduPilot SITL', { timeout: 30_000 })
+    await waitForTelemetry()
+    await expect(twin.getByRole('status')).toContainText('ArduPilot SITL')
     await twin.getByRole('button', { name: 'Stop SITL' }).click()
     await expect(page.getByRole('button', { name: 'SITL', exact: true })).toBeEnabled()
     await expect.poll(async () => {

@@ -91,7 +91,7 @@ export class WindowsSitl {
       // Match ArduPilot's Copter SITL calibration defaults for the sensors
       // present in this profile. Secondary IMUs are deliberately absent.
       const defaults = [
-        'FRAME_CLASS,1', 'FRAME_TYPE,1', 'BATT_MONITOR,4',
+        'FRAME_CLASS,1', 'FRAME_TYPE,1', 'BATT_MONITOR,4', 'SERIAL1_PROTOCOL,2',
         `SIM_RATE_HZ,${simulationRateHz}`, `SCHED_LOOP_RATE,${flightLoopRateHz}`,
         'COMPASS_OFS_X,5', 'COMPASS_OFS_Y,13', 'COMPASS_OFS_Z,-18',
         ...['X', 'Y', 'Z'].flatMap((axis) => [
@@ -120,13 +120,17 @@ export class WindowsSitl {
         physicsConnected ||= bridgeOutput.includes('ArduPilot JSON connected from')
       })
       await this.waitFor(session, () => bridgeReady, 'The Blaze physics bridge did not start.')
-      const copter = this.launch(session, 'ArduCopter', binary,
-        ['--model', 'JSON:' + host, '--rate', String(simulationRateHz), '--defaults', 'defaults.parm', '--serial0', 'tcp:5760'], cwd)
+      // The upstream Windows build exits when a client disconnects from SERIAL0.
+      // Use its secondary MAVLink UART at the same Mission Planner TCP port.
+      const copter = this.launch(session, 'ArduCopter', binary, [
+        '--model', 'JSON:' + host, '--rate', String(simulationRateHz), '--defaults', 'defaults.parm',
+        '--serial0', 'none', '--serial1', `tcp:${telemetryPort}`,
+      ], cwd)
       let serialReady = false
       let copterOutput = ''
       copter.stderr?.on('data', (chunk: Buffer) => {
         copterOutput = (copterOutput + chunk.toString()).slice(-1024)
-        serialReady ||= copterOutput.includes('SERIAL0 on TCP port 5760')
+        serialReady ||= copterOutput.includes(`SERIAL1 on TCP port ${telemetryPort}`)
       })
       await this.waitFor(session, () => serialReady && physicsConnected, 'ArduCopter did not connect to Blaze physics and open the Mission Planner port.')
       session.ready = true

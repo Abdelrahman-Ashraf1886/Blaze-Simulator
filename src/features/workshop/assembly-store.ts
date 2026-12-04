@@ -77,11 +77,11 @@ export function createAssemblyStore(api: () => DesktopApi = getApi, opts: Assemb
       return { ...doc!, projectId: projectId!, baseRevision }
     }
 
-    const save = async (): Promise<void> => {
+    const save = async (): Promise<boolean> => {
       clearTimer()
       while (inFlight) await inFlight
       const { projectId, doc, saveState } = get()
-      if (!dirty || !projectId || !doc || saveState === 'conflict') return
+      if (!dirty || !projectId || !doc || saveState === 'conflict') return false
       dirty = false
       set({ saveState: 'saving' })
       inFlight = api()
@@ -95,6 +95,7 @@ export function createAssemblyStore(api: () => DesktopApi = getApi, opts: Assemb
         })
       await inFlight
       if (dirty && get().saveState !== 'error') schedule()
+      return true
     }
 
     const schedule = () => {
@@ -172,7 +173,12 @@ export function createAssemblyStore(api: () => DesktopApi = getApi, opts: Assemb
         commit(entry.doc, [...past, { doc, label: entry.label }], future.slice(1))
       },
 
-      flush: save,
+      async flush() {
+        for (let pass = 0; pass < 3; pass++) {
+          const didSave = await save()
+          if (!inFlight && (!didSave || get().saveState !== 'dirty')) break
+        }
+      },
 
       flushSync() {
         const { projectId, doc, saveState } = get()

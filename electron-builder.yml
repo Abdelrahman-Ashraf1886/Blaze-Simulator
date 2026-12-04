@@ -16,20 +16,28 @@ electronFuses:
   onlyLoadAppFromAsar: true
   enableEmbeddedAsarIntegrityValidation: true
 files:
-  - out/**
-  - package.json
-  - '!**/*.map'
-  - '!**/{test,tests,__tests__,scripts,docs,documentation,src}/**'
-  - '!**/*.{test,spec}.{js,cjs,mjs,ts,cts,mts}'
-  - '!node_modules/better-sqlite3/{deps,build}/**'
-  - '!node_modules/better-sqlite3/binding.gyp'
+  - &appOutput 'out/**'
+  - &appMetadata 'package.json'
+  - &excludeMaps '!**/*.map'
+  - &excludeDevDirs '!**/{test,tests,__tests__,scripts,docs,documentation,src}/**'
+  - &excludeSpecs '!**/*.{test,spec}.{js,cjs,mjs,ts,cts,mts}'
+  - &excludeSqliteBuild '!node_modules/better-sqlite3/{deps,build}/**'
+  - &excludeSqliteGyp '!node_modules/better-sqlite3/binding.gyp'
 extraResources:
   - from: build/notices/THIRD-PARTY-NOTICES.txt
     to: notices/THIRD-PARTY-NOTICES.txt
   - from: scripts/release/fixtures/self-check.json
     to: build/self-check/self-check.json
 win:
+  # Platform-specific file lists replace the top-level list.
   files:
+    - *appOutput
+    - *appMetadata
+    - *excludeMaps
+    - *excludeDevDirs
+    - *excludeSpecs
+    - *excludeSqliteBuild
+    - *excludeSqliteGyp
     - '!node_modules/better-sqlite3/prebuilds/!(win32-x64.node)'
   asarUnpack:
     - node_modules/better-sqlite3/prebuilds/win32-x64.node
@@ -48,6 +56,13 @@ win:
   signAndEditExecutable: true
 linux:
   files:
+    - *appOutput
+    - *appMetadata
+    - *excludeMaps
+    - *excludeDevDirs
+    - *excludeSpecs
+    - *excludeSqliteBuild
+    - *excludeSqliteGyp
     - '!node_modules/better-sqlite3/prebuilds/!(linux-x64.node)'
   asarUnpack:
     - node_modules/better-sqlite3/prebuilds/linux-x64.node

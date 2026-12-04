@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createConnection } from 'node:net'
 import { dirname, join } from 'node:path'
+import { unrealViewerArgs } from './local-unreal'
 import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 
@@ -163,8 +164,7 @@ export class WindowsSitl {
     }
     if (session.viewer) throw new Error('The Unreal viewer is already open.')
     session.viewerError = undefined
-    const args = [`-BlazeModel=${session.modelPath}`, '-windowed', '-ResX=1280', '-ResY=720']
-    if (capture) args.push('-BlazeCapture', `-BlazeOutput=${join(this.root, 'captures')}`)
+    const args = unrealViewerArgs(session.modelPath, capture ? join(this.root, 'captures') : undefined)
     await new Promise<void>((resolve, reject) => {
       const viewer = spawn(executable, args, { cwd: dirname(executable), stdio: 'ignore', signal: session.abort.signal })
       session.viewer = viewer

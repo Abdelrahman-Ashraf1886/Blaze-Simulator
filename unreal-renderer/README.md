@@ -2,9 +2,11 @@
 
 This Unreal Engine 5.6 C++ project displays a live Blaze flight in **Warehouse**, **Forest**, and **City streets**. Rust and Rapier own vehicle motion and collision. The viewer reconstructs each preset's floor, obstacles, and markings from the same model used by the physics bridge. The aircraft preview uses a simplified body and the exported motor positions. A configured Blaze camera supplies the sensor mount and vertical field of view. Other projects get a forward-facing mount.
 
-## Open from Windows SITL
+## Open from Flight Simulator on Windows
 
-Package the project in Unreal Engine 5.6 for Windows. Keep the complete packaged folder together. In Blaze, select a supported world, press **SITL**, and select **Open Unreal Engine 5 view** in Digital Twin. Choose the viewer executable inside the package's **BlazeUnreal/Binaries/Win64** directory. Blaze passes the same session model to the viewer. The **Record RGB and depth in Unreal** checkbox writes captures to `%APPDATA%/Blaze UAV/sitl/captures`. The viewer closes with SITL.
+Package the project in Unreal Engine 5.6 for Windows. Keep the complete packaged folder together. In Blaze **Flight Simulator**, select a supported world and choose **Open Unreal Engine 5 view** for a local flight. For ArduCopter, press **SITL** first and then use the same Unreal control. Choose the executable inside the package's **BlazeUnreal/Binaries/Win64** directory. Blaze sends poses from the active flight to the Unreal window. Keep local keyboard controls focused in Blaze and use Mission Planner for SITL commands.
+
+The SITL **Record RGB and depth in Unreal** checkbox writes captures to `%APPDATA%/Blaze UAV/sitl/captures`. The viewer closes with the SITL session. Local flights forward poses to Unreal and keep the existing desktop recording controls.
 
 To package from PowerShell on a machine with Unreal Engine 5.6 and its Windows C++ toolchain:
 

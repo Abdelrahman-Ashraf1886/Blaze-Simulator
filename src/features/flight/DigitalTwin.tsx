@@ -94,7 +94,7 @@ export function DigitalTwin({ projectId, name, doc, geo, idle, worldId, managedS
   const activeWorld = view ? view.worldId : worldId
   return <div className="flex h-full min-h-0 flex-col" data-testid="digital-twin" data-world={activeWorld ?? 'project'}>
     <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line px-3 py-2 text-[12.5px]">
-      <h1 className="font-semibold">{name} · Digital twin</h1>
+      <h1 className="font-semibold">{name} · Flight Simulator</h1>
       <span>{activeWorld ? TWIN_WORLDS[activeWorld].name : 'Project environment'}</span>
       <span role="status">
         {receiving && view ? `${labels[view.mode]} · ${view.frame.timeS.toFixed(1)} s`

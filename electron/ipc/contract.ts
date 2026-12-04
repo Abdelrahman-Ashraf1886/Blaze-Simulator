@@ -772,6 +772,8 @@ export const Channels = {
   viewportSavePng: 'viewport:savePng',
   viewportStartSitl: 'viewport:startSitl',
   viewportOpenUnreal: 'viewport:openUnreal',
+  viewportLocalUnrealStatus: 'viewport:localUnrealStatus',
+  viewportCloseLocalUnreal: 'viewport:closeLocalUnreal',
   viewportStopSitl: 'viewport:stopSitl',
   viewportSitlStatus: 'viewport:sitlStatus',
   viewportTwinFrame: 'viewport:twinFrame',
@@ -884,7 +886,9 @@ export interface DesktopApi {
   }
   viewport: {
     startSitl(json: string): Promise<IpcResult<null>>
-    openUnreal(capture: boolean): Promise<IpcResult<boolean>>
+    localUnrealStatus(): Promise<IpcResult<{ open: boolean; error?: string }>>
+    closeLocalUnreal(): Promise<IpcResult<null>>
+    openUnreal(capture: boolean, model?: string): Promise<IpcResult<boolean>>
     stopSitl(): Promise<IpcResult<null>>
     sitlStatus(): Promise<IpcResult<{ running: boolean; error?: string; unrealOpen: boolean; viewerError?: string }>>
     twinFrame(projectId: string): Promise<IpcResult<TwinFrame | null>>

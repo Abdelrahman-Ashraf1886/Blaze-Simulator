@@ -46,6 +46,8 @@ test('SITL button starts native ArduCopter, the live twin and a Mission Planner 
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
     await page.locator('#flight-world').selectOption('warehouse')
+    await expect(page.getByRole('button', { name: 'Open digital twin' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Open Unreal Engine 5 view' })).toBeEnabled()
     await page.getByRole('button', { name: 'SITL', exact: true }).click()
     const twin = page.getByTestId('digital-twin')
     await expect(twin).toBeVisible({ timeout: 120_000 })

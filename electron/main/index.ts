@@ -5,6 +5,7 @@ import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { LocalUnrealView } from './local-unreal'
 import { WindowsSitl } from './windows-sitl'
 import { thirdPartyNoticesPath } from './notices'
 import { checkComputer, formatComputerCheck, releaseLaunchOptions, selfCheckPath } from './self-check'
@@ -90,6 +91,7 @@ let recorder: SessionRecorder | undefined
 let mainWindow: BrowserWindow | null = null
 let twinReceiver: ReturnType<typeof startTwinReceiver> | undefined
 let restartRequested = false
+const localUnreal = new LocalUnrealView(join(app.getPath('userData'), 'unreal'))
 const sitl = new WindowsSitl(join(app.getPath('userData'), 'sitl'), engineBinaryPath)
 
 if (autopilotArg >= 0) {
@@ -490,32 +492,49 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     }
     try {
       twinReceiver ??= startTwinReceiver()
+      localUnreal.stop()
       await sitl.start(json)
       return { ok: true, data: null }
     } catch (error) {
       return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
     }
   })
-  handle(Channels.viewportOpenUnreal, async (event, capture: unknown): Promise<IpcResult<boolean>> => {
+  handle(Channels.viewportOpenUnreal, async (event, capture: unknown, model?: unknown): Promise<IpcResult<boolean>> => {
+    if (model !== undefined && (typeof model !== 'string' || Buffer.byteLength(model) > MAX_ASSET_BYTES)) {
+      return { ok: false, error: { code: 'VALIDATION', message: 'Invalid local flight model.' } }
+    }
+    if (model !== undefined && sitl.status().running) {
+      return { ok: false, error: { code: 'VALIDATION', message: 'Open Unreal from the running SITL session.' } }
+    }
     if (typeof capture !== 'boolean') return { ok: false, error: { code: 'VALIDATION', message: 'Invalid capture setting.' } }
     const win = BrowserWindow.fromWebContents(event.sender)
+    const windows = process.platform === 'win32'
     const options: OpenDialogOptions = {
-      title: 'Choose BlazeUnreal.exe in BlazeUnreal/Binaries/Win64',
+      title: windows ? 'Choose the viewer in BlazeUnreal/Binaries/Win64' : 'Choose the viewer in BlazeUnreal/Binaries/Linux',
       properties: ['openFile'],
-      filters: [{ name: 'Windows executable', extensions: ['exe'] }],
+      ...(windows && { filters: [{ name: 'Windows executable', extensions: ['exe'] }] }),
     }
     const picked = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options))
     if (picked.canceled || !picked.filePaths[0]) return { ok: true, data: false }
     const executable = picked.filePaths[0]
-    if (!/[\\/]Binaries[\\/]Win64[\\/]BlazeUnreal(?:-Win64-(?:Shipping|Development))?\.exe$/i.test(executable)) {
-      return { ok: false, error: { code: 'VALIDATION', message: 'Choose the viewer executable inside BlazeUnreal/Binaries/Win64.' } }
+    const viewerPath = windows
+      ? /[\\/]Binaries[\\/]Win64[\\/]BlazeUnreal(?:-Win64-(?:Shipping|Development))?\.exe$/i
+      : /\/Binaries\/Linux\/BlazeUnreal(?:-Linux-(?:Shipping|Development))?$/
+    if (!viewerPath.test(executable)) {
+      return { ok: false, error: { code: 'VALIDATION', message: 'Choose the viewer executable inside the packaged BlazeUnreal/Binaries directory.' } }
     }
     try {
-      await sitl.openUnrealViewer(executable, capture)
+      if (typeof model === 'string') await localUnreal.open(executable, model, capture)
+      else await sitl.openUnrealViewer(executable, capture)
       return { ok: true, data: true }
     } catch (error) {
       return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
     }
+  })
+  handle(Channels.viewportLocalUnrealStatus, () => ({ ok: true, data: localUnreal.status() }))
+  handle(Channels.viewportCloseLocalUnreal, () => {
+    localUnreal.stop()
+    return { ok: true, data: null }
   })
   handle(Channels.viewportStopSitl, (): IpcResult<null> => {
     sitl.stop()
@@ -715,8 +734,19 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
   })
 
   handle(Channels.engineDropTest, (_event, payload) => dropTest(engine!, payload))
-  handle(Channels.engineFlightStart, (_event, payload) => flightStartForView(engine!, payload, recorder))
-  handle(Channels.engineFlightStep, (_event, payload) => flightStepForView(engine!, payload, recorder))
+  handle(Channels.engineFlightStart, async (_event, payload) => {
+    const result = await flightStartForView(engine!, payload, recorder)
+    if (result.ok) {
+      localUnreal.reset()
+      localUnreal.publish(result.data.diagnostic)
+    }
+    return result
+  })
+  handle(Channels.engineFlightStep, async (_event, payload) => {
+    const result = await flightStepForView(engine!, payload, recorder)
+    if (result.ok) localUnreal.publish(result.data.diagnostic)
+    return result
+  })
   handle(Channels.engineFlightEnd, () => flightEnd(engine!, recorder))
   handle(Channels.engineScenarioRun, (_event, payload) => scenarioRun(engine!, payload, recorder))
   handle(Channels.engineStepTest, (_event, payload) => stepTest(engine!, payload, recorder))
@@ -739,6 +769,7 @@ app.on('window-all-closed', () => app.quit())
 
 let quitting = false
 app.on('before-quit', (event) => {
+  localUnreal.stop()
   sitl.stop()
   if (quitting || !engine) return
   event.preventDefault()

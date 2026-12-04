@@ -128,7 +128,27 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   const conditions = conditionsOf(doc)
   const sources = useMemo(() => sensorSources(doc.parts, components), [doc.parts, components])
   const [autopilotSensorOverrides, setAutopilotSensorOverrides] = useState<Partial<AutopilotSensors>>({})
-  const [showTwin, setShowTwin] = useState(false)
+  const [localUnrealOpen, setLocalUnrealOpen] = useState(false)
+  const [localUnrealError, setLocalUnrealError] = useState<string>()
+  const [openingLocalUnreal, setOpeningLocalUnreal] = useState(false)
+  const ownsLocalUnreal = useRef(false)
+  useEffect(() => () => {
+    if (ownsLocalUnreal.current) void getApi().viewport.closeLocalUnreal()
+    ownsLocalUnreal.current = false
+  }, [project.id])
+  useEffect(() => {
+    if (!localUnrealOpen) return
+    let active = true
+    const timer = setInterval(() => {
+      void getApi().viewport.localUnrealStatus().then((result) => {
+        if (!active) return
+        const status = unwrap(result)
+        setLocalUnrealOpen(status.open)
+        setLocalUnrealError(status.error)
+      }).catch((error) => { if (active) setLocalUnrealError(String(error)) })
+    }, 750)
+    return () => { active = false; clearInterval(timer) }
+  }, [localUnrealOpen])
   const [managedSitl, setManagedSitl] = useState(false)
   const [startingSitl, setStartingSitl] = useState(false)
   const [sitlError, setSitlError] = useState<string>()
@@ -146,6 +166,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   })
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
+  const localUnrealAvailable = windowsSitlAvailable || navigator.userAgent.includes('Linux')
   const autopilotSensors: AutopilotSensors = {
     imu: windowsSitlAvailable || sources.flightControllerPartId.length > 0,
     compass: windowsSitlAvailable && sources.flightControllerPartId.length > 0,
@@ -227,6 +248,27 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   }, [project.id, tuningAttempt])
   const tuning = saved === null ? null : flightStartWithTuning(mode, saved, gate.ok ? gate.thrustFit : null)
   const [running, setRunning] = useState(false)
+  const [externalSession, setExternalSession] = useState<string>()
+  const dismissedSession = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    if (running || startingSitl || managedSitl || externalSession || localUnrealOpen || openingLocalUnreal) return
+    let active = true
+    let timer: ReturnType<typeof setTimeout>
+    const poll = async () => {
+      try {
+        const packet = unwrap(await getApi().viewport.twinFrame(project.id))
+        if (active && packet && packet.sessionId !== dismissedSession.current) {
+          setExternalSession(packet.sessionId)
+          return
+        }
+      } catch {
+        // A disconnected external viewer must not interrupt the local simulator.
+      }
+      if (active) timer = setTimeout(() => void poll(), 500)
+    }
+    void poll()
+    return () => { active = false; clearTimeout(timer) }
+  }, [project.id, running, startingSitl, managedSitl, externalSession, localUnrealOpen, openingLocalUnreal])
   const [engineError, setEngineError] = useState<string | null>(null)
   const source = useRef<EngineFlightSource | null>(null)
   const teardown = useRef<(() => void) | null>(null)
@@ -506,7 +548,6 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
       unwrap(await getApi().viewport.startSitl(JSON.stringify({ ...model, motorChannels: channels })))
       if (ownsSitl.current) {
         setManagedSitl(true)
-        setShowTwin(true)
       }
     } catch (error) {
       ownsSitl.current = false
@@ -517,12 +558,29 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   }
   const blockers = gate.ok ? [] : gate.blockers
   const reason = endReason(frame.ended)
-  if (showTwin) {
+  const openLocalUnreal = async () => {
+    const model = autopilotModel()
+    if (!model || !worldId) return
+    setLocalUnrealError(undefined)
+    setOpeningLocalUnreal(true)
+    ownsLocalUnreal.current = true
+    try {
+      const opened = unwrap(await getApi().viewport.openUnreal(false, JSON.stringify(model)))
+      if (opened && !ownsLocalUnreal.current) void getApi().viewport.closeLocalUnreal()
+      else setLocalUnrealOpen(opened)
+    } catch (error) {
+      setLocalUnrealError(error instanceof Error ? error.message : 'Could not open the Unreal viewer.')
+    } finally {
+      setOpeningLocalUnreal(false)
+    }
+  }
+  if (managedSitl || externalSession) {
     return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} onBack={() => {
       if (ownsSitl.current) void getApi().viewport.stopSitl()
       ownsSitl.current = false
       setManagedSitl(false)
-      setShowTwin(false)
+      dismissedSession.current = externalSession
+      setExternalSession(undefined)
     }} />
   }
   return (
@@ -531,7 +589,10 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
         <h1 className="mr-2 font-semibold">{project.name} · Flight Simulator</h1>
         {windowsSitlAvailable && <Button size="sm" disabled={!gate.ok || running || startingSitl || exportPending}
           onClick={() => void startSitl()}>{startingSitl ? 'Starting SITL?' : 'SITL'}</Button>}
-        <Button size="sm" disabled={running || startingSitl} onClick={() => setShowTwin(true)}>Open digital twin</Button>
+        {localUnrealAvailable && (localUnrealOpen
+          ? <Button size="sm" onClick={() => void getApi().viewport.closeLocalUnreal()}>Close Unreal view</Button>
+          : <Button size="sm" disabled={!gate.ok || !worldId || openingLocalUnreal || startingSitl}
+              onClick={() => void openLocalUnreal()}>Open Unreal Engine 5 view</Button>)}
         <label className="flex items-center gap-2">
           Mode
           <select data-testid="flight-mode" className="h-7 rounded-sm border border-line-strong bg-chrome px-2" value={mode}
@@ -567,7 +628,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <div className="flex items-center gap-2">
             <label htmlFor="flight-world">World</label>
-            <select id="flight-world" className="h-7 rounded-sm border border-line-strong bg-chrome px-2 text-fg" value={worldId ?? ''} disabled={running}
+            <select id="flight-world" className="h-7 rounded-sm border border-line-strong bg-chrome px-2 text-fg" value={worldId ?? ''} disabled={running || localUnrealOpen || openingLocalUnreal}
               onChange={(event) => {
                 const next = isTwinWorldId(event.target.value) ? event.target.value : undefined
                 writePref(worldPref, next ?? null)
@@ -651,7 +712,10 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
               headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
               setHeldHeading(headingHold.current.headingRad)
             }}>
-            <FlightViewport frame={!running && frame.timeS === 0 ? idle : frame} doc={display} geo={geo} projectId={project.id} running={running} worldId={worldId} />
+            {localUnrealError && <p role="alert" className="px-3 py-2 text-fault">{localUnrealError}</p>}
+            {localUnrealOpen
+              ? <p className="p-3 text-sm text-fg-muted">The Unreal Engine 5 window shows this flight. Keep controls focused here.</p>
+              : <FlightViewport frame={!running && frame.timeS === 0 ? idle : frame} doc={display} geo={geo} projectId={project.id} running={running} worldId={worldId} />}
           </div>
           <div className="shrink-0 space-y-1 border-t border-line px-3 py-2 text-[12px] text-fg-muted">
             <p>Live engine: this build&apos;s mass, motors, battery and drag, flown by the PX4-style controller. The start and contacts use the project’s ground surface and obstacles.</p>

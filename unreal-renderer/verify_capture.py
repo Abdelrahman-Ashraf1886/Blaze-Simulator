@@ -7,13 +7,14 @@ from pathlib import Path
 import struct
 
 
-def verify(folder):
+def verify(folder, depth_reference=None):
     frames = sorted(folder.glob("*.json"))
     if not frames:
         raise ValueError(f"No completed capture metadata in {folder}")
     last_step = -1
     session = None
     valid_depths = 0
+    checked_reference = False
     for path in frames:
         metadata = json.loads(path.read_text(encoding="utf-8"))
         width, height = metadata["width"], metadata["height"]
@@ -55,17 +56,35 @@ def verify(folder):
                 if not math.isfinite(metres) or metres < 0:
                     raise ValueError(f"{path.name}: invalid metric depth")
                 valid_depths += metres > 0
+            if depth_reference and step == depth_reference[0]:
+                _, column, row, expected_m, tolerance_m = depth_reference
+                if not 0 <= column < width or not 0 <= row < height:
+                    raise ValueError(f"{path.name}: reference pixel is outside the image")
+                pixel = ((height - 1 - row) * width + column) * 4
+                (measured_m,) = struct.unpack_from("<f", pixels, pixel)
+                if measured_m <= 0 or abs(measured_m - expected_m) > tolerance_m:
+                    raise ValueError(f"{path.name}: depth {measured_m:.6g} m is outside the reference tolerance")
+                checked_reference = True
     if not valid_depths:
         raise ValueError("All recorded depth samples are invalid")
+    if depth_reference and not checked_reference:
+        raise ValueError(f"No capture at reference step {depth_reference[0]}")
     return len(frames)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("session_directory", type=Path)
+    parser.add_argument("--depth-reference", nargs=5, metavar=("STEP", "COLUMN", "ROW", "METRES", "TOLERANCE"))
     args = parser.parse_args()
     try:
-        count = verify(args.session_directory)
+        reference = None
+        if args.depth_reference:
+            step, column, row, metres, tolerance = args.depth_reference
+            reference = int(step), int(column), int(row), float(metres), float(tolerance)
+            if not math.isfinite(reference[3]) or not math.isfinite(reference[4]) or min(reference[3:]) <= 0:
+                raise ValueError("Reference depth and tolerance must be finite and positive")
+        count = verify(args.session_directory, reference)
     except (ValueError, OSError, KeyError) as error:
         parser.exit(1, f"{error}\n")
     print(f"Verified {count} paired RGB/depth captures")

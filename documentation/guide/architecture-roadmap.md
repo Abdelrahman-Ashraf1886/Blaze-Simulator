@@ -12,7 +12,7 @@ This inventory maps the proposed architecture to the current Boda branch. The Ru
 
 The Windows acceptance test starts native ArduCopter from the UI, receives its MAVLink heartbeat on the Mission Planner port, checks live snapshots in the project's warehouse, and verifies the port closes when SITL stops. Mission Planner remains responsible for ground-station commands. Unreal and Bevy are optional renderer milestones, with Rust retaining ownership of physics and the simulation clock.
 
-The separate headless mission test used ArduCopter 4.7.3 (`7881f752`), the 500 Hz sensor and 250 Hz flight-loop profile, and a flight-ready Quad X with position aiding enabled. It uploaded a 4 m takeoff, a waypoint about 6 m away, and a landing at the waypoint. The simulator reached 4.044 m peak relative altitude and reported automatic disarm after landing. The test used MAVLink directly and exercised the mission executor independently of the desktop renderer.
+The separate headless mission test used ArduCopter 4.7.3 (`7881f752`), the 500 Hz sensor and 250 Hz flight-loop profile, and a flight-ready Quad X with position aiding enabled. It uploaded a 4 m takeoff, a waypoint about 6 m away, and a landing at the waypoint. The simulator reached 4.044 m peak relative altitude and reported automatic disarm after landing. The test used MAVLink directly and exercised the mission executor independently of the desktop renderer. A second session with its compass disabled retained a GPS fix but did not report an absolute horizontal EKF position in any of 40 samples.
 
 ## Measured numerical baseline
 

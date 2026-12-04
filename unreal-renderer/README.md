@@ -46,6 +46,6 @@ Capture uses the latest received simulation pose at intervals of at least 0.2 si
 
 When the bridge supplies LiDAR, capture metadata also carries a 36-beam ideal planar scan at the same tick. Its origin is the vehicle body origin, its first ray points forward, and angles increase toward body left. Ranges are in metres and missing returns are `null`. These beams query the authoritative Rapier geometry to a range of 40 metres.
 
-After a recording, run `python unreal-renderer/verify_capture.py <session-directory>` from the repository root to check PNG and PFM dimensions, depth payload, frame timestamps, and optional LiDAR ranges. To validate metric depth on a new Unreal build, compare a captured floor or wall against a known distance in the selected world. Capture requires a working graphics device.
+After a recording, run `python unreal-renderer/verify_capture.py <session-directory>` from the repository root to check PNG and PFM dimensions, depth payload, frame timestamps, and optional LiDAR ranges. Use `--depth-reference STEP COLUMN ROW METRES TOLERANCE` to compare a pixel with a known camera-forward distance in the selected world. Pixel coordinates start at the top left. Capture requires a working graphics device.
 
 Capture uses the received tick but does not pause the simulator awaiting GPU output. The lofted canopy geometry, simplified aircraft, and building shapes come from Blaze preset geometry. Custom terrain, photorealistic assets, stereo, segmentation, live perception streaming, and exact-tick lockstep still require additional work.

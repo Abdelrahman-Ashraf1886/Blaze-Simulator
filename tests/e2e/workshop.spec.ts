@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, launchApp, setZoom, trackErrors } from './helpers'
+import { createProject, launchApp, setZoom, trackErrors, setWorkshopSection, workshopSectionToggle } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -58,6 +58,7 @@ test('three.js loads only with the workshop; views and projections keep the buil
 
 const SIZES = [
   { width: 880, height: 560, zoom: 1 },
+  { width: 932, height: 560, zoom: 1 }, // 880 px main with the sidebar rail
   { width: 1280, height: 672, zoom: 1.5 },
   { width: 1100, height: 700, zoom: 2 },
   { width: 1920, height: 1080, zoom: 1 },
@@ -93,6 +94,11 @@ test('viewport canvas tracks its container across sizes, zoom and panel collapse
   }
 
   await setZoom(app, 1)
+  await page.setViewportSize({ width: 932, height: 560 })
+  await page.getByRole('button', { name: 'More', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'More workshop tools' }).getByRole('button', { name: 'Enter full screen' })).toBeVisible()
+  await page.keyboard.press('Escape')
+
   await page.setViewportSize({ width: 1366, height: 768 })
   // The 200 % zoom step may have squeezed a side panel shut; the toolbar must say so.
   for (const side of ['project', 'view']) {
@@ -138,6 +144,8 @@ test('frame dimensions save, undo/redo, reject invalid input and persist across 
   let page = first.page
   await createProject(page, 'Editable quad')
   await openWorkshop(page, 'Editable quad')
+  await expect(workshopSectionToggle(page, 'Frame')).toHaveAttribute('aria-expanded', 'false')
+  await setWorkshopSection(page, 'Frame')
   await expect(field(page, 'motorDiagonal')).toHaveValue('450') // starting value for a quad
 
   await field(page, 'motorDiagonal').fill('500')
@@ -173,6 +181,7 @@ test('an edit made right before closing the app is not lost', async () => {
   const first = await launch()
   await createProject(first.page, 'Quick close hex', 'Hex X')
   await openWorkshop(first.page, 'Quick close hex')
+  await setWorkshopSection(first.page, 'Frame')
   await field(first.page, 'armWidth').fill('25')
   await field(first.page, 'armWidth').press('Enter')
   // Close immediately: well inside the 500 ms save debounce.
@@ -232,9 +241,11 @@ test.describe('parametric frame and motor mounts', () => {
     await expect(page.getByRole('alert')).toHaveText('Between −30° and 30°')
     await page.getByTestId('motor-tilt').fill('12.5')
     await page.getByTestId('motor-tilt').press('Enter')
+    await setWorkshopSection(page, 'Motors')
     await expect(page.getByTestId('motor-row-1')).toContainText('CW · 12.5°')
 
     // Geometry follows the frame: a 600 mm diagonal moves motor 1 to 212.1 mm on each axis.
+    await setWorkshopSection(page, 'Frame')
     await field(page, 'motorDiagonal').fill('600')
     await field(page, 'motorDiagonal').press('Enter')
     await expect(inspector).toContainText('212.1, -212.1')

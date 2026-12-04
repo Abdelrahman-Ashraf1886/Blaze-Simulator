@@ -2,17 +2,31 @@ import { CircleAlert, CircleCheck, ExternalLink } from 'lucide-react'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
-import { Readout, Readouts } from '@/components/section'
+import { Readout, Readouts, Section } from '@/components/section'
+import { HelpTip } from '@/components/ui/help-tip'
 import { cn } from '@/lib/utils'
 import { otherTablesKT, type MotorPropulsion, type PairFit, type ReadyItem, type ReadyLink, type SquareLawFit, type ThrottleMap } from '@/domain/propulsion'
 import type { FrameGeometry } from '@/three/frame-geometry'
+import type { ComponentIndex } from './links'
 import { useComponentIndex } from './component-index'
-import { propulsionState, type PropulsionState } from './propulsion-input'
+import { propulsionState } from './propulsion-input'
 import { useWorkshopView } from './view-store'
 
-export function usePropulsion(doc: AssemblyDocument, geo: FrameGeometry): PropulsionState {
+export function PropulsionSections({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeometry }) {
   const components = useComponentIndex()
-  return useMemo(() => propulsionState(doc, geo, components), [doc, geo, components])
+  const { ready, motors } = useMemo(() => propulsionState(doc, geo, components), [doc, geo, components])
+  return (
+    <>
+      <Section title="Ready to fly" testId="ready-section" collapsible defaultOpen={false} persistKey="workshop.ready-to-fly"
+        summary={ready.length === 0 ? <span className="text-ok">Ready</span> : (
+          <span className="text-warn"><span className="num">{ready.length}</span> {ready.length === 1 ? 'blocker' : 'blockers'}</span>
+        )}
+        actions={<HelpTip topic="Ready to fly">The checklist shows values that still need a source or entry before the flight simulation (4.6) can start.</HelpTip>}>
+        <ReadyPanel ready={ready} />
+      </Section>
+      <PropulsionPanel motors={motors} components={components} />
+    </>
+  )
 }
 
 const SUPERSCRIPT: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }
@@ -39,8 +53,7 @@ function useFollow() {
 }
 
 /** The "Ready to fly" section: every value the simulation still needs, each linked to its field. */
-export function ReadyPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeometry }) {
-  const { ready } = usePropulsion(doc, geo)
+function ReadyPanel({ ready }: { ready: ReadyItem[] }) {
   const follow = useFollow()
   if (ready.length === 0) {
     return (
@@ -51,9 +64,6 @@ export function ReadyPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeom
   }
   return (
     <div data-testid="ready-panel">
-      <p className="border-t border-line py-2 text-label leading-relaxed text-fg-subtle">
-        No source states these for this build. The flight simulation (4.6) will refuse to start until each is entered.
-      </p>
       <ul className="border-t border-line">
         {ready.map((item) => (
           <ReadyRow key={item.id} item={item} follow={follow} />
@@ -107,11 +117,9 @@ function ReadyRow({ item, follow }: { item: ReadyItem; follow: (l: ReadyLink) =>
 }
 
 /** The "Propulsion" section: k_T and k_Q per motor–propeller pair, with their data and validation. */
-export function PropulsionPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeometry }) {
-  const { motors } = usePropulsion(doc, geo)
-  const components = useComponentIndex()
+function PropulsionPanel({ motors, components }: { motors: MotorPropulsion[]; components: ComponentIndex }) {
   // One block per distinct linked motor + propeller pair, listing the mounts that use it.
-  const pairs = new Map<string, { m: MotorPropulsion; mounts: string[] }>()
+  const pairs = new Map<string, PropulsionPair>()
   for (const m of motors) {
     const mc = m.slot.motor?.component
     const pc = m.slot.prop?.component
@@ -119,22 +127,37 @@ export function PropulsionPanel({ doc, geo }: { doc: AssemblyDocument; geo: Fram
     const key = `${mc.id}:${pc.id}`
     const had = pairs.get(key)
     if (had) had.mounts.push(m.slot.name.replace('Motor ', ''))
-    else pairs.set(key, { m, mounts: [m.slot.name.replace('Motor ', '')] })
+    else pairs.set(key, { m, mc, pc, mounts: [m.slot.name.replace('Motor ', '')] })
   }
-  if (pairs.size === 0) {
-    return (
-      <p className="border-t border-line py-3 text-label text-fg-subtle" data-testid="propulsion-empty">
-        Link a library motor and a propeller on it to see its thrust and torque model.
-      </p>
-    )
-  }
+  const first = pairs.values().next().value
+  const pairName = first ? `${first.mc.name} + ${first.pc.name}` : 'No linked pair'
+  return (
+    <Section title="Propulsion" testId="propulsion-section" collapsible defaultOpen={false} persistKey="workshop.propulsion"
+      summary={<span className="text-fg-muted" title={pairName}>{pairs.size > 1 ? `${pairs.size} pairs` : pairName}</span>}
+      actions={<HelpTip topic="Propulsion model">
+        T = k_T ω², Q = k_Q ω², least squares through the origin (in-sample fits). Model: ideal BLDC motor (K_t = 60/(2π·KV),
+        stated R and I₀) behind an ideal, lossless averaging ESC (V_m = e·V, I_supply = e·I_motor), where e is the effective
+        duty from the bench throttle map: an empirical ratio of the manufacturer’s test bench, not an ESC efficiency.
+        Propeller inertia: blades as thin rods, J = m R²/3. Method: src/domain/propulsion.ts.
+      </HelpTip>}>
+      {pairs.size === 0 ? (
+        <p className="border-t border-line py-3 text-label text-fg-subtle" data-testid="propulsion-empty">
+          Link a library motor and a propeller on it to see its thrust and torque model.
+        </p>
+      ) : (
+        <PropulsionPairs pairs={[...pairs.values()]} components={components} />
+      )}
+    </Section>
+  )
+}
+
+type PropulsionPair = { m: MotorPropulsion; mc: ComponentIndex[string]; pc: ComponentIndex[string]; mounts: string[] }
+
+function PropulsionPairs({ pairs, components }: { pairs: PropulsionPair[]; components: ComponentIndex }) {
   const library = Object.values(components)
   return (
     <div className="space-y-4" data-testid="propulsion-panel">
-      {[...pairs.values()].map(({ m, mounts }) => {
-        const mc = m.slot.motor!.component!
-        const pc = m.slot.prop!.component!
-        return (
+      {pairs.map(({ m, mc, pc, mounts }) => (
           <div key={`${mc.id}:${pc.id}`} data-testid="propulsion-pair">
             <h3 className="mb-1 text-label font-medium text-fg">
               {mc.name} + {pc.name}
@@ -156,14 +179,7 @@ export function PropulsionPanel({ doc, geo }: { doc: AssemblyDocument; geo: Fram
               </p>
             )}
           </div>
-        )
-      })}
-      <p className="text-caption leading-relaxed text-fg-subtle">
-        T = k_T ω², Q = k_Q ω², least squares through the origin (in-sample fits). Model: ideal BLDC motor (K_t = 60/(2π·KV),
-        stated R and I₀) behind an ideal, lossless averaging ESC (V_m = e·V, I_supply = e·I_motor), where e is the effective
-        duty from the bench throttle map: an empirical ratio of the manufacturer’s test bench, not an ESC efficiency.
-        Propeller inertia: blades as thin rods, J = m R²/3. Method: src/domain/propulsion.ts.
-      </p>
+      ))}
     </div>
   )
 }

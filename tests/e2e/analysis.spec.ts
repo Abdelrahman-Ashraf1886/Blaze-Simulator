@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { createProject, launchApp, trackErrors, setWorkshopSection } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -42,6 +42,7 @@ async function buildQuad(page: Page, name: string) {
   await createProject(page, name)
   await page.getByTestId('recent-projects').getByRole('link', { name }).click()
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
+  await setWorkshopSection(page, 'Frame')
   await commit(page, 'frame-motorDiagonal', '550')
   for (let n = 1; n <= 4; n++) {
     await page.getByTestId(`mount-motor-${n}`).click()

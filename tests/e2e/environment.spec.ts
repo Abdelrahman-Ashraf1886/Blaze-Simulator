@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApi } from '../../electron/ipc/contract'
-import { createProject, launchApp } from './helpers'
+import { createProject, launchApp, setWorkshopSection } from './helpers'
 
 async function commit(page: Page, field: string, value: string) {
   await page.getByTestId(field).fill(value)
@@ -18,6 +18,7 @@ test('wind, ground effect and an imported ASCII terrain survive reload', async (
   try {
     await createProject(page, 'Terrain quad')
     await page.getByTestId('recent-projects').getByRole('link', { name: 'Terrain quad' }).click()
+    await setWorkshopSection(page, 'Environment')
     await expect(page.getByTestId('environment-panel')).toBeVisible()
     const id = await page.evaluate(() => location.hash.split('/').at(-1)!)
     await app.evaluate(({ dialog }, file) => {
@@ -96,6 +97,7 @@ async function buildWindQuad(page: Page, name: string) {
   await createProject(page, name)
   await page.getByTestId('recent-projects').getByRole('link', { name }).click()
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
+  await setWorkshopSection(page, 'Frame')
   await commit(page, 'frame-motorDiagonal', '550')
   for (let n = 1; n <= 4; n++) {
     await page.getByTestId(`mount-motor-${n}`).click()
@@ -109,6 +111,7 @@ async function buildWindQuad(page: Page, name: string) {
   await page.getByTestId('part-component').selectOption({ label: 'Tattu Tattu G-Tech 5200mAh 4S 35C' })
   await commit(page, 'frame-mass', '300')
   await commit(page, 'body-cd-x', '1.1')
+  await setWorkshopSection(page, 'Environment')
   await commit(page, 'ground-friction', '0.6')
   await commit(page, 'ground-restitution', '0.1')
   await expect(page.getByTestId('environment-ready')).toBeVisible()

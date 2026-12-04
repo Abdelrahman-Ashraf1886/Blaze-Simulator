@@ -7,7 +7,7 @@ import { toSI } from '../../src/domain/units'
 import { MIS_TAKEOFF_ALT_M } from '../../src/features/flight/flight-controls'
 import { percentile, summarizeFlightTiming, type TimingCapture } from '../../src/features/flight/flight-timing-stats'
 import { STANDARD_AXES } from '../../src/features/input/calibration'
-import { buildQuad, commit, launchApp, openFlight, savePadCalibration, setPad } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, savePadCalibration, setPad, setWorkshopSection } from './helpers'
 
 const mode = process.env.BLAZE_FLIGHT_PERF_MODE ?? 'full'
 const traceMode = process.env.BLAZE_FLIGHT_PERF_TRACE === '1'
@@ -117,6 +117,7 @@ async function importTerrain(app: ElectronApplication, page: Page, userData: str
   }, file)
   await page.getByLabel('The .asc file’s elevations are in metres').check()
   await page.getByTestId('import-terrain').click()
+  await setWorkshopSection(page, 'Environment')
   await page.getByTestId('terrain-grid').selectOption({ label: 'flight-perf-flat.asc' })
   await commit(page, 'terrain-friction', '0.4')
   await commit(page, 'terrain-restitution', '0.2')

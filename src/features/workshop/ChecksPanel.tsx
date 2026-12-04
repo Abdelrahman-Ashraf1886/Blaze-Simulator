@@ -2,6 +2,7 @@ import { CircleHelp, CircleX, ClipboardCopy, TriangleAlert, type LucideIcon } fr
 import { useMemo, useState } from 'react'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
+import { Section } from '@/components/section'
 import { cn, formatTimestamp } from '@/lib/utils'
 import { report, summary, type Finding, type Severity } from '@/domain/checks'
 import type { FrameGeometry } from '@/three/frame-geometry'
@@ -45,6 +46,18 @@ const select = (f: Finding) => {
 /** The Checks section of the workshop's left panel. */
 export function ChecksPanel({ doc, geo, projectName }: { doc: AssemblyDocument; geo: FrameGeometry; projectName: string }) {
   const findings = useFindings(doc, geo)
+  const count = findings.length
+  return (
+    <Section title="Checks" testId="checks-section" collapsible defaultOpen={false} persistKey="workshop.checks"
+      summary={doc.parts.length === 0 ? <span className="text-fg-muted">No parts</span> : count === 0
+        ? <span className="text-ok">OK</span>
+        : <span className="text-warn"><span className="num">{count}</span> {count === 1 ? 'issue' : 'issues'}</span>}>
+      <ChecksList doc={doc} findings={findings} projectName={projectName} />
+    </Section>
+  )
+}
+
+function ChecksList({ doc, findings, projectName }: { doc: AssemblyDocument; findings: Finding[]; projectName: string }) {
   const [copied, setCopied] = useState<string | null>(null)
   const copy = async () => {
     try {

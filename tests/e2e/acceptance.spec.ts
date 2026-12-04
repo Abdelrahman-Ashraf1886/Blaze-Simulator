@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Assembly, IpcResult } from '../../electron/ipc/contract'
-import { createProject, launchApp, root, trackErrors } from './helpers'
+import { createProject, launchApp, root, trackErrors, setWorkshopSection } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -122,6 +122,7 @@ test('undo and redo restore every edit kind, back to the empty assembly and forw
     await page.getByTestId(id).press('Enter')
   }
   // Frame, motor spin and tilt.
+  await setWorkshopSection(page, 'Frame')
   await commit('frame-motorDiagonal', '500')
   await page.getByTestId('mount-motor-3').click()
   await page.getByRole('group', { name: 'Spin direction' }).getByRole('button', { name: 'CCW', exact: true }).click()

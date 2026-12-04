@@ -8,11 +8,12 @@ import { Input, Label } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { getApi, unwrap } from '@/services/api'
 import { useProjects } from '@/stores/projects'
-import { DRONE_PRESETS, presetAssembly, presetEstimates } from './presets'
+import { DRONE_PRESETS, presetEstimates } from './preset-definitions'
 
 /** Creates the project, then fills its assembly with the preset's linked parts. */
 async function createFromPreset(name: string, presetId: string) {
   const preset = DRONE_PRESETS.find((p) => p.id === presetId)!
+  const { presetAssembly } = await import('./presets')
   const project = await useProjects.getState().create({ name, frameType: preset.frameType })
   const api = getApi()
   const { projectId, revision, ...loaded } = unwrap(await api.assembly.load(project.id))

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApi } from '../../electron/ipc/contract'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { createProject, launchApp, trackErrors, setWorkshopSection } from './helpers'
 
 const commit = async (page: Page, id: string, value: string) => {
   await page.getByTestId(id).fill(value)
@@ -25,6 +25,7 @@ async function prepareQuad(page: Page, name: string) {
   await page.getByTestId('recent-projects').getByRole('link', { name }).click()
   const partLibrary = page.getByTestId('part-library')
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
+  await setWorkshopSection(page, 'Frame')
   await commit(page, 'frame-motorDiagonal', '550')
   for (let n = 1; n <= 4; n++) {
     await page.getByTestId(`mount-motor-${n}`).click()
@@ -38,6 +39,7 @@ async function prepareQuad(page: Page, name: string) {
   await page.getByTestId('part-component').selectOption({ label: 'Tattu Tattu G-Tech 5200mAh 4S 35C' })
   await commit(page, 'frame-mass', '300')
   await commit(page, 'body-cd-x', '1.1')
+  await setWorkshopSection(page, 'Environment')
   await commit(page, 'ground-friction', '0.6')
   await commit(page, 'ground-restitution', '0.1')
   await expect(page.getByTestId('environment-ready')).toBeVisible()

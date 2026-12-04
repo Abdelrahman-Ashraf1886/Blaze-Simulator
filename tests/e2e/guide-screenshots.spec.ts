@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlightDebug, root, savePadCalibration, setPad } from './helpers'
+import { buildQuad, commit, launchApp, openFlightDebug, root, savePadCalibration, setPad, setWorkshopSection } from './helpers'
 
 const width = 1920
 const height = 1080
@@ -36,6 +36,9 @@ test('capture the user guide in the unpackaged app', async () => {
         const hooks = (window as unknown as { __blazeTest?: { projectObject?: unknown } }).__blazeTest
         return typeof hooks?.projectObject === 'function'
       })
+      await setWorkshopSection(page, 'Frame', false)
+      await setWorkshopSection(page, 'Environment', false)
+      await page.getByTestId('project-sections').evaluate((panel) => { panel.scrollTop = 0 })
       await capture(page, 'workshop')
 
       await open(page, 'components')

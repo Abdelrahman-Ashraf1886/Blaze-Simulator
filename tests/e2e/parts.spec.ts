@@ -83,7 +83,9 @@ test('build with the library, tree, inspector and keyboard; everything persists'
   await expect(page.getByRole('alert')).toHaveText('Between 0.1 and 1000000 g')
   await page.getByTestId('part-mass').fill('52')
   await page.getByTestId('part-mass').press('Enter')
-  await expect(inspector(page)).toContainText('Entered by you.')
+  await inspector(page).getByRole('button', { name: 'Source for Mass' }).click()
+  await expect(page.getByRole('dialog', { name: 'Source for Mass' })).toContainText('Entered by you.')
+  await page.keyboard.press('Escape')
   await expect(row(page, 'Front-right motor')).not.toContainText('no mass')
 
   // Re-attach a new battery to the bottom plate through the inspector.

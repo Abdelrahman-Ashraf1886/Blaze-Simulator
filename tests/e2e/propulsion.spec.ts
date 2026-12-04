@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { createProject, launchApp, trackErrors, setWorkshopSection } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -32,11 +32,13 @@ test('propulsion: fit and validation per pair, Ready-to-fly checklist with links
   await createProject(page, 'Propulsion quad')
   await page.getByTestId('recent-projects').getByRole('link', { name: 'Propulsion quad' }).click()
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
+  await setWorkshopSection(page, 'Propulsion')
   await expect(page.getByTestId('propulsion-empty')).toBeVisible()
 
   // A frame that fits 13-inch props: 550 mm motor diagonal puts neighbouring motors 389 mm
   // apart (> 330 mm prop), and leaves the plate clear for the pack (overlaps are errors, and a
   // part with no free spot is refused).
+  await setWorkshopSection(page, 'Frame')
   await commit(page, 'frame-motorDiagonal', '550')
   // Four MN3110 KV470 with T-Motor P13*4.4, and the Tattu pack.
   for (let n = 1; n <= 4; n++) {
@@ -67,6 +69,7 @@ test('propulsion: fit and validation per pair, Ready-to-fly checklist with links
   await expect(page.getByTestId('rotor-missing')).toBeVisible()
 
   // Exactly the values no source states for these parts.
+  await setWorkshopSection(page, 'Ready to fly')
   await expect(items(page)).toHaveCount(6)
   for (const id of ['body-cd', 'ground-friction', 'ground-restitution']) await expect(item(page, id)).toBeVisible()
   await expect(items(page).filter({ hasText: 'Motor rotor inertia' })).toHaveCount(1)
@@ -80,7 +83,8 @@ test('propulsion: fit and validation per pair, Ready-to-fly checklist with links
   await page.getByTestId('validation-table').scrollIntoViewIfNeeded()
   await page.screenshot({ path: shot('fit') })
 
-  // The C_d item focuses its field; entering it removes the item, and undo brings it back.
+  // The C_d item opens Frame and focuses its field.
+  await setWorkshopSection(page, 'Frame', false)
   await item(page, 'body-cd').getByRole('button').click()
   await expect(page.getByTestId('body-cd-x')).toBeFocused()
   // The first value fills the empty axes; one axis can then differ.
@@ -109,11 +113,14 @@ test('propulsion: fit and validation per pair, Ready-to-fly checklist with links
   await page.getByTestId('override-condition').fill('4-wire AC, 1 kHz, 25 °C')
   await page.getByTestId('override-save').click()
   await expect(spec).toHaveAttribute('data-layer', 'instance')
-  await expect(spec.getByTestId('part-spec-layer')).toHaveText('Override on this part · Measured')
+  await spec.getByRole('button', { name: /^Source for / }).click()
+  const citation = page.getByRole('dialog', { name: /^Source for / })
+  await expect(citation.getByTestId('part-spec-layer')).toHaveText('Override on this part · Measured')
   await expect(spec).toContainText('12 mΩ')
   await expect(rint()).toHaveCount(0)
   await spec.scrollIntoViewIfNeeded()
   await page.screenshot({ path: shot('override') })
+  await page.keyboard.press('Escape')
   await page.getByTestId('viewport-3d').click({ position: { x: 5, y: 5 } }) // leave the inspector, so Ctrl+Z reaches the editor
   await page.keyboard.press('Control+z')
   await expect(rint()).toHaveCount(1)

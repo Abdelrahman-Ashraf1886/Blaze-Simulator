@@ -1,18 +1,3 @@
-import {
-  Camera,
-  Expand,
-  Grid3x3,
-  Magnet,
-  Maximize,
-  Move3d,
-  PanelLeft,
-  PanelRight,
-  Redo2,
-  Rotate3d,
-  Ruler,
-  Scaling,
-  Undo2,
-} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import {
@@ -28,12 +13,13 @@ import { FrameGlyph } from '@/components/frame-glyph'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
 import { Table, Td, Th } from '@/components/table'
-import { Segmented, SegmentButton, ToolButton } from '@/components/ui/toolbar'
+import { Segmented, SegmentButton } from '@/components/ui/toolbar'
+import { HelpTip } from '@/components/ui/help-tip'
 import { cn, formatTimestamp } from '@/lib/utils'
 import { registerTestHook } from '@/lib/test-hooks'
 import { useProjects } from '@/stores/projects'
 import { buildFrame, type FrameGeometry } from '@/three/frame-geometry'
-import { VIEW_LABELS, type ViewPreset } from '@/three/views'
+import { VIEW_LABELS } from '@/three/views'
 import { CreateProjectDialog } from '../projects/CreateProjectDialog'
 import { useAssembly } from './assembly-store'
 import { SaveIndicator } from './save-indicator'
@@ -63,14 +49,15 @@ import { InterferencePanel } from './InterferencePanel'
 import { addPlaced } from './place-actions'
 import { EnvironmentPanel } from './EnvironmentPanel'
 import { ChecksPanel, ChecksStatus } from './ChecksPanel'
-import { PropulsionPanel, ReadyPanel } from './PropulsionPanel'
+import { PropulsionSections } from './PropulsionPanel'
 import { PartsModel } from './PartsModel'
 import { duplicatePart, seatPropsOnMotors, subtreeIds, updatePart } from './assembly-ops'
 import { SNAP_MM } from './view-store'
 import { useWorkshopView } from './view-store'
 import { Viewport } from './Viewport'
 
-const PRESETS: ViewPreset[] = ['top', 'front', 'right', 'iso']
+import { PRESETS, WorkshopToolbar } from './WorkshopToolbar'
+import { SectionFieldLinks } from './SectionFieldLinks'
 
 /** localStorage wrapper that never throws; the layout simply is not remembered. */
 const layoutStorage: LayoutStorage = {
@@ -168,13 +155,11 @@ function Workshop({ project }: { project: Project }) {
   const [leftOpen, setLeftOpen] = useState(true)
   const [rightOpen, setRightOpen] = useState(true)
   const view = useWorkshopView()
-  const undoLabel = useAssembly((s) => s.past.at(-1)?.label)
   const doc = useAssembly((s) => (s.projectId === project.id ? s.doc : null))
   const geo = useMemo(
     () => (doc ? buildFrame(project.frameType, doc.frame, doc.motors) : null),
     [doc, project.frameType],
   )
-  const redoLabel = useAssembly((s) => s.future[0]?.label)
   const [imageNote, setImageNote] = useState<{ text: string; error: boolean; title?: string } | null>(null)
   const saveImage = async () => {
     try {
@@ -252,6 +237,7 @@ function Workshop({ project }: { project: Project }) {
   // Viewport shortcuts, ignored while typing in a field.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return
       const t = e.target as HTMLElement
       // Text fields keep their own undo and typing.
       if (e.altKey || t.closest('input:not([type=range]), textarea, select, [contenteditable]')) return
@@ -291,142 +277,14 @@ function Workshop({ project }: { project: Project }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="workshop">
-      {/* Toolbar */}
-      <div className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-bg px-2">
-        <ToolButton
-          label={leftOpen ? 'Hide project panel' : 'Show project panel'}
-          pressed={leftOpen}
-          onClick={() => toggle(leftRef)}
-        >
-          <PanelLeft />
-        </ToolButton>
-        <div className="flex min-w-0 items-center gap-2">
-          <FrameGlyph type={project.frameType} className="size-4 shrink-0 text-fg-subtle" />
-          <h1 className="truncate text-body font-semibold" title={project.name}>
-            {project.name}
-          </h1>
-          <span className="hidden shrink-0 text-label text-fg-subtle @min-[640px]:inline">
-            {FRAME_SPECS[project.frameType].name}
-          </span>
-        </div>
-
-        <div className="flex shrink-0 items-center">
-          <ToolButton
-            label={undoLabel ? `Undo ${lowerFirst(undoLabel)} (Ctrl+Z)` : 'Nothing to undo'}
-            disabled={!undoLabel}
-            onClick={() => useAssembly.getState().undo()}
-          >
-            <Undo2 />
-          </ToolButton>
-          <ToolButton
-            label={redoLabel ? `Redo ${lowerFirst(redoLabel)} (Ctrl+Y)` : 'Nothing to redo'}
-            disabled={!redoLabel}
-            onClick={() => useAssembly.getState().redo()}
-          >
-            <Redo2 />
-          </ToolButton>
-        </div>
-
-        <div className="flex shrink-0 items-center">
-          <ToolButton label="Move selected part (W)" pressed={view.gizmo === 'translate'} onClick={() => view.setGizmo('translate')}>
-            <Move3d />
-          </ToolButton>
-          <ToolButton label="Rotate selected part (E)" pressed={view.gizmo === 'rotate'} onClick={() => view.setGizmo('rotate')}>
-            <Rotate3d />
-          </ToolButton>
-          <ToolButton
-            label="Resize selected part (R): parts not linked to a library component"
-            pressed={view.gizmo === 'scale'}
-            onClick={() => view.setGizmo('scale')}
-          >
-            <Scaling />
-          </ToolButton>
-          <ToolButton
-            label={`Snap to ${SNAP_MM} mm and 15° (S)`}
-            pressed={view.snap}
-            onClick={() => view.setSnap(!view.snap)}
-          >
-            <Magnet />
-          </ToolButton>
-        </div>
-
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          {/* On very narrow windows projection, presets and grid drop out; P, 1–4 and G still work. */}
-          <Segmented label="Projection" className="hidden @min-[640px]:flex">
-            {(['perspective', 'orthographic'] as const).map((p) => (
-              <SegmentButton
-                key={p}
-                pressed={view.projection === p}
-                onClick={() => view.setProjection(p)}
-                title={`${p === 'perspective' ? 'Perspective' : 'Orthographic'} projection (P toggles)`}
-              >
-                {p === 'perspective' ? 'Persp' : 'Ortho'}
-              </SegmentButton>
-            ))}
-          </Segmented>
-          <Segmented label="View" className="hidden @min-[640px]:flex">
-            {PRESETS.map((p, i) => (
-              <SegmentButton
-                key={p}
-                pressed={view.preset === p}
-                onClick={() => view.viewFrom(p)}
-                title={`${VIEW_LABELS[p]} view (${i + 1})`}
-              >
-                {VIEW_LABELS[p]}
-              </SegmentButton>
-            ))}
-          </Segmented>
-          <div className="flex items-center gap-1.5">
-            <ToolButton
-              label={view.exploded ? 'Exploded view on: display only, gizmo off (X)' : 'Exploded view (X)'}
-              pressed={view.exploded}
-              onClick={() => view.setExploded(!view.exploded)}
-            >
-              <Expand />
-            </ToolButton>
-            {view.exploded && (
-              <input
-                type="range"
-                aria-label="Explode spread"
-                data-testid="explode-spread"
-                min={0}
-                max={100}
-                value={Math.round(view.spread * 100)}
-                onChange={(e) => view.setSpread(Number(e.target.value) / 100)}
-                className="h-1 w-20 cursor-pointer accent-[var(--color-accent)]"
-              />
-            )}
-          </div>
-          <ToolButton label={selectedId ? 'Fit selected part (F)' : 'Fit view (F)'} onClick={view.fit}>
-            <Maximize />
-          </ToolButton>
-          <ToolButton
-            label={view.measuring ? 'Measuring: click two points; Esc clears (M)' : 'Measure distance (M)'}
-            pressed={view.measuring}
-            onClick={() => view.setMeasuring(!view.measuring)}
-          >
-            <Ruler />
-          </ToolButton>
-          <ToolButton label="Save image of the view (PNG)" onClick={() => void saveImage()}>
-            <Camera />
-          </ToolButton>
-          <ToolButton
-            label="Grid (G)"
-            pressed={view.showGrid}
-            onClick={() => view.setShowGrid(!view.showGrid)}
-            className="hidden @min-[640px]:inline-flex"
-          >
-            <Grid3x3 />
-          </ToolButton>
-          <ToolButton
-            label={rightOpen ? 'Hide view panel' : 'Show view panel'}
-            pressed={rightOpen}
-            onClick={() => toggle(rightRef)}
-          >
-            <PanelRight />
-          </ToolButton>
-        </div>
-      </div>
+      <WorkshopToolbar
+        project={project}
+        leftOpen={leftOpen}
+        rightOpen={rightOpen}
+        toggleLeft={() => toggle(leftRef)}
+        toggleRight={() => toggle(rightRef)}
+        saveImage={() => void saveImage()}
+      />
 
       <Group
         id="workshop-layout"
@@ -451,14 +309,12 @@ function Workshop({ project }: { project: Project }) {
           collapsedSize="0px"
           className="bg-chrome"
         >
-          <SidePanel testId="project-panel">
-            <ProjectPanel project={project} geo={geo} doc={doc} />
-          </SidePanel>
+          <ProjectPanel project={project} geo={geo} doc={doc} />
         </Panel>
         <Separator className="w-px bg-line outline-none hover:bg-accent/70 focus-visible:bg-accent" />
         <Panel id="viewport" minSize="320px">
           <div
-            className="h-full w-full"
+            className="relative h-full w-full"
             data-testid="viewport-drop"
             onDragOver={(e) => {
               if (!doc || !e.dataTransfer.types.includes(PART_DRAG_TYPE)) return
@@ -479,29 +335,43 @@ function Workshop({ project }: { project: Project }) {
             }}
           >
             <Viewport
-            bounds={bounds}
-            focusBounds={focusBounds}
-            overlay={
-              geo && doc && display ? (
-                <>
-                  <MountLabels geo={geo} armWidth={doc.frame.armWidth} />
-                  <MountMarkers doc={doc} geo={geo} />
-                  <DimensionLabels doc={display} geo={geo} />
-                  <MeasureLabel />
-                  <ComMarker doc={doc} geo={geo} />
-                  <CollisionStatus doc={doc} geo={geo} />
-                </>
-              ) : null
-            }
-          >
-            <MeasureCapture>
-              {geo && doc && <FrameModel geo={geo} params={doc.frame} />}
-              {geo && display && <PartsModel doc={display} geo={geo} editable={!view.exploded && !view.measuring} />}
-            </MeasureCapture>
-            <MeasureLine />
-            {geo && doc && <ComDropLine doc={doc} geo={geo} />}
-            {geo && doc && <CollisionShapes doc={doc} geo={geo} />}
-          </Viewport>
+              bounds={bounds}
+              focusBounds={focusBounds}
+              overlay={
+                geo && doc && display ? (
+                  <>
+                    <MountLabels geo={geo} armWidth={doc.frame.armWidth} />
+                    <MountMarkers doc={doc} geo={geo} />
+                    <DimensionLabels doc={display} geo={geo} />
+                    <MeasureLabel />
+                    <ComMarker doc={doc} geo={geo} />
+                    <CollisionStatus doc={doc} geo={geo} />
+                  </>
+                ) : null
+              }
+            >
+              <MeasureCapture>
+                {geo && doc && <FrameModel geo={geo} params={doc.frame} />}
+                {geo && display && <PartsModel doc={display} geo={geo} editable={!view.exploded && !view.measuring} />}
+              </MeasureCapture>
+              <MeasureLine />
+              {geo && doc && <ComDropLine doc={doc} geo={geo} />}
+              {geo && doc && <CollisionShapes doc={doc} geo={geo} />}
+            </Viewport>
+            {view.exploded && (
+              <label className="absolute right-2 top-2 flex items-center gap-2 rounded-sm border border-line bg-raised px-2 py-1 text-label text-fg-muted">
+                Explode spread
+                <input
+                  type="range"
+                  data-testid="explode-spread"
+                  min={0}
+                  max={100}
+                  value={Math.round(view.spread * 100)}
+                  onChange={(e) => view.setSpread(Number(e.target.value) / 100)}
+                  className="h-1 w-20 cursor-pointer accent-[var(--color-accent)]"
+                />
+              </label>
+            )}
           </div>
         </Panel>
         <Separator className="w-px bg-line outline-none hover:bg-accent/70 focus-visible:bg-accent" />
@@ -554,8 +424,6 @@ function Workshop({ project }: { project: Project }) {
   )
 }
 
-const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
-
 /** Part count, then each issue as a button that selects the first part it applies to. */
 function AssemblyStatusStrip({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeometry }) {
   const assets = useAssets((s) => s.assets)
@@ -604,7 +472,7 @@ function AssemblyStatusStrip({ doc, geo }: { doc: AssemblyDocument; geo: FrameGe
 
 function SidePanel({ children, testId }: { children: ReactNode; testId: string }) {
   return (
-    <div data-testid={testId} className="h-full min-w-[200px] space-y-6 overflow-y-auto px-4 py-3">
+    <div data-testid={testId} className="h-full min-w-[200px] space-y-2 overflow-y-auto px-4 py-3">
       {children}
     </div>
   )
@@ -621,58 +489,57 @@ function ProjectPanel({
 }) {
   const frame = FRAME_SPECS[project.frameType]
   return (
-    <>
-      <Section title="Project">
-        <Readouts>
-          <Readout label="Name" value={project.name} mono={false} title={project.name} />
-          <Readout label="Frame layout" value={frame.name} mono={false} />
-          <Readout label="Rotors" value={frame.rotors} />
-          <Readout label="Created" value={formatTimestamp(project.createdAt)} />
-        </Readouts>
-      </Section>
+    <div data-testid="project-panel" className="flex h-full min-w-[200px] flex-col">
       {geo && doc && (
-        <>
-          <Section title="Add part">
+        <div className="max-h-[60%] shrink-0 overflow-y-auto border-b border-line px-4 py-2 [scrollbar-gutter:stable]">
+          <Section title="Add part" collapsible persistKey="workshop.add-part"
+            summary={<span className="num text-fg-muted">{PART_KINDS.length} types</span>}>
             <PartLibrary doc={doc} geo={geo} frameTop={doc.frame.armThickness} />
           </Section>
-          <Section title="Assembly" count={doc.parts.length}>
-            <AssemblyTree doc={doc} geo={geo} />
-          </Section>
-          <Section title="Checks">
-            <ChecksPanel doc={doc} geo={geo} projectName={project.name} />
-          </Section>
-          <Section title="Interference">
-            <InterferencePanel doc={doc} geo={geo} />
-          </Section>
-          <Section title="Mass">
-            <MassPanel doc={doc} geo={geo} />
-          </Section>
-          <Section title="Environment">
-            <EnvironmentPanel doc={doc} geo={geo} />
-          </Section>
-          <Section title="Ready to fly" testId="ready-section">
-            <ReadyPanel doc={doc} geo={geo} />
-          </Section>
-          <Section title="Propulsion" testId="propulsion-section">
-            <PropulsionPanel doc={doc} geo={geo} />
-          </Section>
-        </>
+        </div>
       )}
-      <Section title="Frame">
-        <FrameEditor geo={geo} />
-        <p className="mt-2 text-label leading-relaxed text-fg-subtle">
-          New projects start with typical values for a {frame.name}; set them to match your frame.
-        </p>
-      </Section>
-      {geo && (
-        <Section title="Motors" count={geo.motors.length}>
-          <MotorList geo={geo} />
-          <p className="mt-2 text-label leading-relaxed text-fg-subtle">
-            Numbering and default spin follow PX4&apos;s generic {frame.name} airframe.
-          </p>
+      <div
+        data-testid="project-sections"
+        className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-2 [scrollbar-gutter:stable] [&>section>header]:gap-1.5 [&>section>header>h2]:shrink-0 [&>section>header>h2]:basis-auto"
+      >
+        <Section title="Project" collapsible persistKey="workshop.project" summary={frame.name}>
+          <Readouts>
+            <Readout label="Name" value={project.name} mono={false} title={project.name} />
+            <Readout label="Frame layout" value={frame.name} mono={false} />
+            <Readout label="Rotors" value={frame.rotors} />
+            <Readout label="Created" value={formatTimestamp(project.createdAt)} />
+          </Readouts>
         </Section>
-      )}
-    </>
+        {geo && doc && (
+          <>
+            <Section title="Assembly" collapsible persistKey="workshop.assembly"
+              summary={<span className="num text-fg-muted">{doc.parts.length} {doc.parts.length === 1 ? 'part' : 'parts'}</span>}>
+              <AssemblyTree doc={doc} geo={geo} />
+            </Section>
+            <ChecksPanel doc={doc} geo={geo} projectName={project.name} />
+            <InterferencePanel doc={doc} geo={geo} />
+            <MassPanel doc={doc} geo={geo} />
+            <EnvironmentPanel doc={doc} geo={geo} />
+            <PropulsionSections doc={doc} geo={geo} />
+          </>
+        )}
+        <Section title="Frame" collapsible defaultOpen={false} persistKey="workshop.frame"
+          summary={doc && <>
+            <span className="num text-fg-muted">{Math.round(doc.frame.motorDiagonal * 1000)} mm diagonal</span>
+            <SectionFieldLinks ids={['frame-mass', 'body-cd-x', 'body-cd-y', 'body-cd-z']} />
+          </>}
+          actions={<HelpTip topic="Frame">New projects start with typical values for a {frame.name}; set them to match your frame.</HelpTip>}>
+          <FrameEditor geo={geo} />
+        </Section>
+        {geo && (
+          <Section title="Motors" collapsible defaultOpen={false} persistKey="workshop.motors"
+            summary={<span className="num text-fg-muted">{geo.motors.length} mounts</span>}
+            actions={<HelpTip topic="Motor mounts">Numbering and default spin follow PX4&apos;s generic {frame.name} airframe.</HelpTip>}>
+            <MotorList geo={geo} />
+          </Section>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -683,7 +550,7 @@ function ViewPanel() {
   const showCollision = useWorkshopView((s) => s.showCollision)
   return (
     <>
-      <Section title="View">
+      <Section title="View" collapsible persistKey="workshop.inspector.view">
         <div className="flex items-center justify-between gap-3 border-t border-line py-1.5">
           <span className="text-label text-fg-muted" title="Detailed models fill each part's true size; plain shapes show the size alone">
             Parts
@@ -744,14 +611,14 @@ function ViewPanel() {
           <Readout label="Major grid line" value="100" unit="mm" />
         </Readouts>
       </Section>
-      <Section title="Axes">
+      <Section title="Axes" collapsible persistKey="workshop.inspector.axes">
         <Readouts>
           <Readout label="X · forward" value={<AxisSwatch color="#e0605a" />} mono={false} />
           <Readout label="Y · left" value={<AxisSwatch color="#6fc27a" />} mono={false} />
           <Readout label="Z · up" value={<AxisSwatch color="#5aa7e0" />} mono={false} />
         </Readouts>
       </Section>
-      <Section title="Controls">
+      <Section title="Controls" collapsible persistKey="workshop.inspector.controls">
         <dl className="border-t border-line text-label">
           {[
             ['Orbit', 'Left drag'],

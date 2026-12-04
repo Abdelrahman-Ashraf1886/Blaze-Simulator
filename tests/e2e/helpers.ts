@@ -52,6 +52,17 @@ export const commit = async (page: Page, id: string, value: string) => {
   await page.getByTestId(id).press('Enter')
 }
 
+export const workshopSectionToggle = (page: Page, title: string) =>
+  page.getByTestId('project-panel').getByRole('button', { name: title, exact: true })
+    .and(page.locator('button[aria-expanded]'))
+
+export async function setWorkshopSection(page: Page, title: string, open = true) {
+  const toggle = workshopSectionToggle(page, title)
+  await expect(toggle).toBeVisible()
+  if (await toggle.getAttribute('aria-expanded') !== String(open)) await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', String(open))
+}
+
 type Api = {
   components: {
     list(): Promise<{ ok: true; data: { id: string; name: string }[] }>
@@ -78,6 +89,7 @@ export async function buildQuad(page: Page, name: string, { environment }: { env
   await createProject(page, name)
   await page.getByTestId('recent-projects').getByRole('link', { name }).click()
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
+  await setWorkshopSection(page, 'Frame')
   await commit(page, 'frame-motorDiagonal', '550')
   for (let n = 1; n <= 4; n++) {
     await page.getByTestId(`mount-motor-${n}`).click()
@@ -92,6 +104,7 @@ export async function buildQuad(page: Page, name: string, { environment }: { env
   await commit(page, 'frame-mass', '300')
   await commit(page, 'body-cd-x', '1.1')
   if (environment) {
+    await setWorkshopSection(page, 'Environment')
     await commit(page, 'ground-friction', '0.6')
     await commit(page, 'ground-restitution', '0.1')
     await expect(page.getByTestId('environment-ready')).toBeVisible()

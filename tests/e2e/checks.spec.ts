@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ComponentInput, IpcResult } from '../../electron/ipc/contract'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { createProject, launchApp, trackErrors, setWorkshopSection } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -53,6 +53,7 @@ test('a 6S battery with a 4S-rated ESC is an error that points at both; fixing t
   await createProject(page, 'Checks quad')
   await page.getByTestId('recent-projects').getByRole('link', { name: 'Checks quad' }).click()
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
+  await setWorkshopSection(page, 'Checks')
   await expect(page.getByTestId('checks-ok')).toHaveText('Add parts to check them.')
 
   await library(page).getByRole('button', { name: 'Battery' }).click()
@@ -91,6 +92,7 @@ test('propeller clearance: 13-inch props on a 450 mm quad overlap; 10-inch props
   await page.getByTestId('recent-projects').getByRole('link', { name: 'Clearance quad' }).click()
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
   await page.getByTestId('mount-motor-1').click()
+  await setWorkshopSection(page, 'Checks')
   await library(page).getByRole('button', { name: 'Motor' }).click()
   await page.getByTestId('part-component').selectOption({ label: 'T-Motor MN3110 KV700' })
   await library(page).getByRole('button', { name: 'Propeller' }).click()

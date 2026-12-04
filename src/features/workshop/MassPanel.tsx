@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
-import { Readout, Readouts } from '@/components/section'
+import { Readout, Readouts, Section } from '@/components/section'
+import { HelpTip } from '@/components/ui/help-tip'
 import { cn } from '@/lib/utils'
 import {
   STANDARD_GRAVITY,
@@ -37,7 +38,20 @@ const gm2 = (v: number) => (v * 1000).toFixed(3)
 
 /** The "Mass" section of the workshop's left panel. */
 export function MassPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeometry }) {
-  const { mp, motors, hover } = useMassState(doc, geo)
+  const state = useMassState(doc, geo)
+  const { mp } = state
+  return (
+    <Section title="Mass" collapsible defaultOpen={false} persistKey="workshop.mass"
+      summary={<span className={mp.missingMass.length > 0 ? 'text-warn' : 'text-fg'}>
+        <span className="num">{grams(mp.totalMassKg)} g</span>{mp.missingMass.length > 0 && ' known'}
+      </span>}
+      actions={<HelpTip topic="Mass method"><MassMethod /></HelpTip>}>
+      <MassReadouts {...state} />
+    </Section>
+  )
+}
+
+function MassReadouts({ mp, motors, hover }: MassState) {
   const tolerance = useWorkshopView((s) => s.balanceTolerance)
   const select = (id: string) => {
     if (!id.startsWith('frame')) useWorkshopView.getState().selectPart(id)
@@ -119,7 +133,6 @@ export function MassPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeome
       )}
 
       {hover && <HoverShares hover={hover} motors={motors} tolerance={tolerance} />}
-      <MassMethod />
     </div>
   )
 }
@@ -193,22 +206,19 @@ function ToleranceField({ tolerance }: { tolerance: number }) {
 
 function MassMethod() {
   return (
-    <details className="mt-3 text-label leading-relaxed text-fg-subtle">
-      <summary className="cursor-pointer text-fg-muted hover:text-fg">Method</summary>
-      <ul className="mt-1 list-disc space-y-1 pl-4">
-        <li>CoM = Σ mᵢ rᵢ / Σ mᵢ over every part with a mass, at its position in the assembly.</li>
-        <li>
-          Each part&apos;s own inertia: a uniform solid of its size (box or cylinder); a propeller as thin blades to its tip,
-          averaged over a turn (I = mR²/3 about the shaft). Imported models use their bounding box.
-        </li>
-        <li>The frame&apos;s entered mass is spread evenly over its plate and arms (holes and screws ignored).</li>
-        <li>Totals about the CoM by the parallel axis theorem: I = Σ [Rᵢ Iᵢ Rᵢᵀ + mᵢ(|dᵢ|² E − dᵢ dᵢᵀ)].</li>
-        <li>
-          Hover thrust: the least-squares split that carries m·g with no roll or pitch moment about the CoM. Yaw balance
-          needs each prop&apos;s drag torque and is not included yet.
-        </li>
-      </ul>
-    </details>
+    <ul className="list-disc space-y-1 pl-4">
+      <li>CoM = Σ mᵢ rᵢ / Σ mᵢ over every part with a mass, at its position in the assembly.</li>
+      <li>
+        Each part&apos;s own inertia: a uniform solid of its size (box or cylinder); a propeller as thin blades to its tip,
+        averaged over a turn (I = mR²/3 about the shaft). Imported models use their bounding box.
+      </li>
+      <li>The frame&apos;s entered mass is spread evenly over its plate and arms (holes and screws ignored).</li>
+      <li>Totals about the CoM by the parallel axis theorem: I = Σ [Rᵢ Iᵢ Rᵢᵀ + mᵢ(|dᵢ|² E − dᵢ dᵢᵀ)].</li>
+      <li>
+        Hover thrust: the least-squares split that carries m·g with no roll or pitch moment about the CoM. Yaw balance
+        needs each prop&apos;s drag torque and is not included yet.
+      </li>
+    </ul>
   )
 }
 

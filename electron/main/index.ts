@@ -5,6 +5,7 @@ import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { WindowsSitl } from './windows-sitl'
 import { thirdPartyNoticesPath } from './notices'
 import { checkComputer, formatComputerCheck, releaseLaunchOptions, selfCheckPath } from './self-check'
 import { ASSET_SCHEME, Channels, MAX_ASSET_BYTES, type AssetInfo, type GpuPreference, type IpcResult } from '../ipc/contract'
@@ -89,6 +90,7 @@ let recorder: SessionRecorder | undefined
 let mainWindow: BrowserWindow | null = null
 let twinReceiver: ReturnType<typeof startTwinReceiver> | undefined
 let restartRequested = false
+const sitl = new WindowsSitl(join(app.getPath('userData'), 'sitl'), engineBinaryPath)
 
 if (autopilotArg >= 0) {
   const simulation = spawn(engineBinaryPath(), process.argv.slice(autopilotArg), { stdio: 'inherit' })
@@ -482,6 +484,23 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     twinReceiver ??= startTwinReceiver()
     return twinReceiver.read(projectId)
   })
+  handle(Channels.viewportStartSitl, async (_event, json: unknown): Promise<IpcResult<null>> => {
+    if (typeof json !== 'string' || !json.length || Buffer.byteLength(json) > MAX_ASSET_BYTES) {
+      return { ok: false, error: { code: 'VALIDATION', message: 'The autopilot model is empty or too large.' } }
+    }
+    try {
+      twinReceiver ??= startTwinReceiver()
+      await sitl.start(json)
+      return { ok: true, data: null }
+    } catch (error) {
+      return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
+    }
+  })
+  handle(Channels.viewportStopSitl, (): IpcResult<null> => {
+    sitl.stop()
+    return { ok: true, data: null }
+  })
+  handle(Channels.viewportSitlStatus, () => ({ ok: true, data: sitl.status() }))
   handle(Channels.viewportSaveAutopilotModel, async (event, json: unknown): Promise<IpcResult<{ path: string } | null>> => {
     if (typeof json !== 'string' || !json.length || Buffer.byteLength(json) > MAX_ASSET_BYTES) {
       return { ok: false, error: { code: 'VALIDATION', message: 'The autopilot model is empty or too large.' } }
@@ -699,6 +718,7 @@ app.on('window-all-closed', () => app.quit())
 
 let quitting = false
 app.on('before-quit', (event) => {
+  sitl.stop()
   if (quitting || !engine) return
   event.preventDefault()
   quitting = true

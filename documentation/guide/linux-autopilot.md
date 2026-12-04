@@ -1,5 +1,15 @@
 # Windows and Linux external autopilot simulation
 
+## One-click ArduCopter SITL on Windows
+
+Open a flight-ready Quad X project, choose a world and check the simulated sensors. Press **SITL** in the Flight Simulator. Blaze downloads the verified Windows x64 ArduCopter runtime on first use, applies the project's sensor settings and opens the digital twin.
+
+In Mission Planner, choose **TCP**, click **Connect**, and enter `127.0.0.1` and port `5760`. Use Mission Planner to plan and run the mission. Select **Stop SITL** in Blaze to end the session. Each start uses a new simulated vehicle state. The runtime is cached for reuse. WSL is needed only for the separate manual WSL workflow below.
+
+The Windows launcher enables the simulated Pixhawk IMU by default because this ArduCopter build needs it to boot. To test a waypoint mission, enable Compass, GPS, Position estimation and the height source you intend to use. To test loss of navigation aiding, stop SITL, change the sensor selection, and start again.
+
+See the [architecture roadmap inventory](architecture-roadmap.md) for validation status and the next gates.
+
 Download the `BlazeUAV-linux-x64` artifact from the [Linux AppImage workflow](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/actions/workflows/linux-appimage.yml) on `Boda`. Extract the artifact ZIP, make the AppImage executable with `chmod +x`, and open it.
 
 Build on Linux x86-64 with Node.js 24 and stable Rust. Run `npm ci --ignore-scripts`, `npm exec -- install-electron`, and `npm run dist:linux`. The AppImage goes under `release/0.8.0/`.
@@ -42,7 +52,7 @@ Choose **Warehouse**, **Forest**, or **City streets** in the Flight Simulator's 
 
 The selection applies to the flight and its autopilot export while preserving the saved workshop environment. The digital twin uses the world reported by the running bridge. To fly a different world, select it, export again, and restart the bridge with the new model. Waypoints remain in the autopilot's mission planner.
 
-The desktop and bridge use a local telemetry link. Keep them on the same Linux computer and re-export the model after changing the assembly or environment. When the bridge stops, the viewer holds the last pose and marks the link idle. Older exports and the built-in demo still run without the viewer. Export the project again to pair its bridge with the 3D view.
+The desktop and bridge use a local telemetry link. Keep them on the same computer and re-export the model after changing the assembly or environment when launching manually. When the bridge stops, the viewer holds the last pose and marks the link idle. Older exports and the built-in demo still run without the viewer. Export the project again to pair its bridge with the 3D view.
 
 The model's `motorChannels` array maps each Blaze motor, in vehicle definition order, to a one-based autopilot output channel. Check output order and rotation against the simulated airframe. ArduPilot's default `pwmRange` is 1000–2000 µs. PX4 accepts an optional `home` object with `latitudeDeg`, `longitudeDeg`, and `altitudeM` (AMSL). ArduPilot gets its geographic origin from its own configuration.
 

@@ -770,6 +770,9 @@ export const Channels = {
   componentsImportPack: 'components:importPack',
   /** Shows a save dialog in main and writes a PNG of the viewport. */
   viewportSavePng: 'viewport:savePng',
+  viewportStartSitl: 'viewport:startSitl',
+  viewportStopSitl: 'viewport:stopSitl',
+  viewportSitlStatus: 'viewport:sitlStatus',
   viewportTwinFrame: 'viewport:twinFrame',
   viewportSaveAutopilotModel: 'viewport:saveAutopilotModel',
   /** main → renderer push */
@@ -879,6 +882,9 @@ export interface DesktopApi {
     importPack(): Promise<IpcResult<{ imported: number; skipped: number } | null>>
   }
   viewport: {
+    startSitl(json: string): Promise<IpcResult<null>>
+    stopSitl(): Promise<IpcResult<null>>
+    sitlStatus(): Promise<IpcResult<{ running: boolean; error?: string }>>
     twinFrame(projectId: string): Promise<IpcResult<TwinFrame | null>>
     saveAutopilotModel(json: string): Promise<IpcResult<{ path: string } | null>>
     /** PNG bytes and a proposed file name; resolves to null when the user cancels. */

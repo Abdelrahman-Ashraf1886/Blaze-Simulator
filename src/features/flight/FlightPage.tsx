@@ -129,6 +129,14 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   const sources = useMemo(() => sensorSources(doc.parts, components), [doc.parts, components])
   const [autopilotSensorOverrides, setAutopilotSensorOverrides] = useState<Partial<AutopilotSensors>>({})
   const [showTwin, setShowTwin] = useState(false)
+  const [managedSitl, setManagedSitl] = useState(false)
+  const [startingSitl, setStartingSitl] = useState(false)
+  const [sitlError, setSitlError] = useState<string>()
+  const ownsSitl = useRef(false)
+  useEffect(() => () => {
+    if (ownsSitl.current) void getApi().viewport.stopSitl()
+    ownsSitl.current = false
+  }, [project.id])
   const [exportPending, setExportPending] = useState(false)
   const [exportError, setExportError] = useState<string>()
   const worldPref = `flight.world.${project.id}`
@@ -137,8 +145,9 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
     return isTwinWorldId(saved) ? saved : undefined
   })
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
+  const windowsSitlAvailable = navigator.userAgent.includes('Windows')
   const autopilotSensors: AutopilotSensors = {
-    imu: sources.flightControllerPartId.length > 0,
+    imu: windowsSitlAvailable || sources.flightControllerPartId.length > 0,
     compass: false,
     barometer: sources.flightControllerPartId.length > 0,
     gps: sources.gpsPartId.length > 0,
@@ -439,12 +448,12 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   }
   const setpoint = mapSticks(pressed, heldHeading)
   const sticks = mapPx4Sticks(pressed)
-  const exportAutopilotModel = async () => {
-    if (exportPending || !gate.ok || !payload.ok) return
+  const autopilotModel = () => {
+    if (!gate.ok || !payload.ok) return
     const { vehicle, propulsion, aero } = payload.payload
     const { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff } = gate.input
     const mountedCamera = doc.parts.map((part) => cameraMount(doc, geo, part)).find(Boolean)
-    const model = {
+    return {
       vehicleLoad: { vehicle, propulsion, aero },
       flightStart: { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff },
       motorChannels: vehicle.motors.map((_, index) => index + 1),
@@ -460,6 +469,10 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
         }),
       },
     }
+  }
+  const exportAutopilotModel = async () => {
+    const model = autopilotModel()
+    if (!model || exportPending) return
     setExportPending(true)
     setExportError(undefined)
     try {
@@ -470,16 +483,55 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
       setExportPending(false)
     }
   }
+  const startSitl = async () => {
+    const model = autopilotModel()
+    if (!model || startingSitl) return
+    if (!model.sensorProfile.imu) {
+      setSitlError('Enable the simulated Pixhawk IMU in External autopilot sensors. ArduCopter needs it to start.')
+      return
+    }
+    const channels = model.vehicleLoad.vehicle.motors.map(({ position: [forward, left], spin }) => {
+      if (Math.abs(forward) < 1e-5 || Math.abs(left) < 1e-5) return 0
+      const channel = forward > 0 ? (left > 0 ? 3 : 1) : (left > 0 ? 2 : 4)
+      return spin === (channel <= 2 ? 'ccw' : 'cw') ? channel : 0
+    })
+    if (channels.length !== 4 || channels.includes(0) || new Set(channels).size !== 4) {
+      setSitlError('One-click SITL requires a Quad X with the standard ArduCopter motor rotation directions.')
+      return
+    }
+    setSitlError(undefined)
+    setStartingSitl(true)
+    ownsSitl.current = true
+    try {
+      unwrap(await getApi().viewport.startSitl(JSON.stringify({ ...model, motorChannels: channels })))
+      if (ownsSitl.current) {
+        setManagedSitl(true)
+        setShowTwin(true)
+      }
+    } catch (error) {
+      ownsSitl.current = false
+      setSitlError(error instanceof Error ? error.message : 'Could not start SITL.')
+    } finally {
+      setStartingSitl(false)
+    }
+  }
   const blockers = gate.ok ? [] : gate.blockers
   const reason = endReason(frame.ended)
   if (showTwin) {
-    return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} onBack={() => setShowTwin(false)} />
+    return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} onBack={() => {
+      if (ownsSitl.current) void getApi().viewport.stopSitl()
+      ownsSitl.current = false
+      setManagedSitl(false)
+      setShowTwin(false)
+    }} />
   }
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="flight-test">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-[12.5px]">
         <h1 className="mr-2 font-semibold">{project.name} · Flight Simulator</h1>
-        <Button size="sm" disabled={running} onClick={() => setShowTwin(true)}>Open digital twin</Button>
+        {windowsSitlAvailable && <Button size="sm" disabled={!gate.ok || running || startingSitl || exportPending}
+          onClick={() => void startSitl()}>{startingSitl ? 'Starting SITL?' : 'SITL'}</Button>}
+        <Button size="sm" disabled={running || startingSitl} onClick={() => setShowTwin(true)}>Open digital twin</Button>
         <label className="flex items-center gap-2">
           Mode
           <select data-testid="flight-mode" className="h-7 rounded-sm border border-line-strong bg-chrome px-2" value={mode}
@@ -528,6 +580,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
           </div>
           {world && <span>{world.description}</span>}
         </div>
+        {startingSitl && <p role="status">Starting ArduCopter. The first launch downloads the Windows runtime.</p>}
+        {sitlError && <p role="alert" className="whitespace-pre-wrap text-fault">{sitlError}</p>}
         <PixhawkFirmware />
         <details>
           <summary className="cursor-pointer">External autopilot sensors</summary>

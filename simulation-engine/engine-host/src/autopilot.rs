@@ -498,7 +498,7 @@ fn servo_frame(bytes: &[u8]) -> Option<ServoFrame<'_>> {
         return None;
     }
     let rate = u16::from_le_bytes(bytes[2..4].try_into().ok()?);
-    if !(10..=1000).contains(&rate) {
+    if !(10..=2000).contains(&rate) {
         return None;
     }
     Some(ServoFrame {
@@ -559,8 +559,14 @@ fn ardupilot(mut plant: Plant, socket: UdpSocket) -> Result<()> {
             })
             .collect();
         residual += 1.0 / (f64::from(frame.rate) * DEFAULT_DT_S);
-        let steps = residual.floor() as usize;
+        // ArduCopter can start at 1200 Hz before applying its configured rate.
+        // Send a first physics step immediately, then carry the time debt forward.
+        let steps = (residual.floor() as usize).max(usize::from(last_packet.is_empty()));
         residual -= steps as f64;
+        if steps == 0 {
+            socket.send(last_packet.as_bytes())?;
+            continue;
+        }
         let sample = plant.advance(&throttle, steps)?;
         let battery = plant.flight.battery();
         let packet = json!({
@@ -690,6 +696,11 @@ mod tests {
         assert_eq!(exchange(&request), first);
         request[4..8].copy_from_slice(&1_u32.to_le_bytes());
         assert_eq!(exchange(&request)["timestamp"], 0.005);
+        request[2..4].copy_from_slice(&1200_u16.to_le_bytes());
+        request[4..8].copy_from_slice(&2_u32.to_le_bytes());
+        assert_eq!(exchange(&request)["timestamp"], 0.005);
+        request[4..8].copy_from_slice(&3_u32.to_le_bytes());
+        assert_eq!(exchange(&request)["timestamp"], 0.006);
         request[4..8].copy_from_slice(&0_u32.to_le_bytes());
         client.send(&request).unwrap();
         assert!(worker.join().unwrap().contains("counter reset"));

@@ -34,7 +34,7 @@ function fakeApi(overrides: Partial<DesktopApi['projects']> = {}): DesktopApi {
     },
     assets: { list: vi.fn(), import: vi.fn() },
     terrain: { list: vi.fn(), import: vi.fn(), read: vi.fn() },
-    viewport: { savePng: vi.fn(), twinFrame: vi.fn(), saveAutopilotModel: vi.fn() },
+    viewport: { startSitl: vi.fn(), stopSitl: vi.fn(), sitlStatus: vi.fn(), savePng: vi.fn(), twinFrame: vi.fn(), saveAutopilotModel: vi.fn() },
     engine: { dropTest: vi.fn(), flightStart: vi.fn(), flightStep: vi.fn(), flightEnd: vi.fn(), scenarioRun: vi.fn(), stepTest: vi.fn() },
     testHooks: false,
     tuning: { get: vi.fn(), set: vi.fn(), reset: vi.fn() },

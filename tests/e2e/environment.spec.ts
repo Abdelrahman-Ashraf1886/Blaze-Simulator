@@ -34,7 +34,13 @@ test('wind, ground effect and an imported ASCII terrain survive reload', async (
     await commit(page, 'terrain-restitution', '0.2')
 
     await page.evaluate((projectId) => { location.hash = `#/flight/${projectId}` }, id)
+    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+    await page.getByRole('button', { name: 'Wind', exact: true }).click()
     await page.getByTestId('wind-setting').selectOption('wind')
+    await page.getByRole('button', { name: 'Wind', exact: true }).click()
+    await page.getByRole('tab', { name: 'Autopilot', exact: true }).click()
+    await page.locator('[data-testid="flight-blocker"][data-item="wind-from"]').getByRole('button').click()
+    await expect(page.getByTestId('wind-from')).toBeFocused()
     await commit(page, 'wind-from', '90')
     await page.getByTestId('wind-mean').selectOption('constant')
     await commit(page, 'wind-speed', '3.5')
@@ -47,6 +53,7 @@ test('wind, ground effect and an imported ASCII terrain survive reload', async (
     await expect(limits).toContainText('does not model hovering flight')
     await expect(limits).toContainText('stops changing at zero airspeed')
     await commit(page, 'wind-turbulence-seed', '0')
+    await page.getByRole('button', { name: 'Ground effect', exact: true }).click()
     await page.getByTestId('ground-effect').selectOption('true')
     await expect.poll(() => page.evaluate((projectId) =>
       (window as unknown as { api: DesktopApi }).api.assembly.load(projectId), id)).toMatchObject({
@@ -121,6 +128,8 @@ test('live flight shows the engine’s nonzero wind speed beside the arrow', asy
     await page.evaluate((projectId) => { location.hash = `#/flight/${projectId}` }, id)
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
+    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+    await page.getByRole('button', { name: 'Wind', exact: true }).click()
     await page.getByTestId('wind-setting').selectOption('wind')
     await commit(page, 'wind-from', '90')
     await page.getByTestId('wind-mean').selectOption('constant')

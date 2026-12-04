@@ -11,14 +11,15 @@ const optionalVector = (v: readonly (number | null)[], unit: Unit) => v.map((n) 
 const axes = (v: AxisVector, unit: Unit) => vector([v.x, v.y, v.z], unit)
 export const endReason = (ended: FlightFrame['ended']) => ended === 'voltageCutoff' ? 'Voltage cut-off' : ended === 'chargeCutoff' ? 'Charge cut-off' : null
 
-function EnvironmentLoads({ loads }: { loads: NonNullable<FlightFrame['environmentLoads']> }) {
+function EnvironmentLoads({ loads, defaultOpen }: { loads: NonNullable<FlightFrame['environmentLoads']>; defaultOpen: boolean }) {
   const counts = { inactive: 0, applied: 0, invalidInput: 0, invalidWind: 0, nonFiniteThrust: 0 }
   let belowRange = 0
   for (const status of loads.groundEffectStatus) {
     counts[status.type]++
     if (status.type === 'applied' && status.belowTestedRange) belowRange++
   }
-  return <Section title="Environment loads">
+  return <Section title="Environment loads" collapsible defaultOpen={defaultOpen} persistKey="flight.debug.environment"
+    summary={<span className="num">+{value(loads.groundEffectAddedThrustN, 'N', 1)} N</span>}>
     <Readouts>
       <Readout label="Wind at CoM (world X / Y / Z)" value={vector(loads.windComWorldMps, 'm/s')} unit="m/s" />
       {loads.turbulence && <Readout label="Dryden turbulence (world X / Y / Z)"
@@ -41,11 +42,14 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
   frame: FlightFrame; mass: MassProperties; indicators: Record<string, Indicator>; source?: 'demo' | 'live'
   rateLoop?: 'true rates' | 'modelled gyro'
 }) {
+  const defaultOpen = source === 'demo'
   const loop = frame.flightLoop
   const saturation = loop?.saturation ?? frame.control?.saturation
+  const warningCount = Object.values(indicators).filter(({ state }) => state === 'warning').length
   return (
-    <div className="space-y-5 text-label [&_dd]:break-words [&_dd]:!overflow-visible [&_dd]:!whitespace-normal" data-testid="flight-debug">
-      <Section title="Physics debug">
+    <div className="space-y-1 text-label [&>section]:border-b [&>section]:border-line [&_dd]:break-words [&_dd]:!overflow-visible [&_dd]:!whitespace-normal" data-testid="flight-debug">
+      <Section title="Physics debug" collapsible defaultOpen={defaultOpen} persistKey="flight.debug.physics"
+        summary={endReason(frame.ended) ?? <span className="num">{value(frame.timeS, 's')} s</span>}>
         {source === 'demo' && <p className="mb-2 text-warn">Demo telemetry — scripted, not a flight prediction.</p>}
         <p data-testid="flight-rate-loop">Rate loop: {rateLoop}</p>
         <Readouts>
@@ -53,7 +57,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           <Readout label="End reason" value={endReason(frame.ended) ?? 'None'} mono={false} />
         </Readouts>
       </Section>
-      <Section title="Indicators">
+      <Section title="Indicators" collapsible persistKey="flight.debug.indicators"
+        summary={<span className={warningCount ? 'text-warn' : 'text-fg-muted'}>{warningCount} {warningCount === 1 ? 'warning' : 'warnings'}</span>}>
         <ul className="border-t border-line">
           {Object.entries(indicators).map(([name, indicator]) => (
             <li key={name} className="border-b border-line/60 py-2">
@@ -63,7 +68,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           ))}
         </ul>
       </Section>
-      <Section title="Current build mass">
+      <Section title="Current build mass" collapsible defaultOpen={defaultOpen} persistKey="flight.debug.mass"
+        summary={mass.missingMass.length > 0 ? <span className="text-warn">Incomplete</span> : <span className="num">{value(mass.totalMassKg, 'g', 1)} g</span>}>
         <p className="mb-2 text-fg-subtle">Body axes X / Y / Z. Shape-derived inertia assumes uniform solids; entered overrides are retained.</p>
         {mass.missingMass.length > 0 && <p className="mb-2 text-warn">Incomplete mass: {mass.missingMass.map((m) => m.name).join(', ')}. Flying requires every mass.</p>}
         <Readouts>
@@ -73,7 +79,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           <Readout label="Ixy / Ixz / Iyz" value={mass.inertia ? mass.inertia.slice(3).map((n) => fromSI(n, 'kg·m²').toPrecision(5)).join(' / ') : 'Unknown'} unit="kg·m²" />
         </Readouts>
       </Section>
-      <Section title="Pose and velocity">
+      <Section title="Pose and velocity" collapsible persistKey="flight.debug.pose"
+        summary={<span className="num">Z {value(frame.positionM[2], 'm', 1)} m</span>}>
         <Readouts>
           <Readout label="Origin (world)" value={vector(frame.positionM, 'm')} unit="m" />
           <Readout label="CoM (world)" value={vector(frame.comM, 'm')} unit="m" />
@@ -82,7 +89,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           <Readout label="Angular (body)" value={vector(frame.angularVelocityBodyRadps, 'deg/s')} unit="deg/s" />
         </Readouts>
       </Section>
-      <Section title="Thrust and forces">
+      <Section title="Thrust and forces" collapsible defaultOpen={defaultOpen} persistKey="flight.debug.thrust"
+        summary={<span className="num">{value(frame.totalThrustN, 'N', 1)} N</span>}>
         <Readouts>
           <Readout label="Total thrust" value={value(frame.totalThrustN, 'N')} unit="N" />
           <Readout label="Thrust X / Y / Z" value={axes(frame.thrustBodyN, 'N')} unit="N" />
@@ -100,8 +108,9 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           </div>
         ))}
       </Section>
-      {frame.environmentLoads && <EnvironmentLoads loads={frame.environmentLoads} />}
-      <Section title="Torque (body X / Y / Z)">
+      {frame.environmentLoads && <EnvironmentLoads loads={frame.environmentLoads} defaultOpen={defaultOpen} />}
+      <Section title="Torque (body X / Y / Z)" collapsible defaultOpen={defaultOpen} persistKey="flight.debug.torque"
+        summary={<span className="num">{axes(frame.totalTorqueNm, 'N·m')} N·m</span>}>
         <Readouts>
           {([['Arm', frame.armTorqueNm], ['Drag reaction', frame.dragReactionTorqueNm], ['Spin-up reaction', frame.spinUpReactionTorqueNm], ['Rotor gyro', frame.rotorGyroTorqueNm], ['Total', frame.totalTorqueNm]] as const).map(([label, v]) => (
             <Readout key={label} label={label} value={axes(v, 'N·m')} unit="N·m" />
@@ -111,7 +120,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           <Readout label="Saturation + / −" value={saturation ? `${saturation.positive.map(Number).join(' ')} / ${saturation.negative.map(Number).join(' ')}` : 'Unavailable'} />
         </Readouts>
       </Section>
-      {loop && <Section title="PX4 controller">
+      {loop && <Section title="PX4 controller" collapsible defaultOpen={defaultOpen} persistKey="flight.debug.px4"
+        summary={loop.hoverThrust.valid ? 'Hover estimate valid' : 'Hover estimate invalid'}>
         <p className="py-1 text-fg-muted">World X / Y / Z · — = inactive</p>
         <Readouts>
           <Readout label="Position setpoint" value={<span className="text-setpoint">{optionalVector(loop.positionSetpointM, 'm')}</span>} unit="m" />
@@ -123,7 +133,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           <Readout label="Hover thrust validity" value={loop.hoverThrust.valid ? 'Valid' : 'Invalid'} />
         </Readouts>
       </Section>}
-      <Section title="Battery and atmosphere">
+      <Section title="Battery and atmosphere" collapsible defaultOpen={defaultOpen} persistKey="flight.debug.battery"
+        summary={<span className="num">{value(frame.packVoltageV, 'V', 1)} V</span>}>
         <Readouts>
           <Readout label="Pack voltage" value={value(frame.packVoltageV, 'V')} unit="V" />
           <Readout label="Pack current" value={value(frame.packCurrentA, 'A')} unit="A" />
@@ -131,7 +142,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           <Readout label="Air density" value={value(frame.densityKgM3, 'kg/m³')} unit="kg/m³" />
         </Readouts>
       </Section>
-      <Section title="Contacts" count={frame.contacts.length}>
+      <Section title="Contacts" collapsible defaultOpen={defaultOpen} persistKey="flight.debug.contacts"
+        summary={<span className="num">{frame.contacts.length}</span>}>
         <ul className="border-t border-line">
           {frame.contacts.length === 0 && <li className="py-2 text-fg-subtle">No contacts.</li>}
           {frame.contacts.map((contact, i) => <li key={i} className="break-words border-b border-line/60 py-2">{contact.part} → {contact.object}<div className="num">{value(contact.startS, 's')} s → {contact.endS === null ? 'active' : `${value(contact.endS, 's')} s`}</div></li>)}

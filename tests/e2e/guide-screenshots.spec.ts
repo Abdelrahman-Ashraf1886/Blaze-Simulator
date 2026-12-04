@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, root, savePadCalibration, setPad } from './helpers'
+import { buildQuad, commit, launchApp, openFlightDebug, root, savePadCalibration, setPad } from './helpers'
 
 const width = 1920
 const height = 1080
@@ -64,14 +64,17 @@ test('capture the user guide in the unpackaged app', async () => {
       await commit(page, 'flight-altitude', '0')
       await commit(page, 'flight-cutoff-value', '12')
       await page.getByTestId('flight-mode').selectOption('position')
+      await page.getByRole('tab', { name: 'Recording', exact: true }).click()
       await page.getByRole('checkbox', { name: 'Record runs', exact: true }).check()
+      await openFlightDebug(page)
       await page.getByTestId('flight-start').click()
       await expect(page.getByRole('button', { name: 'Takeoff', exact: true })).toBeEnabled()
       const time = page.getByTestId('flight-debug').locator('dt', { hasText: /^Time$/ }).locator('xpath=following-sibling::dd')
       await expect.poll(async () => Number.parseFloat(await time.innerText())).toBeGreaterThanOrEqual(2)
       await capture(page, 'flight')
       await page.getByTestId('flight-stop').click()
-      await page.getByTestId('flight-sensors').locator('summary').click()
+      await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+      await page.getByTestId('flight-sensors').getByRole('button', { name: 'Sensors', exact: true }).click()
       await expect(page.getByLabel('Sensor mode')).toBeVisible()
       await capture(page, 'sensors')
 

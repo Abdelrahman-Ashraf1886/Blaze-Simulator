@@ -1,0 +1,81 @@
+import type { ComponentProps } from 'react'
+import { Link } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
+import { ToolbarGroup } from '@/components/ui/toolbar'
+import { cn } from '@/lib/utils'
+import { FlightCommandControls, FlightInputSelector, FlightPauseControls } from './FlightControls'
+import { FLIGHT_MODE_LABELS } from './flight-mode'
+import { pauseLabels, type PauseReason } from './flight-controls'
+import type { FlightMode } from './frame'
+
+type ToolbarProps = {
+  projectId: string
+  running: boolean
+  paused: PauseReason | null
+  ended: string | null
+  engineError: string | null
+  startDisabled: boolean
+  startTitle?: string
+  onStart: () => void
+  onStop: () => void
+  onReset: () => void
+  input: ComponentProps<typeof FlightInputSelector>
+  onMode: (mode: FlightMode) => void
+  sitl?: { starting: boolean; disabled: boolean; onStart: () => void }
+  unreal?: { open: boolean; disabled: boolean; onOpen: () => void; onClose: () => void }
+}
+
+export function FlightToolbar({ projectId, running, paused, ended, engineError, startDisabled, startTitle,
+  onStart, onStop, onReset, input, onMode, sitl, unreal }: ToolbarProps) {
+  const { mode, selected } = input
+  const hasError = engineError !== null
+  const status = hasError ? 'Error' : ended ?? (
+    running ? paused ? `Paused · ${pauseLabels[paused]}` : 'Running' : 'Stopped'
+  )
+  const statusColor = hasError ? 'text-fault' : ended || !running ? 'text-fg-muted' : paused ? 'text-warn' : 'text-ok'
+
+  return (
+    <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-line px-3 py-2 text-label whitespace-nowrap">
+      <ToolbarGroup role="group" aria-label="Run">
+        <Button size="sm" data-testid="flight-start" disabled={startDisabled} title={startTitle} onClick={onStart}>Start</Button>
+        <Button size="sm" data-testid="flight-stop" disabled={!running} onClick={onStop}>Stop</Button>
+        <Button size="sm" data-testid="flight-reset" onClick={onReset}>Reset</Button>
+        <span role="status" data-testid="flight-status" title={status} className={cn(
+          'max-w-48 shrink-0 truncate rounded-sm border border-current px-1.5 py-0.5 text-caption',
+          statusColor,
+        )}>{status}</span>
+        {hasError && <span role="alert" className="w-52 shrink-0 whitespace-normal break-words text-fault" data-testid="flight-error">Engine: {engineError}</span>}
+      </ToolbarGroup>
+      <ToolbarGroup role="group" aria-label="Control">
+        <label className="flex items-center gap-1.5">
+          Mode
+          <Select data-testid="flight-mode" value={mode} disabled={running && mode === 'attitudeHold'}
+            onChange={(event) => onMode(event.target.value as FlightMode)}>
+            {(Object.keys(FLIGHT_MODE_LABELS) as FlightMode[]).map((option) => (
+              <option key={option} value={option} disabled={(running || selected !== null) && option === 'attitudeHold' && mode !== 'attitudeHold'}>{FLIGHT_MODE_LABELS[option]}</option>
+            ))}
+          </Select>
+        </label>
+        <FlightInputSelector {...input} compact />
+      </ToolbarGroup>
+      <ToolbarGroup role="group" aria-label="External" className="ml-auto">
+        {sitl && <Button size="sm" disabled={sitl.disabled} onClick={sitl.onStart}>{sitl.starting ? 'Starting SITL…' : 'SITL'}</Button>}
+        {unreal && (unreal.open
+          ? <Button size="sm" onClick={unreal.onClose}>Close Unreal view</Button>
+          : <Button size="sm" disabled={unreal.disabled} onClick={unreal.onOpen}>Open Unreal Engine 5 view</Button>)}
+        <Link className="text-accent" to={`/workshop/${projectId}`}>Workshop</Link>
+      </ToolbarGroup>
+    </div>
+  )
+}
+
+export function FlightRunStrip({ pause, command }: {
+  pause: ComponentProps<typeof FlightPauseControls>
+  command?: ComponentProps<typeof FlightCommandControls>
+}) {
+  return <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-label text-fg-muted">
+    <FlightPauseControls {...pause} />
+    {command && <FlightCommandControls {...command} />}
+  </div>
+}

@@ -12,12 +12,15 @@ export interface FlightInputOption extends DeviceHandle {
   calibrated: boolean
 }
 
-export function FlightInputSelector({ options, selected, locked, mode, onChange, buttons }: {
+export const keyboardOnlyHint = 'Attitude hold uses keyboard only. Choose a PX4 mode for a device.'
+
+export function FlightInputSelector({ options, selected, locked, mode, onChange, buttons, compact = false }: {
   options: readonly FlightInputOption[]
   selected: DeviceHandle | null
   locked: boolean
   mode: FlightMode
   buttons?: { enabled: boolean; onChange: (enabled: boolean) => void }
+  compact?: boolean
   onChange: (selected: FlightInputOption | null) => void
 }) {
   const current = options.find(({ id, index }) => id === selected?.id && index === selected.index)
@@ -26,7 +29,7 @@ export function FlightInputSelector({ options, selected, locked, mode, onChange,
     <div className="flex flex-wrap items-center gap-2">
       <label className="flex items-center gap-2">
         Input source
-        <Select data-testid="flight-input-source" className="max-w-64"
+        <Select data-testid="flight-input-source" className={compact ? 'max-w-32 @min-[1250px]:max-w-64' : 'max-w-64'}
           disabled={locked} value={selectedValue}
           onChange={(event) => onChange(options.find(({ connection }) => String(connection) === event.target.value) ?? null)}>
           <option value="keyboard">Keyboard</option>
@@ -36,9 +39,9 @@ export function FlightInputSelector({ options, selected, locked, mode, onChange,
           {selected && !current && <option value="disconnected">{selected.id} · Disconnected</option>}
         </Select>
       </label>
-      {current?.mapping === 'standard' && identifyPlayStation(current.id) && buttons && <DeviceButtonControls {...buttons} />}
+      {current?.mapping === 'standard' && identifyPlayStation(current.id) && buttons && <DeviceButtonControls {...buttons} compact={compact} />}
       {current && !current.calibrated && <Link className="text-accent" to="/input">Calibrate in Input devices</Link>}
-      {mode === 'attitudeHold' && <span className="text-fg-muted">Attitude hold uses keyboard only. Choose a PX4 mode for a device.</span>}
+      {mode === 'attitudeHold' && !compact && <span className="text-fg-muted">{keyboardOnlyHint}</span>}
     </div>
   )
 }

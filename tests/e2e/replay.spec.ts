@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, stat, truncate } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApiWithRecordings } from '../../electron/ipc/contract'
-import { buildQuad, commit, launchApp, openFlight } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, openFlightDebug } from './helpers'
 
 const seconds = (text: string | null) => Number.parseFloat(text ?? '')
 
@@ -23,11 +23,13 @@ test('shows a live trace, then replays, scrubs and verifies a three-second recor
     const { app, page } = await launchApp(userData)
     try {
       await prepareFlight(page, 'Replay quad')
+      await page.getByRole('tab', { name: 'Recording', exact: true }).click()
       await expect(page.getByLabel('Record runs')).toBeChecked()
+      await page.getByRole('tab', { name: 'Setup', exact: true }).click()
       await expect(page.getByRole('region', { name: 'Live telemetry' })).toHaveCount(0)
       await page.getByTestId('flight-start').click()
       await expect(page.getByTestId('flight-status')).toHaveText('Running')
-      await page.getByRole('button', { name: 'Show live graphs' }).click()
+      await page.getByRole('tab', { name: 'Recording', exact: true }).click()
       const live = page.getByRole('region', { name: 'Live telemetry' })
       const altitude = live.getByRole('group', { name: 'Altitude' })
       await altitude.focus()
@@ -37,6 +39,7 @@ test('shows a live trace, then replays, scrubs and verifies a three-second recor
         expect(Number.isFinite(seconds(await value.textContent()))).toBe(true)
       }).toPass()
 
+      await openFlightDebug(page)
       const flightTime = page.getByTestId('flight-debug').getByText('Time', { exact: true }).locator('xpath=following-sibling::dd')
       await expect.poll(async () => seconds(await flightTime.textContent())).toBeGreaterThanOrEqual(3)
       await page.getByTestId('flight-stop').click()

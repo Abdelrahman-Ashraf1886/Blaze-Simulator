@@ -1,5 +1,6 @@
 import type { FlightSensorsDoc } from '../../../../electron/ipc/contract'
 import { NumberField } from '@/components/number-field'
+import { HelpTip } from '@/components/ui/help-tip'
 import { GPS_DELAY_SUGGESTION } from '@/domain/sensors'
 import type { SensorValue } from '@/domain/sensor-specs'
 import { formatReference, formatValue, SOURCE_LABELS } from '../../components/spec-format'
@@ -21,15 +22,31 @@ const positive = { accepts: (v: number) => v > 0, message: 'Enter a number great
 const delay = { accepts: (v: number) => whole(v) && v >= 0, message: 'Enter whole milliseconds of zero or more.' }
 const period = { accepts: (v: number) => whole(v) && v > 0, message: 'Enter a positive whole millisecond period.' }
 
-export function SensorNotice({ mode }: { mode: FlightSensorsDoc['mode'] | undefined }) {
+export function SensorNotice({ mode, compact = false }: { mode: FlightSensorsDoc['mode'] | undefined; compact?: boolean }) {
   if (!mode || mode === 'off') return null
   // phase-7-telemetry.md:37–44,77–100,152–154.
-  return <div className="space-y-1 py-2 text-label text-fg-muted" data-testid="sensor-notice">
-    <p>Rate loop uses {rateLoopLabel(mode)}. All other control and state use perfect state.
-      {mode === 'flyOnGyro' && ' The loop uses true rates while waiting for the first gyro sample.'}
-    </p>
+  const rateDetails = 'All other control and state use perfect state.' + (
+    mode === 'flyOnGyro' ? ' The loop uses true rates while waiting for the first gyro sample.' : ''
+  )
+  const modelDetails = <>
     <p>The model can record gyro, accelerometer, barometer and GPS samples with noise and delay. The gyro and accelerometer sample at 1 kHz and support constant bias and random walk. IMU saturation and clipping require a full-scale range.</p>
     <p>Motor and propeller vibration, temperature effects on sensors, misalignment, scale errors, sensor failures, magnetometer, GPS satellite geometry and state estimation are unmodelled. You can enter extra vibration noise from your own log.</p>
+  </>
+  return <div className="space-y-1 py-2 text-label text-fg-muted" data-testid="sensor-notice">
+    {compact ? (
+      <div className="flex items-center justify-between gap-2">
+        <p>Rate loop uses {rateLoopLabel(mode)}.</p>
+        <HelpTip topic="Simulated sensor details">
+          <div className="space-y-2">
+            <p>{rateDetails}</p>
+            {modelDetails}
+          </div>
+        </HelpTip>
+      </div>
+    ) : <>
+      <p>Rate loop uses {rateLoopLabel(mode)}. {rateDetails}</p>
+      {modelDetails}
+    </>}
     <p className="text-warn">Noise without vibration looks too good. A real gyro sees motor and propeller vibration, so tuning that works here can fail on the real aircraft.</p>
   </div>
 }
@@ -176,22 +193,29 @@ function GyroFilters({ value, onChange }: { value: FilterSettings; onChange: (va
   </div>
 }
 
-export function SensorSection({ settings, sources, mountOf, onChange }: {
+const modeLabels = { off: 'Off', recorded: 'Recorded only', flyOnGyro: 'Fly on gyro' } as const
+export const sensorModeLabel = (mode: FlightSensorsDoc['mode'] = 'off') => modeLabels[mode]
+
+export function SensorSection({ settings, sources, mountOf, onChange, embedded = false }: {
   settings: FlightSensorsDoc | null | undefined
   sources: SensorSources
   mountOf: (partId: string) => Vector | undefined
   onChange: (settings: FlightSensorsDoc) => void
+  embedded?: boolean
 }) {
   const mode = settings?.mode ?? 'off'
+  const fields = <>
+    <ChoiceField id={sensorId('mode')} label="Sensor mode" value={mode}
+      options={Object.entries(modeLabels)}
+      onChange={(v) => onChange({ ...settings, mode: v as FlightSensorsDoc['mode'] })} />
+    {embedded && <SensorNotice mode={mode} compact />}
+    {settings && mode !== 'off' && <ActiveSensors settings={settings} sources={sources} mountOf={mountOf} onChange={onChange} />}
+  </>
+  if (embedded) return fields
   return <section className="mt-3" aria-labelledby="flight-sensors-heading">
     <details data-testid="flight-sensors">
-      <summary id="flight-sensors-heading" className="cursor-pointer text-label font-medium text-fg-muted">Sensors
-        {mode === 'recorded' ? ' · Recorded only' : mode === 'flyOnGyro' ? ' · Fly on gyro' : ' · Off'}
-      </summary>
-      <ChoiceField id={sensorId('mode')} label="Sensor mode" value={mode}
-        options={[[ 'off', 'Off'], ['recorded', 'Recorded only'], ['flyOnGyro', 'Fly on gyro']]}
-        onChange={(v) => onChange({ ...settings, mode: v as FlightSensorsDoc['mode'] })} />
-      {settings && mode !== 'off' && <ActiveSensors settings={settings} sources={sources} mountOf={mountOf} onChange={onChange} />}
+      <summary id="flight-sensors-heading" className="cursor-pointer text-label font-medium text-fg-muted">{`Sensors · ${sensorModeLabel(mode)}`}</summary>
+      {fields}
     </details>
     <SensorNotice mode={mode} />
   </section>

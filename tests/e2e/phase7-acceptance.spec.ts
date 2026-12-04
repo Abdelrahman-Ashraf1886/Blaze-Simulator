@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApiWithRecordings } from '../../electron/ipc/contract'
-import { buildQuad, commit, launchApp, openFlight } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, openFlightDebug } from './helpers'
 
 const project = 'Phase 7 acceptance quad'
 const title = 'Flight Simulator'
@@ -38,7 +38,9 @@ test('12: records, replays, exports and verifies a flight across restart, then d
       await commit(page, 'flight-altitude', '0')
       await commit(page, 'flight-cutoff-value', '12')
       await expect(page.getByTestId('flight-ready')).toBeVisible()
+      await page.getByRole('tab', { name: 'Recording', exact: true }).click()
       await expect(page.getByLabel('Record runs')).toBeChecked()
+      await openFlightDebug(page)
       await page.getByTestId('flight-start').click()
       await expect(page.getByTestId('flight-status')).toHaveText('Running')
       const flightTime = page.getByTestId('flight-debug').getByText('Time', { exact: true })

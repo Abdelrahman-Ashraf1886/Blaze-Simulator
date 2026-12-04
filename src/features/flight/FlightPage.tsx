@@ -1,112 +1,46 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { Link, useParams } from 'react-router'
 import { Vector3 } from 'three'
-import type { AssemblyDocument, FlightSensorsDoc, Project } from '../../../electron/ipc/contract'
-import { PageHeader } from '@/components/page-header'
-import { EmptyState, Section } from '@/components/section'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Select } from '@/components/ui/select'
+import type { FlightSensorsDoc } from '../../../electron/ipc/contract'
 import type { TuningOverrides } from '@/domain/controller-params'
 import { thrustFactorReadout } from '@/domain/thrust-curve'
 import { readFlightDeviceButtons, readInputCalibration, readPref, readRecordRuns, writeFlightDeviceButtons, writePref, writeRecordRuns } from '@/lib/prefs'
 import { runChecks } from '@/domain/checks'
 import { lowestPoint } from '@/domain/collisions'
 import { terrainHeightAt } from '@/domain/terrain'
-import { isTwinWorldId, TWIN_WORLDS, TWIN_WORLD_IDS, type TwinWorldId } from '@/domain/twin-worlds'
-import { getApi, unwrap } from '@/services/api'
-import { useProjects } from '@/stores/projects'
-import { useComponents } from '@/stores/components'
+import { isTwinWorldId, TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
+import { getApi } from '@/services/api'
 import { useSystem } from '@/stores/system'
 import { useTerrainGrid } from '../workshop/environment/terrain-preview'
-import { buildFrame, type FrameGeometry } from '@/three/frame-geometry'
 import { useAssembly } from '../workshop/assembly-store'
 import { worldMatrix } from '../workshop/assembly-ops'
 import { useAssets } from '../workshop/asset-store'
-import { useComponentIndex } from '../workshop/component-index'
 import { checkInput } from '../workshop/check-input'
-import { resolveLinks, type ComponentIndex } from '../workshop/links'
-import { massBodies, massState, type MassState } from '../workshop/mass-input'
+import { massBodies } from '../workshop/mass-input'
 import { useWorkshopView } from '../workshop/view-store'
 import { createLiveCalibratedInputReader, gamepads, type LiveCalibratedInput } from '../input/device-input'
 import { NO_DEVICES, type DeviceHandle } from '../input/gamepads'
-import { LIVE_CAPACITY, LIVE_WINDOW_S, LiveGraphs } from '../telemetry/LiveGraphs'
+import { LIVE_CAPACITY, LIVE_WINDOW_S } from '../telemetry/LiveGraphs'
 import { useLiveTelemetry } from '../telemetry/use-live-telemetry'
-import { DebugPanel, endReason } from './DebugPanel'
+import { endReason } from './DebugPanel'
 import { EngineFlightSource, idleFrame } from './EngineFlightSource'
-import { FlightCommandControls, FlightInputSelector, FlightPauseControls } from './FlightControls'
-import { FlightSetup } from './FlightSetup'
-import { FlightViewport } from './FlightViewport'
-import { cameraMount } from './camera-view'
+import { FlightProject, type FlightBuild } from './FlightProject'
+import { FlightToolbar, FlightRunStrip } from './FlightToolbar'
+import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type FlightPanelTab } from './FlightSidePanel'
+import { FlightView } from './FlightView'
+import { flightExternalActions, pollLocalUnreal, pollTwinSession } from './flight-external'
 import { DigitalTwin } from './DigitalTwin'
 import type { AutoCommand, FlightFrame, FlightMode, Px4Sticks } from './frame'
-import { flightCommandActions, flightPause, flightPauseAction, inputBlocker, pauseLabels, selectFlightCommand, type InputBlocker, type PauseReason } from './flight-controls'
+import { flightCommandActions, flightPause, flightPauseAction, inputBlocker, selectFlightCommand, type InputBlocker, type PauseReason } from './flight-controls'
 import { createDeviceButtonEdges, runDeviceButton } from './device-buttons'
-import { FLIGHT_MODE_LABELS, flightStartWithTuning } from './flight-mode'
-import { FlightModeStatus } from './FlightModeStatus'
-import { PixhawkFirmware } from './PixhawkFirmware'
+import { flightStartWithTuning } from './flight-mode'
+import { loadFlightTuning, watchRecordingSize } from './flight-run-data'
 import { assemblyThrust, collisionIndicator, instabilityIndicator, layoutIndicator, massIndicator } from './indicators'
 import { conditionsOf, EMPTY_CONDITIONS, enginePayload, flightGate, terrainLandingWarning, type FlightConditions } from './readiness'
 import { rateLoopLabel, sensorSources } from './sensors/settings'
-import { SensorNotice } from './sensors/SensorSection'
 import { mapPx4Sticks, mapSticks, STICK_KEYS, updateHeadingHold, type HeadingHold } from './sticks'
 
-const autopilotSensorLabels = {
-  imu: 'IMU',
-  compass: 'Compass',
-  barometer: 'Barometer',
-  gps: 'GPS',
-  positionEstimator: 'Position estimation',
-} as const
-
-type AutopilotSensors = Record<keyof typeof autopilotSensorLabels, boolean>
-
 export default function FlightPage() {
-  const { projectId } = useParams()
-  const projects = useProjects((s) => s.projects)
-  const loading = useProjects((s) => s.loading)
-  const error = useProjects((s) => s.error)
-  useEffect(() => { void useProjects.getState().load() }, [])
-  if (!projectId) return <>
-    <PageHeader title="Flight Simulator" />
-    <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
-      <Section title="Open a project" count={projects.length}>
-        {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? 'Loading…' : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
-          <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/flight/${p.id}`} className="block py-2 text-body hover:text-accent">{p.name}</Link></li>)}</ul>}
-      </Section>
-    </div>
-  </>
-  const project = projects.find((p) => p.id === projectId)
-  if (!project) return <EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState>
-  return <LoadFlight key={project.id} project={project} />
-}
-
-function LoadFlight({ project }: { project: Project }) {
-  const doc = useAssembly((s) => s.projectId === project.id ? s.doc : null)
-  const assemblyError = useAssembly((s) => s.error)
-  const components = useComponentIndex()
-  const assets = useAssets((s) => s.assets)
-  const [ready, setReady] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  useEffect(() => {
-    let alive = true
-    const load = async () => {
-      // Preserve pending workshop edits before switching the shared assembly store.
-      await useAssembly.getState().flush()
-      if (useAssembly.getState().projectId !== project.id || !useAssembly.getState().doc) await useAssembly.getState().load(project.id)
-      await Promise.all([useComponents.getState().load(), useAssets.getState().load()])
-      if (useComponents.getState().error) throw new Error(useComponents.getState().error!)
-      if (alive) setReady(true)
-    }
-    void load().catch((e: unknown) => { if (alive) setError((e as Error).message) })
-    return () => { alive = false }
-  }, [project.id])
-  const geo = useMemo(() => doc ? buildFrame(project.frameType, doc.frame, doc.motors) : null, [doc, project.frameType])
-  const mass = useMemo(() => doc && geo ? massState(doc, geo, components, assets) : null, [doc, geo, components, assets])
-  const display = useMemo(() => doc ? resolveLinks(doc, components) : null, [doc, components])
-  if (error || assemblyError) return <EmptyState>{error ?? assemblyError}</EmptyState>
-  if (!ready || !doc || !display || !geo || !mass) return <EmptyState>Loading flight build…</EmptyState>
-  return <FlightRun project={project} doc={doc} display={display} geo={geo} mass={mass} components={components} />
+  return <FlightProject run={FlightRun} />
 }
 
 function heading(frame: FlightFrame) {
@@ -122,9 +56,7 @@ function sameSticks(a: Px4Sticks | null, b: Px4Sticks | null) {
     && Object.is(a.yawRight, b.yawRight) && Object.is(a.throttle, b.throttle))
 }
 
-function FlightRun({ project, doc, display, geo, mass, components }: {
-  project: Project; doc: AssemblyDocument; display: AssemblyDocument; geo: FrameGeometry; mass: MassState; components: ComponentIndex
-}) {
+function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild) {
   const assets = useAssets((s) => s.assets)
   const engineState = useSystem((s) => s.engine?.state)
   const conditions = conditionsOf(doc)
@@ -140,16 +72,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   }, [project.id])
   useEffect(() => {
     if (!localUnrealOpen) return
-    let active = true
-    const timer = setInterval(() => {
-      void getApi().viewport.localUnrealStatus().then((result) => {
-        if (!active) return
-        const status = unwrap(result)
-        setLocalUnrealOpen(status.open)
-        setLocalUnrealError(status.error)
-      }).catch((error) => { if (active) setLocalUnrealError(String(error)) })
-    }, 750)
-    return () => { active = false; clearInterval(timer) }
+    return pollLocalUnreal(setLocalUnrealOpen, setLocalUnrealError)
   }, [localUnrealOpen])
   const [managedSitl, setManagedSitl] = useState(false)
   const [startingSitl, setStartingSitl] = useState(false)
@@ -199,8 +122,16 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
     return idleFrame(mass.motors.length, position, mass.mp.com ?? [0, 0, 0])
   }, [mass, payload, terrain, doc, geo, components, assets])
   const [recordRuns, setRecordRuns] = useState(readRecordRuns)
-  const [showLive, setShowLive] = useState(() => readPref<unknown>('flight.liveTelemetry', false) === true)
-  const liveOpen = useRef(showLive)
+  const [panelTab, setPanelTab] = useState<FlightPanelTab>(() => {
+    const saved = readPref<unknown>('flight.panelTab', 'setup')
+    return gate.ok && isFlightPanelTab(saved) ? saved : 'setup'
+  })
+  const liveOpen = useRef(panelTab === 'recording')
+  const choosePanelTab = (tab: FlightPanelTab) => {
+    liveOpen.current = tab === 'recording'
+    writePref('flight.panelTab', tab)
+    setPanelTab(tab)
+  }
   const [samplesEnabled, setSamplesEnabled] = useState(false)
   const [runSensorMode, setRunSensorMode] = useState<FlightSensorsDoc['mode']>()
   const liveTelemetry = useLiveTelemetry(LIVE_WINDOW_S, LIVE_CAPACITY)
@@ -233,21 +164,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   const [saved, setSaved] = useState<TuningOverrides | null>(null)
   const [tuningError, setTuningError] = useState<string | null>(null)
   const [tuningAttempt, setTuningAttempt] = useState(0)
-  useEffect(() => {
-    let alive = true
-    async function load() {
-      try {
-        const result = await getApi().tuning.get(project.id)
-        if (!alive) return
-        if (result.ok) setSaved(result.data.overrides)
-        else setTuningError(result.error.message)
-      } catch (error) {
-        if (alive) setTuningError((error as Error).message)
-      }
-    }
-    void load()
-    return () => { alive = false }
-  }, [project.id, tuningAttempt])
+  useEffect(() => loadFlightTuning(project.id, setSaved, setTuningError), [project.id, tuningAttempt])
   const tuning = saved === null ? null : flightStartWithTuning(mode, saved, gate.ok ? gate.thrustFit : null)
   const [running, setRunning] = useState(false)
   const [externalSession, setExternalSession] = useState<string>()
@@ -255,24 +172,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   const waitForExternalIdle = useRef(false)
   useEffect(() => {
     if (running || startingSitl || managedSitl || externalSession || localUnrealOpen || openingLocalUnreal) return
-    let active = true
-    let timer: ReturnType<typeof setTimeout>
-    const poll = async () => {
-      try {
-        const packet = unwrap(await getApi().viewport.twinFrame(project.id))
-        if (!active) return
-        if (!packet) waitForExternalIdle.current = false
-        if (!waitForExternalIdle.current && packet && packet.sessionId !== dismissedSession.current) {
-          setExternalSession(packet.sessionId)
-          return
-        }
-      } catch {
-        // A disconnected external viewer must not interrupt the local simulator.
-      }
-      if (active) timer = setTimeout(() => void poll(), 500)
-    }
-    void poll()
-    return () => { active = false; clearTimeout(timer) }
+    return pollTwinSession(project.id, dismissedSession, waitForExternalIdle, setExternalSession)
   }, [project.id, running, startingSitl, managedSitl, externalSession, localUnrealOpen, openingLocalUnreal])
   const [engineError, setEngineError] = useState<string | null>(null)
   const source = useRef<EngineFlightSource | null>(null)
@@ -352,25 +252,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
     selectedMode.current = next
     setMode(next)
   }
-  useEffect(() => {
-    let active = true
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const api = getApi()
-    async function refresh() {
-      const [total, run] = await Promise.allSettled([
-        api.recording?.totalSize(),
-        recordingId ? api.runs.get?.(recordingId) : undefined,
-      ])
-      if (!active) return
-      if (total.status === 'fulfilled' && total.value?.ok) setTotalBytes(total.value.data)
-      const current = run.status === 'fulfilled' && run.value?.ok ? run.value.data : null
-      if (current?.bytes != null) setRunBytes(current.bytes)
-      if (current && !current.open && current.incomplete && current.status === 'failed' && current.endReason) setRecordingError(current.endReason)
-      if (recordingId && (running || current?.open)) timer = setTimeout(() => void refresh(), 1000)
-    }
-    void refresh()
-    return () => { active = false; clearTimeout(timer) }
-  }, [recordingId, running])
+  useEffect(() => watchRecordingSize(recordingId, running, setTotalBytes, setRunBytes, setRecordingError), [recordingId, running])
 
   const start = () => {
     if (!gate.ok || engineBlock || !tuning || running || deviceBlocked) return
@@ -493,92 +375,13 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
     'Thrust / weight': thrust,
     'Instability': instabilityIndicator(history),
   }
-  const setpoint = mapSticks(pressed, heldHeading)
-  const sticks = mapPx4Sticks(pressed)
-  const autopilotModel = () => {
-    if (!gate.ok || !payload.ok) return
-    const { vehicle, propulsion, aero } = payload.payload
-    const { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff } = gate.input
-    const mountedCamera = doc.parts.map((part) => cameraMount(doc, geo, part)).find(Boolean)
-    return {
-      vehicleLoad: { vehicle, propulsion, aero },
-      flightStart: { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff },
-      motorChannels: vehicle.motors.map((_, index) => index + 1),
-      sensorProfile: autopilotSensors,
-      twinProjectId: project.id,
-      ...(worldId && { twinWorldId: worldId }),
-      visualization: {
-        camera: mountedCamera ?? { positionM: [doc.frame.motorDiagonal * 0.65, 0, 0.09], quaternion: [0, 0, 0, 1], fovDeg: 60 },
-        ...(world && {
-          groundColor: world.groundColor,
-          obstacleColors: Object.fromEntries(world.props.map(({ obstacle, color }) => [obstacle.id, color])),
-          markings: world.markings,
-        }),
-      },
-    }
-  }
-  const exportAutopilotModel = async () => {
-    const model = autopilotModel()
-    if (!model || exportPending) return
-    setExportPending(true)
-    setExportError(undefined)
-    try {
-      unwrap(await getApi().viewport.saveAutopilotModel(JSON.stringify(model) + '\n'))
-    } catch (error) {
-      setExportError(error instanceof Error ? error.message : 'Could not export the autopilot model.')
-    } finally {
-      setExportPending(false)
-    }
-  }
-  const startSitl = async () => {
-    const model = autopilotModel()
-    if (!model || startingSitl) return
-    if (!model.sensorProfile.imu) {
-      setSitlError('Enable the simulated Pixhawk IMU in External autopilot sensors. ArduCopter needs it to start.')
-      return
-    }
-    const channels = model.vehicleLoad.vehicle.motors.map(({ position: [forward, left], spin }) => {
-      if (Math.abs(forward) < 1e-5 || Math.abs(left) < 1e-5) return 0
-      const channel = forward > 0 ? (left > 0 ? 3 : 1) : (left > 0 ? 2 : 4)
-      return spin === (channel <= 2 ? 'ccw' : 'cw') ? channel : 0
-    })
-    if (channels.length !== 4 || channels.includes(0) || new Set(channels).size !== 4) {
-      setSitlError('One-click SITL requires a Quad X with the standard ArduCopter motor rotation directions.')
-      return
-    }
-    setSitlError(undefined)
-    setStartingSitl(true)
-    ownsSitl.current = true
-    try {
-      unwrap(await getApi().viewport.startSitl(JSON.stringify({ ...model, motorChannels: channels })))
-      if (ownsSitl.current) {
-        setManagedSitl(true)
-      }
-    } catch (error) {
-      ownsSitl.current = false
-      setSitlError(error instanceof Error ? error.message : 'Could not start SITL.')
-    } finally {
-      setStartingSitl(false)
-    }
-  }
+  const externalActions = () => flightExternalActions({
+    projectId: project.id, doc, geo, payload, gate, worldId, autopilotSensors, exporting: exportPending, startingSitl,
+    ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
+    setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError,
+  })
   const blockers = gate.ok ? [] : gate.blockers
   const reason = endReason(frame.ended)
-  const openLocalUnreal = async () => {
-    const model = autopilotModel()
-    if (!model || !worldId) return
-    setLocalUnrealError(undefined)
-    setOpeningLocalUnreal(true)
-    ownsLocalUnreal.current = true
-    try {
-      const opened = unwrap(await getApi().viewport.openUnreal(false, JSON.stringify(model)))
-      if (opened && !ownsLocalUnreal.current) void getApi().viewport.closeLocalUnreal()
-      else setLocalUnrealOpen(opened)
-    } catch (error) {
-      setLocalUnrealError(error instanceof Error ? error.message : 'Could not open the Unreal viewer.')
-    } finally {
-      setOpeningLocalUnreal(false)
-    }
-  }
   if (managedSitl || externalSession) {
     return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} onBack={() => {
       if (ownsSitl.current) {
@@ -593,163 +396,70 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   }
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="flight-test">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-label">
-        <h1 className="mr-2 font-semibold">{project.name} · Flight Simulator</h1>
-        {windowsSitlAvailable && <Button size="sm" disabled={!gate.ok || running || startingSitl || exportPending}
-          onClick={() => void startSitl()}>{startingSitl ? 'Starting SITL?' : 'SITL'}</Button>}
-        {localUnrealAvailable && (localUnrealOpen
-          ? <Button size="sm" onClick={() => void getApi().viewport.closeLocalUnreal()}>Close Unreal view</Button>
-          : <Button size="sm" disabled={!gate.ok || !worldId || openingLocalUnreal || startingSitl}
-              onClick={() => void openLocalUnreal()}>Open Unreal Engine 5 view</Button>)}
-        <label className="flex items-center gap-2">
-          Mode
-          <Select data-testid="flight-mode" value={mode}
-            disabled={running && mode === 'attitudeHold'}
-            onChange={(event) => chooseMode(event.target.value as FlightMode)}>
-            {(Object.keys(FLIGHT_MODE_LABELS) as FlightMode[]).map((option) => (
-              <option key={option} value={option} disabled={(running || device !== null) && option === 'attitudeHold' && mode !== 'attitudeHold'}>{FLIGHT_MODE_LABELS[option]}</option>
-            ))}
-          </Select>
-        </label>
-        <FlightInputSelector options={deviceOptions} selected={device} locked={running} mode={mode} onChange={setDevice}
-          buttons={{ enabled: buttonsEnabled, onChange: (enabled) => {
-            liveButtonsEnabled.current = enabled
-            setButtonsEnabled(enabled)
-            writeFlightDeviceButtons(enabled)
-            runDeviceControls.current?.resetButtons()
-          } }} />
-        <Button size="sm" data-testid="flight-start" disabled={running || deviceBlocked || !gate.ok || engineBlock !== null || tuning === null} title={engineBlock ?? (gate.ok ? undefined : 'Enter the missing values first (Flight setup).')} onClick={start}>Start</Button>
-        <Button size="sm" data-testid="flight-stop" disabled={!running} onClick={() => { stopSource(); setRunning(false); clearKeys() }}>Stop</Button>
-        <Button size="sm" data-testid="flight-reset" onClick={() => {
+      <FlightToolbar projectId={project.id} running={running} paused={inputStatus.paused} engineError={engineError}
+        ended={reason ? `Run ended: ${reason} at ${frame.timeS.toFixed(3)} s` : null}
+        startDisabled={running || deviceBlocked || !gate.ok || engineBlock !== null || tuning === null}
+        startTitle={engineBlock ?? (gate.ok ? undefined : 'Enter the missing values first (Flight setup).')}
+        onStart={start} onStop={() => { stopSource(); setRunning(false); clearKeys() }}
+        onReset={() => {
           stopSource(); setRunning(false); clearKeys(); historyRef.current = []; setHistory([]); setFrame(idle); latest.current = idle; setEngineError(null)
           setRunSensorMode(undefined)
           headingHold.current = updateHeadingHold(null, keys.current, heading(idle))
           setHeldHeading(headingHold.current.headingRad)
-        }}>Reset</Button>
-        <span role="status" data-testid="flight-status">{reason ? `Run ended: ${reason} at ${frame.timeS.toFixed(3)} s`
-          : running ? inputStatus.paused ? `Paused · ${pauseLabels[inputStatus.paused]}` : 'Running' : 'Stopped'}</span>
-        {engineError && <span role="alert" className="text-fault" data-testid="flight-error">Engine: {engineError}</span>}
-        <Link className="ml-auto text-accent" to={`/workshop/${project.id}`}>Workshop</Link>
-      </div>
-      <div className="shrink-0 space-y-1 border-b border-line px-3 py-2 text-label text-fg-muted">
-        <FlightModeStatus frame={frame} />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <div className="flex items-center gap-2">
-            <label htmlFor="flight-world">World</label>
-            <Select id="flight-world" value={worldId ?? ''} disabled={running || localUnrealOpen || openingLocalUnreal}
-              onChange={(event) => {
-                const next = isTwinWorldId(event.target.value) ? event.target.value : undefined
-                writePref(worldPref, next ?? null)
-                setWorldId(next)
-                setFrame(idle)
-              }}>
-              <option value="">Project environment</option>
-              {TWIN_WORLD_IDS.map((id) => <option key={id} value={id}>{TWIN_WORLDS[id].name}</option>)}
-            </Select>
-          </div>
-          {world && <span>{world.description}</span>}
-        </div>
-        {startingSitl && <p role="status">Starting ArduCopter. The first launch downloads the Windows runtime.</p>}
-        {sitlError && <p role="alert" className="whitespace-pre-wrap text-fault">{sitlError}</p>}
-        <PixhawkFirmware />
-        <details>
-          <summary className="cursor-pointer">External autopilot sensors</summary>
-          <fieldset className="mt-2 flex flex-wrap items-center gap-3">
-            <legend className="sr-only">Sensors available to PX4 or ArduPilot</legend>
-            {(Object.keys(autopilotSensorLabels) as (keyof AutopilotSensors)[]).map((key) =>
-              <Checkbox key={key} labelClassName="gap-1.5" checked={autopilotSensors[key]} onChange={(event) => {
-                const checked = event.target.checked
-                setAutopilotSensorOverrides((previous) => ({ ...previous, [key]: checked }))
-              }}>
-                {autopilotSensorLabels[key]}
-              </Checkbox>
-            )}
-            <Button size="sm" disabled={!gate.ok || running || exportPending} onClick={() => void exportAutopilotModel()}>Export autopilot model</Button>
-          </fieldset>
-          {exportError && <p role="alert" className="mt-1 text-fault">{exportError}</p>}
-          <p className="mt-1">Match the sensors connected to the simulated Pixhawk. Waypoints in this profile require an IMU, compass, GPS and position estimation.</p>
-        </details>
-
-        <div className="flex flex-wrap items-center gap-x-3">
-          <Checkbox labelClassName="gap-1.5" checked={recordRuns} onChange={(event) => {
-            const enabled = event.target.checked
-            writeRecordRuns(enabled)
-            setRecordRuns(enabled)
-          }}>
-            Record runs
-          </Checkbox>
-          <Button size="sm" aria-expanded={showLive} aria-controls="flight-live-telemetry" onClick={() => {
-            const next = !showLive
-            liveOpen.current = next
-            writePref('flight.liveTelemetry', next)
-            setShowLive(next)
-          }}>{showLive ? 'Hide live graphs' : 'Show live graphs'}</Button>
-          <span>This run {runBytes === undefined ? '—' : `${runBytes.toLocaleString()} B`}</span>
-          <span>On disk {totalBytes === undefined ? '—' : `${totalBytes.toLocaleString()} B`}</span>
-        </div>
-        {recordingError && <p role="alert" className="text-fault">Recording stopped: {recordingError}</p>}
-        {running && <FlightPauseControls paused={inputStatus.paused} blocker={inputStatus.blocker}
-          device={device !== null} sticks={inputStatus.sticks} onToggle={() => runDeviceControls.current?.pause()} />}
-        {running && mode !== 'attitudeHold' && <FlightCommandControls command={command} height={takeoffHeight}
-          paused={inputStatus.paused !== null} onHeight={(height) => {
-            liveTakeoffHeight.current = height
-            setTakeoffHeight(height)
-          }} onCommand={(next) => runDeviceControls.current?.command(next)} />}
-        {tuningError ? <p role="alert" className="text-fault">Saved tuning: {tuningError}{' '}
-          <button className="text-accent" type="button" onClick={() => { setTuningError(null); setTuningAttempt(tuningAttempt + 1) }}>Retry</button>
-        </p> : tuning === null ? <p role="status">Loading saved tuning…</p> : null}
-        {saved !== null && gate.ok && <p data-testid="thrust-factor">{thrustFactorReadout(gate.thrustFit, saved)}</p>}
-        {tuning && tuning.unsupported.length > 0 && (
-          <p className="text-warn" role="status">Attitude hold cannot use these saved overrides: {tuning.unsupported.join(', ')}. Choose a PX4 mode to apply them.</p>
-        )}
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col overflow-auto @min-[1000px]:flex-row">
-        <div className="flex min-h-[320px] min-w-0 flex-1 flex-col">
-          <div ref={sticksRegion} tabIndex={0} aria-label={device ? 'Flight view' : 'Keyboard sticks: W S vertical, A D yaw, arrow keys pitch and roll'} className="min-h-[240px] flex-1 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent"
-            onBlur={clearKeys}
-            onKeyDown={(event) => {
-              if (!running || device || inputStatus.paused || !STICK_KEYS.includes(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
-              event.preventDefault(); keys.current.add(event.code); setPressed(new Set(keys.current))
-              headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
-              setHeldHeading(headingHold.current.headingRad)
-            }}
-            onKeyUp={(event) => {
-              if (device || !STICK_KEYS.includes(event.code)) return
-              event.preventDefault(); keys.current.delete(event.code); setPressed(new Set(keys.current))
-              headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
-              setHeldHeading(headingHold.current.headingRad)
-            }}>
-            {localUnrealError && <p role="alert" className="px-3 py-2 text-fault">{localUnrealError}</p>}
-            {localUnrealOpen
-              ? <p className="p-3 text-title text-fg-muted">The Unreal Engine 5 window shows this flight. Keep controls focused here.</p>
-              : <FlightViewport frame={!running && frame.timeS === 0 ? idle : frame} doc={display} geo={geo} projectId={project.id} running={running} worldId={worldId} />}
-          </div>
-          <div className="shrink-0 space-y-1 border-t border-line px-3 py-2 text-label text-fg-muted">
-            <p>Live engine: this build&apos;s mass, motors, battery and drag, flown by the PX4-style controller. The start and contacts use the project’s ground surface and obstacles.</p>
-            {!device && <p>Focus the view while running. W / S: throttle up / down. A / D: yaw left / right. ↑ / ↓: forward / back. ← / →: left / right. Release to centre. Focus loss clears keys.</p>}
-            {mode === 'attitudeHold' ? <>
-              <p>Limits: ±2 m/s climb, ±90 deg/s yaw, 30° combined tilt. Centred throttle targets zero vertical speed. Attitude hold uses fixed MPC_THR_HOVER.</p>
-              <p className="num">Stick preview: vz {setpoint.verticalVelocityMps.toFixed(1)} m/s · yaw {setpoint.yawRateRadps.toFixed(3)} rad/s · attitude x/y/z/w {setpoint.attitude.map((n) => n.toFixed(3)).join(' / ')}</p>
-            </> : <>
-              <p>PX4 parameters set the stick response and limits.</p>
-              {!device && <p className="num">Stick preview: forward {sticks.forward} · right {sticks.right} · yaw right {sticks.yawRight} · throttle {sticks.throttle}</p>}
-            </>}
-            <p>Z-up · +X forward · +Y left · body → world quaternion · The run ends at your battery cut-off.</p>
-          </div>
-        </div>
-        <aside aria-label="Physics debug panel" className="w-full shrink-0 overflow-y-auto border-t border-line bg-chrome px-4 py-3 @min-[1000px]:w-[400px] @min-[1000px]:border-l @min-[1000px]:border-t-0">
-          {showLive && <div className="mb-5"><LiveGraphs source={liveTelemetry.source} needsNewFlight={running && !samplesEnabled} /></div>}
-          <div className="mb-5">
-            {landingWarning && <p role="status" className="mb-2 text-label text-warn" data-testid="flight-terrain-landing-warning">{landingWarning}</p>}
-            <FlightSetup projectId={project.id} conditions={conditions} onChange={setConditions} blockers={blockers}
-              environment={payload.ok ? payload.payload : undefined} terrainId={terrainId} engineBlock={engineBlock} locked={running}
-              sensorSources={sources} sensorMountOf={(partId) =>
-                // Use the same pose relative to the airframe origin as mass-input.ts:111–121.
-                new Vector3().setFromMatrixPosition(worldMatrix(doc, geo, partId)).toArray()} />
-          </div>
-          {running && runSensorMode !== conditions.sensors?.mode && <SensorNotice mode={runSensorMode} />}
-          <DebugPanel frame={frame} mass={mass.mp} indicators={indicators} source="live" rateLoop={rateLoopLabel(runSensorMode)} />
-        </aside>
+        }} onMode={chooseMode}
+        input={{ options: deviceOptions, selected: device, locked: running, mode, onChange: setDevice,
+          buttons: { enabled: buttonsEnabled, onChange: (enabled) => {
+            liveButtonsEnabled.current = enabled
+            setButtonsEnabled(enabled)
+            writeFlightDeviceButtons(enabled)
+            runDeviceControls.current?.resetButtons()
+          } },
+        }}
+        sitl={windowsSitlAvailable ? { starting: startingSitl, disabled: !gate.ok || running || startingSitl || exportPending,
+          onStart: () => void externalActions().startSitl() } : undefined}
+        unreal={localUnrealAvailable ? { open: localUnrealOpen, disabled: !gate.ok || !worldId || openingLocalUnreal || startingSitl,
+          onOpen: () => void externalActions().openLocalUnreal(), onClose: () => void getApi().viewport.closeLocalUnreal() } : undefined} />
+      {running && <FlightRunStrip pause={{ paused: inputStatus.paused, blocker: inputStatus.blocker, device: device !== null,
+        sticks: inputStatus.sticks, onToggle: () => runDeviceControls.current?.pause() }}
+        command={mode === 'attitudeHold' ? undefined : { command, height: takeoffHeight, paused: inputStatus.paused !== null,
+          onHeight: (height) => { liveTakeoffHeight.current = height; setTakeoffHeight(height) },
+          onCommand: (next) => runDeviceControls.current?.command(next) }} />}
+      <div className="flex min-h-0 flex-1 flex-col overflow-auto @min-[800px]:flex-row">
+        <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} frame={frame} idle={idle}
+          running={running} mode={mode} device={device !== null} pressed={pressed} heldHeading={heldHeading}
+          unrealOpen={localUnrealOpen} region={sticksRegion} onBlur={clearKeys}
+          onKeyDown={(event) => {
+            if (event.target !== event.currentTarget || !running || device || inputStatus.paused || !STICK_KEYS.includes(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
+            event.preventDefault(); keys.current.add(event.code); setPressed(new Set(keys.current))
+            headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
+            setHeldHeading(headingHold.current.headingRad)
+          }}
+          onKeyUp={(event) => {
+            if (event.target !== event.currentTarget || device || !STICK_KEYS.includes(event.code)) return
+            event.preventDefault(); keys.current.delete(event.code); setPressed(new Set(keys.current))
+            headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
+            setHeldHeading(headingHold.current.headingRad)
+          }} />
+        <FlightSidePanel projectId={project.id} tab={panelTab} onTabChange={choosePanelTab}
+          setup={{ conditions, onChange: setConditions, blockers, environment: payload.ok ? payload.payload : undefined, terrainId, locked: running,
+            sensorSources: sources, sensorMountOf: (partId) =>
+              // Match the pose relative to the airframe origin used in mass-input.ts.
+              new Vector3().setFromMatrixPosition(worldMatrix(doc, geo, partId)).toArray() }}
+          world={{ id: worldId, locked: running || localUnrealOpen || openingLocalUnreal, onChange: (value) => {
+            const next = isTwinWorldId(value) ? value : undefined
+            writePref(worldPref, next ?? null)
+            setWorldId(next)
+            setFrame(idle)
+          } }}
+          thrustFactor={saved !== null && gate.ok ? thrustFactorReadout(gate.thrustFit, saved) : undefined}
+          autopilot={{ sensors: autopilotSensors, exportDisabled: !gate.ok || running || exportPending, onExport: () => void externalActions().exportAutopilotModel(),
+            onSensorChange: (key, checked) => setAutopilotSensorOverrides((previous) => ({ ...previous, [key]: checked })) }}
+          recording={{ enabled: recordRuns, runBytes, totalBytes, graphs: { source: liveTelemetry.source, needsNewFlight: running && !samplesEnabled },
+            onChange: (enabled) => { writeRecordRuns(enabled); setRecordRuns(enabled) } }}
+          debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode) }}
+          alerts={{ engineBlock, landingWarning, startingSitl, sitlError, localUnrealError, recordingError, exportError, tuningError, runSensorMode,
+            loadingTuning: tuning === null, unsupported: tuning?.unsupported,
+            onRetryTuning: () => { setTuningError(null); setTuningAttempt(tuningAttempt + 1) } }} />
       </div>
     </div>
   )

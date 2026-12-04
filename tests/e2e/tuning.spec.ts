@@ -43,6 +43,7 @@ async function prepareQuad(page: Page, name: string) {
   await expect(page.getByTestId('environment-ready')).toBeVisible()
   await page.getByTestId('nav-/flight').click()
   await page.getByRole('link', { name, exact: true }).click()
+  await page.getByRole('tab', { name: 'Setup', exact: true }).click()
   await commit(page, 'flight-altitude', '0')
   await commit(page, 'flight-cutoff-value', '12')
   await expect(page.getByTestId('flight-ready')).toBeVisible()

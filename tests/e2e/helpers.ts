@@ -110,6 +110,13 @@ export async function openFlight(page: Page, name: string) {
   return id
 }
 
+export async function openFlightDebug(page: Page) {
+  await page.getByRole('tab', { name: 'Debug', exact: true }).click()
+  const physics = page.getByRole('button', { name: 'Physics debug', exact: true })
+  await expect(physics).toBeVisible()
+  if (await physics.getAttribute('aria-expanded') === 'false') await physics.click()
+}
+
 const padId = 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)'
 
 // Same renderer fake as input.spec.ts:8–24, with a distinct ID for this fixture.

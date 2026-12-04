@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import type { AssemblyDocument, Project } from '../../../electron/ipc/contract'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
+import { HelpTip } from '@/components/ui/help-tip'
 import { cn } from '@/lib/utils'
 import { STANDARD_GRAVITY } from '@/domain/mass'
 import type { Finding } from '@/domain/checks'
@@ -36,7 +37,10 @@ export default function AnalysisPage() {
     </div>
   </>
   const project = projects.find((p) => p.id === projectId)
-  if (!project) return <EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState>
+  if (!project) return <>
+    <PageHeader title="Engineering Analysis" />
+    <div className="px-6 pt-5"><EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState></div>
+  </>
   return <LoadAnalysis key={project.id} project={project} />
 }
 
@@ -65,8 +69,10 @@ function LoadAnalysis({ project }: { project: Project }) {
     if (!doc) return null
     return analyse(doc, buildFrame(project.frameType, doc.frame, doc.motors), components, assets, tolerance)
   }, [doc, project.frameType, components, assets, tolerance])
-  if (error || assemblyError) return <EmptyState>{error ?? assemblyError}</EmptyState>
-  if (!ready || !doc || !result) return <EmptyState>Loading analysis…</EmptyState>
+  if (error || assemblyError || !ready || !doc || !result) return <>
+    <PageHeader title={`${project.name} · Engineering Analysis`} />
+    <div className="px-6 pt-5"><EmptyState>{error ?? assemblyError ?? 'Loading analysis…'}</EmptyState></div>
+  </>
   return <AnalysisView project={project} doc={doc} a={result} />
 }
 
@@ -145,20 +151,22 @@ function AnalysisView({ project, doc, a }: { project: Project; doc: AssemblyDocu
   const follow = useTargetFollow(project.id)
   return (
     <div data-testid="analysis-page">
-      <PageHeader title={`${project.name} · Engineering Analysis`} />
-      <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-3">
-        <p className="mb-4 text-label leading-relaxed text-fg-subtle">
+      <PageHeader title={`${project.name} · Engineering Analysis`} actions={
+        <HelpTip topic="Engineering Analysis">
           Read-only: every value is worked out from the saved build by the same calculations the workshop, the Electrical Designer and the flight simulator use. Hover a value for its source or formula.
-        </p>
+        </HelpTip>
+      } />
+      <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-3">
         <div className="grid gap-x-10 gap-y-8 min-[1100px]:grid-cols-2">
           <MassSection a={a} follow={follow} />
           <BalanceSection a={a} />
           <PropulsionSection a={a} follow={follow} />
           <ElectricalSection a={a} follow={follow} />
           <ReadinessSection a={a} follow={follow} />
-          <Section title="Scenarios" testId="analysis-scenarios">
+          <Section title="Scenarios" testId="analysis-scenarios" collapsible defaultOpen={false}
+            persistKey="analysis.scenarios" summary={<span className="text-fg-muted">Results are not stored</span>}>
             <p className="border-t border-line py-2 text-label leading-relaxed text-fg-muted">
-              Scenario results are not stored, so none is shown here. Run them on the <Link className="underline hover:text-fg" to={`/scenarios/${project.id}`} data-testid="analysis-scenarios-link">Scenarios page</Link>.
+              Scenario results are not stored. Run them on the <Link className="underline hover:text-fg" to={`/scenarios/${project.id}`} data-testid="analysis-scenarios-link">Scenarios page</Link>.
             </p>
           </Section>
         </div>

@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Input, Label } from '@/components/ui/field'
+import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { unitsOf, type Unit } from '@/domain/units'
@@ -73,7 +74,6 @@ export function ComponentEditor({
       <DialogContent
         wide
         title={component ? `Edit ${component.name}` : 'New component'}
-        description="Fill in what the datasheet states. Every value needs its source; leave the rest as “Not specified”."
       >
         <form
           data-testid="component-editor"
@@ -135,7 +135,14 @@ export function ComponentEditor({
           </div>
 
           <fieldset className="min-w-0 border-t border-line">
-            <legend className="sr-only">Specifications</legend>
+            <legend className="pr-2">
+              <span className="flex items-center gap-2 text-label font-medium text-fg-muted">
+                Specifications
+                <HelpTip topic="Component specifications">
+                  Fill in what the datasheet states. Every value needs its source. Leave the rest as “Not specified”.
+                </HelpTip>
+              </span>
+            </legend>
             {COMPONENT_FIELDS[draft.category]
               .filter((field) => componentFieldApplies(draft.category, draft.fields.role?.value, field.key))
               .map((f) => (
@@ -388,14 +395,8 @@ function SmallInput({
 
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className="rounded-[var(--radius-sm)] p-1 text-fg-subtle hover:bg-hover hover:text-fg [&_svg]:size-3.5"
-    >
+    <Button type="button" variant="ghost" size="sm" className="h-auto p-1" aria-label={label} title={label} onClick={onClick}>
       {children}
-    </button>
+    </Button>
   )
 }

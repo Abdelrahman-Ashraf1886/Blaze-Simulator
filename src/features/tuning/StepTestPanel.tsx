@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/section'
+import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 import type { TuningOverrides } from '@/domain/controller-params'
 import { readRecordRuns } from '@/lib/prefs'
@@ -19,6 +20,8 @@ const fields = {
   decimationSteps: 'Decimation (simulation steps per sample)',
 }
 const fieldNames = Object.keys(fields) as (keyof typeof fields)[]
+// step_test.rs:245–261, flight_loop.rs:235–253 and hover_thrust.rs:178–209.
+const stepTestHelp = 'Step tests run in free space with perfect state for control outside the rate loop. The hover-thrust estimator runs from the start, and its estimate is valid only after at least 2 s. Vertical steps use MPC_THR_HOVER until then, and always when MPC_USE_HTE is 0. Allow a long enough hold.'
 
 type RunState =
   | { status: 'running' }
@@ -69,7 +72,7 @@ export function StepTestPanel({ projectId, gate, engineReady, saved, dirty, pend
 
   return (
     <div className="space-y-3">
-      <Section title="Step test">
+      <Section title="Step test" actions={<HelpTip topic="Step test">{stepTestHelp}</HelpTip>}>
         <SensorNotice mode={sensorMode} />
         {(!sensorMode || sensorMode === 'off') && <p className="py-2 text-label text-fg-muted">Rate loop uses true rates.</p>}
         <StepTestForm draft={draft} errors={submitted ? errors : {}} disabled={disabled} running={run?.status === 'running'}
@@ -94,8 +97,7 @@ export function StepTestForm({ draft, errors, disabled, running, dirty, onSubmit
   const unit = STEP_CHOICES.find(({ label }) => label === draft.step)?.unit
   return (
     <form onSubmit={onSubmit} className="space-y-2 border-t border-line py-2 text-label">
-      {/* step_test.rs:245–261, flight_loop.rs:235–253 and hover_thrust.rs:178–209. */}
-      <p className="text-fg-muted">Step tests run in free space with perfect state for control outside the rate loop. The hover-thrust estimator runs from the start, and its estimate is valid only after at least 2 s. Vertical steps use MPC_THR_HOVER until then, and always when MPC_USE_HTE is 0. Allow a long enough hold.</p>
+      <span id={`${id}-hold-help`} className="sr-only">{stepTestHelp}</span>
       <label htmlFor={`${id}-step`} className="block text-fg-muted">Step</label>
       <Select id={`${id}-step`} className="w-full"
         value={draft.step} disabled={running} aria-invalid={Boolean(errors.step)} aria-describedby={errors.step ? `${id}-step-error` : undefined}
@@ -112,7 +114,8 @@ export function StepTestForm({ draft, errors, disabled, running, dirty, onSubmit
             </label>
             <input id={`${id}-${name}`} className={tuningInputClass}
               inputMode={name === 'decimationSteps' ? 'numeric' : 'decimal'} value={draft[name]} disabled={running}
-              aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
+              aria-invalid={Boolean(errors[name])}
+              aria-describedby={[name === 'holdS' && `${id}-hold-help`, errors[name] && `${id}-${name}-error`].filter(Boolean).join(' ') || undefined}
               onChange={(event) => onChange(name, event.target.value)} />
             {errors[name] && <p id={`${id}-${name}-error`} className="text-fault">{errors[name]}</p>}
           </div>

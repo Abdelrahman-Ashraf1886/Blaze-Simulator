@@ -32,7 +32,10 @@ export default function TuningPage() {
     </div>
   </>
   const project = projects.find((p) => p.id === projectId)
-  if (!project) return <EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState>
+  if (!project) return <>
+    <PageHeader title="Tuning" />
+    <div className="px-6 pt-5"><EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState></div>
+  </>
   return <LoadTuning key={project.id} project={project} />
 }
 
@@ -58,8 +61,10 @@ function LoadTuning({ project }: { project: Project }) {
     return () => { alive = false }
   }, [project.id])
 
-  if (error || assemblyError) return <EmptyState>{error ?? assemblyError}</EmptyState>
-  if (!ready || !doc) return <EmptyState>Loading build…</EmptyState>
+  if (error || assemblyError || !ready || !doc) return <>
+    <PageHeader title={`${project.name} · Tuning`} />
+    <div className="px-6 pt-5"><EmptyState>{error ?? assemblyError ?? 'Loading build…'}</EmptyState></div>
+  </>
   return <ProjectTuning project={project} doc={doc} />
 }
 
@@ -78,7 +83,7 @@ function ProjectTuning({ project, doc }: { project: Project; doc: AssemblyDocume
   return <>
     <PageHeader title={`${project.name} · Tuning`} />
     <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
-      <TuningPanel projectId={project.id} gainsAffectFlights sensorsOn={sensorsOn} renderStepTest={(tuning) => (
+      <TuningPanel projectId={project.id} gainsAffectFlights sensorsOn={sensorsOn} collapseSecondaryGroups renderStepTest={(tuning) => (
         <div className="space-y-3">
           <Section title="Step test readiness">
             {tuning.saved && <div className="pb-2 text-label text-fg-muted">

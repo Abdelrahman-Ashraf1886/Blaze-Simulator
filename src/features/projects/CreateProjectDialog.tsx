@@ -5,6 +5,7 @@ import { FrameGlyph } from '@/components/frame-glyph'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Input, Label } from '@/components/ui/field'
+import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 import { getApi, unwrap } from '@/services/api'
 import { useProjects } from '@/stores/projects'
@@ -82,7 +83,14 @@ export function CreateProjectDialog() {
           </div>
 
           <div>
-            <Label htmlFor="project-preset">Start from</Label>
+            <div className="flex items-baseline gap-2">
+              <Label htmlFor="project-preset">Start from</Label>
+              {chosen && (
+                <HelpTip topic="Preset estimates">
+                  No source states these preset estimates. Replace them with your own values. Part estimates are marked on each part.
+                </HelpTip>
+              )}
+            </div>
             <Select
               id="project-preset"
               data-testid="project-preset"
@@ -109,8 +117,8 @@ export function CreateProjectDialog() {
               <div className="mt-1 space-y-1 text-caption text-fg-subtle" data-testid="preset-details">
                 <p>{chosen.description}</p>
                 <p>
-                  Ready to fly with these preset estimates (no source states them; replace with your own):{' '}
-                  {presetEstimates(chosen).join('; ')}. Part estimates are marked on each part.
+                  Ready to fly with these preset estimates:{' '}
+                  {presetEstimates(chosen).join('; ')}.
                 </p>
                 {chosen.note && <p>{chosen.note}</p>}
               </div>

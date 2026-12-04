@@ -18,6 +18,7 @@ import { Table, Td, Th } from '@/components/table'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/field'
+import { HelpTip } from '@/components/ui/help-tip'
 import { cn } from '@/lib/utils'
 import { formatTimestamp } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
@@ -127,19 +128,20 @@ export function ComponentsPage() {
               </div>
               <div role="group" aria-label="Category" className="mb-3 flex flex-wrap gap-1">
                 {(['all', ...COMPONENT_CATEGORIES] as const).map((k) => (
-                  <button
+                  <Button
                     key={k}
                     type="button"
+                    size="sm"
                     aria-pressed={filter === k}
                     onClick={() => setFilter(k)}
                     className={cn(
-                      'h-6 rounded-[var(--radius-sm)] border px-2 text-label',
+                      'h-6 gap-1 px-2 font-normal',
                       filter === k ? 'border-accent text-accent' : 'border-line text-fg-muted hover:border-line-strong hover:text-fg',
                     )}
                   >
                     {k === 'all' ? 'All' : CATEGORY_LABELS[k]}
-                    <span className="num ml-1 text-fg-subtle">{k === 'all' ? components.length : counts[k]}</span>
-                  </button>
+                    <span className="num text-fg-subtle">{k === 'all' ? components.length : counts[k]}</span>
+                  </Button>
                 ))}
               </div>
               {error ? (
@@ -278,6 +280,7 @@ function ComponentDetail({
   const builtIn = c.origin === 'built-in'
   const role = typeof c.specs.role?.value === 'string' ? c.specs.role.value : undefined
   const fields = COMPONENT_FIELDS[c.category].filter((field) => componentFieldApplies(c.category, role, field.key))
+  const highlightedField = highlight && builtIn ? fields.find((field) => field.key === highlight) : undefined
   const lockedNote = 'Built-in components are read-only. Duplicate it to make your own version.'
   return (
     <Section
@@ -306,7 +309,18 @@ function ComponentDetail({
         <Meta label="Origin" value={`${ORIGIN_LABELS[c.origin]} · updated ${formatTimestamp(c.updatedAt)}`} />
         {c.notes && <Meta label="Notes" value={c.notes} />}
       </dl>
-      <h3 className="mt-4 pb-1 text-label font-medium text-fg-subtle">Specifications</h3>
+      <div className="mt-4 flex items-center gap-2 pb-1">
+        <h3 className="text-label font-medium text-fg-subtle">Specifications</h3>
+        {highlightedField && (
+          <HelpTip topic={highlightedField.label}>
+            <p data-testid="highlight-note">
+              {isOverridable(highlightedField)
+                ? 'Enter the value in the highlighted row. It fills this gap wherever the component is linked, in every project, and stays apart from the manufacturer data. For one part only, override it in the workshop inspector.'
+                : `${lockedNote} Then enter the value in the copy and link the copy in the workshop.`}
+            </p>
+          </HelpTip>
+        )}
+      </div>
       <dl className="border-t border-line" data-testid="spec-list">
         {fields.map((f) => (
           <SpecRow
@@ -321,13 +335,6 @@ function ComponentDetail({
         ))}
       </dl>
       <InactiveSpecs category={c.category} role={role} specs={{ ...c.specs, ...c.fills }} />
-      {highlight && builtIn && fields.some((field) => field.key === highlight) && (
-        <p className="mt-2 text-label leading-relaxed text-fg-subtle" data-testid="highlight-note">
-          {isOverridable(fields.find((f) => f.key === highlight))
-            ? 'Enter the value above: it fills this gap wherever the component is linked, in every project, and stays apart from the manufacturer data. For one part only, override it in the workshop inspector.'
-            : `${lockedNote} Then enter the value in the copy and link the copy in the workshop.`}
-        </p>
-      )}
     </Section>
   )
 }
@@ -384,17 +391,17 @@ function SpecRow({
       {fill && (
         <div className="mt-0.5 flex flex-wrap items-baseline justify-end gap-x-2 text-right text-caption" data-testid="spec-fill">
           <span className="text-fg-subtle">Gap-fill in your library (not from the manufacturer)</span>
-          <button type="button" className="text-fg-subtle underline hover:text-fault" onClick={() => void setFill(null)} data-testid="fill-remove">
+          <Button type="button" variant="ghost" size="sm" className="hover:text-fault" onClick={() => void setFill(null)} data-testid="fill-remove">
             Remove
-          </button>
+          </Button>
           {stated && <span className="w-full text-warn">Manufacturer now states {formatValue(field, stated)}; your value is still used.</span>}
         </div>
       )}
       {!spec && fillable && !editing && (
         <div className="text-right">
-          <button type="button" className="text-caption text-accent hover:underline" onClick={() => setEditing(true)} data-testid="fill-enter">
+          <Button type="button" variant="ghost" size="sm" className="text-accent" onClick={() => setEditing(true)} data-testid="fill-enter">
             Enter value
-          </button>
+          </Button>
         </div>
       )}
       {editing && isOverridable(field) && (

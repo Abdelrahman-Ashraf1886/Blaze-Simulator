@@ -6,7 +6,7 @@ import { buildQuad, commit, launchApp, openFlightDebug, root, savePadCalibration
 
 const width = 1920
 const height = 1080
-const shots = join(root, 'documentation', 'screenshots', 'guide')
+const shots = process.env.BLAZE_UAV_GUIDE_SHOTS ?? join(root, 'documentation', 'screenshots', 'guide')
 const project = 'Guide quad'
 
 async function capture(page: Page, name: string) {
@@ -83,10 +83,12 @@ test('capture the user guide in the unpackaged app', async () => {
 
       await open(page, 'scenarios', true)
       await expect(page.getByTestId('scenario-list')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Help: Scenarios', exact: true })).toBeVisible()
       await capture(page, 'scenarios')
 
       await open(page, 'tuning', true)
       await expect(page.getByRole('button', { name: 'Run step test' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Return', exact: true })).toHaveAttribute('aria-expanded', 'false')
       await capture(page, 'tuning')
 
       await open(page, 'telemetry')
@@ -96,6 +98,7 @@ test('capture the user guide in the unpackaged app', async () => {
       await capture(page, 'telemetry')
       await page.getByRole('link', { name: 'Report' }).click()
       await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Model limits', exact: true })).toHaveAttribute('aria-expanded', 'false')
       await capture(page, 'report')
 
       await open(page, 'settings')

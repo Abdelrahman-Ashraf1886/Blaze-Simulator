@@ -6,6 +6,7 @@ import { NumberField, numberParser } from '@/components/number-field'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
+import { HelpTip } from '@/components/ui/help-tip'
 import { fromSI, toSI } from '@/domain/units'
 import { cn } from '@/lib/utils'
 import { getApi } from '@/services/api'
@@ -40,7 +41,10 @@ export default function ScenariosPage() {
     </div>
   </>
   const project = projects.find((p) => p.id === projectId)
-  if (!project) return <EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState>
+  if (!project) return <>
+    <PageHeader title="Scenarios" />
+    <div className="px-6 pt-5"><EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState></div>
+  </>
   return <LoadScenarios key={project.id} project={project} />
 }
 
@@ -62,8 +66,10 @@ function LoadScenarios({ project }: { project: Project }) {
     void load().catch((e: unknown) => { if (alive) setError((e as Error).message) })
     return () => { alive = false }
   }, [project.id])
-  if (error || assemblyError) return <EmptyState>{error ?? assemblyError}</EmptyState>
-  if (!ready || !doc) return <EmptyState>Loading build…</EmptyState>
+  if (error || assemblyError || !ready || !doc) return <>
+    <PageHeader title={`${project.name} · Scenarios`} />
+    <div className="px-6 pt-5"><EmptyState>{error ?? assemblyError ?? 'Loading build…'}</EmptyState></div>
+  </>
   return <Scenarios project={project} doc={doc} />
 }
 
@@ -163,6 +169,9 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
         title={`${project.name} · Scenarios`}
         actions={
           <>
+            <HelpTip topic="Scenarios">
+              Scripted runs use the build’s motors, battery and body drag with PX4 controller settings. Hover, payload, offset and wind scenarios start in free space. Takeoff and landing use the project’s ground plane or terrain, where enabled ground effect can act.
+            </HelpTip>
             <Link className="text-label text-accent" to={`/flight/${project.id}`}>Flight Simulator</Link>
             <Link className="text-label text-accent" to={`/workshop/${project.id}`}>Workshop</Link>
             <Button size="sm" variant="primary" data-testid="scenario-run-all" disabled={busy || engineBlock !== null || !BUILTINS.some(canRun)} onClick={() => void runAll()}>
@@ -172,9 +181,6 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
         }
       />
       <div className="mx-auto w-full max-w-[1100px] space-y-6 px-6 pb-10 pt-5">
-        <p className="text-label leading-relaxed text-fg-muted">
-          Scripted runs use the build’s motors, battery and body drag with PX4 controller settings. Hover, payload, offset and wind scenarios start in free space. Takeoff and landing use the project’s ground plane or terrain, where enabled ground effect can act.
-        </p>
         <Conditions conditions={conditions} gateOk={gate.ok} blockers={blockers} engineBlock={engineBlock} follow={follow} projectId={project.id} />
         <Section title="Built-in scenarios" count={BUILTINS.length}>
           <ul className="border-t border-line" data-testid="scenario-list">
@@ -286,8 +292,10 @@ export function ScenarioCard({ info, entries, onEntries, payload, landingWarning
     <li className="border-b border-line/60 py-3" data-testid={`scenario-${info.name}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="text-body font-medium">{info.title} <span className="num font-normal text-fg-subtle">{info.name}</span></h3>
-          <p className="mt-1 max-w-[70ch] text-label leading-relaxed text-fg-muted">{info.tests}</p>
+          <div className="flex items-center gap-2">
+            <h3 className="text-body font-medium">{info.title} <span className="num font-normal text-fg-subtle">{info.name}</span></h3>
+            <HelpTip topic={info.title}>{info.tests}</HelpTip>
+          </div>
           {info.expectsFailure && <p className="mt-1 text-label text-fg-subtle">This scenario passes when the vehicle fails the way the engine predicts; a pass is not a flight that holds.</p>}
         </div>
         <Button size="sm" data-testid={`scenario-run-${info.name}`} disabled={!runnable || busy} title={!gateOk ? 'Enter the missing values first (Conditions).' : (need ?? undefined)} onClick={onRun}>

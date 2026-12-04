@@ -87,8 +87,11 @@ test('scenarios: the checklist gates the page; a ready build runs balanced hover
   await buildQuad(page, 'Scenario quad')
   await open(page, 'Scenario quad', 'scenarios')
 
-  // The page lists the five built-ins; the build is complete but the flight conditions are the user's entries.
+  // The build is complete but the flight conditions are the user's entries.
   await expect(page.getByTestId('scenario-list').locator('> li')).toHaveCount(9)
+  await page.getByTestId('scenario-balanced_hover').getByRole('button', { name: 'Help: Balanced hover' }).click()
+  await expect(page.getByRole('dialog', { name: 'Balanced hover' })).toContainText('the controller holds a level hover', { ignoreCase: true })
+  await page.keyboard.press('Escape')
   await expect(page.getByTestId('scenario-wind_hold').getByRole('link', { name: /Flight setup.*Mean wind/ })).toBeVisible()
   await expect(page.getByTestId('scenario-gust').getByRole('link', { name: /Flight setup.*Gust/ })).toBeVisible()
   await expect(page.getByTestId('scenario-terrain').getByRole('link', { name: /Workshop environment.*Terrain grid/ })).toBeVisible()

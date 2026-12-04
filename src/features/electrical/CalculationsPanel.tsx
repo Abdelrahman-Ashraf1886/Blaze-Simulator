@@ -3,6 +3,7 @@ import type { Wire } from '../../../electron/ipc/contract'
 import { cn } from '@/lib/utils'
 import { COPPER_ALPHA_20C, COPPER_RESISTIVITY_20C, DEFAULT_LOAD_CASE, calculate, type Calc, type LoadCase } from '@/domain/electrical'
 import type { WiringPart } from '@/domain/wiring'
+import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 
 /** "15.86" with its unit, or a dash whose tooltip says what is missing. */
@@ -115,6 +116,22 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
             ))}
           </Select>
         </label>
+        {!r.problem && r.battery && (
+          <HelpTip topic="Calculation method" className="ml-auto">
+            <div className="space-y-1.5 leading-snug" data-testid="calc-method">
+              <p>Steady state. Motor currents are DC supply currents; ESC losses and the avionics are not included. The current in a cable is the sum of the loads downstream.</p>
+              <p>
+                Cable: <span className="num text-fg">R = ρ(T)·2L/A</span> (both conductors), <span className="num text-fg">ρ(T) = ρ₂₀·(1 + α₂₀·(T − 20 °C))</span>, copper{' '}
+                <span className="num text-fg">ρ₂₀ = {(COPPER_RESISTIVITY_20C * 1e8).toFixed(4)}×10⁻⁸ Ω·m</span>, <span className="num text-fg">α₂₀ = {COPPER_ALPHA_20C} K⁻¹</span> (IEC 60028,
+                annealed copper). A from AWG per ASTM B258. <span className="num text-fg">ΔV = I·R</span>, <span className="num text-fg">P = I²·R</span>.
+              </p>
+              <p>
+                Battery: <span className="num text-fg">V = V_oc − I·R_int</span>, loss <span className="num text-fg">I²·R_int</span>, with the pack&apos;s stated internal resistance. Motor-phase
+                and signal cables are not calculated: phase currents depend on commutation (Phase 4).
+              </p>
+            </div>
+          </HelpTip>
+        )}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
@@ -222,20 +239,6 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                 </Block>
               )}
 
-              <Block title="Method">
-                <div className="space-y-1.5 text-label leading-snug text-fg-muted" data-testid="calc-method">
-                  <p>Steady state. Motor currents are DC supply currents; ESC losses and the avionics are not included. The current in a cable is the sum of the loads downstream.</p>
-                  <p>
-                    Cable: <span className="num text-fg">R = ρ(T)·2L/A</span> (both conductors), <span className="num text-fg">ρ(T) = ρ₂₀·(1 + α₂₀·(T − 20 °C))</span>, copper{' '}
-                    <span className="num text-fg">ρ₂₀ = {(COPPER_RESISTIVITY_20C * 1e8).toFixed(4)}×10⁻⁸ Ω·m</span>, <span className="num text-fg">α₂₀ = {COPPER_ALPHA_20C} K⁻¹</span> (IEC 60028,
-                    annealed copper). A from AWG per ASTM B258. <span className="num text-fg">ΔV = I·R</span>, <span className="num text-fg">P = I²·R</span>.
-                  </p>
-                  <p>
-                    Battery: <span className="num text-fg">V = V_oc − I·R_int</span>, loss <span className="num text-fg">I²·R_int</span>, with the pack&apos;s stated internal resistance. Motor-phase
-                    and signal cables are not calculated: phase currents depend on commutation (Phase 4).
-                  </p>
-                </div>
-              </Block>
             </div>
           )
         )}

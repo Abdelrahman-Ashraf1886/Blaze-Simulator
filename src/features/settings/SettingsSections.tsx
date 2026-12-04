@@ -124,8 +124,12 @@ function RestoreCopy({ backup }: { backup: DatabaseBackup }) {
 }
 
 export function DatabaseCopiesSection({ backups }: { backups: Load<DatabaseBackup[]> }) {
+  const count = backups && 'data' in backups ? backups.data.length : 0
+  const hasCopies = count > 0
   return (
-    <Section title="Database copies" className="max-w-prose text-body">
+    <Section key={hasCopies ? 'copies' : 'status'} title="Database copies" className="max-w-prose text-body"
+      collapsible={hasCopies} persistKey="settings.databaseCopies"
+      summary={<span className="text-fg-muted">{count} {count === 1 ? 'copy' : 'copies'}</span>}>
       {!backups && <p role="status">Loading database copies…</p>}
       <LoadError result={backups} label="database copies" />
       {backups && 'data' in backups && (backups.data.length === 0
@@ -216,8 +220,11 @@ export function AboutSection({ app, engine, error }: {
   error: string | null
 }) {
   const action = useSettingsAction()
+  const hasVersions = Boolean(app) && !error
   return (
-    <Section title="About" className="max-w-prose space-y-2 text-body">
+    <Section key={hasVersions ? 'versions' : 'status'} title="About" className="max-w-prose space-y-2 text-body"
+      collapsible={hasVersions} persistKey="settings.about"
+      summary={<span className="text-fg-muted">App {app?.version}</span>}>
       <Readouts>
         <Readout label="App" value={app?.version ?? (error ? 'Unavailable' : 'Loading…')} />
         <Readout label="Engine" value={engine?.engineVersion ?? 'Unavailable'} />

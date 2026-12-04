@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { DesktopApi, RecordingHeader, RecordingSampleWindow } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
+import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 import { FlightViewport } from '../flight/FlightViewport'
 import { recordedBuild, replayFrame, replayIndexAt, replayTimeAt, replayWindowAt, REPLAY_POSE_CHANNELS } from '../flight/replay-frame'
@@ -80,7 +81,14 @@ export function ReplayPanel({ id, header, count, api, cursor }: {
   const transportReady = count > 0
 
   return <section aria-label="Recording replay" className="grid gap-2">
-    <h3 className="font-semibold">Replay</h3>
+    <div className="flex items-center gap-2">
+      <h3 className="font-semibold">Replay</h3>
+      {transportReady && scene && hasPose && (
+        <HelpTip topic="Replay">
+          Replay holds each sample until the next. The saved build contains collision shapes, so the viewport uses those for its parts.
+        </HelpTip>
+      )}
+    </div>
     {scene && frame && <div className="h-80 overflow-hidden rounded-md border border-line">
       <FlightViewport frame={frame} replay={scene} running={playing} />
     </div>}
@@ -110,7 +118,6 @@ export function ReplayPanel({ id, header, count, api, cursor }: {
       disabled={count < 2} onChange={(event) => { setPlaying(false); cursor.set(Number(event.target.value)) }} />
     {transportReady && <p className="text-fg-muted">
       Replay holds each sample until the next ({Number((1 / (header.samplePeriodSteps * header.stepLengthS)).toPrecision(6))} Hz).
-      {scene && hasPose && ' The saved build contains collision shapes, so the viewport uses those for its parts.'}
     </p>}
   </section>
 }

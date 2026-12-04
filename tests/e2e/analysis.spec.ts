@@ -136,6 +136,9 @@ test('the analysis page shows mass, CoM and T/W for a build, and links to the fl
   await page.screenshot({ path: join(__dirname, '../../test-results/analysis-page.png') })
 
   // Scenarios: a link, no invented result.
+  const scenarios = page.getByTestId('analysis-scenarios').getByRole('button', { name: 'Scenarios', exact: true })
+  await expect(scenarios).toHaveAttribute('aria-expanded', 'false')
+  await scenarios.click()
   await page.getByTestId('analysis-scenarios-link').click()
   expect(page.url()).toContain('#/scenarios/')
   expect(errors).toEqual([])

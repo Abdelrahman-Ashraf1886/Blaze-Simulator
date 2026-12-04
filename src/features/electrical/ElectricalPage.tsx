@@ -21,6 +21,7 @@ import { EmptyState, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Select } from '@/components/ui/select'
+import { ToolbarGroup } from '@/components/ui/toolbar'
 import { cn } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
 import { useProjects } from '@/stores/projects'
@@ -87,7 +88,10 @@ export default function ElectricalPage() {
     )
   }
   const project = projects.find((p) => p.id === projectId)
-  if (!project) return loaded ? <EmptyState>This project no longer exists.</EmptyState> : null
+  if (!project) return <>
+    <PageHeader title="Electrical Designer" />
+    <div className="px-6 pt-5"><EmptyState>{loaded ? 'This project no longer exists.' : 'Loading…'}</EmptyState></div>
+  </>
   return <Designer project={project} />
 }
 
@@ -97,6 +101,8 @@ function Designer({ project }: { project: Project }) {
   const doc = useAssembly((s) => (s.projectId === project.id ? s.doc : null))
   const undoLabel = useAssembly((s) => s.past.at(-1)?.label)
   const redoLabel = useAssembly((s) => s.future[0]?.label)
+  const undoTitle = undoLabel ? `Undo ${undoLabel.toLowerCase()} (Ctrl+Z)` : 'Nothing to undo'
+  const redoTitle = redoLabel ? `Redo ${redoLabel.toLowerCase()} (Ctrl+Y)` : 'Nothing to redo'
   const components = useComponentIndex()
   const [selection, setSelection] = useState<Selection>(null)
   const [notes, setNotes] = useState<string[]>([])
@@ -150,32 +156,38 @@ function Designer({ project }: { project: Project }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="electrical">
-      <div className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-bg px-3">
-        <Cable className="size-4 text-fg-subtle" />
-        <h1 className="truncate text-body font-semibold">{project.name}</h1>
-        <span className="text-label text-fg-subtle">Electrical Designer</span>
-        <div className="flex items-center">
-          <IconButton label={undoLabel ? `Undo ${undoLabel.toLowerCase()} (Ctrl+Z)` : 'Nothing to undo'} disabled={!undoLabel} onClick={() => useAssembly.getState().undo()}>
+      <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-bg px-3">
+        <ToolbarGroup className="min-w-0 flex-1 shrink">
+          <Cable className="size-4 shrink-0 text-fg-subtle" />
+          <h1 className="min-w-0 truncate text-body font-semibold" title={project.name}>{project.name}</h1>
+          <span className="sr-only shrink-0 text-label text-fg-subtle @min-[560px]:not-sr-only">Electrical Designer</span>
+        </ToolbarGroup>
+        <ToolbarGroup className="gap-0">
+          <Button size="sm" variant="ghost" className="w-7 px-0"
+            aria-label={undoTitle} title={undoTitle}
+            disabled={!undoLabel} onClick={() => useAssembly.getState().undo()}>
             <Undo2 />
-          </IconButton>
-          <IconButton label={redoLabel ? `Redo ${redoLabel.toLowerCase()} (Ctrl+Y)` : 'Nothing to redo'} disabled={!redoLabel} onClick={() => useAssembly.getState().redo()}>
-            <Redo2 />
-          </IconButton>
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <Button size="sm" data-testid="toggle-calculations" aria-pressed={showCalc} onClick={() => setShowCalc((v) => !v)} className={cn(showCalc && 'border-accent text-accent')}>
-            <Calculator /> Calculations
           </Button>
-          <Button size="sm" variant="primary" data-testid="auto-wire" onClick={() => (wires.length > 0 ? setConfirmAuto(true) : autoWire())} disabled={!doc}>
-            <Wand2 /> Auto-wire
+          <Button size="sm" variant="ghost" className="w-7 px-0"
+            aria-label={redoTitle} title={redoTitle}
+            disabled={!redoLabel} onClick={() => useAssembly.getState().redo()}>
+            <Redo2 />
+          </Button>
+        </ToolbarGroup>
+        <ToolbarGroup>
+          <Button size="sm" title="Calculations" data-testid="toggle-calculations" aria-pressed={showCalc} onClick={() => setShowCalc((v) => !v)} className={cn(showCalc && 'border-accent text-accent')}>
+            <Calculator /> <span className="sr-only @min-[460px]:not-sr-only">Calculations</span>
+          </Button>
+          <Button size="sm" variant="primary" title="Auto-wire" data-testid="auto-wire" onClick={() => (wires.length > 0 ? setConfirmAuto(true) : autoWire())} disabled={!doc}>
+            <Wand2 /> <span className="sr-only @min-[460px]:not-sr-only">Auto-wire</span>
           </Button>
           <Button size="sm" asChild>
-            <Link to={`/workshop/${project.id}`}>
-              <Box /> Workshop
+            <Link title="Workshop" to={`/workshop/${project.id}`}>
+              <Box /> <span className="sr-only @min-[460px]:not-sr-only">Workshop</span>
             </Link>
           </Button>
-        </div>
-      </div>
+        </ToolbarGroup>
+      </header>
 
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
@@ -638,20 +650,5 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
       <span className="min-w-0 truncate text-label text-fg-muted">{label}</span>
       {children}
     </div>
-  )
-}
-
-function IconButton({ label, disabled, onClick, children }: { label: string; disabled?: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="inline-flex size-7 items-center justify-center rounded-[var(--radius-sm)] text-fg-muted hover:bg-hover hover:text-fg disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-4"
-    >
-      {children}
-    </button>
   )
 }

@@ -1,8 +1,10 @@
+import { HelpTip } from '@/components/ui/help-tip'
 import type { FlightMetric, FlightMetricGroup } from '../../../domain/flight-metrics'
 import { ReportTable, quantity, reportNumber } from './ReportFacts'
 
 const groups: FlightMetricGroup[] = ['Flight', 'Tracking', 'Motors', 'Power', 'Air', 'Landing']
 const motorColumns = ['mean', 'max', '0', '1'] as const
+const motorMetricsHelp = 'Mean and max use the recorded normalized motor commands. Time at 0 and 1 counts intervals whose first command equals that endpoint, using pairs with valid commands at both ends.'
 
 function MotorMetrics({ metrics }: { metrics: FlightMetric[] }) {
   const rows = new Map<string, Partial<Record<typeof motorColumns[number], number>>>()
@@ -20,8 +22,7 @@ function MotorMetrics({ metrics }: { metrics: FlightMetric[] }) {
         const value = cells[column]
         return value === undefined ? '—' : reportNumber(value)
       })])} />
-    <p className="report-muted">Mean and max use the recorded normalized motor commands.
-      Time at 0 and 1 counts intervals whose first command equals that endpoint, using pairs with valid commands at both ends.</p>
+    <p className="report-muted report-print-only">{motorMetricsHelp}</p>
   </>
 }
 
@@ -37,8 +38,14 @@ export function ReportMetrics({ metrics }: { metrics: FlightMetric[] }) {
         unavailable.set(result.reason, names)
       }
     }
+    const hasMotorCommands = group === 'Motors' && members.some(({ motor, result }) => motor && 'value' in result)
     return <section key={group} aria-label={group}>
-      <h3>{group}</h3>
+      {hasMotorCommands ? (
+        <div className="report-motor-heading">
+          <h3>{group}</h3>
+          <span className="report-screen-only inline-flex"><HelpTip topic="Motor commands">{motorMetricsHelp}</HelpTip></span>
+        </div>
+      ) : <h3>{group}</h3>}
       {group === 'Motors' && <MotorMetrics metrics={members} />}
       <dl className="report-metrics">
         {members.map(({ id, name, result, unit, definition, motor }) => !motor && 'value' in result && (

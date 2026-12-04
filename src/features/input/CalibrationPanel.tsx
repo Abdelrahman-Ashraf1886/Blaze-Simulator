@@ -3,6 +3,7 @@ import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Input, Label } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
+import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 import { readInputCalibration, writeInputCalibration } from '@/lib/prefs'
 import { isAxisSample, readStick, STANDARD_AXES, STICKS, stickNames, type Stick } from './calibration'
@@ -90,8 +91,17 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
   }
 
   return (
-    <Section title="Calibration" className="border-t border-line pt-3 @min-[880px]:border-t-0 @min-[880px]:pt-0">
-      <p className="mb-3 text-fg-muted">Choose an axis for each stick. Start a sweep, move to both ends, then finish the sweep. Set trim and check the live preview.</p>
+    <Section title="Calibration" className="border-t border-line pt-3 @min-[880px]:border-t-0 @min-[880px]:pt-0"
+      actions={
+        <HelpTip topic="Calibration">
+          <div className="space-y-2">
+            <p>Choose an axis for each stick. Start a sweep, move to both ends, then finish the sweep. Set trim and check the live preview.</p>
+            {device.mapping === 'standard' && !playStation && (
+              <p>With the standard gamepad preset, left stick controls yaw and throttle. Right stick controls right and forward. Up and right read positive when reverse is off.</p>
+            )}
+          </div>
+        </HelpTip>
+      }>
       {stored.status === 'invalid' && <p role="status" className="mb-3 text-warn">Saved calibration is invalid and was ignored.</p>}
       {stored.status === 'unavailable' && <p role="status" className="mb-3 text-warn">Saved calibration could not be read.</p>}
       {incompatible && <p role="status" className="mb-3 text-warn">Saved calibration uses unavailable axes and was ignored.</p>}
@@ -116,7 +126,6 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
           <Button type="button" disabled={sweeping !== null || stickNames.some((stick) => STANDARD_AXES[stick] >= device.axes.length)} onClick={applyPreset}>
             Use standard gamepad preset
           </Button>
-          <p className="mt-1 text-label text-fg-muted">Left stick controls yaw and throttle. Right stick controls right and forward. Up and right read positive when reverse is off.</p>
         </div>
       )}
       <form noValidate onSubmit={(event) => { event.preventDefault(); save() }}>

@@ -214,6 +214,7 @@ test('calculations: a hex at maximum current overloads the PM02; cable drops fol
   await page.getByTestId('load-current').fill('8')
   await expect(page.getByTestId('calc-battery-current')).toHaveText('48.0 A')
   await expect(page.getByTestId('calc-rating').filter({ hasText: 'Power module' })).toHaveAttribute('data-within', 'true')
-  await expect(calc.getByTestId('calc-method')).toContainText('IEC 60028')
+  await calc.getByRole('button', { name: 'Help: Calculation method' }).click()
+  await expect(page.getByRole('dialog', { name: 'Calculation method' }).getByTestId('calc-method')).toContainText('IEC 60028')
   expect(errors).toEqual([])
 })

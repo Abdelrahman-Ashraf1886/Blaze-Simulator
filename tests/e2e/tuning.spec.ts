@@ -64,10 +64,16 @@ test('saved project tuning drives a step test and shows metrics and exact signal
 
     const exactSignals = 'The signals are exact (no sensor noise, filtering or delay), so responses look better than on a real vehicle.'
     await expect(page.getByText(exactSignals, { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Help: Step test', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Step test' })).toContainText('valid only after at least 2 s')
+    await page.keyboard.press('Escape')
     const roll = page.getByLabel('MC_ROLL_P', { exact: true })
     await expect(roll).toBeEnabled()
     const gain = Number(await roll.inputValue()) / 2 // Derived user edit from the PX4 default shown in the tuning panel.
     await roll.fill(String(gain))
+    const returnGroup = page.getByRole('button', { name: 'Return', exact: true })
+    await expect(returnGroup).toHaveAttribute('aria-expanded', 'false')
+    await returnGroup.click()
     const returnAltitude = page.getByLabel('RTL_RETURN_ALT', { exact: true })
     const returnDefault = Number(await returnAltitude.inputValue())
     await expect(page.getByLabel('RTL_DESCEND_ALT', { exact: true })).toBeEnabled()

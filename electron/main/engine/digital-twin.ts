@@ -15,6 +15,8 @@ const packet = z.strictObject({
   sessionId: z.string().regex(/^\d{1,24}-\d{1,12}$/),
   worldId: z.enum(TWIN_WORLD_IDS).optional(),
   diagnostic: FlightDiagnosticSchema,
+  // The Unreal stream can include a scan. The desktop consumes only the flight pose.
+  lidar: z.unknown().optional(),
 })
 
 export function startTwinReceiver() {

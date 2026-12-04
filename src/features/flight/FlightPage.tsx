@@ -250,6 +250,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   const [running, setRunning] = useState(false)
   const [externalSession, setExternalSession] = useState<string>()
   const dismissedSession = useRef<string | undefined>(undefined)
+  const waitForExternalIdle = useRef(false)
   useEffect(() => {
     if (running || startingSitl || managedSitl || externalSession || localUnrealOpen || openingLocalUnreal) return
     let active = true
@@ -257,7 +258,9 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
     const poll = async () => {
       try {
         const packet = unwrap(await getApi().viewport.twinFrame(project.id))
-        if (active && packet && packet.sessionId !== dismissedSession.current) {
+        if (!active) return
+        if (!packet) waitForExternalIdle.current = false
+        if (!waitForExternalIdle.current && packet && packet.sessionId !== dismissedSession.current) {
           setExternalSession(packet.sessionId)
           return
         }
@@ -576,7 +579,10 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   }
   if (managedSitl || externalSession) {
     return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} onBack={() => {
-      if (ownsSitl.current) void getApi().viewport.stopSitl()
+      if (ownsSitl.current) {
+        waitForExternalIdle.current = true
+        void getApi().viewport.stopSitl()
+      }
       ownsSitl.current = false
       setManagedSitl(false)
       dismissedSession.current = externalSession

@@ -499,14 +499,13 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
     }
   })
-  handle(Channels.viewportOpenUnreal, async (event, capture: unknown, model?: unknown): Promise<IpcResult<boolean>> => {
-    if (model !== undefined && (typeof model !== 'string' || Buffer.byteLength(model) > MAX_ASSET_BYTES)) {
-      return { ok: false, error: { code: 'VALIDATION', message: 'Invalid local flight model.' } }
-    }
+  handle(Channels.viewportOpenUnreal, async (event, payload: unknown): Promise<IpcResult<boolean>> => {
+    const parsed = z.strictObject({ capture: z.boolean(), model: z.string().min(1).optional() }).safeParse(payload)
+    if (!parsed.success) return { ok: false, error: { code: 'VALIDATION', message: 'Invalid Unreal viewer request.' } }
+    const { capture, model } = parsed.data
     if (model !== undefined && sitl.status().running) {
       return { ok: false, error: { code: 'VALIDATION', message: 'Open Unreal from the running SITL session.' } }
     }
-    if (typeof capture !== 'boolean') return { ok: false, error: { code: 'VALIDATION', message: 'Invalid capture setting.' } }
     const win = BrowserWindow.fromWebContents(event.sender)
     const windows = process.platform === 'win32'
     const options: OpenDialogOptions = {

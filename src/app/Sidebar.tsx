@@ -36,7 +36,7 @@ export function Sidebar() {
     >
       <div className={cn('mb-2 flex h-9 items-center gap-2.5', collapsed ? 'justify-center' : 'px-2')}>
         <BrandMark className="size-5 shrink-0" />
-        {!collapsed && <span className="truncate text-[13px] font-semibold">Blaze UAV</span>}
+        {!collapsed && <span className="truncate text-body font-semibold">Blaze UAV</span>}
       </div>
 
       {/* Scrolls (without a visible bar) only when zoomed far in on a short window. */}
@@ -63,7 +63,7 @@ export function Sidebar() {
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         className={cn(
-          'mt-1 flex h-8 items-center gap-2.5 rounded-[var(--radius-sm)] text-[12.5px] text-fg-subtle hover:bg-hover hover:text-fg',
+          'mt-1 flex h-8 items-center gap-2.5 rounded-[var(--radius-sm)] text-label text-fg-subtle hover:bg-hover hover:text-fg',
           collapsed ? 'justify-center' : 'px-2.5',
         )}
       >
@@ -89,7 +89,7 @@ function NavSection({
         (collapsed ? (
           <div className="mx-2 my-2 border-t border-line" role="presentation" />
         ) : (
-          <div className="px-2.5 pb-1 pt-4 text-[11.5px] font-medium text-fg-subtle">{label}</div>
+          <div className="px-2.5 pb-1 pt-4 text-caption font-medium text-fg-subtle">{label}</div>
         ))}
       {children}
     </div>
@@ -99,7 +99,7 @@ function NavSection({
 function NavEntry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const Icon = item.icon
   const base = cn(
-    'relative flex h-8 items-center gap-2.5 rounded-[var(--radius-sm)] text-[13px]',
+    'relative flex h-8 items-center gap-2.5 rounded-[var(--radius-sm)] text-body',
     collapsed ? 'justify-center' : 'px-2.5',
   )
 
@@ -121,7 +121,7 @@ function NavEntry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            <span className="num text-[10.5px] text-fg-subtle/80">P{item.phase}</span>
+            <span className="num text-caption text-fg-subtle/80">P{item.phase}</span>
           </>
         )}
       </div>

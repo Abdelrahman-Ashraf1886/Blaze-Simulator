@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { DesktopApi, RecordingHeader, RecordingSampleWindow } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { FlightViewport } from '../flight/FlightViewport'
 import { recordedBuild, replayFrame, replayIndexAt, replayTimeAt, replayWindowAt, REPLAY_POSE_CHANNELS } from '../flight/replay-frame'
-import { fieldClass } from './ChannelPicker'
 import type { createGraphCursor } from './TelemetryGraph'
 import { ReplayEnvironment, ReplayModel } from './ReplayScene'
 
@@ -100,9 +100,9 @@ export function ReplayPanel({ id, header, count, api, cursor }: {
       <Button size="sm" disabled={!transportReady || index === 0} onClick={() => skip(-1)}>Previous sample</Button>
       <Button size="sm" disabled={!transportReady || index >= count - 1} onClick={() => skip(1)}>Next sample</Button>
       <label className="flex items-center gap-2">Speed
-        <select className={fieldClass} value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
+        <Select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
           {SPEEDS.map((value) => <option key={value} value={value}>{value}×</option>)}
-        </select>
+        </Select>
       </label>
       <output className="num" aria-label="Replay time">{timeS.toFixed(3)} s</output>
     </div>

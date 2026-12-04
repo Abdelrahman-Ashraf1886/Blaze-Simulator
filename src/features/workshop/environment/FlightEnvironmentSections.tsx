@@ -17,8 +17,8 @@ const seedConstraint = { accepts: validTurbulenceSeed, message: `Enter a whole n
 
 export function WindSection({ wind, onChange }: { wind: FlightConditionsDoc['wind']; onChange: (wind: WindDoc | null) => void }) {
   return <section aria-labelledby="wind-heading" className="mt-3" data-testid="wind-section">
-    <h3 id="wind-heading" className="text-[12px] font-medium text-fg-muted">Wind</h3>
-    <p className="text-[11.5px] text-fg-subtle">Wind directly affects body drag only. Ground effect uses the local wind to estimate airspeed.</p>
+    <h3 id="wind-heading" className="text-label font-medium text-fg-muted">Wind</h3>
+    <p className="text-caption text-fg-subtle">Wind directly affects body drag only. Ground effect uses the local wind to estimate airspeed.</p>
     <ChoiceField id="wind-setting" label="Wind setting" value={wind?.kind ?? ''} options={[unset, none, ['wind', 'Set']]}
       onChange={(kind) => onChange(kind === 'wind' ? { kind, fromDeg: null, mean: null, gust: null } : kind === 'none' ? { kind } : null)} />
     {wind?.kind === 'wind' && <WindFields wind={wind} onChange={onChange} />}
@@ -31,7 +31,7 @@ function WindFields({ wind, onChange }: { wind: Wind; onChange: (wind: Wind) => 
   const validation = simWind(wind)
   const hint = (path: string) => !validation.ok && validation.missing.some(({ field }) => field === path) ? 'Required' : undefined
   return <>
-    <p className="mt-1 text-[11.5px] text-fg-subtle">Degrees clockwise from world +X, seen from above. The project has no north.</p>
+    <p className="mt-1 text-caption text-fg-subtle">Degrees clockwise from world +X, seen from above. The project has no north.</p>
     <OptionalNumberField id="wind-from" label="Direction the wind comes from" unit="°" value={wind.fromDeg}
       hint={hint('wind.fromDeg')} onCommit={(fromDeg) => set({ fromDeg })} />
     <ChoiceField id="wind-mean" label="Mean wind" value={mean?.kind ?? ''} hint={hint('wind.mean')}
@@ -77,7 +77,7 @@ function WindFields({ wind, onChange }: { wind: Wind; onChange: (wind: Wind) => 
       <OptionalNumberField id="wind-turbulence-seed" label="Dryden seed" value={turbulence.seed}
         hint={hint('wind.turbulence.seed')} constraint={seedConstraint}
         onCommit={(seed) => set({ turbulence: { kind: 'dryden', seed } })} />
-      <p className="mt-1 text-[11.5px] text-fg-subtle" data-testid="wind-turbulence-limits">
+      <p className="mt-1 text-caption text-fg-subtle" data-testid="wind-turbulence-limits">
         Dryden does not model hovering flight (Juhasz et al., 2017). It treats gusts as fixed in space.
         The gust stops changing at zero airspeed relative to the mean wind.
       </p>
@@ -87,8 +87,8 @@ function WindFields({ wind, onChange }: { wind: Wind; onChange: (wind: Wind) => 
 
 export function GroundEffectSection({ value, onChange }: { value: FlightConditionsDoc['groundEffect']; onChange: (value: boolean | null) => void }) {
   return <section aria-labelledby="ground-effect-heading" className="mt-3">
-    <h3 id="ground-effect-heading" className="text-[12px] font-medium text-fg-muted">Ground effect</h3>
-    <p className="text-[11.5px] text-fg-subtle">Single-rotor model; interaction between rotors is not modelled. Applies to ground and terrain only, not obstacles.</p>
+    <h3 id="ground-effect-heading" className="text-label font-medium text-fg-muted">Ground effect</h3>
+    <p className="text-caption text-fg-subtle">Single-rotor model; interaction between rotors is not modelled. Applies to ground and terrain only, not obstacles.</p>
     <ChoiceField id="ground-effect" label="Ground-effect setting" value={value == null ? '' : String(value)}
       options={[unset, ['true', 'On'], ['false', 'Off']]} onChange={(next) => onChange(next === '' ? null : next === 'true')} />
   </section>

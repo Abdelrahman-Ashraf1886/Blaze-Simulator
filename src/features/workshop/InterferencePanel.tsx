@@ -67,18 +67,18 @@ export function InterferencePanel({ doc, geo }: { doc: AssemblyDocument; geo: Fr
         parse={numberParser(0, MAX_INTERFERENCE_TOLERANCE_M * 1000, 'mm', 0.01)}
         onCommit={(v) => edit('Change overlap tolerance', (d) => setInterferenceTolerance(d, v / 1000))}
       />
-      <p className="mt-2 text-[12px] leading-relaxed text-fg-subtle">
+      <p className="mt-2 text-label leading-relaxed text-fg-subtle">
         Parts whose collision shapes overlap by more than this are an error. Your own margin; {mm(0.0005)} mm is only the
         starting value. A part may always touch what it is mounted on.
       </p>
       {accepted.length > 0 && (
-        <p className="mt-1 text-[12px] leading-relaxed text-fg-subtle" data-testid="interference-attached">
+        <p className="mt-1 text-label leading-relaxed text-fg-subtle" data-testid="interference-attached">
           Mounted contact: {accepted.map((o) => `${o.aName} on ${o.bName} (${mm(o.depthM)} mm)`).join(', ')}.
         </p>
       )}
-      <h3 className="mb-1 mt-3 text-[12px] font-medium text-fg-muted">Allowed overlaps</h3>
+      <h3 className="mb-1 mt-3 text-label font-medium text-fg-muted">Allowed overlaps</h3>
       {s.allowedPairs.length === 0 ? (
-        <p className="border-t border-line py-1.5 text-[12px] text-fg-subtle" data-testid="allowed-none">
+        <p className="border-t border-line py-1.5 text-label text-fg-subtle" data-testid="allowed-none">
           None. Allow a pair from its finding under Checks.
         </p>
       ) : (
@@ -88,12 +88,12 @@ export function InterferencePanel({ doc, geo }: { doc: AssemblyDocument; geo: Fr
             const o = { a, b, aName: names.get(a) ?? a, bName: names.get(b) ?? b }
             const [first, second] = [o.aName, o.bName].sort((x, y) => x.localeCompare(y, undefined, { numeric: true }))
             return (
-              <li key={`${a},${b}`} className="flex items-center justify-between gap-2 border-b border-line/60 py-1.5 text-[12.5px]" data-testid="allowed-pair">
+              <li key={`${a},${b}`} className="flex items-center justify-between gap-2 border-b border-line/60 py-1.5 text-label" data-testid="allowed-pair">
                 <span className="min-w-0 truncate text-fg-muted">
                   {first} · {second}{' '}
                   <span className="num ml-1 text-fg-subtle">{depth === undefined ? 'no overlap now' : `${mm(depth)} mm`}</span>
                 </span>
-                <button type="button" className="shrink-0 text-[12px] text-fg-subtle underline hover:text-fg" onClick={() => allowOverlap(o, false)}>
+                <button type="button" className="shrink-0 text-label text-fg-subtle underline hover:text-fg" onClick={() => allowOverlap(o, false)}>
                   Remove
                 </button>
               </li>

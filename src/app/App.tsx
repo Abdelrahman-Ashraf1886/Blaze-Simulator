@@ -14,27 +14,27 @@ const TelemetryPage = lazy(() => import('@/features/telemetry/TelemetryPage'))
 const ReportPage = lazy(() => import('@/features/telemetry/report/ReportPage'))
 const ScenariosPage = lazy(() => import('@/features/scenarios/ScenariosPage'))
 const flight = (
-  <Suspense fallback={<p className="px-6 pt-5 text-[12.5px] text-fg-subtle">Loading flight simulator…</p>}>
+  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading flight simulator…</p>}>
     <FlightPage />
   </Suspense>
 )
 
 const AnalysisPage = lazy(() => import('@/features/analysis/AnalysisPage'))
 const analysis = (
-  <Suspense fallback={<p className="px-6 pt-5 text-[12.5px] text-fg-subtle">Loading analysis…</p>}>
+  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading analysis…</p>}>
     <AnalysisPage />
   </Suspense>
 )
 
 const TuningPage = lazy(() => import('@/features/tuning/TuningPage'))
 const tuning = (
-  <Suspense fallback={<p className="px-6 pt-5 text-[12.5px] text-fg-subtle">Loading tuning…</p>}>
+  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading tuning…</p>}>
     <TuningPage />
   </Suspense>
 )
 
 const scenarios = (
-  <Suspense fallback={<p className="px-6 pt-5 text-[12.5px] text-fg-subtle">Loading scenarios…</p>}>
+  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading scenarios…</p>}>
     <ScenariosPage />
   </Suspense>
 )
@@ -42,13 +42,13 @@ const scenarios = (
 // The Electrical Designer pulls in React Flow; load it only when opened.
 const ElectricalPage = lazy(() => import('@/features/electrical/ElectricalPage'))
 const electrical = (
-  <Suspense fallback={<p className="px-6 pt-5 text-[12.5px] text-fg-subtle">Loading Electrical Designer…</p>}>
+  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading Electrical Designer…</p>}>
     <ElectricalPage />
   </Suspense>
 )
 
 const workshop = (
-  <Suspense fallback={<p className="px-6 pt-5 text-[12.5px] text-fg-subtle">Loading workshop…</p>}>
+  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading workshop…</p>}>
     <WorkshopPage />
   </Suspense>
 )

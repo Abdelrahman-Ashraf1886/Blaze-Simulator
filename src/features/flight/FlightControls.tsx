@@ -2,6 +2,7 @@ import { identifyPlayStation } from '../input/playstation'
 import { DeviceButtonControls } from './device-buttons-view'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import type { DeviceHandle } from '../input/gamepads'
 import { MIS_TAKEOFF_ALT_M, flightCommandActions, flightPauseAction, pauseLabels, type InputBlocker, type PauseReason } from './flight-controls'
 import type { AutoCommand, FlightMode, Px4Sticks } from './frame'
@@ -25,7 +26,7 @@ export function FlightInputSelector({ options, selected, locked, mode, onChange,
     <div className="flex flex-wrap items-center gap-2">
       <label className="flex items-center gap-2">
         Input source
-        <select data-testid="flight-input-source" className="h-7 max-w-64 rounded-sm border border-line-strong bg-chrome px-2"
+        <Select data-testid="flight-input-source" className="max-w-64"
           disabled={locked} value={selectedValue}
           onChange={(event) => onChange(options.find(({ connection }) => String(connection) === event.target.value) ?? null)}>
           <option value="keyboard">Keyboard</option>
@@ -33,7 +34,7 @@ export function FlightInputSelector({ options, selected, locked, mode, onChange,
             <option key={connection} value={connection}>{identifyPlayStation(id) ?? id} · Index {index}{calibrated ? '' : ' · Needs calibration'}</option>
           ))}
           {selected && !current && <option value="disconnected">{selected.id} · Disconnected</option>}
-        </select>
+        </Select>
       </label>
       {current?.mapping === 'standard' && identifyPlayStation(current.id) && buttons && <DeviceButtonControls {...buttons} />}
       {current && !current.calibrated && <Link className="text-accent" to="/input">Calibrate in Input devices</Link>}

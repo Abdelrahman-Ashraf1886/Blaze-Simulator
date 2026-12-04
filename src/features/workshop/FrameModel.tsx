@@ -210,7 +210,7 @@ export function MountLabels({ geo, armWidth }: { geo: FrameGeometry; armWidth: n
             onClick={() => useWorkshopView.getState().selectMount(m.id)}
             title={`Motor ${m.number} · ${m.name} · ${m.spin.toUpperCase()}${m.tilt ? ` · tilt ${deg(m.tilt)}°` : ''}`}
             className={cn(
-              'num cursor-pointer select-none whitespace-nowrap rounded-[3px] border px-1.5 py-px text-[11px] leading-4',
+              'num cursor-pointer select-none whitespace-nowrap rounded-[3px] border px-1.5 py-px text-caption leading-4',
               selected === m.id
                 ? 'border-accent bg-accent text-accent-fg'
                 : 'border-line-strong bg-chrome/90 text-fg hover:border-fg-subtle',

@@ -9,6 +9,7 @@ import { Table, Td, Th } from '@/components/table'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/field'
+import { Checkbox } from '@/components/ui/checkbox'
 import { formatTimestamp } from '@/lib/utils'
 import { useProjects } from '@/stores/projects'
 import { getApi, unwrap } from '@/services/api'
@@ -60,7 +61,7 @@ export function ProjectsPage() {
       } />
       <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
         {actionError && (
-          <p role="alert" className="mb-3 text-[12.5px] text-fault">
+          <p role="alert" className="mb-3 text-label text-fault">
             {actionError}
           </p>
         )}
@@ -178,10 +179,9 @@ export function ProjectsPage() {
           title="Export project"
           description={`Save “${exporting?.name ?? ''}” with its models and terrain as a .blazeproj file.`}
         >
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={recordings} onChange={(event) => setRecordings(event.target.checked)} />
+          <Checkbox labelClassName="text-title" checked={recordings} onChange={(event) => setRecordings(event.target.checked)}>
             Include recordings
-          </label>
+          </Checkbox>
           <div className="mt-4 flex justify-end gap-2">
             <DialogClose asChild>
               <Button variant="ghost">Cancel</Button>

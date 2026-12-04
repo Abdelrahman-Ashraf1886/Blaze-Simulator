@@ -28,6 +28,7 @@ import { FrameGlyph } from '@/components/frame-glyph'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
 import { Table, Td, Th } from '@/components/table'
+import { Segmented, SegmentButton, ToolButton } from '@/components/ui/toolbar'
 import { cn, formatTimestamp } from '@/lib/utils'
 import { registerTestHook } from '@/lib/test-hooks'
 import { useProjects } from '@/stores/projects'
@@ -301,10 +302,10 @@ function Workshop({ project }: { project: Project }) {
         </ToolButton>
         <div className="flex min-w-0 items-center gap-2">
           <FrameGlyph type={project.frameType} className="size-4 shrink-0 text-fg-subtle" />
-          <h1 className="truncate text-[13.5px] font-semibold" title={project.name}>
+          <h1 className="truncate text-body font-semibold" title={project.name}>
             {project.name}
           </h1>
-          <span className="hidden shrink-0 text-[12.5px] text-fg-subtle @min-[640px]:inline">
+          <span className="hidden shrink-0 text-label text-fg-subtle @min-[640px]:inline">
             {FRAME_SPECS[project.frameType].name}
           </span>
         </div>
@@ -523,12 +524,12 @@ function Workshop({ project }: { project: Project }) {
       </Group>
 
       {/* Status strip */}
-      <div className="flex h-7 shrink-0 items-center gap-4 overflow-hidden whitespace-nowrap border-t border-line bg-bg px-3 text-[12px] text-fg-muted">
+      <div className="flex h-7 shrink-0 items-center gap-4 overflow-hidden whitespace-nowrap border-t border-line bg-bg px-3 text-label text-fg-muted">
         <span data-testid="view-status">
           {view.projection === 'perspective' ? 'Perspective' : 'Orthographic'} ·{' '}
           {view.preset ? `${VIEW_LABELS[view.preset]} view` : 'Free view'}
         </span>
-        <span className="num text-[11.5px]">{view.showGrid ? 'Grid 10 mm' : 'Grid off'}</span>
+        <span className="num text-caption">{view.showGrid ? 'Grid 10 mm' : 'Grid off'}</span>
         {view.exploded && <span className="text-warn">Exploded view · display only</span>}
         {view.measuring && (
           <span data-testid="measure-status" className="num text-[#f2c14e]">
@@ -659,14 +660,14 @@ function ProjectPanel({
       )}
       <Section title="Frame">
         <FrameEditor geo={geo} />
-        <p className="mt-2 text-[12px] leading-relaxed text-fg-subtle">
+        <p className="mt-2 text-label leading-relaxed text-fg-subtle">
           New projects start with typical values for a {frame.name}; set them to match your frame.
         </p>
       </Section>
       {geo && (
         <Section title="Motors" count={geo.motors.length}>
           <MotorList geo={geo} />
-          <p className="mt-2 text-[12px] leading-relaxed text-fg-subtle">
+          <p className="mt-2 text-label leading-relaxed text-fg-subtle">
             Numbering and default spin follow PX4&apos;s generic {frame.name} airframe.
           </p>
         </Section>
@@ -684,7 +685,7 @@ function ViewPanel() {
     <>
       <Section title="View">
         <div className="flex items-center justify-between gap-3 border-t border-line py-1.5">
-          <span className="text-[12.5px] text-fg-muted" title="Detailed models fill each part's true size; plain shapes show the size alone">
+          <span className="text-label text-fg-muted" title="Detailed models fill each part's true size; plain shapes show the size alone">
             Parts
           </span>
           <Segmented label="Part display">
@@ -701,7 +702,7 @@ function ViewPanel() {
           </Segmented>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-line py-1.5">
-          <span className="text-[12.5px] text-fg-muted">Centre of mass</span>
+          <span className="text-label text-fg-muted">Centre of mass</span>
           <Segmented label="Centre of mass marker">
             {([true, false] as const).map((on) => (
               <SegmentButton
@@ -716,7 +717,7 @@ function ViewPanel() {
           </Segmented>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-line py-1.5">
-          <span className="text-[12.5px] text-fg-muted" title="The shapes the interference check and the simulation use">
+          <span className="text-label text-fg-muted" title="The shapes the interference check and the simulation use">
             Collision shapes
           </span>
           <Segmented label="Collision shapes">
@@ -751,7 +752,7 @@ function ViewPanel() {
         </Readouts>
       </Section>
       <Section title="Controls">
-        <dl className="border-t border-line text-[12px]">
+        <dl className="border-t border-line text-label">
           {[
             ['Orbit', 'Left drag'],
             ['Pan', 'Right drag'],
@@ -779,80 +780,6 @@ function ViewPanel() {
 function AxisSwatch({ color }: { color: string }) {
   return <span className="inline-block h-0.5 w-5 rounded-full align-middle" style={{ background: color }} />
 }
-
-function ToolButton({
-  label,
-  pressed,
-  disabled,
-  onClick,
-  className,
-  children,
-}: {
-  label: string
-  className?: string
-  pressed?: boolean
-  disabled?: boolean
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={pressed}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        'inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-fg-muted hover:bg-hover hover:text-fg disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-4',
-        className,
-        pressed && 'text-fg',
-      )}
-    >
-      {children}
-    </button>
-  )
-}
-
-function Segmented({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className={cn('flex rounded-[var(--radius-sm)] border border-line-strong p-px', className)}
-    >
-      {children}
-    </div>
-  )
-}
-
-function SegmentButton({
-  pressed,
-  onClick,
-  title,
-  children,
-}: {
-  pressed: boolean
-  onClick: () => void
-  title: string
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      title={title}
-      onClick={onClick}
-      className={cn(
-        'h-6 rounded-[2px] px-2 text-[12px] font-medium',
-        pressed ? 'bg-hover text-accent' : 'text-fg-muted hover:text-fg',
-      )}
-    >
-      {children}
-    </button>
-  )
-}
-
 
 /** Part shortcuts: W/E/R gizmo mode, S snap, Del delete, arrows/PgUp/PgDn nudge. Returns true if handled. */
 function partKeys(e: KeyboardEvent): boolean {

@@ -5,6 +5,7 @@ import { FrameGlyph } from '@/components/frame-glyph'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Input, Label } from '@/components/ui/field'
+import { Select } from '@/components/ui/select'
 import { getApi, unwrap } from '@/services/api'
 import { useProjects } from '@/stores/projects'
 import { DRONE_PRESETS, presetAssembly, presetEstimates } from './presets'
@@ -81,7 +82,7 @@ export function CreateProjectDialog() {
 
           <div>
             <Label htmlFor="project-preset">Start from</Label>
-            <select
+            <Select
               id="project-preset"
               data-testid="project-preset"
               value={preset}
@@ -94,7 +95,7 @@ export function CreateProjectDialog() {
                   setName(autoName.current)
                 }
               }}
-              className="h-8 w-full rounded-[var(--radius-sm)] border border-line-strong bg-transparent px-2 text-[13px]"
+              className="w-full text-body"
             >
               <option value="">Empty frame</option>
               {DRONE_PRESETS.map((p) => (
@@ -102,9 +103,9 @@ export function CreateProjectDialog() {
                   Ready drone: {p.name}
                 </option>
               ))}
-            </select>
+            </Select>
             {chosen && (
-              <div className="mt-1 space-y-1 text-[11.5px] text-fg-subtle" data-testid="preset-details">
+              <div className="mt-1 space-y-1 text-caption text-fg-subtle" data-testid="preset-details">
                 <p>{chosen.description}</p>
                 <p>
                   Ready to fly with these preset estimates (no source states them; replace with your own):{' '}
@@ -116,7 +117,7 @@ export function CreateProjectDialog() {
           </div>
 
           <fieldset disabled={!!preset} className="disabled:opacity-60">
-            <legend className="mb-1.5 text-[12px] font-medium text-fg-muted">Frame layout</legend>
+            <legend className="mb-1.5 text-label font-medium text-fg-muted">Frame layout</legend>
             <div className="grid grid-cols-3 gap-2">
               {FRAME_TYPES.map((f) => (
                 <label
@@ -132,15 +133,15 @@ export function CreateProjectDialog() {
                     className="sr-only"
                   />
                   <FrameGlyph type={f} className="mb-1 size-9 text-fg-subtle group-has-[:checked]:text-accent" />
-                  <span className="text-[12.5px] font-medium">{FRAME_SPECS[f].name}</span>
-                  <span className="num text-[11px] text-fg-subtle">{FRAME_SPECS[f].rotors} rotors</span>
+                  <span className="text-label font-medium">{FRAME_SPECS[f].name}</span>
+                  <span className="num text-caption text-fg-subtle">{FRAME_SPECS[f].rotors} rotors</span>
                 </label>
               ))}
             </div>
           </fieldset>
 
           {error && (
-            <p role="alert" className="text-[12.5px] text-fault">
+            <p role="alert" className="text-label text-fault">
               {error}
             </p>
           )}

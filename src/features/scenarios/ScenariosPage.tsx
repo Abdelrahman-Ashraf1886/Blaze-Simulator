@@ -35,7 +35,7 @@ export default function ScenariosPage() {
     <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
       <Section title="Open a project" count={projects.length}>
         {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? 'Loading…' : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
-          <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/scenarios/${p.id}`} className="block py-2 text-[13px] hover:text-accent">{p.name}</Link></li>)}</ul>}
+          <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/scenarios/${p.id}`} className="block py-2 text-body hover:text-accent">{p.name}</Link></li>)}</ul>}
       </Section>
     </div>
   </>
@@ -163,8 +163,8 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
         title={`${project.name} · Scenarios`}
         actions={
           <>
-            <Link className="text-[12.5px] text-accent" to={`/flight/${project.id}`}>Flight Simulator</Link>
-            <Link className="text-[12.5px] text-accent" to={`/workshop/${project.id}`}>Workshop</Link>
+            <Link className="text-label text-accent" to={`/flight/${project.id}`}>Flight Simulator</Link>
+            <Link className="text-label text-accent" to={`/workshop/${project.id}`}>Workshop</Link>
             <Button size="sm" variant="primary" data-testid="scenario-run-all" disabled={busy || engineBlock !== null || !BUILTINS.some(canRun)} onClick={() => void runAll()}>
               Run all
             </Button>
@@ -172,7 +172,7 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
         }
       />
       <div className="mx-auto w-full max-w-[1100px] space-y-6 px-6 pb-10 pt-5">
-        <p className="text-[12.5px] leading-relaxed text-fg-muted">
+        <p className="text-label leading-relaxed text-fg-muted">
           Scripted runs use the build’s motors, battery and body drag with PX4 controller settings. Hover, payload, offset and wind scenarios start in free space. Takeoff and landing use the project’s ground plane or terrain, where enabled ground effect can act.
         </p>
         <Conditions conditions={conditions} gateOk={gate.ok} blockers={blockers} engineBlock={engineBlock} follow={follow} projectId={project.id} />
@@ -214,7 +214,7 @@ function Conditions({ conditions: c, gateOk, blockers, engineBlock, follow, proj
     <Section title="Conditions" count={blockers.length}>
       <SensorNotice mode={c.sensors?.mode} />
       {c.ambientAltitudeM !== null && (
-        <p className="border-t border-line py-2 text-[12.5px] text-fg-muted" data-testid="scenarios-conditions">
+        <p className="border-t border-line py-2 text-label text-fg-muted" data-testid="scenarios-conditions">
           Air density {airDensityFor(c.ambientAltitudeM, c.temperatureC).toFixed(3)} kg/m³ at {c.ambientAltitudeM} m
           {c.temperatureC === null ? ' (standard atmosphere)' : `, ${c.temperatureC} °C`}
           {c.cutoffValue !== null && <> · battery cut-off at {c.cutoffValue} {c.cutoffType === 'voltageV' ? 'V' : 'mAh'}</>}
@@ -223,12 +223,12 @@ function Conditions({ conditions: c, gateOk, blockers, engineBlock, follow, proj
         </p>
       )}
       {gateOk ? (
-        <p className="flex items-center gap-2 border-t border-line py-2 text-[12.5px] text-ok" data-testid="scenarios-ready">
+        <p className="flex items-center gap-2 border-t border-line py-2 text-label text-ok" data-testid="scenarios-ready">
           <CircleCheck className="size-3.5" /> Ready to fly: every value the simulation needs is stated or entered.
         </p>
       ) : (
         <div data-testid="scenarios-blockers">
-          <p className="border-t border-line pt-2 text-[12px] leading-relaxed text-fg-subtle">
+          <p className="border-t border-line pt-2 text-label leading-relaxed text-fg-subtle">
             Resolve these items before running a scenario.
           </p>
           <ul className="mt-1 border-t border-line">
@@ -238,11 +238,11 @@ function Conditions({ conditions: c, gateOk, blockers, engineBlock, follow, proj
                   <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" aria-hidden />
                   <span className="min-w-0">
                     <span className="block text-fg">{item.label}</span>
-                    <span className="block text-[12px] text-fg-subtle">{item.detail}</span>
+                    <span className="block text-label text-fg-subtle">{item.detail}</span>
                   </span>
                 </>
               )
-              const cls = 'flex w-full gap-2 py-1.5 text-left text-[12.5px] leading-snug'
+              const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
               return (
                 <li key={item.id} data-testid="scenarios-blocker" data-item={item.id} className="border-b border-line/60">
                   {item.link ? (
@@ -256,7 +256,7 @@ function Conditions({ conditions: c, gateOk, blockers, engineBlock, follow, proj
           </ul>
         </div>
       )}
-      {engineBlock && <p className="mt-2 text-[12.5px] text-warn" data-testid="scenarios-engine-block">{engineBlock}</p>}
+      {engineBlock && <p className="mt-2 text-label text-warn" data-testid="scenarios-engine-block">{engineBlock}</p>}
     </Section>
   )
 }
@@ -286,9 +286,9 @@ export function ScenarioCard({ info, entries, onEntries, payload, landingWarning
     <li className="border-b border-line/60 py-3" data-testid={`scenario-${info.name}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="text-[13px] font-medium">{info.title} <span className="num font-normal text-fg-subtle">{info.name}</span></h3>
-          <p className="mt-1 max-w-[70ch] text-[12.5px] leading-relaxed text-fg-muted">{info.tests}</p>
-          {info.expectsFailure && <p className="mt-1 text-[12px] text-fg-subtle">This scenario passes when the vehicle fails the way the engine predicts; a pass is not a flight that holds.</p>}
+          <h3 className="text-body font-medium">{info.title} <span className="num font-normal text-fg-subtle">{info.name}</span></h3>
+          <p className="mt-1 max-w-[70ch] text-label leading-relaxed text-fg-muted">{info.tests}</p>
+          {info.expectsFailure && <p className="mt-1 text-label text-fg-subtle">This scenario passes when the vehicle fails the way the engine predicts; a pass is not a flight that holds.</p>}
         </div>
         <Button size="sm" data-testid={`scenario-run-${info.name}`} disabled={!runnable || busy} title={!gateOk ? 'Enter the missing values first (Conditions).' : (need ?? undefined)} onClick={onRun}>
           {run?.status === 'running' ? 'Running…' : 'Run'}
@@ -306,7 +306,7 @@ export function ScenarioCard({ info, entries, onEntries, payload, landingWarning
             parse={(text) => text.trim() === '' ? { ok: true, value: null } : mapOk(numberParser(1, 100_000, MASS_UNIT, 1)(text), (g) => toSI(g, MASS_UNIT))}
             onCommit={(v) => onEntries({ payloadMassKg: v })}
           />
-          {vehicle && <p className="mt-1 text-[11.5px] text-fg-subtle">The build weighs {fmt(vehicle.totalMassKg * 1000)} g.</p>}
+          {vehicle && <p className="mt-1 text-caption text-fg-subtle">The build weighs {fmt(vehicle.totalMassKg * 1000)} g.</p>}
         </div>
       )}
       {info.entry === 'comOffsetM' && (
@@ -321,19 +321,19 @@ export function ScenarioCard({ info, entries, onEntries, payload, landingWarning
             parse={(text) => text.trim() === '' ? { ok: true, value: null } : mapOk(numberParser(-1000, 1000, OFFSET_UNIT, 0.1)(text), (v) => toSI(v, OFFSET_UNIT))}
             onCommit={(v) => onEntries({ comOffsetM: v })}
           />
-          {arm !== null && <p className="mt-1 text-[11.5px] text-fg-subtle">The outermost motor is {fmt(arm * 1000)} mm from the body origin along the forward axis.</p>}
+          {arm !== null && <p className="mt-1 text-caption text-fg-subtle">The outermost motor is {fmt(arm * 1000)} mm from the body origin along the forward axis.</p>}
         </div>
       )}
       {projectInput && (
-        <Link className="mt-1 inline-block text-[12px] text-accent hover:underline"
+        <Link className="mt-1 inline-block text-label text-accent hover:underline"
           to={projectInput.link.to === 'flight-field' ? `/flight/${projectId}` : `/workshop/${projectId}`}
           onClick={() => focusWhenPresent(projectInput.link.elementId)}>
           {projectInput.link.to === 'flight-field' ? 'Flight setup' : 'Workshop environment'} · {projectInput.label}
         </Link>
       )}
-      {landingWarning && <p role="status" className="mt-1 text-[12px] text-warn" data-testid="scenario-terrain-landing-warning">{landingWarning}</p>}
-      {need && <p className="mt-1 text-[12px] text-warn" data-testid={`scenario-need-${info.name}`}>{need}</p>}
-      {run?.status === 'error' && <p role="alert" className="mt-2 text-[12.5px] text-fault" data-testid={`scenario-error-${info.name}`}>The engine did not run this scenario: {run.message}</p>}
+      {landingWarning && <p role="status" className="mt-1 text-label text-warn" data-testid="scenario-terrain-landing-warning">{landingWarning}</p>}
+      {need && <p className="mt-1 text-label text-warn" data-testid={`scenario-need-${info.name}`}>{need}</p>}
+      {run?.status === 'error' && <p role="alert" className="mt-2 text-label text-fault" data-testid={`scenario-error-${info.name}`}>The engine did not run this scenario: {run.message}</p>}
       {run?.status === 'done' && <>
         {run.result.recordingError && <p role="alert" className="text-fault">Recording stopped: {run.result.recordingError}</p>}
         <Result info={info} result={run.result} />
@@ -354,20 +354,20 @@ function Result({ info, result }: { info: BuiltinInfo; result: ScenarioRunOutput
   const Icon = passed ? CircleCheck : CircleX
   return (
     <div className="mt-3" data-testid={`scenario-result-${info.name}`}>
-      <p className={cn('flex items-center gap-2 text-[13px] font-medium', passed ? 'text-ok' : 'text-fault')} data-testid={`scenario-verdict-${info.name}`} data-passed={passed}>
+      <p className={cn('flex items-center gap-2 text-body font-medium', passed ? 'text-ok' : 'text-fault')} data-testid={`scenario-verdict-${info.name}`} data-passed={passed}>
         <Icon className="size-4" aria-hidden />
         {passed ? (info.expectsFailure ? 'Pass: the predicted failure happened' : 'Pass') : 'Fail'}
       </p>
       {report.endReason !== 'duration' && (
-        <p className="mt-1 text-[12.5px] text-warn">The run stopped early at your battery cut-off, so it did not pass; checks that were not reached have no value.</p>
+        <p className="mt-1 text-label text-warn">The run stopped early at your battery cut-off, so it did not pass; checks that were not reached have no value.</p>
       )}
       {changed.length > 0 && (
-        <ul className="mt-2 text-[12.5px] text-fg-muted" data-testid={`scenario-changes-${info.name}`}>
+        <ul className="mt-2 text-label text-fg-muted" data-testid={`scenario-changes-${info.name}`}>
           {changed.map((line) => <li key={line}>{line}</li>)}
         </ul>
       )}
-      {rows.length > 0 && <table className="mt-2 w-full border-t border-line text-[12.5px]" data-testid={`scenario-checks-${info.name}`}>
-        <thead className="text-left text-[11.5px] text-fg-subtle">
+      {rows.length > 0 && <table className="mt-2 w-full border-t border-line text-label" data-testid={`scenario-checks-${info.name}`}>
+        <thead className="text-left text-caption text-fg-subtle">
           <tr><th className="py-1.5 pr-3 font-normal">Check</th><th className="py-1.5 pr-3 font-normal">Measured</th><th className="py-1.5 pr-3 font-normal">Limit</th><th className="py-1.5 font-normal">Result</th></tr>
         </thead>
         <tbody>
@@ -384,7 +384,7 @@ function Result({ info, result }: { info: BuiltinInfo; result: ScenarioRunOutput
       <dl className="mt-3 border-t border-line" data-testid={`scenario-summary-${info.name}`}>
         {summaryRows(report).map((row) => (
           <div key={row.label} className="flex min-w-0 items-baseline justify-between gap-4 border-b border-line/60 py-1.5">
-            <dt className="shrink-0 text-[12.5px] text-fg-muted">{row.label}</dt>
+            <dt className="shrink-0 text-label text-fg-muted">{row.label}</dt>
             <dd className="num min-w-0 break-words text-right text-fg">{row.value}</dd>
           </div>
         ))}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { getApi, unwrap } from '@/services/api'
 import type { AssemblyDocument, TwinFrame } from '../../../electron/ipc/contract'
 import type { FrameGeometry } from '@/three/frame-geometry'
@@ -93,7 +94,7 @@ export function DigitalTwin({ projectId, name, doc, geo, idle, worldId, managedS
 
   const activeWorld = view ? view.worldId : worldId
   return <div className="flex h-full min-h-0 flex-col" data-testid="digital-twin" data-world={activeWorld ?? 'project'}>
-    <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line px-3 py-2 text-[12.5px]">
+    <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line px-3 py-2 text-label">
       <h1 className="font-semibold">{name} · Flight Simulator</h1>
       <span>{activeWorld ? TWIN_WORLDS[activeWorld].name : 'Project environment'}</span>
       <span role="status">
@@ -102,19 +103,19 @@ export function DigitalTwin({ projectId, name, doc, geo, idle, worldId, managedS
       </span>
       <Button className="ml-auto" size="sm" onClick={onBack}>{managedSitl ? 'Stop SITL' : 'Back to flight setup'}</Button>
     </header>
-    {managedSitl && activeWorld && sitlStatus.running && !sitlStatus.unrealOpen && <div className="flex items-center gap-3 px-3 py-2 text-[12.5px]">
+    {managedSitl && activeWorld && sitlStatus.running && !sitlStatus.unrealOpen && <div className="flex items-center gap-3 px-3 py-2 text-label">
       <Button size="sm" disabled={openingUnreal} onClick={() => void openUnreal()}>Open Unreal Engine 5 view</Button>
-      <label className="flex items-center gap-1.5"><input type="checkbox" checked={recordUnreal}
-        onChange={(event) => setRecordUnreal(event.target.checked)} /> Record RGB and depth in Unreal</label>
+      <Checkbox labelClassName="gap-1.5" checked={recordUnreal}
+        onChange={(event) => setRecordUnreal(event.target.checked)}> Record RGB and depth in Unreal</Checkbox>
     </div>}
     {(unrealError || sitlStatus.viewerError) && <p role="alert" className="px-3 py-2 text-fault">{unrealError ?? sitlStatus.viewerError}</p>}
     {error && <p role="alert" className="px-3 py-2 text-fault">{error}</p>}
-    {managedSitl && sitlStatus.running && <p className="px-3 py-2 text-[12.5px] text-fg-muted">In Mission Planner, select TCP and connect to 127.0.0.1 on port 5760.</p>}
+    {managedSitl && sitlStatus.running && <p className="px-3 py-2 text-label text-fg-muted">In Mission Planner, select TCP and connect to 127.0.0.1 on port 5760.</p>}
     {managedSitl && !sitlStatus.running && <p role="alert" className="whitespace-pre-wrap px-3 py-2 text-fault">{sitlStatus.error ?? 'SITL stopped.'}</p>}
-    {!managedSitl && !view && !error && <p className="px-3 py-2 text-[12.5px] text-fg-muted">Start the bridge with this project’s exported autopilot model. Use your ground station to start the mission.</p>}
+    {!managedSitl && !view && !error && <p className="px-3 py-2 text-label text-fg-muted">Start the bridge with this project’s exported autopilot model. Use your ground station to start the mission.</p>}
     <div className="min-h-0 flex-1">
       {managedSitl && sitlStatus.unrealOpen
-        ? <p className="px-3 py-2 text-[12.5px] text-fg-muted">The world is rendering in the Unreal Engine 5 window.</p>
+        ? <p className="px-3 py-2 text-label text-fg-muted">The world is rendering in the Unreal Engine 5 window.</p>
         : <FlightViewport frame={view?.frame ?? idle} doc={doc} geo={geo} projectId={projectId} running={receiving} twinTrail={view?.trail ?? []} worldId={activeWorld} />}
     </div>
   </div>

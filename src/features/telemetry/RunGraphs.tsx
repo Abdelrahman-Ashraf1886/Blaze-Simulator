@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { DesktopApi, RecordingRun, RecordingSampleQuery, RecordingSeries, RecordingSummary } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { readTelemetryLayout, writeTelemetryLayout } from '@/lib/prefs'
 import { ChannelPicker, fieldClass } from './ChannelPicker'
 import { describeChannel, groupAxes, MAX_AXES, STARTER_LAYOUTS, starterLayout, type PlotChannel, type TelemetryGraphLayout, type TelemetryLayout } from './layout'
@@ -195,21 +196,21 @@ export function RunGraphs({ id, summary, api, runs }: { id: string; summary: Rec
     <section aria-label="Telemetry layout" className="grid min-w-0 gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="font-semibold">Graphs</h2>
-        <select aria-label="Starting layout" className={fieldClass} value="" onChange={(event) => {
+        <Select aria-label="Starting layout" value="" onChange={(event) => {
           if (event.target.value !== '') {
             update(starterLayout(Number(event.target.value), available))
           }
         }}>
           <option value="">Choose a starting layout</option>
           {STARTER_LAYOUTS.map(({ name }, i) => <option key={name} value={i}>{name}</option>)}
-        </select>
+        </Select>
         <Button size="sm" onClick={() => update({ graphs: [...layout.graphs, { id: crypto.randomUUID(), channels: [] }] })}>
           Add graph
         </Button>
       </div>
       <div className="grid gap-2">
         <label className="flex flex-wrap items-center gap-2">Compare with
-          <select className={fieldClass} value={comparisonId} onChange={(event) => {
+          <Select value={comparisonId} onChange={(event) => {
             setComparisonId(event.target.value)
             setPrimaryMoment(undefined)
             setComparisonMoment(undefined)
@@ -218,7 +219,7 @@ export function RunGraphs({ id, summary, api, runs }: { id: string; summary: Rec
             {runs.filter((run) => run.id !== id && run.fileName && !run.fileMissing && !run.open).map((run) =>
               <option key={run.id} value={run.id}>{run.title ?? run.projectName} · {new Date(run.startedAt).toLocaleString()}</option>,
             )}
-          </select>
+          </Select>
         </label>
         {comparisonId && compared?.id !== comparisonId && <p role="status">Loading comparison…</p>}
         {compared?.id === comparisonId && compared.error && <p role="alert" className="text-fault">{compared.error}</p>}
@@ -226,10 +227,10 @@ export function RunGraphs({ id, summary, api, runs }: { id: string; summary: Rec
         {comparison && primaryRange && peerRange && <>
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex flex-wrap items-center gap-2">Align by
-              <select className={fieldClass} value={alignMoments ? 'moments' : 'start'} onChange={(event) => setAlignMoments(event.target.value === 'moments')}>
+              <Select value={alignMoments ? 'moments' : 'start'} onChange={(event) => setAlignMoments(event.target.value === 'moments')}>
                 <option value="start">Run start</option>
                 <option value="moments">Selected moments</option>
-              </select>
+              </Select>
             </label>
             {alignMoments && <>
               <Moment label="Primary moment (s)" range={primaryRange} value={primaryMoment} change={setPrimaryMoment} />

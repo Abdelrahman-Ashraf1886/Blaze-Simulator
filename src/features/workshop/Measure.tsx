@@ -90,7 +90,7 @@ export function MeasureLabel() {
     <ScreenLabel id="measure" position={mid} interactive={false}>
       <span
         data-testid="measure-label"
-        className="num block whitespace-nowrap rounded-[3px] border border-[#f2c14e]/70 bg-bg/90 px-1.5 py-px text-[11.5px] leading-4 text-fg"
+        className="num block whitespace-nowrap rounded-[3px] border border-[#f2c14e]/70 bg-bg/90 px-1.5 py-px text-caption leading-4 text-fg"
       >
         {fmt(m.distanceMm)} mm
       </span>

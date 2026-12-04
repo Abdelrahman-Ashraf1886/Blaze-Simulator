@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Input, Label } from '@/components/ui/field'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Select } from '@/components/ui/select'
 import { readInputCalibration, writeInputCalibration } from '@/lib/prefs'
 import { isAxisSample, readStick, STANDARD_AXES, STICKS, stickNames, type Stick } from './calibration'
 import { checkAxis, createAxisSweep, createDraft } from './calibration-draft'
@@ -9,8 +11,6 @@ import { gamepads } from './device-input'
 import { identifyPlayStation, PLAYSTATION_AXES } from './playstation'
 import { PlayStationSetup } from './PlayStationSetup'
 import type { InputDevice } from './gamepads'
-
-const selectClass = 'h-8 w-full rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2 text-fg focus:border-accent focus:outline-none aria-invalid:border-fault'
 
 export function CalibrationPanel({ device }: { device: InputDevice }) {
   const [stored, setStored] = useState(() => readInputCalibration(device.id))
@@ -116,7 +116,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
           <Button type="button" disabled={sweeping !== null || stickNames.some((stick) => STANDARD_AXES[stick] >= device.axes.length)} onClick={applyPreset}>
             Use standard gamepad preset
           </Button>
-          <p className="mt-1 text-[12px] text-fg-muted">Left stick controls yaw and throttle. Right stick controls right and forward. Up and right read positive when reverse is off.</p>
+          <p className="mt-1 text-label text-fg-muted">Left stick controls yaw and throttle. Right stick controls right and forward. Up and right read positive when reverse is off.</p>
         </div>
       )}
       <form noValidate onSubmit={(event) => { event.preventDefault(); save() }}>
@@ -134,13 +134,13 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
                 <div className="space-y-3">
                   <div>
                     <Label htmlFor={`${id}-axis`}>Axis</Label>
-                    <select id={`${id}-axis`} className={selectClass} value={axis ?? ''} disabled={sweeping !== null}
+                    <Select id={`${id}-axis`} className="w-full" value={axis ?? ''} disabled={sweeping !== null}
                       aria-invalid={Boolean(errors.axis && (attempted || axis !== null))}
                       aria-describedby={`${id}-axis-error`}
                       onChange={(event) => change(stick, { ...createDraft()[stick], axis: event.target.value === '' ? null : Number(event.target.value) })}>
                       <option value="">Choose an axis</option>
                       {device.axes.map((_, index) => <option key={index} value={index}>{(playStation && PLAYSTATION_AXES[index]) || `Axis ${index}`}</option>)}
-                    </select>
+                    </Select>
                     <FieldError id={`${id}-axis-error`} message={attempted || axis !== null ? errors.axis : undefined} />
                   </div>
                   <div>
@@ -149,7 +149,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
                         aria-describedby={`${id}-range-error`} onClick={() => { if (axis !== null) toggleSweep(stick, axis) }}>
                         {sweeping === stick ? 'Finish sweep' : 'Start sweep'}
                       </Button>
-                      <span className="text-[12px] text-fg-muted">Min <Reading value={range?.min} /> · Max <Reading value={range?.max} /></span>
+                      <span className="text-label text-fg-muted">Min <Reading value={range?.min} /> · Max <Reading value={range?.max} /></span>
                     </div>
                     {sweeping === stick && <p role="status" className="text-warn">Sweeping. Move the stick to both ends.</p>}
                     <FieldError id={`${id}-range-error`} message={showRangeError ? errors.range : undefined} />
@@ -158,7 +158,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
                     {stick === 'throttle' && (
                       <>
                         <Label htmlFor={`${id}-trim-method`}>Does throttle self-centre?</Label>
-                        <select id={`${id}-trim-method`} className={selectClass} value={trimMethod}
+                        <Select id={`${id}-trim-method`} className="w-full" value={trimMethod}
                           aria-invalid={showTrimError && Boolean(errors.trim)} aria-describedby={`${id}-trim-error`}
                           disabled={sweeping !== null}
                           onChange={(event) => {
@@ -168,7 +168,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
                           <option value="">{trimMethod === '' && trim !== null ? 'Keep saved trim' : 'Choose how to set trim'}</option>
                           <option value="centre">Yes, capture centre</option>
                           <option value="midpoint">No, use measured midpoint</option>
-                        </select>
+                        </Select>
                       </>
                     )}
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -179,7 +179,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
                             change(stick, { trim: isAxisSample(sample) ? sample : null })
                           }}>Capture centre</Button>
                       )}
-                      <span className="text-[12px] text-fg-muted">Trim <Reading value={trim} /></span>
+                      <span className="text-label text-fg-muted">Trim <Reading value={trim} /></span>
                     </div>
                     <FieldError id={`${id}-trim-error`} message={showTrimError ? errors.trim : undefined} />
                   </div>
@@ -190,10 +190,9 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
                       onChange={(event) => change(stick, { deadZone: event.target.value })} />
                     <FieldError id={`${id}-dead-zone-error`} message={errors.deadZone} />
                   </div>
-                  <label className="flex items-center gap-2 text-fg-muted">
-                    <input className="accent-accent" type="checkbox" checked={reverse} onChange={(event) => change(stick, { reverse: event.target.checked })} />
+                  <Checkbox labelClassName="text-fg-muted" checked={reverse} onChange={(event) => change(stick, { reverse: event.target.checked })}>
                     Reverse
-                  </label>
+                  </Checkbox>
                   <p className="text-fg-muted">Live preview <Reading value={preview} /></p>
                 </div>
               </fieldset>
@@ -211,7 +210,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
 }
 
 function FieldError({ id, message }: { id: string; message?: string }) {
-  return <p id={id} className="text-[12px] text-fault">{message}</p>
+  return <p id={id} className="text-label text-fault">{message}</p>
 }
 
 function Reading({ value }: { value?: number | null }) {

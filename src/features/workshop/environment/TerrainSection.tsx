@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { TerrainAssetInfo } from '../../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import type { TerrainGrid } from '@/domain/terrain'
 import { getApi } from '@/services/api'
 import { ChoiceField, optionalNumber } from './fields'
@@ -81,31 +82,35 @@ export function TerrainSection({ selectedId, onSelect, grid, readError }: {
 
   const missingSelection = selectedId && !assets.some(({ id }) => id === selectedId)
   return <section aria-labelledby="terrain-heading" className="mt-3" data-testid="terrain-section">
-    <h3 id="terrain-heading" className="text-[12px] font-medium text-fg-muted">Terrain</h3>
+    <h3 id="terrain-heading" className="text-label font-medium text-fg-muted">Terrain</h3>
     <ChoiceField id="terrain-grid" label="Stored grid" value={selectedId ?? ''} onChange={(id) => onSelect(id || null)}
       options={[
         ['', 'None (ground plane)'],
         ...(missingSelection ? [[selectedId, 'Selected grid'] as const] : []),
         ...assets.map(({ id, filename }) => [id, filename] as const),
       ]} />
-    {selectedId && !grid && !readError && <p role="status" className="text-[11.5px] text-fg-subtle">Loading terrain…</p>}
-    {grid && range && <div data-testid="terrain-details" className="space-y-1 py-1 text-[11.5px] text-fg-muted">
+    {selectedId && !grid && !readError && <p role="status" className="text-caption text-fg-subtle">Loading terrain…</p>}
+    {grid && range && <div data-testid="terrain-details" className="space-y-1 py-1 text-caption text-fg-muted">
       <p>{grid.columns} columns × {grid.rows} rows · {grid.cellSizeM} m cells</p>
       <p>Elevation {range[0]} to {range[1]} m</p>
       <p>File’s southwest offset in world metres ({grid.cornerM[0]}, {grid.cornerM[1]}). Columns increase along +X. Up the file is +Y.</p>
     </div>}
-    {listError && <p role="alert" className="text-[11.5px] text-fault">{listError}</p>}
-    {readError && <p role="alert" className="text-[11.5px] text-fault">{readError}</p>}
-    <label className="mt-2 flex items-start gap-2 text-[12px] text-fg-muted">
-      <input type="checkbox" checked={metres} disabled={importing} onChange={(event) => setMetres(event.currentTarget.checked)} />
+    {listError && <p role="alert" className="text-caption text-fault">{listError}</p>}
+    {readError && <p role="alert" className="text-caption text-fault">{readError}</p>}
+    <Checkbox
+      labelClassName="mt-2 items-start text-label text-fg-muted"
+      checked={metres}
+      disabled={importing}
+      onChange={(event) => setMetres(event.currentTarget.checked)}
+    >
       The .asc file’s elevations are in metres
-    </label>
-    {needsNoData && <label className="mt-2 flex flex-wrap items-center gap-2 text-[12px] text-fg-muted">
+    </Checkbox>
+    {needsNoData && <label className="mt-2 flex flex-wrap items-center gap-2 text-label text-fg-muted">
       File’s NODATA sentinel
       <input value={noData} onChange={(event) => setNoData(event.currentTarget.value)} inputMode="decimal" disabled={importing}
         className="num h-7 min-w-0 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2 text-fg" />
     </label>}
-    {importError && <p role="alert" className="mt-1 text-[11.5px] text-fault" data-testid="terrain-import-error">{importError}</p>}
+    {importError && <p role="alert" className="mt-1 text-caption text-fault" data-testid="terrain-import-error">{importError}</p>}
     <div className="flex flex-wrap gap-1 py-1">
       <Button size="sm" variant="ghost" data-testid="import-terrain" disabled={!metres || importing} onClick={() => void importGrid()}>
         {needsNoData ? 'Retry .asc import' : 'Import .asc'}

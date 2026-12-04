@@ -21,7 +21,7 @@ interface GraphicsSectionProps {
 export function GraphicsSection({ status, renderer, busy, error, feedback, onSelect, onRestart }: GraphicsSectionProps) {
   const restartNeeded = status !== null && status.preference !== status.startupPreference
   return (
-    <Section title="Graphics" className="max-w-prose text-[13px]">
+    <Section title="Graphics" className="max-w-prose text-body">
       <dl className="space-y-2 border-t border-line py-3">
         <div>
           <dt className="text-fg-muted">Drawing card</dt>

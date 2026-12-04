@@ -4,6 +4,7 @@ import type { DesktopApi, RecordingRun, RecordingSummary } from '../../../electr
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
+import { Checkbox } from '@/components/ui/checkbox'
 import { RunGraphs } from './RunGraphs'
 
 function title(run: RecordingRun) {
@@ -66,10 +67,10 @@ function CsvExport({ id, api }: { id: string; api: NonNullable<DesktopApi['recor
   return (
     <div role="group" aria-label="CSV export" className="flex flex-wrap items-center gap-3">
       <Button size="sm" disabled={saving} onClick={() => void save()}>{saving ? 'Saving CSV…' : 'Export CSV'}</Button>
-      <label className="flex items-center gap-2"><input type="checkbox" checked={enumNames}
-        onChange={(event) => setEnumNames(event.target.checked)} /> Mode names instead of codes</label>
-      <label className="flex items-center gap-2"><input type="checkbox" checked={comments}
-        onChange={(event) => setComments(event.target.checked)} /> Run details as comment lines</label>
+      <Checkbox checked={enumNames}
+        onChange={(event) => setEnumNames(event.target.checked)}> Mode names instead of codes</Checkbox>
+      <Checkbox checked={comments}
+        onChange={(event) => setComments(event.target.checked)}> Run details as comment lines</Checkbox>
       {outcome && <span role={outcome.failed ? 'alert' : 'status'} className={outcome.failed ? 'text-fault' : undefined}>{outcome.text}</span>}
     </div>
   )
@@ -129,7 +130,7 @@ function RunDetail({ run: listed, runs, api, onClose }: { run: RecordingRun; run
   return (
     <section aria-label="Selected run" className="grid min-w-0 gap-3 border-t border-line pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 ref={heading} tabIndex={-1} className="min-w-0 break-words text-base font-semibold">{header?.title ?? title(run)}</h2>
+        <h2 ref={heading} tabIndex={-1} className="min-w-0 break-words text-page font-semibold">{header?.title ?? title(run)}</h2>
         <div className="flex flex-wrap items-center gap-3">
           {summary && header && <Link className="text-accent" to={`/telemetry/report/${run.id}`}>Report</Link>}
           <Button size="sm" onClick={onClose}>Back to runs</Button>

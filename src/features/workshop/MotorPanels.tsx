@@ -36,7 +36,7 @@ export function MotorList({ geo }: { geo: FrameGeometry }) {
             aria-pressed={selected === m.id}
             onClick={() => useWorkshopView.getState().selectMount(selected === m.id ? null : m.id)}
             className={cn(
-              '-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-[var(--radius-sm)] border-b border-line/60 px-2 py-1.5 text-left text-[12.5px] hover:bg-hover/60',
+              '-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-[var(--radius-sm)] border-b border-line/60 px-2 py-1.5 text-left text-label hover:bg-hover/60',
               selected === m.id && 'bg-hover',
             )}
           >
@@ -88,7 +88,7 @@ export function MotorInspector({ geo }: { geo: FrameGeometry }) {
       </Readouts>
 
       <div className="flex items-center justify-between gap-3 border-b border-line/60 py-1.5">
-        <span className="text-[12.5px] text-fg-muted">Spin</span>
+        <span className="text-label text-fg-muted">Spin</span>
         <div role="group" aria-label="Spin direction" className="flex rounded-[var(--radius-sm)] border border-line-strong p-px">
           {(['cw', 'ccw'] as const).map((s) => (
             <button
@@ -98,7 +98,7 @@ export function MotorInspector({ geo }: { geo: FrameGeometry }) {
               title={s === 'cw' ? 'Clockwise, seen from above' : 'Counter-clockwise, seen from above'}
               onClick={() => m.spin !== s && setMotor(m, { spin: s }, `Set motor ${m.number} spin to ${SPIN_LABEL[s]}`)}
               className={cn(
-                'num h-6 rounded-[2px] px-2.5 text-[12px] font-medium',
+                'num h-6 rounded-[2px] px-2.5 text-label font-medium',
                 m.spin === s ? 'bg-hover text-accent' : 'text-fg-muted hover:text-fg',
               )}
             >
@@ -108,7 +108,7 @@ export function MotorInspector({ geo }: { geo: FrameGeometry }) {
         </div>
       </div>
       <TiltField key={`${m.id}:${m.tilt}`} motor={m} />
-      <p className="mt-2 text-[12px] text-fg-subtle">
+      <p className="mt-2 text-label text-fg-subtle">
         PX4 default: <span className="num text-fg-muted">{SPIN_LABEL[m.defaultSpin]}</span>, no tilt. Tilt turns the
         motor about its arm.
       </p>
@@ -145,7 +145,7 @@ function TiltField({ motor }: { motor: MotorMountPoint }) {
   return (
     <div className="border-b border-line/60 py-1.5">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor="motor-tilt" className="text-[12.5px] text-fg-muted">
+        <label htmlFor="motor-tilt" className="text-label text-fg-muted">
           Tilt
         </label>
         <div
@@ -176,7 +176,7 @@ function TiltField({ motor }: { motor: MotorMountPoint }) {
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-1 text-right text-[11.5px] text-fault">
+        <p role="alert" className="mt-1 text-right text-caption text-fault">
           {error}
         </p>
       )}

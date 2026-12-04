@@ -3,6 +3,7 @@ import type { DatabaseBackup, DataOverview, DiagnosticsPreview, SystemStatus } f
 import { Readout, Readouts, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
+import { Checkbox } from '@/components/ui/checkbox'
 import { getApi, unwrap } from '@/services/api'
 
 export type Load<T> = { data: T } | { error: string } | null
@@ -60,7 +61,7 @@ export function DataSection({ overview, recordings, backups }: {
 }) {
   const action = useSettingsAction()
   return (
-    <Section title="Data" className="max-w-prose space-y-2 text-[13px]">
+    <Section title="Data" className="max-w-prose space-y-2 text-body">
       <dl>
         <dt className="text-fg-muted">Data folder</dt>
         <dd className="break-all">{describe(overview, (data) => data.path)}</dd>
@@ -86,7 +87,7 @@ export function DataSection({ overview, recordings, backups }: {
 
 export function RestoreConfirmation({ backup }: { backup: DatabaseBackup }) {
   return (
-    <div className="space-y-2 text-[13px]">
+    <div className="space-y-2 text-body">
       <p>This will replace the current database with the schema v{backup.version} copy from <time dateTime={backup.time}>{backup.time}</time>.</p>
       <p>The copy contains database rows such as projects, settings stored in the database, and recording entries. Models, terrain and recording files are not in a database copy.</p>
       <p>The app restarts after restore.</p>
@@ -124,7 +125,7 @@ function RestoreCopy({ backup }: { backup: DatabaseBackup }) {
 
 export function DatabaseCopiesSection({ backups }: { backups: Load<DatabaseBackup[]> }) {
   return (
-    <Section title="Database copies" className="max-w-prose text-[13px]">
+    <Section title="Database copies" className="max-w-prose text-body">
       {!backups && <p role="status">Loading database copies…</p>}
       <LoadError result={backups} label="database copies" />
       {backups && 'data' in backups && (backups.data.length === 0
@@ -156,7 +157,7 @@ export function DiagnosticsSection({ preview, includeDatabase, busy, feedback, o
   const openLogs = useSettingsAction()
   const previewId = useId()
   return (
-    <Section title="Logs and diagnostics" className="max-w-prose text-[13px]">
+    <Section title="Logs and diagnostics" className="max-w-prose text-body">
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={openLogs.busy} onClick={() => void openLogs.run('Could not open the log folder.', async () => {
           unwrap(await getApi().diagnostics.openLogFolder())
@@ -168,11 +169,10 @@ export function DiagnosticsSection({ preview, includeDatabase, busy, feedback, o
       <ActionFeedback feedback={openLogs.feedback} />
       <div id={previewId} className="space-y-2">
         {(preview || busy) && (
-          <label className="flex items-center gap-2">
-            <input type="checkbox" className="accent-accent" checked={includeDatabase} disabled={busy}
-              onChange={(event) => onInclude(event.target.checked)} />
+          <Checkbox checked={includeDatabase} disabled={busy}
+            onChange={(event) => onInclude(event.target.checked)}>
             Include database
-          </label>
+          </Checkbox>
         )}
         {busy && !preview && <p role="status">Loading diagnostics contents…</p>}
         <LoadError result={preview} label="diagnostics contents" />
@@ -199,12 +199,11 @@ export function RecordingSection({ enabled, feedback, onChange }: {
   onChange: (enabled: boolean) => void
 }) {
   return (
-    <Section title="Recording" className="max-w-prose space-y-2 text-[13px]">
-      <label className="flex items-center gap-2">
-        <input type="checkbox" className="accent-accent" checked={enabled}
-          onChange={(event) => onChange(event.target.checked)} />
+    <Section title="Recording" className="max-w-prose space-y-2 text-body">
+      <Checkbox checked={enabled}
+        onChange={(event) => onChange(event.target.checked)}>
         Record runs
-      </label>
+      </Checkbox>
       <p className="text-fg-muted">Default for flight, scenarios and step tests.</p>
       <ActionFeedback feedback={feedback} />
     </Section>
@@ -218,7 +217,7 @@ export function AboutSection({ app, engine, error }: {
 }) {
   const action = useSettingsAction()
   return (
-    <Section title="About" className="max-w-prose space-y-2 text-[13px]">
+    <Section title="About" className="max-w-prose space-y-2 text-body">
       <Readouts>
         <Readout label="App" value={app?.version ?? (error ? 'Unavailable' : 'Loading…')} />
         <Readout label="Engine" value={engine?.engineVersion ?? 'Unavailable'} />

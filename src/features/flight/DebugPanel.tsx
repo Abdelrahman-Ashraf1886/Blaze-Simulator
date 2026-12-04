@@ -44,7 +44,7 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
   const loop = frame.flightLoop
   const saturation = loop?.saturation ?? frame.control?.saturation
   return (
-    <div className="space-y-5 text-[12.5px] [&_dd]:break-words [&_dd]:!overflow-visible [&_dd]:!whitespace-normal" data-testid="flight-debug">
+    <div className="space-y-5 text-label [&_dd]:break-words [&_dd]:!overflow-visible [&_dd]:!whitespace-normal" data-testid="flight-debug">
       <Section title="Physics debug">
         {source === 'demo' && <p className="mb-2 text-warn">Demo telemetry — scripted, not a flight prediction.</p>}
         <p data-testid="flight-rate-loop">Rate loop: {rateLoop}</p>

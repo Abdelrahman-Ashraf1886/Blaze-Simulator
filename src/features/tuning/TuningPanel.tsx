@@ -83,8 +83,8 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, renderStepTes
     <div className="space-y-3">
       <Section title="Controller tuning">
         {!sensorsOn && <ExactSignalsNotice />}
-        {!gainsAffectFlights && <p className="pb-2 text-[12.5px] text-warn">Saved gains do not affect flights yet.</p>}
-        {ipcError && <p role="alert" className="py-2 text-[12.5px] text-fault">{ipcError.message}</p>}
+        {!gainsAffectFlights && <p className="pb-2 text-label text-warn">Saved gains do not affect flights yet.</p>}
+        {ipcError && <p role="alert" className="py-2 text-label text-fault">{ipcError.message}</p>}
         {saved === null ? (
           ipcError
             ? <Button type="button" size="sm" onClick={() => { setIpcError(null); setLoadAttempt(loadAttempt + 1) }}>Retry load</Button>
@@ -93,7 +93,7 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, renderStepTes
           <div className="flex flex-wrap items-center gap-2 border-t border-line py-2">
             <Button type="button" variant="primary" size="sm" disabled={pending !== null || !dirty || !validation.ok} onClick={() => void write('save')}>Save</Button>
             <Button type="button" size="sm" disabled={pending !== null || (!dirty && Object.keys(saved).length === 0)} onClick={() => void write('reset')}>Reset all to PX4 defaults</Button>
-            <span role="status" className="text-[12.5px] text-fg-muted">
+            <span role="status" className="text-label text-fg-muted">
               {pending === 'save' ? 'Saving…' : pending === 'reset' ? 'Resetting…' : dirty ? 'Unsaved changes' : 'All changes saved'}
             </span>
           </div>
@@ -114,17 +114,17 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, renderStepTes
                         disabled={saved === null || pending !== null}
                         aria-invalid={messages.length > 0} aria-describedby={`${field}-default ${field}-reference${messages.length ? ` ${field}-error` : ''}`}
                         onChange={(event) => change(param.name, event.target.value)} />
-                      <span id={`${field}-default`} className="shrink-0 text-[11.5px] text-fg-muted">PX4 default <span className="num text-fg">{param.default}</span></span>
+                      <span id={`${field}-default`} className="shrink-0 text-caption text-fg-muted">PX4 default <span className="num text-fg">{param.default}</span></span>
                       <Button type="button" size="sm" variant="ghost" aria-label={`Reset ${param.name}`}
                         disabled={saved === null || pending !== null || !(param.name in draft)}
                         onClick={() => change(param.name, null)}>Reset</Button>
                     </div>
                   </div>
-                  <p id={`${field}-reference`} className="mt-1 flex flex-wrap gap-x-3 text-[11.5px] text-fg-muted" title={param.source.locator}>
+                  <p id={`${field}-reference`} className="mt-1 flex flex-wrap gap-x-3 text-caption text-fg-muted" title={param.source.locator}>
                     <span>{param.unit === null ? 'Unit not documented' : <>Unit <span className="num">{param.unit}</span></>}</span>
                     <span>Range <span className="num">{documentedRange(param)}</span></span>
                   </p>
-                  {messages.length > 0 && <p id={`${field}-error`} className="mt-1 text-[11.5px] text-fault">{messages.join('. ')}</p>}
+                  {messages.length > 0 && <p id={`${field}-error`} className="mt-1 text-caption text-fault">{messages.join('. ')}</p>}
                 </div>
               )
             })}

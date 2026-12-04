@@ -44,14 +44,14 @@ export function ReadyPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeom
   const follow = useFollow()
   if (ready.length === 0) {
     return (
-      <p className="flex items-center gap-2 border-t border-line py-3 text-[12.5px] text-ok" data-testid="ready-ok">
+      <p className="flex items-center gap-2 border-t border-line py-3 text-label text-ok" data-testid="ready-ok">
         <CircleCheck className="size-3.5" /> Every value the simulation needs is stated or entered.
       </p>
     )
   }
   return (
     <div data-testid="ready-panel">
-      <p className="border-t border-line py-2 text-[12px] leading-relaxed text-fg-subtle">
+      <p className="border-t border-line py-2 text-label leading-relaxed text-fg-subtle">
         No source states these for this build. The flight simulation (4.6) will refuse to start until each is entered.
       </p>
       <ul className="border-t border-line">
@@ -69,12 +69,12 @@ function ReadyRow({ item, follow }: { item: ReadyItem; follow: (l: ReadyLink) =>
       <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" aria-hidden />
       <span className="min-w-0">
         <span className="block text-fg">{item.label}</span>
-        <span className="block text-[12px] text-fg-subtle">{item.detail}</span>
+        <span className="block text-label text-fg-subtle">{item.detail}</span>
       </span>
       {item.link?.to === 'component' && <ExternalLink className="ml-auto mt-0.5 size-3 shrink-0 text-fg-subtle" aria-label="Opens the component library" />}
     </>
   )
-  const cls = 'flex w-full gap-2 py-1.5 text-left text-[12.5px] leading-snug'
+  const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
   return (
     <li data-testid="ready-item" data-item={item.id} className="border-b border-line/60">
       {item.link ? (
@@ -90,7 +90,7 @@ function ReadyRow({ item, follow }: { item: ReadyItem; follow: (l: ReadyLink) =>
         <div className={cls}>{body}</div>
       )}
       {item.link?.to === 'component' && item.parts && item.parts.length > 0 && (
-        <p className="pb-1.5 pl-5.5 text-[11.5px] text-fg-subtle" data-testid="ready-override">
+        <p className="pb-1.5 pl-5.5 text-caption text-fg-subtle" data-testid="ready-override">
           or override on one part:{' '}
           {item.parts.map((p, i) => (
             <span key={p.id}>
@@ -123,7 +123,7 @@ export function PropulsionPanel({ doc, geo }: { doc: AssemblyDocument; geo: Fram
   }
   if (pairs.size === 0) {
     return (
-      <p className="border-t border-line py-3 text-[12.5px] text-fg-subtle" data-testid="propulsion-empty">
+      <p className="border-t border-line py-3 text-label text-fg-subtle" data-testid="propulsion-empty">
         Link a library motor and a propeller on it to see its thrust and torque model.
       </p>
     )
@@ -136,7 +136,7 @@ export function PropulsionPanel({ doc, geo }: { doc: AssemblyDocument; geo: Fram
         const pc = m.slot.prop!.component!
         return (
           <div key={`${mc.id}:${pc.id}`} data-testid="propulsion-pair">
-            <h3 className="mb-1 text-[12.5px] font-medium text-fg">
+            <h3 className="mb-1 text-label font-medium text-fg">
               {mc.name} + {pc.name}
               <span className="ml-2 font-normal text-fg-subtle">
                 motor{mounts.length === 1 ? '' : 's'} {mounts.join(', ')}
@@ -150,7 +150,7 @@ export function PropulsionPanel({ doc, geo }: { doc: AssemblyDocument; geo: Fram
                 others={m.fit.origin.kind === 'motor-table' ? otherTablesKT(pc, mc, library) : []}
               />
             ) : (
-              <p className="border-t border-line py-2 text-[12px] leading-relaxed text-warn" data-testid="pair-no-data">
+              <p className="border-t border-line py-2 text-label leading-relaxed text-warn" data-testid="pair-no-data">
                 No data for this pair: neither the motor’s test table nor the propeller states it. k_T and k_Q are user inputs
                 (see Ready to fly).
               </p>
@@ -158,7 +158,7 @@ export function PropulsionPanel({ doc, geo }: { doc: AssemblyDocument; geo: Fram
           </div>
         )
       })}
-      <p className="text-[11.5px] leading-relaxed text-fg-subtle">
+      <p className="text-caption leading-relaxed text-fg-subtle">
         T = k_T ω², Q = k_Q ω², least squares through the origin (in-sample fits). Model: ideal BLDC motor (K_t = 60/(2π·KV),
         stated R and I₀) behind an ideal, lossless averaging ESC (V_m = e·V, I_supply = e·I_motor), where e is the effective
         duty from the bench throttle map: an empirical ratio of the manufacturer’s test bench, not an ESC efficiency.
@@ -208,24 +208,24 @@ function PairDetails({
   const i0Outside = v ? v.rows.filter((r) => r.noLoadOutsideStated).length : 0
   return (
     <>
-      <p className="border-t border-line py-1.5 text-[12px] leading-relaxed text-fg-muted" data-testid="pair-source" data-kind={o.kind}>
+      <p className="border-t border-line py-1.5 text-label leading-relaxed text-fg-muted" data-testid="pair-source" data-kind={o.kind}>
         From the {source}.
         {o.condition && <span className={cn('block', o.kind === 'prop-table' ? 'text-warn' : 'text-fg-subtle')}>{o.condition}</span>}
       </p>
-      <p className="border-b border-line/60 py-1.5 text-[12px] leading-relaxed text-fg-muted" data-testid="pair-density" data-from={fit.referenceDensity?.from ?? 'missing'}>
+      <p className="border-b border-line/60 py-1.5 text-label leading-relaxed text-fg-muted" data-testid="pair-density" data-from={fit.referenceDensity?.from ?? 'missing'}>
         {fit.referenceDensity
           ? `Data taken at ${fit.referenceDensity.kgM3.toPrecision(4)} kg/m³ (${fit.referenceDensity.from === 'condition' ? 'named in the condition above' : `entered for ${fit.referenceDensity.source}`}); a flight scales thrust and torque by its own air density relative to it.`
           : 'No air density is stated for this data: enter it (see Ready to fly); a flight scales thrust and torque by its own air density relative to it.'}
       </p>
       <Readouts>
         <Readout label="k_T (thrust)" value={<span data-testid="pair-kt">{sci(fit.kT.k)}</span>} unit="N·s²" title={fitText(fit.kT)} />
-        <div className="-mt-1 border-b border-line/60 pb-1 text-right text-[11.5px] text-fg-subtle" data-testid="pair-kt-error">
+        <div className="-mt-1 border-b border-line/60 pb-1 text-right text-caption text-fg-subtle" data-testid="pair-kt-error">
           {fitText(fit.kT)}
         </div>
         {fit.kQ ? (
           <>
             <Readout label="k_Q (torque)" value={<span data-testid="pair-kq">{sci(fit.kQ.k)}</span>} unit="N·m·s²" />
-            <div className="-mt-1 border-b border-line/60 pb-1 text-right text-[11.5px] text-fg-subtle" data-testid="pair-kq-error">
+            <div className="-mt-1 border-b border-line/60 pb-1 text-right text-caption text-fg-subtle" data-testid="pair-kq-error">
               {fit.kQMethod === 'motor-current' ? 'from Q = K_t (I/e − I₀) with each row’s effective duty; ' : 'from the torque column; '}
               {fitText(fit.kQ)}
               {fit.kQIdealDuty && <span className="block">with e = throttle (4.5): max {(fit.kQIdealDuty.maxAbsError * 100).toFixed(1)} %</span>}
@@ -234,31 +234,31 @@ function PairDetails({
         ) : (
           <Readout label="k_Q (torque)" value="no data" mono={false} />
         )}
-        <div className="border-b border-line/60 py-1.5 text-[12px] leading-relaxed" data-testid="pair-domain">
+        <div className="border-b border-line/60 py-1.5 text-label leading-relaxed" data-testid="pair-domain">
           <span className="text-fg-muted">Supported speeds </span>
           <span className="num text-fg">
             {rpmOf(d.minOmega)}–{rpmOf(d.maxOmega)} rpm
           </span>
-          <span className="block text-[11.5px] text-fg-subtle">
+          <span className="block text-caption text-fg-subtle">
             {d.cappedBy === 'motor-speed'
               ? `${d.rowsUsed} of ${d.rowsTotal} rows: up to the motor’s no-load speed at the pack voltage. Outside this range thrust is an estimate.`
               : 'The rows used. Outside this range thrust is an estimate.'}
           </span>
         </div>
         {others.length > 0 && (
-          <div className="border-b border-line/60 py-1.5 text-[12px]" data-testid="pair-other-tables">
+          <div className="border-b border-line/60 py-1.5 text-label" data-testid="pair-other-tables">
             <span className="text-fg-muted">Same propeller in other tables</span>
             {others.map((x) => (
               <span key={x.motor.id} className="num block text-right text-fg">
                 {x.motor.name}: {sci(x.kT)} ({pct(x.kT / fit.kT.k - 1)})
               </span>
             ))}
-            <span className="block text-right text-[11.5px] text-fg-subtle">Shown for comparison; not pooled.</span>
+            <span className="block text-right text-caption text-fg-subtle">Shown for comparison; not pooled.</span>
           </div>
         )}
-        <div className="border-b border-line/60 py-1.5 text-[12px] leading-relaxed" data-testid="pair-map">
+        <div className="border-b border-line/60 py-1.5 text-label leading-relaxed" data-testid="pair-map">
           <span className="block text-fg-muted">Effective duty (bench throttle map)</span>
-          <span className="num block text-[11.5px] text-fg">
+          <span className="num block text-caption text-fg">
             <MapLine map={fit.map} />
           </span>
         </div>
@@ -271,10 +271,10 @@ function PairDetails({
           />
         )}
         {m.electrical && (
-          <div className="border-b border-line/60 py-1.5 text-[12px] leading-relaxed" data-testid="pair-i0">
+          <div className="border-b border-line/60 py-1.5 text-label leading-relaxed" data-testid="pair-i0">
             <span className="text-fg-muted">No-load current I₀ </span>
             <span className="num ml-1 text-fg">{m.electrical.noLoadCurrent} A</span>
-            <span className="block text-[11.5px] text-fg-subtle">
+            <span className="block text-caption text-fg-subtle">
               Stated once{m.electrical.noLoadCondition ? ` (${m.electrical.noLoadCondition})` : ''} and held constant.
               {v ? ` ${i0Outside} of ${v.rows.length} rows use it away from that voltage (unvalidated there).` : ''}
             </span>
@@ -305,13 +305,13 @@ function PairDetails({
       </Readouts>
       {v && v.rows.length > 0 && (
         <>
-          <h4 className="mb-1 mt-3 text-[12px] font-medium text-fg-muted">Prediction of the cited rows (model error)</h4>
-          <p className="mb-1 text-[11px] leading-relaxed text-fg-subtle" data-testid="validation-kind">
+          <h4 className="mb-1 mt-3 text-label font-medium text-fg-muted">Prediction of the cited rows (model error)</h4>
+          <p className="mb-1 text-caption leading-relaxed text-fg-subtle" data-testid="validation-kind">
             {v.mapIndependent
               ? 'Throttle map from the other propellers’ rows (held out); k_T and k_Q are fitted on these rows. Grey: ideal ESC (before).'
               : 'Throttle map in-sample (no other propeller in the table). Grey: ideal ESC (before).'}
           </p>
-          <table className="w-full border-collapse text-[11.5px]" data-testid="validation-table">
+          <table className="w-full border-collapse text-caption" data-testid="validation-table">
             <thead>
               <tr className="text-fg-subtle">
                 <th className="border-y border-line py-1 pr-1 text-left font-medium">Point</th>
@@ -337,7 +337,7 @@ function PairDetails({
               })}
             </tbody>
           </table>
-          <p className="mt-1 text-[11px] leading-relaxed text-fg-subtle">
+          <p className="mt-1 text-caption leading-relaxed text-fg-subtle">
             (model − cited) / cited at each row’s voltage and throttle; hover a cell for both values.
             {v.rows.some((r) => r.extrapolated) ? ' * outside the map’s steps.' : ''}
           </p>
@@ -356,7 +356,7 @@ function Cell({ table, model, unit, error, before }: { table: string; model: str
     >
       <span className={cn(Math.abs(error) > 0.1 ? 'text-warn' : 'text-fg')}>{pct(error).replace(' ', '')}</span>
       {before !== undefined && (
-        <span className="block text-[10.5px] text-fg-subtle" data-testid="validation-before">
+        <span className="block text-caption text-fg-subtle" data-testid="validation-before">
           {pct(before).replace(' ', '')}
         </span>
       )}

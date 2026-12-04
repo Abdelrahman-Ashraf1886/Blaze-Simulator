@@ -54,7 +54,7 @@ export function MassPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeome
         />
       </Readouts>
       {mp.missingMass.length > 0 && (
-        <p className="mt-2 text-[12px] leading-relaxed text-warn" data-testid="mass-missing">
+        <p className="mt-2 text-label leading-relaxed text-warn" data-testid="mass-missing">
           Incomplete: no mass for{' '}
           {mp.missingMass.map((m, i) => (
             <span key={m.id}>
@@ -68,7 +68,7 @@ export function MassPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeome
         </p>
       )}
 
-      <h3 className="mb-1 mt-4 text-[12px] font-medium text-fg-muted">Centre of mass</h3>
+      <h3 className="mb-1 mt-4 text-label font-medium text-fg-muted">Centre of mass</h3>
       {mp.com ? (
         <Readouts>
           {(['X', 'Y', 'Z'] as const).map((axis, i) => (
@@ -88,17 +88,17 @@ export function MassPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeome
           />
         </Readouts>
       ) : (
-        <p className="text-[12px] text-fg-subtle" data-testid="com-none">
+        <p className="text-label text-fg-subtle" data-testid="com-none">
           No part has a mass yet.
         </p>
       )}
 
       {mp.inertia && (
         <>
-          <h3 className="mb-1 mt-4 text-[12px] font-medium text-fg-muted" title="Inertia tensor about the centre of mass, body axes (X forward, Y left, Z up)">
+          <h3 className="mb-1 mt-4 text-label font-medium text-fg-muted" title="Inertia tensor about the centre of mass, body axes (X forward, Y left, Z up)">
             Inertia about CoM <span className="font-normal text-fg-subtle">g·m²</span>
           </h3>
-          <table className="num w-full border-t border-line text-right text-[12px]" data-testid="inertia-tensor">
+          <table className="num w-full border-t border-line text-right text-label" data-testid="inertia-tensor">
             <tbody>
               {[
                 [mp.inertia[0], mp.inertia[3], mp.inertia[4]],
@@ -128,13 +128,13 @@ function HoverShares({ hover, motors, tolerance }: { hover: HoverBalance; motors
   const limit = 1 + tolerance / 100
   return (
     <>
-      <h3 className="mb-1 mt-4 text-[12px] font-medium text-fg-muted">Hover thrust per motor</h3>
+      <h3 className="mb-1 mt-4 text-label font-medium text-fg-muted">Hover thrust per motor</h3>
       {!hover.feasible ? (
-        <p className="text-[12px] leading-relaxed text-fault" data-testid="hover-infeasible">
+        <p className="text-label leading-relaxed text-fault" data-testid="hover-infeasible">
           {hover.reason}
         </p>
       ) : (
-        <table className="num w-full border-t border-line text-[12px]" data-testid="hover-table">
+        <table className="num w-full border-t border-line text-label" data-testid="hover-table">
           <tbody>
             {motors.map((m, i) => (
               <tr key={m.partId} className="border-b border-line/60">
@@ -169,7 +169,7 @@ function ToleranceField({ tolerance }: { tolerance: number }) {
   }
   return (
     <div className="mt-1 flex items-center justify-between gap-3 py-1">
-      <label htmlFor="balance-tolerance" className="text-[12px] text-fg-muted" title="A motor whose hover share exceeds the mean by more than this is flagged">
+      <label htmlFor="balance-tolerance" className="text-label text-fg-muted" title="A motor whose hover share exceeds the mean by more than this is flagged">
         Max over mean
       </label>
       <div className={cn('flex h-7 w-[80px] items-center rounded-[var(--radius-sm)] border bg-chrome pr-2', error ? 'border-fault' : 'border-line-strong')}>
@@ -193,7 +193,7 @@ function ToleranceField({ tolerance }: { tolerance: number }) {
 
 function MassMethod() {
   return (
-    <details className="mt-3 text-[12px] leading-relaxed text-fg-subtle">
+    <details className="mt-3 text-label leading-relaxed text-fg-subtle">
       <summary className="cursor-pointer text-fg-muted hover:text-fg">Method</summary>
       <ul className="mt-1 list-disc space-y-1 pl-4">
         <li>CoM = Σ mᵢ rᵢ / Σ mᵢ over every part with a mass, at its position in the assembly.</li>
@@ -230,7 +230,7 @@ export function ComMarker({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeome
           <circle cx="8" cy="8" r="7" fill="#f4f4f2" stroke="#111" strokeWidth="1.2" />
           <path d="M8 8 L8 1 A7 7 0 0 1 15 8 Z M8 8 L8 15 A7 7 0 0 1 1 8 Z" fill="#111" />
         </svg>
-        <span className="rounded-[3px] bg-bg/85 px-1 text-[11px] leading-4 text-fg">CoM</span>
+        <span className="rounded-[3px] bg-bg/85 px-1 text-caption leading-4 text-fg">CoM</span>
       </span>
     </ScreenLabel>
   )

@@ -48,7 +48,7 @@ export function InertiaEditor({ part, components }: { part: AssemblyPart; compon
                 <Readout key={l} label={l} value={<span data-testid={`inertia-derived-${l.toLowerCase()}`}>{gm2(derived[i]!)}</span>} unit="g·m²" />
               ))}
             </Readouts>
-            <p className="mt-1.5 text-[12px] text-fg-subtle">
+            <p className="mt-1.5 text-label text-fg-subtle">
               {model === 'propeller'
                 ? 'From its mass and radius: thin blades to the tip, averaged over a turn.'
                 : 'From its mass and size as a uniform solid.'}{' '}
@@ -56,7 +56,7 @@ export function InertiaEditor({ part, components }: { part: AssemblyPart; compon
             </p>
           </>
         ) : (
-          <p className="border-t border-line py-1.5 text-[12px] text-fg-subtle">Needs a mass first.</p>
+          <p className="border-t border-line py-1.5 text-label text-fg-subtle">Needs a mass first.</p>
         )}
         <Button
           size="sm"
@@ -106,7 +106,7 @@ export function InertiaEditor({ part, components }: { part: AssemblyPart; compon
   return (
     <div data-testid="inertia-own">
       <div className="border-t border-line">{[0, 1, 2, 3, 4, 5].map(tensorField)}</div>
-      <p className="mt-2 text-[12px] font-medium text-fg-muted">Centre of mass from the shape centre</p>
+      <p className="mt-2 text-label font-medium text-fg-muted">Centre of mass from the shape centre</p>
       <div className="border-t border-line">
         {AXES.map((a, i) => (
           <NumberField
@@ -124,7 +124,7 @@ export function InertiaEditor({ part, components }: { part: AssemblyPart; compon
           />
         ))}
       </div>
-      <p className="mt-1.5 text-[12px] text-fg-subtle">
+      <p className="mt-1.5 text-label text-fg-subtle">
         Entered by you: about the part&apos;s own centre of mass, in its own axes, with Ixy = −Σ m·x·y.
       </p>
       <Button size="sm" variant="ghost" className="mt-1" data-testid="inertia-derive" onClick={() => set(`Derive ${part.name} inertia from size`, null)}>

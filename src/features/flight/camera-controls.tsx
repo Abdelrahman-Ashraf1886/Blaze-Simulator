@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router'
 import { PerspectiveCamera } from 'three'
 import { NumberField } from '@/components/number-field'
+import { Select } from '@/components/ui/select'
 import type { AssemblyPart } from '../../../electron/ipc/contract'
 import { useAssembly } from '../workshop/assembly-store'
 import { useWorkshopView } from '../workshop/view-store'
@@ -66,12 +67,12 @@ export function FlightCameraControls({ mode, setMode, parts, part, choosePart, p
   update: (mode: 'Chase' | 'Orbit' | 'Fixed', key: keyof CameraSettings, value: number) => void
 }) {
   return (
-    <div className="space-y-1 border-b border-line px-3 py-2 text-[12px] text-fg-muted"
+    <div className="space-y-1 border-b border-line px-3 py-2 text-label text-fg-muted"
       onKeyDown={(event) => event.stopPropagation()} onKeyUp={(event) => event.stopPropagation()}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <label>
           Camera view{' '}
-          <select aria-label="Camera view" className="rounded border border-line bg-chrome text-fg" value={mode}
+          <Select aria-label="Camera view" value={mode}
             onChange={(event) => {
               const next = CAMERA_MODES.find((entry) => entry === event.currentTarget.value)
               if (next) setMode(next)
@@ -81,16 +82,16 @@ export function FlightCameraControls({ mode, setMode, parts, part, choosePart, p
                 {entry === 'FPV' && !mount ? 'FPV (unavailable)' : entry}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         {parts.length > 0 && (
           <label>
             FPV camera part{' '}
-            <select aria-label="FPV camera part" className="rounded border border-line bg-chrome text-fg" value={part?.id ?? ''}
+            <Select aria-label="FPV camera part" value={part?.id ?? ''}
               onChange={(event) => choosePart(event.currentTarget.value)}>
               <option value="">Choose a part</option>
               {parts.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-            </select>
+            </Select>
           </label>
         )}
         {!mount && (

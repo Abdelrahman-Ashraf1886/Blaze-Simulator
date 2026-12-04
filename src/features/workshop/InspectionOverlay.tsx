@@ -43,7 +43,7 @@ export function DimensionLabels({ doc, geo }: { doc: AssemblyDocument; geo: Fram
           <ScreenLabel key={a.key} id={`dim-${a.key}`} position={[w.x, w.y, w.z]} interactive={false}>
             <span
               data-testid={`dim-${a.key}`}
-              className="num whitespace-nowrap rounded-[3px] bg-bg/85 px-1 text-[11px] leading-4 text-fg"
+              className="num whitespace-nowrap rounded-[3px] bg-bg/85 px-1 text-caption leading-4 text-fg"
             >
               <span style={{ color: a.color }}>{a.label}</span> {toMm(e[i]!)} mm
             </span>

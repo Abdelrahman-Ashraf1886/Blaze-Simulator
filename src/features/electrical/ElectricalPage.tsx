@@ -20,6 +20,7 @@ import { PageHeader } from '@/components/page-header'
 import { EmptyState, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
+import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
 import { useProjects } from '@/stores/projects'
@@ -73,7 +74,7 @@ export default function ElectricalPage() {
               <ul className="border-t border-line">
                 {projects.map((p) => (
                   <li key={p.id} className="border-b border-line/60">
-                    <Link to={`/electrical/${p.id}`} className="block py-2 text-[13px] hover:text-accent">
+                    <Link to={`/electrical/${p.id}`} className="block py-2 text-body hover:text-accent">
                       {p.name}
                     </Link>
                   </li>
@@ -151,8 +152,8 @@ function Designer({ project }: { project: Project }) {
     <div className="flex h-full min-h-0 flex-col" data-testid="electrical">
       <div className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-bg px-3">
         <Cable className="size-4 text-fg-subtle" />
-        <h1 className="truncate text-[13.5px] font-semibold">{project.name}</h1>
-        <span className="text-[12.5px] text-fg-subtle">Electrical Designer</span>
+        <h1 className="truncate text-body font-semibold">{project.name}</h1>
+        <span className="text-label text-fg-subtle">Electrical Designer</span>
         <div className="flex items-center">
           <IconButton label={undoLabel ? `Undo ${undoLabel.toLowerCase()} (Ctrl+Z)` : 'Nothing to undo'} disabled={!undoLabel} onClick={() => useAssembly.getState().undo()}>
             <Undo2 />
@@ -181,7 +182,7 @@ function Designer({ project }: { project: Project }) {
           <div className="relative min-h-[200px] flex-1" data-testid="schematic">
             {doc && geo && <Schematic doc={doc} parts={parts} index={index} selection={selection} onSelect={setSelection} />}
             {doc && parts.every((p) => index.ports(p.id).length === 0) && (
-              <p className="pointer-events-none absolute inset-x-0 top-6 text-center text-[12.5px] text-fg-subtle">
+              <p className="pointer-events-none absolute inset-x-0 top-6 text-center text-label text-fg-subtle">
                 No electrical parts yet. Add a battery, ESCs, motors and a flight controller in the workshop.
               </p>
             )}
@@ -195,7 +196,7 @@ function Designer({ project }: { project: Project }) {
         <aside className="w-[300px] shrink-0 space-y-6 overflow-y-auto border-l border-line bg-chrome px-4 py-3" data-testid="electrical-panel">
           {notes.length > 0 && (
             <Section title="Auto-wire notes">
-              <ul className="border-t border-line text-[12.5px] text-fg-muted" data-testid="autowire-notes">
+              <ul className="border-t border-line text-label text-fg-muted" data-testid="autowire-notes">
                 {notes.map((n) => (
                   <li key={n} className="border-b border-line/60 py-1.5">
                     {n}
@@ -215,7 +216,7 @@ function Designer({ project }: { project: Project }) {
         </aside>
       </div>
 
-      <div className="flex h-7 shrink-0 items-center gap-4 border-t border-line bg-bg px-3 text-[12px] text-fg-muted">
+      <div className="flex h-7 shrink-0 items-center gap-4 border-t border-line bg-bg px-3 text-label text-fg-muted">
         <span className="num">
           {wires.length} wire{wires.length === 1 ? '' : 's'}
         </span>
@@ -391,10 +392,10 @@ const PartNode = memo(function PartNode({ data, selected }: NodeProps<Node<PartN
     <div
       data-testid="schematic-node"
       data-name={part.name}
-      className={cn('min-w-[200px] rounded-[var(--radius-md)] border bg-raised text-[11.5px] shadow-md', selected ? 'border-accent' : 'border-line-strong')}
+      className={cn('min-w-[200px] rounded-[var(--radius-md)] border bg-raised text-caption shadow-md', selected ? 'border-accent' : 'border-line-strong')}
     >
       <div className="border-b border-line px-2.5 py-1.5">
-        <div className="truncate text-[12.5px] font-semibold text-fg">{part.name}</div>
+        <div className="truncate text-label font-semibold text-fg">{part.name}</div>
         <div className="truncate text-fg-subtle">{part.component ? `${part.component.name} · ${CATEGORY_LABELS[part.component.category]}` : 'Not linked to a component'}</div>
       </div>
       <div className="py-1">
@@ -428,7 +429,7 @@ function PortCell({ port, side, used }: { port?: Port; side: 'left' | 'right'; u
 // ---- Side panel --------------------------------------------------------------------------------------------
 
 function WireList({ wires, index, selected, onSelect }: { wires: Wire[]; index: PortIndex; selected: string | null; onSelect: (id: string) => void }) {
-  if (wires.length === 0) return <p className="border-t border-line py-3 text-[12.5px] text-fg-subtle">No wires. Use Auto-wire, or drag from one port to another.</p>
+  if (wires.length === 0) return <p className="border-t border-line py-3 text-label text-fg-subtle">No wires. Use Auto-wire, or drag from one port to another.</p>
   return (
     <ul className="border-t border-line">
       {wires.map((w) => (
@@ -438,7 +439,7 @@ function WireList({ wires, index, selected, onSelect }: { wires: Wire[]; index: 
             data-testid="wire-row"
             aria-pressed={w.id === selected}
             onClick={() => onSelect(w.id)}
-            className={cn('w-full border-b border-line/60 py-1.5 text-left text-[12px] hover:bg-hover/50', w.id === selected ? 'text-fg' : 'text-fg-muted')}
+            className={cn('w-full border-b border-line/60 py-1.5 text-left text-label hover:bg-hover/50', w.id === selected ? 'text-fg' : 'text-fg-muted')}
           >
             {index.label(w.from)} → {index.label(w.to)}
           </button>
@@ -462,12 +463,12 @@ function WireInspector({ wire, index, onDone }: { wire?: Wire; index: PortIndex;
       <div className="border-t border-line">
         {ends.map(({ end, part, ports, current }) => (
           <Row key={end} label={part?.name ?? 'Removed part'}>
-            <select
+            <Select
               aria-label={`${part?.name ?? 'part'} port`}
               data-testid={`wire-${end}-port`}
               value={wire[end].port}
               onChange={(e) => edit(`Move wire to ${part?.name} ${e.target.value}`, (d) => movePort(d, wire.id, end, e.target.value))}
-              className="h-7 w-[150px] rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-[12.5px] text-fg"
+              className="w-[150px]"
             >
               {!current && <option value={wire[end].port}>{wire[end].port} (missing)</option>}
               {ports.map((p) => (
@@ -475,7 +476,7 @@ function WireInspector({ wire, index, onDone }: { wire?: Wire; index: PortIndex;
                   {p.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </Row>
         ))}
         <Row label="Gauge (AWG)">
@@ -492,11 +493,11 @@ function WireInspector({ wire, index, onDone }: { wire?: Wire; index: PortIndex;
           <NumberInput label="Wire length in mm" testId="wire-length" value={wire.lengthMm} min={1} max={10000} onCommit={(v) => set('Set wire length', { lengthMm: v })} />
         </Row>
         <Row label="Colour">
-          <select
+          <Select
             aria-label="Wire colour"
             value={wire.color ?? ''}
             onChange={(e) => set('Set wire colour', { color: (e.target.value || null) as WireColor | null })}
-            className="h-7 w-[150px] rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-[12.5px] text-fg"
+            className="w-[150px]"
           >
             <option value="">Not set</option>
             {WIRE_COLORS.map((c) => (
@@ -504,10 +505,10 @@ function WireInspector({ wire, index, onDone }: { wire?: Wire; index: PortIndex;
                 {c}
               </option>
             ))}
-          </select>
+          </Select>
         </Row>
       </div>
-      <p className="mt-1.5 text-[12px] text-fg-subtle">Gauge and length are used by the electrical calculations; leave them empty until you know them.</p>
+      <p className="mt-1.5 text-label text-fg-subtle">Gauge and length are used by the electrical calculations; leave them empty until you know them.</p>
       <Button
         size="sm"
         variant="danger"
@@ -547,10 +548,10 @@ function NumberInput({ label, testId, value, min, max, onCommit }: { label: stri
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        className={cn('num h-7 w-[90px] rounded-[var(--radius-sm)] border bg-chrome px-2 text-right text-[12.5px] text-fg outline-none focus:border-accent', error ? 'border-fault' : 'border-line-strong')}
+        className={cn('num h-7 w-[90px] rounded-[var(--radius-sm)] border bg-chrome px-2 text-right text-label text-fg outline-none focus:border-accent', error ? 'border-fault' : 'border-line-strong')}
       />
       {error && (
-        <span role="alert" className="text-[11px] text-fault">
+        <span role="alert" className="text-caption text-fault">
           {error}
         </span>
       )}
@@ -566,7 +567,7 @@ function PartPorts({ part, wires, index, onSelectWire }: { part?: WiringPart; wi
         {index.ports(part.id).map((port) => {
           const at = wires.filter((w) => (w.from.partId === part.id && w.from.port === port.id) || (w.to.partId === part.id && w.to.port === port.id))
           return (
-            <li key={port.id} className="flex items-baseline justify-between gap-2 border-b border-line/60 py-1.5 text-[12px]">
+            <li key={port.id} className="flex items-baseline justify-between gap-2 border-b border-line/60 py-1.5 text-label">
               <span className="text-fg-muted">
                 {port.label} <span className="text-fg-subtle">· {PORT_KIND_LABELS[port.kind]}</span>
               </span>
@@ -603,7 +604,7 @@ const Diagnostics = memo(function Diagnostics({ doc, geo, onSelect }: { doc: Ass
   return (
     <Section title="Checks" count={findings.length} testId="electrical-checks">
       {findings.length === 0 ? (
-        <p className="border-t border-line py-3 text-[12.5px] text-fg-subtle">No errors or warnings.</p>
+        <p className="border-t border-line py-3 text-label text-fg-subtle">No errors or warnings.</p>
       ) : (
         <ul className="border-t border-line">
           {findings.map((f) => {
@@ -617,7 +618,7 @@ const Diagnostics = memo(function Diagnostics({ doc, geo, onSelect }: { doc: Ass
                   data-severity={f.severity}
                   data-rule={f.rule}
                   onClick={() => f.partIds[0] && onSelect(f.partIds[0])}
-                  className="flex w-full gap-2 border-b border-line/60 py-1.5 text-left text-[12px] leading-snug hover:bg-hover/50"
+                  className="flex w-full gap-2 border-b border-line/60 py-1.5 text-left text-label leading-snug hover:bg-hover/50"
                 >
                   <Icon className={cn('mt-0.5 size-3.5 shrink-0', s.tone)} aria-label={s.label} />
                   <span className="text-fg-muted">{f.message}</span>
@@ -634,7 +635,7 @@ const Diagnostics = memo(function Diagnostics({ doc, geo, onSelect }: { doc: Ass
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-line/60 py-1.5">
-      <span className="min-w-0 truncate text-[12.5px] text-fg-muted">{label}</span>
+      <span className="min-w-0 truncate text-label text-fg-muted">{label}</span>
       {children}
     </div>
   )

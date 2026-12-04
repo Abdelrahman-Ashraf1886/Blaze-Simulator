@@ -48,15 +48,15 @@ export function EnvironmentPanel({ doc, geo }: { doc: AssemblyDocument; geo: Fra
   return (
     <div data-testid="environment-panel">
       {!env.terrain && <>
-        <h3 className="mb-1 text-[12px] font-medium text-fg-muted">Ground (z = 0)</h3>
+        <h3 className="mb-1 text-label font-medium text-fg-muted">Ground (z = 0)</h3>
         <SurfaceFields id="ground" values={env.ground} onCommit={(key, v) => setEnv(`Set ground ${key}`, (e) => ({ ...e, ground: { ...e.ground, [key]: v } }))} />
       </>}
       <TerrainSection selectedId={terrainId} grid={grid} readError={terrain?.error}
         onSelect={(id) => setEnv(id === null ? 'Remove terrain' : 'Select terrain', (e) => ({ ...e, terrain: selectTerrain(e.terrain, id) }))} />
       {env.terrain && <SurfaceFields id="terrain" values={env.terrain} onCommit={(key, v) =>
         setEnv(`Set terrain ${key}`, (e) => e.terrain ? { ...e, terrain: { ...e.terrain, [key]: v } } : e)} />}
-      <h3 className="mb-1 mt-3 text-[12px] font-medium text-fg-muted">Obstacles</h3>
-      {env.obstacles.length === 0 && <p className="border-t border-line py-1.5 text-[12px] text-fg-subtle">None.</p>}
+      <h3 className="mb-1 mt-3 text-label font-medium text-fg-muted">Obstacles</h3>
+      {env.obstacles.length === 0 && <p className="border-t border-line py-1.5 text-label text-fg-subtle">None.</p>}
       {env.obstacles.map((o, i) => <ObstacleRow key={o.id} o={o} index={i} parts={doc.parts} assets={assets} />)}
       <ChoiceField id="obstacle-shape" label="New obstacle shape" value={shape}
         options={[[ 'box', 'Box'], ['cylinder', 'Vertical cylinder'], ['hull', 'Convex hull']]}
@@ -76,16 +76,16 @@ export function EnvironmentPanel({ doc, geo }: { doc: AssemblyDocument; geo: Fra
       >
         <Plus /> Add obstacle
       </Button>
-      <p className="mt-2 text-[12px] leading-relaxed text-fg-subtle">
+      <p className="mt-2 text-label leading-relaxed text-fg-subtle">
         Friction and restitution are the coefficients of the contact between the drone and that surface. No source states
         them, so nothing is assumed: the simulation will not start until each one is entered.
       </p>
       {ready.ok ? (
-        <p className="mt-2 text-[12px] text-ok" data-testid="environment-ready">
+        <p className="mt-2 text-label text-ok" data-testid="environment-ready">
           Environment complete.
         </p>
       ) : (
-        <ul className="mt-2 space-y-0.5 text-[12px] text-warn" data-testid="environment-missing">
+        <ul className="mt-2 space-y-0.5 text-label text-warn" data-testid="environment-missing">
           {ready.missing.map((m) => (
             <li key={m.field} data-field={m.field}>
               {m.message}
@@ -142,7 +142,7 @@ function ObstacleRow({ o, index, parts, assets }: {
           defaultValue={o.name}
           key={o.name}
           onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== o.name && update('Rename', { name: e.target.value.trim().slice(0, 80) })}
-          className="h-7 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2 text-[12.5px] text-fg"
+          className="h-7 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2 text-label text-fg"
         />
         <button
           type="button"
@@ -232,23 +232,23 @@ function DropTest({ doc, geo, env }: { doc: AssemblyDocument; geo: FrameGeometry
   const speed = (v: number[]) => Math.hypot(...v)
   return (
     <div className="mt-3" data-testid="drop-test">
-      <h3 className="mb-1 text-[12px] font-medium text-fg-muted">Drop test (engine)</h3>
-      {doc.flight?.wind?.kind === 'wind' && <p className="text-[12px] text-fg-subtle">The drop test runs without wind or propulsion.</p>}
+      <h3 className="mb-1 text-label font-medium text-fg-muted">Drop test (engine)</h3>
+      {doc.flight?.wind?.kind === 'wind' && <p className="text-label text-fg-subtle">The drop test runs without wind or propulsion.</p>}
       <NumberField key={`clear:${clearanceM}`} id="drop-clearance" label={env.ok && env.environment.terrain ? 'Ground clearance' : 'Release height (lowest point)'} unit="mm" initial={mm(clearanceM)} parse={numberParser(0, 10_000, 'mm')} onCommit={(v) => setClearance(v / 1000)} />
       <NumberField key={`dur:${durationS}`} id="drop-duration" label="Duration" unit="s" initial={String(durationS)} parse={numberParser(0.1, 10, 's')} onCommit={setDuration} />
       <div className="mt-2 flex items-center gap-2">
         <Button size="sm" data-testid="run-drop-test" disabled={blocked !== null || running} onClick={() => void run()} title={blocked ?? undefined}>
           {running ? 'Running…' : 'Run drop test'}
         </Button>
-        {blocked && <span className="text-[12px] text-fg-subtle">{blocked}</span>}
+        {blocked && <span className="text-label text-fg-subtle">{blocked}</span>}
       </div>
       {result && !result.ok && (
-        <p role="alert" className="mt-2 text-[12px] text-fault" data-testid="drop-test-error">
+        <p role="alert" className="mt-2 text-label text-fault" data-testid="drop-test-error">
           {result.message}
         </p>
       )}
       {result?.ok && (
-        <div className="mt-2 text-[12px] text-fg-muted" data-testid="drop-test-result">
+        <div className="mt-2 text-label text-fg-muted" data-testid="drop-test-result">
           <p>
             After {result.r.durationS} s: frame origin at <span className="num" data-testid="drop-z">{mm(result.r.state.positionM[2])}</span> mm
             (released at {mm(result.r.startZM)} mm), speed <span className="num" data-testid="drop-speed">{speed(result.r.state.linearVelocityMps).toExponential(1)}</span> m/s,

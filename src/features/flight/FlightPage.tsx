@@ -5,6 +5,8 @@ import type { AssemblyDocument, FlightSensorsDoc, Project } from '../../../elect
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Select } from '@/components/ui/select'
 import type { TuningOverrides } from '@/domain/controller-params'
 import { thrustFactorReadout } from '@/domain/thrust-curve'
 import { readFlightDeviceButtons, readInputCalibration, readPref, readRecordRuns, writeFlightDeviceButtons, writePref, writeRecordRuns } from '@/lib/prefs'
@@ -70,7 +72,7 @@ export default function FlightPage() {
     <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
       <Section title="Open a project" count={projects.length}>
         {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? 'Loading…' : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
-          <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/flight/${p.id}`} className="block py-2 text-[13px] hover:text-accent">{p.name}</Link></li>)}</ul>}
+          <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/flight/${p.id}`} className="block py-2 text-body hover:text-accent">{p.name}</Link></li>)}</ul>}
       </Section>
     </div>
   </>
@@ -591,7 +593,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
   }
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="flight-test">
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-[12.5px]">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-label">
         <h1 className="mr-2 font-semibold">{project.name} · Flight Simulator</h1>
         {windowsSitlAvailable && <Button size="sm" disabled={!gate.ok || running || startingSitl || exportPending}
           onClick={() => void startSitl()}>{startingSitl ? 'Starting SITL?' : 'SITL'}</Button>}
@@ -601,13 +603,13 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
               onClick={() => void openLocalUnreal()}>Open Unreal Engine 5 view</Button>)}
         <label className="flex items-center gap-2">
           Mode
-          <select data-testid="flight-mode" className="h-7 rounded-sm border border-line-strong bg-chrome px-2" value={mode}
+          <Select data-testid="flight-mode" value={mode}
             disabled={running && mode === 'attitudeHold'}
             onChange={(event) => chooseMode(event.target.value as FlightMode)}>
             {(Object.keys(FLIGHT_MODE_LABELS) as FlightMode[]).map((option) => (
               <option key={option} value={option} disabled={(running || device !== null) && option === 'attitudeHold' && mode !== 'attitudeHold'}>{FLIGHT_MODE_LABELS[option]}</option>
             ))}
-          </select>
+          </Select>
         </label>
         <FlightInputSelector options={deviceOptions} selected={device} locked={running} mode={mode} onChange={setDevice}
           buttons={{ enabled: buttonsEnabled, onChange: (enabled) => {
@@ -629,12 +631,12 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
         {engineError && <span role="alert" className="text-fault" data-testid="flight-error">Engine: {engineError}</span>}
         <Link className="ml-auto text-accent" to={`/workshop/${project.id}`}>Workshop</Link>
       </div>
-      <div className="shrink-0 space-y-1 border-b border-line px-3 py-2 text-[12px] text-fg-muted">
+      <div className="shrink-0 space-y-1 border-b border-line px-3 py-2 text-label text-fg-muted">
         <FlightModeStatus frame={frame} />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <div className="flex items-center gap-2">
             <label htmlFor="flight-world">World</label>
-            <select id="flight-world" className="h-7 rounded-sm border border-line-strong bg-chrome px-2 text-fg" value={worldId ?? ''} disabled={running || localUnrealOpen || openingLocalUnreal}
+            <Select id="flight-world" value={worldId ?? ''} disabled={running || localUnrealOpen || openingLocalUnreal}
               onChange={(event) => {
                 const next = isTwinWorldId(event.target.value) ? event.target.value : undefined
                 writePref(worldPref, next ?? null)
@@ -643,7 +645,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
               }}>
               <option value="">Project environment</option>
               {TWIN_WORLD_IDS.map((id) => <option key={id} value={id}>{TWIN_WORLDS[id].name}</option>)}
-            </select>
+            </Select>
           </div>
           {world && <span>{world.description}</span>}
         </div>
@@ -655,13 +657,12 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
           <fieldset className="mt-2 flex flex-wrap items-center gap-3">
             <legend className="sr-only">Sensors available to PX4 or ArduPilot</legend>
             {(Object.keys(autopilotSensorLabels) as (keyof AutopilotSensors)[]).map((key) =>
-              <label className="flex items-center gap-1.5" key={key}>
-                <input type="checkbox" checked={autopilotSensors[key]} onChange={(event) => {
-                  const checked = event.target.checked
-                  setAutopilotSensorOverrides((previous) => ({ ...previous, [key]: checked }))
-                }} />
+              <Checkbox key={key} labelClassName="gap-1.5" checked={autopilotSensors[key]} onChange={(event) => {
+                const checked = event.target.checked
+                setAutopilotSensorOverrides((previous) => ({ ...previous, [key]: checked }))
+              }}>
                 {autopilotSensorLabels[key]}
-              </label>
+              </Checkbox>
             )}
             <Button size="sm" disabled={!gate.ok || running || exportPending} onClick={() => void exportAutopilotModel()}>Export autopilot model</Button>
           </fieldset>
@@ -670,13 +671,13 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
         </details>
 
         <div className="flex flex-wrap items-center gap-x-3">
-          <label className="flex items-center gap-1.5">
-            <input type="checkbox" checked={recordRuns} onChange={(event) => {
-              const enabled = event.target.checked
-              writeRecordRuns(enabled)
-              setRecordRuns(enabled)
-            }} /> Record runs
-          </label>
+          <Checkbox labelClassName="gap-1.5" checked={recordRuns} onChange={(event) => {
+            const enabled = event.target.checked
+            writeRecordRuns(enabled)
+            setRecordRuns(enabled)
+          }}>
+            Record runs
+          </Checkbox>
           <Button size="sm" aria-expanded={showLive} aria-controls="flight-live-telemetry" onClick={() => {
             const next = !showLive
             liveOpen.current = next
@@ -720,10 +721,10 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
             }}>
             {localUnrealError && <p role="alert" className="px-3 py-2 text-fault">{localUnrealError}</p>}
             {localUnrealOpen
-              ? <p className="p-3 text-sm text-fg-muted">The Unreal Engine 5 window shows this flight. Keep controls focused here.</p>
+              ? <p className="p-3 text-title text-fg-muted">The Unreal Engine 5 window shows this flight. Keep controls focused here.</p>
               : <FlightViewport frame={!running && frame.timeS === 0 ? idle : frame} doc={display} geo={geo} projectId={project.id} running={running} worldId={worldId} />}
           </div>
-          <div className="shrink-0 space-y-1 border-t border-line px-3 py-2 text-[12px] text-fg-muted">
+          <div className="shrink-0 space-y-1 border-t border-line px-3 py-2 text-label text-fg-muted">
             <p>Live engine: this build&apos;s mass, motors, battery and drag, flown by the PX4-style controller. The start and contacts use the project’s ground surface and obstacles.</p>
             {!device && <p>Focus the view while running. W / S: throttle up / down. A / D: yaw left / right. ↑ / ↓: forward / back. ← / →: left / right. Release to centre. Focus loss clears keys.</p>}
             {mode === 'attitudeHold' ? <>
@@ -739,7 +740,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: {
         <aside aria-label="Physics debug panel" className="w-full shrink-0 overflow-y-auto border-t border-line bg-chrome px-4 py-3 @min-[1000px]:w-[400px] @min-[1000px]:border-l @min-[1000px]:border-t-0">
           {showLive && <div className="mb-5"><LiveGraphs source={liveTelemetry.source} needsNewFlight={running && !samplesEnabled} /></div>}
           <div className="mb-5">
-            {landingWarning && <p role="status" className="mb-2 text-[12px] text-warn" data-testid="flight-terrain-landing-warning">{landingWarning}</p>}
+            {landingWarning && <p role="status" className="mb-2 text-label text-warn" data-testid="flight-terrain-landing-warning">{landingWarning}</p>}
             <FlightSetup projectId={project.id} conditions={conditions} onChange={setConditions} blockers={blockers}
               environment={payload.ok ? payload.payload : undefined} terrainId={terrainId} engineBlock={engineBlock} locked={running}
               sensorSources={sources} sensorMountOf={(partId) =>

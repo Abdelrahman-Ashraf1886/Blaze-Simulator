@@ -151,7 +151,7 @@ function WindArrow({ frame, lengthM }: { frame: FlightFrame; lengthM: number }) 
   return <group position={frame.comM} quaternion={orientation}>
     <arrowHelper args={args} />
     <Html position={[0, lengthM, 0]} pointerEvents="none">
-      <span className="whitespace-nowrap rounded bg-chrome px-1.5 py-0.5 text-xs text-fg num" data-testid="flight-wind-speed">
+      <span className="whitespace-nowrap rounded bg-chrome px-1.5 py-0.5 text-label text-fg num" data-testid="flight-wind-speed">
         Wind {wind.speedMps.toPrecision(3)} m/s
       </span>
     </Html>
@@ -267,8 +267,8 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
           onLostPointerCapture={() => { pointer.current = null }} />}
         {world && <Button className="pointer-events-auto absolute right-3 top-3" size="sm" aria-pressed={showOverview}
           onClick={() => setOverview((current) => !current)}>World overview</Button>}
-        <p className="pointer-events-none absolute left-3 top-3 text-[12px] text-warn">{replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'} · {showOverview ? 'Overview' : activeMode} camera · Amber sphere: CoM</p>
-        {!replay && <p className="pointer-events-none absolute bottom-3 left-3 max-w-[70%] text-[12px] text-muted">Propeller motion blur: translucent discs at ≥{ROTOR_BLUR_THRESHOLD_RADPS.toFixed(1)} rad/s (900 rpm), or sooner at the display’s blade-sampling limit.</p>}
+        <p className="pointer-events-none absolute left-3 top-3 text-label text-warn">{replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'} · {showOverview ? 'Overview' : activeMode} camera · Amber sphere: CoM</p>
+        {!replay && <p className="pointer-events-none absolute bottom-3 left-3 max-w-[70%] text-label text-fg-muted">Propeller motion blur: translucent discs at ≥{ROTOR_BLUR_THRESHOLD_RADPS.toFixed(1)} rad/s (900 rpm), or sooner at the display’s blade-sampling limit.</p>}
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 import { NumberField } from '@/components/number-field'
+import { Select } from '@/components/ui/select'
 
 export function optionalNumber(text: string, constraint?: { accepts: (value: number) => boolean; message: string }) {
   if (!text.trim()) return { ok: true as const, value: null }
@@ -20,7 +21,7 @@ export function OptionalNumberField({ id, label, value, unit, constraint, hint, 
   return <div>
     <NumberField key={value} id={id} label={label} initial={value === null ? '' : String(value)} unit={unit}
       placeholder="not set" parse={(text) => optionalNumber(text, constraint)} onCommit={onCommit} />
-    {hint && <p className="text-right text-[11.5px] text-warn">{hint}</p>}
+    {hint && <p className="text-right text-caption text-warn">{hint}</p>}
   </div>
 }
 
@@ -35,13 +36,13 @@ export function ChoiceField({ id, label, value, options, onChange, hint, disable
 }) {
   return <div className="border-b border-line/60 py-1.5">
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-      <label className="text-[12.5px] text-fg-muted" htmlFor={id}>{label}</label>
-      <select id={id} data-testid={id} value={value} disabled={disabled} aria-describedby={hint ? id + '-hint' : undefined}
+      <label className="text-label text-fg-muted" htmlFor={id}>{label}</label>
+      <Select id={id} data-testid={id} value={value} disabled={disabled} aria-describedby={hint ? id + '-hint' : undefined}
         onChange={(event) => onChange(event.currentTarget.value)}
-        className="h-7 min-w-0 max-w-full rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2 text-[12.5px] text-fg">
+        className="max-w-full">
         {options.map(([key, title]) => <option key={key} value={key}>{title}</option>)}
-      </select>
+      </Select>
     </div>
-    {hint && <p id={id + '-hint'} className="mt-1 text-[11.5px] text-warn">{hint}</p>}
+    {hint && <p id={id + '-hint'} className="mt-1 text-caption text-warn">{hint}</p>}
   </div>
 }

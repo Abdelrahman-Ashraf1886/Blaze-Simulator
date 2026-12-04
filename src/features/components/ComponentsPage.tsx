@@ -18,7 +18,8 @@ import { Table, Td, Th } from '@/components/table'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/field'
-import { cn, formatTimestamp } from '@/lib/utils'
+import { cn } from '@/lib/utils'
+import { formatTimestamp } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
 import { ComponentEditor, InactiveSpecs } from './ComponentEditor'
 import { UserValueEditor } from './UserValueEditor'
@@ -98,7 +99,7 @@ export function ComponentsPage() {
           <p
             role={note.error ? 'alert' : 'status'}
             data-testid="library-note"
-            className={cn('mb-3 whitespace-pre-line text-[12.5px]', note.error ? 'text-fault' : 'text-ok')}
+            className={cn('mb-3 whitespace-pre-line text-label', note.error ? 'text-fault' : 'text-ok')}
           >
             {note.text}
           </p>
@@ -132,7 +133,7 @@ export function ComponentsPage() {
                     aria-pressed={filter === k}
                     onClick={() => setFilter(k)}
                     className={cn(
-                      'h-6 rounded-[var(--radius-sm)] border px-2 text-[12px]',
+                      'h-6 rounded-[var(--radius-sm)] border px-2 text-label',
                       filter === k ? 'border-accent text-accent' : 'border-line text-fg-muted hover:border-line-strong hover:text-fg',
                     )}
                   >
@@ -176,7 +177,7 @@ export function ComponentsPage() {
                               className="block w-full min-w-0 text-left"
                             >
                               <span className="block truncate hover:text-accent">{c.name}</span>
-                              {c.manufacturer && <span className="block truncate text-[11.5px] text-fg-subtle">{c.manufacturer}</span>}
+                              {c.manufacturer && <span className="block truncate text-caption text-fg-subtle">{c.manufacturer}</span>}
                             </button>
                           </Td>
                           <Td className="hidden text-fg-muted @min-[520px]:table-cell">{CATEGORY_LABELS[c.category]}</Td>
@@ -299,13 +300,13 @@ function ComponentDetail({
         </div>
       }
     >
-      <dl className="border-t border-line text-[12.5px]">
+      <dl className="border-t border-line text-label">
         <Meta label="Category" value={CATEGORY_LABELS[c.category]} />
         <Meta label="Manufacturer" value={c.manufacturer ?? 'not specified'} muted={!c.manufacturer} />
         <Meta label="Origin" value={`${ORIGIN_LABELS[c.origin]} · updated ${formatTimestamp(c.updatedAt)}`} />
         {c.notes && <Meta label="Notes" value={c.notes} />}
       </dl>
-      <h3 className="mt-4 pb-1 text-[12px] font-medium text-fg-subtle">Specifications</h3>
+      <h3 className="mt-4 pb-1 text-label font-medium text-fg-subtle">Specifications</h3>
       <dl className="border-t border-line" data-testid="spec-list">
         {fields.map((f) => (
           <SpecRow
@@ -321,7 +322,7 @@ function ComponentDetail({
       </dl>
       <InactiveSpecs category={c.category} role={role} specs={{ ...c.specs, ...c.fills }} />
       {highlight && builtIn && fields.some((field) => field.key === highlight) && (
-        <p className="mt-2 text-[12px] leading-relaxed text-fg-subtle" data-testid="highlight-note">
+        <p className="mt-2 text-label leading-relaxed text-fg-subtle" data-testid="highlight-note">
           {isOverridable(fields.find((f) => f.key === highlight))
             ? 'Enter the value above: it fills this gap wherever the component is linked, in every project, and stays apart from the manufacturer data. For one part only, override it in the workshop inspector.'
             : `${lockedNote} Then enter the value in the copy and link the copy in the workshop.`}
@@ -375,13 +376,13 @@ function SpecRow({
       data-highlight={highlight || undefined}
     >
       <div className="flex items-baseline justify-between gap-4">
-        <dt className="shrink-0 text-[12.5px] text-fg-muted">{field.label}</dt>
-        <dd className={cn('min-w-0 text-right', spec ? 'num text-fg' : 'text-[12.5px] text-fg-subtle')}>
+        <dt className="shrink-0 text-label text-fg-muted">{field.label}</dt>
+        <dd className={cn('min-w-0 text-right', spec ? 'num text-fg' : 'text-label text-fg-subtle')}>
           {spec ? formatValue(field, spec) : 'not specified'}
         </dd>
       </div>
       {fill && (
-        <div className="mt-0.5 flex flex-wrap items-baseline justify-end gap-x-2 text-right text-[11.5px]" data-testid="spec-fill">
+        <div className="mt-0.5 flex flex-wrap items-baseline justify-end gap-x-2 text-right text-caption" data-testid="spec-fill">
           <span className="text-fg-subtle">Gap-fill in your library (not from the manufacturer)</span>
           <button type="button" className="text-fg-subtle underline hover:text-fault" onClick={() => void setFill(null)} data-testid="fill-remove">
             Remove
@@ -391,7 +392,7 @@ function SpecRow({
       )}
       {!spec && fillable && !editing && (
         <div className="text-right">
-          <button type="button" className="text-[11.5px] text-accent hover:underline" onClick={() => setEditing(true)} data-testid="fill-enter">
+          <button type="button" className="text-caption text-accent hover:underline" onClick={() => setEditing(true)} data-testid="fill-enter">
             Enter value
           </button>
         </div>
@@ -408,7 +409,7 @@ function SpecRow({
         />
       )}
       {spec && (
-        <div className="mt-0.5 flex flex-wrap items-baseline justify-end gap-x-2 text-right text-[11.5px]">
+        <div className="mt-0.5 flex flex-wrap items-baseline justify-end gap-x-2 text-right text-caption">
           {spec.condition && <span className="text-fg-subtle">{spec.condition}</span>}
           <span className={SOURCE_TONE[spec.source]} data-testid="spec-source">
             {SOURCE_LABELS[spec.source]}
@@ -439,7 +440,7 @@ function TablePreview({ field, spec }: { field: Extract<FieldDef, { kind: 'table
   const cols = field.columns.filter((c) => t.rows.some((r) => r[c.key] !== undefined))
   return (
     <div className="mt-1 overflow-x-auto">
-      <table className="w-full text-[11.5px]">
+      <table className="w-full text-caption">
         <thead>
           <tr>
             {cols.map((c) => (

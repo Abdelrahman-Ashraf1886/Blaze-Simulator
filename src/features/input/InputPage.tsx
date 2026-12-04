@@ -15,7 +15,7 @@ export function InputPage() {
   return (
     <>
       <PageHeader title="Input devices" />
-      <div className="mx-auto grid max-w-[1600px] gap-5 px-6 py-5 text-[13px] @min-[880px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div className="mx-auto grid max-w-[1600px] gap-5 px-6 py-5 text-body @min-[880px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <Section title="Connected devices" count={devices.length}>
           <p className="mb-3 text-fg-muted">Connect a gamepad or transmitter, then press a button on it to make it appear here.</p>
           {devices.length === 0 && <p className="text-fg-subtle">No input devices detected.</p>}
@@ -53,7 +53,7 @@ export function InputPage() {
 
 function Readings({ title, values, names }: { title: string; values: readonly number[]; names?: readonly string[] }) {
   return (
-    <div className="text-[12px] text-fg-muted">
+    <div className="text-label text-fg-muted">
       <p>{title}</p>
       {values.length === 0
         ? <span>None reported</span>

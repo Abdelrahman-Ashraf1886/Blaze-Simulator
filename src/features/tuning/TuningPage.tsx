@@ -27,7 +27,7 @@ export default function TuningPage() {
     <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
       <Section title="Open a project" count={projects.length}>
         {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? 'Loading…' : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
-          <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/tuning/${p.id}`} className="block py-2 text-[13px] hover:text-accent">{p.name}</Link></li>)}</ul>}
+          <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/tuning/${p.id}`} className="block py-2 text-body hover:text-accent">{p.name}</Link></li>)}</ul>}
       </Section>
     </div>
   </>
@@ -81,14 +81,14 @@ function ProjectTuning({ project, doc }: { project: Project; doc: AssemblyDocume
       <TuningPanel projectId={project.id} gainsAffectFlights sensorsOn={sensorsOn} renderStepTest={(tuning) => (
         <div className="space-y-3">
           <Section title="Step test readiness">
-            {tuning.saved && <div className="pb-2 text-[12.5px] text-fg-muted">
+            {tuning.saved && <div className="pb-2 text-label text-fg-muted">
               <p>{thrustFactorReadout(payload.ok ? payload.payload.thrustFit : null, tuning.saved)}</p>
             </div>}
             {gate.ok ? <Readouts>
               <Readout label="Air density" value={gate.input.airDensityKgM3} unit="kg/m³" />
               <Readout label="Battery cut-off" value={gate.input.cutoff.value} unit={gate.input.cutoff.type === 'voltageV' ? 'V' : 'mAh'} />
             </Readouts> : (
-              <ul className="border-t border-line text-[12.5px]">
+              <ul className="border-t border-line text-label">
                 {gate.blockers.map(({ id, label, detail, link }) => (
                   <li key={id} className="border-b border-line/60 py-2">
                     {link ? <button type="button" className="text-left text-accent" onClick={() => {
@@ -102,7 +102,7 @@ function ProjectTuning({ project, doc }: { project: Project; doc: AssemblyDocume
                 ))}
               </ul>
             )}
-            {!engineReady && <p className="pt-2 text-[12.5px] text-warn">The engine is not connected.</p>}
+            {!engineReady && <p className="pt-2 text-label text-warn">The engine is not connected.</p>}
           </Section>
           <StepTestPanel projectId={project.id} gate={gate} engineReady={engineReady} sensorMode={conditions.sensors?.mode} {...tuning} />
         </div>

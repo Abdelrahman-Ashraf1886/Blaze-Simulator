@@ -13,8 +13,8 @@ type Vector = [number, number, number]
 type Constraint = NonNullable<Parameters<typeof optionalNumber>[1]>
 type FilterSettings = NonNullable<FlightSensorsDoc['gyroFilters']>
 
-const hint = 'text-[11.5px] text-fg-subtle'
-const action = 'my-1 text-left text-[12px] text-accent underline underline-offset-2'
+const hint = 'text-caption text-fg-subtle'
+const action = 'my-1 text-left text-label text-accent underline underline-offset-2'
 const whole = (value: number) => Number.isSafeInteger(value)
 const nonnegative = { accepts: (v: number) => v >= 0, message: 'Enter a number of zero or more.' }
 const positive = { accepts: (v: number) => v > 0, message: 'Enter a number greater than zero.' }
@@ -24,7 +24,7 @@ const period = { accepts: (v: number) => whole(v) && v > 0, message: 'Enter a po
 export function SensorNotice({ mode }: { mode: FlightSensorsDoc['mode'] | undefined }) {
   if (!mode || mode === 'off') return null
   // phase-7-telemetry.md:37–44,77–100,152–154.
-  return <div className="space-y-1 py-2 text-[12px] text-fg-muted" data-testid="sensor-notice">
+  return <div className="space-y-1 py-2 text-label text-fg-muted" data-testid="sensor-notice">
     <p>Rate loop uses {rateLoopLabel(mode)}. All other control and state use perfect state.
       {mode === 'flyOnGyro' && ' The loop uses true rates while waiting for the first gyro sample.'}
     </p>
@@ -185,7 +185,7 @@ export function SensorSection({ settings, sources, mountOf, onChange }: {
   const mode = settings?.mode ?? 'off'
   return <section className="mt-3" aria-labelledby="flight-sensors-heading">
     <details data-testid="flight-sensors">
-      <summary id="flight-sensors-heading" className="cursor-pointer text-[12px] font-medium text-fg-muted">Sensors
+      <summary id="flight-sensors-heading" className="cursor-pointer text-label font-medium text-fg-muted">Sensors
         {mode === 'recorded' ? ' · Recorded only' : mode === 'flyOnGyro' ? ' · Fly on gyro' : ' · Off'}
       </summary>
       <ChoiceField id={sensorId('mode')} label="Sensor mode" value={mode}

@@ -2,7 +2,7 @@ import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createConnection } from 'node:net'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 
@@ -61,6 +61,10 @@ interface Session {
   abort: AbortController
   children: ChildProcess[]
   ready: boolean
+  modelPath?: string
+  worldId?: string
+  viewer?: ChildProcess
+  viewerError?: string
   error?: string
 }
 
@@ -87,6 +91,8 @@ export class WindowsSitl {
       const engine = this.engine()
       const { stdout } = await run(engine, ['--autopilot', 'ardupilot-params', model], { windowsHide: true, timeout: 15_000, signal })
       const modelData = JSON.parse(json)
+      session.modelPath = model
+      session.worldId = modelData.twinWorldId
       const capacityC: unknown = modelData.vehicleLoad?.propulsion?.battery?.capacityC
       // Match ArduPilot's Copter SITL calibration defaults for the sensors
       // present in this profile. Secondary IMUs are deliberately absent.
@@ -150,8 +156,34 @@ export class WindowsSitl {
     }
   }
 
+  async openUnrealViewer(executable: string, capture: boolean) {
+    const session = this.session
+    if (!session?.ready || session.abort.signal.aborted || !session.modelPath || !session.worldId) {
+      throw new Error('Start SITL in Warehouse, Forest, or City streets first.')
+    }
+    if (session.viewer) throw new Error('The Unreal viewer is already open.')
+    session.viewerError = undefined
+    const args = [`-BlazeModel=${session.modelPath}`, '-windowed', '-ResX=1280', '-ResY=720']
+    if (capture) args.push('-BlazeCapture', `-BlazeOutput=${join(this.root, 'captures')}`)
+    await new Promise<void>((resolve, reject) => {
+      const viewer = spawn(executable, args, { cwd: dirname(executable), stdio: 'ignore', signal: session.abort.signal })
+      session.viewer = viewer
+      viewer.once('spawn', resolve)
+      viewer.once('error', reject)
+      viewer.once('exit', (code) => {
+        if (code && !session.abort.signal.aborted) session.viewerError = `The Unreal viewer stopped (exit ${code}).`
+      })
+      viewer.once('close', () => { session.viewer = undefined })
+    })
+  }
+
   status() {
-    return { running: this.session?.ready === true && !this.session.abort.signal.aborted, error: this.session?.error }
+    return {
+      running: this.session?.ready === true && !this.session.abort.signal.aborted,
+      error: this.session?.error,
+      unrealOpen: this.session?.viewer !== undefined,
+      viewerError: this.session?.viewerError,
+    }
   }
 
   stop() {

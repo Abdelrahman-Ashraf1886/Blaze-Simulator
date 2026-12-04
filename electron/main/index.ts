@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions, type OpenDialogOptions } from 'electron'
 import { existsSync, statSync } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
@@ -492,6 +492,27 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       twinReceiver ??= startTwinReceiver()
       await sitl.start(json)
       return { ok: true, data: null }
+    } catch (error) {
+      return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
+    }
+  })
+  handle(Channels.viewportOpenUnreal, async (event, capture: unknown): Promise<IpcResult<boolean>> => {
+    if (typeof capture !== 'boolean') return { ok: false, error: { code: 'VALIDATION', message: 'Invalid capture setting.' } }
+    const win = BrowserWindow.fromWebContents(event.sender)
+    const options: OpenDialogOptions = {
+      title: 'Choose BlazeUnreal.exe in BlazeUnreal/Binaries/Win64',
+      properties: ['openFile'],
+      filters: [{ name: 'Windows executable', extensions: ['exe'] }],
+    }
+    const picked = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options))
+    if (picked.canceled || !picked.filePaths[0]) return { ok: true, data: false }
+    const executable = picked.filePaths[0]
+    if (!/[\\/]Binaries[\\/]Win64[\\/]BlazeUnreal(?:-Win64-(?:Shipping|Development))?\.exe$/i.test(executable)) {
+      return { ok: false, error: { code: 'VALIDATION', message: 'Choose the viewer executable inside BlazeUnreal/Binaries/Win64.' } }
+    }
+    try {
+      await sitl.openUnrealViewer(executable, capture)
+      return { ok: true, data: true }
     } catch (error) {
       return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
     }

@@ -26,7 +26,7 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
-    bool LoadWarehouse(const TSharedPtr<FJsonObject>& Model);
+    bool LoadWorld(const TSharedPtr<FJsonObject>& Model);
     bool CreateAircraft(const TSharedPtr<FJsonObject>& Model);
     void CreateCaptures(const FTransform& CameraMount, float HorizontalFov);
     void ReceivePose();
@@ -47,8 +47,10 @@ private:
     UPROPERTY() TObjectPtr<UTextureRenderTarget2D> DepthTarget;
     FSocket* Receiver = nullptr;
     FString ProjectId;
+    FString WorldId;
     FString SessionId;
     FString OutputDirectory;
+    TSharedPtr<FJsonObject> LastLidar;
     int64 LastStep = -1;
     double LastCaptureTime = -1.0;
     float CameraFov = 90.0f;

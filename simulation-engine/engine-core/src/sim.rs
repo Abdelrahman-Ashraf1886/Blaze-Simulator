@@ -21,7 +21,7 @@ use crate::environment::{ContactEvent, Environment, Placed};
 use crate::math::STANDARD_GRAVITY;
 use crate::vehicle::{arr, inertia_matrix, Vehicle};
 use rapier3d_f64::math::{Matrix, Vector};
-use rapier3d_f64::prelude::{PhysicsWorld, RigidBodyHandle};
+use rapier3d_f64::prelude::{PhysicsWorld, QueryFilter, Ray, RigidBodyHandle};
 use serde::Serialize;
 
 /// Default fixed step, s (plan: rapier at 1 ms, controller at 1 kHz).
@@ -222,6 +222,17 @@ impl Simulation {
             angular_velocity_radps: arr(w),
             angular_velocity_body_radps: arr(q.inverse() * w),
         }
+    }
+
+    /// Ideal range from the vehicle origin along a body-frame unit direction.
+    /// Intersects authoritative world colliders and excludes the vehicle itself.
+    pub fn external_range_m(&self, direction_body: [f64; 3], max_range_m: f64) -> Option<f64> {
+        let body = &self.world.bodies[self.body];
+        let [x, y, z] = direction_body;
+        let ray = Ray::new(body.translation(), body.rotation() * Vector::new(x, y, z));
+        self.world
+            .cast_ray(&ray, max_range_m, true, QueryFilter::default().exclude_rigid_body(self.body))
+            .map(|(_, distance)| distance)
     }
 
     /// Angular momentum about the CoM in the world frame:

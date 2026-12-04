@@ -1,10 +1,24 @@
 # Blaze UAV Unreal renderer
 
-This Unreal Engine 5.6 C++ project displays a live Blaze SITL flight and can record onboard RGB and metric depth. Rust remains responsible for the vehicle physics. The renderer loads the same warehouse export as the bridge and reconstructs the floor, obstacles and markings from that file. The aircraft preview uses a simplified body and the exported motor positions. A configured Blaze camera supplies the sensor mount and vertical field of view. Other projects get a forward-facing mount.
+This Unreal Engine 5.6 C++ project displays a live Blaze flight in **Warehouse**, **Forest**, and **City streets**. Rust and Rapier own vehicle motion and collision. The viewer reconstructs each preset's floor, obstacles, and markings from the same model used by the physics bridge. The aircraft preview uses a simplified body and the exported motor positions. A configured Blaze camera supplies the sensor mount and vertical field of view. Other projects get a forward-facing mount.
 
-## Run a warehouse session
+## Open from Windows SITL
 
-1. In Blaze, pick **Warehouse** under **Flight Simulator → World** and export the autopilot model.
+Package the project in Unreal Engine 5.6 for Windows. Keep the complete packaged folder together. In Blaze, select a supported world, press **SITL**, and select **Open Unreal Engine 5 view** in Digital Twin. Choose the viewer executable inside the package's **BlazeUnreal/Binaries/Win64** directory. Blaze passes the same session model to the viewer. The **Record RGB and depth in Unreal** checkbox writes captures to `%APPDATA%/Blaze UAV/sitl/captures`. The viewer closes with SITL.
+
+To package from PowerShell on a machine with Unreal Engine 5.6 and its Windows C++ toolchain:
+
+```powershell
+$project = (Resolve-Path '.\unreal-renderer\BlazeUnreal.uproject').Path
+$archive = Join-Path (Get-Location).Path 'release\blaze-unreal'
+& 'C:\Program Files\Epic Games\UE_5.6\Engine\Build\BatchFiles\RunUAT.bat' BuildCookRun `
+  "-project=$project" -platform=Win64 -clientconfig=Development -build -cook -stage -pak `
+  -archive "-archivedirectory=$archive"
+```
+
+## Run directly with PX4 or ArduPilot
+
+1. In Blaze, pick **Warehouse**, **Forest**, or **City streets** under **Flight Simulator → World** and export the autopilot model.
 2. Open `BlazeUnreal.uproject` in Unreal Engine 5.6 and build its C++ modules using the platform's Unreal toolchain.
 3. Launch the project in game mode with the exported JSON. On Windows, run the following from the repository root, replacing the Unreal executable and model paths with yours:
 
@@ -30,6 +44,8 @@ This Unreal Engine 5.6 C++ project displays a live Blaze SITL flight and can rec
 
 Capture uses the latest received simulation pose at intervals of at least 0.2 simulated seconds. The best-effort UDP pose stream on `127.0.0.1:14681` can skip intermediate physics samples. Blaze's desktop continues to receive its stream on UDP port 14680.
 
-After a recording, run `python unreal-renderer/verify_capture.py <session-directory>` from the repository root to check the PNG and PFM dimensions, the depth payload length, and frame timestamps. To validate metric depth on a new Unreal build, compare a captured floor or wall against a known distance in the exported warehouse. Capture requires a working graphics device.
+When the bridge supplies LiDAR, capture metadata also carries a 36-beam ideal planar scan at the same tick. Its origin is the vehicle body origin, its first ray points forward, and angles increase toward body left. Ranges are in metres and missing returns are `null`. These beams query the authoritative Rapier geometry to a range of 40 metres.
 
-The renderer currently supports the warehouse preset and saves RGB/depth to disk. LiDAR, other world presets, and a live feed to a perception process are outside this implementation.
+After a recording, run `python unreal-renderer/verify_capture.py <session-directory>` from the repository root to check PNG and PFM dimensions, depth payload, frame timestamps, and optional LiDAR ranges. To validate metric depth on a new Unreal build, compare a captured floor or wall against a known distance in the selected world. Capture requires a working graphics device.
+
+Capture uses the received tick but does not pause the simulator awaiting GPU output. The lofted canopy geometry, simplified aircraft, and building shapes come from Blaze preset geometry. Custom terrain, photorealistic assets, stereo, segmentation, live perception streaming, and exact-tick lockstep still require additional work.

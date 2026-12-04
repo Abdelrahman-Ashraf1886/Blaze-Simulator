@@ -21,6 +21,22 @@ export function DigitalTwin({ projectId, name, doc, geo, idle, worldId, managedS
   const [view, setView] = useState<{ mode: TwinFrame['mode']; frame: FlightFrame; trail: Vec3[]; worldId?: TwinWorldId }>()
   const [receiving, setReceiving] = useState(false)
   const [error, setError] = useState<string>()
+  const [unrealError, setUnrealError] = useState<string>()
+  const [openingUnreal, setOpeningUnreal] = useState(false)
+  const [recordUnreal, setRecordUnreal] = useState(false)
+  const openUnreal = async () => {
+    setUnrealError(undefined)
+    setOpeningUnreal(true)
+    try {
+      if (unwrap(await getApi().viewport.openUnreal(recordUnreal))) {
+        setSitlStatus({ running: true, unrealOpen: true })
+      }
+    } catch (cause) {
+      setUnrealError(cause instanceof Error ? cause.message : 'Could not open the Unreal viewer.')
+    } finally {
+      setOpeningUnreal(false)
+    }
+  }
 
   useEffect(() => {
     const api = getApi()
@@ -60,14 +76,16 @@ export function DigitalTwin({ projectId, name, doc, geo, idle, worldId, managedS
     }
   }, [projectId])
 
-  const [sitlStatus, setSitlStatus] = useState<{ running: boolean; error?: string }>({ running: true })
+  const [sitlStatus, setSitlStatus] = useState<{ running: boolean; error?: string; unrealOpen: boolean; viewerError?: string }>({
+    running: true, unrealOpen: false,
+  })
   useEffect(() => {
     if (!managedSitl) return
     let active = true
     const poll = () => void getApi().viewport.sitlStatus().then((result) => {
       if (active) setSitlStatus(unwrap(result))
     }).catch(() => {
-      if (active) setSitlStatus({ running: false, error: 'Could not get SITL status.' })
+      if (active) setSitlStatus({ running: false, unrealOpen: false, error: 'Could not get SITL status.' })
     })
     const timer = setInterval(poll, 1000)
     return () => { active = false; clearInterval(timer) }
@@ -84,12 +102,20 @@ export function DigitalTwin({ projectId, name, doc, geo, idle, worldId, managedS
       </span>
       <Button className="ml-auto" size="sm" onClick={onBack}>{managedSitl ? 'Stop SITL' : 'Back to flight setup'}</Button>
     </header>
+    {managedSitl && activeWorld && sitlStatus.running && !sitlStatus.unrealOpen && <div className="flex items-center gap-3 px-3 py-2 text-[12.5px]">
+      <Button size="sm" disabled={openingUnreal} onClick={() => void openUnreal()}>Open Unreal Engine 5 view</Button>
+      <label className="flex items-center gap-1.5"><input type="checkbox" checked={recordUnreal}
+        onChange={(event) => setRecordUnreal(event.target.checked)} /> Record RGB and depth in Unreal</label>
+    </div>}
+    {(unrealError || sitlStatus.viewerError) && <p role="alert" className="px-3 py-2 text-fault">{unrealError ?? sitlStatus.viewerError}</p>}
     {error && <p role="alert" className="px-3 py-2 text-fault">{error}</p>}
     {managedSitl && sitlStatus.running && <p className="px-3 py-2 text-[12.5px] text-fg-muted">In Mission Planner, select TCP and connect to 127.0.0.1 on port 5760.</p>}
     {managedSitl && !sitlStatus.running && <p role="alert" className="whitespace-pre-wrap px-3 py-2 text-fault">{sitlStatus.error ?? 'SITL stopped.'}</p>}
     {!managedSitl && !view && !error && <p className="px-3 py-2 text-[12.5px] text-fg-muted">Start the bridge with this project’s exported autopilot model. Use your ground station to start the mission.</p>}
     <div className="min-h-0 flex-1">
-      <FlightViewport frame={view?.frame ?? idle} doc={doc} geo={geo} projectId={projectId} running={receiving} twinTrail={view?.trail ?? []} worldId={activeWorld} />
+      {managedSitl && sitlStatus.unrealOpen
+        ? <p className="px-3 py-2 text-[12.5px] text-fg-muted">The world is rendering in the Unreal Engine 5 window.</p>
+        : <FlightViewport frame={view?.frame ?? idle} doc={doc} geo={geo} projectId={projectId} running={receiving} twinTrail={view?.trail ?? []} worldId={activeWorld} />}
     </div>
   </div>
 }

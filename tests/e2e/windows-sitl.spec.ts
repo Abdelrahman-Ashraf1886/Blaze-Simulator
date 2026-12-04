@@ -49,6 +49,7 @@ test('SITL button starts native ArduCopter, the live twin and a Mission Planner 
     await page.getByRole('button', { name: 'SITL', exact: true }).click()
     const twin = page.getByTestId('digital-twin')
     await expect(twin).toBeVisible({ timeout: 120_000 })
+    await expect(twin.getByRole('button', { name: 'Open Unreal Engine 5 view' })).toBeVisible()
     await waitForTelemetry()
     await expect(twin.getByRole('status')).toContainText('ArduPilot SITL', { timeout: 30_000 })
     await waitForTelemetry()

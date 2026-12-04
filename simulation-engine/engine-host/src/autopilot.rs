@@ -318,7 +318,25 @@ impl TwinStream {
             #[serde(skip_serializing_if = "Option::is_none")]
             world_id: Option<TwinWorldId>,
             diagnostic: T,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            lidar: Option<Value>,
         }
+        let lidar = self.unreal_destination.map(|_| {
+            const BEAMS: usize = 36;
+            const MAX_RANGE_M: f64 = 40.0;
+            let angular_step = std::f64::consts::TAU / BEAMS as f64;
+            let ranges_m: [Option<f64>; BEAMS] = std::array::from_fn(|index| {
+                let (left, forward) = (index as f64 * angular_step).sin_cos();
+                sim.external_range_m([forward, left, 0.0], MAX_RANGE_M)
+            });
+            json!({
+                "originBodyM": [0.0, 0.0, 0.0],
+                "startAngleRad": 0.0,
+                "angleIncrementRad": angular_step,
+                "maxRangeM": MAX_RANGE_M,
+                "rangesM": ranges_m.as_slice(),
+            })
+        });
         let packet = Packet {
             version: 1,
             project_id: &self.project_id,
@@ -326,6 +344,7 @@ impl TwinStream {
             session_id: &self.session_id,
             world_id: self.world_id,
             diagnostic: external_diagnostic(sim.state(), flight, density_kg_m3),
+            lidar,
         };
         if let Ok(bytes) = serde_json::to_vec(&packet) {
             let _ = self.socket.send_to(&bytes, self.destination);
@@ -611,7 +630,16 @@ mod tests {
         receiver.set_read_timeout(Some(SIMULATION_TIMEOUT)).unwrap();
         let unreal = UdpSocket::bind("127.0.0.1:0").unwrap();
         unreal.set_read_timeout(Some(SIMULATION_TIMEOUT)).unwrap();
-        let mut plant = Plant::new(demo_model().unwrap()).unwrap();
+        let make_plant = || {
+            let mut model = demo_model().unwrap();
+            model.flight_start["environment"]["obstacles"] = json!([{
+                "type": "box", "id": "lidar-wall", "center": [5.0, 0.0, 1.0],
+                "halfExtents": [1.0, 1.0, 1.0], "quaternion": [0.0, 0.0, 0.0, 1.0],
+                "friction": 0.6, "restitution": 0.0,
+            }]);
+            Plant::new(model).unwrap()
+        };
+        let mut plant = make_plant();
         plant.twin = Some(
             TwinStream::new(
                 "project-123".into(),
@@ -623,6 +651,9 @@ mod tests {
         );
         plant.twin.as_mut().unwrap().unreal_destination = Some(unreal.local_addr().unwrap());
         let sample = plant.advance(&[0.2; 4], 4).unwrap();
+        let mut headless = make_plant();
+        headless.advance(&[0.2; 4], 4).unwrap();
+        assert_eq!(headless.sim.state_hash(), plant.sim.state_hash());
         let mut bytes = [0; 16_384];
         let len = receiver.recv(&mut bytes).unwrap();
         let mut unreal_bytes = [0; 16_384];
@@ -632,6 +663,13 @@ mod tests {
         assert_eq!(packet["projectId"], "project-123");
         assert_eq!(packet["mode"], "px4-sitl");
         assert_eq!(packet["worldId"], "forest");
+        let ranges = packet["lidar"]["rangesM"].as_array().unwrap();
+        assert_eq!(ranges.len(), 36);
+        assert!((ranges[0].as_f64().unwrap() - 4.0).abs() < 1e-6);
+        assert!(ranges[18].is_null(), "The rearward beam misses the wall");
+        let height = plant.sim.state().position_m[2];
+        let ground_range = plant.sim.external_range_m([0.0, 0.0, -1.0], 40.0).unwrap();
+        assert!((ground_range - height).abs() < 1e-9);
         let state = &packet["diagnostic"]["state"];
         let position = serde_json::from_value::<[f64; 3]>(state["positionM"].clone()).unwrap();
         let quaternion = serde_json::from_value::<[f64; 4]>(state["quaternion"].clone()).unwrap();

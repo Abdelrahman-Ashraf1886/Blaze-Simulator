@@ -1,4 +1,4 @@
-"""Check the output of an Unreal warehouse camera recording."""
+"""Check the output of a Blaze Unreal camera and LiDAR recording."""
 
 import argparse
 import json
@@ -22,6 +22,16 @@ def verify(folder):
         if metadata["sessionId"] != session or step <= last_step or abs(step / 1000 - time_s) > 1e-7:
             raise ValueError(f"{path.name}: invalid session or simulation timestamp")
         last_step = step
+        if metadata.get("worldId") not in {"warehouse", "forest", "city-street"}:
+            raise ValueError(f"{path.name}: invalid world ID")
+        lidar = metadata.get("lidar")
+        if lidar is not None:
+            ranges = lidar["rangesM"]
+            maximum = lidar["maxRangeM"]
+            if (len(ranges) != 36 or not math.isfinite(maximum) or maximum <= 0
+                    or any(value is not None and (not math.isfinite(value) or not 0 <= value <= maximum)
+                           for value in ranges)):
+                raise ValueError(f"{path.name}: invalid LiDAR ranges")
         pose = metadata["cameraQuaternionXyzw"]
         if len(pose) != 4 or abs(sum(value * value for value in pose) - 1) > 1e-5:
             raise ValueError(f"{path.name}: invalid camera quaternion")

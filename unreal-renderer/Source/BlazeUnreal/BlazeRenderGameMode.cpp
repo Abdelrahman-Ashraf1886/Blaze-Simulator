@@ -130,13 +130,14 @@ ABlazeRenderGameMode::ABlazeRenderGameMode()
 void ABlazeRenderGameMode::BeginPlay()
 {
     Super::BeginPlay();
-    FString File, Text, WorldId;
+    FString File, Text;
     FParse::Value(FCommandLine::Get(), TEXT("BlazeModel="), File);
     const TSharedPtr<FJsonObject> Model = FFileHelper::LoadFileToString(Text, *File) ? ParseObject(Text) : nullptr;
     if (!Model || !Model->TryGetStringField(TEXT("twinProjectId"), ProjectId) || ProjectId.IsEmpty()
-        || !Model->TryGetStringField(TEXT("twinWorldId"), WorldId) || WorldId != TEXT("warehouse"))
+        || !Model->TryGetStringField(TEXT("twinWorldId"), WorldId)
+        || (WorldId != TEXT("warehouse") && WorldId != TEXT("forest") && WorldId != TEXT("city-street")))
     {
-        UE_LOG(LogBlazeRenderer, Error, TEXT("Pass -BlazeModel= with a Warehouse model exported from Blaze."));
+        UE_LOG(LogBlazeRenderer, Error, TEXT("Pass -BlazeModel= with a Warehouse, Forest, or City streets model exported from Blaze."));
         return;
     }
 
@@ -150,9 +151,9 @@ void ABlazeRenderGameMode::BeginPlay()
     }
     Scene = GetWorld()->SpawnActor<AActor>();
     MakeRoot(Scene);
-    if (!LoadWarehouse(Model) || !CreateAircraft(Model))
+    if (!LoadWorld(Model) || !CreateAircraft(Model))
     {
-        UE_LOG(LogBlazeRenderer, Error, TEXT("Invalid warehouse geometry, motor layout, or camera in the Blaze model."));
+        UE_LOG(LogBlazeRenderer, Error, TEXT("Invalid world geometry, motor layout, or camera in the Blaze model."));
         return;
     }
 
@@ -177,7 +178,7 @@ void ABlazeRenderGameMode::BeginPlay()
     else UE_LOG(LogBlazeRenderer, Display, TEXT("Waiting for the Blaze project %s on 127.0.0.1:%u."), *ProjectId, Port);
 }
 
-bool ABlazeRenderGameMode::LoadWarehouse(const TSharedPtr<FJsonObject>& Model)
+bool ABlazeRenderGameMode::LoadWorld(const TSharedPtr<FJsonObject>& Model)
 {
     const FJsonObject* Flight = ObjectField(*Model, TEXT("flightStart"));
     const FJsonObject* Environment = Flight ? ObjectField(*Flight, TEXT("environment")) : nullptr;
@@ -356,13 +357,13 @@ void ABlazeRenderGameMode::ReceivePose()
         if (!Receiver->RecvFrom(Buffer, sizeof(Buffer), Read, *Sender) || Read <= 0 || Pending > MaxPacket) continue;
         const FUTF8ToTCHAR Utf8(reinterpret_cast<const ANSICHAR*>(Buffer), Read);
         const TSharedPtr<FJsonObject> Packet = ParseObject(FString(Utf8.Length(), Utf8.Get()));
-        FString Id, WorldId, Session;
+        FString Id, PacketWorldId, Session;
         double Version = 0.0, Step = 0.0, Time = 0.0;
         FVector Position;
         FQuat Rotation;
         if (!Packet || !Packet->TryGetNumberField(TEXT("version"), Version) || Version != 1.0
             || !Packet->TryGetStringField(TEXT("projectId"), Id) || Id != ProjectId
-            || !Packet->TryGetStringField(TEXT("worldId"), WorldId) || WorldId != TEXT("warehouse")
+            || !Packet->TryGetStringField(TEXT("worldId"), PacketWorldId) || PacketWorldId != WorldId
             || !Packet->TryGetStringField(TEXT("sessionId"), Session) || !ValidSession(Session)) continue;
         const FJsonObject* Diagnostic = ObjectField(*Packet, TEXT("diagnostic"));
         const FJsonObject* State = Diagnostic ? ObjectField(*Diagnostic, TEXT("state")) : nullptr;
@@ -379,6 +380,8 @@ void ABlazeRenderGameMode::ReceivePose()
         if (static_cast<int64>(Step) <= LastStep) continue;
         LastStep = static_cast<int64>(Step);
         NextTime = Time;
+        const TSharedPtr<FJsonObject>* Lidar = nullptr;
+        LastLidar = Packet->TryGetObjectField(TEXT("lidar"), Lidar) && Lidar ? *Lidar : nullptr;
         Aircraft->SetActorLocationAndRotation(ToUnrealPosition(Position), Rotation);
         bUpdated = true;
     }
@@ -444,7 +447,8 @@ void ABlazeRenderGameMode::SaveCapture(double SimTime, int64 Step)
     Metadata->SetNumberField(TEXT("step"), static_cast<double>(Step));
     Metadata->SetStringField(TEXT("sessionId"), SessionId);
     Metadata->SetStringField(TEXT("projectId"), ProjectId);
-    Metadata->SetStringField(TEXT("worldId"), TEXT("warehouse"));
+    Metadata->SetStringField(TEXT("worldId"), WorldId);
+    if (LastLidar.IsValid()) Metadata->SetObjectField(TEXT("lidar"), LastLidar);
     Metadata->SetStringField(TEXT("rgb"), RgbName);
     Metadata->SetStringField(TEXT("depth"), DepthName);
     Metadata->SetStringField(TEXT("depthConvention"), TEXT("camera-forward metres; zero for invalid"));

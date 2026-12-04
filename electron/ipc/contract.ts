@@ -771,6 +771,7 @@ export const Channels = {
   /** Shows a save dialog in main and writes a PNG of the viewport. */
   viewportSavePng: 'viewport:savePng',
   viewportStartSitl: 'viewport:startSitl',
+  viewportOpenUnreal: 'viewport:openUnreal',
   viewportStopSitl: 'viewport:stopSitl',
   viewportSitlStatus: 'viewport:sitlStatus',
   viewportTwinFrame: 'viewport:twinFrame',
@@ -883,8 +884,9 @@ export interface DesktopApi {
   }
   viewport: {
     startSitl(json: string): Promise<IpcResult<null>>
+    openUnreal(capture: boolean): Promise<IpcResult<boolean>>
     stopSitl(): Promise<IpcResult<null>>
-    sitlStatus(): Promise<IpcResult<{ running: boolean; error?: string }>>
+    sitlStatus(): Promise<IpcResult<{ running: boolean; error?: string; unrealOpen: boolean; viewerError?: string }>>
     twinFrame(projectId: string): Promise<IpcResult<TwinFrame | null>>
     saveAutopilotModel(json: string): Promise<IpcResult<{ path: string } | null>>
     /** PNG bytes and a proposed file name; resolves to null when the user cancels. */

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { USER_SPEC_SOURCES, type FieldDef, type SpecValue, type UserSpecSource } from '../../../electron/ipc/component-fields'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { unitsOf, type Unit } from '@/domain/units'
 import { SOURCE_LABELS } from './spec-format'
 
 const control =
-  'h-7 min-w-0 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2 text-[12.5px] text-fg hover:border-fg-subtle/70 focus:border-accent focus:outline-none'
+  'h-7 min-w-0 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2 text-label text-fg hover:border-fg-subtle/70 focus:border-accent focus:outline-none'
 
 /**
  * Inline editor for a value the user enters for one quantity or integer field: a
@@ -70,27 +71,26 @@ export function UserValueEditor({
           className={cn(control, 'num w-24 text-right')}
         />
         {units.length > 0 && (
-          <select aria-label="Unit" data-testid={`${idPrefix}-unit`} value={unit} onChange={(e) => setUnit(e.target.value as Unit)} className={control}>
+          <Select aria-label="Unit" data-testid={`${idPrefix}-unit`} value={unit} onChange={(e) => setUnit(e.target.value as Unit)}>
             {units.map((u) => (
               <option key={u} value={u}>
                 {u}
               </option>
             ))}
-          </select>
+          </Select>
         )}
-        <select
+        <Select
           aria-label="Source"
           data-testid={`${idPrefix}-source`}
           value={source}
           onChange={(e) => setSource(e.target.value as UserSpecSource)}
-          className={control}
         >
           {USER_SPEC_SOURCES.map((s) => (
             <option key={s} value={s}>
               {SOURCE_LABELS[s]}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <input
         aria-label="Condition"
@@ -102,7 +102,7 @@ export function UserValueEditor({
         className={cn(control, 'w-full')}
       />
       {error && (
-        <p role="alert" className="text-[11.5px] text-fault">
+        <p role="alert" className="text-caption text-fault">
           {error}
         </p>
       )}

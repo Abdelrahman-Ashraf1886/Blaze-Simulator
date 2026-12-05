@@ -1,0 +1,140 @@
+import { CircleCheck } from 'lucide-react'
+import type { ComponentProps } from 'react'
+import { Section } from '@/components/section'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { HelpTip } from '@/components/ui/help-tip'
+import { Select } from '@/components/ui/select'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { TWIN_WORLDS, TWIN_WORLD_IDS, type TwinWorldId } from '@/domain/twin-worlds'
+import { LiveGraphs } from '../telemetry/LiveGraphs'
+import { DebugPanel } from './DebugPanel'
+import { FlightBlockerChecklist, FlightSetup } from './FlightSetup'
+import { PixhawkFirmware } from './PixhawkFirmware'
+import { SensorNotice } from './sensors/SensorSection'
+
+const panelTabs = { setup: 'Setup', autopilot: 'Autopilot', recording: 'Recording', debug: 'Debug' } as const
+export type FlightPanelTab = keyof typeof panelTabs
+export const isFlightPanelTab = (value: unknown): value is FlightPanelTab => typeof value === 'string' && Object.hasOwn(panelTabs, value)
+
+const autopilotSensorLabels = {
+  imu: 'IMU',
+  compass: 'Compass',
+  barometer: 'Barometer',
+  gps: 'GPS',
+  positionEstimator: 'Position estimation',
+} as const
+export type AutopilotSensors = Record<keyof typeof autopilotSensorLabels, boolean>
+
+type SidePanelProps = {
+  projectId: string
+  tab: FlightPanelTab
+  onTabChange: (tab: FlightPanelTab) => void
+  setup: ComponentProps<typeof FlightSetup>
+  world: { id?: TwinWorldId; locked: boolean; onChange: (value: string) => void }
+  thrustFactor?: string
+  autopilot: {
+    sensors: AutopilotSensors
+    onSensorChange: (key: keyof AutopilotSensors, checked: boolean) => void
+    exportDisabled: boolean
+    onExport: () => void
+  }
+  recording: {
+    enabled: boolean
+    onChange: (enabled: boolean) => void
+    runBytes?: number
+    totalBytes?: number
+    graphs: ComponentProps<typeof LiveGraphs>
+  }
+  debug: ComponentProps<typeof DebugPanel>
+  alerts: {
+    engineBlock: string | null
+    landingWarning?: string | null
+    startingSitl: boolean
+    sitlError?: string
+    localUnrealError?: string
+    recordingError?: string
+    exportError?: string
+    tuningError: string | null
+    loadingTuning: boolean
+    unsupported?: string[]
+    onRetryTuning: () => void
+    runSensorMode: ComponentProps<typeof SensorNotice>['mode']
+  }
+}
+
+const bytes = (size?: number) => size === undefined ? '—' : `${size.toLocaleString()} B`
+
+export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thrustFactor, autopilot, recording, debug, alerts }: SidePanelProps) {
+  const sensorMode = setup.conditions.sensors?.mode
+  return (
+    <aside aria-label="Flight panel" className="w-full min-w-0 shrink-0 overflow-y-auto border-t border-line bg-chrome px-4 py-3 @min-[800px]:h-full @min-[800px]:w-[min(40%,400px)] @min-[800px]:border-l @min-[800px]:border-t-0">
+      <div className="space-y-2 text-label text-fg-muted empty:hidden">
+        {setup.blockers.length > 0 ? (
+          <FlightBlockerChecklist projectId={projectId} blockers={setup.blockers} onFlightField={() => onTabChange('setup')} />
+        ) : (
+          <p className="flex items-center gap-2 text-ok" data-testid="flight-ready">
+            <CircleCheck className="size-3.5 shrink-0" aria-hidden /> Ready to fly: every value the simulation needs is stated or entered.
+          </p>
+        )}
+        {alerts.engineBlock && <p className="text-warn" data-testid="flight-engine-block">{alerts.engineBlock}</p>}
+        {alerts.landingWarning && <p role="status" className="text-warn" data-testid="flight-terrain-landing-warning">{alerts.landingWarning}</p>}
+        {alerts.startingSitl && <p role="status">Starting ArduCopter. The first launch downloads the Windows runtime.</p>}
+        {alerts.sitlError && <p role="alert" className="whitespace-pre-wrap text-fault">{alerts.sitlError}</p>}
+        {alerts.localUnrealError && <p role="alert" className="text-fault">{alerts.localUnrealError}</p>}
+        {alerts.recordingError && <p role="alert" className="text-fault">Recording stopped: {alerts.recordingError}</p>}
+        {alerts.exportError && <p role="alert" className="text-fault">{alerts.exportError}</p>}
+        {alerts.tuningError ? <p role="alert" className="text-fault">Saved tuning: {alerts.tuningError}{' '}
+          <button className="text-accent" type="button" onClick={alerts.onRetryTuning}>Retry</button>
+        </p> : alerts.loadingTuning ? <p role="status">Loading saved tuning…</p> : null}
+        {alerts.unsupported && alerts.unsupported.length > 0 && (
+          <p className="text-warn" role="status">Attitude hold cannot use these saved overrides: {alerts.unsupported.join(', ')}. Choose a PX4 mode to apply them.</p>
+        )}
+        {setup.locked && alerts.runSensorMode !== sensorMode && <SensorNotice mode={alerts.runSensorMode} compact />}
+      </div>
+      <Tabs value={tab} onValueChange={(value) => { if (isFlightPanelTab(value)) onTabChange(value) }}>
+        <TabsList aria-label="Flight panel" className="gap-2 overflow-x-auto px-0.5">
+          {Object.entries(panelTabs).map(([value, label]) => <TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}
+        </TabsList>
+        <TabsContent value="setup" className="space-y-3 pt-3">
+          <div className="space-y-1 text-label text-fg-muted">
+            <div className="flex items-center gap-2">
+              <label htmlFor="flight-world">World</label>
+              <Select id="flight-world" value={world.id ?? ''} disabled={world.locked} onChange={(event) => world.onChange(event.target.value)}>
+                <option value="">Project environment</option>
+                {TWIN_WORLD_IDS.map((id) => <option key={id} value={id}>{TWIN_WORLDS[id].name}</option>)}
+              </Select>
+            </div>
+            {world.id && <p>{TWIN_WORLDS[world.id].description}</p>}
+          </div>
+          <FlightSetup {...setup} />
+          {thrustFactor && <p className="text-label text-fg-muted" data-testid="thrust-factor">{thrustFactor}</p>}
+        </TabsContent>
+        <TabsContent value="autopilot" className="space-y-3 pt-3 text-label text-fg-muted">
+          <PixhawkFirmware />
+          <Section title="External autopilot sensors" actions={<HelpTip topic="External autopilot sensors">
+            Match the sensors connected to the simulated Pixhawk. Waypoints in this profile require an IMU, compass, GPS and position estimation.
+          </HelpTip>}>
+            <fieldset className="mb-3 flex flex-wrap gap-x-3 gap-y-1">
+              <legend className="sr-only">Sensors available to PX4 or ArduPilot</legend>
+              {(Object.keys(autopilotSensorLabels) as (keyof AutopilotSensors)[]).map((key) => (
+                <Checkbox key={key} labelClassName="gap-1.5" checked={autopilot.sensors[key]}
+                  onChange={(event) => autopilot.onSensorChange(key, event.target.checked)}>{autopilotSensorLabels[key]}</Checkbox>
+              ))}
+            </fieldset>
+            <Button size="sm" disabled={autopilot.exportDisabled} onClick={autopilot.onExport}>Export autopilot model</Button>
+          </Section>
+        </TabsContent>
+        <TabsContent value="recording" className="space-y-3 pt-3 text-label text-fg-muted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Checkbox checked={recording.enabled} onChange={(event) => recording.onChange(event.target.checked)}>Record runs</Checkbox>
+            <span>This run <span className="num">{bytes(recording.runBytes)}</span></span>
+            <span>On disk <span className="num">{bytes(recording.totalBytes)}</span></span>
+          </div>
+          {tab === 'recording' && <LiveGraphs {...recording.graphs} />}
+        </TabsContent>
+        <TabsContent value="debug" className="pt-3"><DebugPanel {...debug} /></TabsContent>
+      </Tabs>
+    </aside>
+  )
+}

@@ -3,6 +3,8 @@ import type { Wire } from '../../../electron/ipc/contract'
 import { cn } from '@/lib/utils'
 import { COPPER_ALPHA_20C, COPPER_RESISTIVITY_20C, DEFAULT_LOAD_CASE, calculate, type Calc, type LoadCase } from '@/domain/electrical'
 import type { WiringPart } from '@/domain/wiring'
+import { HelpTip } from '@/components/ui/help-tip'
+import { Select } from '@/components/ui/select'
 
 /** "15.86" with its unit, or a dash whose tooltip says what is missing. */
 function Value({ c, unit, scale = 1, digits = 3, testId }: { c: Calc; unit: string; scale?: number; digits?: number; testId?: string }) {
@@ -43,10 +45,10 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="calculations">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line px-3 py-2 text-[12.5px]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line px-3 py-2 text-label">
         <label className="flex items-center gap-1.5 text-fg-muted">
           Load case
-          <select
+          <Select
             aria-label="Load case"
             data-testid="load-mode"
             value={load.mode}
@@ -57,11 +59,10 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                 motorCurrentA: e.target.value === 'fixed' ? Number(currentText) : undefined,
               })
             }
-            className="h-7 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-fg"
           >
             <option value="max">Each motor at its stated maximum current</option>
             <option value="fixed">Each motor at a current I enter</option>
-          </select>
+          </Select>
         </label>
         {load.mode === 'fixed' && (
           <label className="flex items-center gap-1.5 text-fg-muted">
@@ -85,7 +86,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
         )}
         <label className="flex items-center gap-1.5 text-fg-muted">
           Battery
-          <select
+          <Select
             aria-label="Battery state"
             data-testid="load-battery"
             value={load.battery}
@@ -95,33 +96,47 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                 battery: e.target.value as LoadCase['battery'],
               })
             }
-            className="h-7 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-fg"
           >
             <option value="nominal">Nominal voltage</option>
             <option value="full">Full charge</option>
-          </select>
+          </Select>
         </label>
         <label className="flex items-center gap-1.5 text-fg-muted">
           Conductor
-          <select
+          <Select
             aria-label="Conductor temperature"
             data-testid="load-temp"
             value={load.conductorTempC}
             onChange={(e) => setLoad({ ...load, conductorTempC: Number(e.target.value) })}
-            className="h-7 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-fg"
           >
             {[20, 40, 60, 80].map((t) => (
               <option key={t} value={t}>
                 {t} °C
               </option>
             ))}
-          </select>
+          </Select>
         </label>
+        {!r.problem && r.battery && (
+          <HelpTip topic="Calculation method" className="ml-auto">
+            <div className="space-y-1.5 leading-snug" data-testid="calc-method">
+              <p>Steady state. Motor currents are DC supply currents; ESC losses and the avionics are not included. The current in a cable is the sum of the loads downstream.</p>
+              <p>
+                Cable: <span className="num text-fg">R = ρ(T)·2L/A</span> (both conductors), <span className="num text-fg">ρ(T) = ρ₂₀·(1 + α₂₀·(T − 20 °C))</span>, copper{' '}
+                <span className="num text-fg">ρ₂₀ = {(COPPER_RESISTIVITY_20C * 1e8).toFixed(4)}×10⁻⁸ Ω·m</span>, <span className="num text-fg">α₂₀ = {COPPER_ALPHA_20C} K⁻¹</span> (IEC 60028,
+                annealed copper). A from AWG per ASTM B258. <span className="num text-fg">ΔV = I·R</span>, <span className="num text-fg">P = I²·R</span>.
+              </p>
+              <p>
+                Battery: <span className="num text-fg">V = V_oc − I·R_int</span>, loss <span className="num text-fg">I²·R_int</span>, with the pack&apos;s stated internal resistance. Motor-phase
+                and signal cables are not calculated: phase currents depend on commutation (Phase 4).
+              </p>
+            </div>
+          </HelpTip>
+        )}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
         {r.problem ? (
-          <p className="py-3 text-[12.5px] text-fg-subtle" data-testid="calc-problem">
+          <p className="py-3 text-label text-fg-subtle" data-testid="calc-problem">
             {r.problem}
           </p>
         ) : (
@@ -153,7 +168,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                     onClick={() => onSelectPart(x.partId)}
                     data-testid="calc-rating"
                     data-within={String(x.within)}
-                    className="flex w-full items-baseline justify-between gap-2 border-b border-line/60 py-1 text-left text-[12px] hover:bg-hover/50"
+                    className="flex w-full items-baseline justify-between gap-2 border-b border-line/60 py-1 text-left text-label hover:bg-hover/50"
                   >
                     <span className="min-w-0 truncate text-fg-muted">
                       {x.name} · {x.what}
@@ -214,7 +229,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
 
               {reasons(all).length > 0 && (
                 <Block title="Not calculated">
-                  <ul className="text-[12px] text-fg-muted" data-testid="calc-missing">
+                  <ul className="text-label text-fg-muted" data-testid="calc-missing">
                     {reasons(all).map((x) => (
                       <li key={x} className="border-b border-line/60 py-1">
                         {x}
@@ -224,20 +239,6 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                 </Block>
               )}
 
-              <Block title="Method">
-                <div className="space-y-1.5 text-[12px] leading-snug text-fg-muted" data-testid="calc-method">
-                  <p>Steady state. Motor currents are DC supply currents; ESC losses and the avionics are not included. The current in a cable is the sum of the loads downstream.</p>
-                  <p>
-                    Cable: <span className="num text-fg">R = ρ(T)·2L/A</span> (both conductors), <span className="num text-fg">ρ(T) = ρ₂₀·(1 + α₂₀·(T − 20 °C))</span>, copper{' '}
-                    <span className="num text-fg">ρ₂₀ = {(COPPER_RESISTIVITY_20C * 1e8).toFixed(4)}×10⁻⁸ Ω·m</span>, <span className="num text-fg">α₂₀ = {COPPER_ALPHA_20C} K⁻¹</span> (IEC 60028,
-                    annealed copper). A from AWG per ASTM B258. <span className="num text-fg">ΔV = I·R</span>, <span className="num text-fg">P = I²·R</span>.
-                  </p>
-                  <p>
-                    Battery: <span className="num text-fg">V = V_oc − I·R_int</span>, loss <span className="num text-fg">I²·R_int</span>, with the pack&apos;s stated internal resistance. Motor-phase
-                    and signal cables are not calculated: phase currents depend on commutation (Phase 4).
-                  </p>
-                </div>
-              </Block>
             </div>
           )
         )}
@@ -249,7 +250,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
 function Block({ title, wide, children }: { title: string; wide?: boolean; children: ReactNode }) {
   return (
     <section className={cn('min-w-0', wide && 'col-span-full')}>
-      <h3 className="mb-1 border-b border-line pb-1 text-[12.5px] font-semibold">{title}</h3>
+      <h3 className="mb-1 border-b border-line pb-1 text-label font-semibold">{title}</h3>
       {children}
     </section>
   )
@@ -257,7 +258,7 @@ function Block({ title, wide, children }: { title: string; wide?: boolean; child
 
 function KV({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-line/60 py-1 text-[12px]">
+    <div className="flex items-baseline justify-between gap-3 border-b border-line/60 py-1 text-label">
       <span className="min-w-0 truncate text-fg-muted">{label}</span>
       {children}
     </div>
@@ -267,7 +268,7 @@ function KV({ label, children }: { label: string; children: ReactNode }) {
 function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-[12px] [&_td]:whitespace-nowrap [&_td+td]:pl-2">
+      <table className="w-full text-label [&_td]:whitespace-nowrap [&_td+td]:pl-2">
         <thead>
           <tr className="border-b border-line text-fg-subtle">
             {head.map((h, i) => (

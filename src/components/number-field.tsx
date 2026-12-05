@@ -40,7 +40,7 @@ export function NumberField<T>({
   return (
     <div className="border-b border-line/60 py-1.5">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={id} className="min-w-0 truncate text-[12.5px] text-fg-muted">
+        <label htmlFor={id} className="min-w-0 truncate text-label text-fg-muted">
           {label}
         </label>
         <div
@@ -75,7 +75,7 @@ export function NumberField<T>({
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-1 text-right text-[11.5px] text-fault">
+        <p role="alert" className="mt-1 text-right text-caption text-fault">
           {error}
         </p>
       )}

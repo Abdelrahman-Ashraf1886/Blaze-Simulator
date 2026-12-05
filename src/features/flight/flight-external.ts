@@ -1,0 +1,154 @@
+import type { RefObject } from 'react'
+import type { AssemblyDocument } from '../../../electron/ipc/contract'
+import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
+import { getApi, unwrap } from '@/services/api'
+import type { FrameGeometry } from '@/three/frame-geometry'
+import type { AutopilotSensors } from './FlightSidePanel'
+import { cameraMount } from './camera-view'
+import type { flightGate, PayloadResult } from './readiness'
+
+type ExternalActionState = {
+  projectId: string
+  doc: AssemblyDocument
+  geo: FrameGeometry
+  payload: PayloadResult
+  gate: ReturnType<typeof flightGate>
+  worldId?: TwinWorldId
+  autopilotSensors: AutopilotSensors
+  exporting: boolean
+  startingSitl: boolean
+  ownsSitl: RefObject<boolean>
+  ownsLocalUnreal: RefObject<boolean>
+  setExportPending: (pending: boolean) => void
+  setExportError: (error: string | undefined) => void
+  setStartingSitl: (starting: boolean) => void
+  setSitlError: (error: string | undefined) => void
+  setManagedSitl: (managed: boolean) => void
+  setOpeningLocalUnreal: (opening: boolean) => void
+  setLocalUnrealOpen: (open: boolean) => void
+  setLocalUnrealError: (error: string | undefined) => void
+}
+
+export function flightExternalActions({ projectId, doc, geo, payload, gate, worldId, autopilotSensors, exporting, startingSitl,
+  ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
+  setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError }: ExternalActionState) {
+  const world = worldId ? TWIN_WORLDS[worldId] : undefined
+  const autopilotModel = () => {
+    if (!gate.ok || !payload.ok) return
+    const { vehicle, propulsion, aero } = payload.payload
+    const { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff } = gate.input
+    const mountedCamera = doc.parts.map((part) => cameraMount(doc, geo, part)).find(Boolean)
+    return {
+      vehicleLoad: { vehicle, propulsion, aero },
+      flightStart: { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff },
+      motorChannels: vehicle.motors.map((_, index) => index + 1),
+      sensorProfile: autopilotSensors,
+      twinProjectId: projectId,
+      ...(worldId && { twinWorldId: worldId }),
+      visualization: {
+        camera: mountedCamera ?? { positionM: [doc.frame.motorDiagonal * 0.65, 0, 0.09], quaternion: [0, 0, 0, 1], fovDeg: 60 },
+        ...(world && {
+          groundColor: world.groundColor,
+          obstacleColors: Object.fromEntries(world.props.map(({ obstacle, color }) => [obstacle.id, color])),
+          markings: world.markings,
+        }),
+      },
+    }
+  }
+  const exportAutopilotModel = async () => {
+    const model = autopilotModel()
+    if (!model || exporting) return
+    setExportPending(true)
+    setExportError(undefined)
+    try {
+      unwrap(await getApi().viewport.saveAutopilotModel(JSON.stringify(model) + '\n'))
+    } catch (error) {
+      setExportError(error instanceof Error ? error.message : 'Could not export the autopilot model.')
+    } finally {
+      setExportPending(false)
+    }
+  }
+  const startSitl = async () => {
+    const model = autopilotModel()
+    if (!model || startingSitl) return
+    if (!model.sensorProfile.imu) {
+      setSitlError('Enable the simulated Pixhawk IMU in External autopilot sensors. ArduCopter needs it to start.')
+      return
+    }
+    const channels = model.vehicleLoad.vehicle.motors.map(({ position: [forward, left], spin }) => {
+      if (Math.abs(forward) < 1e-5 || Math.abs(left) < 1e-5) return 0
+      const channel = forward > 0 ? (left > 0 ? 3 : 1) : (left > 0 ? 2 : 4)
+      return spin === (channel <= 2 ? 'ccw' : 'cw') ? channel : 0
+    })
+    if (channels.length !== 4 || channels.includes(0) || new Set(channels).size !== 4) {
+      setSitlError('One-click SITL requires a Quad X with the standard ArduCopter motor rotation directions.')
+      return
+    }
+    setSitlError(undefined)
+    setStartingSitl(true)
+    ownsSitl.current = true
+    try {
+      unwrap(await getApi().viewport.startSitl(JSON.stringify({ ...model, motorChannels: channels })))
+      if (ownsSitl.current) {
+        setManagedSitl(true)
+      }
+    } catch (error) {
+      ownsSitl.current = false
+      setSitlError(error instanceof Error ? error.message : 'Could not start SITL.')
+    } finally {
+      setStartingSitl(false)
+    }
+  }
+  const openLocalUnreal = async () => {
+    const model = autopilotModel()
+    if (!model || !worldId) return
+    setLocalUnrealError(undefined)
+    setOpeningLocalUnreal(true)
+    ownsLocalUnreal.current = true
+    try {
+      const opened = unwrap(await getApi().viewport.openUnreal(false, JSON.stringify(model)))
+      if (opened && !ownsLocalUnreal.current) void getApi().viewport.closeLocalUnreal()
+      else setLocalUnrealOpen(opened)
+    } catch (error) {
+      setLocalUnrealError(error instanceof Error ? error.message : 'Could not open the Unreal viewer.')
+    } finally {
+      setOpeningLocalUnreal(false)
+    }
+  }
+  return { exportAutopilotModel, startSitl, openLocalUnreal }
+}
+
+export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error: string | undefined) => void) {
+  let active = true
+  const timer = setInterval(() => {
+    void getApi().viewport.localUnrealStatus().then((result) => {
+      if (!active) return
+      const status = unwrap(result)
+      onOpen(status.open)
+      onError(status.error)
+    }).catch((error) => { if (active) onError(String(error)) })
+  }, 750)
+  return () => { active = false; clearInterval(timer) }
+}
+
+export function pollTwinSession(projectId: string, dismissedSession: RefObject<string | undefined>,
+  waitForExternalIdle: RefObject<boolean>, onSession: (session: string) => void) {
+  let active = true
+  let timer: ReturnType<typeof setTimeout>
+  const poll = async () => {
+    try {
+      const packet = unwrap(await getApi().viewport.twinFrame(projectId))
+      if (!active) return
+      if (!packet) waitForExternalIdle.current = false
+      if (!waitForExternalIdle.current && packet && packet.sessionId !== dismissedSession.current) {
+        onSession(packet.sessionId)
+        return
+      }
+    } catch {
+      // A disconnected external viewer must not interrupt the local simulator.
+    }
+    if (active) timer = setTimeout(() => void poll(), 500)
+  }
+  void poll()
+  return () => { active = false; clearTimeout(timer) }
+}

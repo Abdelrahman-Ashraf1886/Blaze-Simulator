@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { createProject, launchApp, trackErrors, setWorkshopSection } from './helpers'
 
 let userData: string
 let app: ElectronApplication | undefined
@@ -45,6 +45,7 @@ test('Hex X: add and drop a prop onto the mount motor; refuse an empty mount and
   await page.getByTestId('recent-projects').getByRole('link', { name: 'Prop mount hex' }).click()
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
   // At 135 mm adjacent spacing, a bare-mount 254 mm disc intersects the next motor.
+  await setWorkshopSection(page, 'Frame')
   await commit(page, 'frame-motorDiagonal', '270')
   await page.getByTestId('mount-motor-3').click()
   await add(page, 'Propeller')
@@ -68,6 +69,7 @@ test('Hex X: add and drop a prop onto the mount motor; refuse an empty mount and
   await expect(page.getByLabel('Attached to').locator('option:checked')).toHaveText('Motor 3')
   await expect(page.getByTestId('part-pos-z')).toHaveValue('19')
   await expect(page.getByTestId('placement-error')).toHaveCount(0)
+  await setWorkshopSection(page, 'Checks')
   await expect(page.locator('[data-testid=finding][data-rule=interference][data-severity=error]')).toHaveCount(0)
 
   // One undo removes only the new prop. Dropping it on the mount uses the same rule.

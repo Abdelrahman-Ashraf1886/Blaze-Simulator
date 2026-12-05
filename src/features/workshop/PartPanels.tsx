@@ -9,12 +9,14 @@ import {
   Fan,
   Footprints,
   Gauge,
+  Info,
   Package,
   Satellite,
   Trash2,
   X,
   type LucideIcon,
 } from 'lucide-react'
+import * as Popover from '@radix-ui/react-popover'
 import { useState, type ReactNode } from 'react'
 import {
   CAMERA_FOV_DEG,
@@ -49,10 +51,13 @@ import {
 import { useAssembly } from './assembly-store'
 import { useAssets } from './asset-store'
 import { toMm } from './frame-values'
-import { ModelImport, Segmented, formatSize } from './ModelImport'
+import { Segmented, SegmentButton } from '@/components/ui/toolbar'
+import { Select } from '@/components/ui/select'
+import { ModelImport, formatSize } from './ModelImport'
 import { UNIT_LABELS } from '@/three/model-units'
 import { useComponents } from '@/stores/components'
-import { CATEGORY_LABELS, COMPONENT_FIELDS, isOverridable, type Component, type SpecReference, type SpecSource, type SpecValue } from '../../../electron/ipc/component-fields'
+import { CATEGORY_LABELS, COMPONENT_FIELDS, isOverridable, type Component, type Provenance, type QuantityValue, type SpecValue } from '../../../electron/ipc/component-fields'
+import { HelpTip } from '@/components/ui/help-tip'
 import { SOURCE_LABELS, formatNumber, formatReference, formatValue } from '../components/spec-format'
 import {
   KIND_CATEGORIES,
@@ -154,7 +159,7 @@ export function PartLibrary({ doc, geo, frameTop }: { doc: AssemblyDocument; geo
                 useWorkshopView.getState().setLibraryDrag(null)
                 useWorkshopView.getState().setSnapTarget(null)
               }}
-              className="flex h-8 items-center gap-2 rounded-[var(--radius-sm)] border border-line px-2 text-left text-[12.5px] text-fg-muted hover:border-line-strong hover:bg-hover hover:text-fg"
+              className="flex h-8 items-center gap-2 rounded-[var(--radius-sm)] border border-line px-2 text-left text-label text-fg-muted hover:border-line-strong hover:bg-hover hover:text-fg"
             >
               <Icon className="size-3.5 shrink-0" strokeWidth={1.75} />
               <span className="truncate">{PART_LABELS[kind]}</span>
@@ -163,12 +168,12 @@ export function PartLibrary({ doc, geo, frameTop }: { doc: AssemblyDocument; geo
         })}
       </div>
       {note && (
-        <p role="alert" data-testid="placement-error" className="mt-1.5 text-[12px] leading-relaxed text-fault">
+        <p role="alert" data-testid="placement-error" className="mt-1.5 text-label leading-relaxed text-fault">
           {note}
         </p>
       )}
       <ModelImport target={target} frameTop={frameTop} geo={geo} />
-      <p className="mt-2 text-[12px] text-fg-subtle" data-testid="add-target">
+      <p className="mt-2 text-label text-fg-subtle" data-testid="add-target">
         Adds to {targetLabel(geo, doc, target)}, or drag onto a mount. New parts start with a placeholder shape and no mass.
       </p>
     </div>
@@ -181,7 +186,7 @@ export function AssemblyTree({ doc, geo }: { doc: AssemblyDocument; geo: FrameGe
   const selection = useWorkshopView((s) => s.selection)
   const components = useComponentIndex()
   if (doc.parts.length === 0) {
-    return <p className="border-t border-line py-3 text-[12.5px] text-fg-subtle">No parts yet.</p>
+    return <p className="border-t border-line py-3 text-label text-fg-subtle">No parts yet.</p>
   }
   const mountIds = new Set([...geo.motors.map((m) => m.id), ...geo.plates.map((p) => p.id)])
   const childrenOf = (parentId: string) => doc.parts.filter((p) => p.parentId === parentId)
@@ -200,12 +205,12 @@ export function AssemblyTree({ doc, geo }: { doc: AssemblyDocument; geo: FrameGe
           onClick={() => useWorkshopView.getState().selectPart(p.id)}
           style={{ paddingLeft: 8 + depth * 14 }}
           className={cn(
-            'flex w-full items-center gap-2 rounded-[var(--radius-sm)] py-1 pr-2 text-left text-[12.5px] hover:bg-hover/60',
+            'flex w-full items-center gap-2 rounded-[var(--radius-sm)] py-1 pr-2 text-left text-label hover:bg-hover/60',
             selection?.kind === 'part' && selection.id === p.id ? 'bg-hover text-fg' : 'text-fg-muted',
           )}
         >
           <span className="min-w-0 flex-1 truncate">{p.name}</span>
-          {effectiveMass(p, components) === null && <span className="shrink-0 text-[11px] text-fg-subtle">no mass</span>}
+          {effectiveMass(p, components) === null && <span className="shrink-0 text-caption text-fg-subtle">no mass</span>}
         </button>
         {childrenOf(p.id).length > 0 && <ul>{rows(childrenOf(p.id), depth + 1)}</ul>}
       </li>
@@ -222,14 +227,14 @@ export function AssemblyTree({ doc, geo }: { doc: AssemblyDocument; geo: FrameGe
         if (parts.length === 0) return null
         return (
           <div key={g.id} className="py-1">
-            <div className="px-2 py-0.5 text-[11.5px] text-fg-subtle">{g.label}</div>
+            <div className="px-2 py-0.5 text-caption text-fg-subtle">{g.label}</div>
             <ul>{rows(parts, 0)}</ul>
           </div>
         )
       })}
       {roots(null).length > 0 && (
         <div className="py-1">
-          <div className="px-2 py-0.5 text-[11.5px] text-fg-subtle">Free</div>
+          <div className="px-2 py-0.5 text-caption text-fg-subtle">Free</div>
           <ul>{rows(roots(null), 0)}</ul>
         </div>
       )}
@@ -290,185 +295,199 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
       }
     >
       {note && (
-        <p role="alert" data-testid="placement-error-inspector" className="mb-2 text-[12px] leading-relaxed text-fault">
+        <p role="alert" data-testid="placement-error-inspector" className="mb-2 text-label leading-relaxed text-fault">
           {note}
         </p>
       )}
-      <div className="border-t border-line">
-        <NameField key={`name:${part.name}`} part={part} />
-        <Row label="Kind">
-          <select
-            aria-label="Kind"
-            value={part.kind}
-            onChange={(e) => {
-              const kind = e.target.value as PartKind
-              // A link that does not fit the new kind is removed in the same step.
-              const keep = !!linked && KIND_CATEGORIES[kind].includes(linked.category)
-              set(`Change ${part.name} kind`, { kind, ...(part.componentId && !keep ? { componentId: null } : {}) })
-            }}
-            className="h-7 w-[150px] rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-[12.5px] text-fg"
-          >
-            {PART_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {PART_LABELS[k]}
-              </option>
-            ))}
-          </select>
-        </Row>
-        <Row label="Attached to">
-          <select
-            aria-label="Attached to"
-            value={attachedTo}
-            onChange={(e) => {
-              const v = e.target.value
-              const target: AttachTarget =
-                v === 'none' ? { kind: 'none' } : v.startsWith('mount:') ? { kind: 'mount', id: v.slice(6) } : { kind: 'part', id: v.slice(5) }
-              attachPlaced(`Attach ${part.name}`, geo, id, (d) => attach(d, geo, id, target, assets, shapeOf))
-            }}
-            className="h-7 w-[150px] rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-[12.5px] text-fg"
-          >
-            <option value="none">Nothing (free)</option>
-            <optgroup label="Frame">
-              {geo.motors.map((m) => (
-                <option key={m.id} value={`mount:${m.id}`}>
-                  Motor {m.number} mount
+      <Section title="Identity" collapsible persistKey="workshop.inspector.identity">
+        <div className="border-t border-line">
+          <NameField key={`name:${part.name}`} part={part} />
+          <Row label="Kind">
+            <Select
+              aria-label="Kind"
+              value={part.kind}
+              onChange={(e) => {
+                const kind = e.target.value as PartKind
+                // A link that does not fit the new kind is removed in the same step.
+                const keep = !!linked && KIND_CATEGORIES[kind].includes(linked.category)
+                set(`Change ${part.name} kind`, { kind, ...(part.componentId && !keep ? { componentId: null } : {}) })
+              }}
+              className="w-[150px]"
+            >
+              {PART_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {PART_LABELS[k]}
                 </option>
               ))}
-              {geo.plates.map((p) => (
-                <option key={p.id} value={`mount:${p.id}`}>
-                  {p.name}
-                </option>
-              ))}
-            </optgroup>
-            {attachableParts(doc, id).length > 0 && (
-              <optgroup label="Parts">
-                {attachableParts(doc, id).map((p) => (
-                  <option key={p.id} value={`part:${p.id}`}>
+            </Select>
+          </Row>
+          <Row label="Attached to">
+            <Select
+              aria-label="Attached to"
+              value={attachedTo}
+              onChange={(e) => {
+                const v = e.target.value
+                const target: AttachTarget =
+                  v === 'none' ? { kind: 'none' } : v.startsWith('mount:') ? { kind: 'mount', id: v.slice(6) } : { kind: 'part', id: v.slice(5) }
+                attachPlaced(`Attach ${part.name}`, geo, id, (d) => attach(d, geo, id, target, assets, shapeOf))
+              }}
+              className="w-[150px]"
+            >
+              <option value="none">Nothing (free)</option>
+              <optgroup label="Frame">
+                {geo.motors.map((m) => (
+                  <option key={m.id} value={`mount:${m.id}`}>
+                    Motor {m.number} mount
+                  </option>
+                ))}
+                {geo.plates.map((p) => (
+                  <option key={p.id} value={`mount:${p.id}`}>
                     {p.name}
                   </option>
                 ))}
               </optgroup>
-            )}
-          </select>
-        </Row>
-        <ComponentRow part={part} linked={linked} options={linkableComponents(part.kind, library)} geo={geo} />
-      </div>
+              {attachableParts(doc, id).length > 0 && (
+                <optgroup label="Parts">
+                  {attachableParts(doc, id).map((p) => (
+                    <option key={p.id} value={`part:${p.id}`}>
+                      {p.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </Select>
+          </Row>
+          <ComponentRow part={part} linked={linked} options={linkableComponents(part.kind, library)} geo={geo} />
+        </div>
+      </Section>
 
-      <SubHeading>Shape</SubHeading>
-      <div className="border-t border-line">
-        {part.shape.type === 'model' ? (
-          <ModelFields part={part} shape={part.shape} />
-        ) : linked && linkedSize ? (
-          <LinkedSize component={linked} shape={linkedSize} />
-        ) : (
-          <>
-            <Row label="Type">
-              <Segmented
-                label="Shape type"
-                value={part.shape.type}
-                options={[
-                  { value: 'box', label: 'Box' },
-                  { value: 'cylinder', label: 'Cylinder' },
-                ]}
-                onChange={(t) => set(`Change ${part.name} shape`, { shape: convertShape(part.shape, t) })}
-              />
-            </Row>
-            <ShapeFields part={part} geo={geo} />
-          </>
-        )}
-        <Row label="Size X × Y × Z">
-          <span className="num text-[12.5px]" data-testid="part-size">
-            {(() => {
-              const e = shapeExtent(effectiveShape(part, components), assets)
-              return e ? `${formatSize(e)} mm` : 'unknown'
-            })()}
-          </span>
-        </Row>
-      </div>
+      <Section title="Shape" collapsible persistKey="workshop.inspector.shape" className="mt-2">
+        <div className="border-t border-line">
+          {part.shape.type === 'model' ? (
+            <ModelFields part={part} shape={part.shape} />
+          ) : linked && linkedSize ? (
+            <LinkedSize component={linked} shape={linkedSize} />
+          ) : (
+            <>
+              <Row label="Type">
+                <Segmented label="Shape type">
+                  {(['box', 'cylinder'] as const).map((type) => (
+                    <SegmentButton
+                      key={type}
+                      className="px-2.5"
+                      pressed={part.shape.type === type}
+                      onClick={() => set(`Change ${part.name} shape`, { shape: convertShape(part.shape, type) })}
+                    >
+                      {type === 'box' ? 'Box' : 'Cylinder'}
+                    </SegmentButton>
+                  ))}
+                </Segmented>
+              </Row>
+              <ShapeFields part={part} geo={geo} />
+            </>
+          )}
+          <Row label="Size X × Y × Z">
+            <span className="num text-label" data-testid="part-size">
+              {(() => {
+                const e = shapeExtent(effectiveShape(part, components), assets)
+                return e ? `${formatSize(e)} mm` : 'unknown'
+              })()}
+            </span>
+          </Row>
+        </div>
+      </Section>
 
       {part.kind === 'camera' && (
-        <NumberField key={`${id}:${part.cameraFovDeg}`} id="part-camera-fov" label="Vertical field of view"
-          initial={part.cameraFovDeg === undefined ? '' : String(part.cameraFovDeg)} unit="°" placeholder="Unset"
-          parse={(text) => {
-            if (text.trim() === '') return { ok: true, value: undefined }
-            const value = Number(text.trim().replace(',', '.'))
-            return value > CAMERA_FOV_DEG.min && value < CAMERA_FOV_DEG.max
-              ? { ok: true, value }
-              : { ok: false, message: 'Enter an angle between 0° and 180° (exclusive)' }
-          }}
-          onCommit={(cameraFovDeg) => set(`Set vertical FOV on ${part.name}`, { cameraFovDeg })} />
+        <Section title="Camera" collapsible persistKey="workshop.inspector.camera" className="mt-2">
+          <NumberField key={`${id}:${part.cameraFovDeg}`} id="part-camera-fov" label="Vertical field of view"
+            initial={part.cameraFovDeg === undefined ? '' : String(part.cameraFovDeg)} unit="°" placeholder="Unset"
+            parse={(text) => {
+              if (text.trim() === '') return { ok: true, value: undefined }
+              const value = Number(text.trim().replace(',', '.'))
+              return value > CAMERA_FOV_DEG.min && value < CAMERA_FOV_DEG.max
+                ? { ok: true, value }
+                : { ok: false, message: 'Enter an angle between 0° and 180° (exclusive)' }
+            }}
+            onCommit={(cameraFovDeg) => set(`Set vertical FOV on ${part.name}`, { cameraFovDeg })} />
+        </Section>
       )}
-      <SubHeading>Placement · relative to {relativeTo}</SubHeading>
-      <div className="border-t border-line">
-        {(['X', 'Y', 'Z'] as const).map((axis, i) => (
-          <NumberField
-            key={`pos${axis}:${part.position[i]}`}
-            id={`part-pos-${axis.toLowerCase()}`}
-            label={`Position ${axis}`}
-            initial={toMm(part.position[i]!)}
-            unit="mm"
-            parse={coordMm}
-            onCommit={(mm) => {
-              const position = [...part.position] as [number, number, number]
-              position[i] = mm / 1000
-              set(`Move ${part.name}`, { position })
-            }}
-          />
-        ))}
-        {(['X', 'Y', 'Z'] as const).map((axis, i) => (
-          <NumberField
-            key={`rot${axis}:${part.rotation.join(',')}`}
-            id={`part-rot-${axis.toLowerCase()}`}
-            label={`Rotation ${axis}`}
-            initial={String(Math.round(euler[i]! * 10) / 10)}
-            unit="°"
-            parse={angleDeg}
-            onCommit={(deg) => {
-              const next = [...euler] as [number, number, number]
-              next[i] = deg
-              set(`Rotate ${part.name}`, { rotation: fromEulerDeg(next) })
-            }}
-          />
-        ))}
-      </div>
+      <Section title="Placement" collapsible persistKey="workshop.inspector.placement" className="mt-2" summary={relativeTo}>
+        <p className="mb-1 truncate text-label text-fg-subtle" title={`Relative to ${relativeTo}`}>Relative to {relativeTo}</p>
+        <div className="border-t border-line">
+          {(['X', 'Y', 'Z'] as const).map((axis, i) => (
+            <NumberField
+              key={`pos${axis}:${part.position[i]}`}
+              id={`part-pos-${axis.toLowerCase()}`}
+              label={`Position ${axis}`}
+              initial={toMm(part.position[i]!)}
+              unit="mm"
+              parse={coordMm}
+              onCommit={(mm) => {
+                const position = [...part.position] as [number, number, number]
+                position[i] = mm / 1000
+                set(`Move ${part.name}`, { position })
+              }}
+            />
+          ))}
+          {(['X', 'Y', 'Z'] as const).map((axis, i) => (
+            <NumberField
+              key={`rot${axis}:${part.rotation.join(',')}`}
+              id={`part-rot-${axis.toLowerCase()}`}
+              label={`Rotation ${axis}`}
+              initial={String(Math.round(euler[i]! * 10) / 10)}
+              unit="°"
+              parse={angleDeg}
+              onCommit={(deg) => {
+                const next = [...euler] as [number, number, number]
+                next[i] = deg
+                set(`Rotate ${part.name}`, { rotation: fromEulerDeg(next) })
+              }}
+            />
+          ))}
+        </div>
+      </Section>
 
-      <SubHeading>Mass</SubHeading>
-      <div className="border-t border-line">
-        {mass?.from === 'component' && linked && mass.spec ? (
-          <LinkedMass component={linked} massKg={mass.valueKg} own={part.mass?.valueKg ?? null} spec={mass.spec} />
-        ) : (
-          <>
-        <NumberField
-          key={`mass:${part.mass?.valueKg ?? 'none'}`}
-          id="part-mass"
-          label="Mass"
-          initial={part.mass ? String(Math.round(part.mass.valueKg * 1e4) / 10) : ''}
-          placeholder="not set"
-          unit="g"
-          parse={massG}
-          onCommit={(g) =>
-            set(g === null ? `Clear ${part.name} mass` : `Set ${part.name} mass`, {
-              mass: g === null ? null : { valueKg: g / 1000, source: 'user' },
-            })
-          }
-        />
-        <p className="mt-1.5 text-[12px] text-fg-subtle">
-          {part.mass
-            ? 'Entered by you.'
-            : linked
-              ? 'The linked component states no mass. Enter a measured value here.'
-              : 'Not set. Leave empty until you have a measured or datasheet value.'}
-        </p>
-          </>
-        )}
-      </div>
+      <Section title="Mass" collapsible persistKey="workshop.inspector.mass" className="mt-2">
+        <div className="border-t border-line">
+          {mass?.from === 'component' && linked && mass.spec ? (
+            <LinkedMass component={linked} massKg={mass.valueKg} own={part.mass?.valueKg ?? null} spec={mass.spec} />
+          ) : (
+            <div className={cn('relative', part.mass && 'pr-6')}>
+              <NumberField
+                key={`mass:${part.mass?.valueKg ?? 'none'}`}
+                id="part-mass"
+                label="Mass"
+                initial={part.mass ? String(Math.round(part.mass.valueKg * 1e4) / 10) : ''}
+                placeholder="not set"
+                unit="g"
+                parse={massG}
+                onCommit={(g) =>
+                  set(g === null ? `Clear ${part.name} mass` : `Set ${part.name} mass`, {
+                    mass: g === null ? null : { valueKg: g / 1000, source: 'user' },
+                  })
+                }
+              />
+              {part.mass ? (
+                <div className="absolute right-0 top-2.5">
+                  <SourceTip field="Mass">Entered by you.</SourceTip>
+                </div>
+              ) : (
+                <p className="mt-1.5 text-label text-fg-subtle">{linked
+                  ? 'The linked component states no mass. Enter a measured value here.'
+                  : 'Not set. Leave empty until you have a measured or datasheet value.'}</p>
+              )}
+            </div>
+          )}
+        </div>
+      </Section>
 
       {part.componentId && components[part.componentId] && (
         <LinkedSpecs part={part} component={components[part.componentId]!} set={set} />
       )}
 
-      <SubHeading>Inertia</SubHeading>
-      <InertiaEditor part={part} components={components} />
+      <Section title="Inertia" collapsible persistKey="workshop.inspector.inertia" className="mt-2">
+        <InertiaEditor part={part} components={components} />
+      </Section>
 
       <CopyToMounts doc={doc} geo={geo} part={part} />
 
@@ -522,7 +541,7 @@ function CopyToMounts({ doc, geo, part }: { doc: AssemblyDocument; geo: FrameGeo
       >
         <Copy /> {free === 0 ? 'Every motor mount has one' : `Copy to ${free} more motor mount${free === 1 ? '' : 's'}`}
       </Button>
-      <p className="mt-1 text-[12px] text-fg-subtle">
+      <p className="mt-1 text-label text-fg-subtle">
         {free === 0
           ? `Each motor mount already holds a ${PART_LABELS[part.kind].toLowerCase()}.`
           : `Same placement on each free mount${extra > 0 ? `, with the ${extra} part${extra === 1 ? '' : 's'} attached to it` : ''}.`}
@@ -540,10 +559,10 @@ function ComponentRow({ part, linked, options, geo }: { part: AssemblyPart; link
   return (
     <div className="border-b border-line/60 py-1.5">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor="part-component" className="text-[12.5px] text-fg-muted">
+        <label htmlFor="part-component" className="text-label text-fg-muted">
           Component
         </label>
-        <select
+        <Select
           id="part-component"
           data-testid="part-component"
           value={part.componentId ?? ''}
@@ -553,7 +572,7 @@ function ComponentRow({ part, linked, options, geo }: { part: AssemblyPart; link
             // The component's stated size replaces the envelope: keep the part on its support.
             editSize(v ? `Link ${part.name} to ${target?.name ?? 'component'}` : `Unlink ${part.name}`, geo, part, { componentId: v || null })
           }}
-          className="h-7 w-[150px] min-w-0 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-[12.5px] text-fg"
+          className="w-[150px]"
         >
           <option value="">Not linked</option>
           {missing && <option value={part.componentId!}>Missing from library</option>}
@@ -567,9 +586,9 @@ function ComponentRow({ part, linked, options, geo }: { part: AssemblyPart; link
               ))}
             </optgroup>
           ))}
-        </select>
+        </Select>
       </div>
-      <p className="mt-1 text-[12px] text-fg-subtle" data-testid="part-component-note">
+      <p className="mt-1 text-label text-fg-subtle" data-testid="part-component-note">
         {missing
           ? 'The linked component is no longer in the library.'
           : linked
@@ -582,25 +601,42 @@ function ComponentRow({ part, linked, options, geo }: { part: AssemblyPart; link
   )
 }
 
-type CitedSpec = { value: number; unit: string; source: SpecSource; reference?: SpecReference; condition?: string }
-
-function SourceLine({ spec }: { spec: CitedSpec }) {
-  const ref = formatReference(spec.reference)
+function SourceTip({ field, children }: { field: string; children: ReactNode }) {
+  const label = `Source for ${field}`
   return (
-    <span className="text-[11.5px]">
-      {spec.condition && <span className="text-fg-subtle">{spec.condition} · </span>}
-      <span className={spec.source === 'manufacturer' ? 'text-accent' : 'text-fg-muted'} data-testid="linked-source">
-        {SOURCE_LABELS[spec.source]}
-      </span>
+    <Popover.Root>
+      <Popover.Trigger type="button" aria-label={label} title={label}
+        className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-fg-muted hover:bg-hover hover:text-fg">
+        <Info className="size-3.5" aria-hidden="true" />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content aria-label={label} align="end" sideOffset={5} collisionPadding={8}
+          className="z-50 max-h-[var(--radix-popover-content-available-height)] w-[min(320px,var(--radix-popover-content-available-width))] space-y-1 overflow-y-auto rounded-sm border border-line bg-raised p-2.5 text-label text-fg-muted motion-safe:animate-pop-in">
+          {children}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  )
+}
+
+function SourceDetails({ spec, layer }: { spec: Provenance; layer?: SpecLayer }) {
+  const { reference } = spec
+  const ref = formatReference(reference)
+  return (
+    <>
+      <p data-testid={layer ? 'part-spec-layer' : 'linked-source'}>
+        {layer && `${LAYER_LABELS[layer]} · `}{SOURCE_LABELS[spec.source]}
+      </p>
+      {spec.condition && <p>{spec.condition}</p>}
       {ref &&
-        (spec.reference?.url ? (
-          <a href={spec.reference.url} target="_blank" rel="noreferrer" className="ml-1 text-fg-subtle hover:text-accent hover:underline">
-            {ref}
+        (reference?.url ? (
+          <a href={reference.url} target="_blank" rel="noreferrer" className="block break-words text-accent hover:underline">
+            {reference.document && `${reference.document} · `}{ref}
           </a>
         ) : (
-          <span className="ml-1 text-fg-subtle">{ref}</span>
+          <p>{ref}</p>
         ))}
-    </span>
+    </>
   )
 }
 
@@ -618,22 +654,19 @@ function LinkedSize({ component: c, shape }: { component: Component; shape: Part
   return (
     <div data-testid="linked-size">
       <Row label="Shape">
-        <span className="text-[12.5px] text-fg-muted">{shape.type === 'box' ? 'Box' : 'Cylinder'} · from the component</span>
+        <span className="text-label text-fg-muted">{shape.type === 'box' ? 'Box' : 'Cylinder'} · from the component</span>
       </Row>
       {keys.map((k) => {
-        const spec = c.specs[k] as CitedSpec | undefined
+        const spec = c.specs[k] as QuantityValue | undefined
         if (!spec) return null
         return (
-          <div key={k} className="border-b border-line/60 py-1.5" data-testid={`linked-${k}`}>
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-[12.5px] text-fg-muted">{LINK_SIZE_LABELS[k]}</span>
-              <span className="num text-[12.5px]">
-                {formatNumber(spec.value)} {spec.unit}
-              </span>
-            </div>
-            <div className="text-right">
-              <SourceLine spec={spec} />
-            </div>
+          <div key={k} data-testid={`linked-${k}`}>
+            <Row label={LINK_SIZE_LABELS[k]!}>
+              <div className="flex items-center gap-1">
+                <span className="num text-label">{formatNumber(spec.value)} {spec.unit}</span>
+                <SourceTip field={LINK_SIZE_LABELS[k]!}><SourceDetails spec={spec} /></SourceTip>
+              </div>
+            </Row>
           </div>
         )
       })}
@@ -641,22 +674,19 @@ function LinkedSize({ component: c, shape }: { component: Component; shape: Part
   )
 }
 
-function LinkedMass({ component, massKg, own, spec }: { component: Component; massKg: number; own: number | null; spec: CitedSpec }) {
+function LinkedMass({ component, massKg, own, spec }: { component: Component; massKg: number; own: number | null; spec: Provenance }) {
   const g = (kg: number) => `${formatNumber(Math.round(kg * 1e5) / 100)} g`
   return (
-    <div className="py-1.5" data-testid="linked-mass">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[12.5px] text-fg-muted">Mass</span>
-        <span className="num text-[12.5px]" data-testid="part-mass-linked">
-          {g(massKg)}
-        </span>
-      </div>
-      <div className="text-right">
-        <SourceLine spec={spec} />
-      </div>
-      <p className="mt-1.5 text-[12px] text-fg-subtle">
-        From {component.name}. Your own value ({own === null ? 'not set' : g(own)}) is kept for when you unlink.
-      </p>
+    <div data-testid="linked-mass">
+      <Row label="Mass">
+        <div className="flex items-center gap-1">
+          <span className="num text-label" data-testid="part-mass-linked">{g(massKg)}</span>
+          <SourceTip field="Mass">
+            <SourceDetails spec={spec} />
+            <p>From {component.name}. Your own value ({own === null ? 'not set' : g(own)}) is kept for when you unlink.</p>
+          </SourceTip>
+        </div>
+      </Row>
     </div>
   )
 }
@@ -738,40 +768,43 @@ function ModelFields({ part, shape }: { part: AssemblyPart; shape: Extract<PartS
   return (
     <>
       <Row label="File">
-        <span className="min-w-0 truncate text-[12.5px]" title={asset?.filename}>
+        <span className="min-w-0 truncate text-label" title={asset?.filename}>
           {asset?.filename ?? 'missing from the asset store'}
         </span>
       </Row>
       <Row label="Units in file">
-        <select
+        <Select
           aria-label="Units in file"
           value={shape.units}
           onChange={(e) => set(`Change ${part.name} units`, { units: e.target.value as typeof shape.units })}
-          className="h-7 w-[150px] rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-[12.5px] text-fg"
+          className="w-[150px]"
         >
           {MODEL_UNITS.map((u) => (
             <option key={u} value={u}>
               {UNIT_LABELS[u]}
             </option>
           ))}
-        </select>
+        </Select>
       </Row>
       <Row label="Up axis in file">
-        <Segmented
-          label="Up axis in file"
-          value={shape.upAxis}
-          options={[
-            { value: 'y', label: '+Y' },
-            { value: 'z', label: '+Z' },
-          ]}
-          onChange={(upAxis) => set(`Change ${part.name} up axis`, { upAxis })}
-        />
+        <Segmented label="Up axis in file">
+          {(['y', 'z'] as const).map((upAxis) => (
+            <SegmentButton
+              key={upAxis}
+              className="px-2.5"
+              pressed={shape.upAxis === upAxis}
+              onClick={() => set(`Change ${part.name} up axis`, { upAxis })}
+            >
+              {upAxis === 'y' ? '+Y' : '+Z'}
+            </SegmentButton>
+          ))}
+        </Segmented>
       </Row>
       <Row label="Display">
         <span
           data-testid="model-status"
           data-state={status?.state ?? 'loading'}
-          className={cn('text-[12.5px]', status?.state === 'error' ? 'text-fault' : 'text-fg-muted')}
+          className={cn('text-label', status?.state === 'error' ? 'text-fault' : 'text-fg-muted')}
           title={status?.state === 'error' ? status.message : undefined}
         >
           {!status || status.state === 'loading'
@@ -799,7 +832,7 @@ function NameField({ part }: { part: AssemblyPart }) {
   return (
     <div className="border-b border-line/60 py-1.5">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor="part-name" className="text-[12.5px] text-fg-muted">
+        <label htmlFor="part-name" className="text-label text-fg-muted">
           Name
         </label>
         <input
@@ -815,13 +848,13 @@ function NameField({ part }: { part: AssemblyPart }) {
             if (e.key === 'Escape') setText(part.name)
           }}
           className={cn(
-            'h-7 w-[150px] min-w-0 rounded-[var(--radius-sm)] border bg-chrome px-2 text-[12.5px] text-fg outline-none focus:border-accent',
+            'h-7 w-[150px] min-w-0 rounded-[var(--radius-sm)] border bg-chrome px-2 text-label text-fg outline-none focus:border-accent',
             error ? 'border-fault' : 'border-line-strong',
           )}
         />
       </div>
       {error && (
-        <p role="alert" className="mt-1 text-right text-[11.5px] text-fault">
+        <p role="alert" className="mt-1 text-right text-caption text-fault">
           {error}
         </p>
       )}
@@ -832,14 +865,10 @@ function NameField({ part }: { part: AssemblyPart }) {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-line/60 py-1.5">
-      <span className="text-[12.5px] text-fg-muted">{label}</span>
+      <span className="text-label text-fg-muted">{label}</span>
       {children}
     </div>
   )
-}
-
-function SubHeading({ children }: { children: ReactNode }) {
-  return <h3 className="mt-4 truncate pb-1 text-[12px] font-medium text-fg-subtle">{children}</h3>
 }
 
 const LAYER_LABELS: Record<SpecLayer, string> = {
@@ -867,6 +896,7 @@ function LinkedSpecs({
   const resolved = fields.map((f) => ({ f, r: resolveSpec(component, part.overrides, f.key) }))
   const overridden = resolved.filter((x) => x.r.layer === 'instance').length
   const missing = resolved.filter((x) => x.r.layer === 'missing').length
+  const summary = [overridden > 0 && `${overridden} overridden`, missing > 0 && `${missing} not stated`].filter(Boolean).join(' · ')
   const write = (key: string, v: SpecValue | null) => {
     const next = { ...part.overrides }
     if (v === null) delete next[key]
@@ -877,29 +907,31 @@ function LinkedSpecs({
     })
   }
   return (
-    <details className="mt-4" open={overridden + missing > 0} data-testid="part-specs">
-      <summary className="cursor-pointer truncate pb-1 text-[12px] font-medium text-fg-subtle">
-        Specifications{overridden > 0 ? ` · ${overridden} overridden` : ''}
-        {missing > 0 ? ` · ${missing} not stated` : ''}
-      </summary>
+    <Section title="Specifications" collapsible persistKey="workshop.inspector.specifications" className="mt-2"
+      testId="part-specs" summary={summary}
+      actions={<HelpTip topic="Specification overrides">
+        An override applies to this part only and wins over the library value. To fill a gap for every part using{' '}
+        {component.name}, enter it in the Components library.
+      </HelpTip>}>
+      {summary && <p className="pb-1 text-caption text-fg-subtle">{summary}</p>}
       <div className="border-t border-line">
         {resolved.map(({ f, r }) => (
           <div key={f.key} className="border-b border-line/60 py-1.5" data-testid={`part-spec-${f.key}`} data-layer={r.layer}>
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-[12.5px] text-fg-muted">{f.label}</span>
-              <span className={cn('text-[12.5px]', r.value ? 'num text-fg' : 'text-fg-subtle')}>{r.value ? formatValue(f, r.value) : 'not stated'}</span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate text-label text-fg-muted">{f.label}</span>
+              <div className="flex min-w-0 items-center gap-1">
+                <span className={cn('text-right text-label', r.value ? 'num text-fg' : 'text-fg-subtle')}>{r.value ? formatValue(f, r.value) : 'not stated'}</span>
+                {r.value && r.layer !== 'missing' && (
+                  <SourceTip field={f.label}>
+                    <SourceDetails spec={r.value} layer={r.layer} />
+                    {r.layer === 'instance' && (r.layers.catalog ?? r.layers.manufacturer) && (
+                      <p>Hides {formatValue(f, (r.layers.catalog ?? r.layers.manufacturer)!)}</p>
+                    )}
+                  </SourceTip>
+                )}
+              </div>
             </div>
-            <div className="flex flex-wrap items-baseline justify-end gap-x-2 text-right text-[11.5px]">
-              {r.value && (
-                <span className={r.layer === 'instance' ? 'text-accent' : 'text-fg-subtle'} data-testid="part-spec-layer">
-                  {LAYER_LABELS[r.layer as SpecLayer]} · {SOURCE_LABELS[r.value.source]}
-                </span>
-              )}
-              {r.layer === 'instance' && (r.layers.catalog ?? r.layers.manufacturer) && (
-                <span className="text-fg-subtle">
-                  hides {formatValue(f, (r.layers.catalog ?? r.layers.manufacturer)!)}
-                </span>
-              )}
+            <div className="flex flex-wrap items-baseline justify-end gap-x-2 text-right text-caption">
               {r.layer === 'instance' ? (
                 <button type="button" className="text-fg-subtle underline hover:text-fault" onClick={() => write(f.key, null)} data-testid="override-clear">
                   Clear
@@ -925,11 +957,7 @@ function LinkedSpecs({
             )}
           </div>
         ))}
-        <p className="py-1.5 text-[11.5px] leading-relaxed text-fg-subtle">
-          An override applies to this part only and wins over the library value. To fill a gap for every part using{' '}
-          {component.name}, enter it in the Components library.
-        </p>
       </div>
-    </details>
+    </Section>
   )
 }

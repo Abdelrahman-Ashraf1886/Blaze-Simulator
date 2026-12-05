@@ -5,13 +5,16 @@ import { FrameGlyph } from '@/components/frame-glyph'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Input, Label } from '@/components/ui/field'
+import { HelpTip } from '@/components/ui/help-tip'
+import { Select } from '@/components/ui/select'
 import { getApi, unwrap } from '@/services/api'
 import { useProjects } from '@/stores/projects'
-import { DRONE_PRESETS, presetAssembly, presetEstimates } from './presets'
+import { DRONE_PRESETS, presetEstimates } from './preset-definitions'
 
 /** Creates the project, then fills its assembly with the preset's linked parts. */
 async function createFromPreset(name: string, presetId: string) {
   const preset = DRONE_PRESETS.find((p) => p.id === presetId)!
+  const { presetAssembly } = await import('./presets')
   const project = await useProjects.getState().create({ name, frameType: preset.frameType })
   const api = getApi()
   const { projectId, revision, ...loaded } = unwrap(await api.assembly.load(project.id))
@@ -80,8 +83,15 @@ export function CreateProjectDialog() {
           </div>
 
           <div>
-            <Label htmlFor="project-preset">Start from</Label>
-            <select
+            <div className="flex items-baseline gap-2">
+              <Label htmlFor="project-preset">Start from</Label>
+              {chosen && (
+                <HelpTip topic="Preset estimates">
+                  No source states these preset estimates. Replace them with your own values. Part estimates are marked on each part.
+                </HelpTip>
+              )}
+            </div>
+            <Select
               id="project-preset"
               data-testid="project-preset"
               value={preset}
@@ -94,7 +104,7 @@ export function CreateProjectDialog() {
                   setName(autoName.current)
                 }
               }}
-              className="h-8 w-full rounded-[var(--radius-sm)] border border-line-strong bg-transparent px-2 text-[13px]"
+              className="w-full text-body"
             >
               <option value="">Empty frame</option>
               {DRONE_PRESETS.map((p) => (
@@ -102,13 +112,13 @@ export function CreateProjectDialog() {
                   Ready drone: {p.name}
                 </option>
               ))}
-            </select>
+            </Select>
             {chosen && (
-              <div className="mt-1 space-y-1 text-[11.5px] text-fg-subtle" data-testid="preset-details">
+              <div className="mt-1 space-y-1 text-caption text-fg-subtle" data-testid="preset-details">
                 <p>{chosen.description}</p>
                 <p>
-                  Ready to fly with these preset estimates (no source states them; replace with your own):{' '}
-                  {presetEstimates(chosen).join('; ')}. Part estimates are marked on each part.
+                  Ready to fly with these preset estimates:{' '}
+                  {presetEstimates(chosen).join('; ')}.
                 </p>
                 {chosen.note && <p>{chosen.note}</p>}
               </div>
@@ -116,7 +126,7 @@ export function CreateProjectDialog() {
           </div>
 
           <fieldset disabled={!!preset} className="disabled:opacity-60">
-            <legend className="mb-1.5 text-[12px] font-medium text-fg-muted">Frame layout</legend>
+            <legend className="mb-1.5 text-label font-medium text-fg-muted">Frame layout</legend>
             <div className="grid grid-cols-3 gap-2">
               {FRAME_TYPES.map((f) => (
                 <label
@@ -132,15 +142,15 @@ export function CreateProjectDialog() {
                     className="sr-only"
                   />
                   <FrameGlyph type={f} className="mb-1 size-9 text-fg-subtle group-has-[:checked]:text-accent" />
-                  <span className="text-[12.5px] font-medium">{FRAME_SPECS[f].name}</span>
-                  <span className="num text-[11px] text-fg-subtle">{FRAME_SPECS[f].rotors} rotors</span>
+                  <span className="text-label font-medium">{FRAME_SPECS[f].name}</span>
+                  <span className="num text-caption text-fg-subtle">{FRAME_SPECS[f].rotors} rotors</span>
                 </label>
               ))}
             </div>
           </fieldset>
 
           {error && (
-            <p role="alert" className="text-[12.5px] text-fault">
+            <p role="alert" className="text-label text-fault">
               {error}
             </p>
           )}

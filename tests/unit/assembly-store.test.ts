@@ -139,6 +139,37 @@ describe('assembly store', () => {
     expect(api.assembly.saveSync).toHaveBeenCalledOnce()
     expect(store.getState()).toMatchObject({ saveState: 'saved', revision: 1 })
   })
+
+  it('flush resolves when edits are dirty and the project ID is missing', async () => {
+    const { api } = fakeBackend()
+    const store = createAssemblyStore(() => api)
+    await store.getState().load('p')
+    store.getState().edit('a', setDiagonal(0.5))
+    store.setState({ projectId: null })
+
+    await expect(store.getState().flush()).resolves.toBeUndefined()
+    expect(api.assembly.save).not.toHaveBeenCalled()
+  })
+
+  it('flush waits for an unacknowledged save and writes edits made while closing', async () => {
+    const { api, saves } = fakeBackend()
+    const save = api.assembly.save
+    vi.mocked(save).mockImplementationOnce(async (input) => {
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      return save(input)
+    })
+    const store = createAssemblyStore(() => api, { debounceMs: 10_000 })
+    await store.getState().load('p')
+    store.getState().edit('a', setDiagonal(0.5))
+    const flushing = store.getState().flush()
+    store.getState().edit('b', setDiagonal(0.6))
+    expect(saves).toHaveLength(0)
+
+    await vi.advanceTimersByTimeAsync(100)
+    await flushing
+    expect(saves.map((s) => [s.baseRevision, s.frame.motorDiagonal])).toEqual([[0, 0.5], [1, 0.6]])
+    expect(store.getState()).toMatchObject({ saveState: 'saved', revision: 2 })
+  })
 })
 
 describe('frame value parsing (mm in the UI, metres stored)', () => {

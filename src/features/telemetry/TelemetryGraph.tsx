@@ -349,7 +349,7 @@ function GraphPlot({ title, channels, comparison = emptyChannels, cursor, series
         {onZoom && ' Press Enter at both ends of a time range to zoom.'}
       </p>
       <div ref={host} tabIndex={0} role="group" aria-labelledby={heading} aria-describedby={instructions}
-        onKeyDown={onKeyDown} className="telemetry-plot h-64 w-full min-w-0 text-xs" />
+        onKeyDown={onKeyDown} className="telemetry-plot h-64 w-full min-w-0 text-label" />
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-x-4 gap-y-1 text-fg-muted">
         <div className="flex flex-wrap justify-between gap-x-2">
           <dt>Cursor time</dt><dd className="num text-fg">{readout ? `${readout.time} s` : '—'}</dd>

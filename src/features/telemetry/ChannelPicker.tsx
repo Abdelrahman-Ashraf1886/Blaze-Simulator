@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { groupAxes, MAX_AXES, type PlotChannel } from './layout'
 
 export const fieldClass = 'min-w-0 rounded-sm border border-line-strong bg-bg px-2 py-1 text-fg'
@@ -52,7 +53,7 @@ export function ChannelPicker({ available, selected, onChange }: PickerProps) {
         </label>
         <label htmlFor={channelId} className="grid min-w-0 gap-1 text-fg-muted">
           Channel
-          <select id={channelId} className={fieldClass} value={selectable ? choice : ''}
+          <Select id={channelId} value={selectable ? choice : ''}
             onChange={(event) => { setChoice(event.target.value); setNotice('') }}>
             <option value="">{groups.size ? 'Choose a channel' : 'No matching channels'}</option>
             {[...groups].map(([group, channels]) => (
@@ -60,7 +61,7 @@ export function ChannelPicker({ available, selected, onChange }: PickerProps) {
                 {channels.map(({ name, label, unit }) => <option key={name} value={name}>{label} ({unit})</option>)}
               </optgroup>
             ))}
-          </select>
+          </Select>
         </label>
         <Button size="sm" disabled={!selectable} onClick={add}>Add channel</Button>
       </div>

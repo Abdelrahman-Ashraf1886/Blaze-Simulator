@@ -149,17 +149,25 @@ const VIEWPORTS = [
 test('layout adapts to window size and zoom without horizontal overflow', async () => {
   const { app, page } = await launch()
   // Stress truncation with an unbreakable 80-character name.
+  const projectName = 'W'.repeat(80)
   await page.getByTestId('new-project').click()
-  await page.getByLabel('Name').fill('W'.repeat(80))
+  await page.getByLabel('Name').fill(projectName)
   await page.getByRole('button', { name: 'Create project' }).click()
   await expect(page.getByTestId('recent-projects').getByTestId('project-row')).toHaveCount(1)
+  const projectLink = page.getByTestId('recent-projects').getByRole('link', { name: projectName, exact: true })
+  const projectId = (await projectLink.getAttribute('href'))!.split('/').at(-1)
+  const routes = [
+    ...['#/', '#/projects', '#/workshop'].map((route) => ({ route, ready: page.getByTestId('new-project') })),
+    { route: '#/settings', ready: page.getByRole('heading', { level: 1, name: 'Settings' }) },
+    { route: `#/electrical/${projectId}`, ready: page.getByTestId('schematic') },
+  ]
 
   for (const vp of VIEWPORTS) {
     await app.evaluate(({ BrowserWindow }, z) => BrowserWindow.getAllWindows()[0]!.webContents.setZoomFactor(z), vp.zoom)
     await page.setViewportSize({ width: vp.width, height: vp.height })
-    for (const route of ['#/', '#/projects', '#/workshop']) {
+    for (const { route, ready } of routes) {
       await page.evaluate((r) => (location.hash = r), route)
-      await expect(page.getByTestId('new-project')).toBeInViewport()
+      await expect(ready).toBeInViewport()
       const m = await page.evaluate(() => {
         const main = document.querySelector('main')!
         return {

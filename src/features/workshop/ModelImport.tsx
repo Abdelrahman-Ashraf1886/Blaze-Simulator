@@ -10,7 +10,8 @@ import {
 } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
-import { cn } from '@/lib/utils'
+import { Segmented, SegmentButton } from '@/components/ui/toolbar'
+import { Select } from '@/components/ui/select'
 import { placeModel, UNIT_LABELS } from '@/three/model-units'
 import { getApi, unwrap } from '@/services/api'
 import type { FrameGeometry } from '@/three/frame-geometry'
@@ -60,7 +61,7 @@ export function ModelImport({ target, frameTop, geo }: { target: AttachTarget; f
         <FileUp /> {busy ? 'Reading file…' : 'Import model (.glb, .gltf)…'}
       </Button>
       {error && (
-        <p role="alert" data-testid="import-error" className="mt-1.5 text-[12px] text-fault">
+        <p role="alert" data-testid="import-error" className="mt-1.5 text-label text-fault">
           {error}
         </p>
       )}
@@ -104,40 +105,40 @@ function ImportOptions({
       <DialogContent title="Import model" description={asset.filename}>
         <div className="space-y-3" data-testid="import-options">
           <OptionRow label="Units in file">
-            <Segmented
-              label="Units in file"
-              value={units}
-              options={MODEL_UNITS.map((u) => ({ value: u, label: UNIT_LABELS[u] }))}
-              onChange={setUnits}
-            />
+            <Segmented label="Units in file">
+              {MODEL_UNITS.map((unit) => (
+                <SegmentButton key={unit} className="px-2.5" pressed={units === unit} onClick={() => setUnits(unit)}>
+                  {UNIT_LABELS[unit]}
+                </SegmentButton>
+              ))}
+            </Segmented>
           </OptionRow>
           <OptionRow label="Up axis in file">
-            <Segmented
-              label="Up axis in file"
-              value={upAxis}
-              options={[
-                { value: 'y', label: '+Y (glTF)' },
-                { value: 'z', label: '+Z (CAD)' },
-              ]}
-              onChange={setUpAxis}
-            />
+            <Segmented label="Up axis in file">
+              <SegmentButton className="px-2.5" pressed={upAxis === 'y'} onClick={() => setUpAxis('y')}>
+                +Y (glTF)
+              </SegmentButton>
+              <SegmentButton className="px-2.5" pressed={upAxis === 'z'} onClick={() => setUpAxis('z')}>
+                +Z (CAD)
+              </SegmentButton>
+            </Segmented>
           </OptionRow>
           <OptionRow label="Kind">
-            <select
+            <Select
               aria-label="Kind of part"
               value={kind}
               onChange={(e) => setKind(e.target.value as PartKind)}
-              className="h-7 w-[150px] rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-[12.5px] text-fg"
+              className="w-[150px]"
             >
               {PART_KINDS.map((k) => (
                 <option key={k} value={k}>
                   {PART_LABELS[k]}
                 </option>
               ))}
-            </select>
+            </Select>
           </OptionRow>
 
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line pt-3 text-[12.5px]">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line pt-3 text-label">
             <dt className="text-fg-muted">Size X × Y × Z</dt>
             <dd className="num text-right" data-testid="import-size">
               {formatSize(extent)} mm
@@ -148,7 +149,7 @@ function ImportOptions({
             <dd className="num text-right">{(asset.bytes / 1024).toFixed(0)} KB</dd>
           </dl>
           {[...asset.warnings, ...(hint ? [hint] : [])].map((w) => (
-            <p key={w} className="flex gap-1.5 text-[12px] text-warn" data-testid="import-warning">
+            <p key={w} className="flex gap-1.5 text-label text-warn" data-testid="import-warning">
               <TriangleAlert className="mt-px size-3.5 shrink-0" /> {w}
             </p>
           ))}
@@ -171,39 +172,8 @@ function ImportOptions({
 function OptionRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className="text-[12.5px] text-fg-muted">{label}</span>
+      <span className="text-label text-fg-muted">{label}</span>
       {children}
-    </div>
-  )
-}
-
-export function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string
-  value: T
-  options: { value: T; label: string }[]
-  onChange: (v: T) => void
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex rounded-[var(--radius-sm)] border border-line-strong p-px">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            'h-6 rounded-[2px] px-2.5 text-[12px] font-medium',
-            value === o.value ? 'bg-hover text-accent' : 'text-fg-muted hover:text-fg',
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
     </div>
   )
 }

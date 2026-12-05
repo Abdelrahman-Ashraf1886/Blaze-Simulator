@@ -31,7 +31,7 @@ export function ObstacleFields({ id, obstacle, parts, assets, onChange }: {
 }) {
   const { center, yaw } = obstacle
   return <>
-    <p className="text-[12px] text-fg-muted">{{ box: 'Box', cylinder: 'Vertical cylinder', hull: 'Convex hull' }[obstacle.type]}</p>
+    <p className="text-label text-fg-muted">{{ box: 'Box', cylinder: 'Vertical cylinder', hull: 'Convex hull' }[obstacle.type]}</p>
     <NumberField key={center?.join(' ')} id={id + '-center'} label="Centre X Y Z" unit="m" width={136}
       initial={center?.join(' ') ?? ''} placeholder="X Y Z" parse={(text) => parseObstacleVector(text, coordinate)}
       onCommit={(center) => onChange('Move', { ...obstacle, center })} />
@@ -61,7 +61,7 @@ function HullFields({ id, obstacle, parts, assets, onChange }: {
   const current = models.find(({ shape }) => shape.assetId === obstacle.assetId && shape.units === obstacle.units && shape.upAxis === obstacle.upAxis)
   const stored = !current && obstacle.assetId !== null
   return <>
-    <p className="text-[11.5px] text-fg-subtle">The convex hull is what collides, not the visible mesh.</p>
+    <p className="text-caption text-fg-subtle">The convex hull is what collides, not the visible mesh.</p>
     <ChoiceField id={id + '-model'} label="Project model" value={current?.id ?? (stored ? 'stored' : '')}
       hint={models.length ? undefined : 'Import a model with a usable convex hull into this project.'}
       options={[

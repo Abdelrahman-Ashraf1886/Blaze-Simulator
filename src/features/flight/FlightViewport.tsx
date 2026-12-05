@@ -151,7 +151,7 @@ function WindArrow({ frame, lengthM }: { frame: FlightFrame; lengthM: number }) 
   return <group position={frame.comM} quaternion={orientation}>
     <arrowHelper args={args} />
     <Html position={[0, lengthM, 0]} pointerEvents="none">
-      <span className="whitespace-nowrap rounded bg-chrome px-1.5 py-0.5 text-xs text-fg num" data-testid="flight-wind-speed">
+      <span className="whitespace-nowrap rounded bg-chrome px-1.5 py-0.5 text-label text-fg num" data-testid="flight-wind-speed">
         Wind {wind.speedMps.toPrecision(3)} m/s
       </span>
     </Html>
@@ -159,11 +159,14 @@ function WindArrow({ frame, lengthM }: { frame: FlightFrame; lengthM: number }) 
 }
 
 type ViewportProps = { frame: FlightFrame; running?: boolean; twinTrail?: Vec3[]; worldId?: TwinWorldId } & (
-  | { doc: AssemblyDocument; geo: FrameGeometry; projectId?: string; replay?: never }
-  | { doc?: never; geo?: never; projectId?: never; replay: { model: ReactNode; environment: ReactNode; follow: CameraSettings } }
+  | { doc: AssemblyDocument; geo: FrameGeometry; projectId?: string; replay?: never; liveOverlay?: LiveOverlay }
+  | { doc?: never; geo?: never; projectId?: never; replay: { model: ReactNode; environment: ReactNode; follow: CameraSettings }; liveOverlay?: never }
 )
 
-export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail, worldId }: ViewportProps) {
+type LiveOverlay = { title: ReactNode; status: ReactNode; help: ReactNode; sticks: ReactNode }
+export const propellerBlurHint = `Propeller motion blur: translucent discs at ≥${ROTOR_BLUR_THRESHOLD_RADPS.toFixed(1)} rad/s (900 rpm), or sooner at the display’s blade-sampling limit.`
+
+export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail, worldId, liveOverlay }: ViewportProps) {
   const pose = frameToPose(frame)
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const follow = useMemo(() => replay?.follow ?? followSettings(geo!), [geo, replay])
@@ -265,10 +268,20 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
           }}
           onPointerMove={(event) => moveCamera(event, pointerMode)}
           onLostPointerCapture={() => { pointer.current = null }} />}
-        {world && <Button className="pointer-events-auto absolute right-3 top-3" size="sm" aria-pressed={showOverview}
-          onClick={() => setOverview((current) => !current)}>World overview</Button>}
-        <p className="pointer-events-none absolute left-3 top-3 text-[12px] text-warn">{replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'} · {showOverview ? 'Overview' : activeMode} camera · Amber sphere: CoM</p>
-        {!replay && <p className="pointer-events-none absolute bottom-3 left-3 max-w-[70%] text-[12px] text-muted">Propeller motion blur: translucent discs at ≥{ROTOR_BLUR_THRESHOLD_RADPS.toFixed(1)} rad/s (900 rpm), or sooner at the display’s blade-sampling limit.</p>}
+        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+          <div className={liveOverlay ? 'min-w-0 rounded-sm bg-chrome/90 px-1.5 py-0.5' : 'min-w-0'}>
+            {liveOverlay?.title}
+            <p className="text-label text-warn">{replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'} · {showOverview ? 'Overview' : activeMode} camera · Amber sphere: CoM</p>
+            {liveOverlay?.status}
+          </div>
+          <div className="flex shrink-0 items-center gap-1">
+            {world && <Button className="pointer-events-auto" size="sm" aria-pressed={showOverview}
+              onClick={() => setOverview((current) => !current)}>World overview</Button>}
+            {liveOverlay?.help}
+          </div>
+        </div>
+        {liveOverlay?.sticks}
+        {!replay && !liveOverlay && <p className="absolute bottom-3 left-3 max-w-[70%] text-label text-fg-muted">{propellerBlurHint}</p>}
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { AssemblyState } from '../../src/features/workshop/assembly-store'
 import { createProject, launchApp, trackErrors } from './helpers'
 
 let userData: string
@@ -27,7 +28,16 @@ const library = (page: Page) => page.getByTestId('part-library')
 const rows = (page: Page) => page.getByTestId('part-row')
 const row = (page: Page, name: string) => page.locator(`[data-testid=part-row][data-name="${name}"]`)
 const inspector = (page: Page) => page.getByTestId('part-inspector')
-const saved = (page: Page) => expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved')
+const saved = (page: Page, expected: { partCount: number; batteryMount?: string }) =>
+  expect.poll(() => page.evaluate(() => {
+    const { assembly } = (window as unknown as { __blazeTest: { assembly: { getState(): AssemblyState } } }).__blazeTest
+    const { doc, saveState } = assembly.getState()
+    return {
+      saveState,
+      partCount: doc?.parts.length,
+      batteryMount: doc?.parts.find((part) => part.name === 'Battery 1')?.mountId,
+    }
+  })).toMatchObject({ saveState: 'saved', ...expected })
 
 test('build with the library, tree, inspector and keyboard; everything persists', async () => {
   const first = await launch()
@@ -83,7 +93,9 @@ test('build with the library, tree, inspector and keyboard; everything persists'
   await expect(page.getByRole('alert')).toHaveText('Between 0.1 and 1000000 g')
   await page.getByTestId('part-mass').fill('52')
   await page.getByTestId('part-mass').press('Enter')
-  await expect(inspector(page)).toContainText('Entered by you.')
+  await inspector(page).getByRole('button', { name: 'Source for Mass' }).click()
+  await expect(page.getByRole('dialog', { name: 'Source for Mass' })).toContainText('Entered by you.')
+  await page.keyboard.press('Escape')
   await expect(row(page, 'Front-right motor')).not.toContainText('no mass')
 
   // Re-attach a new battery to the bottom plate through the inspector.
@@ -91,7 +103,7 @@ test('build with the library, tree, inspector and keyboard; everything persists'
   await library(page).getByRole('button', { name: 'Battery' }).click()
   await page.getByLabel('Attached to').selectOption('mount:plate-bottom')
   await expect(page.getByTestId('assembly-tree')).toContainText('Plate bottom')
-  await saved(page)
+  await saved(page, { partCount: 3, batteryMount: 'plate-bottom' })
   expect(errors).toEqual([])
   await first.app.close()
 
@@ -161,6 +173,6 @@ test('copy a motor with its propeller to every motor mount of a hex in one step'
 
   await page.keyboard.press('Control+z')
   await expect(rows(page)).toHaveCount(2)
-  await saved(page)
+  await saved(page, { partCount: 2 })
   expect(errors).toEqual([])
 })

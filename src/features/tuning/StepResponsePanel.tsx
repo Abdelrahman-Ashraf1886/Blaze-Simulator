@@ -71,7 +71,7 @@ export function StepResponsePanel({ samples, gyroSamples, sensorsOn, step, gains
         {!sensorsOn && <ExactSignalsNotice />}
         {samples.length === 0 ? <EmptyState>No step-response samples.</EmptyState> : plot && bounds && (
           <figure className="border-t border-line py-2">
-            <figcaption className="mb-2 flex flex-wrap gap-4 text-[12.5px]">
+            <figcaption className="mb-2 flex flex-wrap gap-4 text-label">
               <span className="text-setpoint">Setpoint</span><span>State{unit && ` (${unit})`}</span>
               {gyro && <span className="text-accent">Filtered gyro used by rate loop</span>}
             </figcaption>
@@ -106,12 +106,12 @@ export function StepResponsePanel({ samples, gyroSamples, sensorsOn, step, gains
         )}
       </Section>
       <Section title="Metrics">
-        <p className="border-t border-line py-2 text-[12.5px] text-fg-muted">
+        <p className="border-t border-line py-2 text-label text-fg-muted">
           Our metric conventions use the commanded step, the largest peak in the sample window, and the mean error over the final window.
         </p>
         <div className="grid gap-2 @min-[380px]:grid-cols-2">
           {thresholdKeys.map((key) => (
-            <label key={key} className="text-[12.5px] text-fg-muted">
+            <label key={key} className="text-label text-fg-muted">
               {thresholdLabels[key]}
               <input className={tuningInputClass} inputMode="decimal" value={edits[key] ?? options[key]}
                 aria-invalid={invalidThresholds} aria-describedby={invalidThresholds ? thresholdErrorId : undefined}
@@ -119,7 +119,7 @@ export function StepResponsePanel({ samples, gyroSamples, sensorsOn, step, gains
             </label>
           ))}
         </div>
-        {invalidThresholds && <p id={thresholdErrorId} role="alert" className="py-2 text-[12.5px] text-fault">{unavailableMessages['invalid-options']}</p>}
+        {invalidThresholds && <p id={thresholdErrorId} role="alert" className="py-2 text-label text-fault">{unavailableMessages['invalid-options']}</p>}
         {samples.length > 0 && !invalidThresholds && <ResponseMetrics metrics={metrics} unit={unit} />}
       </Section>
       <Section title="Gains used">

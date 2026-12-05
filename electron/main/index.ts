@@ -192,6 +192,29 @@ function createWindow(): BrowserWindow {
   })
   win.once('ready-to-show', () => win.show())
 
+  let flushing = false
+  let readyToClose = false
+  win.on('close', (event) => {
+    if (readyToClose || !db?.open || win.webContents.isCrashed()) return
+    event.preventDefault()
+    if (flushing) return
+    flushing = true
+    // Wait for the acknowledged revision while the renderer can still receive IPC replies.
+    const flush = win.webContents.executeJavaScript(`(() => {
+      const detail = {}
+      window.dispatchEvent(new CustomEvent('blaze:flush-assembly', { detail }))
+      return detail.done
+    })()`).catch((error: unknown) => logger.write('error', 'main', `Assembly flush on close failed: ${String(error)}`))
+    let timer: ReturnType<typeof setTimeout>
+    const deadline = new Promise<void>((resolve) => { timer = setTimeout(resolve, 3000) })
+    void Promise.race([flush, deadline]).then(() => {
+      clearTimeout(timer)
+      if (win.isDestroyed()) return
+      readyToClose = true
+      win.close()
+    })
+  })
+
   // External links open in the system browser; the app window never navigates away.
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://')) void shell.openExternal(url)

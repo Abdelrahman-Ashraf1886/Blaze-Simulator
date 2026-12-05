@@ -2,17 +2,31 @@ import { CircleAlert, CircleCheck, ExternalLink } from 'lucide-react'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
-import { Readout, Readouts } from '@/components/section'
+import { Readout, Readouts, Section } from '@/components/section'
+import { HelpTip } from '@/components/ui/help-tip'
 import { cn } from '@/lib/utils'
 import { otherTablesKT, type MotorPropulsion, type PairFit, type ReadyItem, type ReadyLink, type SquareLawFit, type ThrottleMap } from '@/domain/propulsion'
 import type { FrameGeometry } from '@/three/frame-geometry'
+import type { ComponentIndex } from './links'
 import { useComponentIndex } from './component-index'
-import { propulsionState, type PropulsionState } from './propulsion-input'
+import { propulsionState } from './propulsion-input'
 import { useWorkshopView } from './view-store'
 
-export function usePropulsion(doc: AssemblyDocument, geo: FrameGeometry): PropulsionState {
+export function PropulsionSections({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeometry }) {
   const components = useComponentIndex()
-  return useMemo(() => propulsionState(doc, geo, components), [doc, geo, components])
+  const { ready, motors } = useMemo(() => propulsionState(doc, geo, components), [doc, geo, components])
+  return (
+    <>
+      <Section title="Ready to fly" testId="ready-section" collapsible defaultOpen={false} persistKey="workshop.ready-to-fly"
+        summary={ready.length === 0 ? <span className="text-ok">Ready</span> : (
+          <span className="text-warn"><span className="num">{ready.length}</span> {ready.length === 1 ? 'blocker' : 'blockers'}</span>
+        )}
+        actions={<HelpTip topic="Ready to fly">The checklist shows values that still need a source or entry before the flight simulation (4.6) can start.</HelpTip>}>
+        <ReadyPanel ready={ready} />
+      </Section>
+      <PropulsionPanel motors={motors} components={components} />
+    </>
+  )
 }
 
 const SUPERSCRIPT: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }
@@ -39,21 +53,17 @@ function useFollow() {
 }
 
 /** The "Ready to fly" section: every value the simulation still needs, each linked to its field. */
-export function ReadyPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeometry }) {
-  const { ready } = usePropulsion(doc, geo)
+function ReadyPanel({ ready }: { ready: ReadyItem[] }) {
   const follow = useFollow()
   if (ready.length === 0) {
     return (
-      <p className="flex items-center gap-2 border-t border-line py-3 text-[12.5px] text-ok" data-testid="ready-ok">
+      <p className="flex items-center gap-2 border-t border-line py-3 text-label text-ok" data-testid="ready-ok">
         <CircleCheck className="size-3.5" /> Every value the simulation needs is stated or entered.
       </p>
     )
   }
   return (
     <div data-testid="ready-panel">
-      <p className="border-t border-line py-2 text-[12px] leading-relaxed text-fg-subtle">
-        No source states these for this build. The flight simulation (4.6) will refuse to start until each is entered.
-      </p>
       <ul className="border-t border-line">
         {ready.map((item) => (
           <ReadyRow key={item.id} item={item} follow={follow} />
@@ -69,12 +79,12 @@ function ReadyRow({ item, follow }: { item: ReadyItem; follow: (l: ReadyLink) =>
       <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" aria-hidden />
       <span className="min-w-0">
         <span className="block text-fg">{item.label}</span>
-        <span className="block text-[12px] text-fg-subtle">{item.detail}</span>
+        <span className="block text-label text-fg-subtle">{item.detail}</span>
       </span>
       {item.link?.to === 'component' && <ExternalLink className="ml-auto mt-0.5 size-3 shrink-0 text-fg-subtle" aria-label="Opens the component library" />}
     </>
   )
-  const cls = 'flex w-full gap-2 py-1.5 text-left text-[12.5px] leading-snug'
+  const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
   return (
     <li data-testid="ready-item" data-item={item.id} className="border-b border-line/60">
       {item.link ? (
@@ -90,7 +100,7 @@ function ReadyRow({ item, follow }: { item: ReadyItem; follow: (l: ReadyLink) =>
         <div className={cls}>{body}</div>
       )}
       {item.link?.to === 'component' && item.parts && item.parts.length > 0 && (
-        <p className="pb-1.5 pl-5.5 text-[11.5px] text-fg-subtle" data-testid="ready-override">
+        <p className="pb-1.5 pl-5.5 text-caption text-fg-subtle" data-testid="ready-override">
           or override on one part:{' '}
           {item.parts.map((p, i) => (
             <span key={p.id}>
@@ -107,11 +117,9 @@ function ReadyRow({ item, follow }: { item: ReadyItem; follow: (l: ReadyLink) =>
 }
 
 /** The "Propulsion" section: k_T and k_Q per motor–propeller pair, with their data and validation. */
-export function PropulsionPanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeometry }) {
-  const { motors } = usePropulsion(doc, geo)
-  const components = useComponentIndex()
+function PropulsionPanel({ motors, components }: { motors: MotorPropulsion[]; components: ComponentIndex }) {
   // One block per distinct linked motor + propeller pair, listing the mounts that use it.
-  const pairs = new Map<string, { m: MotorPropulsion; mounts: string[] }>()
+  const pairs = new Map<string, PropulsionPair>()
   for (const m of motors) {
     const mc = m.slot.motor?.component
     const pc = m.slot.prop?.component
@@ -119,24 +127,39 @@ export function PropulsionPanel({ doc, geo }: { doc: AssemblyDocument; geo: Fram
     const key = `${mc.id}:${pc.id}`
     const had = pairs.get(key)
     if (had) had.mounts.push(m.slot.name.replace('Motor ', ''))
-    else pairs.set(key, { m, mounts: [m.slot.name.replace('Motor ', '')] })
+    else pairs.set(key, { m, mc, pc, mounts: [m.slot.name.replace('Motor ', '')] })
   }
-  if (pairs.size === 0) {
-    return (
-      <p className="border-t border-line py-3 text-[12.5px] text-fg-subtle" data-testid="propulsion-empty">
-        Link a library motor and a propeller on it to see its thrust and torque model.
-      </p>
-    )
-  }
+  const first = pairs.values().next().value
+  const pairName = first ? `${first.mc.name} + ${first.pc.name}` : 'No linked pair'
+  return (
+    <Section title="Propulsion" testId="propulsion-section" collapsible defaultOpen={false} persistKey="workshop.propulsion"
+      summary={<span className="text-fg-muted" title={pairName}>{pairs.size > 1 ? `${pairs.size} pairs` : pairName}</span>}
+      actions={<HelpTip topic="Propulsion model">
+        T = k_T ω², Q = k_Q ω², least squares through the origin (in-sample fits). Model: ideal BLDC motor (K_t = 60/(2π·KV),
+        stated R and I₀) behind an ideal, lossless averaging ESC (V_m = e·V, I_supply = e·I_motor), where e is the effective
+        duty from the bench throttle map: an empirical ratio of the manufacturer’s test bench, not an ESC efficiency.
+        Propeller inertia: blades as thin rods, J = m R²/3. Method: src/domain/propulsion.ts.
+      </HelpTip>}>
+      {pairs.size === 0 ? (
+        <p className="border-t border-line py-3 text-label text-fg-subtle" data-testid="propulsion-empty">
+          Link a library motor and a propeller on it to see its thrust and torque model.
+        </p>
+      ) : (
+        <PropulsionPairs pairs={[...pairs.values()]} components={components} />
+      )}
+    </Section>
+  )
+}
+
+type PropulsionPair = { m: MotorPropulsion; mc: ComponentIndex[string]; pc: ComponentIndex[string]; mounts: string[] }
+
+function PropulsionPairs({ pairs, components }: { pairs: PropulsionPair[]; components: ComponentIndex }) {
   const library = Object.values(components)
   return (
     <div className="space-y-4" data-testid="propulsion-panel">
-      {[...pairs.values()].map(({ m, mounts }) => {
-        const mc = m.slot.motor!.component!
-        const pc = m.slot.prop!.component!
-        return (
+      {pairs.map(({ m, mc, pc, mounts }) => (
           <div key={`${mc.id}:${pc.id}`} data-testid="propulsion-pair">
-            <h3 className="mb-1 text-[12.5px] font-medium text-fg">
+            <h3 className="mb-1 text-label font-medium text-fg">
               {mc.name} + {pc.name}
               <span className="ml-2 font-normal text-fg-subtle">
                 motor{mounts.length === 1 ? '' : 's'} {mounts.join(', ')}
@@ -150,20 +173,13 @@ export function PropulsionPanel({ doc, geo }: { doc: AssemblyDocument; geo: Fram
                 others={m.fit.origin.kind === 'motor-table' ? otherTablesKT(pc, mc, library) : []}
               />
             ) : (
-              <p className="border-t border-line py-2 text-[12px] leading-relaxed text-warn" data-testid="pair-no-data">
+              <p className="border-t border-line py-2 text-label leading-relaxed text-warn" data-testid="pair-no-data">
                 No data for this pair: neither the motor’s test table nor the propeller states it. k_T and k_Q are user inputs
                 (see Ready to fly).
               </p>
             )}
           </div>
-        )
-      })}
-      <p className="text-[11.5px] leading-relaxed text-fg-subtle">
-        T = k_T ω², Q = k_Q ω², least squares through the origin (in-sample fits). Model: ideal BLDC motor (K_t = 60/(2π·KV),
-        stated R and I₀) behind an ideal, lossless averaging ESC (V_m = e·V, I_supply = e·I_motor), where e is the effective
-        duty from the bench throttle map: an empirical ratio of the manufacturer’s test bench, not an ESC efficiency.
-        Propeller inertia: blades as thin rods, J = m R²/3. Method: src/domain/propulsion.ts.
-      </p>
+      ))}
     </div>
   )
 }
@@ -208,24 +224,24 @@ function PairDetails({
   const i0Outside = v ? v.rows.filter((r) => r.noLoadOutsideStated).length : 0
   return (
     <>
-      <p className="border-t border-line py-1.5 text-[12px] leading-relaxed text-fg-muted" data-testid="pair-source" data-kind={o.kind}>
+      <p className="border-t border-line py-1.5 text-label leading-relaxed text-fg-muted" data-testid="pair-source" data-kind={o.kind}>
         From the {source}.
         {o.condition && <span className={cn('block', o.kind === 'prop-table' ? 'text-warn' : 'text-fg-subtle')}>{o.condition}</span>}
       </p>
-      <p className="border-b border-line/60 py-1.5 text-[12px] leading-relaxed text-fg-muted" data-testid="pair-density" data-from={fit.referenceDensity?.from ?? 'missing'}>
+      <p className="border-b border-line/60 py-1.5 text-label leading-relaxed text-fg-muted" data-testid="pair-density" data-from={fit.referenceDensity?.from ?? 'missing'}>
         {fit.referenceDensity
           ? `Data taken at ${fit.referenceDensity.kgM3.toPrecision(4)} kg/m³ (${fit.referenceDensity.from === 'condition' ? 'named in the condition above' : `entered for ${fit.referenceDensity.source}`}); a flight scales thrust and torque by its own air density relative to it.`
           : 'No air density is stated for this data: enter it (see Ready to fly); a flight scales thrust and torque by its own air density relative to it.'}
       </p>
       <Readouts>
         <Readout label="k_T (thrust)" value={<span data-testid="pair-kt">{sci(fit.kT.k)}</span>} unit="N·s²" title={fitText(fit.kT)} />
-        <div className="-mt-1 border-b border-line/60 pb-1 text-right text-[11.5px] text-fg-subtle" data-testid="pair-kt-error">
+        <div className="-mt-1 border-b border-line/60 pb-1 text-right text-caption text-fg-subtle" data-testid="pair-kt-error">
           {fitText(fit.kT)}
         </div>
         {fit.kQ ? (
           <>
             <Readout label="k_Q (torque)" value={<span data-testid="pair-kq">{sci(fit.kQ.k)}</span>} unit="N·m·s²" />
-            <div className="-mt-1 border-b border-line/60 pb-1 text-right text-[11.5px] text-fg-subtle" data-testid="pair-kq-error">
+            <div className="-mt-1 border-b border-line/60 pb-1 text-right text-caption text-fg-subtle" data-testid="pair-kq-error">
               {fit.kQMethod === 'motor-current' ? 'from Q = K_t (I/e − I₀) with each row’s effective duty; ' : 'from the torque column; '}
               {fitText(fit.kQ)}
               {fit.kQIdealDuty && <span className="block">with e = throttle (4.5): max {(fit.kQIdealDuty.maxAbsError * 100).toFixed(1)} %</span>}
@@ -234,31 +250,31 @@ function PairDetails({
         ) : (
           <Readout label="k_Q (torque)" value="no data" mono={false} />
         )}
-        <div className="border-b border-line/60 py-1.5 text-[12px] leading-relaxed" data-testid="pair-domain">
+        <div className="border-b border-line/60 py-1.5 text-label leading-relaxed" data-testid="pair-domain">
           <span className="text-fg-muted">Supported speeds </span>
           <span className="num text-fg">
             {rpmOf(d.minOmega)}–{rpmOf(d.maxOmega)} rpm
           </span>
-          <span className="block text-[11.5px] text-fg-subtle">
+          <span className="block text-caption text-fg-subtle">
             {d.cappedBy === 'motor-speed'
               ? `${d.rowsUsed} of ${d.rowsTotal} rows: up to the motor’s no-load speed at the pack voltage. Outside this range thrust is an estimate.`
               : 'The rows used. Outside this range thrust is an estimate.'}
           </span>
         </div>
         {others.length > 0 && (
-          <div className="border-b border-line/60 py-1.5 text-[12px]" data-testid="pair-other-tables">
+          <div className="border-b border-line/60 py-1.5 text-label" data-testid="pair-other-tables">
             <span className="text-fg-muted">Same propeller in other tables</span>
             {others.map((x) => (
               <span key={x.motor.id} className="num block text-right text-fg">
                 {x.motor.name}: {sci(x.kT)} ({pct(x.kT / fit.kT.k - 1)})
               </span>
             ))}
-            <span className="block text-right text-[11.5px] text-fg-subtle">Shown for comparison; not pooled.</span>
+            <span className="block text-right text-caption text-fg-subtle">Shown for comparison; not pooled.</span>
           </div>
         )}
-        <div className="border-b border-line/60 py-1.5 text-[12px] leading-relaxed" data-testid="pair-map">
+        <div className="border-b border-line/60 py-1.5 text-label leading-relaxed" data-testid="pair-map">
           <span className="block text-fg-muted">Effective duty (bench throttle map)</span>
-          <span className="num block text-[11.5px] text-fg">
+          <span className="num block text-caption text-fg">
             <MapLine map={fit.map} />
           </span>
         </div>
@@ -271,10 +287,10 @@ function PairDetails({
           />
         )}
         {m.electrical && (
-          <div className="border-b border-line/60 py-1.5 text-[12px] leading-relaxed" data-testid="pair-i0">
+          <div className="border-b border-line/60 py-1.5 text-label leading-relaxed" data-testid="pair-i0">
             <span className="text-fg-muted">No-load current I₀ </span>
             <span className="num ml-1 text-fg">{m.electrical.noLoadCurrent} A</span>
-            <span className="block text-[11.5px] text-fg-subtle">
+            <span className="block text-caption text-fg-subtle">
               Stated once{m.electrical.noLoadCondition ? ` (${m.electrical.noLoadCondition})` : ''} and held constant.
               {v ? ` ${i0Outside} of ${v.rows.length} rows use it away from that voltage (unvalidated there).` : ''}
             </span>
@@ -305,13 +321,13 @@ function PairDetails({
       </Readouts>
       {v && v.rows.length > 0 && (
         <>
-          <h4 className="mb-1 mt-3 text-[12px] font-medium text-fg-muted">Prediction of the cited rows (model error)</h4>
-          <p className="mb-1 text-[11px] leading-relaxed text-fg-subtle" data-testid="validation-kind">
+          <h4 className="mb-1 mt-3 text-label font-medium text-fg-muted">Prediction of the cited rows (model error)</h4>
+          <p className="mb-1 text-caption leading-relaxed text-fg-subtle" data-testid="validation-kind">
             {v.mapIndependent
               ? 'Throttle map from the other propellers’ rows (held out); k_T and k_Q are fitted on these rows. Grey: ideal ESC (before).'
               : 'Throttle map in-sample (no other propeller in the table). Grey: ideal ESC (before).'}
           </p>
-          <table className="w-full border-collapse text-[11.5px]" data-testid="validation-table">
+          <table className="w-full border-collapse text-caption" data-testid="validation-table">
             <thead>
               <tr className="text-fg-subtle">
                 <th className="border-y border-line py-1 pr-1 text-left font-medium">Point</th>
@@ -337,7 +353,7 @@ function PairDetails({
               })}
             </tbody>
           </table>
-          <p className="mt-1 text-[11px] leading-relaxed text-fg-subtle">
+          <p className="mt-1 text-caption leading-relaxed text-fg-subtle">
             (model − cited) / cited at each row’s voltage and throttle; hover a cell for both values.
             {v.rows.some((r) => r.extrapolated) ? ' * outside the map’s steps.' : ''}
           </p>
@@ -356,7 +372,7 @@ function Cell({ table, model, unit, error, before }: { table: string; model: str
     >
       <span className={cn(Math.abs(error) > 0.1 ? 'text-warn' : 'text-fg')}>{pct(error).replace(' ', '')}</span>
       {before !== undefined && (
-        <span className="block text-[10.5px] text-fg-subtle" data-testid="validation-before">
+        <span className="block text-caption text-fg-subtle" data-testid="validation-before">
           {pct(before).replace(' ', '')}
         </span>
       )}

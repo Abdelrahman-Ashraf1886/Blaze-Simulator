@@ -1,0 +1,74 @@
+import type { ComponentProps, KeyboardEventHandler, Ref } from 'react'
+import type { AssemblyDocument } from '../../../electron/ipc/contract'
+import { HelpTip } from '@/components/ui/help-tip'
+import type { FrameGeometry } from '@/three/frame-geometry'
+import { keyboardOnlyHint } from './FlightControls'
+import { FlightModeStatus } from './FlightModeStatus'
+import { FlightViewport, propellerBlurHint } from './FlightViewport'
+import type { FlightFrame, FlightMode } from './frame'
+import { mapPx4Sticks, mapSticks } from './sticks'
+
+type FlightViewProps = Pick<ComponentProps<typeof FlightViewport>, 'projectId' | 'worldId'> & {
+  doc: AssemblyDocument
+  geo: FrameGeometry
+  projectName: string
+  frame: FlightFrame
+  idle: FlightFrame
+  running: boolean
+  device: boolean
+  mode: FlightMode
+  pressed: ReadonlySet<string>
+  heldHeading: number
+  unrealOpen: boolean
+  region: Ref<HTMLDivElement>
+  onBlur: () => void
+  onKeyDown: KeyboardEventHandler<HTMLDivElement>
+  onKeyUp: KeyboardEventHandler<HTMLDivElement>
+}
+
+function StickPreview({ mode, pressed, heldHeading }: Pick<FlightViewProps, 'mode' | 'pressed' | 'heldHeading'>) {
+  const setpoint = mapSticks(pressed, heldHeading)
+  const sticks = mapPx4Sticks(pressed)
+  return <div className="pointer-events-none absolute bottom-3 left-3 right-24">
+    <p className="num w-fit rounded-sm bg-chrome/90 px-1.5 py-0.5 text-caption text-fg">
+      {mode === 'attitudeHold'
+        ? <>Stick preview: vz {setpoint.verticalVelocityMps.toFixed(1)} m/s · yaw {setpoint.yawRateRadps.toFixed(3)} rad/s · attitude x/y/z/w {setpoint.attitude.map((n) => n.toFixed(3)).join(' / ')}</>
+        : <>Stick preview: forward {sticks.forward} · right {sticks.right} · yaw right {sticks.yawRight} · throttle {sticks.throttle}</>}
+    </p>
+  </div>
+}
+
+export function FlightView({ doc, geo, projectId, projectName, worldId, frame, idle, running, device, mode, pressed, heldHeading,
+  unrealOpen, region, onBlur, onKeyDown, onKeyUp }: FlightViewProps) {
+  const status = <FlightModeStatus frame={frame} />
+  const title = <h1 className="break-words text-label font-semibold">{projectName} · Flight Simulator</h1>
+  const help = <HelpTip topic="Flight controls" className="pointer-events-auto bg-chrome/90">
+    <div className="max-h-[65vh] space-y-2 overflow-y-auto">
+      <p>Live engine: this build&apos;s mass, motors, battery and drag, flown by the PX4-style controller. The start and contacts use the project’s ground surface and obstacles.</p>
+      {!device && <p>Focus the view while running. W / S: throttle up / down. A / D: yaw left / right. ↑ / ↓: forward / back. ← / →: left / right. Release to centre. Focus loss clears keys.</p>}
+      {mode === 'attitudeHold' ? <>
+        <p>Limits: ±2 m/s climb, ±90 deg/s yaw, 30° combined tilt. Centred throttle targets zero vertical speed. Attitude hold uses fixed MPC_THR_HOVER.</p>
+        <p>{keyboardOnlyHint}</p>
+      </> : <p>PX4 parameters set the stick response and limits.</p>}
+      <p>Z-up · +X forward · +Y left · body → world quaternion · The run ends at your battery cut-off.</p>
+      {!unrealOpen && <p>{propellerBlurHint}</p>}
+    </div>
+  </HelpTip>
+  const sticks = running && !device && <StickPreview mode={mode} pressed={pressed} heldHeading={heldHeading} />
+  return <div ref={region} tabIndex={0} aria-label={device ? 'Flight view' : 'Keyboard sticks: W S vertical, A D yaw, arrow keys pitch and roll'}
+    className="relative min-h-[320px] min-w-0 flex-1 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent"
+    onBlur={onBlur} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
+    {unrealOpen ? <>
+      <div className="flex items-start justify-between gap-2 p-3">
+        <div>
+          {title}
+          <p className="text-title text-fg-muted">The Unreal Engine 5 window shows this flight. Keep controls focused here.</p>
+          {status}
+        </div>
+        {help}
+      </div>
+      {sticks}
+    </> : <FlightViewport doc={doc} geo={geo} projectId={projectId} worldId={worldId}
+      frame={!running && frame.timeS === 0 ? idle : frame} running={running} liveOverlay={{ title, status, help, sticks }} />}
+  </div>
+}

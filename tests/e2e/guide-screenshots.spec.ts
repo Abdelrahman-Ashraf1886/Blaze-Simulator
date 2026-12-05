@@ -2,11 +2,11 @@ import { expect, test, type Page } from '@playwright/test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, root, savePadCalibration, setPad } from './helpers'
+import { buildQuad, commit, launchApp, openFlightDebug, root, savePadCalibration, setPad, setWorkshopSection } from './helpers'
 
 const width = 1920
 const height = 1080
-const shots = join(root, 'documentation', 'screenshots', 'guide')
+const shots = process.env.BLAZE_UAV_GUIDE_SHOTS ?? join(root, 'documentation', 'screenshots', 'guide')
 const project = 'Guide quad'
 
 async function capture(page: Page, name: string) {
@@ -36,6 +36,9 @@ test('capture the user guide in the unpackaged app', async () => {
         const hooks = (window as unknown as { __blazeTest?: { projectObject?: unknown } }).__blazeTest
         return typeof hooks?.projectObject === 'function'
       })
+      await setWorkshopSection(page, 'Frame', false)
+      await setWorkshopSection(page, 'Environment', false)
+      await page.getByTestId('project-sections').evaluate((panel) => { panel.scrollTop = 0 })
       await capture(page, 'workshop')
 
       await open(page, 'components')
@@ -64,23 +67,28 @@ test('capture the user guide in the unpackaged app', async () => {
       await commit(page, 'flight-altitude', '0')
       await commit(page, 'flight-cutoff-value', '12')
       await page.getByTestId('flight-mode').selectOption('position')
+      await page.getByRole('tab', { name: 'Recording', exact: true }).click()
       await page.getByRole('checkbox', { name: 'Record runs', exact: true }).check()
+      await openFlightDebug(page)
       await page.getByTestId('flight-start').click()
       await expect(page.getByRole('button', { name: 'Takeoff', exact: true })).toBeEnabled()
       const time = page.getByTestId('flight-debug').locator('dt', { hasText: /^Time$/ }).locator('xpath=following-sibling::dd')
       await expect.poll(async () => Number.parseFloat(await time.innerText())).toBeGreaterThanOrEqual(2)
       await capture(page, 'flight')
       await page.getByTestId('flight-stop').click()
-      await page.getByTestId('flight-sensors').locator('summary').click()
+      await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+      await page.getByTestId('flight-sensors').getByRole('button', { name: 'Sensors', exact: true }).click()
       await expect(page.getByLabel('Sensor mode')).toBeVisible()
       await capture(page, 'sensors')
 
       await open(page, 'scenarios', true)
       await expect(page.getByTestId('scenario-list')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Help: Scenarios', exact: true })).toBeVisible()
       await capture(page, 'scenarios')
 
       await open(page, 'tuning', true)
       await expect(page.getByRole('button', { name: 'Run step test' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Return', exact: true })).toHaveAttribute('aria-expanded', 'false')
       await capture(page, 'tuning')
 
       await open(page, 'telemetry')
@@ -90,6 +98,7 @@ test('capture the user guide in the unpackaged app', async () => {
       await capture(page, 'telemetry')
       await page.getByRole('link', { name: 'Report' }).click()
       await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Model limits', exact: true })).toHaveAttribute('aria-expanded', 'false')
       await capture(page, 'report')
 
       await open(page, 'settings')

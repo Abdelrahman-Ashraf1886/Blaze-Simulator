@@ -75,7 +75,7 @@ test('status strip, dimensions, connection markers, fit to selection and explode
   await expect(page.getByRole('button', { name: /Exploded view on/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('Exploded view · display only')).toBeVisible()
   await expect(page.locator('[data-testid^=mount-marker-]')).toHaveCount(0)
-  await page.getByTestId('explode-spread').fill('100')
+  await page.getByTestId('viewport-drop').getByTestId('explode-spread').fill('100')
   await expect(viewport(page)).toHaveAttribute('data-bounds-in-view', 'true') // still framed while spread
   await expect(page.getByTestId('dim-z')).toBeVisible() // labels follow the exploded part
   expect(await positions(page)).toEqual(before)

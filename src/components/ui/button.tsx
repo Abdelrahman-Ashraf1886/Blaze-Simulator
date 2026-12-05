@@ -14,8 +14,8 @@ const buttonVariants = cva(
         danger: 'border border-fault/60 bg-fault/10 text-fault hover:bg-fault/20',
       },
       size: {
-        sm: 'h-7 px-2.5 text-[12.5px]',
-        md: 'h-8 px-3 text-[13px]',
+        sm: 'h-7 px-2.5 text-label',
+        md: 'h-8 px-3 text-body',
         icon: 'size-7',
       },
     },

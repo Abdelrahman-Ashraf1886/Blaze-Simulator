@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Section } from '@/components/section'
+import { HelpTip } from '@/components/ui/help-tip'
+import { Select } from '@/components/ui/select'
 import type { TuningOverrides } from '@/domain/controller-params'
 import { readRecordRuns } from '@/lib/prefs'
 import { getApi } from '@/services/api'
@@ -18,6 +20,8 @@ const fields = {
   decimationSteps: 'Decimation (simulation steps per sample)',
 }
 const fieldNames = Object.keys(fields) as (keyof typeof fields)[]
+// step_test.rs:245–261, flight_loop.rs:235–253 and hover_thrust.rs:178–209.
+const stepTestHelp = 'Step tests run in free space with perfect state for control outside the rate loop. The hover-thrust estimator runs from the start, and its estimate is valid only after at least 2 s. Vertical steps use MPC_THR_HOVER until then, and always when MPC_USE_HTE is 0. Allow a long enough hold.'
 
 type RunState =
   | { status: 'running' }
@@ -68,9 +72,9 @@ export function StepTestPanel({ projectId, gate, engineReady, saved, dirty, pend
 
   return (
     <div className="space-y-3">
-      <Section title="Step test">
+      <Section title="Step test" actions={<HelpTip topic="Step test">{stepTestHelp}</HelpTip>}>
         <SensorNotice mode={sensorMode} />
-        {(!sensorMode || sensorMode === 'off') && <p className="py-2 text-[12.5px] text-fg-muted">Rate loop uses true rates.</p>}
+        {(!sensorMode || sensorMode === 'off') && <p className="py-2 text-label text-fg-muted">Rate loop uses true rates.</p>}
         <StepTestForm draft={draft} errors={submitted ? errors : {}} disabled={disabled} running={run?.status === 'running'}
           dirty={dirty} onSubmit={(event) => void submit(event)} onChange={(name, value) => setDraft((d) => ({ ...d, [name]: value }))} />
       </Section>
@@ -92,16 +96,15 @@ export function StepTestForm({ draft, errors, disabled, running, dirty, onSubmit
   const id = useId()
   const unit = STEP_CHOICES.find(({ label }) => label === draft.step)?.unit
   return (
-    <form onSubmit={onSubmit} className="space-y-2 border-t border-line py-2 text-[12.5px]">
-      {/* step_test.rs:245–261, flight_loop.rs:235–253 and hover_thrust.rs:178–209. */}
-      <p className="text-fg-muted">Step tests run in free space with perfect state for control outside the rate loop. The hover-thrust estimator runs from the start, and its estimate is valid only after at least 2 s. Vertical steps use MPC_THR_HOVER until then, and always when MPC_USE_HTE is 0. Allow a long enough hold.</p>
+    <form onSubmit={onSubmit} className="space-y-2 border-t border-line py-2 text-label">
+      <span id={`${id}-hold-help`} className="sr-only">{stepTestHelp}</span>
       <label htmlFor={`${id}-step`} className="block text-fg-muted">Step</label>
-      <select id={`${id}-step`} className="h-7 w-full rounded-sm border border-line-strong bg-chrome px-2"
+      <Select id={`${id}-step`} className="w-full"
         value={draft.step} disabled={running} aria-invalid={Boolean(errors.step)} aria-describedby={errors.step ? `${id}-step-error` : undefined}
         onChange={(event) => onChange('step', event.target.value)}>
         <option value="">Choose a step</option>
         {STEP_CHOICES.map(({ label }) => <option key={label} value={label}>{label}</option>)}
-      </select>
+      </Select>
       {errors.step && <p id={`${id}-step-error`} className="text-fault">{errors.step}</p>}
       <div className="grid gap-2 @min-[380px]:grid-cols-2">
         {fieldNames.map((name) => (
@@ -111,7 +114,8 @@ export function StepTestForm({ draft, errors, disabled, running, dirty, onSubmit
             </label>
             <input id={`${id}-${name}`} className={tuningInputClass}
               inputMode={name === 'decimationSteps' ? 'numeric' : 'decimal'} value={draft[name]} disabled={running}
-              aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? `${id}-${name}-error` : undefined}
+              aria-invalid={Boolean(errors[name])}
+              aria-describedby={[name === 'holdS' && `${id}-hold-help`, errors[name] && `${id}-${name}-error`].filter(Boolean).join(' ') || undefined}
               onChange={(event) => onChange(name, event.target.value)} />
             {errors[name] && <p id={`${id}-${name}-error`} className="text-fault">{errors[name]}</p>}
           </div>
@@ -137,12 +141,12 @@ export function StepTestResult({ result, step, label, unit, sensorMode }: {
   const flewOnGyro = result.rateLoopFeedback?.some(({ fromGyro }) => fromGyro)
   return (
     <div className="space-y-2">
-      <p className="text-[12.5px] text-fg-muted">{label} · <span className="num">{amplitude} {unit}</span></p>
-      <p className="text-[12.5px] text-fg-muted">Rate loop used {flewOnGyro ? 'modelled gyro' : 'true rates'}.
+      <p className="text-label text-fg-muted">{label} · <span className="num">{amplitude} {unit}</span></p>
+      <p className="text-label text-fg-muted">Rate loop used {flewOnGyro ? 'modelled gyro' : 'true rates'}.
         The measured response and metrics use the true motion.</p>
       {result.endReason !== 'duration' && <p role="status" className="text-warn">Run ended at {result.elapsedS} s · {endReasons[result.endReason]}</p>}
       {result.error && <p role="alert" className="text-fault">Engine: {result.error}</p>}
-      <p className="text-[12.5px] text-fg-muted">Start imbalance (body X / Y / Z): <span className="num">{result.startImbalanceNm.join(' / ')} N·m.</span> The controller trims it during the hold.</p>
+      <p className="text-label text-fg-muted">Start imbalance (body X / Y / Z): <span className="num">{result.startImbalanceNm.join(' / ')} N·m.</span> The controller trims it during the hold.</p>
       {/* step_test.rs:178–198,261–276,316 records the zero-to-amplitude command at the engine's step time. */}
       <StepResponsePanel samples={measuredSamples(result.trace)} gyroSamples={gyroRateSamples(result, step)}
         sensorsOn={result.rateLoopFeedback !== undefined || (sensorMode !== undefined && sensorMode !== 'off')}

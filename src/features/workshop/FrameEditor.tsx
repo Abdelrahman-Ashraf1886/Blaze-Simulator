@@ -72,7 +72,7 @@ export function FrameEditor({ geo }: { geo?: FrameGeometry | null }) {
             />
           )
         })}
-        <p className="py-1.5 text-[11.5px] leading-relaxed text-fg-subtle">
+        <p className="py-1.5 text-caption leading-relaxed text-fg-subtle">
           The first value entered is copied to the axes still empty; change any axis afterwards.
         </p>
         {geo && <DragAreas geo={geo} />}
@@ -104,12 +104,12 @@ function DragAreas({ geo }: { geo: FrameGeometry }) {
   if (!a) return null
   const cm2 = (m2: number) => (m2 * 1e4).toFixed(1)
   return (
-    <div className="border-t border-line/60 py-1.5 text-[12px]" data-testid="drag-areas">
+    <div className="border-t border-line/60 py-1.5 text-label" data-testid="drag-areas">
       <span className="text-fg-muted">Projected areas (derived)</span>
       <span className="num block text-right text-fg">
         A_x {cm2(a.area[0])} · A_y {cm2(a.area[1])} · A_z {cm2(a.area[2])} cm²
       </span>
-      <span className="block text-right text-[11.5px] text-fg-subtle">
+      <span className="block text-right text-caption text-fg-subtle">
         Union of the collision shapes on each body plane, {a.cell * 1000} mm grid (± {cm2(Math.max(...a.error))} cm²); propeller
         discs left out.
       </span>
@@ -137,7 +137,7 @@ function FrameField({ field, frame }: { field: (typeof FIELDS)[number]; frame: F
   return (
     <div className="border-b border-line/60 py-1.5">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={id} className="min-w-0 text-[12.5px] text-fg-muted">
+        <label htmlFor={id} className="min-w-0 text-label text-fg-muted">
           {field.label}
         </label>
         <div
@@ -170,7 +170,7 @@ function FrameField({ field, frame }: { field: (typeof FIELDS)[number]; frame: F
         </div>
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-1 text-right text-[11.5px] text-fault">
+        <p id={`${id}-error`} role="alert" className="mt-1 text-right text-caption text-fault">
           {error}
         </p>
       )}

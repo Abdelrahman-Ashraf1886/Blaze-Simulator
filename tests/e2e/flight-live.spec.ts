@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlight, trackErrors } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, openFlightDebug, trackErrors } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -36,6 +36,7 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
   await expect(page.getByTestId('flight-blocker').first()).toHaveAttribute('data-item', 'flight-altitude')
   await expect(page.getByTestId('flight-blocker').nth(1)).toHaveAttribute('data-item', 'flight-cutoff')
   await expect(page.getByTestId('flight-start')).toBeDisabled()
+  await expect(page.getByTestId('flight-pause')).toHaveCount(0)
   await expect(page.getByText('Demo data')).toHaveCount(0)
   await commit(page, 'flight-altitude', '0')
   await expect(page.getByTestId('flight-blocker')).toHaveCount(1)
@@ -46,7 +47,10 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
 
   await page.getByTestId('flight-start').click()
   await expect(page.getByTestId('flight-status')).toHaveText('Running')
+  await expect(page.getByTestId('flight-pause')).toBeVisible()
   await expect(page.getByTestId('flight-error')).toHaveCount(0)
+  await openFlightDebug(page)
+  await page.getByLabel(/Keyboard sticks/).focus()
   // The live engine drives the readouts (time advances with real time); no demo labels while live.
   await expect.poll(async () => (await readout(page, 'Time'))[0]!, { timeout: 10_000 }).toBeGreaterThan(0.3)
   await expect(page.getByTestId('flight-debug')).not.toContainText('Demo telemetry')
@@ -89,6 +93,7 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
   await page.getByTestId('flight-stop').click()
   await mode.selectOption('attitudeHold')
 
+  await page.getByRole('tab', { name: 'Setup', exact: true }).click()
   // A charge cut-off ends the run, and the end reason is shown (the keys are cleared, the source stops).
   await page.getByTestId('flight-cutoff-type').selectOption('chargeMah')
   await expect(page.getByTestId('flight-start')).toBeDisabled() // the new type's value is not entered yet
@@ -96,6 +101,7 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
   await expect(page.getByTestId('flight-start')).toBeEnabled()
   await page.getByTestId('flight-start').click()
   await expect(page.getByTestId('flight-status')).toHaveText(/^Run ended: Charge cut-off at \d+\.\d{3} s$/, { timeout: 30_000 })
+  await openFlightDebug(page)
   await expect(page.getByTestId('flight-debug')).toContainText('Charge cut-off')
   await expect(page.getByTestId('flight-start')).toBeEnabled()
   expect(errors).toEqual([])
@@ -106,6 +112,8 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
   const second = await launchApp(userData)
   running.push(second.app)
   await openFlight(second.page, 'Live quad')
+  await expect(second.page.getByRole('tab', { name: 'Debug' })).toHaveAttribute('aria-selected', 'true')
+  await second.page.getByRole('tab', { name: 'Setup' }).click()
   await expect(second.page.getByTestId('flight-altitude')).toHaveValue('0')
   await expect(second.page.getByTestId('flight-cutoff-type')).toHaveValue('chargeMah')
   await expect(second.page.getByTestId('flight-cutoff-value')).toHaveValue('1')
@@ -119,6 +127,10 @@ test('live flight: a build missing a cut-off or an environment value shows the c
   const errors = trackErrors(page)
   await buildQuad(page, 'Unready quad', { environment: false })
   await openFlight(page, 'Unready quad')
+  await page.getByRole('tab', { name: 'Debug', exact: true }).click()
+  await expect(page.getByTestId('flight-blockers')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('tab', { name: 'Setup', exact: true })).toHaveAttribute('aria-selected', 'true')
 
   const items = page.getByTestId('flight-blocker')
   const item = (id: string) => page.locator(`[data-testid=flight-blocker][data-item="${id}"]`)

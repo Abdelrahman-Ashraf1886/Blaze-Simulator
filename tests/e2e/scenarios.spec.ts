@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { createProject, launchApp, trackErrors, setWorkshopSection } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -48,6 +48,7 @@ async function buildQuad(page: Page, name: string) {
   await createProject(page, name)
   await page.getByTestId('recent-projects').getByRole('link', { name }).click()
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
+  await setWorkshopSection(page, 'Frame')
   await commit(page, 'frame-motorDiagonal', '550')
   for (let n = 1; n <= 4; n++) {
     await page.getByTestId(`mount-motor-${n}`).click()
@@ -61,6 +62,7 @@ async function buildQuad(page: Page, name: string) {
   await page.getByTestId('part-component').selectOption({ label: 'Tattu Tattu G-Tech 5200mAh 4S 35C' })
   await commit(page, 'frame-mass', '300')
   await commit(page, 'body-cd-x', '1.1')
+  await setWorkshopSection(page, 'Environment')
   await commit(page, 'ground-friction', '0.6')
   await commit(page, 'ground-restitution', '0.1')
   await expect(page.getByTestId('environment-ready')).toBeVisible()
@@ -85,8 +87,11 @@ test('scenarios: the checklist gates the page; a ready build runs balanced hover
   await buildQuad(page, 'Scenario quad')
   await open(page, 'Scenario quad', 'scenarios')
 
-  // The page lists the five built-ins; the build is complete but the flight conditions are the user's entries.
+  // The build is complete but the flight conditions are the user's entries.
   await expect(page.getByTestId('scenario-list').locator('> li')).toHaveCount(9)
+  await page.getByTestId('scenario-balanced_hover').getByRole('button', { name: 'Help: Balanced hover' }).click()
+  await expect(page.getByRole('dialog', { name: 'Balanced hover' })).toContainText('the controller holds a level hover', { ignoreCase: true })
+  await page.keyboard.press('Escape')
   await expect(page.getByTestId('scenario-wind_hold').getByRole('link', { name: /Flight setup.*Mean wind/ })).toBeVisible()
   await expect(page.getByTestId('scenario-gust').getByRole('link', { name: /Flight setup.*Gust/ })).toBeVisible()
   await expect(page.getByTestId('scenario-terrain').getByRole('link', { name: /Workshop environment.*Terrain grid/ })).toBeVisible()

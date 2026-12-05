@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApi } from '../../electron/ipc/contract'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { createProject, launchApp, trackErrors, setWorkshopSection } from './helpers'
 
 const commit = async (page: Page, id: string, value: string) => {
   await page.getByTestId(id).fill(value)
@@ -25,6 +25,7 @@ async function prepareQuad(page: Page, name: string) {
   await page.getByTestId('recent-projects').getByRole('link', { name }).click()
   const partLibrary = page.getByTestId('part-library')
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
+  await setWorkshopSection(page, 'Frame')
   await commit(page, 'frame-motorDiagonal', '550')
   for (let n = 1; n <= 4; n++) {
     await page.getByTestId(`mount-motor-${n}`).click()
@@ -38,11 +39,13 @@ async function prepareQuad(page: Page, name: string) {
   await page.getByTestId('part-component').selectOption({ label: 'Tattu Tattu G-Tech 5200mAh 4S 35C' })
   await commit(page, 'frame-mass', '300')
   await commit(page, 'body-cd-x', '1.1')
+  await setWorkshopSection(page, 'Environment')
   await commit(page, 'ground-friction', '0.6')
   await commit(page, 'ground-restitution', '0.1')
   await expect(page.getByTestId('environment-ready')).toBeVisible()
   await page.getByTestId('nav-/flight').click()
   await page.getByRole('link', { name, exact: true }).click()
+  await page.getByRole('tab', { name: 'Setup', exact: true }).click()
   await commit(page, 'flight-altitude', '0')
   await commit(page, 'flight-cutoff-value', '12')
   await expect(page.getByTestId('flight-ready')).toBeVisible()
@@ -61,10 +64,16 @@ test('saved project tuning drives a step test and shows metrics and exact signal
 
     const exactSignals = 'The signals are exact (no sensor noise, filtering or delay), so responses look better than on a real vehicle.'
     await expect(page.getByText(exactSignals, { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Help: Step test', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Step test' })).toContainText('valid only after at least 2 s')
+    await page.keyboard.press('Escape')
     const roll = page.getByLabel('MC_ROLL_P', { exact: true })
     await expect(roll).toBeEnabled()
     const gain = Number(await roll.inputValue()) / 2 // Derived user edit from the PX4 default shown in the tuning panel.
     await roll.fill(String(gain))
+    const returnGroup = page.getByRole('button', { name: 'Return', exact: true })
+    await expect(returnGroup).toHaveAttribute('aria-expanded', 'false')
+    await returnGroup.click()
     const returnAltitude = page.getByLabel('RTL_RETURN_ALT', { exact: true })
     const returnDefault = Number(await returnAltitude.inputValue())
     await expect(page.getByLabel('RTL_DESCEND_ALT', { exact: true })).toBeEnabled()

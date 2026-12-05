@@ -21,6 +21,12 @@
   --font-sans: 'IBM Plex Sans Variable', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', 'Cascadia Mono', ui-monospace, monospace;
 
+  --text-caption: 11.5px;
+  --text-label: 12.5px;
+  --text-body: 13px;
+  --text-title: 14px;
+  --text-page: 15px;
+
   --color-chrome: oklch(0.165 0.004 255);
   --color-bg: oklch(0.19 0.004 255);
   --color-raised: oklch(0.225 0.005 255);
@@ -72,7 +78,7 @@
     background: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: var(--text-body);
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     user-select: none;
@@ -99,5 +105,5 @@
 @utility num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: var(--text-label);
 }

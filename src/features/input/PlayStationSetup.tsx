@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { stickNames } from './calibration'
 import type { CalibrationDraft } from './calibration-draft'
 import { gamepads } from './device-input'
@@ -58,14 +59,14 @@ export function PlayStationSetup({ connection, disabled, onCapture, onDeadZones 
     <div className="mb-3 space-y-2">
       <label className="flex flex-wrap items-center gap-2">
         PlayStation stick mode
-        <select className="rounded-sm border border-line-strong bg-chrome px-2" value={mode}
+        <Select value={mode}
           disabled={!choosing || disabled} onChange={(event) => setMode(event.target.value as StickMode | '')}>
           <option value="">Choose a mode</option>
           <option value="1">Mode 1 · Left stick (yaw + forward), right stick (right + throttle)</option>
           <option value="2">Mode 2 · Left stick (yaw + throttle), right stick (right + forward)</option>
           <option value="3">Mode 3 · Left stick (right + forward), right stick (yaw + throttle)</option>
           <option value="4">Mode 4 · Left stick (right + throttle), right stick (yaw + forward)</option>
-        </select>
+        </Select>
       </label>
       {step === 'range' && <p role="status">Move both sticks around their full range.</p>}
       {step === 'release' && <p role="status">Release both sticks before measuring their centres.</p>}

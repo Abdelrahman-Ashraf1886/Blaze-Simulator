@@ -14,6 +14,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Input, Label } from '@/components/ui/field'
+import { HelpTip } from '@/components/ui/help-tip'
+import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { unitsOf, type Unit } from '@/domain/units'
 import { useComponents } from '@/stores/components'
@@ -26,9 +28,6 @@ const SOURCE_OPTIONS: { value: DraftSource; label: string }[] = [
   { value: 'measured', label: 'Measured by me' },
   { value: 'user', label: 'Entered without a document' },
 ]
-
-const select =
-  'h-8 min-w-0 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-1.5 text-[12.5px] text-fg focus:border-accent focus:outline-none'
 
 /**
  * Create or edit a component. Every value needs a source; manufacturer values
@@ -75,7 +74,6 @@ export function ComponentEditor({
       <DialogContent
         wide
         title={component ? `Edit ${component.name}` : 'New component'}
-        description="Fill in what the datasheet states. Every value needs its source; leave the rest as “Not specified”."
       >
         <form
           data-testid="component-editor"
@@ -89,18 +87,18 @@ export function ComponentEditor({
             {!component && (
               <div>
                 <Label htmlFor="component-category">Category</Label>
-                <select
+                <Select
                   id="component-category"
                   value={draft.category}
                   onChange={(e) => setDraft(draftFrom(null, e.target.value as ComponentCategory))}
-                  className={cn(select, 'w-full')}
+                  className="w-full"
                 >
                   {COMPONENT_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
                       {CATEGORY_LABELS[c]}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             )}
             <div>
@@ -131,13 +129,20 @@ export function ComponentEditor({
                 maxLength={2000}
                 value={draft.notes}
                 onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
-                className="w-full rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2.5 py-1.5 text-[13px] text-fg focus:border-accent focus:outline-none"
+                className="w-full rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2.5 py-1.5 text-body text-fg focus:border-accent focus:outline-none"
               />
             </div>
           </div>
 
           <fieldset className="min-w-0 border-t border-line">
-            <legend className="sr-only">Specifications</legend>
+            <legend className="pr-2">
+              <span className="flex items-center gap-2 text-label font-medium text-fg-muted">
+                Specifications
+                <HelpTip topic="Component specifications">
+                  Fill in what the datasheet states. Every value needs its source. Leave the rest as “Not specified”.
+                </HelpTip>
+              </span>
+            </legend>
             {COMPONENT_FIELDS[draft.category]
               .filter((field) => componentFieldApplies(draft.category, draft.fields.role?.value, field.key))
               .map((f) => (
@@ -147,7 +152,7 @@ export function ComponentEditor({
           <InactiveSpecs category={draft.category} role={draft.fields.role?.value} specs={draft.storedSpecs} />
 
           {errors.length > 0 && (
-            <ul role="alert" data-testid="editor-errors" className="space-y-0.5 text-[12.5px] text-fault">
+            <ul role="alert" data-testid="editor-errors" className="space-y-0.5 text-label text-fault">
               {errors.map((e) => (
                 <li key={e}>{e}</li>
               ))}
@@ -180,7 +185,7 @@ export function InactiveSpecs({ category, role, specs }: {
   })
   if (!entries.length) return null
   return (
-    <aside className="mt-2 rounded-sm border border-line p-2 text-[12.5px] text-fg-muted">
+    <aside className="mt-2 rounded-sm border border-line p-2 text-label text-fg-muted">
       <p>Fields that do not apply to this role</p>
       <dl>
         {entries.map(({ field, spec }) => (
@@ -201,28 +206,28 @@ function FieldRow({ field: f, draft: d, set }: { field: FieldDef; draft: FieldDr
   return (
     <div className="border-b border-line/60 py-2" data-testid={`field-${f.key}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor={id} className="w-[170px] shrink-0 text-[12.5px] text-fg-muted">
+        <label htmlFor={id} className="w-[170px] shrink-0 text-label text-fg-muted">
           {f.label}
-          {f.help && <span className="block text-[11px] leading-tight text-fg-subtle">{f.help}</span>}
+          {f.help && <span className="block text-caption leading-tight text-fg-subtle">{f.help}</span>}
         </label>
         <div className={cn('flex min-w-0 flex-1 items-center gap-1.5', off && 'opacity-60')}>
           <ValueInput id={id} field={f} draft={d} set={set} />
         </div>
-        <select
+        <Select
           aria-label={`${f.label} source`}
           value={d.source}
           onChange={(e) => {
             const source = e.target.value as DraftSource
             set({ source, ...(source === 'manufacturer' && !d.retrieved ? { retrieved: today() } : {}) })
           }}
-          className={cn(select, 'w-[190px]')}
+          className="w-[190px]"
         >
           {SOURCE_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       {f.kind === 'ports' && !off && <PortsEditor draft={d} set={set} />}
       {f.kind === 'table' && !off && <TableEditor field={f} draft={d} set={set} />}
@@ -246,20 +251,20 @@ function FieldRow({ field: f, draft: d, set }: { field: FieldDef; draft: FieldDr
 function ValueInput({ id, field: f, draft: d, set }: { id: string; field: FieldDef; draft: FieldDraft; set: (p: Partial<FieldDraft>) => void }) {
   if (f.kind === 'choice') {
     return (
-      <select id={id} value={d.value} onChange={(e) => set({ value: e.target.value })} className={cn(select, 'w-full max-w-[220px]')}>
+      <Select id={id} value={d.value} onChange={(e) => set({ value: e.target.value })} className="w-full max-w-[220px]">
         <option value="">—</option>
         {f.options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
-      </select>
+      </Select>
     )
   }
   if (f.kind === 'ports' || f.kind === 'table') {
     const n = f.kind === 'ports' ? d.ports.length : d.rows.length
     return (
-      <span id={id} className="text-[12.5px] text-fg-subtle">
+      <span id={id} className="text-label text-fg-subtle">
         {d.source === 'none' ? 'Choose a source to add entries' : `${n} ${f.kind === 'ports' ? 'port' : 'row'}${n === 1 ? '' : 's'}`}
       </span>
     )
@@ -275,13 +280,13 @@ function ValueInput({ id, field: f, draft: d, set }: { id: string; field: FieldD
         onChange={(e) => set({ value: e.target.value })}
       />
       {f.kind === 'quantity' && (
-        <select aria-label={`${f.label} unit`} value={d.unit ?? f.unit} onChange={(e) => set({ unit: e.target.value as Unit })} className={select}>
+        <Select aria-label={`${f.label} unit`} value={d.unit ?? f.unit} onChange={(e) => set({ unit: e.target.value as Unit })}>
           {unitsOf(f.dimension).map((u) => (
             <option key={u} value={u}>
               {u}
             </option>
           ))}
-        </select>
+        </Select>
       )}
     </>
   )
@@ -295,13 +300,13 @@ function PortsEditor({ draft: d, set }: { draft: FieldDraft; set: (p: Partial<Fi
       {d.ports.map((p, i) => (
         <div key={i} className="flex items-center gap-1.5">
           <Input aria-label={`Port ${i + 1} name`} className="h-7 max-w-[140px]" value={p.name} maxLength={40} onChange={(e) => update(i, { name: e.target.value })} />
-          <select aria-label={`Port ${i + 1} type`} value={p.type} onChange={(e) => update(i, { type: e.target.value as PortType })} className={cn(select, 'h-7')}>
+          <Select aria-label={`Port ${i + 1} type`} value={p.type} onChange={(e) => update(i, { type: e.target.value as PortType })}>
             {PORT_TYPES.map((t) => (
               <option key={t} value={t}>
                 {t.toUpperCase()}
               </option>
             ))}
-          </select>
+          </Select>
           <IconButton label={`Remove port ${i + 1}`} onClick={() => set({ ports: d.ports.filter((_, j) => j !== i) })}>
             <X />
           </IconButton>
@@ -318,25 +323,25 @@ function TableEditor({ field: f, draft: d, set }: { field: Extract<FieldDef, { k
   const update = (i: number, key: string, v: string) => set({ rows: d.rows.map((r, j) => (j === i ? { ...r, [key]: v } : r)) })
   return (
     <div className="mt-1.5 overflow-x-auto sm:pl-[178px]">
-      <table className="text-[12px]">
+      <table className="text-label">
         <thead>
           <tr>
             {f.columns.map((c) => (
               <th key={c.key} className="px-1 pb-1 text-left font-medium text-fg-muted">
                 {c.label}
                 {c.kind === 'quantity' && (
-                  <select
+                  <Select
                     aria-label={`${c.label} unit`}
                     value={d.units[c.key] ?? c.unit}
                     onChange={(e) => set({ units: { ...d.units, [c.key]: e.target.value as Unit } })}
-                    className={cn(select, 'ml-1 h-6 px-1 text-[11.5px]')}
+                    className="ml-1 text-caption"
                   >
                     {unitsOf(c.dimension).map((u) => (
                       <option key={u} value={u}>
                         {u}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </th>
             ))}
@@ -381,23 +386,17 @@ function SmallInput({
   type?: string
 }) {
   return (
-    <label className="flex min-w-0 items-center gap-2 text-[11.5px] text-fg-subtle">
+    <label className="flex min-w-0 items-center gap-2 text-caption text-fg-subtle">
       <span className="w-[92px] shrink-0">{label}</span>
-      <Input type={type} className="h-7 text-[12px]" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <Input type={type} className="h-7 text-label" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
     </label>
   )
 }
 
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className="rounded-[var(--radius-sm)] p-1 text-fg-subtle hover:bg-hover hover:text-fg [&_svg]:size-3.5"
-    >
+    <Button type="button" variant="ghost" size="sm" className="h-auto p-1" aria-label={label} title={label} onClick={onClick}>
       {children}
-    </button>
+    </Button>
   )
 }

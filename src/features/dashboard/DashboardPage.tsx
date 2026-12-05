@@ -6,7 +6,8 @@ import { FrameGlyph } from '@/components/frame-glyph'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
 import { Table, Td, Th } from '@/components/table'
-import { cn, formatTimestamp } from '@/lib/utils'
+import { cn } from '@/lib/utils'
+import { formatTimestamp } from '@/lib/utils'
 import { useProjects } from '@/stores/projects'
 import { useSystem } from '@/stores/system'
 import { CreateProjectDialog } from '../projects/CreateProjectDialog'
@@ -49,7 +50,7 @@ export function DashboardPage() {
             testId="recent-projects"
             actions={
               projects.length > RECENT_LIMIT ? (
-                <Link to="/projects" className="text-[12.5px] text-accent hover:underline">
+                <Link to="/projects" className="text-label text-accent hover:underline">
                   View all
                 </Link>
               ) : undefined
@@ -136,7 +137,7 @@ export function DashboardPage() {
           className="min-w-0 space-y-8 @min-[880px]:border-l @min-[880px]:border-line @min-[880px]:pl-8"
         >
           <Section title="Simulation engine">
-            {systemError && <p className="pb-2 text-[12.5px] text-fault">{systemError}</p>}
+            {systemError && <p className="pb-2 text-label text-fault">{systemError}</p>}
             <Readouts>
               <Readout label="State" mono={false} value={engine ? <EngineState state={engine.state} /> : '—'} />
               <Readout
@@ -152,7 +153,7 @@ export function DashboardPage() {
             </Readouts>
             {engine?.lastError && !connected && (
               <p
-                className={cn('mt-2 break-words text-[12px]', engine.state === 'failed' ? 'text-fault' : 'text-warn')}
+                className={cn('mt-2 break-words text-label', engine.state === 'failed' ? 'text-fault' : 'text-warn')}
                 data-selectable
               >
                 {engine.lastError}
@@ -168,7 +169,7 @@ export function DashboardPage() {
             </Readouts>
             {status && (
               <p
-                className="num mt-2 truncate text-[11.5px] text-fg-subtle"
+                className="num mt-2 truncate text-caption text-fg-subtle"
                 title={status.database.path}
                 data-selectable
               >

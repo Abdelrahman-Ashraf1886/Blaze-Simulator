@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { DesktopApi, RecordingHeader, RecordingSampleWindow } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
+import { HelpTip } from '@/components/ui/help-tip'
+import { Select } from '@/components/ui/select'
 import { FlightViewport } from '../flight/FlightViewport'
 import { recordedBuild, replayFrame, replayIndexAt, replayTimeAt, replayWindowAt, REPLAY_POSE_CHANNELS } from '../flight/replay-frame'
-import { fieldClass } from './ChannelPicker'
 import type { createGraphCursor } from './TelemetryGraph'
 import { ReplayEnvironment, ReplayModel } from './ReplayScene'
 
@@ -80,7 +81,14 @@ export function ReplayPanel({ id, header, count, api, cursor }: {
   const transportReady = count > 0
 
   return <section aria-label="Recording replay" className="grid gap-2">
-    <h3 className="font-semibold">Replay</h3>
+    <div className="flex items-center gap-2">
+      <h3 className="font-semibold">Replay</h3>
+      {transportReady && scene && hasPose && (
+        <HelpTip topic="Replay">
+          Replay holds each sample until the next. The saved build contains collision shapes, so the viewport uses those for its parts.
+        </HelpTip>
+      )}
+    </div>
     {scene && frame && <div className="h-80 overflow-hidden rounded-md border border-line">
       <FlightViewport frame={frame} replay={scene} running={playing} />
     </div>}
@@ -100,9 +108,9 @@ export function ReplayPanel({ id, header, count, api, cursor }: {
       <Button size="sm" disabled={!transportReady || index === 0} onClick={() => skip(-1)}>Previous sample</Button>
       <Button size="sm" disabled={!transportReady || index >= count - 1} onClick={() => skip(1)}>Next sample</Button>
       <label className="flex items-center gap-2">Speed
-        <select className={fieldClass} value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
+        <Select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
           {SPEEDS.map((value) => <option key={value} value={value}>{value}×</option>)}
-        </select>
+        </Select>
       </label>
       <output className="num" aria-label="Replay time">{timeS.toFixed(3)} s</output>
     </div>
@@ -110,7 +118,6 @@ export function ReplayPanel({ id, header, count, api, cursor }: {
       disabled={count < 2} onChange={(event) => { setPlaying(false); cursor.set(Number(event.target.value)) }} />
     {transportReady && <p className="text-fg-muted">
       Replay holds each sample until the next ({Number((1 / (header.samplePeriodSteps * header.stepLengthS)).toPrecision(6))} Hz).
-      {scene && hasPose && ' The saved build contains collision shapes, so the viewport uses those for its parts.'}
     </p>}
   </section>
 }

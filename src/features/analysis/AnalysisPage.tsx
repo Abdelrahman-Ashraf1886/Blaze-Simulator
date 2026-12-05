@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import type { AssemblyDocument, Project } from '../../../electron/ipc/contract'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
+import { HelpTip } from '@/components/ui/help-tip'
 import { cn } from '@/lib/utils'
 import { STANDARD_GRAVITY } from '@/domain/mass'
 import type { Finding } from '@/domain/checks'
@@ -31,12 +32,15 @@ export default function AnalysisPage() {
     <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
       <Section title="Open a project" count={projects.length}>
         {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? 'Loading…' : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
-          <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/analysis/${p.id}`} className="block py-2 text-[13px] hover:text-accent">{p.name}</Link></li>)}</ul>}
+          <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/analysis/${p.id}`} className="block py-2 text-body hover:text-accent">{p.name}</Link></li>)}</ul>}
       </Section>
     </div>
   </>
   const project = projects.find((p) => p.id === projectId)
-  if (!project) return <EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState>
+  if (!project) return <>
+    <PageHeader title="Engineering Analysis" />
+    <div className="px-6 pt-5"><EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState></div>
+  </>
   return <LoadAnalysis key={project.id} project={project} />
 }
 
@@ -65,8 +69,10 @@ function LoadAnalysis({ project }: { project: Project }) {
     if (!doc) return null
     return analyse(doc, buildFrame(project.frameType, doc.frame, doc.motors), components, assets, tolerance)
   }, [doc, project.frameType, components, assets, tolerance])
-  if (error || assemblyError) return <EmptyState>{error ?? assemblyError}</EmptyState>
-  if (!ready || !doc || !result) return <EmptyState>Loading analysis…</EmptyState>
+  if (error || assemblyError || !ready || !doc || !result) return <>
+    <PageHeader title={`${project.name} · Engineering Analysis`} />
+    <div className="px-6 pt-5"><EmptyState>{error ?? assemblyError ?? 'Loading analysis…'}</EmptyState></div>
+  </>
   return <AnalysisView project={project} doc={doc} a={result} />
 }
 
@@ -95,7 +101,7 @@ function LinkButton({ onClick, children, title }: { onClick: () => void; childre
 }
 
 function Missing({ children, testId }: { children: ReactNode; testId?: string }) {
-  return <p className="border-t border-line py-2 text-[12px] leading-relaxed text-warn" data-testid={testId}>{children}</p>
+  return <p className="border-t border-line py-2 text-label leading-relaxed text-warn" data-testid={testId}>{children}</p>
 }
 
 function Item({ label, detail, onClick, testId, id }: { label: string; detail: string; onClick?: () => void; testId: string; id: string }) {
@@ -104,11 +110,11 @@ function Item({ label, detail, onClick, testId, id }: { label: string; detail: s
       <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" aria-hidden />
       <span className="min-w-0">
         <span className="block text-fg">{label}</span>
-        <span className="block text-[12px] text-fg-subtle">{detail}</span>
+        <span className="block text-label text-fg-subtle">{detail}</span>
       </span>
     </>
   )
-  const cls = 'flex w-full gap-2 py-1.5 text-left text-[12.5px] leading-snug'
+  const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
   return (
     <li data-testid={testId} data-item={id} className="border-b border-line/60">
       {onClick ? <button type="button" className={cn(cls, 'hover:bg-hover/50')} onClick={onClick} title="Go to the field">{body}</button> : <div className={cls}>{body}</div>}
@@ -121,7 +127,7 @@ function FindingList({ findings, follow, testId }: { findings: readonly Finding[
   return (
     <ul className="border-t border-line" data-testid={testId}>
       {findings.map((f) => (
-        <li key={f.id} data-severity={f.severity} className="flex items-start gap-2 border-b border-line/60 py-1.5 text-[12px] leading-snug">
+        <li key={f.id} data-severity={f.severity} className="flex items-start gap-2 border-b border-line/60 py-1.5 text-label leading-snug">
           <CircleAlert className={cn('mt-0.5 size-3.5 shrink-0', f.severity === 'error' ? 'text-fault' : 'text-warn')} aria-hidden />
           <span className="min-w-0 text-fg-muted">
             {f.message}
@@ -145,24 +151,26 @@ function AnalysisView({ project, doc, a }: { project: Project; doc: AssemblyDocu
   const follow = useTargetFollow(project.id)
   return (
     <div data-testid="analysis-page">
-      <PageHeader title={`${project.name} · Engineering Analysis`} />
-      <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-3">
-        <p className="mb-4 text-[12px] leading-relaxed text-fg-subtle">
+      <PageHeader title={`${project.name} · Engineering Analysis`} actions={
+        <HelpTip topic="Engineering Analysis">
           Read-only: every value is worked out from the saved build by the same calculations the workshop, the Electrical Designer and the flight simulator use. Hover a value for its source or formula.
-        </p>
+        </HelpTip>
+      } />
+      <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-3">
         <div className="grid gap-x-10 gap-y-8 min-[1100px]:grid-cols-2">
           <MassSection a={a} follow={follow} />
           <BalanceSection a={a} />
           <PropulsionSection a={a} follow={follow} />
           <ElectricalSection a={a} follow={follow} />
           <ReadinessSection a={a} follow={follow} />
-          <Section title="Scenarios" testId="analysis-scenarios">
-            <p className="border-t border-line py-2 text-[12.5px] leading-relaxed text-fg-muted">
-              Scenario results are not stored, so none is shown here. Run them on the <Link className="underline hover:text-fg" to={`/scenarios/${project.id}`} data-testid="analysis-scenarios-link">Scenarios page</Link>.
+          <Section title="Scenarios" testId="analysis-scenarios" collapsible defaultOpen={false}
+            persistKey="analysis.scenarios" summary={<span className="text-fg-muted">Results are not stored</span>}>
+            <p className="border-t border-line py-2 text-label leading-relaxed text-fg-muted">
+              Scenario results are not stored. Run them on the <Link className="underline hover:text-fg" to={`/scenarios/${project.id}`} data-testid="analysis-scenarios-link">Scenarios page</Link>.
             </p>
           </Section>
         </div>
-        <p className="mt-6 text-[11.5px] text-fg-subtle">{doc.parts.length} part{doc.parts.length === 1 ? '' : 's'} in this build · <Link className="underline hover:text-fg" to={`/workshop/${project.id}`}>Open the workshop</Link></p>
+        <p className="mt-6 text-caption text-fg-subtle">{doc.parts.length} part{doc.parts.length === 1 ? '' : 's'} in this build · <Link className="underline hover:text-fg" to={`/workshop/${project.id}`}>Open the workshop</Link></p>
       </div>
     </div>
   )
@@ -180,7 +188,7 @@ function MassSection({ a, follow }: { a: Analysis; follow: (l: Target) => void }
         <Readout label="Weight" value={(mp.totalMassKg * STANDARD_GRAVITY).toFixed(2)} unit="N" title="m × 9.80665 m/s² (standard gravity)" />
       </Readouts>
       {mp.missingMass.length > 0 && (
-        <p className="mt-2 text-[12px] leading-relaxed text-warn" data-testid="analysis-mass-missing">
+        <p className="mt-2 text-label leading-relaxed text-warn" data-testid="analysis-mass-missing">
           Incomplete: no mass for{' '}
           {mp.missingMass.map((m, i) => (
             <span key={m.id}>
@@ -191,7 +199,7 @@ function MassSection({ a, follow }: { a: Analysis; follow: (l: Target) => void }
           . The centre of mass and inertia leave {mp.missingMass.length === 1 ? 'it' : 'them'} out.
         </p>
       )}
-      <h3 className="mb-1 mt-4 text-[12px] font-medium text-fg-muted">Centre of mass</h3>
+      <h3 className="mb-1 mt-4 text-label font-medium text-fg-muted">Centre of mass</h3>
       {mp.com && a.comOffsetM !== null ? (
         <Readouts>
           {(['X', 'Y', 'Z'] as const).map((axis, i) => (
@@ -202,12 +210,12 @@ function MassSection({ a, follow }: { a: Analysis; follow: (l: Target) => void }
       ) : (
         <Missing testId="analysis-com-none">Not available: no part has a mass yet. Enter masses in the workshop.</Missing>
       )}
-      <h3 className="mb-1 mt-4 text-[12px] font-medium text-fg-muted" title="Inertia tensor about the centre of mass, body axes (X forward, Y left, Z up)">
+      <h3 className="mb-1 mt-4 text-label font-medium text-fg-muted" title="Inertia tensor about the centre of mass, body axes (X forward, Y left, Z up)">
         Inertia about CoM <span className="font-normal text-fg-subtle">kg·m²</span>
       </h3>
       {mp.inertia ? (
         <>
-          <table className="num w-full border-t border-line text-right text-[12px]" data-testid="analysis-inertia">
+          <table className="num w-full border-t border-line text-right text-label" data-testid="analysis-inertia">
             <tbody>
               {[[mp.inertia[0], mp.inertia[3], mp.inertia[4]], [mp.inertia[3], mp.inertia[1], mp.inertia[5]], [mp.inertia[4], mp.inertia[5], mp.inertia[2]]].map((row, r) => (
                 <tr key={r} className="border-b border-line/60">
@@ -218,10 +226,10 @@ function MassSection({ a, follow }: { a: Analysis; follow: (l: Target) => void }
           </table>
           {a.principal && (
             <>
-              <h3 className="mb-1 mt-3 text-[12px] font-medium text-fg-muted" title="Eigenvalues of the tensor, ascending, by the Jacobi method (principalAxes, src/domain/mass.ts); the axes are in body coordinates, right-handed">
+              <h3 className="mb-1 mt-3 text-label font-medium text-fg-muted" title="Eigenvalues of the tensor, ascending, by the Jacobi method (principalAxes, src/domain/mass.ts); the axes are in body coordinates, right-handed">
                 Principal moments <span className="font-normal text-fg-subtle">kg·m²</span>
               </h3>
-              <table className="num w-full border-t border-line text-right text-[12px]" data-testid="analysis-principal">
+              <table className="num w-full border-t border-line text-right text-label" data-testid="analysis-principal">
                 <tbody>
                   {a.principal.moments.map((l, i) => (
                     <tr key={i} className="border-b border-line/60">
@@ -251,9 +259,9 @@ function BalanceSection({ a }: { a: Analysis }) {
       {!hover ? (
         <Missing testId="analysis-balance-none">Not available: the centre of mass is unknown until a part has a mass.</Missing>
       ) : !hover.feasible ? (
-        <p className="border-t border-line py-2 text-[12px] leading-relaxed text-fault" data-testid="analysis-hover-infeasible">{hover.reason}</p>
+        <p className="border-t border-line py-2 text-label leading-relaxed text-fault" data-testid="analysis-hover-infeasible">{hover.reason}</p>
       ) : (
-        <table className="num w-full border-t border-line text-[12px]" data-testid="analysis-hover-table">
+        <table className="num w-full border-t border-line text-label" data-testid="analysis-hover-table">
           <tbody>
             {motors.map((m, i) => {
               const over = hover.share[i]! > 1 + a.tolerancePct / 100
@@ -271,7 +279,7 @@ function BalanceSection({ a }: { a: Analysis }) {
       <Readouts>
         <Readout label="Tolerance (max over mean)" value={<span data-testid="analysis-tolerance">{a.tolerancePct}</span>} unit="%" title="Your hover-share margin (workshop Mass panel setting): a motor above the mean by more than this is flagged" />
       </Readouts>
-      {a.hoverFindings.length === 0 && hover?.feasible && <p className="py-1.5 text-[12px] text-ok" data-testid="analysis-balance-ok">Every motor is within the tolerance.</p>}
+      {a.hoverFindings.length === 0 && hover?.feasible && <p className="py-1.5 text-label text-ok" data-testid="analysis-balance-ok">Every motor is within the tolerance.</p>}
       <FindingList findings={a.hoverFindings} follow={() => undefined} testId="analysis-balance-findings" />
     </Section>
   )
@@ -292,7 +300,7 @@ function PropulsionSection({ a, follow }: { a: Analysis; follow: (l: Target) => 
           <LinkButton onClick={() => follow({ to: 'flight-field', elementId: 'flight-altitude' })}>Enter it under Flight setup</LinkButton>.
         </Missing>
       )}
-      <p className={cn('border-b border-line/60 py-1.5 text-[12.5px] leading-relaxed', a.thrust.state === 'warning' ? 'text-warn' : a.thrust.state === 'unknown' ? 'text-fg-subtle' : 'text-fg')} data-testid="analysis-thrust" data-state={a.thrust.state} title="Full throttle, all motors sharing the sagging pack, each motor's thrust scaled from its reference density to the flight's (thrustIndicator, src/features/flight/indicators.ts)">
+      <p className={cn('border-b border-line/60 py-1.5 text-label leading-relaxed', a.thrust.state === 'warning' ? 'text-warn' : a.thrust.state === 'unknown' ? 'text-fg-subtle' : 'text-fg')} data-testid="analysis-thrust" data-state={a.thrust.state} title="Full throttle, all motors sharing the sagging pack, each motor's thrust scaled from its reference density to the flight's (thrustIndicator, src/features/flight/indicators.ts)">
         {a.thrust.state === 'unknown' ? 'Not available: ' : ''}{a.thrust.detail}
       </p>
       {a.maxThrust ? (
@@ -303,8 +311,8 @@ function PropulsionSection({ a, follow }: { a: Analysis; follow: (l: Target) => 
             <Readout label="Pack voltage at full throttle" value={a.maxThrust.packVoltageV.toFixed(2)} unit="V" title="Solves V + R_pack · Σ I_supply(V) = V_oc" />
             <Readout label="Pack current at full throttle" value={a.maxThrust.packCurrentA.toFixed(1)} unit="A" title="Σ of the motors' supply currents" />
           </Readouts>
-          <h3 className="mb-1 mt-4 text-[12px] font-medium text-fg-muted">Per motor at full throttle</h3>
-          <table className="num w-full border-t border-line text-right text-[12px]" data-testid="analysis-motor-max">
+          <h3 className="mb-1 mt-4 text-label font-medium text-fg-muted">Per motor at full throttle</h3>
+          <table className="num w-full border-t border-line text-right text-label" data-testid="analysis-motor-max">
             <thead>
               <tr className="text-fg-subtle"><th className="py-1 text-left font-normal">Motor</th><th className="font-normal">Thrust</th><th className="font-normal">Speed</th><th className="font-normal" title="Motor current; the pack supplies the supply current">Current</th></tr>
             </thead>
@@ -321,15 +329,15 @@ function PropulsionSection({ a, follow }: { a: Analysis; follow: (l: Target) => 
           </table>
         </>
       ) : (
-        <p className="mb-1 mt-2 text-[11.5px] leading-relaxed text-fg-subtle" data-testid="analysis-motor-max-none">
+        <p className="mb-1 mt-2 text-caption leading-relaxed text-fg-subtle" data-testid="analysis-motor-max-none">
           Maximum T/W and each motor&apos;s maximum thrust and current: not available until the data above is complete.
         </p>
       )}
-      <h3 className="mb-1 mt-4 text-[12px] font-medium text-fg-muted">Reference density per motor</h3>
+      <h3 className="mb-1 mt-4 text-label font-medium text-fg-muted">Reference density per motor</h3>
       {a.motorDensities.length === 0 ? (
         <Missing>No motor mounts on this frame.</Missing>
       ) : (
-        <table className="w-full border-t border-line text-[12px]" data-testid="analysis-densities">
+        <table className="w-full border-t border-line text-label" data-testid="analysis-densities">
           <thead>
             <tr className="text-fg-subtle"><th className="py-1 text-left font-normal">Motor</th><th className="py-1 text-right font-normal" title="The air density the motor's thrust data was taken at">Reference density</th></tr>
           </thead>
@@ -361,7 +369,7 @@ function ElectricalSection({ a, follow }: { a: Analysis; follow: (l: Target) => 
   const load = a.loadCase
   return (
     <Section title="Electrical" testId="analysis-electrical">
-      <p className="mb-1 text-[11.5px] leading-relaxed text-fg-subtle">
+      <p className="mb-1 text-caption leading-relaxed text-fg-subtle">
         Load case of the Electrical Designer&apos;s start: {load.mode === 'max' ? 'each motor at its stated maximum current' : 'each motor at a set current'}, battery at {load.battery === 'nominal' ? 'nominal voltage' : 'full charge'}, conductors at {load.conductorTempC} °C.{' '}
         <LinkButton onClick={() => follow({ to: 'electrical' })}>Change it in the Electrical Designer</LinkButton>
       </p>
@@ -379,7 +387,7 @@ function ElectricalSection({ a, follow }: { a: Analysis; follow: (l: Target) => 
           ))}
         </Readouts>
       )}
-      {findings.length === 0 ? <p className="py-1.5 text-[12px] text-ok">No electrical findings.</p> : <FindingList findings={findings} follow={follow} testId="analysis-electrical-findings" />}
+      {findings.length === 0 ? <p className="py-1.5 text-label text-ok">No electrical findings.</p> : <FindingList findings={findings} follow={follow} testId="analysis-electrical-findings" />}
     </Section>
   )
 }
@@ -391,22 +399,22 @@ function ReadinessSection({ a, follow }: { a: Analysis; follow: (l: Target) => v
   const cutoff = c.cutoffValue === null ? null : `${c.cutoffValue} ${c.cutoffType === 'voltageV' ? 'V' : 'mAh'}`
   return (
     <Section title="Readiness" testId="analysis-readiness" count={a.ready.length + a.conditionBlockers.length}>
-      <h3 className="mb-1 text-[12px] font-medium text-fg-muted">Ready to fly</h3>
+      <h3 className="mb-1 text-label font-medium text-fg-muted">Ready to fly</h3>
       {a.ready.length === 0 ? (
-        <p className="flex items-center gap-2 border-t border-line py-2 text-[12.5px] text-ok" data-testid="analysis-ready-ok"><CircleCheck className="size-3.5" /> Every value the simulation needs is stated or entered.</p>
+        <p className="flex items-center gap-2 border-t border-line py-2 text-label text-ok" data-testid="analysis-ready-ok"><CircleCheck className="size-3.5" /> Every value the simulation needs is stated or entered.</p>
       ) : (
         <ul className="border-t border-line" data-testid="analysis-ready-list">
           {a.ready.map((item) => <Item key={item.id} testId="analysis-ready-item" id={item.id} label={item.label} detail={item.detail} onClick={item.link ? () => follow(item.link!) : undefined} />)}
         </ul>
       )}
-      <h3 className="mb-1 mt-4 text-[12px] font-medium text-fg-muted">Flight conditions</h3>
+      <h3 className="mb-1 mt-4 text-label font-medium text-fg-muted">Flight conditions</h3>
       <Readouts>
         <Readout label="Ambient altitude" value={c.ambientAltitudeM === null ? <span className="text-fg-subtle">not entered</span> : c.ambientAltitudeM} unit={c.ambientAltitudeM === null ? undefined : 'm'} mono={c.ambientAltitudeM !== null} />
         <Readout label="Air temperature" value={c.temperatureC === null ? <span className="text-fg-subtle">standard atmosphere</span> : c.temperatureC} unit={c.temperatureC === null ? undefined : '°C'} mono={c.temperatureC !== null} />
         <Readout label={`Battery cut-off (${c.cutoffType === 'voltageV' ? 'pack voltage' : 'charge drawn'})`} value={cutoff ?? <span className="text-fg-subtle">not entered</span>} mono={cutoff !== null} />
       </Readouts>
       {a.conditionBlockers.length === 0 ? (
-        <p className="flex items-center gap-2 py-1.5 text-[12.5px] text-ok" data-testid="analysis-conditions-ok"><CircleCheck className="size-3.5" /> The flight conditions are entered.</p>
+        <p className="flex items-center gap-2 py-1.5 text-label text-ok" data-testid="analysis-conditions-ok"><CircleCheck className="size-3.5" /> The flight conditions are entered.</p>
       ) : (
         <ul data-testid="analysis-conditions-missing">
           {a.conditionBlockers.map((item) => <Item key={item.id} testId="analysis-condition-item" id={item.id} label={item.label} detail={item.detail} onClick={item.link ? () => follow(item.link!) : undefined} />)}

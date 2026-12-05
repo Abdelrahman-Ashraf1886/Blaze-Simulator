@@ -2,6 +2,7 @@ import { CircleHelp, CircleX, ClipboardCopy, TriangleAlert, type LucideIcon } fr
 import { useMemo, useState } from 'react'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
+import { Section } from '@/components/section'
 import { cn, formatTimestamp } from '@/lib/utils'
 import { report, summary, type Finding, type Severity } from '@/domain/checks'
 import type { FrameGeometry } from '@/three/frame-geometry'
@@ -45,6 +46,18 @@ const select = (f: Finding) => {
 /** The Checks section of the workshop's left panel. */
 export function ChecksPanel({ doc, geo, projectName }: { doc: AssemblyDocument; geo: FrameGeometry; projectName: string }) {
   const findings = useFindings(doc, geo)
+  const count = findings.length
+  return (
+    <Section title="Checks" testId="checks-section" collapsible defaultOpen={false} persistKey="workshop.checks"
+      summary={doc.parts.length === 0 ? <span className="text-fg-muted">No parts</span> : count === 0
+        ? <span className="text-ok">OK</span>
+        : <span className="text-warn"><span className="num">{count}</span> {count === 1 ? 'issue' : 'issues'}</span>}>
+      <ChecksList doc={doc} findings={findings} projectName={projectName} />
+    </Section>
+  )
+}
+
+function ChecksList({ doc, findings, projectName }: { doc: AssemblyDocument; findings: Finding[]; projectName: string }) {
   const [copied, setCopied] = useState<string | null>(null)
   const copy = async () => {
     try {
@@ -57,7 +70,7 @@ export function ChecksPanel({ doc, geo, projectName }: { doc: AssemblyDocument; 
   return (
     <div data-testid="checks">
       {findings.length === 0 ? (
-        <p className="border-t border-line py-3 text-[12.5px] text-fg-subtle" data-testid="checks-ok">
+        <p className="border-t border-line py-3 text-label text-fg-subtle" data-testid="checks-ok">
           {doc.parts.length === 0 ? 'Add parts to check them.' : 'No problems found. Link parts to library components to check more.'}
         </p>
       ) : (
@@ -76,7 +89,7 @@ export function ChecksPanel({ doc, geo, projectName }: { doc: AssemblyDocument; 
                   onClick={() => select(f)}
                   disabled={f.partIds.length === 0}
                   title={f.partIds.length ? 'Select the parts involved' : undefined}
-                  className="flex w-full gap-2 border-b border-line/60 py-1.5 text-left text-[12.5px] leading-snug hover:bg-hover/50 disabled:cursor-default disabled:hover:bg-transparent"
+                  className="flex w-full gap-2 border-b border-line/60 py-1.5 text-left text-label leading-snug hover:bg-hover/50 disabled:cursor-default disabled:hover:bg-transparent"
                 >
                   <Icon className={cn('mt-0.5 size-3.5 shrink-0', s.tone)} aria-label={s.label} />
                   <span className={cn('min-w-0 text-fg-muted', pair && 'pr-12')}>{f.message}</span>
@@ -87,7 +100,7 @@ export function ChecksPanel({ doc, geo, projectName }: { doc: AssemblyDocument; 
                     data-testid="allow-overlap"
                     title={`Accept this overlap of ${pair.aName} and ${pair.bName} (saved with the project; undo restores it)`}
                     onClick={() => allowOverlap(pair, true)}
-                    className="absolute right-0 top-1.5 text-[12px] text-fg-subtle underline hover:text-fg"
+                    className="absolute right-0 top-1.5 text-label text-fg-subtle underline hover:text-fg"
                   >
                     Allow
                   </button>
@@ -102,7 +115,7 @@ export function ChecksPanel({ doc, geo, projectName }: { doc: AssemblyDocument; 
           <ClipboardCopy /> Copy report
         </Button>
         {copied && (
-          <span role="status" className="truncate text-[12px] text-fg-subtle">
+          <span role="status" className="truncate text-label text-fg-subtle">
             {copied}
           </span>
         )}

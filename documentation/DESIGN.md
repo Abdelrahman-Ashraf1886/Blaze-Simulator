@@ -25,9 +25,29 @@ Rules for keeping every phase visually consistent. Tokens live in
 - **Sentence case** for titles, labels and buttons. No uppercase eyebrow labels.
 
 ## Typography
-IBM Plex Sans (UI) and IBM Plex Mono (values), bundled offline. Scale: 11.5 px
-(status bar), 12–12.5 px (table headers, labels, secondary), 13 px (body,
-navigation), 14 px (dialog titles), 15 px (page titles).
+
+IBM Plex Sans (UI) and IBM Plex Mono (values) are bundled offline. Use the
+Tailwind utilities generated from the `@theme` type scale.
+
+| Utility | Size | Use |
+|---|---:|---|
+| `text-caption` | 11.5 px | Status bar and compact annotations |
+| `text-label` | 12.5 px | Labels, table headers and secondary text |
+| `text-body` | 13 px | Body text and navigation |
+| `text-title` | 14 px | Dialog titles |
+| `text-page` | 15 px | Page titles |
+
+## Shared components
+
+- `Select` and `Checkbox` keep native form behavior and share the app’s control
+  styles. Give selects an accessible name and pass checkbox label text as children.
+- `Tabs`, `TabsList`, `TabsTrigger` and `TabsContent` use Radix keyboard behavior.
+  The active tab has an accent underline.
+- `HelpTip` opens contextual help from a topic-labelled question-mark button.
+- `ToolButton` and `Segmented` with `SegmentButton` provide compact toolbar controls.
+  `ToolbarGroup` divides adjacent clusters with hairlines.
+- A collapsible `Section` can show a summary when closed and remember its open state
+  when given a `persistKey`.
 
 ## Layout
 - Window chrome (sidebar, status bar) uses `chrome`, one step darker than the work

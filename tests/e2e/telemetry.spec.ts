@@ -59,6 +59,7 @@ test('opens a saved recording, adds a channel, and zooms the graph', async () =>
       }
 
       await page.getByTestId('nav-/telemetry').click()
+      await expect(page.getByRole('heading', { level: 1, name: /^Telemetry/ })).toBeVisible()
       await page.getByRole('button', { name: header.title, exact: true }).click()
       await expect(page.getByRole('region', { name: 'Selected run' })).toContainText('test-engine')
       await page.getByRole('button', { name: 'Add graph' }).click()
@@ -85,6 +86,8 @@ test('opens a saved recording, adds a channel, and zooms the graph', async () =>
       await expect(graph.getByLabel('Visible time range')).toBeVisible()
       await graph.getByRole('button', { name: 'Reset zoom' }).click()
       await expect(graph.getByLabel('Visible time range')).toHaveCount(0)
+      await page.getByRole('button', { name: 'Back to runs' }).click()
+      await expect(page.getByRole('button', { name: header.title, exact: true })).toBeFocused()
     } finally {
       await app.close()
     }

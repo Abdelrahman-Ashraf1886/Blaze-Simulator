@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, launchApp, root, trackErrors } from './helpers'
+import { createProject, launchApp, root, trackErrors, setWorkshopSection } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -68,6 +68,7 @@ test('placement and interference: new parts land clear; a full frame is refused;
   await expect(page.getByTestId('part-pos-y')).toHaveValue('45')
   await addFree(page, 'Battery')
   await expect(page.getByTestId('part-pos-y')).toHaveValue('-45')
+  await setWorkshopSection(page, 'Checks')
   await expect(interference(page)).toHaveCount(0)
   await expect(view(page)).toHaveAttribute('data-highlighted', '')
   // A fourth does not fit on the plate: nothing is added, and the reason is shown.
@@ -95,6 +96,7 @@ test('placement and interference: new parts land clear; a full frame is refused;
   await page.getByTestId('allow-overlap').click()
   await expect(interference(page)).toHaveCount(0)
   await expect(view(page)).toHaveAttribute('data-highlighted', '')
+  await setWorkshopSection(page, 'Interference')
   await expect(page.getByTestId('allowed-pair')).toContainText('Battery 1 · Battery 2')
   await page.getByTestId('viewport-3d').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('Control+z')
@@ -148,6 +150,7 @@ test('live drag: the preview follows the gizmo, the saved assembly is unchanged 
     t.workshopView.getState().setDragPose({ id: b2.id, position: [0, 0.04, b2.position[2]], rotation: [0, 0, 0, 1] })
   })
   await expect(view(page)).toHaveAttribute('data-highlighted', /^[^,]+,[^,]+$/)
+  await setWorkshopSection(page, 'Checks')
   await expect(interference(page)).toContainText('Battery 1 and Battery 2 overlap by 5 mm')
   expect(await snapshot(page)).toEqual(before)
   await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved')
@@ -202,8 +205,10 @@ test('environment: values are required, saved with the project, and a drop test 
   let page = first.page
   const errors = trackErrors(page)
   await open(page, 'Env quad')
+  await setWorkshopSection(page, 'Frame')
   await commit(page, 'frame-mass', '300')
 
+  await setWorkshopSection(page, 'Environment')
   const missing = page.getByTestId('environment-missing')
   await expect(missing.locator('li')).toHaveText([
     'Ground friction is not set: enter it under Environment in the workshop.',

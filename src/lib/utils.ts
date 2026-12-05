@@ -1,8 +1,13 @@
 import { clsx, type ClassValue } from 'clsx'
-import { twMerge } from 'tailwind-merge'
+import { extendTailwindMerge } from 'tailwind-merge'
+
+// Keep the type scale in the font-size group so it can coexist with text colours.
+const merge = extendTailwindMerge({
+  extend: { classGroups: { 'font-size': [{ text: ['caption', 'label', 'body', 'title', 'page'] }] } },
+})
 
 export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs))
+  return merge(clsx(inputs))
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')

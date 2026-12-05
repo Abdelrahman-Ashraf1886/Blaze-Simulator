@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { ComponentInput, IpcResult } from '../../electron/ipc/contract'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { createProject, launchApp, trackErrors, setWorkshopSection } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -110,6 +110,7 @@ test('hex from library parts: auto-wire, zero errors; an 8S battery on 6S ESCs i
   await expect(errorsIn(page.getByTestId('electrical-checks'))).toHaveCount(0)
   await saved(page)
   await page.getByTestId('electrical').getByRole('link', { name: 'Workshop' }).click()
+  await setWorkshopSection(page, 'Checks')
   await expect(page.getByTestId('checks').locator('[data-testid=finding]').first()).toBeVisible()
   await expect(errorsIn(page.getByTestId('checks'))).toHaveCount(0)
   await expect(page.getByTestId('status-checks')).not.toContainText('error')

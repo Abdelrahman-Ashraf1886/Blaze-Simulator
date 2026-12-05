@@ -272,7 +272,10 @@ test('200 library components and a 100-wire assembly: library, Electrical Design
   // The checks panel and the 3D view are timed apart: the view builds 85 detailed part
   // models, which is the workshop's cost (Phase 2), not the checks'.
   const findings = '[data-testid=checks] [data-testid=finding]'
-  const checksMs = await timed(page, 'open the workshop: checks listed (85 parts, 100 wires)', click(`a[href$="/workshop/${projectId}"]`), `${count(findings)} > 0`)
+  const checksMs = await timed(page, 'open the workshop and expand Checks (85 parts, 100 wires)', click(`a[href$="/workshop/${projectId}"]`), `(() => {
+    document.querySelector('[data-testid=checks-section] button[aria-expanded=false]')?.click()
+    return ${count(findings)} > 0
+  })()`)
   expect(checksMs).toBeLessThan(PAGE_MS)
   const canvasMs = await timed(page, '… then the 3D view', '', `!!document.querySelector('[data-testid=viewport-3d] canvas')`)
   expect(canvasMs).toBeLessThan(10_000) // logged; GPU start-up varies widely between runs

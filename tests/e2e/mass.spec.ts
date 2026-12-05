@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { createProject, launchApp, trackErrors, setWorkshopSection } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -29,6 +29,8 @@ test('mass properties: frame mass, a battery moved 40 mm shifts the CoM and the 
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
 
   // Nothing has a mass yet: the frame is listed and there is no CoM.
+  await setWorkshopSection(page, 'Mass')
+  await setWorkshopSection(page, 'Frame')
   await expect(page.getByTestId('mass-missing')).toContainText('Frame')
   await expect(page.getByTestId('com-none')).toBeVisible()
   await expect(page.getByTestId('com-marker')).toHaveCount(0)
@@ -61,6 +63,7 @@ test('mass properties: frame mass, a battery moved 40 mm shifts the CoM and the 
   await expect(page.getByTestId('hover-share-1')).toHaveText(`${((1 + 25 / a) * 100).toFixed(1)} %`)
   await expect(page.getByTestId('hover-share-2')).toHaveText(`${((1 - 25 / a) * 100).toFixed(1)} %`)
   // Above the default 10 % margin: a hover-balance warning naming the front motors.
+  await setWorkshopSection(page, 'Checks')
   const balance = page.locator('[data-testid=finding][data-rule=hover-balance]')
   await expect(balance).toHaveAttribute('data-severity', 'warning')
   await expect(balance).toContainText('Motor 1')

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlight, savePadCalibration, setPad } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, openFlightDebug, savePadCalibration, setPad } from './helpers'
 
 test('flies a calibrated device, pauses on disconnect, resumes, lands, and accepts Return', async () => {
   test.setTimeout(180_000)
@@ -44,6 +44,7 @@ test('flies a calibrated device, pauses on disconnect, resumes, lands, and accep
     await expect(status).toHaveText('Paused · Input device disconnected')
     const resume = page.getByRole('button', { name: 'Resume', exact: true })
     await expect(resume).toBeDisabled()
+    await openFlightDebug(page)
     const time = page.getByTestId('flight-debug').getByText('Time', { exact: true }).locator('xpath=following-sibling::dd')
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
     const pausedTime = await time.innerText()

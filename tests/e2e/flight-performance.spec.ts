@@ -7,7 +7,7 @@ import { toSI } from '../../src/domain/units'
 import { MIS_TAKEOFF_ALT_M } from '../../src/features/flight/flight-controls'
 import { percentile, summarizeFlightTiming, type TimingCapture } from '../../src/features/flight/flight-timing-stats'
 import { STANDARD_AXES } from '../../src/features/input/calibration'
-import { buildQuad, commit, launchApp, openFlight, savePadCalibration, setPad } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, savePadCalibration, setPad, setWorkshopSection } from './helpers'
 
 const mode = process.env.BLAZE_FLIGHT_PERF_MODE ?? 'full'
 const traceMode = process.env.BLAZE_FLIGHT_PERF_TRACE === '1'
@@ -117,6 +117,7 @@ async function importTerrain(app: ElectronApplication, page: Page, userData: str
   }, file)
   await page.getByLabel('The .asc file’s elevations are in metres').check()
   await page.getByTestId('import-terrain').click()
+  await setWorkshopSection(page, 'Environment')
   await page.getByTestId('terrain-grid').selectOption({ label: 'flight-perf-flat.asc' })
   await commit(page, 'terrain-friction', '0.4')
   await commit(page, 'terrain-restitution', '0.2')
@@ -128,6 +129,8 @@ async function importTerrain(app: ElectronApplication, page: Page, userData: str
 }
 
 async function setupWeather(page: Page, id: string) {
+  await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+  await page.getByRole('button', { name: 'Wind', exact: true }).click()
   await page.getByTestId('wind-setting').selectOption(wind.kind)
   await commit(page, 'wind-from', String(wind.fromDeg))
   await page.getByTestId('wind-mean').selectOption(wind.mean.kind)
@@ -138,6 +141,7 @@ async function setupWeather(page: Page, id: string) {
   await commit(page, 'wind-gust-start', String(wind.gust.startS))
   await page.getByTestId('wind-turbulence').selectOption(wind.turbulence.kind)
   await commit(page, 'wind-turbulence-seed', String(wind.turbulence.seed))
+  await page.getByRole('button', { name: 'Ground effect', exact: true }).click()
   await page.getByTestId('ground-effect').selectOption('true')
   await expect.poll(() => page.evaluate((projectId) =>
     (window as unknown as { api: DesktopApi }).api.assembly.load(projectId), id)).toMatchObject({
@@ -275,8 +279,9 @@ for (const scenario of cases) {
         // Raw standard Y is inverted by src/domain/input-mapping.ts:55–56.
         await page.evaluate((axis) => { (navigator.getGamepads()[0]!.axes as number[])[axis] = 1 }, STANDARD_AXES.throttle)
       }
+      await page.getByRole('tab', { name: 'Recording', exact: true }).click()
       await page.getByLabel('Record runs').setChecked(mode !== 'plain')
-      if (mode === 'full') await page.getByRole('button', { name: 'Show live graphs' }).click()
+      if (mode !== 'full') await page.getByRole('tab', { name: 'Debug', exact: true }).click()
       await focusWindow(app)
       await page.getByTestId('flight-start').click()
       await expect(page.getByTestId('flight-status')).toHaveText('Running')
@@ -286,7 +291,9 @@ for (const scenario of cases) {
           .locator('xpath=following-sibling::dd').innerText()
         return Number.parseFloat(xyz.split('/')[2] ?? '') // the readout ends with its unit
       }
+      if (mode === 'full') await page.getByRole('tab', { name: 'Debug', exact: true }).click()
       const groundZ = await originZ()
+      if (mode === 'full') await page.getByRole('tab', { name: 'Recording', exact: true }).click()
       requireValid(Number.isFinite(groundZ), 'Starting altitude readout is unavailable')
       if (scenario.takeoffM !== null) {
         await page.getByTestId('flight-takeoff-altitude').fill(String(scenario.takeoffM))

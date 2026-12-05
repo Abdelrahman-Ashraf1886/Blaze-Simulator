@@ -69,7 +69,7 @@ export function Viewport({
           if (!useWorkshopView.getState().measuring) useWorkshopView.getState().selectMount(null)
         }}
         fallback={
-          <p className="p-6 text-[12.5px] text-fg-muted">
+          <p className="p-6 text-label text-fg-muted">
             WebGL is not available, so the 3D viewport cannot be shown. Update the graphics driver or enable
             hardware acceleration.
           </p>

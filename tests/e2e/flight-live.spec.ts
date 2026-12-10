@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlight, openFlightDebug, trackErrors } from './helpers'
+import { buildQuad, commit, createProject, launchApp, openFlight, openFlightDebug, setWorkshopSection, trackErrors } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -171,4 +171,42 @@ test('live flight: a build missing a cut-off or an environment value shows the c
   await expect(page.getByTestId('flight-ready')).toBeVisible()
   await expect(page.getByTestId('flight-start')).toBeEnabled()
   expect(errors).toEqual([])
+})
+
+test('live flight: missing motor and battery links open their workshop targets', async () => {
+  const { app, page } = await launchApp(userData)
+  running.push(app)
+  const name = 'Empty quad'
+  await createProject(page, name)
+  await openFlight(page, name)
+
+  const item = (id: string) => page.locator(`[data-testid=flight-blocker][data-item="${id}"]`).getByRole('button')
+  await item('mount:motor-1').click()
+  await expect(page).toHaveURL(/#\/workshop\//)
+  const selection = () => page.evaluate(() => {
+    const { workshopView } = (window as unknown as {
+      __blazeTest?: { workshopView?: { getState(): { selection: { kind: string; id: string } | null } } }
+    }).__blazeTest ?? {}
+    return workshopView?.getState().selection ?? null
+  })
+  await expect.poll(selection).toEqual({ kind: 'mount', id: 'motor-1' })
+  await expect(page).not.toHaveURL(/[?&]select=/)
+
+  await setWorkshopSection(page, 'Add part', false)
+  await openFlight(page, name)
+  await item('battery').click()
+  await expect(page).toHaveURL(/#\/workshop\//)
+  await expect(page.locator('#add-part-battery')).toBeFocused()
+  await expect(page).not.toHaveURL(/[?&]select=/)
+
+  // The new battery has no library component yet: its item opens the workshop with that part selected.
+  await page.keyboard.press('Enter')
+  await expect.poll(async () => (await selection())?.kind).toBe('part')
+  const battery = await selection()
+  await page.waitForTimeout(600) // the debounced save
+  await openFlight(page, name)
+  await item(`link:${battery!.id}`).click()
+  await expect(page).toHaveURL(/#\/workshop\//)
+  await expect.poll(selection).toEqual(battery)
+  await expect(page.getByTestId('part-component')).toBeVisible()
 })

@@ -17,7 +17,7 @@ import { useAssembly } from '../workshop/assembly-store'
 import { useAssets } from '../workshop/asset-store'
 import { useComponentIndex } from '../workshop/component-index'
 import { useWorkshopView } from '../workshop/view-store'
-import { focusWhenPresent, useFollow } from '../flight/FlightSetup'
+import { useFollow } from '../flight/field-links'
 import type { FlightLink } from '../flight/readiness'
 import { analyse, type Analysis } from './analysis'
 
@@ -87,11 +87,6 @@ function useTargetFollow(projectId: string) {
   const follow = useFollow(projectId)
   return (link: Target) => {
     if (link.to === 'electrical') return void navigate(`/electrical/${projectId}`)
-    if (link.to === 'flight-field') {
-      // The shared follow focuses a field already on screen; this page is not the flight page.
-      void navigate(`/flight/${projectId}`)
-      return focusWhenPresent(link.elementId)
-    }
     follow(link)
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useSearchParams } from 'react-router'
 import { Vector3 } from 'three'
 import type { FlightSensorsDoc } from '../../../electron/ipc/contract'
 import type { TuningOverrides } from '@/domain/controller-params'
@@ -33,6 +34,7 @@ import { DigitalTwin } from './DigitalTwin'
 import type { AutoCommand, FlightFrame, FlightMode, Px4Sticks } from './frame'
 import { flightCommandActions, flightPause, flightPauseAction, inputBlocker, selectFlightCommand, type InputBlocker, type PauseReason } from './flight-controls'
 import { createDeviceButtonEdges, runDeviceButton } from './device-buttons'
+import { focusWhenPresent } from './field-links'
 import { flightStartWithTuning } from './flight-mode'
 import { loadFlightTuning, watchRecordingSize } from './flight-run-data'
 import { assemblyThrust, collisionIndicator, instabilityIndicator, layoutIndicator, massIndicator } from './indicators'
@@ -124,10 +126,20 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     return idleFrame(mass.motors.length, position, mass.mp.com ?? [0, 0, 0])
   }, [mass, payload, terrain, doc, geo, components, assets])
   const [recordRuns, setRecordRuns] = useState(readRecordRuns)
+  const [search, setSearch] = useSearchParams()
   const [panelTab, setPanelTab] = useState<FlightPanelTab>(() => {
     const saved = readPref<unknown>('flight.panelTab', 'setup')
-    return gate.ok && isFlightPanelTab(saved) ? saved : 'setup'
+    return !search.has('field') && gate.ok && isFlightPanelTab(saved) ? saved : 'setup'
   })
+  const focusLinkedField = useEffectEvent(() => {
+    const field = search.get('field')
+    if (field === null) return
+    if (field) focusWhenPresent(field)
+    const next = new URLSearchParams(search)
+    next.delete('field')
+    setSearch(next, { replace: true })
+  })
+  useEffect(() => { focusLinkedField() }, [])
   const liveOpen = useRef(panelTab === 'recording')
   const choosePanelTab = (tab: FlightPanelTab) => {
     liveOpen.current = tab === 'recording'

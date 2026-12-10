@@ -1,6 +1,6 @@
 import { CircleAlert, CircleCheck, CircleX } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import type { AssemblyDocument, Project, ScenarioRunOutput } from '../../../electron/ipc/contract'
 import { NumberField, numberParser } from '@/components/number-field'
 import { PageHeader } from '@/components/page-header'
@@ -19,7 +19,7 @@ import { buildFrame } from '@/three/frame-geometry'
 import { useAssembly } from '../workshop/assembly-store'
 import { useAssets } from '../workshop/asset-store'
 import { useComponentIndex } from '../workshop/component-index'
-import { useWorkshopView } from '../workshop/view-store'
+import { flightFieldPath, focusWhenPresent, useFollow } from '../flight/field-links'
 import { airDensityFor, conditionsOf, enginePayload, flightGate, terrainLandingWarning, type FlightBlocker, type FlightConditions, type FlightGate, type FlightLink, type PayloadResult } from '../flight/readiness'
 import { SensorNotice } from '../flight/sensors/SensorSection'
 import { checkRows, fmt, modificationRows, summaryRows } from './report'
@@ -71,31 +71,6 @@ function LoadScenarios({ project }: { project: Project }) {
     <div className="px-6 pt-5"><EmptyState>{error ?? assemblyError ?? 'Loading build…'}</EmptyState></div>
   </>
   return <Scenarios project={project} doc={doc} />
-}
-
-/** Focuses `id` once the page that holds it has rendered (a link into the workshop or the flight page). */
-function focusWhenPresent(id: string, tries = 60) {
-  const el = document.getElementById(id)
-  if (el) {
-    el.scrollIntoView({ block: 'center' })
-    el.focus()
-  } else if (tries > 0) requestAnimationFrame(() => focusWhenPresent(id, tries - 1))
-}
-
-/** Each checklist item links to its field: the flight conditions live on the flight page, the rest in the workshop. */
-function useFollow(projectId: string) {
-  const navigate = useNavigate()
-  return (link: FlightLink) => {
-    if (link.to === 'flight-field') {
-      void navigate(`/flight/${projectId}`)
-      return focusWhenPresent(link.elementId)
-    }
-    if (link.to === 'component') return void navigate(`/components?id=${encodeURIComponent(link.componentId)}&field=${encodeURIComponent(link.field)}`)
-    if (link.to === 'part') useWorkshopView.getState().selectPart(link.partId)
-    void navigate(`/workshop/${projectId}`)
-    const id = link.to === 'frame-mass' ? 'frame-mass' : link.to === 'body-drag' ? `body-cd-${link.axis}` : link.to === 'environment' ? link.elementId : null
-    if (id) focusWhenPresent(id)
-  }
 }
 
 const NO_RUNS: Record<string, RunState> = {}
@@ -336,8 +311,8 @@ export function ScenarioCard({ info, entries, onEntries, payload, landingWarning
       )}
       {projectInput && (
         <Link className="mt-1 inline-block text-label text-accent hover:underline"
-          to={projectInput.link.to === 'flight-field' ? `/flight/${projectId}` : `/workshop/${projectId}`}
-          onClick={() => focusWhenPresent(projectInput.link.elementId)}>
+          to={projectInput.link.to === 'flight-field' ? flightFieldPath(projectId, projectInput.link.elementId) : `/workshop/${projectId}`}
+          onClick={projectInput.link.to === 'environment' ? () => focusWhenPresent(projectInput.link.elementId) : undefined}>
           {projectInput.link.to === 'flight-field' ? 'Flight setup' : 'Workshop environment'} · {projectInput.label}
         </Link>
       )}

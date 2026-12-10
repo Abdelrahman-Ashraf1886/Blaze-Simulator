@@ -27,7 +27,7 @@ import { useComponents } from '@/stores/components'
 import { useProjects } from '@/stores/projects'
 import { buildFrame, type FrameGeometry } from '@/three/frame-geometry'
 import { PORT_KIND_LABELS, canConnect, portsOf, type Port, type PortKind, type WiringPart } from '@/domain/wiring'
-import { useAssembly } from '../workshop/assembly-store'
+import { openAssembly, useAssembly } from '../workshop/assembly-store'
 import { SEVERITY } from '../workshop/ChecksPanel'
 import { useAssets } from '../workshop/asset-store'
 import { allFindings } from '../workshop/findings'
@@ -92,7 +92,7 @@ export default function ElectricalPage() {
     <PageHeader title="Electrical Designer" />
     <div className="px-6 pt-5"><EmptyState>{loaded ? 'This project no longer exists.' : 'Loading…'}</EmptyState></div>
   </>
-  return <Designer project={project} />
+  return <Designer key={project.id} project={project} />
 }
 
 type Selection = { kind: 'wire'; id: string } | { kind: 'part'; id: string } | null
@@ -110,12 +110,13 @@ function Designer({ project }: { project: Project }) {
   const [showCalc, setShowCalc] = useState(false)
 
   useEffect(() => {
-    void useAssembly.getState().load(project.id)
+    const cancel = openAssembly(project.id)
     void useComponents.getState().load()
     const onUnload = () => useAssembly.getState().flushSync()
     window.addEventListener('beforeunload', onUnload)
     return () => {
       window.removeEventListener('beforeunload', onUnload)
+      cancel()
       void useAssembly.getState().flush()
     }
   }, [project.id])
@@ -125,6 +126,8 @@ function Designer({ project }: { project: Project }) {
       const t = e.target as HTMLElement
       if (t.closest('input, textarea, select, [contenteditable]')) return
       if (!(e.ctrlKey || e.metaKey)) return
+      // Just after a switch the store still holds the previous project.
+      if (useAssembly.getState().projectId !== project.id) return
       const k = e.key.toLowerCase()
       if (k === 'z' && !e.shiftKey) useAssembly.getState().undo()
       else if (k === 'y' || (k === 'z' && e.shiftKey)) useAssembly.getState().redo()
@@ -133,7 +136,7 @@ function Designer({ project }: { project: Project }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [project.id])
 
   const geo = useMemo(() => (doc ? buildFrame(project.frameType, doc.frame, doc.motors) : null), [doc, project.frameType])
   const parts = useMemo(() => (doc && geo ? wiringParts(doc, geo, components) : []), [doc, geo, components])

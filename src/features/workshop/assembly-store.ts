@@ -195,3 +195,11 @@ export function createAssemblyStore(api: () => DesktopApi = getApi, opts: Assemb
 }
 
 export const useAssembly = createAssemblyStore()
+
+export function openAssembly(projectId: string, store = useAssembly): () => void {
+  let cancelled = false
+  void store.getState().flush().then(() => {
+    if (!cancelled) return store.getState().load(projectId)
+  })
+  return () => { cancelled = true }
+}

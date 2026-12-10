@@ -21,7 +21,7 @@ import { useProjects } from '@/stores/projects'
 import { buildFrame, type FrameGeometry } from '@/three/frame-geometry'
 import { VIEW_LABELS } from '@/three/views'
 import { CreateProjectDialog } from '../projects/CreateProjectDialog'
-import { useAssembly } from './assembly-store'
+import { openAssembly, useAssembly } from './assembly-store'
 import { SaveIndicator } from './save-indicator'
 import { useAssets } from './asset-store'
 import { captureViewport } from './capture'
@@ -106,7 +106,7 @@ export default function WorkshopPage() {
       </>
     ) : null
   }
-  return <Workshop project={project} />
+  return <Workshop key={project.id} project={project} />
 }
 
 function ProjectChooser({ projects, loaded }: { projects: Project[]; loaded: boolean }) {
@@ -212,7 +212,7 @@ function Workshop({ project }: { project: Project }) {
   // Load this project's assembly; save pending edits when leaving the workshop,
   // and synchronously if the window is closed or reloaded.
   useEffect(() => {
-    void useAssembly.getState().load(project.id)
+    const cancel = openAssembly(project.id)
     void useAssets
       .getState()
       .load()
@@ -223,6 +223,7 @@ function Workshop({ project }: { project: Project }) {
     window.addEventListener('beforeunload', onUnload)
     return () => {
       window.removeEventListener('beforeunload', onUnload)
+      cancel()
       void useAssembly.getState().flush()
     }
   }, [project.id])
@@ -246,6 +247,8 @@ function Workshop({ project }: { project: Project }) {
       if (e.ctrlKey || e.metaKey) {
         const k = e.key.toLowerCase()
         const a = useAssembly.getState()
+        // Just after a switch the store still holds the previous project.
+        if (a.projectId !== project.id) return
         if (k === 'z' && !e.shiftKey) a.undo()
         else if (k === 'y' || (k === 'z' && e.shiftKey)) a.redo()
         else if (k === 'd' && geo) duplicateSelected(geo)
@@ -273,7 +276,7 @@ function Workshop({ project }: { project: Project }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [geo])
+  }, [geo, project.id])
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="workshop">

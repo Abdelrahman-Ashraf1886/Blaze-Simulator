@@ -44,7 +44,6 @@ async function prepareQuad(page: Page, name: string) {
   await commit(page, 'ground-restitution', '0.1')
   await expect(page.getByTestId('environment-ready')).toBeVisible()
   await page.getByTestId('nav-/flight').click()
-  await page.getByRole('link', { name, exact: true }).click()
   await page.getByRole('tab', { name: 'Setup', exact: true }).click()
   await commit(page, 'flight-altitude', '0')
   await commit(page, 'flight-cutoff-value', '12')
@@ -60,7 +59,6 @@ test('saved project tuning drives a step test and shows metrics and exact signal
     const project = 'Tuning quad'
     await prepareQuad(page, project)
     await page.getByTestId('nav-/tuning').click()
-    await page.getByRole('link', { name: project, exact: true }).click()
 
     const exactSignals = 'The signals are exact (no sensor noise, filtering or delay), so responses look better than on a real vehicle.'
     await expect(page.getByText(exactSignals, { exact: true })).toBeVisible()

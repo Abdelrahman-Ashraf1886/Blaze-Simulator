@@ -6,7 +6,7 @@ import type {
   SaveAssemblyInput,
   SaveAssemblyResult,
 } from '../../electron/ipc/contract'
-import { createAssemblyStore } from '../../src/features/workshop/assembly-store'
+import { createAssemblyStore, openAssembly } from '../../src/features/workshop/assembly-store'
 import { EMPTY_CONDITIONS } from '../../src/features/flight/readiness'
 import { parseFrameValue, toMm } from '../../src/features/workshop/frame-values'
 
@@ -114,6 +114,37 @@ describe('assembly store', () => {
       [1, 0.6],
     ])
     expect(store.getState()).toMatchObject({ saveState: 'saved', revision: 2 })
+  })
+
+  it.each([
+    { name: 'saves an edit made during a save before opening another project', cancelled: false },
+    { name: 'saves pending edits without loading a cancelled project', cancelled: true },
+  ])('$name', async ({ cancelled }) => {
+    const { api, saves } = fakeBackend()
+    const save = vi.mocked(api.assembly.save)
+    const persist = save.getMockImplementation()!
+    save.mockImplementationOnce(async (input) => {
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      return persist(input)
+    })
+    const store = createAssemblyStore(() => api)
+    await store.getState().load('a')
+    store.getState().edit('First edit', setDiagonal(0.5))
+    await vi.advanceTimersByTimeAsync(500)
+    expect(api.assembly.save).toHaveBeenCalledOnce()
+    store.getState().edit('Later edit', setDiagonal(0.6))
+    const cancel = openAssembly('b', store)
+    if (cancelled) cancel()
+    expect(api.assembly.load).not.toHaveBeenCalledWith('b')
+
+    await vi.advanceTimersByTimeAsync(100)
+    expect(saves.map((s) => [s.projectId, s.baseRevision, s.frame.motorDiagonal])).toEqual([
+      ['a', 0, 0.5], ['a', 1, 0.6],
+    ])
+    expect(vi.mocked(api.assembly.load).mock.calls).toEqual(cancelled ? [['a']] : [['a'], ['b']])
+    if (!cancelled) {
+      expect(save.mock.invocationCallOrder[1]).toBeLessThan(vi.mocked(api.assembly.load).mock.invocationCallOrder[1]!)
+    }
   })
 
   it('stops saving on a conflict instead of overwriting', async () => {

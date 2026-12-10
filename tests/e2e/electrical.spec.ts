@@ -99,7 +99,6 @@ test('auto-wire a hex, then move the GPS onto the telemetry port: a port conflic
   await buildHex(page, 'Wired hex')
 
   await page.getByTestId('nav-/electrical').click()
-  await page.getByTestId('electrical-chooser').getByRole('link', { name: 'Wired hex' }).click()
   await expect(page.getByTestId('schematic-node')).toHaveCount(17)
   await expect(page.getByTestId('schematic-node').filter({ hasText: 'Flight controller 1' })).toContainText('Telem1')
   await expect(wireRows(page)).toHaveCount(0)
@@ -149,7 +148,6 @@ test('auto-wire a hex, then move the GPS onto the telemetry port: a port conflic
 
   page = (await launch()).page
   await page.getByTestId('nav-/electrical').click()
-  await page.getByTestId('electrical-chooser').getByRole('link', { name: 'Wired hex' }).click()
   await expect(wireRows(page)).toHaveCount(22)
   await wireRows(page).filter({ hasText: 'Battery 1 · Power out → Power module · Power in' }).click()
   await expect(page.getByTestId('wire-gauge')).toHaveValue('12')
@@ -161,7 +159,6 @@ test('a second auto-wire asks before replacing the wiring', async () => {
   await createProject(page, 'Rewire quad')
   await buildHex(page, 'Rewire quad')
   await page.getByTestId('nav-/electrical').click()
-  await page.getByTestId('electrical-chooser').getByRole('link', { name: 'Rewire quad' }).click()
   await page.getByTestId('auto-wire').click()
   await expect(wireRows(page)).toHaveCount(22)
   // Delete one wire, then auto-wire again: confirm, and the harness is complete again.
@@ -181,7 +178,6 @@ test('calculations: a hex at maximum current overloads the PM02; cable drops fol
   await createProject(page, 'Calc hex', 'Hex X')
   await buildHex(page, 'Calc hex')
   await page.getByTestId('nav-/electrical').click()
-  await page.getByTestId('electrical-chooser').getByRole('link', { name: 'Calc hex' }).click()
   await page.getByTestId('toggle-calculations').click()
   await expect(page.getByTestId('calc-problem')).toContainText('No battery is wired')
 

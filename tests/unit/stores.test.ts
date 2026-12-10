@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DesktopApi, EngineStatus, Project, SystemStatus } from '../../electron/ipc/contract'
 import { createProjectsStore } from '../../src/stores/projects'
 import { createSystemStore } from '../../src/stores/system'
@@ -50,6 +50,45 @@ function fakeApi(overrides: Partial<DesktopApi['projects']> = {}): DesktopApi {
 }
 
 describe('projects store', () => {
+  beforeEach(() => {
+    const values = new Map<string, string>()
+    vi.stubGlobal('window', { localStorage: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+    } })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('remembers the current project', () => {
+    createProjectsStore().getState().setCurrent('a')
+    expect(createProjectsStore().getState().currentId).toBe('a')
+  })
+
+  it('forgets a current project that no longer exists', async () => {
+    const api = fakeApi()
+    const store = createProjectsStore(() => api)
+    store.getState().setCurrent('gone')
+    vi.mocked(api.projects.list).mockRejectedValueOnce(new Error('unavailable'))
+    await store.getState().load()
+    expect(store.getState().currentId).toBe('gone')
+    await store.getState().load()
+    expect(store.getState().currentId).toBeNull()
+    expect(createProjectsStore().getState().currentId).toBeNull()
+  })
+
+  it('forgets the current project when it is deleted', async () => {
+    const api = fakeApi()
+    const store = createProjectsStore(() => api)
+    await store.getState().load()
+    await store.getState().create({ name: 'B', frameType: 'hex-x' })
+    store.getState().setCurrent('a')
+    await store.getState().remove('b')
+    expect(store.getState().currentId).toBe('a')
+    await store.getState().remove('a')
+    expect(store.getState().currentId).toBeNull()
+    expect(createProjectsStore().getState().currentId).toBeNull()
+  })
+
   it('loads, creates (prepends), renames (moves to top) and removes', async () => {
     const api = fakeApi()
     const store = createProjectsStore(() => api)

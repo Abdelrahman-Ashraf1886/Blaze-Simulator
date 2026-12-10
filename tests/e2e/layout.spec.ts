@@ -20,7 +20,13 @@ test('only panels scroll, never the window', async () => {
           await page.evaluate(({ route, id }) => { location.hash = `#/${route}/${id}` }, { route, id })
           await expect(page.getByTestId(ready).first()).toBeVisible()
           await expectNoWindowScroll(page)
-          await expect.poll(() => page.locator('main').evaluate((main) => main.scrollHeight - main.clientHeight)).toBe(0)
+          const expectMainFits = () => expect.poll(() => page.locator('main').evaluate((main) => main.scrollHeight - main.clientHeight)).toBe(0)
+          await expectMainFits()
+          if (route === 'workshop') {
+            const closed = page.getByTestId('project-sections').locator('section > header h2 button[aria-expanded=false]')
+            while (await closed.count()) await closed.first().click()
+            await expectMainFits()
+          }
         }
       }
     } finally {

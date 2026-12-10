@@ -100,7 +100,6 @@ test('a component used by a part cannot be deleted from the library', async () =
   await expect(page.getByTestId('component-detail')).toContainText('MN3110 KV470 (copy)')
 
   await page.getByTestId('nav-/workshop').click()
-  await page.getByRole('link', { name: 'In-use quad' }).click()
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
   await library(page).getByRole('button', { name: 'Motor' }).click()
   await page.getByTestId('part-component').selectOption({ label: 'T-Motor MN3110 KV470 (copy)' })

@@ -138,7 +138,7 @@ function PropulsionPanel({ motors, components }: { motors: MotorPropulsion[]; co
         T = k_T ω², Q = k_Q ω², least squares through the origin (in-sample fits). Model: ideal BLDC motor (K_t = 60/(2π·KV),
         stated R and I₀) behind an ideal, lossless averaging ESC (V_m = e·V, I_supply = e·I_motor), where e is the effective
         duty from the bench throttle map: an empirical ratio of the manufacturer’s test bench, not an ESC efficiency.
-        Propeller inertia: blades as thin rods, J = m R²/3. Method: src/domain/propulsion.ts.
+        Propeller inertia: stated moment of inertia when there is one, otherwise blades as thin rods (J = m R²/3). Method: src/domain/propulsion.ts.
       </HelpTip>}>
       {pairs.size === 0 ? (
         <p className="border-t border-line py-3 text-label text-fg-subtle" data-testid="propulsion-empty">
@@ -301,7 +301,11 @@ function PairDetails({
           value={m.propInertia === null ? 'no mass or diameter' : sci(m.propInertia, 3)}
           unit={m.propInertia === null ? undefined : 'kg·m²'}
           mono={m.propInertia !== null}
-          title="Blades as thin rods: J = m R²/3 (assumption), with the stated mass taken as the whole propeller (see the mass condition)"
+          title={
+            m.propInertiaFrom === 'stated'
+              ? 'Stated moment of inertia of the propeller'
+              : 'Blades as thin rods: J = m R²/3 (assumption), with the stated mass taken as the whole propeller (see the mass condition). Probably too high for tapered blades.'
+          }
         />
         <Readout
           label="J rotor"

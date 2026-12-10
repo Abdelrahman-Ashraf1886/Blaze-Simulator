@@ -209,8 +209,9 @@ function MassMethod() {
     <ul className="list-disc space-y-1 pl-4">
       <li>CoM = Σ mᵢ rᵢ / Σ mᵢ over every part with a mass, at its position in the assembly.</li>
       <li>
-        Each part&apos;s own inertia: a uniform solid of its size (box or cylinder); a propeller as thin blades to its tip,
-        averaged over a turn (I = mR²/3 about the shaft). Imported models use their bounding box.
+        Each part&apos;s own inertia: a uniform solid of its size (box or cylinder); a propeller uses its stated moment of
+        inertia when there is one, otherwise thin rods to its tip, averaged over a turn (I = mR²/3 about the shaft).
+        Imported models use their bounding box.
       </li>
       <li>The frame&apos;s entered mass is spread evenly over its plate and arms (holes and screws ignored).</li>
       <li>Totals about the CoM by the parallel axis theorem: I = Σ [Rᵢ Iᵢ Rᵢᵀ + mᵢ(|dᵢ|² E − dᵢ dᵢᵀ)].</li>

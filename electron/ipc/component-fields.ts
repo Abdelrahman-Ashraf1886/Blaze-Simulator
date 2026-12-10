@@ -190,6 +190,13 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
     ]),
     q('boreDiameter', 'Bore diameter', 'length', 'mm'),
     mass,
+    q(
+      'momentOfInertia',
+      'Moment of inertia',
+      'inertia',
+      'g·cm²',
+      'Of the whole propeller about its shaft axis. Without it, blades are taken as uniform rods (J = m R²/3), which is probably too high for tapered blades',
+    ),
     text('material', 'Material'),
     q(
       'referenceDensity',

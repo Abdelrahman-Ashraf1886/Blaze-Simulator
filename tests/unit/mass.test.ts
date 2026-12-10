@@ -59,6 +59,31 @@ describe('part inertia', () => {
     close(i[1], 3.2258e-5)
   })
 
+  it('propeller with stated spinInertia: [J/2, J/2, J, 0, 0, 0]; null or zero keeps rods; override wins', () => {
+    const disc = { type: 'cylinder', radius: 0.127, halfHeight: 0.004 } as const
+    const J = 4.4e-5
+    expect(shapeInertia(disc, 0.012, 'propeller', J)).toEqual([J / 2, J / 2, J, 0, 0, 0])
+    const rods = shapeInertia(disc, 0.012, 'propeller')
+    expect(shapeInertia(disc, 0.012, 'propeller', null)).toEqual(rods)
+    expect(shapeInertia(disc, 0.012, 'propeller', 0)).toEqual(rods)
+
+    const prop: BodyInput = {
+      id: 'p1',
+      name: 'Prop 1',
+      massKg: 0.012,
+      model: 'propeller',
+      shape: disc,
+      spinInertia: J,
+      position: [0, 0, 0],
+      quaternion: ID,
+    }
+    expect(massProperties([prop]).inertia).toEqual([J / 2, J / 2, J, 0, 0, 0])
+
+    const manual: [number, number, number, number, number, number] = [3e-5, 3e-5, 6e-5, 0, 0, 0]
+    const overridden: BodyInput = { ...prop, override: { inertia: manual, comOffset: [0, 0, 0] } }
+    expect(massProperties([overridden]).inertia).toEqual(manual)
+  })
+
   it('a rotated part: 90° about Z swaps Ixx and Iyy; 45° gives a product of inertia', () => {
     const local = shapeInertia({ type: 'box', halfExtents: [0.1, 0.02, 0.01] }, 1, 'solid')
     const q90: [number, number, number, number] = [0, 0, Math.SQRT1_2, Math.SQRT1_2]

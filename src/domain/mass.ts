@@ -12,8 +12,10 @@
  * - Inertia of a part about its own centre, in its own axes:
  *   - box a × b × c (uniform solid):  Ixx = m(b² + c²)/12, Iyy = m(a² + c²)/12, Izz = m(a² + b²)/12
  *   - cylinder r, h, axis Z (uniform solid):  Ixx = Iyy = m(3r² + h²)/12, Izz = m r²/2
- *   - propeller of radius R: blades as thin uniform rods from the axis to the tip,
- *     averaged over a revolution:  Izz = m R²/3, Ixx = Iyy = m R²/6
+ *   - propeller of radius R: when a shaft-axis moment of inertia J is stated
+ *     (`spinInertia`), averaged over a revolution as a planar rotor:
+ *     Izz = J, Ixx = Iyy = J/2; otherwise blades as thin uniform rods from the axis
+ *     to the tip:  Izz = m R²/3, Ixx = Iyy = m R²/6
  *     (a rod at angle φ in the disc gives m R² sin²φ / 3 about X; the mean of sin²φ is ½)
  *   - convex hull: its axis-aligned bounding box as a uniform solid box.
  *   - imported model: its bounding box as a uniform solid box (`inertiaShape`), even when
@@ -61,6 +63,8 @@ export interface BodyInput {
    * its bounding box, while it collides as its hull). Absent: `shape`.
    */
   inertiaShape?: CollisionShape
+  /** Stated moment of inertia about the part's Z axis, kg·m²; propellers only. */
+  spinInertia?: number | null
   /** Shape centre (and so the part's centre of mass), body coordinates. */
   position: Vec3
   quaternion: Quat
@@ -172,8 +176,9 @@ export function pointInertia(m: number, [x, y, z]: Vec3): Inertia6 {
 // ---- per part -------------------------------------------------------------------
 
 /** Inertia of a part about its own centre, in its own axes (formulas in the header). */
-export function shapeInertia(shape: CollisionShape, m: number, model: InertiaModel): Inertia6 {
+export function shapeInertia(shape: CollisionShape, m: number, model: InertiaModel, spinInertia?: number | null): Inertia6 {
   if (model === 'propeller') {
+    if (spinInertia != null && spinInertia > 0) return [spinInertia / 2, spinInertia / 2, spinInertia, 0, 0, 0]
     const r = shape.type === 'cylinder' ? shape.radius : halfSize(shape)[0]
     return [(m * r * r) / 6, (m * r * r) / 6, (m * r * r) / 3, 0, 0, 0]
   }
@@ -275,7 +280,7 @@ export function massProperties(bodies: readonly BodyInput[]): MassProperties {
       partId: b.id,
       massKg: b.massKg,
       com: b.override ? add3(b.position, rotate(b.quaternion, b.override.comOffset)) : [...b.position],
-      inertia: rotateInertia(b.override ? b.override.inertia : shapeInertia(b.inertiaShape ?? b.shape, b.massKg, b.model), b.quaternion),
+      inertia: rotateInertia(b.override ? b.override.inertia : shapeInertia(b.inertiaShape ?? b.shape, b.massKg, b.model, b.spinInertia), b.quaternion),
       pose: { position: [...b.position], quaternion: [...b.quaternion] },
       shape: b.shape,
     })

@@ -88,9 +88,10 @@
  *
  * Response (simulated in engine-core/src/propulsion.rs, 4.6 wires it in)
  * - J dω/dt = K_t (I_m − I₀) − k_Q ω², J = J_rotor + J_prop.
- * - Propeller inertia, blade-as-rod (labelled, the same model as mass.ts): each blade
- *   a thin uniform rod from the axis to the tip, J_prop = m R²/3 with m the stated
- *   propeller mass and R half the stated diameter. The hub is ignored.
+ * - Propeller inertia (same rule as mass.ts): stated (`momentOfInertia`, about the
+ *   shaft axis) when present and positive; otherwise blade-as-rod (labelled), each
+ *   blade a thin uniform rod from the axis to the tip, J_prop = m R²/3 with m the
+ *   stated propeller mass and R half the stated diameter. The hub is ignored.
  * - Rotor inertia: stated (`rotorInertia`), or derived from a stated mechanical time
  *   constant τ_m = J·R/K_t² (the datasheet definition for a bare motor):
  *   J_rotor = τ_m·K_t²/R. No source states either for the built-in motors.
@@ -732,6 +733,7 @@ export interface MotorPropulsion {
   electrical: MotorElectrical | null
   fit: PairFit | null
   propInertia: number | null
+  propInertiaFrom: 'stated' | 'rods' | null
   rotor: RotorInertia | null
 }
 
@@ -740,13 +742,17 @@ export function analyseMotor(slot: MotorSlot, supplyVoltage: number | null = nul
   const m = slot.motor?.component ?? null
   const p = slot.prop?.component ?? null
   const e = m ? motorElectrical(m) : null
+  const stated = p ? si(p, 'momentOfInertia') : null
   const mass = p ? si(p, 'mass') : null
   const dia = p ? si(p, 'diameter') : null
+  const rods = mass !== null && dia !== null && mass > 0 && dia > 0 ? propInertia(mass, dia) : null
+  const hasStated = stated !== null && stated > 0
   return {
     slot,
     electrical: e?.ok ? e.value : null,
     fit: m && p ? fitPair(m, p, supplyVoltage) : null,
-    propInertia: mass !== null && dia !== null && mass > 0 && dia > 0 ? propInertia(mass, dia) : null,
+    propInertia: hasStated ? stated : rods,
+    propInertiaFrom: hasStated ? 'stated' : rods !== null ? 'rods' : null,
     rotor: m ? rotorInertia(m) : null,
   }
 }

@@ -113,6 +113,16 @@ export function effectiveMass(part: AssemblyPart, components: ComponentIndex): E
   return part.mass ? { valueKg: part.mass.valueKg, from: 'part' } : null
 }
 
+/** The linked component's stated shaft-axis moment of inertia (kg·m²), for propellers only. */
+export function effectiveSpinInertia(part: AssemblyPart, components: ComponentIndex): number | null {
+  if (part.kind !== 'propeller') return null
+  const c = linkedComponent(part, components)
+  const q = c ? quantity(c.specs.momentOfInertia) : null
+  if (!q) return null
+  const v = toSI(q.value, q.unit)
+  return v > 0 ? v : null
+}
+
 /**
  * The document as drawn: linked parts take their component's size. Display only;
  * edits always go to the stored document.

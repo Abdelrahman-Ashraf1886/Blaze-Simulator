@@ -23,7 +23,7 @@ import {
 import type { FrameGeometry } from '../../three/frame-geometry'
 import { placeModel, placePoint } from '../../three/model-units'
 import { mountFrames, shapeExtent, worldMatrix, type AssetBounds } from './assembly-ops'
-import { effectiveMass, effectiveShape, type ComponentIndex } from './links'
+import { effectiveMass, effectiveShape, effectiveSpinInertia, type ComponentIndex } from './links'
 
 export const FRAME_BODY_ID = 'frame'
 
@@ -117,6 +117,7 @@ export function massBodies(
       model: p.kind === 'propeller' ? 'propeller' : 'solid',
       shape: collisionShape(effectiveShape(p, components), assets),
       inertiaShape: massShape(effectiveShape(p, components), assets),
+      spinInertia: effectiveSpinInertia(p, components),
       ...placed,
       override: p.inertia ? { inertia: p.inertia.inertia, comOffset: p.inertia.comOffset } : null,
     })

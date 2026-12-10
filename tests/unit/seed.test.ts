@@ -96,6 +96,37 @@ describe('built-in components', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
+  it('the three APC propellers state their moment of inertia, each between 0.15 and 1/3 of m R²', () => {
+    const expected = [
+      ['10x4.5MR', 0.000044, 'https://www.apcprop.com/propeller-technical-data-files/10x45MR-PERF.PE0'],
+      ['11x4.5MR', 0.000067, 'https://www.apcprop.com/propeller-technical-data-files/11x45MR-PERF.PE0'],
+      ['12x4.5MR', 0.000103, 'https://www.apcprop.com/propeller-technical-data-files/12x45MR-PERF.PE0'],
+    ] as const
+    for (const [name, value, url] of expected) {
+      const p = seed.components.find((c) => c.name === name)!
+      const j = p.specs.momentOfInertia as {
+        value: number
+        unit: Unit
+        source: string
+        reference?: { url?: string; retrieved?: string; locator?: string }
+        condition?: string
+      }
+      expect(j, name).toMatchObject({
+        value,
+        unit: 'kg·m²',
+        source: 'manufacturer',
+        reference: { url, retrieved: '2026-12-10', locator: 'INERTIA AND AREA DATA' },
+      })
+      const mass = p.specs.mass as { value: number; unit: Unit }
+      const dia = p.specs.diameter as { value: number; unit: Unit }
+      const m = toSI(mass.value, mass.unit)
+      const r = toSI(dia.value, dia.unit) / 2
+      const ratio = toSI(j.value, j.unit) / (m * r * r)
+      expect(ratio, name).toBeGreaterThan(0.15)
+      expect(ratio, name).toBeLessThan(1 / 3)
+    }
+  })
+
   it('adds the new sensor specifications to a version 4 library and preserves user gap-fills', () => {
     const previous = JSON.parse(seedText) as typeof seed & { seedVersion: number }
     previous.seedVersion = 4

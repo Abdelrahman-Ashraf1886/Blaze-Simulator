@@ -7,7 +7,7 @@ import { shapeInertia, type Inertia6 } from '@/domain/mass'
 import { updatePart } from './assembly-ops'
 import { useAssembly } from './assembly-store'
 import { useAssets } from './asset-store'
-import { effectiveMass, effectiveShape, type ComponentIndex } from './links'
+import { effectiveMass, effectiveShape, effectiveSpinInertia, type ComponentIndex } from './links'
 import { massShape } from './mass-input'
 
 const LABELS = ['Ixx', 'Iyy', 'Izz', 'Ixy', 'Ixz', 'Iyz'] as const
@@ -34,7 +34,8 @@ export function InertiaEditor({ part, components }: { part: AssemblyPart; compon
   const assets = useAssets((s) => s.assets)
   const mass = effectiveMass(part, components)?.valueKg ?? null
   const model = part.kind === 'propeller' ? 'propeller' : 'solid'
-  const derived: Inertia6 | null = mass ? shapeInertia(massShape(effectiveShape(part, components), assets), mass, model) : null
+  const spinInertia = effectiveSpinInertia(part, components)
+  const derived: Inertia6 | null = mass ? shapeInertia(massShape(effectiveShape(part, components), assets), mass, model, spinInertia) : null
   const own = part.inertia ?? null
   const set = (label: string, inertia: PartInertia | null) => edit(label, (d) => updatePart(d, part.id, { inertia }))
 
@@ -50,7 +51,9 @@ export function InertiaEditor({ part, components }: { part: AssemblyPart; compon
             </Readouts>
             <p className="mt-1.5 text-label text-fg-subtle">
               {model === 'propeller'
-                ? 'From its mass and radius: thin blades to the tip, averaged over a turn.'
+                ? spinInertia !== null
+                  ? 'From its stated moment of inertia, averaged over a turn.'
+                  : 'From its mass and radius: thin blades to the tip, averaged over a turn.'
                 : 'From its mass and size as a uniform solid.'}{' '}
               About its own centre, in its own axes.
             </p>

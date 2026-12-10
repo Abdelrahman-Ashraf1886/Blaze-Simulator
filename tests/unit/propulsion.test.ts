@@ -359,6 +359,27 @@ describe('inertia', () => {
   it('propeller: blade-as-rod J = m R²/3', () => {
     expect(propInertia(0.0142, 13 * 0.0254)).toBeCloseTo((0.0142 * (13 * 0.0254 * 0.5) ** 2) / 3, 15)
   })
+  it('propeller inertia: stated value when positive, otherwise thin rods; engine input adds rotor + stated', () => {
+    const slot = (motor: Component, prop: Component): MotorSlot => ({
+      partId: 'm1',
+      name: 'Motor 1',
+      motor: { partId: 'm1', name: 'Motor 1', component: motor },
+      prop: { partId: 'p1', name: 'Prop 1', component: prop },
+    })
+    const stated = analyseMotor(slot(KV470, APC10))
+    expect(stated.propInertia).toBe(0.000044)
+    expect(stated.propInertiaFrom).toBe('stated')
+    const rods = analyseMotor(slot(KV470, P13))
+    expect(rods.propInertia).toBeCloseTo(propInertia(0.0142, 13 * 0.0254), 18)
+    expect(rods.propInertiaFrom).toBe('rods')
+    const zero = analyseMotor(slot(KV470, withSpec(P13, 'momentOfInertia', { value: 0, unit: 'kg·m²', source: 'user' })))
+    expect(zero.propInertia).toBe(rods.propInertia)
+    expect(zero.propInertiaFrom).toBe('rods')
+    const motor = withSpec(KV470, 'rotorInertia', { value: 150, unit: 'g·cm²', source: 'measured' })
+    const battery = withSpec(TATTU, 'internalResistance', { value: 12, unit: 'mΩ', source: 'measured' })
+    const def = propulsionDefinition([analyseMotor(slot(motor, APC10))], battery)!
+    expect(def.motors[0]!.inertiaKgM2).toBeCloseTo(1.5e-5 + 0.000044, 18)
+  })
   it('rotor: stated, or J = τ_m K_t²/R; missing otherwise', () => {
     expect(rotorInertia(KV470)).toEqual({ ok: false, missing: 'rotorInertia' })
     const stated = withSpec(KV470, 'rotorInertia', { value: 150, unit: 'g·cm²', source: 'measured' })

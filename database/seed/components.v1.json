@@ -1,7 +1,7 @@
 {
   "format": "blaze-uav.components",
   "version": 1,
-  "seedVersion": 5,
+  "seedVersion": 6,
   "note": "Built-in components. Every value was read on the manufacturer's page given in its reference on the date shown.",
   "components": [
     {
@@ -2538,6 +2538,17 @@
           },
           "condition": "Product Weight"
         },
+        "momentOfInertia": {
+          "value": 0.000044,
+          "unit": "kg·m²",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.apcprop.com/propeller-technical-data-files/10x45MR-PERF.PE0",
+            "retrieved": "2026-12-10",
+            "locator": "INERTIA AND AREA DATA"
+          },
+          "condition": "Computed by APC from its blade geometry at specific gravity 1.70; the file names no axis, taken as the whole propeller about its shaft"
+        },
         "performanceTable": {
           "value": {
             "units": {
@@ -3018,6 +3029,17 @@
           },
           "condition": "Product Weight"
         },
+        "momentOfInertia": {
+          "value": 0.000067,
+          "unit": "kg·m²",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.apcprop.com/propeller-technical-data-files/11x45MR-PERF.PE0",
+            "retrieved": "2026-12-10",
+            "locator": "INERTIA AND AREA DATA"
+          },
+          "condition": "Computed by APC from its blade geometry at specific gravity 1.70; the file names no axis, taken as the whole propeller about its shaft"
+        },
         "performanceTable": {
           "value": {
             "units": {
@@ -3461,6 +3483,17 @@
             "locator": "Product specifications"
           },
           "condition": "Product Weight"
+        },
+        "momentOfInertia": {
+          "value": 0.000103,
+          "unit": "kg·m²",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.apcprop.com/propeller-technical-data-files/12x45MR-PERF.PE0",
+            "retrieved": "2026-12-10",
+            "locator": "INERTIA AND AREA DATA"
+          },
+          "condition": "Computed by APC from its blade geometry at specific gravity 1.70; the file names no axis, taken as the whole propeller about its shaft"
         },
         "performanceTable": {
           "value": {

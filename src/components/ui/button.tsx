@@ -1,7 +1,9 @@
+import * as Popover from '@radix-ui/react-popover'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
+import { helpTipContent } from './help-tip'
 
 const buttonVariants = cva(
   'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5 [&_svg]:shrink-0',
@@ -28,8 +30,25 @@ export function Button({
   variant,
   size,
   asChild = false,
+  disabledReason,
+  disabled,
+  onClick,
   ...props
-}: ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
+}: ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean; disabledReason?: string | null }) {
+  const classes = cn(buttonVariants({ variant, size }), className)
+  if (!asChild && disabledReason != null) {
+    return (
+      <Popover.Root>
+        <Popover.Trigger {...props} type="button" aria-disabled="true" title={disabledReason}
+          className={cn(classes, 'aria-disabled:opacity-40 aria-disabled:cursor-not-allowed')} />
+        <Popover.Portal>
+          <Popover.Content aria-label="Why this is unavailable" className={helpTipContent()} sideOffset={5} collisionPadding={8}>
+            {disabledReason}
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+    )
+  }
   const Comp = asChild ? Slot : 'button'
-  return <Comp className={cn(buttonVariants({ variant, size }), className)} {...props} />
+  return <Comp className={classes} disabled={disabled} onClick={onClick} {...props} />
 }

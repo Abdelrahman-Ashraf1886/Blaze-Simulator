@@ -208,7 +208,7 @@ describe('saved environment payloads', () => {
       expect(runnable).toBe(true)
       const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(ScenarioCard, {
         info, entries: NO_ENTRIES, onEntries: vi.fn(), payload, landingWarning: terrainLandingWarning(payload),
-        run: undefined, runnable, busy: false, gateOk: gate.ok, projectId: terrain.assetId, onRun: vi.fn(),
+        run: undefined, runnable, busy: false, runBlock: null, projectId: terrain.assetId, onRun: vi.fn(),
       })))
       if (friction === 0.4) {
         expect(html).toContain('scenario-terrain-landing-warning')

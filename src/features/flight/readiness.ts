@@ -210,6 +210,31 @@ export function terrainLandingWarning(result: PayloadResult): string | undefined
 
 export type FlightGate = { ok: true; input: FlightStartInput & Pick<EnginePayload, 'environment' | 'sensors'>; thrustFit: BuildThrustCurveFit | null } | { ok: false; blockers: FlightBlocker[] }
 
+const missingFlightValues = 'Enter the missing values first (Flight setup).'
+
+export function startBlock(s: {
+  engineBlock: string | null
+  gateOk: boolean
+  device: 'none' | 'ready' | 'attitude-hold' | 'uncalibrated'
+  tuning: 'ready' | 'loading' | 'failed'
+}): string | null {
+  if (s.engineBlock !== null) return s.engineBlock
+  if (!s.gateOk) return missingFlightValues
+  if (s.device === 'attitude-hold') return 'Attitude hold cannot be flown with a controller. Choose another mode or input.'
+  if (s.device === 'uncalibrated') return 'Calibrate this controller in Input devices first.'
+  if (s.tuning === 'loading') return 'Loading the saved tuning…'
+  if (s.tuning === 'failed') return 'The saved tuning could not be loaded. Retry in the flight panel.'
+  return null
+}
+
+export function sitlBlock(s: { gateOk: boolean; aircraftReady: boolean; running: boolean; exporting: boolean }): string | null {
+  if (!s.gateOk) return missingFlightValues
+  if (!s.aircraftReady) return 'Preparing the aircraft model…'
+  if (s.running) return 'Stop the current flight first.'
+  if (s.exporting) return 'Wait for the export to finish.'
+  return null
+}
+
 /** Ready to fly: the build is complete and the conditions are entered. Otherwise everything still open. */
 export function flightGate(result: PayloadResult, c: FlightConditions): FlightGate {
   const missing = conditionBlockers(c)

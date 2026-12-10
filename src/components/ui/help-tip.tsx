@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 const trigger = cva(
   'inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-fg-muted hover:bg-hover hover:text-fg',
 )
-const content = cva(
+export const helpTipContent = cva(
   'z-50 max-w-[320px] w-[min(320px,var(--radix-popover-content-available-width))] rounded-sm border border-line bg-raised p-2.5 text-label text-fg-muted motion-safe:animate-pop-in',
 )
 
@@ -18,7 +18,7 @@ export function HelpTip({ topic, children, className }: { topic: string; childre
         <CircleHelp className="size-3.5" aria-hidden="true" />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content aria-label={topic} className={content()} sideOffset={5} collisionPadding={8}>
+        <Popover.Content aria-label={topic} className={helpTipContent()} sideOffset={5} collisionPadding={8}>
           {children}
         </Popover.Content>
       </Popover.Portal>

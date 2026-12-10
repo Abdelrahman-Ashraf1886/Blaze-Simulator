@@ -11,7 +11,7 @@ import type { FlightConditionsDoc, FlightSensorsDoc } from '../../electron/ipc/c
 import { flightConditionsDocSchema, saveAssemblySchema } from '../../electron/ipc/schemas'
 import { MIGRATIONS, openDatabase, schemaVersion } from '../../electron/main/db/database'
 import { STARTING_FRAME, createRepositories } from '../../electron/main/db/repositories'
-import { conditionsOf, EMPTY_CONDITIONS } from '../../src/features/flight/readiness'
+import { conditionsOf, EMPTY_CONDITIONS, sitlBlock, startBlock } from '../../src/features/flight/readiness'
 
 const dir = mkdtempSync(join(tmpdir(), 'blaze-flight-'))
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
@@ -22,6 +22,30 @@ const sensors: FlightSensorsDoc = {
   gyro: { bias: null, delayMs: 4 }, accelerometer: { mountPositionM: [0, 0, 0] },
   gyroFilters: { notch0: { frequencyHz: 0 }, notch1: null }, gps: { periodMs: 1000 }, barometer: null,
 }
+
+describe('flight start blockers', () => {
+  const ready = { engineBlock: null, gateOk: true, device: 'ready', tuning: 'ready' } as const
+  const missing = { ...ready, gateOk: false, device: 'attitude-hold', tuning: 'failed' } as const
+  it('explains the first reason that Start is unavailable', () => {
+    expect(startBlock({ ...missing, engineBlock: 'The engine is not connected.' })).toBe('The engine is not connected.')
+    expect(startBlock(missing)).toBe('Enter the missing values first (Flight setup).')
+    expect(startBlock({ ...missing, gateOk: true })).toBe('Attitude hold cannot be flown with a controller. Choose another mode or input.')
+    expect(startBlock({ ...ready, device: 'uncalibrated', tuning: 'loading' })).toBe('Calibrate this controller in Input devices first.')
+    expect(startBlock({ ...ready, tuning: 'loading' })).toBe('Loading the saved tuning…')
+    expect(startBlock({ ...ready, tuning: 'failed' })).toBe('The saved tuning could not be loaded. Retry in the flight panel.')
+    expect(startBlock(ready)).toBeNull()
+    expect(startBlock({ ...ready, device: 'none' })).toBeNull()
+  })
+
+  it('explains the first reason that SITL is unavailable', () => {
+    const blocked = { gateOk: false, aircraftReady: false, running: true, exporting: true }
+    expect(sitlBlock(blocked)).toBe('Enter the missing values first (Flight setup).')
+    expect(sitlBlock({ ...blocked, gateOk: true })).toBe('Preparing the aircraft model…')
+    expect(sitlBlock({ ...blocked, gateOk: true, aircraftReady: true })).toBe('Stop the current flight first.')
+    expect(sitlBlock({ ...blocked, gateOk: true, aircraftReady: true, running: false })).toBe('Wait for the export to finish.')
+    expect(sitlBlock({ gateOk: true, aircraftReady: true, running: false, exporting: false })).toBeNull()
+  })
+})
 
 describe('flight conditions document', () => {
   const ok = (v: unknown) => flightConditionsDocSchema.safeParse(v).success

@@ -145,8 +145,16 @@ test('live flight: a build missing a cut-off or an environment value shows the c
   await commit(page, 'flight-altitude', '0')
   await commit(page, 'flight-cutoff-value', '12')
   await expect(items).toHaveCount(2)
-  await expect(page.getByTestId('flight-start')).toBeDisabled()
-  await page.getByTestId('flight-start').click({ force: true })
+  const start = page.getByTestId('flight-start')
+  const reason = 'Enter the missing values first (Flight setup).'
+  await expect(start).toBeDisabled()
+  await expect(start).toHaveAttribute('title', reason)
+  await start.focus()
+  await page.keyboard.press('Enter')
+  const explanation = page.getByRole('dialog', { name: 'Why this is unavailable' })
+  await expect(explanation.getByText(reason, { exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(explanation).toBeHidden()
   await expect(page.getByTestId('flight-status')).toHaveText('Stopped')
 
   // An item links to its field: the workshop's ground friction.

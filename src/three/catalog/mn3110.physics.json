@@ -1,0 +1,176 @@
+{
+  "statedMass": {
+    "g": 80,
+    "note": "Without cables, from the library's mass condition"
+  },
+  "pieces": {
+    "bell": {
+      "rotating": true,
+      "material": "Aluminium 6061",
+      "density": {
+        "value": 2.70,
+        "low": 2.70,
+        "high": 2.72,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate of solid fraction for a one-piece machined aluminium bell."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.3,
+        "note": "Estimate of volume uncertainty in bell wall thickness, hub thickness and spoke cutouts."
+      }
+    },
+    "can": {
+      "rotating": true,
+      "material": "Carbon steel",
+      "density": {
+        "value": 7.85,
+        "low": 7.80,
+        "high": 7.87,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate of solid fraction for a continuous steel flux ring."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.15,
+        "note": "Estimate of volume uncertainty in flux ring wall thickness and axial length."
+      }
+    },
+    "magnets": {
+      "rotating": true,
+      "material": "Sintered NdFeB",
+      "density": {
+        "value": 7.5,
+        "low": 7.4,
+        "high": 7.7,
+        "source": "https://www.eclipsemagnetics.com/site/assets/files/2399/neodymium_grades_data.pdf, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate of solid fraction for dense sintered magnet blocks."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.05,
+        "note": "Estimate of volume uncertainty in magnet radial thickness, height and pole arc coverage."
+      }
+    },
+    "shaft": {
+      "rotating": true,
+      "material": "Carbon steel",
+      "density": {
+        "value": 7.85,
+        "low": 7.80,
+        "high": 7.87,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate of solid fraction for a solid steel shaft without a hollow bore."
+      },
+      "extent": {
+        "low": 1,
+        "high": 1,
+        "note": "Estimate of volume range for the shaft inside the stated 4 mm diameter and 28.5 mm body height."
+      }
+    },
+    "base": {
+      "rotating": false,
+      "material": "Aluminium 6061",
+      "density": {
+        "value": 2.70,
+        "low": 2.70,
+        "high": 2.72,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate of solid fraction for a one-piece machined aluminium base."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Estimate of volume uncertainty in base plate thickness, cooling slots and bearing tube wall."
+      }
+    },
+    "stator": {
+      "rotating": false,
+      "material": "Electrical steel M270-35A",
+      "density": {
+        "value": 7.65,
+        "low": 7.60,
+        "high": 7.70,
+        "source": "https://www.waelzholz.com/fileadmin/Website-EN/Documents/Data-sheet/waelzholz-electrical-steel-strip-en10106-usstandard-en.pdf, read 2026-12-10"
+      },
+      "fill": {
+        "value": 0.95,
+        "low": 0.93,
+        "high": 0.98,
+        "note": "Estimate of lamination stacking factor for coated electrical steel sheets."
+      },
+      "extent": {
+        "low": 0.85,
+        "high": 1.15,
+        "note": "Estimate of volume uncertainty in stator back-iron thickness, tooth width and pole shoe profile."
+      }
+    },
+    "windings": {
+      "rotating": false,
+      "material": "Copper",
+      "density": {
+        "value": 8.96,
+        "low": 8.89,
+        "high": 8.96,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 0.6,
+        "low": 0.45,
+        "high": 0.7,
+        "note": "Estimate of copper packing factor inside the drawn coil envelope."
+      },
+      "extent": {
+        "low": 0.85,
+        "high": 1.15,
+        "note": "Estimate of volume uncertainty in coil bundle cross-section and end-turn overhang."
+      }
+    },
+    "bearings": {
+      "rotating": false,
+      "material": "Bearing steel",
+      "density": {
+        "value": 7.85,
+        "low": 7.80,
+        "high": 7.87,
+        "source": "Taken as carbon steel"
+      },
+      "fill": {
+        "value": 0.7,
+        "low": 0.6,
+        "high": 0.8,
+        "note": "Estimate of steel volume share inside the bearing envelope after raceway clearance and cage gaps."
+      },
+      "extent": {
+        "low": 0.9,
+        "high": 1.1,
+        "note": "Estimate of volume uncertainty in bearing outer diameter and width."
+      }
+    }
+  }
+}

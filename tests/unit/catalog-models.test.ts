@@ -1,19 +1,51 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Component } from '../../electron/ipc/component-fields'
 import type { AssemblyPart } from '../../electron/ipc/contract'
-import { inspectGltf, readGlb } from '../../electron/main/assets/gltf'
+import { inspectGltf, readGlb as readGltfGlb } from '../../electron/main/assets/gltf'
 import { scenePositions } from '../../electron/main/assets/hull'
+import { glbPieces, modelProblems, readGlb, type CatalogPhysicsInput } from '../../scripts/catalog-physics.mjs'
 import { linkedShape } from '../../src/features/workshop/links'
 import { CATALOG_MODELS, catalogModelFor } from '../../src/three/catalog'
 import { materials } from '../../src/three/materials'
 import { placePoint } from '../../src/three/model-units'
+import { packGlb } from '../fixtures/gltf'
 
 const root = join(import.meta.dirname, '../..')
+const catalogDir = join(root, 'src/three/catalog')
 const seed = (JSON.parse(readFileSync(join(root, 'database/seed/components.v1.json'), 'utf8')) as { components: Component[] }).components
 const models = [...new Map(Object.values(CATALOG_MODELS).map((m) => [m.name, m])).values()]
 const MN3110_KV470 = 'ed8bd3e2-a6fa-555f-acae-018e66ef83fd'
+
+function mutateGeneratorByte(glb: Uint8Array): Uint8Array {
+  const copy = Uint8Array.from(glb)
+  const view = new DataView(copy.buffer, copy.byteOffset, copy.byteLength)
+  const jsonLen = view.getUint32(12, true)
+  const jsonBuf = Buffer.from(copy.buffer, copy.byteOffset + 20, jsonLen)
+  const keyIdx = jsonBuf.indexOf('"generator"')
+  if (keyIdx < 0) throw new Error('GLB JSON has no asset.generator field')
+  const colonIdx = jsonBuf.indexOf(0x3a, keyIdx + '"generator"'.length)
+  const quoteIdx = jsonBuf.indexOf(0x22, colonIdx + 1)
+  const charIdx = 20 + quoteIdx + 1
+  const byte = copy[charIdx]
+  if (byte === undefined) throw new Error('GLB generator text is empty')
+  copy[charIdx] = byte === 0x58 ? 0x59 : 0x58
+  return copy
+}
+
+function withGlbJson(glb: Uint8Array, mutate: (json: Record<string, unknown>) => void): Uint8Array {
+  const { json, bin } = readGlb(glb)
+  const copy = structuredClone(json)
+  mutate(copy)
+  return packGlb(copy, bin)
+}
+
+function pieceOf(physics: CatalogPhysicsInput, name: string) {
+  const spec = physics.pieces[name]
+  if (!spec) throw new Error(`Missing piece ${name}`)
+  return spec
+}
 
 describe('catalog models', () => {
   it.each(models.map((m) => [m.name, m] as const))('%s fills its stated size, stays inside it and within the limits', (name, model) => {
@@ -32,7 +64,7 @@ describe('catalog models', () => {
 
   it.each(models.map((m) => [m.name] as const))('%s uses only shared material names', (name) => {
     const bytes = readFileSync(join(root, `src/three/catalog/${name}.glb`))
-    const json = readGlb(bytes, new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)).json as { materials?: { name: string }[] }
+    const json = readGltfGlb(bytes, new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)).json as { materials?: { name: string }[] }
     expect(json.materials?.length).toBeGreaterThan(0)
     for (const m of json.materials!) expect(Object.keys(materials())).toContain(m.name)
   })
@@ -53,5 +85,135 @@ describe('catalog models', () => {
     expect(catalogModelFor(MN3110_KV470, { ...shape, height: shape.height + 0.0001 })).toBeNull()
     expect(catalogModelFor(MN3110_KV470, { type: 'box', size: [0.0377, 0.0377, 0.0285] })).toBeNull()
     for (const id of [null, undefined, '', 'unknown', 'toString']) expect(catalogModelFor(id, shape)).toBeNull()
+  })
+
+  it.each(models.map((m) => [m.name] as const))('%s has all three files and passes every catalog rule', (name) => {
+    const sourcePath = join(catalogDir, `${name}.sculta`)
+    const glbPath = join(catalogDir, `${name}.glb`)
+    const physicsPath = join(catalogDir, `${name}.physics.json`)
+    expect(existsSync(sourcePath)).toBe(true)
+    expect(existsSync(glbPath)).toBe(true)
+    expect(existsSync(physicsPath)).toBe(true)
+    const source = readFileSync(sourcePath, 'utf8')
+    const bytes = readFileSync(glbPath)
+    const physics = JSON.parse(readFileSync(physicsPath, 'utf8')) as CatalogPhysicsInput
+    expect(modelProblems({ source, bytes, physics })).toEqual([])
+  })
+
+  it('every .glb and .sculta in src/three/catalog belongs to a model in CATALOG_MODELS', () => {
+    const known = new Set(models.map((m) => m.name))
+    const files = readdirSync(catalogDir).filter((f) => f.endsWith('.glb') || f.endsWith('.sculta'))
+    expect(files.length).toBeGreaterThan(0)
+    for (const file of files) {
+      const name = file.replace(/\.(glb|sculta)$/, '')
+      expect(known.has(name), file).toBe(true)
+    }
+  })
+
+  describe('broken copies of mn3110', () => {
+    const baseSource = readFileSync(join(catalogDir, 'mn3110.sculta'), 'utf8')
+    const baseBytes = readFileSync(join(catalogDir, 'mn3110.glb'))
+    const basePhysics = JSON.parse(readFileSync(join(catalogDir, 'mn3110.physics.json'), 'utf8')) as CatalogPhysicsInput
+
+    it('the unbroken copy has no problems', () => {
+      expect(modelProblems({ source: baseSource, bytes: baseBytes, physics: basePhysics })).toEqual([])
+    })
+
+    const cases: {
+      name: string
+      mutate: (input: { source: string; bytes: Uint8Array; physics: CatalogPhysicsInput }) => { source: string; bytes: Uint8Array; physics: CatalogPhysicsInput }
+      expected: RegExp
+      verify?: (ctx: { broken: { source: string; bytes: Uint8Array; physics: CatalogPhysicsInput }; problems: string[] }) => void
+    }[] = [
+      {
+        name: 'missing units line',
+        mutate: (m) => ({ ...m, source: m.source.replace(/^units\("mm"\)\r?$/m, '') }),
+        expected: /units\("mm"\)/,
+      },
+      {
+        name: 'missing # Estimated',
+        mutate: (m) => ({ ...m, source: m.source.replace(/^# Estimated.*\r?$/m, '') }),
+        expected: /# Estimated/,
+      },
+      {
+        name: 'no date in Stated',
+        mutate: (m) => ({ ...m, source: m.source.replace(/\b\d{4}-\d{2}-\d{2}\b/g, 'undated') }),
+        expected: /YYYY-MM-DD/,
+      },
+      {
+        name: 'density without a source',
+        mutate: (m) => {
+          pieceOf(m.physics, 'bell').density.source = ''
+          return m
+        },
+        expected: /bell.*density.*source/i,
+      },
+      {
+        name: 'fill above 1',
+        mutate: (m) => {
+          pieceOf(m.physics, 'bell').fill.high = 1.1
+          return m
+        },
+        expected: /bell.*fill/i,
+      },
+      {
+        name: 'statedMass 60',
+        mutate: (m) => {
+          m.physics.statedMass.g = 60
+          return m
+        },
+        expected: /statedMass 60 g/i,
+      },
+      {
+        name: 'changed source',
+        mutate: (m) => ({ ...m, source: `${m.source}\n# edited\n` }),
+        expected: /sourceSha256/,
+      },
+      {
+        name: 'changed physics value',
+        mutate: (m) => {
+          pieceOf(m.physics, 'bell').density.value = 2.71
+          return m
+        },
+        expected: /physicsSha256/,
+        verify: ({ problems }) => {
+          expect(problems.some((p) => /calculated\.massG\.value/.test(p))).toBe(true)
+        },
+      },
+      {
+        name: 'changed GLB byte',
+        mutate: (m) => ({ ...m, bytes: mutateGeneratorByte(m.bytes) }),
+        expected: /glbSha256/,
+        verify: ({ broken }) => {
+          expect(glbPieces(broken.bytes).size).toBeGreaterThan(0)
+        },
+      },
+      {
+        name: 'not watertight',
+        mutate: (m) => ({
+          ...m,
+          bytes: withGlbJson(m.bytes, (json) => {
+            const nodes = json.nodes as { extras?: { sculta?: { watertight?: boolean } } }[]
+            nodes[0]!.extras!.sculta!.watertight = false
+          }),
+        }),
+        expected: /not watertight/i,
+      },
+      {
+        name: 'no calculated',
+        mutate: (m) => {
+          delete m.physics.calculated
+          return m
+        },
+        expected: /physics\.calculated is missing/,
+      },
+    ]
+
+    it.each(cases)('reports $name', ({ mutate, expected, verify }) => {
+      const broken = mutate({ source: baseSource, bytes: baseBytes, physics: structuredClone(basePhysics) })
+      const problems = modelProblems(broken)
+      expect(problems.some((p) => expected.test(p)), problems.join('\n')).toBe(true)
+      verify?.({ broken, problems })
+    })
   })
 })

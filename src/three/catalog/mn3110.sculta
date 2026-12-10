@@ -1,7 +1,7 @@
 # T-Motor MN3110 (KV470, KV700 and KV780 share this body).
 #
-# Export with Sculta 0.4.6 (https://github.com/wrong-nebula/sculta), from this folder:
-#   sculta eval --strict --scene --out mn3110.glb mn3110.sculta
+# Rules: README.md in this folder. Export and check with Sculta 0.4.6
+# (https://github.com/wrong-nebula/sculta): npm run models -- mn3110
 #
 # Axes: Z up, centred on the body. Material names are keys of ../materials.ts, which replace these colours.
 #

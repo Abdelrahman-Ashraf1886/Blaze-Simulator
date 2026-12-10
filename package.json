@@ -27,6 +27,7 @@
     "test:all": "npm run engine:test && npm run typecheck && npm run lint && npm run test && npm run test:e2e",
     "icon": "node scripts/render-icon.mjs",
     "notices": "node scripts/notices.mjs",
+    "models": "node scripts/catalog-models.mjs",
     "postinstall": "install-electron && electron-builder install-app-deps",
     "dist": "npm run build && npm run notices && electron-builder --win --publish never",
     "dist:linux": "npm run build && npm run notices && electron-builder --linux AppImage --x64 --publish never",

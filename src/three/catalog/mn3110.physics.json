@@ -8,8 +8,8 @@
       "rotating": true,
       "material": "Aluminium 6061",
       "density": {
-        "value": 2.70,
-        "low": 2.70,
+        "value": 2.7,
+        "low": 2.7,
         "high": 2.72,
         "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
       },
@@ -30,7 +30,7 @@
       "material": "Carbon steel",
       "density": {
         "value": 7.85,
-        "low": 7.80,
+        "low": 7.8,
         "high": 7.87,
         "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
       },
@@ -72,7 +72,7 @@
       "material": "Carbon steel",
       "density": {
         "value": 7.85,
-        "low": 7.80,
+        "low": 7.8,
         "high": 7.87,
         "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
       },
@@ -92,8 +92,8 @@
       "rotating": false,
       "material": "Aluminium 6061",
       "density": {
-        "value": 2.70,
-        "low": 2.70,
+        "value": 2.7,
+        "low": 2.7,
         "high": 2.72,
         "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
       },
@@ -114,8 +114,8 @@
       "material": "Electrical steel M270-35A",
       "density": {
         "value": 7.65,
-        "low": 7.60,
-        "high": 7.70,
+        "low": 7.6,
+        "high": 7.7,
         "source": "https://www.waelzholz.com/fileadmin/Website-EN/Documents/Data-sheet/waelzholz-electrical-steel-strip-en10106-usstandard-en.pdf, read 2026-12-10"
       },
       "fill": {
@@ -156,7 +156,7 @@
       "material": "Bearing steel",
       "density": {
         "value": 7.85,
-        "low": 7.80,
+        "low": 7.8,
         "high": 7.87,
         "source": "Taken as carbon steel"
       },
@@ -171,6 +171,32 @@
         "high": 1.1,
         "note": "Estimate of volume uncertainty in bearing outer diameter and width."
       }
+    }
+  },
+  "calculated": {
+    "scultaVersion": "0.4.6",
+    "sourceSha256": "e546b05f33354e66211e2d891c64c99da1de7c5ea6fcb8b6a0532170ea458fe2",
+    "physicsSha256": "de3439e0fe8cd550aca4e0bd7e5731c9bc2647fc7bf704390df711d89b1ff3ee",
+    "glbSha256": "fceec7c8b69b77b85059d8a9c109fdb9d847fb5f759e92839f53f3b5f7639ebc",
+    "massG": {
+      "value": 83.868,
+      "low": 64.8083,
+      "high": 100.326
+    },
+    "rotatingMassG": {
+      "value": 33.8752,
+      "low": 26.3836,
+      "high": 38.4498
+    },
+    "fixedMassG": {
+      "value": 49.9928,
+      "low": 38.4247,
+      "high": 61.8763
+    },
+    "rotorInertiaGcm2": {
+      "value": 88.442,
+      "low": 67.3156,
+      "high": 100.809
     }
   }
 }

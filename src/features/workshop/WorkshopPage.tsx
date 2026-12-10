@@ -500,7 +500,7 @@ function ProjectPanel({
       )}
       <div
         data-testid="project-sections"
-        className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-2 [scrollbar-gutter:stable] [&>section>header]:gap-1.5 [&>section>header>h2]:shrink-0 [&>section>header>h2]:basis-auto"
+        className="relative min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-2 [scrollbar-gutter:stable] [&>section>header]:gap-1.5 [&>section>header>h2]:shrink-0 [&>section>header>h2]:basis-auto"
       >
         <Section title="Project" collapsible persistKey="workshop.project" summary={frame.name}>
           <Readouts>

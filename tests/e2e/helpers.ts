@@ -6,6 +6,11 @@ import { playStationButtons } from '../../src/features/input/playstation'
 
 export const root = join(__dirname, '../..')
 
+export const expectNoWindowScroll = (page: Page) => expect.poll(() => page.evaluate(() => {
+  const d = document.scrollingElement!
+  return [d.scrollHeight - d.clientHeight, d.scrollWidth - d.clientWidth]
+})).toEqual([0, 0])
+
 /** Real mouse clicks on a test window pass through to what is below; Playwright's input does not use the mouse. */
 export const ignoreRealMouse = (app: ElectronApplication) =>
   app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach((w) => w.setIgnoreMouseEvents(true)))

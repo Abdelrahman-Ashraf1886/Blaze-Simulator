@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, stat, truncate } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApiWithRecordings } from '../../electron/ipc/contract'
-import { buildQuad, commit, launchApp, openFlight, openFlightDebug } from './helpers'
+import { buildQuad, commit, expectNoWindowScroll, launchApp, openFlight, openFlightDebug } from './helpers'
 
 const seconds = (text: string | null) => Number.parseFloat(text ?? '')
 
@@ -57,6 +57,7 @@ test('shows a live trace, then replays, scrubs and verifies a three-second recor
       const replay = page.getByRole('region', { name: 'Recording replay' })
       const time = replay.getByLabel('Replay time')
       await expect(replay.getByTestId('flight-viewport').locator('canvas')).toBeVisible()
+      await expectNoWindowScroll(page)
       await replay.getByRole('button', { name: 'Help: Replay' }).click()
       await expect(page.getByRole('dialog', { name: 'Replay' })).toContainText('the viewport uses those for its parts')
       await page.keyboard.press('Escape')

@@ -125,7 +125,9 @@ describe('projects store', () => {
     const older = pendingList()
     const store = createProjectsStore(() => api)
     await store.getState().load()
+    // The reload after the create sees the new project, as the database would.
     vi.mocked(api.projects.list).mockReturnValueOnce(older.promise)
+      .mockResolvedValueOnce({ ok: true, data: [project('b', 'B'), project('a', 'A')] })
 
     const pending = store.getState().load()
     const created = await store.getState().create({ name: 'B', frameType: 'quad-x' })
@@ -133,7 +135,25 @@ describe('projects store', () => {
     older.resolve({ ok: true, data: [project('a', 'A')] })
     await pending
 
+    await vi.waitFor(() => expect(store.getState().loading).toBe(false))
     expect(store.getState()).toMatchObject({ projects: [created, project('a', 'A')], currentId: created.id, loading: false })
+  })
+
+  it('loads again when a project is created during the first load', async () => {
+    const api = fakeApi()
+    const first = pendingList()
+    vi.mocked(api.projects.list).mockReturnValueOnce(first.promise)
+      .mockResolvedValueOnce({ ok: true, data: [project('b', 'B'), project('a', 'A')] })
+    const store = createProjectsStore(() => api)
+
+    const pending = store.getState().load()
+    const created = await store.getState().create({ name: 'B', frameType: 'quad-x' })
+    first.resolve({ ok: true, data: [project('a', 'A')] })
+    await pending
+    await vi.waitFor(() => expect(store.getState().loading).toBe(false))
+
+    expect(api.projects.list).toHaveBeenCalledTimes(2)
+    expect(store.getState().projects).toEqual([created, project('a', 'A')])
   })
 
   it('forgets the current project when it is deleted', async () => {

@@ -46,8 +46,11 @@ export function createProjectsStore(api: () => DesktopApi = getApi) {
     },
     async create(input) {
       const project = unwrap(await api().projects.create(input))
+      // A list requested before this create would drop the new project: discard it and ask again.
+      const reload = get().loading
       loadVersion = ++loadCounter
       set({ projects: [project, ...get().projects], loading: false })
+      if (reload) void get().load()
       return project
     },
     async rename(id, name) {

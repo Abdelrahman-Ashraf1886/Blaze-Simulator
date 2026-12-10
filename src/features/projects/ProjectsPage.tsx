@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatTimestamp } from '@/lib/utils'
 import { useProjects } from '@/stores/projects'
-import { getApi, unwrap } from '@/services/api'
+import { ApiError, getApi, unwrap } from '@/services/api'
 import { CreateProjectDialog } from './CreateProjectDialog'
 
 export function ProjectsPage() {
@@ -20,6 +20,8 @@ export function ProjectsPage() {
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null)
   const [deleting, setDeleting] = useState<Project | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [note, setNote] = useState<string | null>(null)
   const [exporting, setExporting] = useState<Project | null>(null)
   const [recordings, setRecordings] = useState(false)
   const [transferBusy, setTransferBusy] = useState(false)
@@ -39,6 +41,7 @@ export function ProjectsPage() {
 
   async function act(fn: () => Promise<void>) {
     setActionError(null)
+    setNote(null)
     try {
       await fn()
     } catch (e) {
@@ -52,7 +55,10 @@ export function ProjectsPage() {
         <div className="flex gap-2">
           <Button variant="secondary" disabled={transferBusy} onClick={() => void transfer(async () => {
             const project = unwrap(await getApi().projects.import())
-            if (project) await useProjects.getState().load()
+            if (project) {
+              await useProjects.getState().load()
+              setNote(`Imported “${project.name}”.`)
+            }
           })}>
             <Upload /> Import project
           </Button>
@@ -65,6 +71,7 @@ export function ProjectsPage() {
             {actionError}
           </p>
         )}
+        {note && <p role="status" data-testid="projects-note" className="mb-3 text-label text-ok">{note}</p>}
         <section className="@container" data-testid="projects-table" aria-label="All projects">
           {error ? (
             <EmptyState>Could not load projects: {error}</EmptyState>
@@ -138,7 +145,10 @@ export function ProjectsPage() {
                           variant="ghost"
                           aria-label={`Rename ${p.name}`}
                           title="Rename"
-                          onClick={() => setEditing({ id: p.id, name: p.name })}
+                          onClick={() => {
+                            setNote(null)
+                            setEditing({ id: p.id, name: p.name })
+                          }}
                         >
                           <Pencil />
                         </Button>
@@ -149,6 +159,7 @@ export function ProjectsPage() {
                           title="Export project"
                           disabled={transferBusy}
                           onClick={() => {
+                            setNote(null)
                             setRecordings(false)
                             setExporting(p)
                           }}
@@ -160,7 +171,11 @@ export function ProjectsPage() {
                           variant="ghost"
                           aria-label={`Delete ${p.name}`}
                           title="Delete"
-                          onClick={() => setDeleting(p)}
+                          onClick={() => {
+                            setNote(null)
+                            setDeleteError(null)
+                            setDeleting(p)
+                          }}
                         >
                           <Trash2 />
                         </Button>
@@ -191,18 +206,25 @@ export function ProjectsPage() {
               if (!project) return
               setExporting(null)
               void transfer(async () => {
-                unwrap(await getApi().projects.export({ id: project.id, recordings }))
+                const result = unwrap(await getApi().projects.export({ id: project.id, recordings }))
+                if (result) setNote(`Exported “${project.name}”.`)
               })
             }}>Export project</Button>
           </div>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
+      <Dialog open={!!deleting} onOpenChange={(o) => {
+        if (!o) {
+          setDeleting(null)
+          setDeleteError(null)
+        }
+      }}>
         <DialogContent
           title="Delete project?"
           description={`“${deleting?.name ?? ''}” and its simulation history will be permanently deleted. This can’t be undone.`}
         >
+          {deleteError && <p role="alert" className="mb-3 text-label text-fault">{deleteError}</p>}
           <div className="flex justify-end gap-2">
             <DialogClose asChild>
               <Button variant="ghost">Cancel</Button>
@@ -211,8 +233,19 @@ export function ProjectsPage() {
               variant="danger"
               onClick={() =>
                 void act(async () => {
-                  if (deleting) await useProjects.getState().remove(deleting.id)
-                  setDeleting(null)
+                  if (!deleting) return
+                  setDeleteError(null)
+                  setNote(null)
+                  try {
+                    await useProjects.getState().remove(deleting.id)
+                    setDeleting(null)
+                  } catch (e) {
+                    const error = e as Error
+                    setDeleteError(error instanceof ApiError && error.code === 'NOT_FOUND'
+                      ? `“${deleting.name}” could not be deleted. It may already be gone; the list has been refreshed.`
+                      : `“${deleting.name}” could not be deleted: ${error.message}`)
+                    await useProjects.getState().load()
+                  }
                 })
               }
             >

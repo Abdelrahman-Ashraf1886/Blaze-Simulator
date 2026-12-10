@@ -1,10 +1,11 @@
 /**
  * Detailed models of specific library parts, bundled with the app. Each is built at the
- * part's stated size from a `.sculta` source in this folder (its header gives the sources,
- * what is estimated and the export command).
+ * part's stated size from a `.sculta` source in this folder (its header gives the sources
+ * and what is estimated; export and check with `npm run models`; see README.md for the rules).
  *
  * Like the procedural models (part-models.tsx) these are decoration: sizes, bounds, mass
- * and checks always use the part's envelope.
+ * and checks always use the part's envelope. The presets use mn3110's calculated rotor
+ * inertia (`mn3110.physics.json`) as a labelled estimate.
  */
 import type { PartShape } from '../../../electron/ipc/contract'
 import mn3110 from './mn3110.glb?url&inline'

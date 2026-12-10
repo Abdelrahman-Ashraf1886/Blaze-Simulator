@@ -4,12 +4,12 @@
  *
  * The values no source states for these builds are filled as the user's own entries
  * (source 'user'), so the build is ready to fly; each is an estimate to replace:
- * - on the parts (rotor inertia, reference density, prop bore, pack internal resistance):
+ * - on the parts (rotor inertia, reference density, prop bore, propeller inertia, pack internal resistance):
  *   instance overrides whose condition reads "Preset estimate (...)", shown with the part;
  *   the shared library records stay untouched;
  * - on the assembly (frame mass, body drag, ground coefficients, altitude, cut-off): their
  *   fields carry no condition, so `presetEstimates` lists them in the New project dialog.
- * The estimates follow the 4.9 catalogue quad fixture (tests/unit/scenario-protocol.test.ts).
+ * The estimates follow the 4.9 catalogue quad fixture (tests/unit/scenario-protocol.test.ts), all except the two inertias.
  * The harness is the Electrical Designer's auto-wire.
  */
 import type { FrameParams, FrameType, PartKind } from '../../../electron/ipc/contract'
@@ -62,14 +62,26 @@ export interface DronePreset {
 }
 
 const estimate = (what: string) => `Preset estimate (${what}); measure and replace`
-/** The 4.9 catalogue fixture's MN3110 KV470 entries: rotor inertia, and the bench air its T-Motor table was taken in. */
+/** MN3110 KV470 entries: rotor inertia from src/three/catalog/mn3110.physics.json (no longer the 4.9 fixture), and the bench air its T-Motor table was taken in. */
 export const MN3110_MOTOR: Record<string, SpecValue> = {
-  rotorInertia: { value: 150, unit: 'g·cm²', source: 'user', condition: estimate('MN3110 bell and shaft') },
+  rotorInertia: { value: 88, unit: 'g·cm²', source: 'user', condition: estimate('MN3110 bell, magnets and shaft, calculated from its 3D model; likely 67 to 101') },
   referenceDensity: { value: 1.225, unit: 'kg/m³', source: 'user', condition: estimate('T-Motor bench air taken as sea-level standard') },
 }
-/** T-Motor states no bore for these props; they are sold for the MN series' 4 mm shaft. */
-export const MN_PROP: Record<string, SpecValue> = {
-  boreDiameter: { value: 4, unit: 'mm', source: 'user', condition: estimate('fits the MN3110 4 mm shaft; check on assembly') },
+// The rod model's m R²/3 is about 70 % higher than APC's published values, which are 0.18 to 0.20 m R².
+const PROP_INERTIA_GCM2: Readonly<Record<string, number>> = {
+  [C.p13]: 735,
+  [C.p15]: 1450,
+}
+
+/** T-Motor states no bore or inertia for these props; they are sold for the MN series' 4 mm shaft. */
+export function mnProp(componentId: string): Record<string, SpecValue> {
+  const bore: SpecValue = { value: 4, unit: 'mm', source: 'user', condition: estimate('fits the MN3110 4 mm shaft; check on assembly') }
+  const inertia = Object.hasOwn(PROP_INERTIA_GCM2, componentId) ? PROP_INERTIA_GCM2[componentId] : undefined
+  if (inertia === undefined) return { boreDiameter: bore }
+  return {
+    boreDiameter: bore,
+    momentOfInertia: { value: inertia, unit: 'g·cm²', source: 'user', condition: estimate("0.19 m R², from APC's published propellers; T-Motor states none") },
+  }
 }
 const packResistance = (mOhm: number): Record<string, SpecValue> => ({
   internalResistance: { value: mOhm, unit: 'mΩ', source: 'user', condition: estimate('whole 4S pack, 25 °C') },

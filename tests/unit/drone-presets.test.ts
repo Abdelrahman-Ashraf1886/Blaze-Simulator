@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import seed from '../../database/seed/components.v1.json'
-import type { Component } from '../../electron/ipc/component-fields'
+import type { Component, QuantityValue } from '../../electron/ipc/component-fields'
 import { saveAssemblySchema } from '../../electron/ipc/schemas'
 import { loadBuiltIns } from '../../electron/main/components/seed'
 import { openDatabase } from '../../electron/main/db/database'
@@ -15,7 +15,10 @@ import { createRepositories } from '../../electron/main/db/repositories'
 import { scenarioRun } from '../../electron/main/engine/scenario-run'
 import { EngineSupervisor } from '../../electron/main/engine/supervisor'
 import { conditionsOf, enginePayload, flightGate } from '../../src/features/flight/readiness'
+import { toSI } from '../../src/domain/units'
+import { mnProp } from '../../src/features/projects/preset-definitions'
 import { DRONE_PRESETS, presetAssembly, presetEstimates, type DronePreset } from '../../src/features/projects/presets'
+import mn3110Physics from '../../src/three/catalog/mn3110.physics.json'
 import { BUILTINS, scenarioRunInput } from '../../src/features/scenarios/scenarios'
 import { allFindings } from '../../src/features/workshop/findings'
 import { KIND_CATEGORIES, type ComponentIndex } from '../../src/features/workshop/links'
@@ -48,10 +51,34 @@ describe('ready drone presets', () => {
       expect(listed).toMatch(new RegExp(`(?<![0-9.])${number}(?![0-9.])`))
     }
     expect(doc.parts.filter((p) => p.kind === 'propeller').every((p) => p.parentId)).toBe(true)
+    const rotor = mn3110Physics.calculated.rotorInertiaGcm2
+    for (const motor of doc.parts.filter((p) => p.kind === 'motor')) {
+      const spec = motor.overrides?.rotorInertia as QuantityValue | undefined
+      expect(spec?.value).toBe(Math.round(rotor.value))
+      expect(spec?.unit).toBe('g·cm²')
+      expect(spec?.condition).toContain(`${Math.round(rotor.low)} to ${Math.round(rotor.high)}`)
+    }
+    for (const prop of doc.parts.filter((p) => p.kind === 'propeller')) {
+      const c = components[prop.componentId!]!
+      const massSpec = c.specs.mass as QuantityValue
+      const diamSpec = c.specs.diameter as QuantityValue
+      const inertiaSpec = prop.overrides?.momentOfInertia as QuantityValue | undefined
+      const mKg = toSI(massSpec.value, massSpec.unit)
+      const rM = toSI(diamSpec.value, diamSpec.unit) / 2
+      const expectedSi = 0.19 * mKg * rM * rM
+      const actualSi = toSI(inertiaSpec!.value, inertiaSpec!.unit)
+      expect(Math.abs(actualSi - expectedSi) / expectedSi).toBeLessThanOrEqual(0.005)
+    }
     expect(doc.wires?.length).toBeGreaterThan(0)
     expect(saveAssemblySchema.safeParse({ ...doc, projectId: '00000000-0000-4000-8000-000000000000', baseRevision: 0 }).error).toBeUndefined()
     expect(allFindings(doc, geo, components, 10)).toEqual([])
     expect(gate.ok ? [] : gate.blockers.map((b) => b.id)).toEqual([])
+  })
+
+  it('an unknown propeller gets only the bore', () => {
+    const overrides = mnProp('unknown-propeller')
+    expect(overrides.boreDiameter).toBeDefined()
+    expect(overrides.momentOfInertia).toBeUndefined()
   })
 })
 

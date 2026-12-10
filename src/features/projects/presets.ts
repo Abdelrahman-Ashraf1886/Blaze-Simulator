@@ -5,7 +5,7 @@ import { buildFrame } from '../../three/frame-geometry'
 import { wiringParts } from '../workshop/wiring-input'
 import { addPart, attach, updatePart, type AttachTarget } from '../workshop/assembly-ops'
 import { effectiveShape, type ComponentIndex } from '../workshop/links'
-import { ALTITUDE_M, BODY_CD, GROUND, MN3110_MOTOR, MN_PROP, type DronePreset } from './preset-definitions'
+import { ALTITUDE_M, BODY_CD, GROUND, MN3110_MOTOR, mnProp, type DronePreset } from './preset-definitions'
 
 export { DRONE_PRESETS, presetEstimates, type DronePreset } from './preset-definitions'
 
@@ -36,7 +36,7 @@ export function presetAssembly(
   }
   for (const m of geo.motors) {
     place('motor', preset.motor, { kind: 'mount', id: m.id }, MN3110_MOTOR)
-    place('propeller', preset.propeller, { kind: 'mount', id: m.id }, MN_PROP)
+    place('propeller', preset.propeller, { kind: 'mount', id: m.id }, mnProp(preset.propeller))
   }
   const ids = new Map<string, string>()
   for (const part of preset.parts) {

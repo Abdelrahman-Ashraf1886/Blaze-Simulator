@@ -266,6 +266,8 @@ remains open. [Protocol handler](../electron/main/index.ts#L382-L388)
 Units and up axis are part of each model
 part's shape. Unused assets are removed at startup.
 
+**Catalog part models**: built-in library parts can also carry detailed `.glb` models in `src/three/catalog/` exported from `.sculta` sources (`npm run models`). They are decoration only—size, bounds and checks still use the part's stated envelope—while each model's `.physics.json` records piece materials, densities and calculated mass and rotor inertia.
+
 **Viewport images**: the renderer renders and encodes the PNG; main validates it
 (`viewport:savePng`), asks where to save it, and writes the file. The renderer
 never touches the disk. ADR 0003 covers the Z-up renderer, ADR 0004 the asset

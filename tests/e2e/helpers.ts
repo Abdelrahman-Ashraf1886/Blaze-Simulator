@@ -1,4 +1,4 @@
-import { expect, _electron as electron, type ElectronApplication, type Page } from '@playwright/test'
+import { expect, _electron as electron, type ElectronApplication, type Locator, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import type { DEVICE_BUTTONS } from '../../src/features/flight/device-buttons'
 import { STANDARD_AXES } from '../../src/features/input/calibration'
@@ -10,6 +10,39 @@ export const expectNoWindowScroll = (page: Page) => expect.poll(() => page.evalu
   const d = document.scrollingElement!
   return [d.scrollHeight - d.clientHeight, d.scrollWidth - d.clientWidth]
 })).toEqual([0, 0])
+
+export async function contrastShare(page: Page, viewport: Locator): Promise<number> {
+  const screenshot = await viewport.screenshot({ scale: 'css' })
+  return page.evaluate(async (src) => {
+    const image = new Image()
+    image.src = src
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const linear = (channel: number) => {
+      const value = channel / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    }
+    const luminance = (pixels: Uint8ClampedArray, i: number) =>
+      0.2126 * linear(pixels[i]!) + 0.7152 * linear(pixels[i + 1]!) + 0.0722 * linear(pixels[i + 2]!)
+    const middle = Math.floor(canvas.height / 2)
+    const sample = context.getImageData(20, middle, 4, 4).data
+    let background = 0
+    for (let i = 0; i < sample.length; i += 4) background += luminance(sample, i) / 16
+    const width = Math.min(400, canvas.width)
+    const height = Math.min(220, canvas.height)
+    const pixels = context.getImageData(Math.floor((canvas.width - width) / 2), Math.floor((canvas.height - height) / 2), width, height).data
+    let contrasting = 0
+    for (let i = 0; i < pixels.length; i += 4) {
+      const current = luminance(pixels, i)
+      if ((Math.max(current, background) + 0.05) / (Math.min(current, background) + 0.05) >= 1.5) contrasting++
+    }
+    return 100 * contrasting / (width * height)
+  }, `data:image/png;base64,${screenshot.toString('base64')}`)
+}
 
 /** Real mouse clicks on a test window pass through to what is below; Playwright's input does not use the mouse. */
 export const ignoreRealMouse = (app: ElectronApplication) =>

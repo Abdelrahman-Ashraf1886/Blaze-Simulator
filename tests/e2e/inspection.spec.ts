@@ -229,3 +229,33 @@ test('part display switch: detailed models by default, simple shapes on request,
   await page.getByTestId('recent-projects').getByRole('link', { name: 'Detail quad' }).click()
   await expect(page.getByRole('group', { name: 'Part display' }).getByRole('button', { name: 'Simple' })).toHaveAttribute('aria-pressed', 'true')
 })
+
+test('a motor linked to a library part with its own model shows it at the stated size; other motors keep the generic one', async () => {
+  const r = await launchApp(userData)
+  running.push(r.app)
+  const page = r.page
+  const errors = trackErrors(page)
+  const catalogModel = () =>
+    page.evaluate(() =>
+      (window as unknown as { __blazeTest: { projectObject(name: string): unknown } }).__blazeTest.projectObject('catalog:mn3110') !== null)
+  await createProject(page, 'Catalog quad')
+  await page.getByTestId('recent-projects').getByRole('link', { name: 'Catalog quad' }).click()
+  await expect(viewport(page).locator('canvas')).toBeVisible()
+  await page.getByTestId('mount-motor-1').click()
+  await library(page).getByRole('button', { name: 'Motor' }).click()
+  await expect(page.getByTestId('dim-z')).toHaveText('Z 30 mm')
+  expect(await catalogModel()).toBe(false)
+
+  // The named object exists only once the bundled file has loaded, not while the fallback is drawn.
+  await page.getByTestId('part-component').selectOption({ label: 'T-Motor MN3110 KV700' })
+  await expect.poll(catalogModel).toBe(true)
+  await expect(page.getByTestId('dim-z')).toHaveText('Z 28.5 mm')
+
+  const display = page.getByRole('group', { name: 'Part display' })
+  await display.getByRole('button', { name: 'Simple' }).click()
+  await expect.poll(catalogModel).toBe(false)
+  await expect(page.getByTestId('dim-z')).toHaveText('Z 28.5 mm')
+  await display.getByRole('button', { name: 'Detailed' }).click()
+  await expect.poll(catalogModel).toBe(true)
+  expect(errors).toEqual([])
+})

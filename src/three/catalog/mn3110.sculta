@@ -1,0 +1,62 @@
+# T-Motor MN3110 (KV470, KV700 and KV780 share this body). Display model only.
+#
+# Export with Sculta 0.4.6 (https://github.com/wrong-nebula/sculta), from this folder:
+#   sculta eval --strict --scene --out mn3110.glb mn3110.sculta
+#
+# Axes: Z up, centred on the body. Material names are keys of ../materials.ts, which replace these colours.
+#
+# Stated (T-Motor drawing MN3110-draw-0603-v1.jpg on
+# https://store.tmotor.com/product/mn3110-motor-navigator-type.html, read 2026-12-10):
+#   body 37.7 x 28.5 mm, shaft 4 mm, top 4 x M3 on 12 mm, bottom 6 x M3 (16, 19 and 25 mm apart).
+# Estimated by eye from that drawing and the product photos: everything else (spokes, windows,
+#   windings, ribs, slots, bearing).
+# Left out: the shaft ends (6 mm above and 2.6 mm below the body), because a model stays inside
+#   the part's stated size; cables, logos and printed text.
+
+units("mm")
+smooth(32)
+
+# Bell: six spokes, prop bolt holes and shaft hole.
+_window = cyl(4.6, 12, segs=40, at=(13.2, 0, 10))
+  | add(extrude2d([(13.2, -4.6), (14.6, -4.75), (16, -5.3), (17.2, -6.2), (20, -9), (20, 9), (17.2, 6.2), (16, 5.3), (14.6, 4.75), (13.2, 4.6)], 4, 16))
+  | intersect(cyl(17.5, 20, segs=96, at=(0, 0, 10)))
+bell = revolve([(0, 14.25), (10, 14.25), (11.2, 13.9), (18.2, 8.6), (18.85, 7.7), (18.85, 6.6), (17.0, 6.6), (17.0, 7.4), (10.2, 11.8), (0, 11.8)], segs=96)
+  | cut([_window | rot(0, 0, 60 * i + 30) for i in range(6)])
+  | cut(cyl(1.5, 10, segs=20), at=[(6, 0, 13), (-6, 0, 13), (0, 6, 13), (0, -6, 13)])
+  | cut(cyl(2.2, 10, segs=32, at=(0, 0, 13)))
+  | mat("aluminium", color=(0.76, 0.79, 0.82), metallic=0.95, roughness=0.32)
+
+# Black magnet ring.
+can = revolve([(18.65, 6.5), (18.65, -6.3), (17.2, -6.3), (17.2, 6.5)], segs=96)
+  | cut(cyl(17.2, 40, segs=96))
+  | mat("anodizedBlack", color=(0.11, 0.13, 0.14), metallic=0.6, roughness=0.4)
+
+# Fixed base: cooling ribs, four slots, edge scallops, mounting holes and bearing seat.
+_slot = pipe(13.7, 8.8, 8, at=(0, 0, -13))
+  | intersect(extrude2d([(0, 0), (30 * cos(22 * pi / 180), 30 * sin(22 * pi / 180)), (30 * cos(68 * pi / 180), 30 * sin(68 * pi / 180))], -20, -5))
+base = revolve([(0, -11.6), (16.6, -11.6), (16.6, -6.6), (18.85, -6.6), (18.85, -7.6), (18.2, -7.8), (18.2, -8.2), (18.85, -8.4), (18.85, -9.4), (18.2, -9.6), (18.2, -10.0), (18.7, -10.2), (18.5, -11.2), (17.2, -14.25), (0, -14.25)], segs=96)
+  | cut([_slot | rot(0, 0, 90 * i) for i in range(4)])
+  | cut(cyl(3, 5, segs=24), at=[(19.5 * cos(2 * pi * i / 10), 19.5 * sin(2 * pi * i / 10), -14.5) for i in range(10)])
+  | cut(cyl(1.5, 10, segs=20), at=[(8, 0, -13), (-8, 0, -13), (12.5, 0, -13), (-12.5, 0, -13), (0, 9.5, -13), (0, -9.5, -13)])
+  | cut(cyl(4.8, 10, segs=40, at=(0, 0, -13)))
+  | mat("aluminium", color=(0.76, 0.79, 0.82), metallic=0.95, roughness=0.32)
+
+# Twelve coils (12N14P).
+_wire = box(1.02, 4.0, 16.5) | bevel(sharp, 0.3)
+_coil = _wire | array(6, step=(1, 0, 0)) | move(8.85, 0, -0.75)
+windings = [_coil | rot(0, 0, 30 * i) for i in range(12)]
+  | mat("copper", color=(0.72, 0.45, 0.24), metallic=0.9, roughness=0.3)
+
+# Stator core, teeth and tips.
+_gap = box(4, 1.2, 30, at=(15.5, 0, 0))
+_tips = pipe(16.4, 14.9, 11, segs=96) | cut([_gap | rot(0, 0, 30 * i + 15) for i in range(12)])
+stator = cyl(8.1, 18, segs=48, at=(0, 0, -2))
+  | add(_tips)
+  | add([box(8, 2, 10, at=(11.5, 0, 0)) | rot(0, 0, 30 * i) for i in range(12)])
+  | mat("aluminiumDark", color=(0.36, 0.39, 0.42), metallic=0.9, roughness=0.38)
+
+# Shaft and bearing.
+shaft = cyl(2, 28.5, segs=32)
+  | add(pipe(4.7, 3.2, 2, segs=40, at=(0, 0, -13)))
+  | add(pipe(3.4, 1.9, 1.4, segs=40, at=(0, 0, -12.7)))
+  | mat("steel", color=(0.61, 0.64, 0.67), metallic=1, roughness=0.22)

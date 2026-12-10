@@ -5,6 +5,8 @@ import { Vector3, type Mesh, type Object3D } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { assetUrl, type AssemblyDocument, type AssemblyPart, type PartKind, type PartShape } from '../../../electron/ipc/contract'
+import { catalogModelFor } from '@/three/catalog'
+import { CatalogModel } from '@/three/catalog/CatalogModel'
 import type { FrameGeometry } from '@/three/frame-geometry'
 import { placeModel } from '@/three/model-units'
 import type { Vec3 } from '@/three/views'
@@ -228,7 +230,11 @@ function lookOf(part: AssemblyPart, byId: ReadonlyMap<string, AssemblyPart>, geo
 function detailedModel(part: AssemblyPart, look: Look): ReactNode {
   const s = part.shape
   if (s.type === 'cylinder') {
-    if (part.kind === 'motor') return <MotorModel radius={s.radius} height={s.height} />
+    if (part.kind === 'motor') {
+      const generic = <MotorModel radius={s.radius} height={s.height} />
+      const catalog = catalogModelFor(part.componentId, s)
+      return catalog ? <CatalogModel model={catalog} fallback={generic} /> : generic
+    }
     if (part.kind === 'propeller')
       return <PropellerModel radius={s.radius} height={s.height} blades={look.blades} spin={look.spin} pitch={look.pitch} carbon={look.carbon} />
     return null

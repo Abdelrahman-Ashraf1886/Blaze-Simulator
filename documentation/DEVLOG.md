@@ -6,7 +6,7 @@ The [UI review](../.ui-design/reviews/full-ui_20261210_174500.md) found 8 major 
 
 - Panels keep their own scrolling and the active tool is highlighted. A page that fails shows Retry and Dashboard instead of an empty window.
 - The current project stays open across pages, and the sidebar select switches it. Creating a project opens its workshop. A preset that fails to apply is undone.
-- A failed delete explains why in its dialog, and project transfers ask first. A disabled button says why on hover, focus and click.
+- A failed delete explains why in its dialog, and project export and import say what they did. A disabled button says why on hover, and when clicked or activated from the keyboard.
 - Unsaved tuning stays when you change pages, and Reset all asks first. The component editor asks before discarding changes.
 - Checklist links open the page and focus the field, mount or part they name. The flight page folds a long list of missing values into a grouped summary.
 - Without a world, flight and replay light the drone and mark its front. Contrast in the middle of the view went from 2.21 % to 6.08 % in flight and from 0.06 % to 3.99 % in replay.

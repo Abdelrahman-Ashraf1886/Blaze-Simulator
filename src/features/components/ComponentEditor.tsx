@@ -12,14 +12,14 @@ import {
   type PortType,
 } from '../../../electron/ipc/component-fields'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input, Label } from '@/components/ui/field'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { unitsOf, type Unit } from '@/domain/units'
 import { useComponents } from '@/stores/components'
-import { draftFrom, today, toInput, type ComponentDraft, type DraftSource, type FieldDraft } from './editor-model'
+import { draftFrom, isDirty, today, toInput, type ComponentDraft, type DraftSource, type FieldDraft } from './editor-model'
 import { formatValue } from './spec-format'
 
 const SOURCE_OPTIONS: { value: DraftSource; label: string }[] = [
@@ -48,6 +48,12 @@ export function ComponentEditor({
   const [draft, setDraft] = useState<ComponentDraft>(() => draftFrom(component, initialCategory))
   const [errors, setErrors] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+
+  const requestClose = () => {
+    if (isDirty(draft, component)) setConfirmDiscard(true)
+    else onClose()
+  }
 
   const setField = (key: string, patch: Partial<FieldDraft>) =>
     setDraft((d) => ({ ...d, fields: { ...d.fields, [key]: { ...d.fields[key]!, ...patch } } }))
@@ -70,7 +76,7 @@ export function ComponentEditor({
   }
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && requestClose()}>
       <DialogContent
         wide
         title={component ? `Edit ${component.name}` : 'New component'}
@@ -159,17 +165,27 @@ export function ComponentEditor({
             </ul>
           )}
           <div className="flex justify-end gap-2">
-            <DialogClose asChild>
-              <Button type="button" variant="ghost">
-                Cancel
-              </Button>
-            </DialogClose>
+            <Button type="button" variant="ghost" onClick={requestClose}>
+              Cancel
+            </Button>
             <Button type="submit" variant="primary" disabled={busy}>
               {component ? 'Save changes' : 'Add to library'}
             </Button>
           </div>
         </form>
       </DialogContent>
+      <Dialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
+        <DialogContent title="Discard changes?" description="Your changes will be lost.">
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setConfirmDiscard(false)}>
+              Keep editing
+            </Button>
+            <Button type="button" variant="danger" onClick={onClose}>
+              Discard
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   )
 }

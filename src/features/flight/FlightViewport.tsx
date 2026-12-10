@@ -1,10 +1,11 @@
 import '@/three/setup'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { GizmoHelper, GizmoViewport, Html, Line } from '@react-three/drei'
-import { Suspense, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { Suspense, useMemo, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { DoubleSide, Quaternion, Vector3, type Group, type Mesh } from 'three'
 import type { AssemblyDocument, AssemblyPart, Spin } from '../../../electron/ipc/contract'
 import type { FrameGeometry } from '@/three/frame-geometry'
+import { SceneEnvironment } from '@/three/scene-environment'
 import { FrameModel } from '../workshop/FrameModel'
 import { PartsModel } from '../workshop/PartsModel'
 import { mountFrames, shapeExtent, subtreeIds, worldMatrix, type AssetBounds } from '../workshop/assembly-ops'
@@ -143,14 +144,15 @@ function SpinningPropeller({ rotor, frame, geo }: { rotor: Rotor; frame: FlightF
 const arrowAxis = new Vector3(0, 1, 0)
 const arrowOrigin = new Vector3()
 
-function WindArrow({ frame, lengthM }: { frame: FlightFrame; lengthM: number }) {
+function WindArrow({ frame, lengthM, labels }: { frame: FlightFrame; lengthM: number; labels: RefObject<HTMLDivElement | null> }) {
   const args = useMemo(() => [arrowAxis, arrowOrigin, lengthM, '#8cdbff'] as const, [lengthM])
   const wind = frame.environmentLoads && windArrow(frame.environmentLoads.windComWorldMps)
   if (!wind) return null
   const orientation = new Quaternion().setFromUnitVectors(arrowAxis, new Vector3(...wind.direction))
   return <group position={frame.comM} quaternion={orientation}>
     <arrowHelper args={args} />
-    <Html position={[0, lengthM, 0]} pointerEvents="none">
+    {/* A fixed parent: without one, Html moves from the canvas's parent to its event element, and can lose its content. */}
+    <Html portal={labels as RefObject<HTMLElement>} position={[0, lengthM, 0]} pointerEvents="none">
       <span className="whitespace-nowrap rounded bg-chrome px-1.5 py-0.5 text-label text-fg num" data-testid="flight-wind-speed">
         Wind {wind.speedMps.toPrecision(3)} m/s
       </span>
@@ -169,6 +171,8 @@ export const propellerBlurHint = `Propeller motion blur: translucent discs at â‰
 export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail, worldId, liveOverlay }: ViewportProps) {
   const pose = frameToPose(frame)
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
+  const frontLength = doc ? 0.4 * doc.frame.motorDiagonal : 0.22
+  const frontPoints = useMemo<Vec3[]>(() => [[0, 0, 0.02], [frontLength, 0, 0.02]], [frontLength])
   const follow = useMemo(() => replay?.follow ?? followSettings(geo!), [geo, replay])
   const starting = startingCameraSettings(follow)
   const cameraOptions = useMemo(() => ({
@@ -186,6 +190,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
   }))
   const [drag, setDrag] = useState<Partial<Record<'Orbit' | 'Fixed', CameraDrag>>>({})
   const pointer = useRef<{ x: number; y: number } | null>(null)
+  const labels = useRef<HTMLDivElement>(null)
   const cameras = useMemo(() => doc?.parts.filter((part) => part.kind === 'camera') ?? [], [doc])
   const part = cameras.find((entry) => entry.id === partId)
   const mount = useMemo(() => part && doc && geo && cameraMount(doc, geo, part), [doc, geo, part])
@@ -225,17 +230,26 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
         setPrefs({ ...prefs, [entry]: next })
       }} />}
       <div className="pointer-events-none relative min-h-[240px] flex-1" aria-label="Z-up flight view" data-testid="flight-viewport" data-camera={activeMode}>
+        <div ref={labels} className="absolute inset-0 overflow-hidden" />
         <Canvas camera={cameraOptions} dpr={[1, 2]} fallback={<p className="p-4 text-warn">WebGL is unavailable. Flight diagnostics remain available.</p>}>
           {!replay && flightTiming && <FlightTimingProbe timing={flightTiming} frame={frame} />}
           <color attach="background" args={[world?.skyColor ?? '#101215']} />
           {world && <fog attach="fog" args={[world.skyColor, 32, 170]} />}
-          <ambientLight intensity={0.8} />
-          <directionalLight position={[3, -2, 5]} intensity={2} />
+          {world ? <>
+            <ambientLight intensity={0.8} />
+            <directionalLight position={[3, -2, 5]} intensity={2} />
+          </> : <>
+            <SceneEnvironment />
+            <hemisphereLight args={['#dfe6ee', '#3a4048', 1.2]} />
+            <directionalLight position={[3, -2, 5]} intensity={2} />
+            <directionalLight position={[-4, 3, 2]} intensity={1.2} />
+          </>}
           <CameraRig frame={frame} mode={activeMode} running={running} follow={showOverview ? worldOverview : follow} exterior={settings}
             drag={pointerMode ? drag[pointerMode] ?? initialDrag : initialDrag} mount={mount} />
           {replay ? replay.environment : worldId ? <TwinWorldScene worldId={worldId} /> : <EnvironmentMeshes environment={doc?.environment} />}
           {twinTrail && twinTrail.length > 1 && <Line points={twinTrail} color="#65c9ff" lineWidth={1.5} />}
           <group position={pose.position} quaternion={pose.quaternion}>
+            {!world && activeMode !== 'FPV' && <Line points={frontPoints} color="#e0605a" lineWidth={2} />}
             {/* Reused workshop models are display-only here; no editor gizmos or picking. */}
             <group raycast={() => null}>
               <Suspense fallback={null}>
@@ -255,7 +269,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
             <ringGeometry args={[0.52, 0.62, 40]} />
             <meshBasicMaterial color="#54ecff" side={DoubleSide} depthTest={false} />
           </mesh>}
-          {doc && <WindArrow frame={frame} lengthM={doc.frame.motorDiagonal} />}
+          {doc && <WindArrow frame={frame} lengthM={doc.frame.motorDiagonal} labels={labels} />}
           <GizmoHelper alignment="bottom-right" margin={[48, 48]}>
             <GizmoViewport disabled axisColors={['#e0605a', '#6fc27a', '#5aa7e0']} labelColor="#101215" />
           </GizmoHelper>

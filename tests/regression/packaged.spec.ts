@@ -88,7 +88,6 @@ test('packaged workshop, flight, telemetry and report work through the UI', asyn
     const project = 'Packaged quad'
     await buildInWorkshop(page, project)
     await page.getByTestId('nav-/flight').click()
-    await page.getByRole('link', { name: project, exact: true }).click()
     // tests/e2e/recording.spec.ts:21–28
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')

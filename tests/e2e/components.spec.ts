@@ -32,6 +32,25 @@ const answerOpen = (app: ElectronApplication, path: string) =>
     dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [p] })) as typeof dialog.showOpenDialog
   }, path)
 
+test('a changed component form asks before closing', async () => {
+  const { page } = await launch()
+  await page.getByTestId('nav-/components').click()
+  await page.getByTestId('new-component').click()
+  await page.getByLabel('Name', { exact: true }).fill('Unsaved component')
+  await page.keyboard.press('Escape')
+  const confirmation = page.getByRole('dialog', { name: 'Discard changes?' })
+  await expect(confirmation).toBeVisible()
+  await confirmation.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Unsaved component')
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog', { name: 'Discard changes?' }).getByRole('button', { name: 'Discard' }).click()
+  await expect(page.getByTestId('component-editor')).toHaveCount(0)
+
+  await page.getByTestId('new-component').click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('component-editor')).toHaveCount(0)
+})
+
 test('shows GPS fields for the GPS role and preserves them when a component changes role', async () => {
   const { page } = await launch()
   await page.getByTestId('nav-/components').click()
@@ -76,8 +95,16 @@ test('create a cited component, edit, duplicate, export, delete, import it back 
   // Built-in parts are there, read-only, with every value cited.
   await expect(rows(page)).toHaveCount(BUILT_INS)
   await page.locator('[data-testid=component-row][data-name="Pixhawk 6C"]').click()
-  await expect(detail(page).getByRole('button', { name: 'Edit' })).toBeDisabled()
+  const edit = detail(page).getByRole('button', { name: 'Edit' })
+  await expect(edit).toBeDisabled()
   await expect(detail(page).getByRole('button', { name: 'Delete' })).toBeDisabled()
+  await edit.focus()
+  await page.keyboard.press('Enter')
+  const explanation = page.getByRole('dialog', { name: 'Why this is unavailable' })
+  await expect(explanation.getByText('Built-in components are read-only. Duplicate it to make your own version.', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('component-editor')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(explanation).toBeHidden()
   await expect(detail(page)).toContainText('Built-in')
   await expect(page.getByTestId('spec-pwmOutputs')).toContainText('16')
   await expect(page.getByTestId('spec-pwmOutputs').getByRole('link')).toHaveAttribute('href', 'https://docs.holybro.com/autopilot/pixhawk-6c/technical-specification')

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router'
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import {
   Group,
   Panel,
@@ -20,8 +20,9 @@ import { registerTestHook } from '@/lib/test-hooks'
 import { useProjects } from '@/stores/projects'
 import { buildFrame, type FrameGeometry } from '@/three/frame-geometry'
 import { VIEW_LABELS } from '@/three/views'
+import { focusWhenPresent, readWorkshopTarget } from '../flight/field-links'
 import { CreateProjectDialog } from '../projects/CreateProjectDialog'
-import { useAssembly } from './assembly-store'
+import { openAssembly, useAssembly } from './assembly-store'
 import { SaveIndicator } from './save-indicator'
 import { useAssets } from './asset-store'
 import { captureViewport } from './capture'
@@ -106,7 +107,7 @@ export default function WorkshopPage() {
       </>
     ) : null
   }
-  return <Workshop project={project} />
+  return <Workshop key={project.id} project={project} />
 }
 
 function ProjectChooser({ projects, loaded }: { projects: Project[]; loaded: boolean }) {
@@ -149,6 +150,8 @@ function ProjectChooser({ projects, loaded }: { projects: Project[]; loaded: boo
 }
 
 function Workshop({ project }: { project: Project }) {
+  const { search } = useLocation()
+  const navigate = useNavigate()
   const layout = useDefaultLayout({ id: 'workshop-layout', storage: layoutStorage })
   const leftRef = useRef<PanelImperativeHandle | null>(null)
   const rightRef = useRef<PanelImperativeHandle | null>(null)
@@ -209,20 +212,33 @@ function Workshop({ project }: { project: Project }) {
     return () => off.forEach((f) => f())
   }, [])
 
+  const applyTarget = useEffectEvent(() => {
+    const target = readWorkshopTarget(search)
+    if (!target) return
+    if (target.kind === 'part') view.selectPart(target.id)
+    else if (target.kind === 'mount') view.selectMount(target.id)
+    else focusWhenPresent(`add-part-${target.id}`)
+    const next = new URLSearchParams(search)
+    next.delete('select')
+    void navigate({ search: next.toString() }, { replace: true })
+  })
+
   // Load this project's assembly; save pending edits when leaving the workshop,
   // and synchronously if the window is closed or reloaded.
   useEffect(() => {
-    void useAssembly.getState().load(project.id)
+    const cancel = openAssembly(project.id)
     void useAssets
       .getState()
       .load()
       .catch((e: unknown) => console.warn('[assets] list failed', e))
     void useComponents.getState().load()
     useWorkshopView.getState().selectMount(null)
+    applyTarget()
     const onUnload = () => useAssembly.getState().flushSync()
     window.addEventListener('beforeunload', onUnload)
     return () => {
       window.removeEventListener('beforeunload', onUnload)
+      cancel()
       void useAssembly.getState().flush()
     }
   }, [project.id])
@@ -246,6 +262,8 @@ function Workshop({ project }: { project: Project }) {
       if (e.ctrlKey || e.metaKey) {
         const k = e.key.toLowerCase()
         const a = useAssembly.getState()
+        // Just after a switch the store still holds the previous project.
+        if (a.projectId !== project.id) return
         if (k === 'z' && !e.shiftKey) a.undo()
         else if (k === 'y' || (k === 'z' && e.shiftKey)) a.redo()
         else if (k === 'd' && geo) duplicateSelected(geo)
@@ -273,7 +291,7 @@ function Workshop({ project }: { project: Project }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [geo])
+  }, [geo, project.id])
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="workshop">
@@ -491,7 +509,7 @@ function ProjectPanel({
   return (
     <div data-testid="project-panel" className="flex h-full min-w-[200px] flex-col">
       {geo && doc && (
-        <div className="max-h-[60%] shrink-0 overflow-y-auto border-b border-line px-4 py-2 [scrollbar-gutter:stable]">
+        <div data-flight-field-group="add-part" className="max-h-[60%] shrink-0 overflow-y-auto border-b border-line px-4 py-2 [scrollbar-gutter:stable]">
           <Section title="Add part" collapsible persistKey="workshop.add-part"
             summary={<span className="num text-fg-muted">{PART_KINDS.length} types</span>}>
             <PartLibrary doc={doc} geo={geo} frameTop={doc.frame.armThickness} />
@@ -500,7 +518,7 @@ function ProjectPanel({
       )}
       <div
         data-testid="project-sections"
-        className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-2 [scrollbar-gutter:stable] [&>section>header]:gap-1.5 [&>section>header>h2]:shrink-0 [&>section>header>h2]:basis-auto"
+        className="relative min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-2 [scrollbar-gutter:stable] [&>section>header]:gap-1.5 [&>section>header>h2]:shrink-0 [&>section>header>h2]:basis-auto"
       >
         <Section title="Project" collapsible persistKey="workshop.project" summary={frame.name}>
           <Readouts>

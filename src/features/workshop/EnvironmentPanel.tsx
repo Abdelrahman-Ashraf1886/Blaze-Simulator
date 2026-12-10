@@ -265,7 +265,7 @@ function DropTest({ doc, geo, env, controls }: {
       <NumberField key={`clear:${clearanceM}`} id="drop-clearance" label={env.ok && env.environment.terrain ? 'Ground clearance' : 'Release height (lowest point)'} unit="mm" initial={mm(clearanceM)} parse={numberParser(0, 10_000, 'mm')} onCommit={(v) => setClearance(v / 1000)} />
       <NumberField key={`dur:${durationS}`} id="drop-duration" label="Duration" unit="s" initial={String(durationS)} parse={numberParser(0.1, 10, 's')} onCommit={setDuration} />
       <div className="mt-2 flex items-center gap-2">
-        <Button size="sm" data-testid="run-drop-test" disabled={blocked !== null || running} onClick={() => void run()} title={blocked ?? undefined}>
+        <Button size="sm" data-testid="run-drop-test" disabled={running} disabledReason={running ? null : blocked} onClick={() => void run()}>
           {running ? 'Running…' : 'Run drop test'}
         </Button>
         {blocked && <span className="text-label text-fg-subtle">{blocked}</span>}

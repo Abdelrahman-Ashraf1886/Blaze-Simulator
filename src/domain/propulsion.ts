@@ -764,6 +764,8 @@ export type ReadyLink =
   /** The body C_d field of `axis` (the first one missing). */
   | { to: 'body-drag'; axis: 'x' | 'y' | 'z' }
   | { to: 'part'; partId: string }
+  | { to: 'mount'; mountId: string }
+  | { to: 'add-part'; kind: 'battery' }
   | { to: 'component'; componentId: string; field: string }
   /** A field of the workshop's Environment section, by its element id (e.g. `ground-friction`, `obstacle-2-restitution`). */
   | { to: 'environment'; elementId: string }
@@ -835,7 +837,7 @@ export function readyToFly(input: ReadyInput): ReadyItem[] {
 
   for (const slot of input.motors) {
     if (!slot.motor) {
-      add({ id: `mount:${slot.partId}`, label: `Motor on ${slot.name}`, detail: 'This mount has no motor.', link: null })
+      add({ id: `mount:${slot.partId}`, label: `Motor on ${slot.name}`, detail: 'This mount has no motor.', link: { to: 'mount', mountId: slot.partId } })
       continue
     }
     const mc = slot.motor.component
@@ -924,7 +926,7 @@ export function readyToFly(input: ReadyInput): ReadyItem[] {
   }
 
   if (!input.battery) {
-    add({ id: 'battery', label: 'Battery', detail: 'The build has no battery.', link: null })
+    add({ id: 'battery', label: 'Battery', detail: 'The build has no battery.', link: { to: 'add-part', kind: 'battery' } })
   } else if (!input.battery.component) {
     add({
       id: `link:${input.battery.partId}`,

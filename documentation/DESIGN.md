@@ -48,6 +48,11 @@ Tailwind utilities generated from the `@theme` type scale.
   `ToolbarGroup` divides adjacent clusters with hairlines.
 - A collapsible `Section` can show a summary when closed and remember its open state
   when given a `persistKey`.
+- `Button` takes `disabledReason`: use it whenever the user can do something about a
+  disabled button: hover shows the reason, and a click, Enter or Space opens it. It
+  stays focusable. Plain `disabled` is for work in progress.
+- A scroll container that holds `sr-only` content needs `relative`, or that content
+  can stretch the page.
 
 ## Layout
 - Window chrome (sidebar, status bar) uses `chrome`, one step darker than the work

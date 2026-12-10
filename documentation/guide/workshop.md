@@ -1,7 +1,7 @@
 # First build in Drone Workshop
 
-1. From **Dashboard**, choose **New project**. Enter a **Name**, select a frame layout that matches your rotor count, and choose **Create project**.
-2. In **Recent projects**, click the project name. This opens **Drone Workshop**. Under **Frame**, enter the geometry you know, including **Motor-to-motor diagonal**, and enter **Frame mass**. [Project dialog](../../src/features/projects/CreateProjectDialog.tsx#L40) · [Dashboard](../../src/features/dashboard/DashboardPage.tsx#L42) · [Frame editor](../../src/features/workshop/FrameEditor.tsx#L12)
+1. From **Dashboard**, choose **New project**. Enter a **Name**, select a frame layout that matches your rotor count, and choose **Create project** to open **Drone Workshop**. Use the project select at the top of the sidebar to switch the current project; project pages show a chooser only when no project is open.
+2. Under **Frame**, enter the geometry you know, including **Motor-to-motor diagonal**, and enter **Frame mass**. [Project dialog](../../src/features/projects/CreateProjectDialog.tsx#L40) · [Dashboard](../../src/features/dashboard/DashboardPage.tsx#L42) · [Frame editor](../../src/features/workshop/FrameEditor.tsx#L12)
 
 ![Assembled quad in Drone Workshop](../screenshots/guide/workshop.png)
 

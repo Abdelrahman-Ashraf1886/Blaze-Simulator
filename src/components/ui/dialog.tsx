@@ -20,7 +20,8 @@ export function DialogContent({
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/55 motion-safe:animate-fade-in" />
+      {/* Same layer as the content, so a dialog opened from a dialog dims the first one. */}
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/55 motion-safe:animate-fade-in" />
       <DialogPrimitive.Content className={`fixed left-1/2 top-1/2 z-50 max-h-[calc(100vh-32px)] ${wide ? 'w-[min(760px,calc(100vw-32px))]' : 'w-[min(440px,calc(100vw-32px))]'} -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[var(--radius-md)] border border-line-strong bg-raised shadow-[0_24px_64px_-16px_rgb(0_0_0/0.7)] motion-safe:animate-pop-in`}>
         <div className="flex items-start justify-between gap-4 px-5 pt-4">
           <div className="min-w-0">

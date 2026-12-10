@@ -26,6 +26,7 @@ test('exports and imports a project through the Projects page and native file pi
       await expect(source.page.getByRole('checkbox', { name: 'Include recordings' })).not.toBeChecked()
       await source.page.getByRole('button', { name: 'Export project', exact: true }).click()
       await expect.poll(async () => (await stat(path).catch(() => null))?.size ?? 0).toBeGreaterThan(0)
+      await expect(source.page.getByTestId('projects-note')).toHaveText('Exported “Portable quad”.')
     } finally {
       await source.app.close()
     }
@@ -38,6 +39,7 @@ test('exports and imports a project through the Projects page and native file pi
       await target.page.getByTestId('nav-/projects').click()
       await target.page.getByRole('button', { name: 'Import project' }).click()
       await expect(target.page.getByTestId('project-row')).toContainText('Portable quad')
+      await expect(target.page.getByTestId('projects-note')).toHaveText('Imported “Portable quad”.')
     } finally {
       await target.app.close()
     }

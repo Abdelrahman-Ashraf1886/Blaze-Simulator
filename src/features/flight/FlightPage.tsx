@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useSearchParams } from 'react-router'
 import { Vector3 } from 'three'
 import type { FlightSensorsDoc } from '../../../electron/ipc/contract'
 import type { TuningOverrides } from '@/domain/controller-params'
@@ -33,10 +34,11 @@ import { DigitalTwin } from './DigitalTwin'
 import type { AutoCommand, FlightFrame, FlightMode, Px4Sticks } from './frame'
 import { flightCommandActions, flightPause, flightPauseAction, inputBlocker, selectFlightCommand, type InputBlocker, type PauseReason } from './flight-controls'
 import { createDeviceButtonEdges, runDeviceButton } from './device-buttons'
+import { focusWhenPresent } from './field-links'
 import { flightStartWithTuning } from './flight-mode'
 import { loadFlightTuning, watchRecordingSize } from './flight-run-data'
 import { assemblyThrust, collisionIndicator, instabilityIndicator, layoutIndicator, massIndicator } from './indicators'
-import { conditionsOf, EMPTY_CONDITIONS, enginePayload, flightGate, terrainLandingWarning, type FlightConditions } from './readiness'
+import { conditionsOf, EMPTY_CONDITIONS, enginePayload, flightGate, sitlBlock, startBlock, terrainLandingWarning, type FlightConditions } from './readiness'
 import { rateLoopLabel, sensorSources } from './sensors/settings'
 import { mapPx4Sticks, mapSticks, STICK_KEYS, updateHeadingHold, type HeadingHold } from './sticks'
 
@@ -124,10 +126,20 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     return idleFrame(mass.motors.length, position, mass.mp.com ?? [0, 0, 0])
   }, [mass, payload, terrain, doc, geo, components, assets])
   const [recordRuns, setRecordRuns] = useState(readRecordRuns)
+  const [search, setSearch] = useSearchParams()
   const [panelTab, setPanelTab] = useState<FlightPanelTab>(() => {
     const saved = readPref<unknown>('flight.panelTab', 'setup')
-    return gate.ok && isFlightPanelTab(saved) ? saved : 'setup'
+    return !search.has('field') && gate.ok && isFlightPanelTab(saved) ? saved : 'setup'
   })
+  const focusLinkedField = useEffectEvent(() => {
+    const field = search.get('field')
+    if (field === null) return
+    if (field) focusWhenPresent(field)
+    const next = new URLSearchParams(search)
+    next.delete('field')
+    setSearch(next, { replace: true })
+  })
+  useEffect(() => { focusLinkedField() }, [])
   const liveOpen = useRef(panelTab === 'recording')
   const choosePanelTab = (tab: FlightPanelTab) => {
     liveOpen.current = tab === 'recording'
@@ -153,7 +165,6 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     id, index, connection, mapping, calibrated: readInputCalibration(id).status === 'saved',
   }))
   const selectedDevice = deviceOptions.find(({ id, index }) => id === device?.id && index === device.index)
-  const deviceBlocked = device !== null && (mode === 'attitudeHold' || !selectedDevice?.calibrated)
   const [inputStatus, setInputStatus] = useState(readyInput)
   const updateRunInput = useRef<((event: 'pause' | 'resume' | 'input', issue?: InputBlocker) => InputStatus) | null>(null)
   const activeCommand = useRef<AutoCommand | null>(null)
@@ -169,6 +180,11 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   useEffect(() => loadFlightTuning(project.id, setSaved, setTuningError), [project.id, tuningAttempt])
   const tuning = saved === null ? null : flightStartWithTuning(mode, saved, gate.ok ? gate.thrustFit : null)
   const [running, setRunning] = useState(false)
+  const startReason = startBlock({
+    engineBlock, gateOk: gate.ok,
+    device: device === null ? 'none' : mode === 'attitudeHold' ? 'attitude-hold' : selectedDevice?.calibrated ? 'ready' : 'uncalibrated',
+    tuning: tuning !== null ? 'ready' : tuningError !== null ? 'failed' : 'loading',
+  })
   const [externalSession, setExternalSession] = useState<string>()
   const dismissedSession = useRef<string | undefined>(undefined)
   const waitForExternalIdle = useRef(false)
@@ -257,7 +273,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   useEffect(() => watchRecordingSize(recordingId, running, setTotalBytes, setRunBytes, setRecordingError), [recordingId, running])
 
   const start = () => {
-    if (!gate.ok || engineBlock || !tuning || running || deviceBlocked) return
+    if (!gate.ok || !tuning || running || startReason !== null) return
     stopSource()
     setRecordingId(undefined)
     setRecordingError(undefined)
@@ -421,8 +437,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
       {localUnrealAvailable && <UnrealAssembly doc={doc} geo={geo} onCapture={setAircraftMesh} />}
       <FlightToolbar projectId={project.id} running={running} paused={inputStatus.paused} engineError={engineError}
         ended={reason ? `Run ended: ${reason} at ${frame.timeS.toFixed(3)} s` : null}
-        startDisabled={running || deviceBlocked || !gate.ok || engineBlock !== null || tuning === null}
-        startTitle={engineBlock ?? (gate.ok ? undefined : 'Enter the missing values first (Flight setup).')}
+        startDisabled={running}
+        startReason={running ? null : startReason}
         onStart={start} onStop={() => { stopSource(); setRunning(false); clearKeys() }}
         onReset={() => {
           stopSource(); setRunning(false); clearKeys(); historyRef.current = []; setHistory([]); setFrame(idle); latest.current = idle; setEngineError(null)
@@ -438,7 +454,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             runDeviceControls.current?.resetButtons()
           } },
         }}
-        sitl={windowsSitlAvailable ? { starting: startingSitl, disabled: !gate.ok || !aircraftMesh || running || startingSitl || exportPending,
+        sitl={windowsSitlAvailable ? { starting: startingSitl,
+          reason: startingSitl ? null : sitlBlock({ gateOk: gate.ok, aircraftReady: Boolean(aircraftMesh), running, exporting: exportPending }),
           onStart: () => void externalActions().startSitl() } : undefined}
         recordUnreal={windowsSitlAvailable && worldId ? { checked: recordUnreal, onChange: setRecordUnreal } : undefined} />
       {running && <FlightRunStrip pause={{ paused: inputStatus.paused, blocker: inputStatus.blocker, device: device !== null,

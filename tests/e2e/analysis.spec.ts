@@ -93,8 +93,8 @@ test('the analysis page shows mass, CoM and T/W for a build, and links to the fl
   const errors = trackErrors(page)
   await buildQuad(page, 'Analysis quad')
   const id = await projectId(page, 'Analysis quad')
-  // The sidebar entry is enabled; without a project it offers the projects.
-  await page.getByTestId('nav-/analysis').click()
+  // Without a project in the address, the page offers the projects.
+  await page.evaluate(() => { location.hash = '#/analysis' })
   await expect(page.getByRole('heading', { name: 'Engineering Analysis' })).toBeVisible()
   await page.getByRole('link', { name: 'Analysis quad' }).click()
   await expect(page.getByTestId('analysis-page')).toBeVisible()

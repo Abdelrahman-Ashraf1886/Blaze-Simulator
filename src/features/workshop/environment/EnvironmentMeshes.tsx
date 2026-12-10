@@ -26,10 +26,14 @@ function GroundPlane() {
   return <>
     <mesh position={[0, 0, -0.001]}>
       <planeGeometry args={[200, 200]} />
-      <meshStandardMaterial color="#22262c" />
+      <meshBasicMaterial color="#101215" toneMapped={false} />
     </mesh>
-    <gridHelper args={[200, 200, '#454c55', '#2f343b']} rotation-x={Math.PI / 2} />
+    <ReferenceGrid />
   </>
+}
+
+export function ReferenceGrid() {
+  return <gridHelper args={[200, 200, '#454c55', '#2f343b']} rotation-x={Math.PI / 2} />
 }
 
 export function TerrainMesh({ grid, color = '#22262c' }: { grid: TerrainGrid; color?: string }) {

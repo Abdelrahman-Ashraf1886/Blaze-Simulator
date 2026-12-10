@@ -1,6 +1,6 @@
 import { CircleAlert, CircleCheck, CircleX } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import type { AssemblyDocument, Project, ScenarioRunOutput } from '../../../electron/ipc/contract'
 import { NumberField, numberParser } from '@/components/number-field'
 import { PageHeader } from '@/components/page-header'
@@ -19,7 +19,7 @@ import { buildFrame } from '@/three/frame-geometry'
 import { useAssembly } from '../workshop/assembly-store'
 import { useAssets } from '../workshop/asset-store'
 import { useComponentIndex } from '../workshop/component-index'
-import { useWorkshopView } from '../workshop/view-store'
+import { flightFieldPath, focusWhenPresent, useFollow } from '../flight/field-links'
 import { airDensityFor, conditionsOf, enginePayload, flightGate, terrainLandingWarning, type FlightBlocker, type FlightConditions, type FlightGate, type FlightLink, type PayloadResult } from '../flight/readiness'
 import { SensorNotice } from '../flight/sensors/SensorSection'
 import { checkRows, fmt, modificationRows, summaryRows } from './report'
@@ -73,31 +73,6 @@ function LoadScenarios({ project }: { project: Project }) {
   return <Scenarios project={project} doc={doc} />
 }
 
-/** Focuses `id` once the page that holds it has rendered (a link into the workshop or the flight page). */
-function focusWhenPresent(id: string, tries = 60) {
-  const el = document.getElementById(id)
-  if (el) {
-    el.scrollIntoView({ block: 'center' })
-    el.focus()
-  } else if (tries > 0) requestAnimationFrame(() => focusWhenPresent(id, tries - 1))
-}
-
-/** Each checklist item links to its field: the flight conditions live on the flight page, the rest in the workshop. */
-function useFollow(projectId: string) {
-  const navigate = useNavigate()
-  return (link: FlightLink) => {
-    if (link.to === 'flight-field') {
-      void navigate(`/flight/${projectId}`)
-      return focusWhenPresent(link.elementId)
-    }
-    if (link.to === 'component') return void navigate(`/components?id=${encodeURIComponent(link.componentId)}&field=${encodeURIComponent(link.field)}`)
-    if (link.to === 'part') useWorkshopView.getState().selectPart(link.partId)
-    void navigate(`/workshop/${projectId}`)
-    const id = link.to === 'frame-mass' ? 'frame-mass' : link.to === 'body-drag' ? `body-cd-${link.axis}` : link.to === 'environment' ? link.elementId : null
-    if (id) focusWhenPresent(id)
-  }
-}
-
 const NO_RUNS: Record<string, RunState> = {}
 type RunState = { status: 'running' } | { status: 'done'; result: ScenarioRunOutput } | { status: 'error'; message: string }
 
@@ -129,6 +104,7 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
 
   const busy = runningAll || Object.values(runs).some((r) => r.status === 'running')
   const canRun = (info: BuiltinInfo) => scenarioRunInput(gate, info, entries) !== null && engineBlock === null
+  const runBlock = engineBlock ?? (gate.ok ? null : 'Enter the missing values first (Conditions).')
 
   const runOne = async (info: BuiltinInfo) => {
     if (!canRun(info)) return
@@ -174,7 +150,8 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
             </HelpTip>
             <Link className="text-label text-accent" to={`/flight/${project.id}`}>Flight Simulator</Link>
             <Link className="text-label text-accent" to={`/workshop/${project.id}`}>Workshop</Link>
-            <Button size="sm" variant="primary" data-testid="scenario-run-all" disabled={busy || engineBlock !== null || !BUILTINS.some(canRun)} onClick={() => void runAll()}>
+            <Button size="sm" variant="primary" data-testid="scenario-run-all" disabled={busy}
+              disabledReason={busy ? null : runBlock ?? (BUILTINS.some(canRun) ? null : 'No scenario has every value it needs.')} onClick={() => void runAll()}>
               Run all
             </Button>
           </>
@@ -195,7 +172,7 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
                 run={runs[info.name]}
                 runnable={canRun(info)}
                 busy={busy}
-                gateOk={gate.ok}
+                runBlock={runBlock}
                 projectId={project.id}
                 onRun={() => void runOne(info)}
               />
@@ -271,7 +248,7 @@ const MASS_UNIT = 'g'
 const OFFSET_UNIT = 'mm'
 const show = (v: number | null, unit: 'g' | 'mm') => (v === null ? '' : String(Math.round(fromSI(v, unit) * 1e6) / 1e6))
 
-export function ScenarioCard({ info, entries, onEntries, payload, landingWarning, run, runnable, busy, gateOk, projectId, onRun }: {
+export function ScenarioCard({ info, entries, onEntries, payload, landingWarning, run, runnable, busy, runBlock, projectId, onRun }: {
   info: BuiltinInfo
   entries: ScenarioEntries
   onEntries: (patch: Partial<ScenarioEntries>) => void
@@ -280,7 +257,7 @@ export function ScenarioCard({ info, entries, onEntries, payload, landingWarning
   run: RunState | undefined
   runnable: boolean
   busy: boolean
-  gateOk: boolean
+  runBlock: string | null
   projectId: string
   onRun: () => void
 }) {
@@ -298,7 +275,7 @@ export function ScenarioCard({ info, entries, onEntries, payload, landingWarning
           </div>
           {info.expectsFailure && <p className="mt-1 text-label text-fg-subtle">This scenario passes when the vehicle fails the way the engine predicts; a pass is not a flight that holds.</p>}
         </div>
-        <Button size="sm" data-testid={`scenario-run-${info.name}`} disabled={!runnable || busy} title={!gateOk ? 'Enter the missing values first (Conditions).' : (need ?? undefined)} onClick={onRun}>
+        <Button size="sm" data-testid={`scenario-run-${info.name}`} disabled={!runnable || busy} disabledReason={busy ? null : runBlock ?? need} onClick={onRun}>
           {run?.status === 'running' ? 'Running…' : 'Run'}
         </Button>
       </div>
@@ -334,8 +311,8 @@ export function ScenarioCard({ info, entries, onEntries, payload, landingWarning
       )}
       {projectInput && (
         <Link className="mt-1 inline-block text-label text-accent hover:underline"
-          to={projectInput.link.to === 'flight-field' ? `/flight/${projectId}` : `/workshop/${projectId}`}
-          onClick={() => focusWhenPresent(projectInput.link.elementId)}>
+          to={projectInput.link.to === 'flight-field' ? flightFieldPath(projectId, projectInput.link.elementId) : `/workshop/${projectId}`}
+          onClick={projectInput.link.to === 'environment' ? () => focusWhenPresent(projectInput.link.elementId) : undefined}>
           {projectInput.link.to === 'flight-field' ? 'Flight setup' : 'Workshop environment'} · {projectInput.label}
         </Link>
       )}

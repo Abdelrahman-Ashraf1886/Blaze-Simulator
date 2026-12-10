@@ -16,17 +16,17 @@ type ToolbarProps = {
   ended: string | null
   engineError: string | null
   startDisabled: boolean
-  startTitle?: string
+  startReason: string | null
   onStart: () => void
   onStop: () => void
   onReset: () => void
   input: ComponentProps<typeof FlightInputSelector>
   onMode: (mode: FlightMode) => void
-  sitl?: { starting: boolean; disabled: boolean; onStart: () => void }
+  sitl?: { starting: boolean; reason: string | null; onStart: () => void }
   recordUnreal?: { checked: boolean; onChange: (checked: boolean) => void }
 }
 
-export function FlightToolbar({ projectId, running, paused, ended, engineError, startDisabled, startTitle,
+export function FlightToolbar({ projectId, running, paused, ended, engineError, startDisabled, startReason,
   onStart, onStop, onReset, input, onMode, sitl, recordUnreal }: ToolbarProps) {
   const { mode, selected } = input
   const hasError = engineError !== null
@@ -38,7 +38,7 @@ export function FlightToolbar({ projectId, running, paused, ended, engineError, 
   return (
     <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-line px-3 py-2 text-label whitespace-nowrap">
       <ToolbarGroup role="group" aria-label="Run">
-        <Button size="sm" data-testid="flight-start" disabled={startDisabled} title={startTitle} onClick={onStart}>Start</Button>
+        <Button size="sm" data-testid="flight-start" disabled={startDisabled} disabledReason={startReason} onClick={onStart}>Start</Button>
         <Button size="sm" data-testid="flight-stop" disabled={!running} onClick={onStop}>Stop</Button>
         <Button size="sm" data-testid="flight-reset" onClick={onReset}>Reset</Button>
         <span role="status" data-testid="flight-status" title={status} className={cn(
@@ -60,7 +60,7 @@ export function FlightToolbar({ projectId, running, paused, ended, engineError, 
         <FlightInputSelector {...input} compact />
       </ToolbarGroup>
       <ToolbarGroup role="group" aria-label="External" className="ml-auto">
-        {sitl && <Button size="sm" disabled={sitl.disabled} onClick={sitl.onStart}>{sitl.starting ? 'Starting SITL…' : 'SITL'}</Button>}
+        {sitl && <Button size="sm" disabled={sitl.starting} disabledReason={sitl.reason} onClick={sitl.onStart}>{sitl.starting ? 'Starting SITL…' : 'SITL'}</Button>}
         {recordUnreal && <label className="flex items-center gap-1.5">
           <input type="checkbox" checked={recordUnreal.checked} disabled={sitl?.starting}
             onChange={(event) => recordUnreal.onChange(event.target.checked)} /> Record SITL RGB and depth

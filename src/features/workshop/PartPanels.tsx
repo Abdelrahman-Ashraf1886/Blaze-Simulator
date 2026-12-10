@@ -146,6 +146,7 @@ export function PartLibrary({ doc, geo, frameTop }: { doc: AssemblyDocument; geo
           return (
             <button
               key={kind}
+              id={`add-part-${kind}`}
               type="button"
               onClick={() => add(kind)}
               draggable

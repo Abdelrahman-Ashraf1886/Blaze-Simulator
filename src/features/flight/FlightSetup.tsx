@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react'
 import { getApi } from '@/services/api'
 import { GroundEffectSection, WindSection } from '../workshop/environment/FlightEnvironmentSections'
 import { CircleAlert } from 'lucide-react'
-import { useNavigate } from 'react-router'
 import { NumberField, numberParser } from '@/components/number-field'
 import { Section } from '@/components/section'
 import { Select } from '@/components/ui/select'
 import { ISA_MAX_ALTITUDE_M, ISA_MIN_ALTITUDE_M } from '@/domain/atmosphere'
 import { cn } from '@/lib/utils'
-import { useWorkshopView } from '../workshop/view-store'
-import type { CutoffType, EnginePayload, FlightBlocker, FlightConditions, FlightLink } from './readiness'
+import { focusWhenPresent, useFollow } from './field-links'
+import { groupBlockers, type CutoffType, type EnginePayload, type FlightBlocker, type FlightConditions } from './readiness'
 import { SensorSection, sensorModeLabel } from './sensors/SensorSection'
 import type { SensorSources } from './sensors/settings'
 
@@ -19,34 +18,6 @@ const optional = (min: number, max: number, unit: string, step: number) => (text
   return numberParser(min, max, unit, step)(text)
 }
 const show = (v: number | null) => (v === null ? '' : String(v))
-
-/** Focuses `id` once the page that holds it has rendered (a link into the workshop). */
-export function focusWhenPresent(id: string, tries = 60) {
-  const el = document.getElementById(id)
-  if (el) {
-    const details = el.closest('details')
-    if (details) details.open = true
-    el.scrollIntoView({ block: 'center' })
-    el.focus()
-  } else if (tries > 0) {
-    const group = id.startsWith('wind-') ? 'wind' : id === 'ground-effect' ? 'ground-effect' : id.startsWith('flight-sensor-') ? 'sensors' : null
-    if (group) document.querySelector<HTMLButtonElement>(`[data-flight-field-group="${group}"] button[aria-expanded="false"]`)?.click()
-    requestAnimationFrame(() => focusWhenPresent(id, tries - 1))
-  }
-}
-
-/** Follows a link to a field: on the flight page, in the workshop, on a part, or in the component library. Other pages share it. */
-export function useFollow(projectId: string) {
-  const navigate = useNavigate()
-  return (link: FlightLink) => {
-    if (link.to === 'flight-field') return focusWhenPresent(link.elementId)
-    if (link.to === 'component') return void navigate(`/components?id=${encodeURIComponent(link.componentId)}&field=${encodeURIComponent(link.field)}`)
-    if (link.to === 'part') useWorkshopView.getState().selectPart(link.partId)
-    void navigate(`/workshop/${projectId}`)
-    const id = link.to === 'frame-mass' ? 'frame-mass' : link.to === 'body-drag' ? `body-cd-${link.axis}` : link.to === 'environment' ? link.elementId : null
-    if (id) focusWhenPresent(id)
-  }
-}
 
 /**
  * The flight conditions the user enters (no defaults).
@@ -121,36 +92,48 @@ export function FlightBlockerChecklist({ projectId, blockers, onFlightField }: {
   projectId: string; blockers: readonly FlightBlocker[]; onFlightField: () => void
 }) {
   const follow = useFollow(projectId)
+  const [open, setOpen] = useState(blockers.length <= 4)
   return (
-    <div data-testid="flight-blockers">
-      <p className="text-label leading-relaxed text-fg-subtle">Resolve these items before starting a flight.</p>
-      <ul className="mt-1 border-t border-line">
-        {blockers.map(({ id, label, detail, link }) => {
-          const body = (
-            <>
-              <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" aria-hidden />
-              <span className="min-w-0">
-                <span className="block text-fg">{label}</span>
-                <span className="block text-label text-fg-subtle">{detail}</span>
-              </span>
-            </>
-          )
-          const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
-          return (
-            <li key={id} data-testid="flight-blocker" data-item={id} className="border-b border-line/60">
-              {link ? (
-                <button type="button" className={cn(cls, 'hover:bg-hover/50')} onClick={() => {
-                  if (link.to === 'flight-field') onFlightField()
-                  follow(link)
-                }} title="Go to the field">{body}</button>
-              ) : (
-                <div className={cls}>{body}</div>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-    </div>
+    <details data-testid="flight-blockers" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="cursor-pointer text-label leading-relaxed text-fg-subtle">
+        {blockers.length} {blockers.length === 1 ? 'value' : 'values'} missing before flight
+      </summary>
+      <div className="relative max-h-56 overflow-y-auto">
+        {groupBlockers(blockers).map(({ place, items }) => (
+          <section key={place}>
+            <h4 className="mt-2 text-caption text-fg-muted">{place}</h4>
+            <ul className="border-t border-line">
+              {items.map(({ id, label, detail, link }) => {
+                const body = (
+                  <>
+                    <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" aria-hidden />
+                    <span className="min-w-0">
+                      <span className="block text-fg">{label}</span>
+                      <span className="block text-label text-fg-subtle">{detail}</span>
+                    </span>
+                  </>
+                )
+                const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
+                return (
+                  <li key={id} data-testid="flight-blocker" data-item={id} className="border-b border-line/60">
+                    {link ? (
+                      <button type="button" className={cn(cls, 'hover:bg-hover/50')} onClick={() => {
+                        if (link.to === 'flight-field') {
+                          onFlightField()
+                          focusWhenPresent(link.elementId)
+                        } else follow(link)
+                      }} title="Go to the field">{body}</button>
+                    ) : (
+                      <div className={cls}>{body}</div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </details>
   )
 }
 

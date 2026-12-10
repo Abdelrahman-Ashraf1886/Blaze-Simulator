@@ -44,7 +44,6 @@ async function prepareQuad(page: Page, name: string) {
   await commit(page, 'ground-restitution', '0.1')
   await expect(page.getByTestId('environment-ready')).toBeVisible()
   await page.getByTestId('nav-/flight').click()
-  await page.getByRole('link', { name, exact: true }).click()
   await page.getByRole('tab', { name: 'Setup', exact: true }).click()
   await commit(page, 'flight-altitude', '0')
   await commit(page, 'flight-cutoff-value', '12')
@@ -60,7 +59,6 @@ test('saved project tuning drives a step test and shows metrics and exact signal
     const project = 'Tuning quad'
     await prepareQuad(page, project)
     await page.getByTestId('nav-/tuning').click()
-    await page.getByRole('link', { name: project, exact: true }).click()
 
     const exactSignals = 'The signals are exact (no sensor noise, filtering or delay), so responses look better than on a real vehicle.'
     await expect(page.getByText(exactSignals, { exact: true })).toBeVisible()
@@ -107,6 +105,49 @@ test('saved project tuning drives a step test and shows metrics and exact signal
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.getByText('All changes saved')).toBeVisible()
     expect(errors).toEqual([])
+  } finally {
+    await app.close()
+    rmSync(userData, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
+  }
+})
+
+test('unsaved tuning survives leaving the page', async () => {
+  const userData = mkdtempSync(join(tmpdir(), 'blazeuav-tuning-'))
+  const { app, page } = await launchApp(userData)
+  try {
+    const name = 'Tuning draft quad'
+    await createProject(page, name)
+    await page.getByTestId('recent-projects').getByRole('link', { name }).click()
+    await page.getByTestId('nav-/tuning').click()
+
+    const roll = page.getByLabel('MC_ROLL_P', { exact: true })
+    await expect(roll).toBeEnabled()
+    const defaultGain = await roll.inputValue()
+    const editedGain = String(Number(defaultGain) / 2)
+    await roll.fill(editedGain)
+
+    await page.getByTestId('nav-/flight').click()
+    await expect(page).toHaveURL(/#\/flight\//)
+    await expect(roll).toBeHidden()
+    await page.getByTestId('nav-/tuning').click()
+    await expect(roll).toBeEnabled()
+    await expect(roll).toHaveValue(editedGain)
+    await expect(page.getByText('Unsaved changes', { exact: true })).toBeVisible()
+
+    const reset = page.getByRole('button', { name: 'Reset all to PX4 defaults', exact: true })
+    const dialog = page.getByRole('dialog', { name: 'Reset all tuning?', exact: true })
+    await reset.click()
+    await expect(dialog).toHaveAccessibleDescription('Every saved and unsaved value for this project returns to its PX4 default. This can’t be undone.')
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await expect(dialog).toBeHidden()
+    await expect(roll).toHaveValue(editedGain)
+    await expect(page.getByText('Unsaved changes', { exact: true })).toBeVisible()
+
+    await reset.click()
+    await dialog.getByRole('button', { name: 'Reset tuning', exact: true }).click()
+    await expect(dialog).toBeHidden()
+    await expect(roll).toHaveValue(defaultGain)
+    await expect(page.getByText('All changes saved', { exact: true })).toBeVisible()
   } finally {
     await app.close()
     rmSync(userData, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })

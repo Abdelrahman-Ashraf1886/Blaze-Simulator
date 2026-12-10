@@ -288,7 +288,7 @@ function ComponentDetail({
       testId="component-detail"
       actions={
         <div className="flex gap-1">
-          <Button size="sm" variant="ghost" onClick={onEdit} disabled={builtIn} title={builtIn ? lockedNote : 'Edit'}>
+          <Button size="sm" variant="ghost" onClick={onEdit} disabledReason={builtIn ? lockedNote : null} title="Edit">
             <Pencil /> Edit
           </Button>
           <Button size="sm" variant="ghost" onClick={onDuplicate} title="Make an editable copy">
@@ -297,7 +297,7 @@ function ComponentDetail({
           <Button size="sm" variant="ghost" onClick={onExport} title="Export as a JSON pack">
             <Download /> Export…
           </Button>
-          <Button size="sm" variant="ghost" onClick={onDelete} disabled={builtIn} title={builtIn ? lockedNote : 'Delete'}>
+          <Button size="sm" variant="ghost" onClick={onDelete} disabledReason={builtIn ? lockedNote : null} title="Delete">
             <Trash2 /> Delete
           </Button>
         </div>

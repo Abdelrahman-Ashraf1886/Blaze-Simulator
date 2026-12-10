@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router'
 import { FRAME_SPECS, FRAME_TYPES, type FrameType } from '../../../electron/ipc/contract'
 import { FrameGlyph } from '@/components/frame-glyph'
 import { Button } from '@/components/ui/button'
@@ -7,24 +8,11 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/
 import { Input, Label } from '@/components/ui/field'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
-import { getApi, unwrap } from '@/services/api'
-import { useProjects } from '@/stores/projects'
+import { createProject } from './create-project'
 import { DRONE_PRESETS, presetEstimates } from './preset-definitions'
 
-/** Creates the project, then fills its assembly with the preset's linked parts. */
-async function createFromPreset(name: string, presetId: string) {
-  const preset = DRONE_PRESETS.find((p) => p.id === presetId)!
-  const { presetAssembly } = await import('./presets')
-  const project = await useProjects.getState().create({ name, frameType: preset.frameType })
-  const api = getApi()
-  const { projectId, revision, ...loaded } = unwrap(await api.assembly.load(project.id))
-  const { updatedAt, ...base } = loaded
-  void updatedAt
-  const components = Object.fromEntries(unwrap(await api.components.list()).map((c) => [c.id, c]))
-  unwrap(await api.assembly.save({ ...presetAssembly(preset, base, components), projectId, baseRevision: revision }))
-}
-
 export function CreateProjectDialog() {
+  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [frameType, setFrameType] = useState<FrameType>('quad-x')
@@ -40,13 +28,13 @@ export function CreateProjectDialog() {
     setBusy(true)
     setError(null)
     try {
-      if (preset) await createFromPreset(name, preset)
-      else await useProjects.getState().create({ name, frameType })
+      const project = await createProject({ name, frameType, presetId: preset || null })
       setOpen(false)
       setName('')
       setFrameType('quad-x')
       setPreset('')
       autoName.current = ''
+      navigate(`/workshop/${project.id}`)
     } catch (err) {
       setError((err as Error).message)
     } finally {

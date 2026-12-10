@@ -26,20 +26,17 @@ describe('frame model', () => {
     close(boxes[1]!.size[0], 0.235 - 0.05 / Math.SQRT1_2, 1e-12)
   })
 
-  it('a symmetric frame alone has its CoM on the axis at half its thickness, and its mass is shared by volume', () => {
+  it('a symmetric frame alone has its CoM on the axis at half its thickness, and its mass follows the drawn outline', () => {
     const mp = massProperties(massBodies(base, geo, {}))
-    close(mp.totalMassKg, 0.3, 1e-15)
-    close(mp.com![0], 0, 1e-15)
-    close(mp.com![1], 0, 1e-15)
-    close(mp.com![2], 0.002, 1e-15)
-    // Plate share = plate volume / total volume (all boxes have the same thickness, so by area):
-    // plate 0.01 m², arms 4 × 0.164289 × 0.02 = 0.0131431 m² → plate share 0.01 / 0.0231431 = 0.43209
+    close(mp.totalMassKg, 0.3, 1e-12)
+    close(mp.com![0], 0, 1e-12)
+    close(mp.com![1], 0, 1e-12)
+    close(mp.com![2], 0.002, 1e-12)
     const plate = mp.parts.find((p) => p.partId === 'frame:plate')!
-    const armArea = 4 * (0.235 - 0.05 / Math.SQRT1_2) * 0.02
-    close(plate.massKg, (0.3 * 0.01) / (0.01 + armArea), 1e-15)
-    // Square symmetry: Ixx = Iyy, no products of inertia.
-    close(mp.inertia![0], mp.inertia![1], 1e-15)
-    close(mp.inertia![3], 0, 1e-15)
+    close(plate.massKg, 0.09803, 0.09803 * 0.002)
+    // No product of inertia; the plate's battery-strap slots make Ixx and Iyy differ slightly.
+    close(mp.inertia![3], 0, 1e-12)
+    expect(Math.abs(mp.inertia![0] - mp.inertia![1]) / mp.inertia![0]).toBeLessThan(0.01)
   })
 
   it('without a frame mass the frame is listed as missing', () => {

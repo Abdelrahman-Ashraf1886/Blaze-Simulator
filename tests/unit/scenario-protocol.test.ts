@@ -461,12 +461,14 @@ function recordAcceptance(line: string) {
   if (path) appendFileSync(path, line + '\n', 'utf8')
 }
 
+// Recorded 2026-12-10, when the frame's mass began to follow its drawn outline (frame-mass.ts).
+// The Phase 5.9 values in DEVLOG.md used plain boxes.
 const legacyHashes: Record<string, readonly [string, string]> = {
-  balanced_hover: ['b4d5732073603b5b', 'd84d378ce0b70e99'],
-  payload: ['39ad58438e739b44', 'fefe22d4f8ed12b8'],
-  overweight_payload: ['07f31b231caec2b9', 'fa14918d4c4faee6'],
-  com_offset: ['a1a0af78cfe05825', '314d7fc1c5f70dea'],
-  com_offset_beyond_authority: ['01059c09483c7c6b', '649b32eb9bf9b2db'],
+  balanced_hover: ['1951fcad4d42e65a', '60681f50eab2b770'],
+  payload: ['8c0abd2d8fa4ed44', 'c3fd6a6c9de35501'],
+  overweight_payload: ['a01f14f1df4a6202', 'f2fce3488c83b744'],
+  com_offset: ['9a9ddfd8a4c23938', '5cb67aa1f8a0e9a6'],
+  com_offset_beyond_authority: ['f749d393723ef594', '0c929d0f635fe553'],
 }
 
 describe('a real engine', () => {

@@ -25,14 +25,13 @@ export function FrameModel({ geo, params }: { geo: FrameGeometry; params: FrameP
   const detail = useWorkshopView((s) => s.detail)
   const t = params.armThickness
   const m = materials()
-  const armLength = geo.arms[0]?.length ?? 0
   // Extruded carbon outlines with a small bevel, all within z ∈ [0, t]. The arms are a
   // hair thinner than the plate so the faces where they overlap never z-fight.
   const plate = useMemo(() => extrude(plateShape(params.plateSize), t, 0), [params.plateSize, t])
   const arm = useMemo(() => {
-    const outline = armShape(armLength, params.armWidth, params.plateSize)
+    const outline = armShape(params.motorDiagonal / 2, params.armWidth, params.plateSize)
     return { geometry: extrude(outline.shape, t - 0.0002, 0.0001), outline }
-  }, [armLength, params.armWidth, params.plateSize, t])
+  }, [params.motorDiagonal, params.armWidth, params.plateSize, t])
   if (!detail) {
     return (
       <group key="simple">

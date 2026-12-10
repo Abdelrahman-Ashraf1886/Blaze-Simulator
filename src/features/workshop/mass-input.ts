@@ -2,10 +2,13 @@
  * The assembly as the mass calculation (src/domain/mass.ts) sees it: every body
  * placed in body coordinates, and the thrust points of the motor mounts.
  *
- * Frame: its entered mass spread over a uniform-density model of the parametric
- * frame (one plate of plateSize² × armThickness plus each arm's length outside the
- * plate, armWidth × armThickness), so the frame's own CoM and inertia follow its
- * shape. Holes, chamfers and screws are ignored (labelled in the UI).
+ * Frame: its entered mass spread evenly over the drawn 2D outlines of the centre
+ * plate and each arm outside the plate (chamfers, lightening holes, slots and
+ * motor pads included, extruded to armThickness; see src/three/frame-mass.ts).
+ * Collision shapes and positions still come from `frameBoxes`; each body carries
+ * the outline's inertia and centroid offset as an override, falling back to plain
+ * boxes when the outline has no valid straight arm. Screws are ignored (labelled
+ * in the UI).
  */
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import type { AssemblyDocument, PartShape } from '../../../electron/ipc/contract'
@@ -21,6 +24,7 @@ import {
   type Vec3,
 } from '../../domain/mass'
 import type { FrameGeometry } from '../../three/frame-geometry'
+import { frameSections } from '../../three/frame-mass'
 import { placeModel, placePoint } from '../../three/model-units'
 import { mountFrames, shapeExtent, worldMatrix, type AssetBounds } from './assembly-ops'
 import { effectiveMass, effectiveShape, effectiveSpinInertia, type ComponentIndex } from './links'
@@ -95,17 +99,41 @@ export function massBodies(
   if (frameMass === null) {
     bodies.push({ id: FRAME_BODY_ID, name: 'Frame', massKg: null, model: 'solid', shape: { type: 'box', halfExtents: [0, 0, 0] }, position: [0, 0, 0], quaternion: [0, 0, 0, 1] })
   } else {
-    const volume = boxes.reduce((s, b) => s + b.size[0] * b.size[1] * b.size[2], 0)
-    for (const b of boxes) {
-      bodies.push({
-        id: b.id,
-        name: b.id === `${FRAME_BODY_ID}:plate` ? 'Frame plate' : `Frame arm ${b.id.split('-').pop()}`,
-        massKg: (frameMass * b.size[0] * b.size[1] * b.size[2]) / volume,
-        model: 'solid',
-        shape: { type: 'box', halfExtents: b.size.map((v) => v / 2) as Vec3 },
-        position: b.center,
-        quaternion: quatZ(b.angle),
+    const sections = boxes.length === geo.arms.length + 1 ? frameSections(geo, doc.frame) : null
+    if (sections) {
+      const list = [sections.plate, ...sections.arms]
+      const totalArea = list.reduce((s, sec) => s + sec.area, 0)
+      boxes.forEach((b, i) => {
+        const sec = list[i]!
+        const m = (frameMass * sec.area) / totalArea
+        const dist = i === 0 ? 0 : Math.hypot(b.center[0], b.center[1])
+        bodies.push({
+          id: b.id,
+          name: b.id === `${FRAME_BODY_ID}:plate` ? 'Frame plate' : `Frame arm ${b.id.split('-').pop()}`,
+          massKg: m,
+          model: 'solid',
+          shape: { type: 'box', halfExtents: b.size.map((v) => v / 2) as Vec3 },
+          position: b.center,
+          quaternion: quatZ(b.angle),
+          override: {
+            inertia: [m * (sec.yy + (t * t) / 12), m * (sec.xx + (t * t) / 12), m * (sec.xx + sec.yy), -m * sec.xy, 0, 0],
+            comOffset: [sec.cx - dist, sec.cy, 0],
+          },
+        })
       })
+    } else {
+      const volume = boxes.reduce((s, b) => s + b.size[0] * b.size[1] * b.size[2], 0)
+      for (const b of boxes) {
+        bodies.push({
+          id: b.id,
+          name: b.id === `${FRAME_BODY_ID}:plate` ? 'Frame plate' : `Frame arm ${b.id.split('-').pop()}`,
+          massKg: (frameMass * b.size[0] * b.size[1] * b.size[2]) / volume,
+          model: 'solid',
+          shape: { type: 'box', halfExtents: b.size.map((v) => v / 2) as Vec3 },
+          position: b.center,
+          quaternion: quatZ(b.angle),
+        })
+      }
     }
   }
   for (const p of doc.parts) {

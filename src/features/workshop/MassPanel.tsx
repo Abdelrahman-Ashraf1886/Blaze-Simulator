@@ -213,7 +213,7 @@ function MassMethod() {
         inertia when there is one, otherwise thin rods to its tip, averaged over a turn (I = mR²/3 about the shaft).
         Imported models use their bounding box.
       </li>
-      <li>The frame&apos;s entered mass is spread evenly over its plate and arms (holes and screws ignored).</li>
+      <li>The frame&apos;s entered mass is spread evenly over its drawn plate, arms and motor pads (screws ignored).</li>
       <li>Totals about the CoM by the parallel axis theorem: I = Σ [Rᵢ Iᵢ Rᵢᵀ + mᵢ(|dᵢ|² E − dᵢ dᵢᵀ)].</li>
       <li>
         Hover thrust: the least-squares split that carries m·g with no roll or pitch moment about the CoM. Yaw balance

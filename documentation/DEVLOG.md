@@ -1,5 +1,25 @@
 # Development log
 
+## 2026-12-10 — Catalog models and realistic inertia
+
+- **Models.** Parts linked to a T-Motor MN3110 now show a detailed model made with Sculta. `npm run models` exports catalog models, checks them for overlaps and calculates their mass and inertia. Tests enforce the [rules](../src/three/catalog/README.md) that can be checked. The MN3110 comes to 83.9 g against the stated 80 g without cables. Its rotor inertia is 88 g·cm², range 67–101. The inner dimensions are estimates.
+- **Propellers.** A propeller can state its moment of inertia. It is used for motor response and for the drone's own inertia. Without one, blades are still uniform rods (m R²/3). The three APC propellers now carry APC's published values, which are 0.18–0.20 m R², so projects that use them respond faster. [Fields](../electron/ipc/component-fields.ts) · [Method](../src/domain/mass.ts)
+- **Frame.** The motor pads were drawn half an arm width too far out. They are now centred on the motors. The frame's mass follows the drawn outline, pads included, instead of plain boxes. This raises the frame's own yaw inertia by 23–25 % on the quad presets, in existing projects too. Collision shapes and drag are unchanged. [Outline mass](../src/three/frame-mass.ts)
+- **Presets.** New preset drones use 88 g·cm² for the rotor (was 150) and 0.19 m R² for the T-Motor propellers, both labelled as estimates. Existing projects keep their values. [Presets](../src/features/projects/preset-definitions.ts)
+- **Saved results.** The five flight hashes in [scenario-protocol.test.ts](../tests/unit/scenario-protocol.test.ts) were recorded again for the new frame mass, with the user's approval. Every flight still passes its checks. The Phase 5.9 table below keeps the old values.
+
+Same step test before and after all of these changes, default gains, 10 deg/s roll rate:
+
+| Preset | Spinning inertia per motor | Rise time | Overshoot |
+| --- | --- | --- | --- |
+| 13-inch survey | 1,440 → 823 g·cm² | 0.069 → 0.072 s | 11.7 → 6.1 % |
+| 15-inch endurance | 2,690 → 1,538 g·cm² | 0.059 → 0.056 s | 22.4 → 11.0 % |
+| 13-inch light | 1,440 → 823 g·cm² | 0.064 → 0.066 s | 11.6 → 5.7 % |
+
+Yaw rate overshoot rose by 1.2–1.6 percentage points. Altitude and position steps barely changed.
+
+Still open. These are estimates until something is measured: weighing one 13-inch propeller and the motor's bell would help most. Motor cables (18 of each motor's 98 g) still count as mass at the motor.
+
 ## 2026-11-27 — Phase 8 acceptance: quality and distribution
 
 Phase 8 is **done, awaiting review**. 0.8.0 adds checked database copies and restore, project transfer, local logs and diagnostics, Settings, golden regressions, an unsigned Windows release, and an engine self-check. The validation report is generated from tests. The release documentation links the user guide. [Architecture](ARCHITECTURE.md#data-safety) · [ADR 0012](adr/0012-distribution-and-data-safety.md) · [Validation report](validation/report.md) · [Release documentation](release/README.md)

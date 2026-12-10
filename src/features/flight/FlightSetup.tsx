@@ -8,7 +8,7 @@ import { Select } from '@/components/ui/select'
 import { ISA_MAX_ALTITUDE_M, ISA_MIN_ALTITUDE_M } from '@/domain/atmosphere'
 import { cn } from '@/lib/utils'
 import { focusWhenPresent, useFollow } from './field-links'
-import type { CutoffType, EnginePayload, FlightBlocker, FlightConditions } from './readiness'
+import { groupBlockers, type CutoffType, type EnginePayload, type FlightBlocker, type FlightConditions } from './readiness'
 import { SensorSection, sensorModeLabel } from './sensors/SensorSection'
 import type { SensorSources } from './sensors/settings'
 
@@ -92,38 +92,48 @@ export function FlightBlockerChecklist({ projectId, blockers, onFlightField }: {
   projectId: string; blockers: readonly FlightBlocker[]; onFlightField: () => void
 }) {
   const follow = useFollow(projectId)
+  const [open, setOpen] = useState(blockers.length <= 4)
   return (
-    <div data-testid="flight-blockers">
-      <p className="text-label leading-relaxed text-fg-subtle">Resolve these items before starting a flight.</p>
-      <ul className="mt-1 border-t border-line">
-        {blockers.map(({ id, label, detail, link }) => {
-          const body = (
-            <>
-              <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" aria-hidden />
-              <span className="min-w-0">
-                <span className="block text-fg">{label}</span>
-                <span className="block text-label text-fg-subtle">{detail}</span>
-              </span>
-            </>
-          )
-          const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
-          return (
-            <li key={id} data-testid="flight-blocker" data-item={id} className="border-b border-line/60">
-              {link ? (
-                <button type="button" className={cn(cls, 'hover:bg-hover/50')} onClick={() => {
-                  if (link.to === 'flight-field') {
-                    onFlightField()
-                    focusWhenPresent(link.elementId)
-                  } else follow(link)
-                }} title="Go to the field">{body}</button>
-              ) : (
-                <div className={cls}>{body}</div>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-    </div>
+    <details data-testid="flight-blockers" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="cursor-pointer text-label leading-relaxed text-fg-subtle">
+        {blockers.length} {blockers.length === 1 ? 'value' : 'values'} missing before flight
+      </summary>
+      <div className="relative max-h-56 overflow-y-auto">
+        {groupBlockers(blockers).map(({ place, items }) => (
+          <section key={place}>
+            <h4 className="mt-2 text-caption text-fg-muted">{place}</h4>
+            <ul className="border-t border-line">
+              {items.map(({ id, label, detail, link }) => {
+                const body = (
+                  <>
+                    <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" aria-hidden />
+                    <span className="min-w-0">
+                      <span className="block text-fg">{label}</span>
+                      <span className="block text-label text-fg-subtle">{detail}</span>
+                    </span>
+                  </>
+                )
+                const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
+                return (
+                  <li key={id} data-testid="flight-blocker" data-item={id} className="border-b border-line/60">
+                    {link ? (
+                      <button type="button" className={cn(cls, 'hover:bg-hover/50')} onClick={() => {
+                        if (link.to === 'flight-field') {
+                          onFlightField()
+                          focusWhenPresent(link.elementId)
+                        } else follow(link)
+                      }} title="Go to the field">{body}</button>
+                    ) : (
+                      <div className={cls}>{body}</div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </details>
   )
 }
 

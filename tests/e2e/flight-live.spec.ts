@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, createProject, launchApp, openFlight, openFlightDebug, setWorkshopSection, trackErrors } from './helpers'
+import { buildQuad, commit, createProject, launchApp, openFlight, openFlightDebug, setWorkshopSection, trackErrors, followBlocker } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -180,8 +180,7 @@ test('live flight: missing motor and battery links open their workshop targets',
   await createProject(page, name)
   await openFlight(page, name)
 
-  const item = (id: string) => page.locator(`[data-testid=flight-blocker][data-item="${id}"]`).getByRole('button')
-  await item('mount:motor-1').click()
+  await followBlocker(page, 'mount:motor-1')
   await expect(page).toHaveURL(/#\/workshop\//)
   const selection = () => page.evaluate(() => {
     const { workshopView } = (window as unknown as {
@@ -194,7 +193,7 @@ test('live flight: missing motor and battery links open their workshop targets',
 
   await setWorkshopSection(page, 'Add part', false)
   await openFlight(page, name)
-  await item('battery').click()
+  await followBlocker(page, 'battery')
   await expect(page).toHaveURL(/#\/workshop\//)
   await expect(page.locator('#add-part-battery')).toBeFocused()
   await expect(page).not.toHaveURL(/[?&]select=/)
@@ -205,8 +204,25 @@ test('live flight: missing motor and battery links open their workshop targets',
   const battery = await selection()
   await page.waitForTimeout(600) // the debounced save
   await openFlight(page, name)
-  await item(`link:${battery!.id}`).click()
+  await followBlocker(page, `link:${battery!.id}`)
   await expect(page).toHaveURL(/#\/workshop\//)
   await expect.poll(selection).toEqual(battery)
   await expect(page.getByTestId('part-component')).toBeVisible()
+})
+
+test('a long checklist leaves the flight setup in view', async () => {
+  const { app, page } = await launchApp(userData)
+  running.push(app)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await createProject(page, 'Empty checklist')
+  await openFlight(page, 'Empty checklist')
+
+  const checklist = page.getByTestId('flight-blockers')
+  const summary = checklist.locator('summary')
+  await expect(summary).toHaveText(/^\d+ values missing before flight$/)
+  await expect(checklist).not.toHaveAttribute('open', '')
+  const tabs = page.getByRole('tablist')
+  await expect.poll(() => tabs.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(300)
+  await summary.click()
+  await expect.poll(() => tabs.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(500)
 })

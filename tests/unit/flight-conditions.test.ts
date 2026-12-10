@@ -11,7 +11,7 @@ import type { FlightConditionsDoc, FlightSensorsDoc } from '../../electron/ipc/c
 import { flightConditionsDocSchema, saveAssemblySchema } from '../../electron/ipc/schemas'
 import { MIGRATIONS, openDatabase, schemaVersion } from '../../electron/main/db/database'
 import { STARTING_FRAME, createRepositories } from '../../electron/main/db/repositories'
-import { conditionsOf, EMPTY_CONDITIONS, sitlBlock, startBlock } from '../../src/features/flight/readiness'
+import { conditionsOf, EMPTY_CONDITIONS, groupBlockers, sitlBlock, startBlock, type FlightBlocker } from '../../src/features/flight/readiness'
 
 const dir = mkdtempSync(join(tmpdir(), 'blaze-flight-'))
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
@@ -24,6 +24,21 @@ const sensors: FlightSensorsDoc = {
 }
 
 describe('flight start blockers', () => {
+  it('groups blockers by their destination while preserving order', () => {
+    const blockers: FlightBlocker[] = [
+      { id: 'a', label: 'A', detail: '', link: { to: 'flight-field', elementId: 'a' } },
+      { id: 'b', label: 'B', detail: '', link: { to: 'component', componentId: 'b', field: 'mass' } },
+      { id: 'c', label: 'C', detail: '', link: null },
+      { id: 'd', label: 'D', detail: '', link: { to: 'mount', mountId: 'd' } },
+    ]
+    expect(groupBlockers(blockers)).toEqual([
+      { place: 'Flight setup', items: [blockers[0]] },
+      { place: 'Workshop', items: [blockers[3]] },
+      { place: 'Component library', items: [blockers[1]] },
+      { place: 'Other', items: [blockers[2]] },
+    ])
+  })
+
   const ready = { engineBlock: null, gateOk: true, device: 'ready', tuning: 'ready' } as const
   const missing = { ...ready, gateOk: false, device: 'attitude-hold', tuning: 'failed' } as const
   it('explains the first reason that Start is unavailable', () => {

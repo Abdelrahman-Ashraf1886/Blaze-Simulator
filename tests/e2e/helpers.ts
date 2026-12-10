@@ -165,3 +165,12 @@ export async function savePadCalibration(page: Page) {
     localStorage.setItem(`input.calibration.${id}`, JSON.stringify(calibration))
   }, { id: padId, axes: STANDARD_AXES })
 }
+
+/** Clicks an item in the flight page's list of missing values, which starts folded when it is long. */
+export async function followBlocker(page: Page, id: string): Promise<void> {
+  const list = page.getByTestId('flight-blockers')
+  await expect(list).toBeVisible()
+  const button = list.locator(`[data-testid="flight-blocker"][data-item="${id}"]`).getByRole('button')
+  if (!await button.isVisible()) await list.locator('summary').click()
+  await button.click()
+}

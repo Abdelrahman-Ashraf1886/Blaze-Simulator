@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApi } from '../../electron/ipc/contract'
-import { createProject, launchApp, setWorkshopSection } from './helpers'
+import { createProject, launchApp, setWorkshopSection, followBlocker } from './helpers'
 
 async function commit(page: Page, field: string, value: string) {
   await page.getByTestId(field).fill(value)
@@ -40,7 +40,7 @@ test('wind, ground effect and an imported ASCII terrain survive reload', async (
     await page.getByTestId('wind-setting').selectOption('wind')
     await page.getByRole('button', { name: 'Wind', exact: true }).click()
     await page.getByRole('tab', { name: 'Autopilot', exact: true }).click()
-    await page.locator('[data-testid="flight-blocker"][data-item="wind-from"]').getByRole('button').click()
+    await followBlocker(page, 'wind-from')
     await expect(page.getByTestId('wind-from')).toBeFocused()
     await commit(page, 'wind-from', '90')
     await page.getByTestId('wind-mean').selectOption('constant')

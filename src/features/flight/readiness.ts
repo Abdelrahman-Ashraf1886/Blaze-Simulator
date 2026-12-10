@@ -58,6 +58,21 @@ export interface FlightBlocker {
   link: FlightLink | null
 }
 
+export function groupBlockers(blockers: readonly FlightBlocker[]): { place: 'Flight setup' | 'Workshop' | 'Component library' | 'Other'; items: FlightBlocker[] }[] {
+  const places = ['Flight setup', 'Workshop', 'Component library', 'Other'] as const
+  const grouped = new Map<typeof places[number], FlightBlocker[]>(places.map((place) => [place, []]))
+  for (const blocker of blockers) {
+    const place = blocker.link?.to === 'flight-field' ? 'Flight setup'
+      : blocker.link?.to === 'component' ? 'Component library'
+        : blocker.link === null ? 'Other' : 'Workshop'
+    grouped.get(place)!.push(blocker)
+  }
+  return places.flatMap((place) => {
+    const items = grouped.get(place)!
+    return items.length ? [{ place, items }] : []
+  })
+}
+
 /** The flight conditions still missing, each linked to its field on the flight page. */
 export function conditionBlockers(c: FlightConditions): FlightBlocker[] {
   const items: FlightBlocker[] = []

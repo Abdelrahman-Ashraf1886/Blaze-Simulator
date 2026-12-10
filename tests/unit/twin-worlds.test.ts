@@ -5,18 +5,45 @@ import { TWIN_WORLDS, TWIN_WORLD_IDS } from '../../src/domain/twin-worlds'
 
 describe('digital twin worlds', () => {
   it.each(TWIN_WORLD_IDS)('%s has complete collision geometry and a clear spawn', (id) => {
-    const { environment, props } = TWIN_WORLDS[id]
-    expect(environment.obstacles.length).toBeLessThanOrEqual(MAX_OBSTACLES)
+    const { environment, props, terrain } = TWIN_WORLDS[id]
+    if (id === 'forest') expect(environment.obstacles.length).toBeLessThanOrEqual(MAX_OBSTACLES)
     expect(new Set(environment.obstacles.map((obstacle) => obstacle.id)).size).toBe(props.length)
-    const result = simEnvironment(environment)
+    const result = simEnvironment(environment, { grids: terrain ? { [terrain.id]: terrain.grid } : undefined })
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.environment.obstacles).toHaveLength(props.length)
-    expect(result.environment.ground).toEqual({ friction: 0.65, restitution: 0.05 })
+    expect(result.environment.ground).toEqual(terrain ? null : { friction: 0.65, restitution: 0.05 })
     for (const prop of props) {
-      const [x, y] = prop.center
-      const [width, depth] = prop.size
-      expect(Math.abs(x) - width / 2 > 2 || Math.abs(y) - depth / 2 > 2).toBe(true)
+      const [x, y, z] = prop.center
+      const [width, depth, height] = prop.size
+      expect(Math.abs(x) - width / 2 > 2 || Math.abs(y) - depth / 2 > 2 || z - height / 2 > 2).toBe(true)
     }
   })
+})
+
+it('exports individual rack uprights and shelves instead of filling each rack with a solid collider', () => {
+  const obstacles = TWIN_WORLDS.warehouse.environment.obstacles
+  expect(obstacles.filter(obstacle => obstacle.id.startsWith('Rack 0-0 upright'))).toHaveLength(4)
+  expect(obstacles.filter(obstacle => obstacle.id.startsWith('Rack 0-0 shelf'))).toHaveLength(4)
+  expect(obstacles.some(obstacle => obstacle.id === 'Rack 0-0')).toBe(false)
+})
+
+it('closes all four sides and the roof of the enlarged Warehouse', () => {
+  const obstacles = TWIN_WORLDS.warehouse.environment.obstacles
+  const find = (id: string) => obstacles.find(obstacle => obstacle.id === id)
+  expect(find('Back wall')?.center?.[0]).toBe(-60)
+  expect(find('Loading bay boundary')?.center?.[0]).toBe(60)
+  expect(find('North wall')?.center?.[1]).toBe(45)
+  expect(find('South wall')?.center?.[1]).toBe(-45)
+  expect(find('Roof')?.center?.[2]).toBe(10.25)
+})
+
+it('feeds Town10HD buildings, streetlights and vehicles into the flight physics environment', () => {
+  const { environment, terrain } = TWIN_WORLDS['city-street']
+  const result = simEnvironment(environment, { grids: { [terrain!.id]: terrain!.grid } })
+  expect(result.ok).toBe(true)
+  if (!result.ok) return
+  for (const kind of ['building', 'streetlight', 'vehicle', 'parked-vehicle']) {
+    expect(result.environment.obstacles.some(({ id }) => id.startsWith(`town10-${kind}-`))).toBe(true)
+  }
 })

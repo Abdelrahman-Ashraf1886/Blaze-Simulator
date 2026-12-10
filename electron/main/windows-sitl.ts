@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createConnection } from 'node:net'
 import { dirname, join } from 'node:path'
-import { unrealViewerArgs } from './local-unreal'
+import { readUnrealPreview, unrealViewerArgs } from './local-unreal'
 import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 
@@ -65,6 +65,7 @@ interface Session {
   modelPath?: string
   worldId?: string
   viewer?: ChildProcess
+  previewPath?: string
   viewerError?: string
   error?: string
 }
@@ -162,12 +163,14 @@ export class WindowsSitl {
     if (!session?.ready || session.abort.signal.aborted || !session.modelPath || !session.worldId) {
       throw new Error('Start SITL in Warehouse, Forest, or City streets first.')
     }
-    if (session.viewer) throw new Error('The Unreal viewer is already open.')
+    if (session.viewer) return
     session.viewerError = undefined
-    const args = unrealViewerArgs(session.modelPath, capture ? join(this.root, 'captures') : undefined)
+    session.previewPath = join(dirname(session.modelPath), 'preview.jpg')
+    const args = unrealViewerArgs(session.modelPath, capture ? join(this.root, 'captures') : undefined, session.previewPath)
     await new Promise<void>((resolve, reject) => {
       const viewer = spawn(executable, args, { cwd: dirname(executable), stdio: 'ignore', signal: session.abort.signal })
       session.viewer = viewer
+      session.children.push(viewer)
       viewer.once('spawn', resolve)
       viewer.once('error', reject)
       viewer.once('exit', (code) => {
@@ -176,6 +179,8 @@ export class WindowsSitl {
       viewer.once('close', () => { session.viewer = undefined })
     })
   }
+
+  preview() { return readUnrealPreview(this.session?.previewPath, 3_000) }
 
   status() {
     return {
@@ -186,11 +191,14 @@ export class WindowsSitl {
     }
   }
 
-  stop() {
+  async stop() {
     const session = this.session
     if (!session) return
+    const viewer = session.viewer
+    const closed = viewer && new Promise<void>((resolve) => viewer.once('close', () => resolve()))
     session.abort.abort()
-    if (session.ready) this.session = undefined
+    await closed
+    if (this.session === session && session.ready) this.session = undefined
   }
 
   private launch(session: Session, name: string, path: string, args: string[], cwd: string) {

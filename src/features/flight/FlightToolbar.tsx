@@ -23,11 +23,11 @@ type ToolbarProps = {
   input: ComponentProps<typeof FlightInputSelector>
   onMode: (mode: FlightMode) => void
   sitl?: { starting: boolean; disabled: boolean; onStart: () => void }
-  unreal?: { open: boolean; disabled: boolean; onOpen: () => void; onClose: () => void }
+  recordUnreal?: { checked: boolean; onChange: (checked: boolean) => void }
 }
 
 export function FlightToolbar({ projectId, running, paused, ended, engineError, startDisabled, startTitle,
-  onStart, onStop, onReset, input, onMode, sitl, unreal }: ToolbarProps) {
+  onStart, onStop, onReset, input, onMode, sitl, recordUnreal }: ToolbarProps) {
   const { mode, selected } = input
   const hasError = engineError !== null
   const status = hasError ? 'Error' : ended ?? (
@@ -61,9 +61,10 @@ export function FlightToolbar({ projectId, running, paused, ended, engineError, 
       </ToolbarGroup>
       <ToolbarGroup role="group" aria-label="External" className="ml-auto">
         {sitl && <Button size="sm" disabled={sitl.disabled} onClick={sitl.onStart}>{sitl.starting ? 'Starting SITL…' : 'SITL'}</Button>}
-        {unreal && (unreal.open
-          ? <Button size="sm" onClick={unreal.onClose}>Close Unreal view</Button>
-          : <Button size="sm" disabled={unreal.disabled} onClick={unreal.onOpen}>Open Unreal Engine 5 view</Button>)}
+        {recordUnreal && <label className="flex items-center gap-1.5">
+          <input type="checkbox" checked={recordUnreal.checked} disabled={sitl?.starting}
+            onChange={(event) => recordUnreal.onChange(event.target.checked)} /> Record SITL RGB and depth
+        </label>}
         <Link className="text-accent" to={`/workshop/${projectId}`}>Workshop</Link>
       </ToolbarGroup>
     </div>

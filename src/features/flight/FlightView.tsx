@@ -20,6 +20,7 @@ type FlightViewProps = Pick<ComponentProps<typeof FlightViewport>, 'projectId' |
   pressed: ReadonlySet<string>
   heldHeading: number
   unrealOpen: boolean
+  unrealPreview?: string
   region: Ref<HTMLDivElement>
   onBlur: () => void
   onKeyDown: KeyboardEventHandler<HTMLDivElement>
@@ -39,7 +40,7 @@ function StickPreview({ mode, pressed, heldHeading }: Pick<FlightViewProps, 'mod
 }
 
 export function FlightView({ doc, geo, projectId, projectName, worldId, frame, idle, running, device, mode, pressed, heldHeading,
-  unrealOpen, region, onBlur, onKeyDown, onKeyUp }: FlightViewProps) {
+  unrealOpen, unrealPreview, region, onBlur, onKeyDown, onKeyUp }: FlightViewProps) {
   const status = <FlightModeStatus frame={frame} />
   const title = <h1 className="break-words text-label font-semibold">{projectName} · Flight Simulator</h1>
   const help = <HelpTip topic="Flight controls" className="pointer-events-auto bg-chrome/90">
@@ -59,10 +60,11 @@ export function FlightView({ doc, geo, projectId, projectName, worldId, frame, i
     className="relative min-h-[320px] min-w-0 flex-1 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent"
     onBlur={onBlur} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
     {unrealOpen ? <>
-      <div className="flex items-start justify-between gap-2 p-3">
+      {unrealPreview && <img className="absolute inset-0 h-full w-full object-contain" src={unrealPreview} alt="Unreal flight view" />}
+      <div className="relative flex items-start justify-between gap-2 p-3">
         <div>
           {title}
-          <p className="text-title text-fg-muted">The Unreal Engine 5 window shows this flight. Keep controls focused here.</p>
+          {!unrealPreview && <p role="status" className="text-title text-fg-muted">Loading Unreal world...</p>}
           {status}
         </div>
         {help}

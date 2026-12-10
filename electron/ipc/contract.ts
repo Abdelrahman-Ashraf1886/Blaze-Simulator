@@ -886,11 +886,11 @@ export interface DesktopApi {
   }
   viewport: {
     startSitl(json: string): Promise<IpcResult<null>>
-    localUnrealStatus(): Promise<IpcResult<{ open: boolean; error?: string }>>
+    localUnrealStatus(): Promise<IpcResult<{ open: boolean; error?: string; preview?: string }>>
     closeLocalUnreal(): Promise<IpcResult<null>>
     openUnreal(capture: boolean, model?: string): Promise<IpcResult<boolean>>
     stopSitl(): Promise<IpcResult<null>>
-    sitlStatus(): Promise<IpcResult<{ running: boolean; error?: string; unrealOpen: boolean; viewerError?: string }>>
+    sitlStatus(): Promise<IpcResult<{ running: boolean; error?: string; unrealOpen: boolean; viewerError?: string; preview?: string }>>
     twinFrame(projectId: string): Promise<IpcResult<TwinFrame | null>>
     saveAutopilotModel(json: string): Promise<IpcResult<{ path: string } | null>>
     /** PNG bytes and a proposed file name; resolves to null when the user cancels. */

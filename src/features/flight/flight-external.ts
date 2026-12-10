@@ -14,6 +14,7 @@ type ExternalActionState = {
   payload: PayloadResult
   gate: ReturnType<typeof flightGate>
   worldId?: TwinWorldId
+  aircraftMesh?: string
   autopilotSensors: AutopilotSensors
   exporting: boolean
   startingSitl: boolean
@@ -29,7 +30,7 @@ type ExternalActionState = {
   setLocalUnrealError: (error: string | undefined) => void
 }
 
-export function flightExternalActions({ projectId, doc, geo, payload, gate, worldId, autopilotSensors, exporting, startingSitl,
+export function flightExternalActions({ projectId, doc, geo, payload, gate, worldId, aircraftMesh, autopilotSensors, exporting, startingSitl,
   ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
   setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError }: ExternalActionState) {
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
@@ -46,8 +47,12 @@ export function flightExternalActions({ projectId, doc, geo, payload, gate, worl
       twinProjectId: projectId,
       ...(worldId && { twinWorldId: worldId }),
       visualization: {
+        aircraftMesh,
         camera: mountedCamera ?? { positionM: [doc.frame.motorDiagonal * 0.65, 0, 0.09], quaternion: [0, 0, 0, 1], fovDeg: 60 },
         ...(world && {
+          ...(worldId === 'warehouse' && { authoredWarehouse: true }),
+          ...((worldId === 'city-street' || worldId === 'forest') && { authoredWorld: true }),
+          ...(worldId === 'city-street' && { authoredCity: 'carla-town10' }),
           groundColor: world.groundColor,
           obstacleColors: Object.fromEntries(world.props.map(({ obstacle, color }) => [obstacle.id, color])),
           markings: world.markings,
@@ -101,12 +106,12 @@ export function flightExternalActions({ projectId, doc, geo, payload, gate, worl
   }
   const openLocalUnreal = async () => {
     const model = autopilotModel()
-    if (!model || !worldId) return
+    if (!model) return
     setLocalUnrealError(undefined)
     setOpeningLocalUnreal(true)
     ownsLocalUnreal.current = true
     try {
-      const opened = unwrap(await getApi().viewport.openUnreal(false, JSON.stringify(model)))
+      const opened = unwrap(await getApi().viewport.openUnreal(false, JSON.stringify({ ...model, twinWorldId: worldId ?? 'project' })))
       if (opened && !ownsLocalUnreal.current) void getApi().viewport.closeLocalUnreal()
       else setLocalUnrealOpen(opened)
     } catch (error) {
@@ -118,17 +123,22 @@ export function flightExternalActions({ projectId, doc, geo, payload, gate, worl
   return { exportAutopilotModel, startSitl, openLocalUnreal }
 }
 
-export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error: string | undefined) => void) {
+export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error: string | undefined) => void, onPreview: (preview: string | undefined) => void) {
   let active = true
-  const timer = setInterval(() => {
+  let timer: ReturnType<typeof setTimeout>
+  const poll = () => {
     void getApi().viewport.localUnrealStatus().then((result) => {
       if (!active) return
       const status = unwrap(result)
       onOpen(status.open)
       onError(status.error)
-    }).catch((error) => { if (active) onError(String(error)) })
-  }, 750)
-  return () => { active = false; clearInterval(timer) }
+      if (status.preview || !status.open) onPreview(status.preview)
+    }).catch((error) => { if (active) onError(String(error)) }).finally(() => {
+      if (active) timer = setTimeout(poll, 70)
+    })
+  }
+  poll()
+  return () => { active = false; clearTimeout(timer) }
 }
 
 export function pollTwinSession(projectId: string, dismissedSession: RefObject<string | undefined>,

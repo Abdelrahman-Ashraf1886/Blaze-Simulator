@@ -1,15 +1,17 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { createSocket } from 'node:dgram'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import type { FlightStepResult } from '../ipc/contract'
 
 let sessionSequence = BigInt(Date.now()) * 1000n
 
-export function unrealViewerArgs(modelPath: string, capturePath?: string): string[] {
-  const args = [`-BlazeModel=${modelPath}`, '-windowed', '-ResX=1280', '-ResY=720']
+export function unrealViewerArgs(modelPath: string, capturePath?: string, previewPath?: string): string[] {
+  const args = [`-BlazeModel=${modelPath}`, '-windowed']
   if (capturePath) args.push('-BlazeCapture', `-BlazeOutput=${capturePath}`)
+  args.push(...(previewPath ? ['-ForceRes', '-ResX=960', '-ResY=540', '-ini:Engine:[SystemSettings]:r.Streaming.PoolSize=512'] : ['-ResX=1280', '-ResY=720']))
+  if (previewPath) args.push('-RenderOffscreen', '-nosplash', `-BlazePreview=${previewPath}`)
   return args
 }
 
@@ -18,6 +20,7 @@ interface LocalView {
   projectId: string
   worldId: string
   child?: ChildProcess
+  previewPath?: string
 }
 
 export class LocalUnrealView {
@@ -37,8 +40,8 @@ export class LocalUnrealView {
     if (this.view) throw new Error('The local Unreal viewer is already opening or open.')
     const { twinProjectId, twinWorldId } = JSON.parse(model)
     if (typeof twinProjectId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(twinProjectId)
-        || !['warehouse', 'forest', 'city-street'].includes(twinWorldId)) {
-      throw new Error('Select Warehouse, Forest, or City streets in Flight Simulator.')
+        || !['warehouse', 'forest', 'city-street', 'project'].includes(twinWorldId)) {
+      throw new Error('The Unreal preview needs a valid simulation world.')
     }
     this.error = undefined
     const view: LocalView = { projectId: twinProjectId, worldId: twinWorldId, abort: new AbortController() }
@@ -55,7 +58,8 @@ export class LocalUnrealView {
       this.socket = socket
       this.reset()
       const capturePath = capture ? join(this.directory, 'captures') : undefined
-      const child = spawn(executable, unrealViewerArgs(modelPath, capturePath), {
+      view.previewPath = join(workingDir, 'preview.jpg')
+      const child = spawn(executable, unrealViewerArgs(modelPath, capturePath, view.previewPath), {
         cwd: dirname(executable), signal: view.abort.signal, stdio: 'ignore',
       })
       view.child = child
@@ -80,9 +84,17 @@ export class LocalUnrealView {
     }
   }
 
+  preview() { return readUnrealPreview(this.view?.previewPath) }
+
   status() { return { open: Boolean(this.view?.child), error: this.error } }
 
-  stop() { this.view?.abort.abort() }
+  async stop() {
+    const view = this.view
+    if (!view) return
+    const closed = view.child && new Promise<void>((resolve) => view.child!.once('close', () => resolve()))
+    view.abort.abort()
+    await closed
+  }
 
   reset() {
     this.sessionId = (++sessionSequence).toString().padStart(20, '0')
@@ -101,5 +113,17 @@ export class LocalUnrealView {
     this.socket.send(packet, 14681, '127.0.0.1', (error) => {
       if (error) console.warn('[unreal] Could not forward the local pose', error.message)
     })
+  }
+}
+
+export async function readUnrealPreview(path?: string, maxAgeMs = Infinity) {
+  if (!path) return undefined
+  try {
+    if (Number.isFinite(maxAgeMs) && Date.now() - (await stat(path)).mtimeMs > maxAgeMs) return undefined
+    return `data:image/jpeg;base64,${(await readFile(path)).toString('base64')}`
+  }
+  catch (error) {
+    if (['ENOENT', 'EPERM', 'EBUSY'].includes((error as NodeJS.ErrnoException).code ?? '')) return undefined
+    throw error
   }
 }

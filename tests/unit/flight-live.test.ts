@@ -1,3 +1,5 @@
+import { TWIN_WORLDS } from '../../src/domain/twin-worlds'
+import { simEnvironment } from '../../src/domain/environment'
 /**
  * 4.8 part B: the live flight. The engine's camelCase response maps to a FlightFrame in one adapter; the
  * source steps the engine once per animation frame with the elapsed time (capped); the page starts only
@@ -1320,6 +1322,44 @@ describe('6.5 on the real NDJSON engine', () => {
       expect(await request({ ...initial, wind: { ...wind, turbulence: badTurbulence } })).toMatchObject({
         ok: false, error: { code: 'INVALID_PARAMS', message: expect.stringContaining('seed') },
       })
+    }
+  }))
+
+  it('lands on the authored Warehouse roof in Rapier', async () => withProtocol(async ({ result }) => {
+    await result(load)
+    const exported = simEnvironment(TWIN_WORLDS.warehouse.environment)
+    if (!exported.ok) throw new Error(JSON.stringify(exported.missing))
+    const roof = exported.environment.obstacles.find(obstacle => obstacle.id === 'Roof')
+    if (roof?.type !== 'box') throw new Error('Missing authored roof collider')
+    const roofZ = roof.center[2] + roof.halfExtents[2]
+    const run = SimRunResultSchema.parse(await result({
+      type: 'sim.run',
+      ...SimRunParamsSchema.parse({ airDensityKgM3, durationS: 0.5,
+        startPositionM: v3(0, 0, roofZ + REST_Z + 0.05), environment: exported.environment }),
+    }))
+    expect(run.contacts.some(contact => contact.with === 'obstacle:Roof')).toBe(true)
+  }))
+
+  it('registers Rapier contacts with authored Town10HD geometry', async () => withProtocol(async ({ result }) => {
+    await result(load)
+    const { environment, terrain } = TWIN_WORLDS['city-street']
+    if (!terrain) throw new Error('Missing city terrain')
+    const exported = simEnvironment(environment, { grids: { [terrain.id]: terrain.grid } })
+    if (!exported.ok) throw new Error(JSON.stringify(exported.missing))
+    for (const kind of ['building', 'streetlight', 'vehicle', 'parked-vehicle']) {
+      const candidates = exported.environment.obstacles.filter(obstacle => obstacle.id.startsWith(`town10-${kind}-`))
+      const obstacle = candidates.find(obstacle => obstacle.type === 'box'
+        && Math.max(Math.abs(obstacle.center[0]), Math.abs(obstacle.center[1])) < 150
+        && obstacle.halfExtents[0] > 0.18 && obstacle.halfExtents[1] > 0.18)
+      if (obstacle?.type !== 'box') throw new Error(`Missing usable Town10HD ${kind} collider`)
+      const [x, y, z] = obstacle.center
+      const run = SimRunResultSchema.parse(await result({
+        type: 'sim.run',
+        ...SimRunParamsSchema.parse({ airDensityKgM3, durationS: 0.5,
+          startPositionM: v3(x, y, z + obstacle.halfExtents[2] + REST_Z + 0.05),
+          environment: { ...exported.environment, obstacles: [obstacle] } }),
+      }))
+      expect(run.contacts.some(contact => contact.with === `obstacle:${obstacle.id}`), obstacle.id).toBe(true)
     }
   }))
 

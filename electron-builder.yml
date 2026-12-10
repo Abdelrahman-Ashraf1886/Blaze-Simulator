@@ -44,6 +44,18 @@ win:
   extraResources:
     - from: simulation-engine/target/release/drone-engine.exe
       to: engine/drone-engine.exe
+    - from: release/blaze-unreal/Windows/BlazeUnreal/Binaries/Win64
+      to: engine
+      filter:
+        - 'vcruntime140*.dll'
+        - 'msvcp140*.dll'
+    - from: release/blaze-unreal/Windows
+      to: worlds
+      filter:
+        - '**/*'
+        - '!**/*.pdb'
+    - from: unreal-renderer/WorldSources/ATTRIBUTION.txt
+      to: worlds/ATTRIBUTION.txt
   icon: build/icon.png
   target:
     - target: nsis
@@ -78,6 +90,7 @@ linux:
 nsis:
   oneClick: false
   perMachine: false
+  selectPerMachineByDefault: true
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true

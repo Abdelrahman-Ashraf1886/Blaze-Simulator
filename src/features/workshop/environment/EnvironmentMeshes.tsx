@@ -32,7 +32,7 @@ function GroundPlane() {
   </>
 }
 
-function TerrainMesh({ grid }: { grid: TerrainGrid }) {
+export function TerrainMesh({ grid, color = '#22262c' }: { grid: TerrainGrid; color?: string }) {
   const { geometry, origin } = useMemo(() => {
     const { positions, indices, origin } = terrainMeshData(grid)
     const geometry = new BufferGeometry()
@@ -44,7 +44,7 @@ function TerrainMesh({ grid }: { grid: TerrainGrid }) {
   useEffect(() => () => geometry.dispose(), [geometry])
   return <mesh position={origin}>
     <primitive attach="geometry" object={geometry} />
-    <meshStandardMaterial color="#22262c" />
+    <meshStandardMaterial color={color} />
   </mesh>
 }
 

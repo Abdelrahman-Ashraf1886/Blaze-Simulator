@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Vector3 } from 'three'
 import type { FlightSensorsDoc } from '../../../electron/ipc/contract'
 import type { TuningOverrides } from '@/domain/controller-params'
@@ -26,6 +26,7 @@ import { EngineFlightSource, idleFrame } from './EngineFlightSource'
 import { FlightProject, type FlightBuild } from './FlightProject'
 import { FlightToolbar, FlightRunStrip } from './FlightToolbar'
 import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type FlightPanelTab } from './FlightSidePanel'
+import { UnrealAssembly } from './UnrealAssembly'
 import { FlightView } from './FlightView'
 import { flightExternalActions, pollLocalUnreal, pollTwinSession } from './flight-external'
 import { DigitalTwin } from './DigitalTwin'
@@ -66,13 +67,13 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const [localUnrealError, setLocalUnrealError] = useState<string>()
   const [openingLocalUnreal, setOpeningLocalUnreal] = useState(false)
   const ownsLocalUnreal = useRef(false)
-  useEffect(() => () => {
-    if (ownsLocalUnreal.current) void getApi().viewport.closeLocalUnreal()
-    ownsLocalUnreal.current = false
-  }, [project.id])
+  const transitionUnreal = useRef(Promise.resolve())
+  const [aircraftMesh, setAircraftMesh] = useState<string>()
+  const [unrealPreview, setUnrealPreview] = useState<string>()
+  const [recordUnreal, setRecordUnreal] = useState(false)
   useEffect(() => {
     if (!localUnrealOpen) return
-    return pollLocalUnreal(setLocalUnrealOpen, setLocalUnrealError)
+    return pollLocalUnreal(setLocalUnrealOpen, setLocalUnrealError, setUnrealPreview)
   }, [localUnrealOpen])
   const [managedSitl, setManagedSitl] = useState(false)
   const [startingSitl, setStartingSitl] = useState(false)
@@ -86,12 +87,12 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const [exportError, setExportError] = useState<string>()
   const worldPref = `flight.world.${project.id}`
   const [worldId, setWorldId] = useState<TwinWorldId | undefined>(() => {
-    const saved = readPref<unknown>(worldPref, null)
+    const saved = readPref<unknown>(worldPref, navigator.userAgent.includes('Windows') ? 'forest' : null)
     return isTwinWorldId(saved) ? saved : undefined
   })
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
-  const localUnrealAvailable = windowsSitlAvailable || navigator.userAgent.includes('Linux')
+  const localUnrealAvailable = windowsSitlAvailable
   const autopilotSensors: AutopilotSensors = {
     imu: windowsSitlAvailable || sources.flightControllerPartId.length > 0,
     compass: windowsSitlAvailable && sources.flightControllerPartId.length > 0,
@@ -106,7 +107,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   // The assembly's engine payload (or what is still missing), then the user's flight conditions on top.
   const simulationDoc = useMemo(() => world ? { ...doc, environment: world.environment } : doc, [doc, world])
   const terrainId = simulationDoc.environment?.terrain?.assetId
-  const terrain = useTerrainGrid(terrainId)
+  const importedTerrain = useTerrainGrid(world?.terrain ? undefined : terrainId)
+  const terrain = world?.terrain ?? importedTerrain
   const payload = useMemo(() => enginePayload(simulationDoc, geo, components, assets, { terrain }), [simulationDoc, geo, components, assets, terrain])
   const landingWarning = useMemo(() => terrainLandingWarning(payload), [payload])
   const gate = useMemo(() => flightGate(payload, conditions), [payload, conditions])
@@ -376,17 +378,37 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     'Instability': instabilityIndicator(history),
   }
   const externalActions = () => flightExternalActions({
-    projectId: project.id, doc, geo, payload, gate, worldId, autopilotSensors, exporting: exportPending, startingSitl,
+    projectId: project.id, doc, geo, payload, gate, worldId, aircraftMesh, autopilotSensors, exporting: exportPending, startingSitl,
     ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
     setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError,
   })
   const blockers = gate.ok ? [] : gate.blockers
   const reason = endReason(frame.ended)
+  const openUnreal = useEffectEvent(() => externalActions().openLocalUnreal())
+  const showUnreal = localUnrealAvailable && gate.ok && payload.ok && Boolean(aircraftMesh)
+    && !startingSitl && !managedSitl && !externalSession
+  useEffect(() => {
+    if (!showUnreal) return
+    let active = true
+    transitionUnreal.current = transitionUnreal.current.then(async () => {
+      if (active) await openUnreal()
+    })
+    return () => {
+      active = false
+      ownsLocalUnreal.current = false
+      transitionUnreal.current = transitionUnreal.current.then(async () => {
+        await getApi().viewport.closeLocalUnreal()
+        setLocalUnrealOpen(false)
+        setUnrealPreview(undefined)
+      }).catch(console.error)
+    }
+  }, [project.id, showUnreal, worldId, aircraftMesh])
+
   if (managedSitl || externalSession) {
-    return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} onBack={() => {
+    return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} recordUnreal={recordUnreal} onBack={async () => {
       if (ownsSitl.current) {
         waitForExternalIdle.current = true
-        void getApi().viewport.stopSitl()
+        await getApi().viewport.stopSitl()
       }
       ownsSitl.current = false
       setManagedSitl(false)
@@ -396,6 +418,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   }
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="flight-test">
+      {localUnrealAvailable && <UnrealAssembly doc={doc} geo={geo} onCapture={setAircraftMesh} />}
       <FlightToolbar projectId={project.id} running={running} paused={inputStatus.paused} engineError={engineError}
         ended={reason ? `Run ended: ${reason} at ${frame.timeS.toFixed(3)} s` : null}
         startDisabled={running || deviceBlocked || !gate.ok || engineBlock !== null || tuning === null}
@@ -415,10 +438,9 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             runDeviceControls.current?.resetButtons()
           } },
         }}
-        sitl={windowsSitlAvailable ? { starting: startingSitl, disabled: !gate.ok || running || startingSitl || exportPending,
+        sitl={windowsSitlAvailable ? { starting: startingSitl, disabled: !gate.ok || !aircraftMesh || running || startingSitl || exportPending,
           onStart: () => void externalActions().startSitl() } : undefined}
-        unreal={localUnrealAvailable ? { open: localUnrealOpen, disabled: !gate.ok || !worldId || openingLocalUnreal || startingSitl,
-          onOpen: () => void externalActions().openLocalUnreal(), onClose: () => void getApi().viewport.closeLocalUnreal() } : undefined} />
+        recordUnreal={windowsSitlAvailable && worldId ? { checked: recordUnreal, onChange: setRecordUnreal } : undefined} />
       {running && <FlightRunStrip pause={{ paused: inputStatus.paused, blocker: inputStatus.blocker, device: device !== null,
         sticks: inputStatus.sticks, onToggle: () => runDeviceControls.current?.pause() }}
         command={mode === 'attitudeHold' ? undefined : { command, height: takeoffHeight, paused: inputStatus.paused !== null,
@@ -427,7 +449,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
       <div className="flex min-h-0 flex-1 flex-col overflow-auto @min-[800px]:flex-row">
         <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} frame={frame} idle={idle}
           running={running} mode={mode} device={device !== null} pressed={pressed} heldHeading={heldHeading}
-          unrealOpen={localUnrealOpen} region={sticksRegion} onBlur={clearKeys}
+          unrealOpen={localUnrealOpen || openingLocalUnreal} unrealPreview={unrealPreview} region={sticksRegion} onBlur={clearKeys}
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget || !running || device || inputStatus.paused || !STICK_KEYS.includes(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
             event.preventDefault(); keys.current.add(event.code); setPressed(new Set(keys.current))
@@ -445,7 +467,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             sensorSources: sources, sensorMountOf: (partId) =>
               // Match the pose relative to the airframe origin used in mass-input.ts.
               new Vector3().setFromMatrixPosition(worldMatrix(doc, geo, partId)).toArray() }}
-          world={{ id: worldId, locked: running || localUnrealOpen || openingLocalUnreal, onChange: (value) => {
+          world={{ id: worldId, locked: running || startingSitl, onChange: (value) => {
             const next = isTwinWorldId(value) ? value : undefined
             writePref(worldPref, next ?? null)
             setWorldId(next)

@@ -1,20 +1,62 @@
 # Blaze UAV Unreal renderer
 
-This Unreal Engine 5.6 C++ project displays a live Blaze flight in **Warehouse**, **Forest**, and **City streets**. Rust and Rapier own vehicle motion and collision. The viewer reconstructs each preset's floor, obstacles, and markings from the same model used by the physics bridge. The aircraft preview uses a simplified body and the exported motor positions. A configured Blaze camera supplies the sensor mount and vertical field of view. Other projects get a forward-facing mount.
+This Unreal Engine 5.6 C++ project displays a live Blaze flight in **Warehouse**, **Forest**, and **City streets**. Rust and Rapier own vehicle motion and collision. The viewer reconstructs each preset's floor, obstacles, and markings from the same model used by the physics bridge. For current Blaze projects the renderer receives the placed Workshop meshes and transforms, base-color textures, roughness, metalness and opacity. Standalone exports produced by older versions can still use the motor-position preview. The viewport still uses Unreal lighting and does not animate the exported rotor meshes. A configured Blaze camera supplies the sensor mount and vertical field of view. Other projects get a forward-facing mount.
 
 ## Open from Flight Simulator on Windows
 
-Package the project in Unreal Engine 5.6 for Windows. Keep the complete packaged folder together. In Blaze **Flight Simulator**, select a supported world and choose **Open Unreal Engine 5 view** for a local flight. For ArduCopter, press **SITL** first and then use the same Unreal control. Choose the executable inside the package's **BlazeUnreal/Binaries/Win64** directory. Blaze sends poses from the active flight to the Unreal window. Keep local keyboard controls focused in Blaze and use Mission Planner for SITL commands.
+Windows builds bundle the cooked Unreal package under resources/worlds. Flight Simulator starts the offscreen renderer for the selected preset or local project environment and displays its frames in the flight viewport. Managed ArduCopter SITL uses the same embedded view for supported presets. Enable **Record SITL RGB and depth** before starting SITL to record sensor data.
 
-The SITL **Record RGB and depth in Unreal** checkbox writes captures to `%APPDATA%/Blaze UAV/sitl/captures`. The viewer closes with the SITL session. Local flights forward poses to Unreal and keep the existing desktop recording controls.
+Forest ships a cell-centred heightfield with the same north-first samples and southwest-to-northeast triangulation in Rapier and Unreal. The renderer also displays the exported convex obstacle hulls. Rapier computes contacts and range queries from the simulation geometry. Visual details such as shelves and windows are drawn in Unreal around the exported obstacle transforms.
+
+Warehouse concrete, City streets asphalt, and Forest soil are tiled materials with base color, normal and roughness maps. The source textures are CC0 from Poly Haven. The 1K JPG files are the inputs to import_surfaces.py. The authored Unreal materials and imported textures live under Content/Blaze/Surfaces and are included during cooking.
+
+- [Concrete Floor 01](https://polyhaven.com/a/concrete_floor_01)
+- [Asphalt Track](https://polyhaven.com/a/asphalt_track)
+- [Forest Ground 04](https://polyhaven.com/a/forest_ground_04)
+
+## Edit the authored Warehouse
+The packaged Warehouse streams /Game/Blaze/Worlds/WarehouseHangar from the simulator's entry map. The 120 by 90 metre level contains the racks, cartons, closed walls, roof and distributed lighting and can be edited in Unreal Editor. Collidable cube actors carry the BlazeCollider tag. Their actor labels are the stable obstacle IDs. Their world transforms are exported from centimetres with Unreal's reflected Y axis into the simulator's metre-based Z-up coordinates. Shelves, uprights and cartons have separate collision boxes. Ground contact uses the existing Rapier plane.
+
+After editing this level, export its boxes by running build_warehouse.py through the Unreal Python commandlet with BLAZE_WAREHOUSE_EXPORT_ONLY=1. That regenerates src/domain/warehouse-colliders.json. The exporter supports axis-aligned Engine BasicShapes cube actors. Cosmetic actors do not carry the collider tag. Rebuild the Windows app and cook Unreal after updating the export so visuals and physics ship together.
 
 To package from PowerShell on a machine with Unreal Engine 5.6 and its Windows C++ toolchain:
+
+The Windows installer copies the cooked renderer and its levels into
+`resources/worlds`. City Streets uses CARLA Town10HD and Forest uses the
+Poly Haven Pine Forest level. End users can run them offline from the Flight
+Simulator viewport, including SITL. The installer includes the attribution file.
+
+To regenerate Town10HD, shallow-clone the CARLA content repository at tag
+`0.10.0` with `GIT_LFS_SKIP_SMUDGE=1`. Run `stage_carla_town.py <carla-checkout> <repo>/unreal-renderer/Content/Carla`
+to fetch and stage the referenced Unreal packages. Run `build_carla_town.py`
+with the Unreal Python commandlet. It copies the static environment into a
+Blaze level and saves the sampled collision grid in `src/domain`. Run
+`restore_carla_parked_vehicles.py` to restore the bus and parked vans at their
+authored placements and export the world collision proxies. After editing the
+level, run `export_carla_colliders.py` to refresh the proxies.
+
+For the forest, open the original `.blend` in
+Blender background mode with autoexec disabled, set `BLAZE_FOREST_EXPORT` to a
+local export directory, and run `export_pine_forest.py`. Run
+`build_pine_forest.py` with the same export path in the Unreal Python commandlet.
+Run `light_outdoor_worlds.py` in the same commandlet after both levels exist,
+then cook the renderer.
+
+Town10HD uses the 1.5 metre collision grid plus oriented collision boxes
+derived from the meshes of buildings, streetlights, poles, and static vehicles.
+The same boxes are passed to Rapier in Flight Simulator and SITL. They
+approximate each mesh part's bounds.
+The forest uses a two metre terrain grid with trunk cylinders near the launch
+area. These simplified colliders do not represent overhangs, branches, or all
+distant trees.
 
 ```powershell
 $project = (Resolve-Path '.\unreal-renderer\BlazeUnreal.uproject').Path
 $archive = Join-Path (Get-Location).Path 'release\blaze-unreal'
-& 'C:\Program Files\Epic Games\UE_5.6\Engine\Build\BatchFiles\RunUAT.bat' BuildCookRun `
+$engine = 'C:\Program Files\Epic Games\UE_5.6\Engine'
+& "$engine\Build\BatchFiles\RunUAT.bat" BuildCookRun `
   "-project=$project" -platform=Win64 -clientconfig=Development -build -cook -stage -pak `
+  "-applocaldirectory=$engine\Binaries\ThirdParty\AppLocalDependencies" `
   -archive "-archivedirectory=$archive"
 ```
 
@@ -51,3 +93,7 @@ When the bridge supplies LiDAR, capture metadata also carries a 36-beam ideal pl
 After a recording, run `python unreal-renderer/verify_capture.py <session-directory>` from the repository root to check PNG and PFM dimensions, depth payload, frame timestamps, and optional LiDAR ranges. Use `--depth-reference STEP COLUMN ROW METRES TOLERANCE` to compare a pixel with a known camera-forward distance in the selected world. Pixel coordinates start at the top left. Capture requires a working graphics device.
 
 Capture uses the received tick but does not pause the simulator awaiting GPU output. The lofted canopy geometry, simplified aircraft, and building shapes come from Blaze preset geometry. Custom terrain, photorealistic assets, stereo, segmentation, live perception streaming, and exact-tick lockstep still require additional work.
+
+## City and Forest authoring drafts
+
+Run start_worlds.py through the Unreal Editor Python commandlet to create the City Streets blockout at /Game/Blaze/WorldDrafts/CityStreets and the Forest Landscape sources under WorldSources/Forest. Import Forest.r16 into a 127 by 127 Unreal Landscape with scale X=200, Y=200 and Z=100, and align its central sample with the Blaze origin. The JSON contains the same quantized elevations in metres. These drafts are editor inputs and the packaged app still uses the earlier City and Forest scenes.

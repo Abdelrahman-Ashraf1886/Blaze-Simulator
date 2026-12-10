@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions, type OpenDialogOptions } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions } from 'electron'
 import { existsSync, statSync } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
@@ -515,35 +515,25 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     }
     try {
       twinReceiver ??= startTwinReceiver()
-      localUnreal.stop()
+      await localUnreal.stop()
       await sitl.start(json)
       return { ok: true, data: null }
     } catch (error) {
       return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
     }
   })
-  handle(Channels.viewportOpenUnreal, async (event, payload: unknown): Promise<IpcResult<boolean>> => {
+  handle(Channels.viewportOpenUnreal, async (_event, payload: unknown): Promise<IpcResult<boolean>> => {
     const parsed = z.strictObject({ capture: z.boolean(), model: z.string().min(1).optional() }).safeParse(payload)
     if (!parsed.success) return { ok: false, error: { code: 'VALIDATION', message: 'Invalid Unreal viewer request.' } }
     const { capture, model } = parsed.data
     if (model !== undefined && sitl.status().running) {
       return { ok: false, error: { code: 'VALIDATION', message: 'Open Unreal from the running SITL session.' } }
     }
-    const win = BrowserWindow.fromWebContents(event.sender)
-    const windows = process.platform === 'win32'
-    const options: OpenDialogOptions = {
-      title: windows ? 'Choose the viewer in BlazeUnreal/Binaries/Win64' : 'Choose the viewer in BlazeUnreal/Binaries/Linux',
-      properties: ['openFile'],
-      ...(windows && { filters: [{ name: 'Windows executable', extensions: ['exe'] }] }),
-    }
-    const picked = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options))
-    if (picked.canceled || !picked.filePaths[0]) return { ok: true, data: false }
-    const executable = picked.filePaths[0]
-    const viewerPath = windows
-      ? /[\\/]Binaries[\\/]Win64[\\/]BlazeUnreal(?:-Win64-(?:Shipping|Development))?\.exe$/i
-      : /\/Binaries\/Linux\/BlazeUnreal(?:-Linux-(?:Shipping|Development))?$/
-    if (!viewerPath.test(executable)) {
-      return { ok: false, error: { code: 'VALIDATION', message: 'Choose the viewer executable inside the packaged BlazeUnreal/Binaries directory.' } }
+    const executable = app.isPackaged
+      ? join(process.resourcesPath, 'worlds', 'BlazeUnreal', 'Binaries', 'Win64', 'BlazeUnreal.exe')
+      : join(app.getAppPath(), 'release', 'blaze-unreal', 'Windows', 'BlazeUnreal', 'Binaries', 'Win64', 'BlazeUnreal.exe')
+    if (process.platform !== 'win32' || !existsSync(executable)) {
+      return { ok: false, error: { code: 'INTERNAL', message: 'The bundled Windows Unreal renderer is missing.' } }
     }
     try {
       if (typeof model === 'string') await localUnreal.open(executable, model, capture)
@@ -553,16 +543,16 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
     }
   })
-  handle(Channels.viewportLocalUnrealStatus, () => ({ ok: true, data: localUnreal.status() }))
-  handle(Channels.viewportCloseLocalUnreal, () => {
-    localUnreal.stop()
+  handle(Channels.viewportLocalUnrealStatus, async () => ({ ok: true, data: { ...localUnreal.status(), preview: await localUnreal.preview() } }))
+  handle(Channels.viewportCloseLocalUnreal, async () => {
+    await localUnreal.stop()
     return { ok: true, data: null }
   })
-  handle(Channels.viewportStopSitl, (): IpcResult<null> => {
-    sitl.stop()
+  handle(Channels.viewportStopSitl, async (): Promise<IpcResult<null>> => {
+    await sitl.stop()
     return { ok: true, data: null }
   })
-  handle(Channels.viewportSitlStatus, () => ({ ok: true, data: sitl.status() }))
+  handle(Channels.viewportSitlStatus, async () => ({ ok: true, data: { ...sitl.status(), preview: await sitl.preview() } }))
   handle(Channels.viewportSaveAutopilotModel, async (event, json: unknown): Promise<IpcResult<{ path: string } | null>> => {
     if (typeof json !== 'string' || !json.length || Buffer.byteLength(json) > MAX_ASSET_BYTES) {
       return { ok: false, error: { code: 'VALIDATION', message: 'The autopilot model is empty or too large.' } }
@@ -791,8 +781,8 @@ app.on('window-all-closed', () => app.quit())
 
 let quitting = false
 app.on('before-quit', (event) => {
-  localUnreal.stop()
-  sitl.stop()
+  void localUnreal.stop()
+  void sitl.stop()
   if (quitting || !engine) return
   event.preventDefault()
   quitting = true

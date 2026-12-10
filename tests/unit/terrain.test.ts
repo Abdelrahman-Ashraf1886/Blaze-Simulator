@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { simEnvironment } from '../../src/domain/environment'
+import { TWIN_WORLDS } from '../../src/domain/twin-worlds'
 import { parseAsciiGrid, terrainHeightAt, terrainLandingSlope, type TerrainFootprint } from '../../src/domain/terrain'
 
 // All coordinates and expected heights use exact binary fractions. Tolerance: zero.
@@ -95,4 +97,20 @@ describe('Esri ASCII terrain', () => {
     expect(parseAsciiGrid(withoutSentinel, 'm', -7).ok).toBe(true)
     expect(parseAsciiGrid(`${header}\n${data}`, 'ft')).toEqual({ ok: false, reason: 'vertical-unit' })
   })
+})
+
+it('uses the bundled Forest grid for engine contacts and positions its trunks on that surface', () => {
+  const forest = TWIN_WORLDS.forest
+  const { id, grid } = forest.terrain!
+  const result = simEnvironment(forest.environment, { grids: { [id]: grid } })
+  if (!result.ok) throw new Error(JSON.stringify(result.missing))
+  expect(result.environment.ground).toBeNull()
+  expect(result.environment.terrain?.heightsM).toEqual(Array.from(grid.heightsM))
+  expect(terrainHeightAt(grid, 0, 0)).toBe(0)
+  expect(grid.heightsM.some(height => height > 1)).toBe(true)
+  for (const { obstacle, center: [x, y, z], size: [, , height] } of forest.props.filter(prop => prop.kind === 'trunk')) {
+    const surface = terrainHeightAt(grid, x, y)!
+    expect(z - height / 2).toBeCloseTo(surface - 0.12)
+    expect(result.environment.obstacles.find(item => item.id === obstacle.id)?.center).toEqual([x, y, z])
+  }
 })

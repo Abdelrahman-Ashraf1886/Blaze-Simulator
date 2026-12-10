@@ -1,0 +1,20 @@
+CARLA Town10HD
+CARLA Simulator contributors, Town10HD_Opt from the CARLA 0.10.0 content release.
+https://bitbucket.org/carla-simulator/carla-content/src/0.10.0/
+https://creativecommons.org/licenses/by/4.0/
+Blaze adapts the static meshes, foliage and decals, adds its own lighting,
+relocates the launch area and derives a collision heightfield.
+
+Helsinki City
+City of Helsinki, Helsinki 3D, 2017 textured city mesh.
+https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d
+https://creativecommons.org/licenses/by/4.0/
+Blaze uses a selected set of city tiles, relocates the scene to a local origin,
+recreates materials in Unreal and derives a collision heightfield.
+
+Pine Forest
+Poly Haven, Pine Forest collection and authored scene, CC0 1.0.
+https://polyhaven.com/collections/pine_forest
+https://creativecommons.org/publicdomain/zero/1.0/
+Blaze converts selected terrain and foliage into Unreal meshes and materials,
+reduces foliage density and derives a collision heightfield and trunk colliders.

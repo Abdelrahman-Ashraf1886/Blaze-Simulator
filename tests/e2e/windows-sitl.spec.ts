@@ -1,3 +1,6 @@
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { cp, readdir, readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { createConnection } from 'node:net'
@@ -39,31 +42,49 @@ test('SITL button starts native ArduCopter, the live twin and a Mission Planner 
   test.skip(process.platform !== 'win32' || !process.env.BLAZE_TEST_WINDOWS_SITL, 'Requires Windows and the upstream SITL download')
   test.setTimeout(240_000)
   const profile = await mkdtemp(join(tmpdir(), 'blaze-sitl-e2e-'))
+  const firmware = process.env.BLAZE_TEST_SITL_FIRMWARE
+  if (firmware) await cp(firmware, join(profile, 'sitl', 'arducopter-7881f75'), { recursive: true })
   const { app, page } = await launchApp(profile)
   try {
-    await app.evaluate(({ dialog }) => {
-      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: ['C:/unreal-viewer-test/invalid.exe'] })
-    })
     await buildQuad(page, 'Native SITL quad', { environment: true })
     await openFlight(page, 'Native SITL quad')
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
     await page.getByRole('tab', { name: 'Setup', exact: true }).click()
-    await page.locator('#flight-world').selectOption('warehouse')
+    await page.locator('#flight-world').selectOption('city-street')
     await expect(page.getByRole('button', { name: 'Open digital twin' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Open Unreal Engine 5 view' })).toBeEnabled()
-    await page.getByRole('button', { name: 'Open Unreal Engine 5 view' }).click()
-    await expect(page.getByRole('alert').filter({ hasText: 'Choose the viewer executable' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Open Unreal Engine 5 view' })).toHaveCount(0)
+    await page.getByRole('tab', { name: 'Autopilot', exact: true }).click()
+    for (const sensor of ['GPS', 'Compass', 'Barometer']) await page.getByRole('checkbox', { name: sensor, exact: true }).check()
+    const takeoff = process.env.BLAZE_TEST_SITL_TAKEOFF
+    if (takeoff) await page.getByLabel('Record SITL RGB and depth').check()
     await page.getByRole('button', { name: 'SITL', exact: true }).click()
     const twin = page.getByTestId('digital-twin')
     await expect(twin).toBeVisible({ timeout: 120_000 })
-    await expect(twin.getByRole('button', { name: 'Open Unreal Engine 5 view' })).toBeVisible()
-    await twin.getByRole('button', { name: 'Open Unreal Engine 5 view' }).click()
-    await expect(twin.getByRole('alert').filter({ hasText: 'Choose the viewer executable' })).toBeVisible()
+    await expect(twin.getByRole('button', { name: 'Open Unreal Engine 5 view' })).toHaveCount(0)
     await waitForTelemetry()
-    await expect(twin.getByRole('status')).toContainText('ArduPilot SITL', { timeout: 30_000 })
+    await expect(twin.locator('header').getByRole('status')).toContainText('ArduPilot SITL', { timeout: 30_000 })
     await waitForTelemetry()
-    await expect(twin.getByRole('status')).toContainText('ArduPilot SITL')
+    await expect(twin.locator('header').getByRole('status')).toContainText('ArduPilot SITL')
+    await expect(twin.getByAltText('Unreal SITL view')).toBeVisible({ timeout: 60_000 })
+    if (takeoff) {
+      const captures = join(profile, 'sitl', 'captures')
+      async function altitude() {
+        const files = await readdir(captures, { recursive: true }).catch(() => [])
+        const samples = await Promise.all(files.filter(file => file.endsWith('.json')).map(async file => {
+          try { return JSON.parse(await readFile(join(captures, file), 'utf8')).cameraPositionM[2] as number }
+          catch { return -Infinity }
+        }))
+        return Math.max(-Infinity, ...samples)
+      }
+      await expect.poll(altitude, { timeout: 20_000 }).toBeGreaterThan(-1)
+      const before = await altitude()
+      const preview = twin.getByAltText('Unreal SITL view')
+      const initialImage = await preview.getAttribute('src')
+      await promisify(execFile)(takeoff, [join(__dirname, 'fixtures', 'sitl-takeoff.py')], { timeout: 120_000 })
+      await expect.poll(() => preview.getAttribute('src')).not.toBe(initialImage)
+      await expect.poll(altitude, { timeout: 20_000 }).toBeGreaterThan(before + 2)
+    }
     await twin.getByRole('button', { name: 'Stop SITL' }).click()
     await expect(page.getByRole('button', { name: 'SITL', exact: true })).toBeEnabled()
     await expect.poll(async () => {

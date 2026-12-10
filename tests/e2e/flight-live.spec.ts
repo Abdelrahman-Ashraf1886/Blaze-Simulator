@@ -127,6 +127,8 @@ test('live flight: a build missing a cut-off or an environment value shows the c
   const errors = trackErrors(page)
   await buildQuad(page, 'Unready quad', { environment: false })
   await openFlight(page, 'Unready quad')
+  // The default world on Windows brings its own ground; this test needs the project's, which is not entered yet.
+  await page.locator('#flight-world').selectOption({ label: 'Project environment' })
   await page.getByRole('tab', { name: 'Debug', exact: true }).click()
   await expect(page.getByTestId('flight-blockers')).toBeVisible()
   await page.reload()

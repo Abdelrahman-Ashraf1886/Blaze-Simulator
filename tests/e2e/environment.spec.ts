@@ -129,6 +129,7 @@ test('live flight shows the engine’s nonzero wind speed beside the arrow', asy
       return loaded.ok ? loaded.data?.environment?.ground.restitution : null
     }, id)).toBe(0.1)
     await page.evaluate((projectId) => { location.hash = `#/flight/${projectId}` }, id)
+    await page.locator('#flight-world').selectOption({ label: 'Project environment' })
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
     await page.getByRole('tab', { name: 'Setup', exact: true }).click()

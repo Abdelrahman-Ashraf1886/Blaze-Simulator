@@ -95,6 +95,10 @@ export function draftFrom(component: Component | null, category: ComponentCatego
   }
 }
 
+export function isDirty(draft: ComponentDraft, component: Component | null): boolean {
+  return JSON.stringify(draft) !== JSON.stringify(draftFrom(component, draft.category))
+}
+
 /** Numbers as typed: "1,5" is accepted as 1.5; anything else non-numeric is refused. */
 export function parseNumber(text: string): number | null {
   const t = text.trim().replace(',', '.')

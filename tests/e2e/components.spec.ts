@@ -32,6 +32,25 @@ const answerOpen = (app: ElectronApplication, path: string) =>
     dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [p] })) as typeof dialog.showOpenDialog
   }, path)
 
+test('a changed component form asks before closing', async () => {
+  const { page } = await launch()
+  await page.getByTestId('nav-/components').click()
+  await page.getByTestId('new-component').click()
+  await page.getByLabel('Name', { exact: true }).fill('Unsaved component')
+  await page.keyboard.press('Escape')
+  const confirmation = page.getByRole('dialog', { name: 'Discard changes?' })
+  await expect(confirmation).toBeVisible()
+  await confirmation.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Unsaved component')
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog', { name: 'Discard changes?' }).getByRole('button', { name: 'Discard' }).click()
+  await expect(page.getByTestId('component-editor')).toHaveCount(0)
+
+  await page.getByTestId('new-component').click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('component-editor')).toHaveCount(0)
+})
+
 test('shows GPS fields for the GPS role and preserves them when a component changes role', async () => {
   const { page } = await launch()
   await page.getByTestId('nav-/components').click()

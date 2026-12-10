@@ -147,6 +147,24 @@ describe('assembly store', () => {
     }
   })
 
+  it('ignores a rejected load after opening another project', async () => {
+    const { api } = fakeBackend()
+    let reject!: (error: Error) => void
+    vi.mocked(api.assembly.load).mockReturnValueOnce(new Promise((_, fail) => { reject = fail }))
+    const store = createAssemblyStore(() => api)
+
+    openAssembly('a', store)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(api.assembly.load).toHaveBeenCalledWith('a')
+    openAssembly('b', store)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(store.getState()).toMatchObject({ projectId: 'b', doc: { frame: FRAME }, loading: false })
+
+    reject(new Error('unavailable'))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(store.getState()).toMatchObject({ saveState: 'idle', error: null })
+  })
+
   it('stops saving on a conflict instead of overwriting', async () => {
     const { api, saves, bump } = fakeBackend()
     const store = createAssemblyStore(() => api, { debounceMs: 10 })

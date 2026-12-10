@@ -11,8 +11,9 @@ export function ProjectSwitcher({ collapsed }: { collapsed: boolean }) {
   const navigate = useNavigate()
 
   if (!projects.length) return null
+  const current = projects.find((p) => p.id === currentId)
   if (collapsed) {
-    const name = projects.find((p) => p.id === currentId)?.name ?? 'No project open'
+    const name = current?.name ?? 'No project open'
     const label = `Current project: ${name}`
     return (
       <Link to="/projects" aria-label={label} title={label}
@@ -23,13 +24,13 @@ export function ProjectSwitcher({ collapsed }: { collapsed: boolean }) {
   }
 
   return (
-    <Select aria-label="Current project" className="mb-2 w-full min-w-0 shrink-0 truncate" value={currentId ?? ''}
+    <Select aria-label="Current project" className="mb-2 w-full min-w-0 shrink-0 truncate" value={current?.id ?? ''}
       onChange={(e) => {
         // A focused select takes arrow and letter keys meant for the page, and would switch project again.
         e.currentTarget.blur()
         void navigate(switchTarget(pathname, e.target.value))
       }}>
-      {currentId === null && <option value="">No project open</option>}
+      {!current && <option value="">No project open</option>}
       {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
     </Select>
   )

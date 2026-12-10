@@ -11,6 +11,17 @@ const project = (id: string, name: string): Project => ({
   updatedAt: '2026-01-01T00:00:00.000Z',
 })
 
+function pendingList() {
+  type Result = Awaited<ReturnType<DesktopApi['projects']['list']>>
+  let resolve!: (result: Result) => void
+  let reject!: (error: Error) => void
+  const promise = new Promise<Result>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
 function fakeApi(overrides: Partial<DesktopApi['projects']> = {}): DesktopApi {
   return {
     dataOverview: vi.fn(),
@@ -74,6 +85,55 @@ describe('projects store', () => {
     await store.getState().load()
     expect(store.getState().currentId).toBeNull()
     expect(createProjectsStore().getState().currentId).toBeNull()
+  })
+
+  it('ignores an older load that finishes after a newer load', async () => {
+    const api = fakeApi()
+    const older = pendingList()
+    vi.mocked(api.projects.list).mockReturnValueOnce(older.promise)
+    const store = createProjectsStore(() => api)
+    store.getState().setCurrent('a')
+
+    const pending = store.getState().load()
+    await store.getState().load()
+    older.resolve({ ok: true, data: [] })
+    await pending
+
+    expect(store.getState()).toMatchObject({ projects: [project('a', 'A')], currentId: 'a', loading: false })
+  })
+
+  it('ignores a stale load error while a newer load is pending', async () => {
+    const api = fakeApi()
+    const older = pendingList()
+    const newer = pendingList()
+    vi.mocked(api.projects.list).mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise)
+    const store = createProjectsStore(() => api)
+
+    const pending = store.getState().load()
+    const latest = store.getState().load()
+    older.reject(new Error('unavailable'))
+    await pending
+    expect(store.getState()).toMatchObject({ loading: true, error: null })
+
+    newer.resolve({ ok: true, data: [] })
+    await latest
+    expect(store.getState()).toMatchObject({ loading: false, error: null })
+  })
+
+  it('keeps the newly created current project when an older load finishes', async () => {
+    const api = fakeApi()
+    const older = pendingList()
+    const store = createProjectsStore(() => api)
+    await store.getState().load()
+    vi.mocked(api.projects.list).mockReturnValueOnce(older.promise)
+
+    const pending = store.getState().load()
+    const created = await store.getState().create({ name: 'B', frameType: 'quad-x' })
+    store.getState().setCurrent(created.id)
+    older.resolve({ ok: true, data: [project('a', 'A')] })
+    await pending
+
+    expect(store.getState()).toMatchObject({ projects: [created, project('a', 'A')], currentId: created.id, loading: false })
   })
 
   it('forgets the current project when it is deleted', async () => {

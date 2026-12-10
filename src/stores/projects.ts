@@ -15,7 +15,11 @@ export interface ProjectsState {
   remove(id: string): Promise<void>
 }
 
+let loadCounter = 0
+
 export function createProjectsStore(api: () => DesktopApi = getApi) {
+  let loadVersion = 0
+
   return create<ProjectsState>((set, get) => ({
     projects: [],
     currentId: readPref<string | null>('project.current', null),
@@ -26,19 +30,24 @@ export function createProjectsStore(api: () => DesktopApi = getApi) {
     loading: false,
     error: null,
     async load() {
+      const version = ++loadCounter
+      loadVersion = version
       set({ loading: true, error: null })
       try {
         const projects = unwrap(await api().projects.list())
+        if (version !== loadVersion) return
         const { currentId, setCurrent } = get()
         if (currentId !== null && !projects.some((p) => p.id === currentId)) setCurrent(null)
         set({ projects, loading: false })
       } catch (e) {
+        if (version !== loadVersion) return
         set({ error: (e as Error).message, loading: false })
       }
     },
     async create(input) {
       const project = unwrap(await api().projects.create(input))
-      set({ projects: [project, ...get().projects] })
+      loadVersion = ++loadCounter
+      set({ projects: [project, ...get().projects], loading: false })
       return project
     },
     async rename(id, name) {

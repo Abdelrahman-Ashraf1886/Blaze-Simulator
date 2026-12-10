@@ -147,6 +147,7 @@ export function createAssemblyStore(api: () => DesktopApi = getApi, opts: Assemb
             set({ loading: false, saveState: 'error', error: res.error.message })
           }
         } catch (e) {
+          if (get().projectId !== projectId) return
           set({ loading: false, saveState: 'error', error: (e as Error).message })
         }
       },

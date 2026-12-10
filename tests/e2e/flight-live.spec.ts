@@ -95,8 +95,12 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
 
   await page.getByRole('tab', { name: 'Setup', exact: true }).click()
   // A charge cut-off ends the run, and the end reason is shown (the keys are cleared, the source stops).
+  const start = page.getByTestId('flight-start')
+  await expect(start).toBeEnabled()
+  await start.focus()
   await page.getByTestId('flight-cutoff-type').selectOption('chargeMah')
-  await expect(page.getByTestId('flight-start')).toBeDisabled() // the new type's value is not entered yet
+  await expect(start).toBeDisabled() // the new type's value is not entered yet
+  await expect(start).toBeFocused()
   await commit(page, 'flight-cutoff-value', '1')
   await expect(page.getByTestId('flight-start')).toBeEnabled()
   await page.getByTestId('flight-start').click()

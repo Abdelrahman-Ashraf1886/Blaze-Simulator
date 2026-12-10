@@ -1,7 +1,7 @@
 import * as Popover from '@radix-ui/react-popover'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
-import type { ComponentProps } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 import { helpTipContent } from './help-tip'
 
@@ -36,19 +36,32 @@ export function Button({
   ...props
 }: ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean; disabledReason?: string | null }) {
   const classes = cn(buttonVariants({ variant, size }), className)
-  if (!asChild && disabledReason != null) {
-    return (
-      <Popover.Root>
-        <Popover.Trigger {...props} type="button" aria-disabled="true" title={disabledReason}
-          className={cn(classes, 'aria-disabled:opacity-40 aria-disabled:cursor-not-allowed')} />
+  const [open, setOpen] = useState(false)
+  const unavailable = !asChild && disabledReason != null
+  if (!unavailable && open) setOpen(false)
+
+  if (asChild) return <Slot {...{ className: classes, disabled, onClick, ...props }} />
+
+  return (
+    <Popover.Root open={open} onOpenChange={unavailable ? setOpen : undefined}>
+      <Popover.Trigger
+        data-state={unavailable ? (open ? 'open' : 'closed') : undefined}
+        {...props}
+        type={unavailable ? 'button' : props.type}
+        disabled={unavailable ? undefined : disabled}
+        onClick={unavailable ? undefined : onClick}
+        aria-disabled={unavailable ? true : props['aria-disabled']}
+        aria-haspopup={unavailable ? 'dialog' : props['aria-haspopup']}
+        aria-expanded={unavailable ? open : props['aria-expanded']}
+        title={unavailable ? disabledReason : props.title}
+        className={cn(classes, unavailable && 'aria-disabled:opacity-40 aria-disabled:cursor-not-allowed')} />
+      {unavailable && (
         <Popover.Portal>
           <Popover.Content aria-label="Why this is unavailable" className={helpTipContent()} sideOffset={5} collisionPadding={8}>
             {disabledReason}
           </Popover.Content>
         </Popover.Portal>
-      </Popover.Root>
-    )
-  }
-  const Comp = asChild ? Slot : 'button'
-  return <Comp className={classes} disabled={disabled} onClick={onClick} {...props} />
+      )}
+    </Popover.Root>
+  )
 }

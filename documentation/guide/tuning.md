@@ -1,6 +1,6 @@
 # Tuning and step tests
 
-1. Open **Tuning** and choose your project. Resolve the missing inputs under **Step test readiness**.
+1. Open **Tuning** for the current project, or switch projects with the sidebar select. Resolve the missing inputs under **Step test readiness**.
 2. Find the parameter you want to change. Check the **PX4 default**, unit, and documented range beside it. Choose **Save** to apply the edited values. Use a row's **Reset** to clear that override in the draft, or **Reset all to PX4 defaults** to clear the saved overrides. Some overrides only apply in the PX4 flight modes. [Tuning page](../../src/features/tuning/TuningPage.tsx#L76) · [Parameter controls](../../src/features/tuning/TuningPanel.tsx#L94) · [Flight mode warning](../../src/features/flight/FlightPage.tsx#L475)
 
 ![Tuning parameters and step test form](../screenshots/guide/tuning.png)

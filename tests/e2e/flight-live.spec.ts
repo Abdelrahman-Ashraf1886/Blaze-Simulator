@@ -222,6 +222,7 @@ test('a long checklist leaves the flight setup in view', async () => {
   await expect(summary).toHaveText(/^\d+ values missing before flight$/)
   await expect(checklist).not.toHaveAttribute('open', '')
   const tabs = page.getByRole('tablist')
+  expect(await tabs.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0)
   await expect.poll(() => tabs.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(300)
   await summary.click()
   await expect.poll(() => tabs.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(500)

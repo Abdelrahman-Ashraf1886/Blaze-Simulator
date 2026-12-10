@@ -94,7 +94,7 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
       </div>
       <Tabs value={tab} onValueChange={(value) => { if (isFlightPanelTab(value)) onTabChange(value) }}>
         <TabsList aria-label="Flight panel" className="gap-2 overflow-x-auto px-0.5">
-          {Object.entries(panelTabs).map(([value, label]) => <TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}
+          {Object.entries(panelTabs).map(([value, label]) => <TabsTrigger className="mb-0" key={value} value={value}>{label}</TabsTrigger>)}
         </TabsList>
         <TabsContent value="setup" className="space-y-3 pt-3">
           <div className="space-y-1 text-label text-fg-muted">

@@ -5,6 +5,8 @@ export async function createProject(page, name, frame = 'Quad X') {
     await page.getByLabel('Name').fill(name);
     await page.locator('label').filter({ hasText: frame }).click();
     await page.getByRole('button', { name: 'Create project' }).click();
+    await expect(page).toHaveURL(/#\/workshop\//)
+    await page.getByTestId('nav-/').click()
 }
 const library = (page) => page.getByTestId('part-library');
 export const commit = async (page, id, value) => {
@@ -18,7 +20,7 @@ export const commit = async (page, id, value) => {
  */
 export async function buildQuad(page, name, { environment }) {
     await page.evaluate(async () => {
-        const api = window.api;
+        const api = globalThis.api
         const all = (await api.components.list()).data;
         const byName = (n) => all.find((c) => c.name === n);
         await api.components.setFill(byName('MN3110 KV470').id, 'rotorInertia', { value: 150, unit: 'g·cm²', source: 'measured', condition: 'bifilar pendulum, bell and shaft' });

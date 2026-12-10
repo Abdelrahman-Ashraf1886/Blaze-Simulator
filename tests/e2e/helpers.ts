@@ -46,6 +46,8 @@ export async function createProject(page: Page, name: string, frame: 'Quad X' | 
   await page.getByLabel('Name').fill(name)
   await page.locator('label').filter({ hasText: frame }).click()
   await page.getByRole('button', { name: 'Create project' }).click()
+  await expect(page).toHaveURL(/#\/workshop\//)
+  await page.getByTestId('nav-/').click()
 }
 
 export const setZoom = (app: ElectronApplication, zoom: number) =>

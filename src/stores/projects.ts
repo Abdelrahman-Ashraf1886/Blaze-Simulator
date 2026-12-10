@@ -3,7 +3,7 @@ import type { CreateProjectInput, DesktopApi, Project } from '../../electron/ipc
 import { readPref, writePref } from '../lib/prefs'
 import { getApi, unwrap } from '../services/api'
 
-interface ProjectsState {
+export interface ProjectsState {
   projects: Project[]
   currentId: string | null
   setCurrent(id: string | null): void

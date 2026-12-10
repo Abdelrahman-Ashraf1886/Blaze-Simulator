@@ -33,8 +33,10 @@ async function openWorkshop(page: Page, name: string) {
 test('three.js loads only with the workshop; views and projections keep the build area framed', async () => {
   const { page } = await launch()
   const errors = trackErrors(page)
-  await createProject(page, 'Survey hex', 'Hex X')
+  // Creating a project opens the workshop, so look while still on the dashboard.
+  await expect(page.getByTestId('new-project')).toBeVisible()
   expect(await page.evaluate(() => (globalThis as { __THREE__?: string }).__THREE__ ?? null)).toBeNull()
+  await createProject(page, 'Survey hex', 'Hex X')
 
   await openWorkshop(page, 'Survey hex')
   expect(await page.evaluate(() => (globalThis as { __THREE__?: string }).__THREE__ ?? null)).not.toBeNull()

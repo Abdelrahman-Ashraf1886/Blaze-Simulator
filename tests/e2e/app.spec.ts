@@ -59,6 +59,8 @@ test('engine connects and projects persist across restarts', async () => {
   await page.locator('label').filter({ hasText: 'Hex X' }).click()
   await expect(page.getByRole('radio', { name: /Hex X/ })).toBeChecked()
   await page.getByRole('button', { name: 'Create project' }).click()
+  await expect(page).toHaveURL(/#\/workshop\//)
+  await page.getByTestId('nav-/').click()
   await expect(page.getByTestId('recent-projects').getByTestId('project-row')).toHaveCount(1)
   await expect(page.getByTestId('recent-projects')).toContainText('Hex X')
 
@@ -153,6 +155,8 @@ test('layout adapts to window size and zoom without horizontal overflow', async 
   await page.getByTestId('new-project').click()
   await page.getByLabel('Name').fill(projectName)
   await page.getByRole('button', { name: 'Create project' }).click()
+  await expect(page).toHaveURL(/#\/workshop\//)
+  await page.getByTestId('nav-/').click()
   await expect(page.getByTestId('recent-projects').getByTestId('project-row')).toHaveCount(1)
   const projectLink = page.getByTestId('recent-projects').getByRole('link', { name: projectName, exact: true })
   const projectId = (await projectLink.getAttribute('href'))!.split('/').at(-1)

@@ -37,6 +37,7 @@ import { SaveIndicator } from '../workshop/save-indicator'
 import { wiringParts } from '../workshop/wiring-input'
 import { CalculationsPanel } from './CalculationsPanel'
 import { addWire, applyAutoWire, movePort, placeNode, removeWire, updateWire } from './wiring-ops'
+import { useDocumentTitle } from '@/lib/use-document-title'
 
 /** Cable colours in the schematic, by port kind (sRGB; React Flow draws SVG). */
 const KIND_COLOR: Record<PortKind, string> = {
@@ -98,6 +99,7 @@ export default function ElectricalPage() {
 type Selection = { kind: 'wire'; id: string } | { kind: 'part'; id: string } | null
 
 function Designer({ project }: { project: Project }) {
+  useDocumentTitle(`${project.name} · Electrical Designer`)
   const doc = useAssembly((s) => (s.projectId === project.id ? s.doc : null))
   const undoLabel = useAssembly((s) => s.past.at(-1)?.label)
   const redoLabel = useAssembly((s) => s.future[0]?.label)

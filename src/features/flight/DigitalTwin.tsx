@@ -7,6 +7,7 @@ import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { toFlightFrame } from './EngineFlightSource'
 import { FlightViewport } from './FlightViewport'
 import type { FlightFrame, Vec3 } from './frame'
+import { useDocumentTitle } from '@/lib/use-document-title'
 
 const labels: Record<TwinFrame['mode'], string> = {
   'px4-sitl': 'PX4 SITL',
@@ -18,6 +19,7 @@ const labels: Record<TwinFrame['mode'], string> = {
 export function DigitalTwin({ projectId, name, doc, geo, idle, worldId, managedSitl, recordUnreal, onBack }: {
   projectId: string; name: string; doc: AssemblyDocument; geo: FrameGeometry; idle: FlightFrame; worldId?: TwinWorldId; managedSitl: boolean; recordUnreal: boolean; onBack: () => void | Promise<void>
 }) {
+  useDocumentTitle(`${name} · Flight Simulator`)
   const [view, setView] = useState<{ mode: TwinFrame['mode']; frame: FlightFrame; trail: Vec3[]; worldId?: TwinWorldId }>()
   const [receiving, setReceiving] = useState(false)
   const [error, setError] = useState<string>()

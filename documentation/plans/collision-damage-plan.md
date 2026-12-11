@@ -84,8 +84,9 @@ These shapes are fixed so the two tracks can build at the same time. Engine JSON
 is camelCase (serde), and the TypeScript types mirror it in
 `electron/ipc/contract.ts`.
 
-**Run request** (`flight.session.start` and `scenario.run`): an optional `damage`
-field, of type `DamageConfig | null`.
+**Run request:** an optional `damage` field, of type `DamageConfig | null`. It
+sits at the top level of `flight.session.start`'s parameters and in
+`scenario.run`'s `config`, beside the environment and ground effect.
 
 ```ts
 interface Sourced { value: number; source: 'measured' | 'stated' | 'calculated' | 'estimate'; low?: number; high?: number; note: string }
@@ -93,7 +94,7 @@ interface BladeStation { rM: number; areaM2: number; secondMomentM4: number; sec
 interface PropellerDamage { partId: string; motorIndex: number; blades: number; hubRadiusM: number; tipRadiusM: number; densityKgM3: Sourced; modulusPa: Sourced; strengthPa: Sourced; stations: BladeStation[] }
 interface ArmDamage { partId: string; motorIndex: number; rootM: [number, number, number]; tipM: [number, number, number]; secondMomentM4: number; sectionModulusM3: number; massKg: number; modulusPa: Sourced; strengthPa: Sourced }
 interface PartDamage { partId: string; holdingForceN: Sourced; contactStiffnessNPerM: Sourced; hazardForceN?: Sourced }
-interface EscDamage { motorIndex: number; stallSpeedRadPerS: Sourced; stallTimeS: Sourced; restartThrottle: Sourced; desyncDecelRadPerS2: Sourced }
+interface EscDamage { motorIndex: number; firmware: 'am32'; stallSpeedRadPerS: Sourced; stallBoostMax: Sourced; desyncDecelRadPerS2: Sourced; desyncThrottleFactor: Sourced }
 interface DamageConfig { propellers: PropellerDamage[]; arms: ArmDamage[]; parts: PartDamage[]; escs: EscDamage[] }
 ```
 
@@ -273,7 +274,7 @@ interface DetachedPose { partId: string; positionM: [number, number, number]; qu
 - Modify: `electron/ipc/component-fields.ts`:
   - propeller fields `bladeStations` (table), `flexuralStrength` and
     `elasticModulus`;
-  - ESC fields for stall speed, stall time and restart throttle;
+  - ESC fields for firmware, stall speed, stall boost and desync behaviour;
   - each field optional, with a help text naming what a missing value falls back
     to.
 - Modify: `database/seed/components.v1.json`: R0's values for the library's
@@ -324,15 +325,19 @@ interface DetachedPose { partId: string; positionM: [number, number, number]; qu
   - `pub fn imbalance_force(lost_mass: f64, centroid_r: f64, omega: f64) -> f64`:
     m·r·ω². Its direction is the rotor angle of the lost piece plus π, in the rotor
     plane, applied at the hub.
-  - ESC state machine `EscState { Running, Stalled { since_s }, Desynced }`:
-    - stall below `stallSpeedRadPerS` for `stallTimeS` while throttle > 0;
-    - restart when throttle ≤ `restartThrottle`;
-    - desync when the deceleration exceeds `desyncDecelRadPerS2`.
+  - ESC behaviour, following AM32 (R0): no cut-out.
+    - Below `stallSpeedRadPerS` with throttle > 0, the duty rises by up to
+      `stallBoostMax` (the stall-protection PID's output limit, as a duty fraction).
+    - A deceleration above `desyncDecelRadPerS2` is a desync: the duty is
+      multiplied by `desyncThrottleFactor` until the rotor is back above the stall
+      speed.
+    - Events: `motorStalled` when the boost first engages, `motorDesync` on a
+      desync, `motorRestarted` when the rotor is back above the stall speed.
   - Arm criterion:
     - F = v·√(m_eff·k), with k = 3EI/L³ and m_eff = 33/140·m_arm + motor and
       propeller mass;
-    - cracked when M/(σ·Z) exceeds 0.8, which is the matrix-cracking onset
-      fraction from R0, not a free choice;
+    - cracked when M/(σ·Z) exceeds R0's matrix-cracking onset fraction (0.6,
+      range 0.4–0.8, labelled estimate);
     - broken when it exceeds 1.
   - Part criterion: F = v·√(m_vehicle·k_contact) against `holdingForceN`, which
     loosens the part; above R0's tear-off ratio × holding force it detaches.
@@ -345,7 +350,7 @@ interface DetachedPose { partId: string; positionM: [number, number, number]; qu
   - `imu_sees_imbalance_at_rotor_frequency`: in a hover with one chipped blade,
     the accelerometer spectrum peaks at ω/2π within one FFT bin. The FFT is
     computed in the test.
-  - `stalled_motor_restarts_on_low_throttle`.
+  - `stall_boost_raises_duty_without_cutting` and `desync_lowers_duty_until_recovered`.
   - `arm_breaks_above_strength_only`.
 - [ ] **Step 2:** Implement.
 - [ ] **Step 3:** Run `cargo test`, the engine step-time benchmark

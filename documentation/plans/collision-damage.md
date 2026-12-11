@@ -140,7 +140,7 @@ estimate), and can be overridden per component.
 | Part | Criterion | Strength from |
 | --- | --- | --- |
 | Propeller blade | Impact model below. The blade fails at the first station whose bending moment exceeds σ·Z: an outer station means a chip, the root means the blade is lost. | CFRP or nylon flexural strength (datasheet), with sections from the Sculta blade or from chord and thickness |
-| Motor | No separate rule: the strike's braking torque enters the rotor's ω equation, so a rotor stops when braking exceeds motor torque, as in reality. The ESC's stall protection cuts a rotor held below a minimum speed for a set time, and restarts it when the throttle is lowered (labelled estimates of the Tekko32's AM32 behaviour). Lost sync is a deceleration above a labelled estimate. | Motor model already in the engine, ESC estimates |
+| Motor | No separate rule: the strike's braking torque enters the rotor's ω equation, so a rotor stops when braking exceeds motor torque, as in reality. The library's Tekko32 ESCs run AM32, whose source shows that stall protection never cuts the motor. Below a speed it raises the throttle (a PID on the commutation interval), and a lost sync lowers the throttle ([damage sources](../validation/damage-sources.md#esc-behaviour)). The model follows that: no cut-out, a labelled maximum boost below the stall speed, and a labelled throttle reduction on a desync, which is a deceleration above a labelled estimate. | Motor model already in the engine, ESC estimates |
 | Arm | Spring-mass impact at the contact (k = 3EI/L³, m_eff = 33/140 of the arm plus its motor and prop), and the root moment against σ·Z of the arm section. Cracked at the CFRP matrix-cracking onset fraction from the research: stiffness unchanged, flagged. Broken above full strength: the motor and prop detach. | Frame parameters, CFRP laminate strength |
 | Plate-mounted part | Spring-mass impact force with the part's contact stiffness, against the attachment's holding force: loosened, then detached above the researched tear-off ratio. | New per-part **Attachment** field from a closed set (screws, standoffs, strap, tape, press-fit), with a labelled holding force per method and per fastener count |
 | Battery | Crush force from the same impact model: a hazard is reported, mass unchanged | Estimate, labelled |
@@ -334,3 +334,11 @@ settled above, as Claude's call:
 - Claude reviews the research values.
 
 The user can overrule any of them.
+
+## Values and sources
+
+The cited values, their ranges and source classes (measured, stated, calculated,
+estimate) are in [`documentation/validation/damage-sources.md`](../validation/damage-sources.md).
+Solid sources cover CFRP and glass-nylon strength, the blade sections and four
+small-drone impact tests; fastener, battery, ESC threshold and contact-stiffness
+values are labelled estimates. Claude reviews them before package 4 uses them.

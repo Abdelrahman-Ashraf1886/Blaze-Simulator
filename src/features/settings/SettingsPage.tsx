@@ -3,12 +3,12 @@ import type {
   DatabaseBackup, DataOverview, DiagnosticsPreview, GraphicsCommand, GraphicsStatus, IpcResult,
 } from '../../../electron/ipc/contract'
 import { PageHeader } from '@/components/page-header'
-import { readPref, readRecordRuns, writeRecordRuns } from '@/lib/prefs'
+import { readPref, readRecordRuns, readSingleKeyShortcuts, writeRecordRuns, writeSingleKeyShortcuts } from '@/lib/prefs'
 import { getApi, unwrap } from '@/services/api'
 import { useSystem } from '@/stores/system'
 import { GraphicsSection } from './GraphicsSection'
 import {
-  AboutSection, DataSection, DatabaseCopiesSection, DiagnosticsSection, RecordingSection,
+  AboutSection, DataSection, DatabaseCopiesSection, DiagnosticsSection, RecordingSection, ShortcutsSection,
   errorText, useSettingsAction, type Feedback, type Load,
 } from './SettingsSections'
 import { getDrawingRenderer } from './drawing-renderer'
@@ -32,6 +32,7 @@ export function SettingsPage() {
   const [recordings, setRecordings] = useState<Load<number>>(null)
   const [backups, setBackups] = useState<Load<DatabaseBackup[]>>(null)
   const [includeDatabase, setIncludeDatabase] = useState(false)
+  const [singleKeys, setSingleKeys] = useState(readSingleKeyShortcuts)
   const [preview, setPreview] = useState<Load<DiagnosticsPreview>>(null)
   const diagnostics = useSettingsAction()
   const [recordRuns, setRecordRuns] = useState(readRecordRuns)
@@ -133,6 +134,7 @@ export function SettingsPage() {
           onRestart={() => void command({ action: 'restart' })}
         />
         <RecordingSection enabled={recordRuns} feedback={recordingFeedback} onChange={updateRecording} />
+        <ShortcutsSection enabled={singleKeys} onChange={(enabled) => { writeSingleKeyShortcuts(enabled); setSingleKeys(enabled) }} />
         <AboutSection app={app} engine={engine} error={systemError} />
       </div>
     </>

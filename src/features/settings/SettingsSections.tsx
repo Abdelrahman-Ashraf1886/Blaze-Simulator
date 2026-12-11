@@ -214,6 +214,17 @@ export function RecordingSection({ enabled, feedback, onChange }: {
   )
 }
 
+export function ShortcutsSection({ enabled, onChange }: { enabled: boolean; onChange: (enabled: boolean) => void }) {
+  return (
+    <Section title="Keyboard" className="max-w-prose space-y-2 text-body">
+      <Checkbox checked={enabled} onChange={(event) => onChange(event.target.checked)}>
+        Single-key workshop shortcuts
+      </Checkbox>
+      <p className="text-fg-muted">Letters and digits such as G (grid) and 1 (top view). Turn off if you use speech input. Ctrl shortcuts, Escape, Delete and the arrow keys still work.</p>
+    </Section>
+  )
+}
+
 export function AboutSection({ app, engine, error }: {
   app: SystemStatus['app'] | undefined
   engine: SystemStatus['engine'] | null

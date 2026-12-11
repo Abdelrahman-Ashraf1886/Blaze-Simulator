@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { VIEW_LABELS, type ViewPreset } from '@/three/views'
 import { useAssembly } from './assembly-store'
 import { SNAP_MM, useWorkshopView } from './view-store'
+import { useDocumentTitle } from '@/lib/use-document-title'
 
 export const PRESETS: ViewPreset[] = ['top', 'front', 'right', 'iso']
 
@@ -42,6 +43,7 @@ export function WorkshopToolbar({ project, leftOpen, rightOpen, toggleLeft, togg
   toggleRight: () => void
   saveImage: () => void
 }) {
+  useDocumentTitle(`${project.name} · Drone Workshop`)
   const view = useWorkshopView()
   const undo = useAssembly((s) => s.past.at(-1)?.label)
   const redo = useAssembly((s) => s.future[0]?.label)

@@ -7,7 +7,7 @@ import { unitsOf, type Unit } from '@/domain/units'
 import { SOURCE_LABELS } from './spec-format'
 
 const control =
-  'h-7 min-w-0 rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2 text-label text-fg hover:border-fg-subtle/70 focus:border-accent focus:outline-none'
+  'h-7 min-w-0 rounded-[var(--radius-sm)] border border-field-line bg-chrome px-2 text-label text-fg hover:border-fg-subtle focus:border-accent focus:outline-none'
 
 /**
  * Inline editor for a value the user enters for one quantity or integer field: a

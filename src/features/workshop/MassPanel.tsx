@@ -185,7 +185,7 @@ function ToleranceField({ tolerance }: { tolerance: number }) {
       <label htmlFor="balance-tolerance" className="text-label text-fg-muted" title="A motor whose hover share exceeds the mean by more than this is flagged">
         Max over mean
       </label>
-      <div className={cn('flex h-7 w-[80px] items-center rounded-[var(--radius-sm)] border bg-chrome pr-2', error ? 'border-fault' : 'border-line-strong')}>
+      <div className={cn('flex h-7 w-[80px] items-center rounded-[var(--radius-sm)] border bg-chrome pr-2', error ? 'border-fault' : 'border-field-line')}>
         <input
           id="balance-tolerance"
           data-testid="balance-tolerance"

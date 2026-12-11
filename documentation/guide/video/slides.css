@@ -8,7 +8,7 @@
 --color-line-strong:oklch(0.37 0.008 255);
 --color-fg:oklch(0.94 0.003 255);
 --color-fg-muted:oklch(0.74 0.006 255);
---color-fg-subtle:oklch(0.61 0.008 255);
+--color-fg-subtle:oklch(0.65 0.008 255);
 --color-accent:oklch(0.82 0.11 205);
 --color-accent-fg:oklch(0.2 0.03 215);
 --color-setpoint:oklch(from magenta 0.82 0.15 h);

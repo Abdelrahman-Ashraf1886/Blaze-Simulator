@@ -154,6 +154,30 @@ test('auto-wire a hex, then move the GPS onto the telemetry port: a port conflic
   await expect(page.getByTestId('wire-length')).toHaveValue('150')
 })
 
+test('a single wire can be added from the keyboard', async () => {
+  const { page } = await launch()
+  const errors = trackErrors(page)
+  await createProject(page, 'Keyboard wire', 'Hex X')
+  await buildHex(page, 'Keyboard wire')
+  await page.getByTestId('nav-/electrical').click()
+  await expect(wireRows(page)).toHaveCount(0)
+
+  const connect = page.getByTestId('add-wire-connect')
+  await expect(connect).toHaveAttribute('aria-disabled', 'true')
+  await page.getByTestId('add-wire-from').selectOption({ label: 'Battery 1 · Power out (Power)' })
+  // Only ports of the same kind on other parts are offered.
+  await expect(page.getByTestId('add-wire-to').locator('option', { hasText: 'Telem1' })).toHaveCount(0)
+  await page.getByTestId('add-wire-to').selectOption({ label: 'Power module · Power in (Power)' })
+  await connect.focus()
+  await page.keyboard.press('Enter')
+
+  await expect(wireRows(page)).toHaveCount(1)
+  await expect(wireRows(page)).toContainText('Battery 1 · Power out → Power module · Power in')
+  await expect(page.getByTestId('add-wire-from')).toHaveValue('')
+  await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved')
+  expect(errors).toEqual([])
+})
+
 test('a second auto-wire asks before replacing the wiring', async () => {
   const { page } = await launch()
   await createProject(page, 'Rewire quad')
@@ -194,7 +218,8 @@ test('calculations: a hex at maximum current overloads the PM02; cable drops fol
   await expect(page.getByTestId('calc-cable')).toHaveCount(7)
 
   // Battery → PM: 12 AWG, 150 mm → R = 1.5632 mΩ; 126 A → ΔV = 197.0 mV.
-  await page.getByTestId('calc-cable').filter({ hasText: 'Battery 1 → Power module' }).click()
+  // Selected from the keyboard: the cable name is a button.
+  await page.getByTestId('calc-cable').filter({ hasText: 'Battery 1 → Power module' }).getByRole('button').press('Enter')
   await page.getByTestId('wire-gauge').fill('12')
   await page.getByTestId('wire-gauge').press('Enter')
   await page.getByTestId('wire-length').fill('150')

@@ -61,7 +61,7 @@ export function FlightToolbar({ projectId, running, paused, ended, engineError, 
       </ToolbarGroup>
       <ToolbarGroup role="group" aria-label="External" className="ml-auto">
         {sitl && <Button size="sm" disabled={sitl.starting} disabledReason={sitl.reason} onClick={sitl.onStart}>{sitl.starting ? 'Starting SITL…' : 'SITL'}</Button>}
-        {recordUnreal && <label className="flex items-center gap-1.5">
+        {recordUnreal && <label className="flex min-h-6 items-center gap-1.5">
           <input type="checkbox" checked={recordUnreal.checked} disabled={sitl?.starting}
             onChange={(event) => recordUnreal.onChange(event.target.checked)} /> Record SITL RGB and depth
         </label>}

@@ -194,7 +194,8 @@ test('calculations: a hex at maximum current overloads the PM02; cable drops fol
   await expect(page.getByTestId('calc-cable')).toHaveCount(7)
 
   // Battery → PM: 12 AWG, 150 mm → R = 1.5632 mΩ; 126 A → ΔV = 197.0 mV.
-  await page.getByTestId('calc-cable').filter({ hasText: 'Battery 1 → Power module' }).click()
+  // Selected from the keyboard: the cable name is a button.
+  await page.getByTestId('calc-cable').filter({ hasText: 'Battery 1 → Power module' }).getByRole('button').press('Enter')
   await page.getByTestId('wire-gauge').fill('12')
   await page.getByTestId('wire-gauge').press('Enter')
   await page.getByTestId('wire-length').fill('150')

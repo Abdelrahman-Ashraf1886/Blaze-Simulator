@@ -205,8 +205,18 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                     const w = byWire.get(c.wireId)
                     return (
                       <tr key={c.wireId} data-testid="calc-cable" className="cursor-pointer border-b border-line/60 hover:bg-hover/50" onClick={() => onSelectWire(c.wireId)}>
-                        <td className="max-w-[240px] truncate py-1 pr-2 text-fg-muted">
-                          {name(c.from.partId)} → {name(c.to.partId)}
+                        <td className="max-w-[240px] truncate py-1 pr-2">
+                          <button
+                            type="button"
+                            className="max-w-full truncate text-left text-fg-muted hover:text-fg"
+                            onClick={(e) => {
+                              // The row's own click would select the wire a second time.
+                              e.stopPropagation()
+                              onSelectWire(c.wireId)
+                            }}
+                          >
+                            {name(c.from.partId)} → {name(c.to.partId)}
+                          </button>
                         </td>
                         <td className="num pr-2 text-right text-fg-subtle">{w?.gaugeAwg != null && w.lengthMm != null ? `${w.gaugeAwg} AWG · ${w.lengthMm} mm` : 'not set'}</td>
                         <td className="text-right">

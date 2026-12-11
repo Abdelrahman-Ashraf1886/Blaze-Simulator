@@ -1,17 +1,19 @@
 # Development log
 
-## 2026-12-11 — Accessibility quick fixes
+## 2026-12-11 — Accessibility fixes
 
-The [accessibility audit](../.ui-design/audits/full-app_20261211_020748.md) checked the app against WCAG 2.1 AA. This branch fixes its five quick issues.
+The [accessibility audit](../.ui-design/audits/full-app_20261211_020748.md) checked the app against WCAG 2.1 AA. This branch fixes all ten of its issues.
 
 - Saving is announced to screen readers: "All changes saved" politely, "Could not save" and "Changed elsewhere" at once. The Projects note stays mounted, so export and import are announced too.
 - Subtle text is brighter (`fg-subtle` 0.61 to 0.65) and reaches 5.0:1 on hovered rows, up from 4.28:1.
 - The workshop's resize handles have names and a wider focus bar. Help buttons are 24 px.
 - Headings no longer skip levels on the flight page.
+- The Electrical Designer has an "Add a wire" section, so a single wire can be made from the keyboard. Power-cable rows in the calculations are buttons.
+- Form fields have a `field-line` border token at 3:1 or more. Checkbox labels are at least 24 px tall.
+- The window title names the page and project, for example "Title quad · Drone Workshop · Blaze UAV".
+- Settings › Keyboard can turn off the workshop's letter and digit shortcuts (WCAG 2.1.4). They stay on by default.
 
-Checks on 2026-12-11. Typecheck clean. The workshop, parts, electrical, flight, project and data-safety e2e tests pass. `parts.spec.ts` failed once when run with the others and passed twice on its own, as before. The audit's runtime scan is clean on all 19 views.
-
-Still open from the audit: drawing a single wire by keyboard, cable rows, field border contrast, single-key shortcuts, window titles and checkbox size.
+Checks on 2026-12-11. Typecheck clean. Lint: the same 25 errors in the guide's PDF and video scripts. Unit 1068 of 1070: `ipc.test.ts` (request channels) fails as before, and `recording-format` timed out under load and passes on its own. e2e: 85 passed, 4 skipped, none failed, including the new `titles`, `shortcuts-setting` and keyboard-wire tests. The audit's runtime scan is clean on all 19 views.
 
 ## 2026-12-11 — UI review fixes
 

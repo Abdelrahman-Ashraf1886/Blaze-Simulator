@@ -329,7 +329,7 @@ function Workshop({ project }: { project: Project }) {
         >
           <ProjectPanel project={project} geo={geo} doc={doc} />
         </Panel>
-        <Separator className="w-px bg-line outline-none hover:bg-accent/70 focus-visible:bg-accent" />
+        <Separator aria-label="Resize project panel" className="relative w-px bg-line outline-none hover:bg-accent/70 focus-visible:bg-accent focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:-inset-x-[2px] focus-visible:after:bg-accent" />
         <Panel id="viewport" minSize="320px">
           <div
             className="relative h-full w-full"
@@ -392,7 +392,7 @@ function Workshop({ project }: { project: Project }) {
             )}
           </div>
         </Panel>
-        <Separator className="w-px bg-line outline-none hover:bg-accent/70 focus-visible:bg-accent" />
+        <Separator aria-label="Resize view panel" className="relative w-px bg-line outline-none hover:bg-accent/70 focus-visible:bg-accent focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:-inset-x-[2px] focus-visible:after:bg-accent" />
         <Panel
           id="view"
           panelRef={rightRef}

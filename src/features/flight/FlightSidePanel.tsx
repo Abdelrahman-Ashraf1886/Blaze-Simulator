@@ -131,7 +131,8 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
             <span>This run <span className="num">{bytes(recording.runBytes)}</span></span>
             <span>On disk <span className="num">{bytes(recording.totalBytes)}</span></span>
           </div>
-          {tab === 'recording' && <LiveGraphs {...recording.graphs} />}
+          {/* The graph cards title themselves with h3. */}
+          {tab === 'recording' && <><h2 className="sr-only">Live graphs</h2><LiveGraphs {...recording.graphs} /></>}
         </TabsContent>
         <TabsContent value="debug" className="pt-3"><DebugPanel {...debug} /></TabsContent>
       </Tabs>

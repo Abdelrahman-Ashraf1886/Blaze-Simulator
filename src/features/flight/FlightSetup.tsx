@@ -101,8 +101,8 @@ export function FlightBlockerChecklist({ projectId, blockers, onFlightField }: {
       <div className="relative max-h-56 overflow-y-auto">
         {groupBlockers(blockers).map(({ place, items }) => (
           <section key={place}>
-            <h4 className="mt-2 text-caption text-fg-muted">{place}</h4>
-            <ul className="border-t border-line">
+            <p className="mt-2 text-caption text-fg-muted">{place}</p>
+            <ul aria-label={place} className="border-t border-line">
               {items.map(({ id, label, detail, link }) => {
                 const body = (
                   <>

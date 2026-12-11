@@ -1,5 +1,18 @@
 # Development log
 
+## 2026-12-11 — Accessibility quick fixes
+
+The [accessibility audit](../.ui-design/audits/full-app_20261211_020748.md) checked the app against WCAG 2.1 AA. This branch fixes its five quick issues.
+
+- Saving is announced to screen readers: "All changes saved" politely, "Could not save" and "Changed elsewhere" at once. The Projects note stays mounted, so export and import are announced too.
+- Subtle text is brighter (`fg-subtle` 0.61 to 0.65) and reaches 5.0:1 on hovered rows, up from 4.28:1.
+- The workshop's resize handles have names and a wider focus bar. Help buttons are 24 px.
+- Headings no longer skip levels on the flight page.
+
+Checks on 2026-12-11. Typecheck clean. The workshop, parts, electrical, flight, project and data-safety e2e tests pass. `parts.spec.ts` failed once when run with the others and passed twice on its own, as before. The audit's runtime scan is clean on all 19 views.
+
+Still open from the audit: drawing a single wire by keyboard, cable rows, field border contrast, single-key shortcuts, window titles and checkbox size.
+
 ## 2026-12-11 — UI review fixes
 
 The [UI review](../.ui-design/reviews/full-ui_20261210_174500.md) found 8 major and several minor issues. This branch fixes the 8 major issues and minor issues 9, 10 and 12, following the [plan](plans/ui-review-fixes.md).

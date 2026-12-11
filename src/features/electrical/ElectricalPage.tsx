@@ -227,6 +227,7 @@ function Designer({ project }: { project: Project }) {
           )}
           {doc && selection?.kind === 'part' && <PartPorts part={index.part(selection.id)} wires={wires} index={index} onSelectWire={selectWire} />}
           {doc && geo && <Diagnostics doc={doc} geo={geo} onSelect={selectPart} />}
+          {doc && <AddWire parts={parts} index={index} />}
           <Section title="Wires" count={wires.length}>
             <WireList wires={wires} index={index} selected={selection?.kind === 'wire' ? selection.id : null} onSelect={selectWire} />
           </Section>
@@ -444,6 +445,59 @@ function PortCell({ port, side, used }: { port?: Port; side: 'left' | 'right'; u
 }
 
 // ---- Side panel --------------------------------------------------------------------------------------------
+
+/** The keyboard route to a single wire. The schematic connects ports only by dragging (WCAG 2.1.1). */
+function AddWire({ parts, index }: { parts: WiringPart[]; index: PortIndex }) {
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const end = (key: string) => {
+    if (!key) return null
+    const [partId, portId] = JSON.parse(key) as [string, string]
+    const part = index.part(partId)
+    const port = part && index.port({ partId, port: portId })
+    return part && port ? { part, port } : null
+  }
+  const a = end(from)
+  const b = end(to)
+  const pair = a && b && canConnect(a, b) ? { a, b } : null
+  const options = (keep: (part: WiringPart, port: Port) => boolean) =>
+    parts.flatMap((part) =>
+      index.ports(part.id).filter((port) => keep(part, port)).map((port) => (
+        <option key={`${part.id}:${port.id}`} value={JSON.stringify([part.id, port.id])}>
+          {index.label({ partId: part.id, port: port.id })} ({PORT_KIND_LABELS[port.kind]})
+        </option>
+      )),
+    )
+  const connect = () => {
+    if (!pair) return
+    const { a, b } = pair
+    edit(`Connect ${a.part.name} ${a.port.label} to ${b.part.name} ${b.port.label}`, (d) =>
+      addWire(d, { partId: a.part.id, port: a.port.id }, { partId: b.part.id, port: b.port.id }),
+    )
+    setFrom('')
+    setTo('')
+  }
+  return (
+    <Section title="Add a wire" testId="add-wire">
+      <div className="space-y-2">
+        <Select aria-label="From port" data-testid="add-wire-from" className="w-full" value={from}
+          onChange={(e) => { setFrom(e.target.value); setTo('') }}>
+          <option value="">From port…</option>
+          {options(() => true)}
+        </Select>
+        <Select aria-label="To port" data-testid="add-wire-to" className="w-full" value={to} disabled={!a}
+          onChange={(e) => setTo(e.target.value)}>
+          <option value="">To port…</option>
+          {a && options((part, port) => canConnect(a, { part, port }))}
+        </Select>
+        <Button size="sm" data-testid="add-wire-connect" onClick={connect}
+          disabledReason={pair ? null : 'Choose two ports of the same kind on different parts.'}>
+          Connect
+        </Button>
+      </div>
+    </Section>
+  )
+}
 
 function WireList({ wires, index, selected, onSelect }: { wires: Wire[]; index: PortIndex; selected: string | null; onSelect: (id: string) => void }) {
   if (wires.length === 0) return <p className="border-t border-line py-3 text-label text-fg-subtle">No wires. Use Auto-wire, or drag from one port to another.</p>

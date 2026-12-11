@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import {
   CAMERA_FOV_DEG,
   MODEL_UNITS,
@@ -28,6 +28,7 @@ import {
   type PartAttachment,
   type PartKind,
   type PartShape,
+  type ValueSource,
 } from '../../../electron/ipc/contract'
 import { NumberField, numberParser } from '@/components/number-field'
 import { Section } from '@/components/section'
@@ -48,6 +49,7 @@ import {
   subtreeIds,
   toEulerDeg,
   updatePart,
+  type AssetBounds,
   type AttachTarget,
 } from './assembly-ops'
 import { useAssembly } from './assembly-store'
@@ -78,6 +80,8 @@ import { addPlaced, attachPlaced, editSize } from './place-actions'
 export { useComponentIndex }
 const shapeOfFor = (components: ComponentIndex) => (p: AssemblyPart) => effectiveShape(p, components)
 import { InertiaEditor } from './InertiaEditor'
+import { damageConfig } from './damage-input'
+import { partCrashSurvival, VALUE_SOURCE_LABELS } from '../flight/damage-notes'
 import { useWorkshopView, type Selection } from './view-store'
 
 const KIND_ICON: Record<PartKind, LucideIcon> = {
@@ -544,6 +548,8 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
         <LinkedSpecs part={part} component={components[part.componentId]!} set={set} />
       )}
 
+      <CrashSurvival doc={doc} geo={geo} part={part} components={components} assets={assets} />
+
       <Section title="Inertia" collapsible persistKey="workshop.inspector.inertia" className="mt-2">
         <InertiaEditor part={part} components={components} />
       </Section>
@@ -934,6 +940,95 @@ const LAYER_LABELS: Record<SpecLayer, string> = {
   instance: 'Override on this part',
   catalog: 'Library gap-fill',
   manufacturer: 'Component',
+}
+
+const SOURCE_CLASS_TONE: Record<ValueSource, string> = {
+  measured: 'border-ok/40 text-ok',
+  stated: 'border-line-strong text-fg-muted',
+  calculated: 'border-accent/40 text-accent',
+  estimate: 'border-warn/40 text-warn',
+}
+
+function CrashSurvival({
+  doc,
+  geo,
+  part,
+  components,
+  assets,
+}: {
+  doc: AssemblyDocument
+  geo: FrameGeometry
+  part: AssemblyPart
+  components: ComponentIndex
+  assets: AssetBounds
+}) {
+  const { config } = useMemo(() => damageConfig(doc, geo, components, assets), [doc, geo, components, assets])
+  const motorIndex = useMemo(() => {
+    if (part.kind !== 'motor' || part.parentId !== null || !part.mountId) return undefined
+    const idx = geo.motors.findIndex((m) => m.id === part.mountId)
+    return idx >= 0 ? idx : undefined
+  }, [part.kind, part.parentId, part.mountId, geo.motors])
+  const escIndex = useMemo(() => {
+    if (part.kind !== 'esc' || !part.mountId?.startsWith('arm-')) return undefined
+    const n = Number(part.mountId.slice(4))
+    return Number.isInteger(n) && n >= 1 ? n - 1 : undefined
+  }, [part.kind, part.mountId])
+  const limits = useMemo(
+    () => partCrashSurvival(part, config, { motorIndex, escIndex }),
+    [part, config, motorIndex, escIndex],
+  )
+  if (limits.length === 0) return null
+  const estimateCount = limits.filter((l) => l.source === 'estimate').length
+  const summary = estimateCount > 0
+    ? `${estimateCount} estimate${estimateCount === 1 ? '' : 's'}`
+    : `${limits.length} limit${limits.length === 1 ? '' : 's'}`
+  return (
+    <Section
+      title="Crash survival"
+      collapsible
+      persistKey="workshop.inspector.crash-survival"
+      className="mt-2"
+      testId="part-crash-survival"
+      summary={<span className={estimateCount > 0 ? 'text-warn' : 'text-fg-muted'}>{summary}</span>}
+      actions={
+        <HelpTip topic="Crash survival">
+          Thresholds sent to the damage model for this part, with each value&apos;s source class (measured, stated, calculated or estimate).
+        </HelpTip>
+      }
+    >
+      <div className="border-t border-line">
+        {limits.map((limit) => (
+          <div key={limit.id} className="border-b border-line/60 py-1.5" data-testid={`crash-limit-${limit.id}`} data-source={limit.source}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-label text-fg-muted">{limit.label}</span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <span className="num text-label text-fg">{limit.value}</span>
+                <span className={cn('rounded-[2px] border px-1 py-px text-caption', SOURCE_CLASS_TONE[limit.source])}>
+                  {VALUE_SOURCE_LABELS[limit.source]}
+                </span>
+                <SourceTip field={limit.label}>
+                  <p>Source class: {VALUE_SOURCE_LABELS[limit.source]}</p>
+                  {limit.range && <p className="num">Range: {limit.range}</p>}
+                  <p>{limit.note}</p>
+                </SourceTip>
+              </div>
+            </div>
+            {limit.range && <p className="num text-right text-caption text-fg-subtle">Range {limit.range}</p>}
+          </div>
+        ))}
+        {(part.kind === 'propeller' || part.kind === 'esc') && (
+          <p className="pt-1.5 text-caption text-fg-subtle">
+            Override strength or ESC values in Specifications above, or in the Components library, to enter measured values.
+          </p>
+        )}
+        {part.kind !== 'motor' && part.kind !== 'propeller' && part.kind !== 'esc' && (
+          <p className="pt-1.5 text-caption text-fg-subtle">
+            Change Attachment and Fasteners above to update loosening and detachment limits.
+          </p>
+        )}
+      </div>
+    </Section>
+  )
 }
 
 /**

@@ -7,7 +7,7 @@
  * last diagnostic becomes one `FlightFrame`, so subscribers see at most one frame per animation frame, never
  * the 1 kHz step stream.
  */
-import type { DesktopApi, FlightStartInput, FlightStepInput, FlightStepResult, RecordingProgress } from '../../../electron/ipc/contract'
+import type { DamageEvent, DesktopApi, DetachedPose, FlightStartInput, FlightStepInput, FlightStepResult, RecordingProgress } from '../../../electron/ipc/contract'
 import type { FlightSessionStartParams } from '../../../electron/main/engine/protocol'
 import { flightTiming } from './flight-timing'
 import type { AxisVector, FlightFrame, FlightSource, SetpointProvider, Vec3 } from './frame'
@@ -44,7 +44,15 @@ const RAD_PER_S_PER_RPM = (2 * Math.PI) / 60
  * The ONE place the engine's camelCase diagnostic becomes a `FlightFrame`. Conversions only: rpm to rad/s,
  * coulombs to mAh (1 mAh = 3.6 C), vectors to axis objects; the total thrust is the sum of the motors'.
  */
-export function toFlightFrame(d: Diagnostic, endReason: EndReason, contacts: readonly EngineContact[], requestedMode?: FlightStepInput['setpoint']['mode']): FlightFrame {
+export function toFlightFrame(
+  d: Diagnostic,
+  endReason: EndReason,
+  contacts: readonly EngineContact[],
+  requestedMode?: FlightStepInput['setpoint']['mode'],
+  damage?: readonly DamageEvent[],
+  damageDropped?: number,
+  detached?: readonly DetachedPose[],
+): FlightFrame {
   const loop = d.flightLoop
   const variance = loop?.hoverThrust.variance
   return {
@@ -99,6 +107,9 @@ export function toFlightFrame(d: Diagnostic, endReason: EndReason, contacts: rea
     } : null,
     ended: endReason,
     contacts: contacts.map((c) => ({ part: c.partId, object: c.with, startS: c.startS, endS: c.endS })),
+    ...(damage?.length ? { damage: [...damage] } : {}),
+    ...(damageDropped ? { damageDropped } : {}),
+    ...(detached?.length ? { detached: [...detached] } : {}),
   }
 }
 
@@ -169,6 +180,8 @@ export class EngineFlightSource implements FlightSource {
   private cancelFrame: (() => void) | null = null
   private clockResetAt: number | null = null
   private contacts = new Map<string, EngineContact>()
+  private damage: DamageEvent[] = []
+  private damageDropped = 0
   private readonly now: () => number
   private readonly schedule: (callback: () => void) => () => void
 
@@ -195,6 +208,8 @@ export class EngineFlightSource implements FlightSource {
   start(setpoint: () => ReturnType<SetpointProvider> | null) {
     this.stop()
     this.contacts.clear()
+    this.damage = []
+    this.damageDropped = 0
     const owner = {}
     this.owner = owner
     engineOwners.set(this.api, owner)
@@ -304,7 +319,17 @@ export class EngineFlightSource implements FlightSource {
               this.reportRecording(result.data)
               reportSamples(result.data.samples)
               for (const c of result.data.contacts) this.contacts.set(`${c.partId}|${c.with}|${c.startS}`, c)
-              this.publish(generation, toFlightFrame(result.data.diagnostic, result.data.endReason, [...this.contacts.values()], command.mode))
+              if (result.data.damage?.length) this.damage.push(...result.data.damage)
+              if (result.data.damageDropped) this.damageDropped += result.data.damageDropped
+              this.publish(generation, toFlightFrame(
+                result.data.diagnostic,
+                result.data.endReason,
+                [...this.contacts.values()],
+                command.mode,
+                this.damage,
+                this.damageDropped,
+                result.data.detached,
+              ))
               // A cut-off ended the run: sources stop themselves after publishing an ended frame.
               if (result.data.endReason !== null) return this.stop()
             }

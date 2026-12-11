@@ -22,6 +22,7 @@ import { NO_DEVICES, type DeviceHandle } from '../input/gamepads'
 import { LIVE_CAPACITY, LIVE_WINDOW_S } from '../telemetry/LiveGraphs'
 import { useLiveTelemetry } from '../telemetry/use-live-telemetry'
 import { endReason } from './DebugPanel'
+import { partNameMap } from './damage-notes'
 import { EngineFlightSource, idleFrame } from './EngineFlightSource'
 import { FlightProject, type FlightBuild } from './FlightProject'
 import { FlightToolbar, FlightRunStrip } from './FlightToolbar'
@@ -369,6 +370,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     sticksRegion.current?.focus()
   }
   const findings = useMemo(() => runChecks(checkInput(doc, geo, components)), [doc, geo, components])
+  const partNames = useMemo(() => partNameMap(doc, geo.arms.length), [doc, geo.arms.length])
   const thrust = useMemo(() => assemblyThrust(doc, geo, components, mass, conditions).indicator, [doc, geo, components, mass, conditions])
   const indicators = {
     'Unbalanced mass': massIndicator(mass, tolerance),
@@ -478,7 +480,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             onSensorChange: (key, checked) => setAutopilotSensorOverrides((previous) => ({ ...previous, [key]: checked })) }}
           recording={{ enabled: recordRuns, runBytes, totalBytes, graphs: { source: liveTelemetry.source, needsNewFlight: running && !samplesEnabled },
             onChange: (enabled) => { writeRecordRuns(enabled); setRecordRuns(enabled) } }}
-          debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode) }}
+          debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode), partNames }}
+          partNames={partNames}
           alerts={{ engineBlock, landingWarning, startingSitl, sitlError, localUnrealError, recordingError, exportError, tuningError, runSensorMode,
             loadingTuning: tuning === null, unsupported: tuning?.unsupported,
             onRetryTuning: () => { setTuningError(null); setTuningAttempt(tuningAttempt + 1) } }} />

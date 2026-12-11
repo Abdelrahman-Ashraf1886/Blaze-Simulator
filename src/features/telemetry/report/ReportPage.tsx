@@ -11,6 +11,7 @@ import { ReportConditions, ReportModelLimits } from './ReportConditions'
 import { Facts, Value, quantity, reportNumber } from './ReportFacts'
 import { ReportGraphs } from './ReportGraphs'
 import { ReportMetrics } from './ReportMetrics'
+import { damageLimitRows, damageReportRows, impactReportRows, reportPartNames } from '../../flight/damage-notes'
 import './report.css'
 
 function ReportSection({ title, children }: { title: string; children: ReactNode }) {
@@ -55,10 +56,120 @@ function ReportController({ recorded }: { recorded: ReportData['recorded'] }) {
   </>
 }
 
+function vehiclePartList(value: unknown): { partId: string }[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((entry) =>
+    entry && typeof entry === 'object' && typeof (entry as { partId?: unknown }).partId === 'string'
+      ? [{ partId: (entry as { partId: string }).partId }]
+      : [],
+  )
+}
+
+function ReportCollisionsAndDamage({ data }: { data: ReportData }) {
+  const contacts = data.contacts ?? []
+  const damage = data.damage ?? []
+  const { recorded } = data
+  const damageConfig = recorded.damageConfig
+  const vehicle = recorded.vehicle
+  const motors = vehiclePartList(vehicle?.motors)
+  const parts = vehiclePartList(vehicle?.parts)
+  const totalMassKg = typeof vehicle?.totalMassKg === 'number' ? vehicle.totalMassKg : undefined
+  const names = reportPartNames({ motors, parts }, damageConfig)
+  const motorIndices = new Map<string, number>()
+  motors.forEach((m, i) => motorIndices.set(m.partId, i))
+  for (const prop of damageConfig?.propellers ?? []) motorIndices.set(prop.partId, prop.motorIndex)
+  for (const arm of damageConfig?.arms ?? []) motorIndices.set(arm.partId, arm.motorIndex)
+
+  const impacts = impactReportRows(contacts, damage, names, totalMassKg)
+  const events = damageReportRows(damage, damageConfig, names, motorIndices)
+  const limits = damageLimitRows(damageConfig, names)
+
+  return (
+    <div data-testid="report-collisions-damage">
+      {impacts.length > 0 && (
+        <table className="report-table" data-testid="report-impacts">
+          <caption>Impacts</caption>
+          <thead>
+            <tr>
+              {['Part', 'Partner', 'Time', 'Speed', 'Impulse', 'Energy lost', 'Peak g', 'Result'].map((col) => (
+                <th key={col} scope="col">{col}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {impacts.map((row, index) => (
+              <tr key={`${row.part}-${row.partner}-${row.time}-${index}`}>
+                <th scope="row">{row.part}</th>
+                <td>{row.partner}</td>
+                <td className="num">{row.time}</td>
+                <td className="num">{row.speed}</td>
+                <td className="num">{row.impulse}</td>
+                <td className="num">{row.energyLost}</td>
+                <td className="num">{row.peakG}</td>
+                <td>{row.result}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {events.length > 0 && (
+        <table className="report-table" data-testid="report-damage-events">
+          <caption>Damage events</caption>
+          <thead>
+            <tr>
+              {['Time', 'Part', 'Partner', 'Event', 'Load', 'Limit', 'Limit source'].map((col) => (
+                <th key={col} scope="col">{col}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {events.map((row, index) => (
+              <tr key={`${row.time}-${row.part}-${index}`}>
+                <th scope="row" className="num">{row.time}</th>
+                <td>{row.part}</td>
+                <td>{row.partner}</td>
+                <td>{row.note}</td>
+                <td className="num">{row.load}</td>
+                <td className="num">{row.limit}</td>
+                <td title={row.limitNote || undefined}>{row.limitSource}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {limits.length > 0 && (
+        <table className="report-table" data-testid="report-damage-limits">
+          <caption>Limit sources</caption>
+          <thead>
+            <tr>
+              {['Part', 'Limit', 'Value', 'Range', 'Source', 'Note'].map((col) => (
+                <th key={col} scope="col">{col}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {limits.map((row, index) => (
+              <tr key={`${row.part}-${row.limit}-${index}`}>
+                <th scope="row">{row.part}</th>
+                <td>{row.limit}</td>
+                <td className="num">{row.value}</td>
+                <td className="num">{row.range ?? '—'}</td>
+                <td>{row.source}</td>
+                <td className="report-muted">{row.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  )
+}
+
 export function FlightReport({ data, actions, printStatus }: { data: ReportData; actions?: ReactNode; printStatus?: string }) {
   const { summary, recorded, metrics, graphs, notices } = data
   const { header, end } = summary
   const scenarioReport = recorded.scenarioReport
+  const hasCollisionsOrDamage = (data.contacts?.length ?? 0) > 0 || (data.damage?.length ?? 0) > 0
   const title = header?.title || 'Flight report'
   return (
     <>
@@ -108,6 +219,10 @@ export function FlightReport({ data, actions, printStatus }: { data: ReportData;
         <ReportSection title="Metrics">
           <ReportMetrics metrics={metrics} />
         </ReportSection>
+
+        {hasCollisionsOrDamage && <ReportSection title="Collisions and damage">
+          <ReportCollisionsAndDamage data={data} />
+        </ReportSection>}
 
         {header?.kind === 'scenario' && <ReportSection title="Engine scenario report">
           {scenarioReport

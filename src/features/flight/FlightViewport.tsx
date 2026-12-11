@@ -1,9 +1,9 @@
 import '@/three/setup'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { GizmoHelper, GizmoViewport, Html, Line } from '@react-three/drei'
-import { Suspense, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import { DoubleSide, Quaternion, Vector3, type Group, type Mesh } from 'three'
-import type { AssemblyDocument, AssemblyPart, Spin } from '../../../electron/ipc/contract'
+import { Edges, GizmoHelper, GizmoViewport, Html, Line } from '@react-three/drei'
+import { Suspense, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { DoubleSide, Plane, Quaternion, Vector3, type Group, type Material, type Mesh } from 'three'
+import type { AssemblyDocument, AssemblyPart, DetachedPose, Spin } from '../../../electron/ipc/contract'
 import type { FrameGeometry } from '@/three/frame-geometry'
 import { FrameModel } from '../workshop/FrameModel'
 import { PartsModel } from '../workshop/PartsModel'
@@ -14,12 +14,13 @@ import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { TwinWorldScene } from './TwinWorldScene'
 import { useComponentIndex } from '../workshop/component-index'
 import { linkedComponent, type ComponentIndex } from '../workshop/links'
-import { catalogModelFor } from '@/three/catalog'
+import { catalogModelFor, catalogScaleX } from '@/three/catalog'
 import { CatalogModel } from '@/three/catalog/CatalogModel'
 import { PropellerModel } from '@/three/part-models'
 import { toSI, type Unit } from '@/domain/units'
 import { FlightTimingProbe, flightTiming } from './flight-timing'
 import { frameToPose, windArrow, type FlightFrame, type Vec3 } from './frame'
+import { viewportDamageState, type PropellerClipState, type ViewportDamageState } from './damage-notes'
 import { integrateRotorAngle, ROTOR_BLUR_THRESHOLD_RADPS, rotorIsBlurred } from './rotor-spin'
 import { readPref, writePref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
@@ -34,17 +35,146 @@ const readCameraSettings = (mode: ExteriorMode, starting: CameraSettings) =>
   cameraSettingsFromPref(readPref<unknown>(cameraPrefKey(mode), null), starting)
 const worldOverview = { distanceM: 26, heightM: 25, fovDeg: 55 }
 
-function FlightParts({ frame, doc, geo, hiddenCameraId }: {
-  frame: FlightFrame; doc: AssemblyDocument; geo: FrameGeometry; hiddenCameraId?: string
+const DAMAGE_OUTLINE_COLOR = { fault: '#e0605a', warn: '#d9a03f' } as const
+
+function FlightParts({ frame, doc, geo, hiddenCameraId, damageState }: {
+  frame: FlightFrame; doc: AssemblyDocument; geo: FrameGeometry; hiddenCameraId?: string; damageState: ViewportDamageState
 }) {
   const components = useComponentIndex()
   const assets = useAssets((s) => s.assets)
   const models = useMemo(() => flightRotorModels(doc, geo, components, assets), [doc, geo, components, assets])
-  const stationary = useMemo(() => hiddenCameraId
-    ? hideCameraPart(models.stationary, geo, hiddenCameraId) : models.stationary, [models.stationary, geo, hiddenCameraId])
+  const stationary = useMemo(() => {
+    let next = hiddenCameraId ? hideCameraPart(models.stationary, geo, hiddenCameraId) : models.stationary
+    if (damageState.detachedById.size > 0) {
+      next = { ...next, parts: next.parts.filter((p) => !damageState.detachedById.has(p.id)) }
+    }
+    return next
+  }, [models.stationary, geo, hiddenCameraId, damageState.detachedById])
+  const activeRotors = useMemo(
+    () => damageState.detachedById.size > 0
+      ? models.rotors.filter((r) => !damageState.detachedById.has(r.prop.id)
+        && (r.prop.parentId === null || !damageState.detachedById.has(r.prop.parentId)))
+      : models.rotors,
+    [models.rotors, damageState.detachedById],
+  )
   return <>
     <PartsModel doc={stationary} geo={geo} editable={false} />
-    {models.rotors.map((rotor) => <SpinningPropeller key={rotor.prop.id} rotor={rotor} frame={frame} geo={geo} />)}
+    {activeRotors.map((rotor) => {
+      const stalled = damageState.stalledMotorIndices.has(rotor.motorIndex)
+        || damageState.stalledPartIds.has(rotor.prop.id)
+        || (rotor.prop.parentId !== null && damageState.stalledPartIds.has(rotor.prop.parentId))
+      return <SpinningPropeller key={rotor.prop.id} rotor={rotor} frame={frame} geo={geo}
+        stalled={stalled} clip={damageState.propellerClip.get(rotor.prop.id)} />
+    })}
+    {damageState.damagedSeverity.size > 0 && (
+      <DamagedOutlines doc={doc} geo={geo} assets={assets} damageState={damageState} />
+    )}
+  </>
+}
+
+function DamagedOutlines({ doc, geo, assets, damageState }: {
+  doc: AssemblyDocument; geo: FrameGeometry; assets: AssetBounds; damageState: ViewportDamageState
+}) {
+  const items = useMemo(() => {
+    const out: ({ key: string; color: string; kind: 'box'; position: Vec3; quaternion: [number, number, number, number]; size: [number, number, number] }
+      | { key: string; color: string; kind: 'cylinder'; position: Vec3; quaternion: [number, number, number, number]; radius: number; height: number })[] = []
+    for (const [partId, severity] of damageState.damagedSeverity) {
+      if (damageState.detachedById.has(partId)) continue
+      const color = DAMAGE_OUTLINE_COLOR[severity]
+      const armMatch = /^frame:arm-(\d+)$/.exec(partId)
+      if (armMatch) {
+        const arm = geo.arms[Number(armMatch[1]) - 1]
+        if (arm) {
+          const half = arm.angle / 2
+          out.push({
+            key: partId,
+            color,
+            kind: 'box',
+            position: [...arm.center] as Vec3,
+            quaternion: [0, 0, Math.sin(half), Math.cos(half)],
+            size: [arm.length, doc.frame.armWidth, doc.frame.armThickness],
+          })
+        }
+        continue
+      }
+      const part = doc.parts.find((p) => p.id === partId)
+      if (!part) continue
+      const pos = new Vector3()
+      const quat = new Quaternion()
+      worldMatrix(doc, geo, part.id).decompose(pos, quat, new Vector3())
+      const position: Vec3 = [pos.x, pos.y, pos.z]
+      const quaternion: [number, number, number, number] = [quat.x, quat.y, quat.z, quat.w]
+      if (part.shape.type === 'box') {
+        out.push({ key: partId, color, kind: 'box', position, quaternion, size: part.shape.size })
+      } else if (part.shape.type === 'cylinder') {
+        out.push({ key: partId, color, kind: 'cylinder', position, quaternion, radius: part.shape.radius, height: part.shape.height })
+      } else {
+        const extent = shapeExtent(part.shape, assets) ?? [0.04, 0.04, 0.02]
+        out.push({ key: partId, color, kind: 'box', position, quaternion, size: [...extent] as [number, number, number] })
+      }
+    }
+    return out
+  }, [doc, geo, assets, damageState.damagedSeverity, damageState.detachedById])
+
+  return <>
+    {items.map((item) => item.kind === 'cylinder' ? (
+      <group key={item.key} position={item.position} quaternion={item.quaternion}>
+        <mesh rotation-x={Math.PI / 2}>
+          <cylinderGeometry args={[item.radius, item.radius, item.height, 32]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          <Edges color={item.color} threshold={30} />
+        </mesh>
+      </group>
+    ) : (
+      <mesh key={item.key} position={item.position} quaternion={item.quaternion}>
+        <boxGeometry args={item.size} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        <Edges color={item.color} />
+      </mesh>
+    ))}
+  </>
+}
+
+function DetachedParts({ doc, geo, detached }: {
+  doc?: AssemblyDocument; geo?: FrameGeometry; detached: readonly DetachedPose[]
+}) {
+  const partDocs = useMemo(() => {
+    const map = new Map<string, AssemblyDocument>()
+    if (!doc) return map
+    for (const part of doc.parts) {
+      map.set(part.id, {
+        ...doc,
+        parts: [{ ...part, parentId: null, mountId: null, position: [0, 0, 0], rotation: [0, 0, 0, 1] }],
+      })
+    }
+    return map
+  }, [doc])
+
+  return <>
+    {detached.map((pose) => {
+      const partDoc = partDocs.get(pose.partId)
+      if (partDoc && geo) {
+        return (
+          <group key={pose.partId} position={pose.positionM} quaternion={pose.quaternion} raycast={() => null}>
+            <Suspense fallback={null}>
+              <PartsModel doc={partDoc} geo={geo} editable={false} />
+            </Suspense>
+          </group>
+        )
+      }
+      const armMatch = /^frame:arm-(\d+)$/.exec(pose.partId)
+      const arm = armMatch && geo ? geo.arms[Number(armMatch[1]) - 1] : undefined
+      const size: [number, number, number] = arm && doc
+        ? [arm.length, doc.frame.armWidth, doc.frame.armThickness]
+        : [0.04, 0.04, 0.02]
+      return (
+        <mesh key={pose.partId} position={pose.positionM} quaternion={pose.quaternion} raycast={() => null}>
+          <boxGeometry args={size} />
+          <meshStandardMaterial color="#2f343b" roughness={0.7} metalness={0.15} />
+          <Edges color={DAMAGE_OUTLINE_COLOR.fault} />
+        </mesh>
+      )
+    })}
   </>
 }
 
@@ -108,21 +238,83 @@ interface Rotor {
   childrenDoc: AssemblyDocument
 }
 
-function SpinningPropeller({ rotor, frame, geo }: { rotor: Rotor; frame: FlightFrame; geo: FrameGeometry }) {
+function SpinningPropeller({ rotor, frame, geo, stalled, clip }: {
+  rotor: Rotor; frame: FlightFrame; geo: FrameGeometry; stalled: boolean; clip?: PropellerClipState
+}) {
   const rotation = useRef<Group>(null)
   const blades = useRef<Group>(null)
   const disc = useRef<Mesh>(null)
   const angle = useRef(0)
   const previousTime = useRef(frame.timeS)
+  const clipPlane = useMemo(() => new Plane(), [])
+  const localNormal = useMemo(() => new Vector3(), [])
+  const localPoint = useMemo(() => new Vector3(), [])
+  const worldNormal = useMemo(() => new Vector3(), [])
+  const worldPoint = useMemo(() => new Vector3(), [])
+  const clonedMaterials = useRef<Map<Mesh, { original: Material | Material[]; cloned: Material[] }>>(new Map())
+
+  const destroyed = clip?.destroyed ?? false
+  const clipRadiusM = !destroyed && clip && clip.clipRadiusM !== null
+    ? (clip.clipRadiusM > 0 ? clip.clipRadiusM : (rotor.radius ?? 0) * 0.12)
+    : null
+  const bladeIndex = clip?.bladeIndex ?? 0
+
+  useEffect(() => {
+    if (clipRadiusM !== null) return
+    const map = clonedMaterials.current
+    for (const [mesh, entry] of map) {
+      mesh.material = entry.original
+      for (const m of entry.cloned) m.dispose()
+    }
+    map.clear()
+  }, [clipRadiusM])
+
+  useEffect(() => {
+    const map = clonedMaterials.current
+    return () => {
+      for (const [mesh, entry] of map) {
+        mesh.material = entry.original
+        for (const m of entry.cloned) m.dispose()
+      }
+      map.clear()
+    }
+  }, [])
+
   useFrame((_, dtS) => {
     if (frame.timeS < previousTime.current) angle.current = 0
     previousTime.current = frame.timeS
-    const omega = frame.motors[rotor.motorIndex]?.omegaRadps ?? 0
+    const omega = stalled || destroyed ? 0 : (frame.motors[rotor.motorIndex]?.omegaRadps ?? 0)
     angle.current = integrateRotorAngle(angle.current, omega, dtS, rotor.spin)
     rotation.current?.quaternion.setFromAxisAngle(rotor.axis, angle.current)
-    const blurred = rotor.radius !== null && rotorIsBlurred(omega, dtS, rotor.blades)
-    if (blades.current) blades.current.visible = !blurred
+    const blurred = !stalled && !destroyed && clipRadiusM === null && rotor.radius !== null && rotorIsBlurred(omega, dtS, rotor.blades)
+    if (blades.current) blades.current.visible = !destroyed && !blurred
     if (disc.current) disc.current.visible = blurred
+    if (clipRadiusM !== null && blades.current) {
+      const scaleX = catalogScaleX(rotor.spin)
+      const bladeTheta = (bladeIndex / Math.max(1, rotor.blades)) * Math.PI * 2
+      const dirX = -scaleX * Math.sin(bladeTheta)
+      const dirY = Math.cos(bladeTheta)
+      localNormal.set(-dirX, -dirY, 0)
+      localPoint.set(dirX * clipRadiusM, dirY * clipRadiusM, 0)
+      blades.current.updateWorldMatrix(true, false)
+      worldNormal.copy(localNormal).transformDirection(blades.current.matrixWorld)
+      worldPoint.copy(localPoint).applyMatrix4(blades.current.matrixWorld)
+      clipPlane.setFromNormalAndCoplanarPoint(worldNormal, worldPoint)
+      blades.current.traverse((obj) => {
+        const mesh = obj as Mesh
+        if (!mesh.isMesh || clonedMaterials.current.has(mesh)) return
+        const original = mesh.material
+        const list = Array.isArray(original) ? original : [original]
+        const cloned = list.map((mat) => {
+          const copy = mat.clone()
+          copy.clippingPlanes = [clipPlane]
+          copy.clipShadows = true
+          return copy
+        })
+        clonedMaterials.current.set(mesh, { original, cloned })
+        mesh.material = Array.isArray(original) ? cloned : cloned[0]!
+      })
+    }
   })
   const { componentId, shape } = rotor.prop
   const catalog = shape.type === 'cylinder' ? catalogModelFor(componentId, shape) : null
@@ -173,6 +365,7 @@ export const propellerBlurHint = `Propeller motion blur: translucent discs at â‰
 
 export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail, worldId, liveOverlay }: ViewportProps) {
   const pose = frameToPose(frame)
+  const damageState = useMemo(() => viewportDamageState(frame.damage, frame.detached), [frame.damage, frame.detached])
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const follow = useMemo(() => replay?.follow ?? followSettings(geo!), [geo, replay])
   const starting = startingCameraSettings(follow)
@@ -230,7 +423,8 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
         setPrefs({ ...prefs, [entry]: next })
       }} />}
       <div className="pointer-events-none relative min-h-[240px] flex-1" aria-label="Z-up flight view" data-testid="flight-viewport" data-camera={activeMode}>
-        <Canvas camera={cameraOptions} dpr={[1, 2]} fallback={<p className="p-4 text-warn">WebGL is unavailable. Flight diagnostics remain available.</p>}>
+        <Canvas camera={cameraOptions} dpr={[1, 2]} onCreated={({ gl }) => { gl.localClippingEnabled = true }}
+          fallback={<p className="p-4 text-warn">WebGL is unavailable. Flight diagnostics remain available.</p>}>
           {!replay && flightTiming && <FlightTimingProbe timing={flightTiming} frame={frame} />}
           <color attach="background" args={[world?.skyColor ?? '#101215']} />
           {world && <fog attach="fog" args={[world.skyColor, 32, 170]} />}
@@ -247,11 +441,12 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
                 {replay?.model}
                 {doc && geo && <>
                   <FrameModel geo={geo} params={doc.frame} />
-                  <FlightParts frame={frame} doc={doc} geo={geo} hiddenCameraId={activeMode === 'FPV' ? part?.id : undefined} />
+                  <FlightParts frame={frame} doc={doc} geo={geo} hiddenCameraId={activeMode === 'FPV' ? part?.id : undefined} damageState={damageState} />
                 </>}
               </Suspense>
             </group>
           </group>
+          {frame.detached && frame.detached.length > 0 && <DetachedParts doc={doc} geo={geo} detached={frame.detached} />}
           <mesh position={pose.comWorld} renderOrder={10}>
             <sphereGeometry args={[0.012, 16, 12]} />
             <meshBasicMaterial color="#d9a03f" depthTest={false} />

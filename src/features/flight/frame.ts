@@ -1,5 +1,5 @@
 /** Renderer boundary for Part B. SI units; right-handed +X forward, +Y left, +Z up. */
-import type { FlightStepInput, FlightStepResult } from '../../../electron/ipc/contract'
+import type { DamageEvent, DetachedPose, FlightStepInput, FlightStepResult } from '../../../electron/ipc/contract'
 
 export type Vec3 = [number, number, number]
 export type Quat = [number, number, number, number]
@@ -44,6 +44,9 @@ export interface FlightFrame {
   }) | null
   ended: 'voltageCutoff' | 'chargeCutoff' | null
   contacts: { part: string; object: string; startS: number; endS: number | null }[]
+  damage?: DamageEvent[]
+  damageDropped?: number
+  detached?: DetachedPose[]
 }
 
 export interface FlightSetpoint {

@@ -17,6 +17,7 @@ import { Segmented, SegmentButton } from '@/components/ui/toolbar'
 import { HelpTip } from '@/components/ui/help-tip'
 import { cn, formatTimestamp } from '@/lib/utils'
 import { registerTestHook } from '@/lib/test-hooks'
+import { readSingleKeyShortcuts } from '@/lib/prefs'
 import { useProjects } from '@/stores/projects'
 import { buildFrame, type FrameGeometry } from '@/three/frame-geometry'
 import { VIEW_LABELS } from '@/three/views'
@@ -271,6 +272,8 @@ function Workshop({ project }: { project: Project }) {
         e.preventDefault()
         return
       }
+      // A printable key with no modifier is a single-character shortcut, which Settings can turn off.
+      if (e.key.length === 1 && !readSingleKeyShortcuts()) return
       const s = useWorkshopView.getState()
       const preset = PRESETS[Number(e.key) - 1]
       if (preset) s.viewFrom(preset)

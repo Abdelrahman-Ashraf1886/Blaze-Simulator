@@ -77,6 +77,16 @@ export function writeRecordRuns(enabled: boolean): void {
   writePref('record-runs', enabled)
 }
 
+// WCAG 2.1.4: speech-input users can turn off single-character workshop shortcuts. On by default.
+export function readSingleKeyShortcuts(): boolean {
+  const saved = readPref<unknown>('workshop.singleKeyShortcuts', true)
+  return typeof saved === 'boolean' ? saved : true
+}
+
+export function writeSingleKeyShortcuts(enabled: boolean): void {
+  writePref('workshop.singleKeyShortcuts', enabled)
+}
+
 const telemetryLayoutKey = 'telemetry.layout'
 
 export function readTelemetryLayout(): TelemetryLayout | undefined {

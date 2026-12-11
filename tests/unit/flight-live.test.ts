@@ -48,6 +48,9 @@ import { mapPx4Sticks, mapSticks } from '../../src/features/flight/sticks'
 import type { AssemblyDocument, FrameParams } from '../../electron/ipc/contract'
 import { buildFrame } from '../../src/three/frame-geometry'
 
+/** Impact fields of an engine contact event; these tests only read the part and time. */
+const hit = { normalSpeedMps: 0, tangentialSpeedMps: 0, impulseNs: 0, energyLostJ: 0, pointM: [0, 0, 0] as [number, number, number], normalWorld: [0, 0, 1] as [number, number, number] }
+
 // The 4.7 test quad (engine-core's test motor, not a catalogue part): 1 kg on 0.15 m arms, as the sidecar tests fly it.
 const A = 0.15
 const mount = (id: string, x: number, y: number, spin: 'cw' | 'ccw') => ({ partId: id, position: [x, y, 0], thrustAxis: [0, 0, 1], spin })
@@ -99,7 +102,7 @@ const stepResult = (over: Partial<FlightStepResult> = {}, diag: Record<string, u
 describe('the response adapter', () => {
   it('maps the engine diagnostic and contacts to a FlightFrame', () => {
     const d = FlightDiagnosticSchema.parse(diagnostic())
-    const frame = toFlightFrame(d, null, [{ partId: 'frame', with: 'obstacle:wall', startS: 0.01, endS: null }, { partId: 'leg-1', with: 'ground', startS: 0, endS: 0.5 }])
+    const frame = toFlightFrame(d, null, [{ partId: 'frame', with: 'obstacle:wall', startS: 0.01, endS: null, ...hit }, { partId: 'leg-1', with: 'ground', startS: 0, endS: 0.5, ...hit }])
     const rad = (rpm: number) => rpm * ((2 * Math.PI) / 60)
     expect(frame).toEqual({
       timeS: 0.016,
@@ -369,9 +372,9 @@ describe('EngineFlightSource', () => {
   it('accumulates contacts across steps, by part, object and start time', async () => {
     let n = 0
     const lists = [
-      [{ partId: 'frame', with: 'ground', startS: 0, endS: null }],
+      [{ partId: 'frame', with: 'ground', startS: 0, endS: null, ...hit }],
       [],
-      [{ partId: 'frame', with: 'ground', startS: 0, endS: 0.4 }, { partId: 'frame', with: 'obstacle:wall', startS: 0.4, endS: null }],
+      [{ partId: 'frame', with: 'ground', startS: 0, endS: 0.4, ...hit }, { partId: 'frame', with: 'obstacle:wall', startS: 0.4, endS: null, ...hit }],
     ]
     const h = harness(() => ok(stepResult({ contacts: lists[n++]! })))
     h.source.start(() => mapSticks(new Set()))

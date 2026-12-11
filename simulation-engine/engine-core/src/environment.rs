@@ -497,6 +497,14 @@ impl Object {
 }
 
 /// One contact between a vehicle part and the environment.
+///
+/// Impact kinematics and energetics (Goldstein, *Classical Mechanics*, 3rd ed., §5.1):
+/// - contact-point velocity on the rigid body: `v_P = v_CoM + ω × (r_P − r_CoM)`,
+///   taken at first contact against the fixed environment object;
+/// - `normal_speed_mps = max(0, −v_P · n)` and `tangential_speed_mps = |v_P − (v_P · n) n|`,
+///   with `n` (`normal_world`) the outward unit normal from the environment toward the part;
+/// - `impulse_ns` sums rapier's solved normal contact impulses over the event;
+/// - `energy_lost_j = T_start − T_end`, from rigid-body kinetic energy `T = ½ m |v_CoM|² + ½ ωᵀ I ω`.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ContactEvent {
@@ -506,6 +514,75 @@ pub struct ContactEvent {
     pub start_s: f64,
     /// None: still touching at the end of the run.
     pub end_s: Option<f64>,
+    pub normal_speed_mps: f64,
+    pub tangential_speed_mps: f64,
+    pub impulse_ns: f64,
+    pub energy_lost_j: f64,
+    pub point_m: [f64; 3],
+    pub normal_world: [f64; 3],
+}
+
+/// Rigid-body motion of the vehicle sampled before and after `PhysicsWorld::step`.
+#[derive(Debug, Clone, Copy)]
+pub struct BodyStep {
+    pub com_m: Vector,
+    pub linear_velocity_mps: Vector,
+    pub angular_velocity_radps: Vector,
+    pub kinetic_energy_before_j: f64,
+    pub kinetic_energy_after_j: f64,
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+struct OpenContact {
+    start_s: f64,
+    normal_speed_mps: f64,
+    tangential_speed_mps: f64,
+    impulse_ns: f64,
+    kinetic_energy_start_j: f64,
+    point_m: [f64; 3],
+    normal_world: [f64; 3],
+}
+
+#[derive(Debug, Clone, Copy)]
+struct StepSample {
+    touching: bool,
+    impulse_ns: f64,
+    rank: (bool, f64),
+    arm: Vector,
+    normal: Vector,
+}
+
+fn clean_zero(x: f64) -> f64 {
+    if x == 0.0 { 0.0 } else { x }
+}
+
+fn clean_vec3(v: Vector) -> [f64; 3] {
+    [clean_zero(v.x), clean_zero(v.y), clean_zero(v.z)]
+}
+
+fn better_contact(candidate: (bool, f64), current: (bool, f64)) -> bool {
+    match (candidate.0, current.0) {
+        (true, false) => true,
+        (false, true) => false,
+        _ => candidate.1 > current.1,
+    }
+}
+
+fn new_open_contact(sample: &StepSample, motion: &BodyStep, start_s: f64) -> OpenContact {
+    let point = motion.com_m + sample.arm;
+    let velocity = motion.linear_velocity_mps + motion.angular_velocity_radps.cross(sample.arm);
+    let vn = velocity.dot(sample.normal);
+    let normal_speed_mps = clean_zero((-vn).max(0.0));
+    let tangential_speed_mps = clean_zero((velocity - sample.normal * vn).length());
+    OpenContact {
+        start_s,
+        normal_speed_mps,
+        tangential_speed_mps,
+        impulse_ns: sample.impulse_ns,
+        kinetic_energy_start_j: motion.kinetic_energy_before_j,
+        point_m: clean_vec3(point),
+        normal_world: clean_vec3(sample.normal),
+    }
 }
 
 /// The environment inserted into a world, and the running contact log.
@@ -515,7 +592,11 @@ pub struct Placed {
     objects: Vec<(ColliderHandle, Object, Option<Terrain>)>,
     /// Part index → part id (collider user_data is the index, see `Vehicle::build_body`).
     part_ids: Vec<String>,
-    open: BTreeMap<(usize, Object), f64>,
+    open: BTreeMap<(usize, Object), OpenContact>,
+    /// Speculative contact impulse applied in the step before the narrow phase
+    /// sees `dist <= ALLOWED_LINEAR_ERROR_M`.
+    pending: BTreeMap<(usize, Object), OpenContact>,
+    last_kinetic_energy_j: f64,
     events: Vec<ContactEvent>,
     dropped: u64,
 }
@@ -649,7 +730,15 @@ impl Placed {
             let h = world.colliders.insert_with_parent(with(o.shape.collider(), &o.surface), body, &mut world.bodies);
             objects.push((h, Object::Obstacle(o.id.clone()), None));
         }
-        Placed { objects, part_ids, open: BTreeMap::new(), events: Vec::new(), dropped: 0 }
+        Placed {
+            objects,
+            part_ids,
+            open: BTreeMap::new(),
+            pending: BTreeMap::new(),
+            last_kinetic_energy_j: 0.0,
+            events: Vec::new(),
+            dropped: 0,
+        }
     }
 
     pub(crate) fn height_below(&self, x_m: f64, y_m: f64) -> Option<f64> {
@@ -736,10 +825,35 @@ impl Placed {
 
     /// Updates the contact log after a step; `time_s` is the time at its start,
     /// the state the step's narrow phase saw.
-    pub fn record(&mut self, world: &PhysicsWorld, time_s: f64) {
-        let mut touching: Vec<(usize, Object)> = Vec::new();
+    pub fn record(&mut self, world: &PhysicsWorld, vehicle: RigidBodyHandle, motion: BodyStep, time_s: f64) {
+        let mut active: BTreeMap<(usize, Object), StepSample> = BTreeMap::new();
         for pair in world.narrow_phase.contact_pairs() {
-            if !pair.manifolds().iter().any(|m| m.points.iter().any(|p| p.dist <= ALLOWED_LINEAR_ERROR_M)) {
+            let touching = pair
+                .manifolds()
+                .iter()
+                .any(|m| m.points.iter().any(|p| p.dist <= ALLOWED_LINEAR_ERROR_M));
+            let mut step_impulse = 0.0_f64;
+            let mut best: Option<(bool, f64, Vector, Vector)> = None;
+            for m in pair.solver_manifolds() {
+                let dynamic_first = m.data.rigid_body1 == Some(vehicle);
+                let normal = if dynamic_first { -m.data.normal } else { m.data.normal };
+                for c in &m.data.solver_contacts {
+                    let id = c.contact_indices()[0] as usize;
+                    let data = &m.points[id].data;
+                    let imp = data.impulse.max(0.0);
+                    step_impulse += imp;
+                    let arm = if dynamic_first { data.solver_dp1 } else { data.solver_dp2 };
+                    let rank = (imp > 0.0, if imp > 0.0 { imp } else { -c.dist });
+                    let take = match best {
+                        None => true,
+                        Some((had_imp, best_score, _, _)) => better_contact(rank, (had_imp, best_score)),
+                    };
+                    if take {
+                        best = Some((rank.0, rank.1, arm, normal));
+                    }
+                }
+            }
+            if !touching && step_impulse == 0.0 {
                 continue;
             }
             let (a, b) = (pair.collider1, pair.collider2);
@@ -749,26 +863,83 @@ impl Placed {
                 (None, Some(o)) => (a, o),
                 _ => continue,
             };
-            touching.push((world.colliders[part].user_data as usize, object.clone()));
+            let rank = best.map_or((false, f64::NEG_INFINITY), |(has_imp, score, _, _)| (has_imp, score));
+            let (arm, normal) = match best {
+                Some((_, _, arm, normal)) => (arm, normal),
+                None => {
+                    let normal = pair.manifolds().first().map_or(Vector::Z, |m| {
+                        if m.data.rigid_body1 == Some(vehicle) { -m.data.normal } else { m.data.normal }
+                    });
+                    (Vector::ZERO, normal)
+                }
+            };
+            active
+                .entry((world.colliders[part].user_data as usize, object.clone()))
+                .and_modify(|s| {
+                    s.touching |= touching;
+                    s.impulse_ns += step_impulse;
+                    if better_contact(rank, s.rank) {
+                        s.rank = rank;
+                        s.arm = arm;
+                        s.normal = normal;
+                    }
+                })
+                .or_insert(StepSample { touching, impulse_ns: step_impulse, rank, arm, normal });
         }
-        touching.sort();
-        touching.dedup();
-        for key in &touching {
-            self.open.entry(key.clone()).or_insert(time_s);
-        }
-        let ended: Vec<(usize, Object)> = self.open.keys().filter(|k| touching.binary_search(k).is_err()).cloned().collect();
+        let ended: Vec<(usize, Object)> = self
+            .open
+            .keys()
+            .filter(|k| !matches!(active.get(*k), Some(s) if s.touching))
+            .cloned()
+            .collect();
         for key in ended {
-            let start = self.open.remove(&key).expect("listed above");
-            self.push(&key, start, Some(time_s));
+            let contact = self.open.remove(&key).expect("listed above");
+            let energy_lost_j = clean_zero(contact.kinetic_energy_start_j - motion.kinetic_energy_before_j);
+            self.push(&key, contact, Some(time_s), energy_lost_j);
         }
+        self.pending.retain(|k, _| active.contains_key(k));
+        for (key, sample) in &active {
+            if sample.touching {
+                if let Some(open) = self.open.get_mut(key) {
+                    open.impulse_ns += sample.impulse_ns;
+                } else if let Some(mut pending) = self.pending.remove(key) {
+                    pending.start_s = time_s;
+                    pending.impulse_ns += sample.impulse_ns;
+                    self.open.insert(key.clone(), pending);
+                } else {
+                    self.open.insert(key.clone(), new_open_contact(sample, &motion, time_s));
+                }
+            } else {
+                self.pending
+                    .entry(key.clone())
+                    .and_modify(|p| p.impulse_ns += sample.impulse_ns)
+                    .or_insert_with(|| new_open_contact(sample, &motion, time_s));
+            }
+        }
+        self.last_kinetic_energy_j = motion.kinetic_energy_after_j;
     }
 
-    fn push(&mut self, (part, object): &(usize, Object), start_s: f64, end_s: Option<f64>) {
+    fn push(&mut self, (part, object): &(usize, Object), contact: OpenContact, end_s: Option<f64>, energy_lost_j: f64) {
         if self.events.len() >= MAX_CONTACT_EVENTS {
             self.dropped += 1;
             return;
         }
-        self.events.push(ContactEvent { part_id: self.part_ids[*part].clone(), with: object.label(), start_s, end_s });
+        self.events.push(self.build_event(*part, object, contact, end_s, energy_lost_j));
+    }
+
+    fn build_event(&self, part: usize, object: &Object, contact: OpenContact, end_s: Option<f64>, energy_lost_j: f64) -> ContactEvent {
+        ContactEvent {
+            part_id: self.part_ids[part].clone(),
+            with: object.label(),
+            start_s: contact.start_s,
+            end_s,
+            normal_speed_mps: contact.normal_speed_mps,
+            tangential_speed_mps: contact.tangential_speed_mps,
+            impulse_ns: contact.impulse_ns,
+            energy_lost_j,
+            point_m: contact.point_m,
+            normal_world: contact.normal_world,
+        }
     }
 
     pub fn touching_ground(&self) -> bool {
@@ -779,12 +950,13 @@ impl Placed {
     pub fn events(&self) -> (Vec<ContactEvent>, u64) {
         let mut all = self.events.clone();
         let mut dropped = self.dropped;
-        for (key, &start) in &self.open {
+        for (key, contact) in &self.open {
             if all.len() >= MAX_CONTACT_EVENTS {
                 dropped += 1;
                 continue;
             }
-            all.push(ContactEvent { part_id: self.part_ids[key.0].clone(), with: key.1.label(), start_s: start, end_s: None });
+            let energy_lost_j = clean_zero(contact.kinetic_energy_start_j - self.last_kinetic_energy_j);
+            all.push(self.build_event(key.0, &key.1, *contact, None, energy_lost_j));
         }
         all.sort_by(|a, b| a.start_s.total_cmp(&b.start_s).then_with(|| a.part_id.cmp(&b.part_id)).then_with(|| a.with.cmp(&b.with)));
         (all, dropped)

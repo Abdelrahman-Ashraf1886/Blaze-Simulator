@@ -258,6 +258,9 @@ export const PART_KINDS = [
 ] as const
 export type PartKind = (typeof PART_KINDS)[number]
 
+export const PART_ATTACHMENTS = ['screws', 'standoffs', 'strap', 'tape', 'pressFit'] as const
+export type PartAttachment = (typeof PART_ATTACHMENTS)[number]
+
 /** Length unit of an imported model's coordinates (glTF specifies metres; many exporters ignore that). */
 export const MODEL_UNITS = ['m', 'mm', 'in'] as const
 export type ModelUnits = (typeof MODEL_UNITS)[number]
@@ -357,6 +360,10 @@ export interface AssemblyPart {
   overrides?: Record<string, SpecValue>
   /** User-entered vertical field of view in degrees, used by a camera part in flight. */
   cameraFovDeg?: number
+  /** Mounting method for crash-detachment strength; absent = estimated from the part kind. */
+  attachment?: PartAttachment
+  /** Number of fasteners or straps holding this part; absent = estimated from the attachment method. */
+  fasteners?: number
 }
 
 /** Open interval for perspective projection: tan(vertical FOV / 2) must be positive and finite. */
@@ -686,7 +693,7 @@ export interface DropTestResult {
     linearVelocityMps: [number, number, number]
     angularVelocityRadps: [number, number, number]
   }
-  contacts: (Pick<ContactEvent, 'partId' | 'with' | 'startS' | 'endS'> & Partial<ContactEvent>)[]
+  contacts: ContactEvent[]
   contactsDropped: number
   damage?: DamageEvent[]
   damageDropped?: number
@@ -738,7 +745,7 @@ export interface FlightStartInput {
 export type FlightStartResult = FlightSessionStartResult & RecordingProgress
 export type FlightStepInput = FlightSessionStepParams & { live?: true }
 export type FlightStepResult = Omit<FlightSessionStepResult, 'contacts'> & RecordingProgress & {
-  contacts: (Pick<ContactEvent, 'partId' | 'with' | 'startS' | 'endS'> & Partial<ContactEvent>)[]
+  contacts: ContactEvent[]
   damage?: DamageEvent[]
   damageDropped?: number
   detached?: DetachedPose[]

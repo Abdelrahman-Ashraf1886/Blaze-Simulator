@@ -17,7 +17,7 @@
 //!   v ← v + a·dt, then x ← x + v·dt. The analytical tests below state the
 //!   resulting error bounds.
 
-use crate::environment::{ContactEvent, Environment, Placed};
+use crate::environment::{BodyStep, ContactEvent, Environment, Placed};
 use crate::math::STANDARD_GRAVITY;
 use crate::vehicle::{arr, inertia_matrix, Vehicle};
 use rapier3d_f64::math::{Matrix, Vector};
@@ -195,6 +195,11 @@ impl Simulation {
 
     /// Advances one fixed step with `input` held constant over it.
     pub fn step(&mut self, input: &BodyInput) {
+        let before = self.env.is_some().then(|| {
+            let ke = self.kinetic_energy();
+            let rb = &self.world.bodies[self.body];
+            (rb.center_of_mass(), rb.linvel(), rb.angvel(), ke)
+        });
         let rb = &mut self.world.bodies[self.body];
         let r = *rb.rotation();
         rb.reset_forces(false);
@@ -203,8 +208,22 @@ impl Simulation {
         rb.add_torque(r * input.torque_body_nm, true);
         self.world.step();
         self.steps += 1;
-        if let Some(env) = &mut self.env {
-            env.record(&self.world, (self.steps - 1) as f64 * self.config.dt_s);
+        if let Some((com_m, linear_velocity_mps, angular_velocity_radps, kinetic_energy_before_j)) = before {
+            let kinetic_energy_after_j = self.kinetic_energy();
+            if let Some(env) = &mut self.env {
+                env.record(
+                    &self.world,
+                    self.body,
+                    BodyStep {
+                        com_m,
+                        linear_velocity_mps,
+                        angular_velocity_radps,
+                        kinetic_energy_before_j,
+                        kinetic_energy_after_j,
+                    },
+                    (self.steps - 1) as f64 * self.config.dt_s,
+                );
+            }
         }
     }
 
@@ -248,6 +267,13 @@ impl Simulation {
         let rb = &self.world.bodies[self.body];
         let wb = rb.rotation().inverse() * rb.angvel();
         0.5 * wb.dot(self.inertia_body * wb)
+    }
+
+    /// Total kinetic energy ½ m |v|² + ½ ωᵀ I ω, J (König's theorem about the CoM;
+    /// Goldstein, *Classical Mechanics*, 3rd ed., §5.1).
+    pub fn kinetic_energy(&self) -> f64 {
+        let rb = &self.world.bodies[self.body];
+        0.5 * rb.mass() * rb.linvel().length_squared() + self.rotational_energy()
     }
 
     /// State hash: 64-bit FNV-1a over the step count and the exact bit

@@ -2,7 +2,7 @@ import { appendFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { RecordingEnd, RecordingHeader, RecordingPoint } from '../../electron/ipc/contract'
+import type { DamageEvent, DetachedPose, RecordingEnd, RecordingHeader, RecordingPoint } from '../../electron/ipc/contract'
 import { minMaxBuckets } from '../../electron/main/telemetry/decimation'
 import { FLOAT_BYTES, Frame, FRAME_BYTES, MAGIC, preamble, PREAMBLE_BYTES, ROW_COUNT_BYTES, textFrame, VERSION } from '../../electron/main/telemetry/format'
 import { MAX_RECORDING_FRAMES, RecordingReader } from '../../electron/main/telemetry/reader'
@@ -212,6 +212,46 @@ describe('recording file format', () => {
     }
     expect(await writer.finish(end)).toMatchObject({ sampleCount: accepted, end: null, failure: expect.stringMatching(/byte budget/) })
     expect(onSettled).toHaveBeenCalledTimes(1)
+  })
+
+  it('round trips optional damage and detached streams in v2 recordings', async () => {
+    const damageEvent: DamageEvent = {
+      timeS: 0.004,
+      partId: 'prop-1',
+      kind: 'bladeLost',
+      with: 'ground',
+      forceN: 42.5,
+      limitN: 28.0,
+      detail: { bladeIndex: 0, tipSpeedMps: 21.4 },
+    }
+    const detachedPose: DetachedPose = {
+      partId: 'prop-1',
+      positionM: [0.15, -0.15, 0.02],
+      quaternion: [0, 0, 0, 1],
+    }
+    const writer = await RecordingWriter.start(path, header, { maxPendingBytes: 16_384, onSettled: vi.fn() })
+    expect(writer).not.toBeNull()
+    expect(writer!.appendDamage([])).toBe(true)
+    expect(writer!.appendDetached(0.004, [])).toBe(true)
+    expect(writer!.appendRequest(line)).toBe(true)
+    expect(writer!.appendSamples([[1.5, -2.25]])).toBe(true)
+    expect(writer!.appendDamage([damageEvent])).toBe(true)
+    expect(writer!.appendDetached(0.004, [detachedPose])).toBe(true)
+    expect(await writer!.finish(end)).toMatchObject({ failure: null, sampleCount: 1, end })
+
+    const reader = new RecordingReader(path)
+    expect(await reader.summary()).toMatchObject({ header, end, sampleCount: 1, requestCount: 1, incomplete: false, integrityError: null })
+    expect(await reader.readDamage()).toEqual({ damage: [damageEvent], integrityError: null })
+    expect(await reader.readDetached()).toEqual({ detached: [{ timeS: 0.004, poses: [detachedPose] }], integrityError: null })
+
+    const v1Header = JSON.stringify(header)
+    const v1Damage = JSON.stringify([damageEvent])
+    await writeFile(path, Buffer.concat([
+      preamble(1),
+      textFrame(Frame.header, v1Header, Buffer.byteLength(v1Header, 'utf8')),
+      textFrame(Frame.damage, v1Damage, Buffer.byteLength(v1Damage, 'utf8')),
+    ]))
+    await expect(new RecordingReader(path).summary()).rejects.toThrow(/unknown recording frame type/i)
   })
 })
 

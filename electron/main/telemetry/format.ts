@@ -1,5 +1,6 @@
 /**
- * Blaze recording v1 (documentation/plans/phase-7-telemetry.md:45,47-50).
+ * Blaze recording v2 (v1 compatible; documentation/plans/phase-7-telemetry.md:45,47-50
+ * and documentation/plans/collision-damage-plan.md).
  * userData/recordings/<run UUID>.blzr starts with ASCII BLZR and a uint32
  * version. All integers and IEEE 754 doubles are little-endian.
  *
@@ -12,6 +13,8 @@
  * Type 2 is one UTF-8 request line, including its original newline if any.
  * Replay uses the header's verbatim load and start text before these lines.
  * Type 3 is UTF-8 JSON RecordingEnd and terminates the file.
+ * Type 4 (v2+) is a non-empty UTF-8 JSON array of DamageEvent.
+ * Type 5 (v2+) is a UTF-8 JSON RecordingDetachedFrame ({ timeS, poses }).
  *
  * Sample i is at (firstSampleStep + i * samplePeriodSteps) * stepLengthS.
  * A partial frame is ignored. Before a whole header exists, the summary has
@@ -19,17 +22,19 @@
  */
 import { crc32 } from 'node:zlib'
 import { z } from 'zod'
-import type { RecordingEnd, RecordingHeader } from '../../ipc/contract'
+import type { DamageEvent, RecordingDetachedFrame, RecordingEnd, RecordingHeader } from '../../ipc/contract'
+import { damageEventSchema, detachedPoseSchema } from '../../ipc/schemas'
 
 export const RECORDING_EXTENSION = '.blzr'
 export const MAGIC = Buffer.from('BLZR', 'ascii')
-export const VERSION = 1
+export const MIN_VERSION = 1
+export const VERSION = 2
 export const PREAMBLE_BYTES = MAGIC.length + 4
 export const FRAME_BYTES = 13
 export const ROW_COUNT_BYTES = 4
 export const FLOAT_BYTES = Float64Array.BYTES_PER_ELEMENT
 export const MAX_FRAME_PAYLOAD = 0xffffffff
-export const Frame = { header: 0, samples: 1, request: 2, end: 3 } as const
+export const Frame = { header: 0, samples: 1, request: 2, end: 3, damage: 4, detached: 5 } as const
 
 export const runIdSchema = z.uuid()
 
@@ -63,12 +68,19 @@ export const endSchema: z.ZodType<RecordingEnd> = z.object({
   engineError: z.string().nullable(),
 })
 
+export const damageFrameSchema: z.ZodType<DamageEvent[]> = z.array(damageEventSchema).nonempty()
+
+export const detachedFrameSchema: z.ZodType<RecordingDetachedFrame> = z.strictObject({
+  timeS: z.number().refine(Number.isFinite).nonnegative(),
+  poses: z.array(detachedPoseSchema).nonempty(),
+})
+
 export class RecordingFormatError extends Error {}
 
-export function preamble(): Buffer {
+export function preamble(version = VERSION): Buffer {
   const bytes = Buffer.alloc(PREAMBLE_BYTES)
   MAGIC.copy(bytes)
-  bytes.writeUInt32LE(VERSION, MAGIC.length)
+  bytes.writeUInt32LE(version, MAGIC.length)
   return bytes
 }
 

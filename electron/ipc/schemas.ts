@@ -6,6 +6,7 @@ import { userSpecSchema } from './component-schemas'
 import { inertiaProblem } from './inertia'
 import {
   CAMERA_FOV_DEG,
+  DAMAGE_KINDS,
   FRAME_PARAM_LIMITS,
   FRAME_PART_ID,
   FRAME_TYPES,
@@ -15,10 +16,21 @@ import {
   MAX_OBSTACLES,
   MODEL_UNITS,
   PART_KINDS,
+  VALUE_SOURCES,
   WIRE_COLORS,
+  type ArmDamage,
+  type BladeStation,
+  type ContactEvent,
   type CreateProjectInput,
+  type DamageConfig,
+  type DamageEvent,
+  type DetachedPose,
+  type EscDamage,
+  type PartDamage,
+  type PropellerDamage,
   type RenameProjectInput,
   type SaveAssemblyInput,
+  type Sourced,
 } from './contract'
 
 export const diagnosticsOpenLogFolderSchema = z.undefined()
@@ -425,9 +437,159 @@ export const saveAssemblySchema = z
     }
   })
 
+// ---- Collisions and damage --------------------------------------------------
+
+const vec3 = z.tuple([finite, finite, finite])
+
+function sourcedValue(bound: z.ZodNumber) {
+  return z
+    .strictObject({
+      value: bound,
+      source: z.enum(VALUE_SOURCES),
+      low: bound.optional(),
+      high: bound.optional(),
+      note: z.string().min(1, 'A source note is required'),
+    })
+    .superRefine((s, ctx) => {
+      if (s.source === 'estimate') {
+        if (s.low === undefined) ctx.addIssue({ code: 'custom', path: ['low'], message: 'Estimate requires a low bound' })
+        if (s.high === undefined) ctx.addIssue({ code: 'custom', path: ['high'], message: 'Estimate requires a high bound' })
+      }
+      if (s.low !== undefined && s.low > s.value) {
+        ctx.addIssue({ code: 'custom', path: ['low'], message: 'Low bound must be at most value' })
+      }
+      if (s.high !== undefined && s.high < s.value) {
+        ctx.addIssue({ code: 'custom', path: ['high'], message: 'High bound must be at least value' })
+      }
+    })
+}
+
+const positiveSourced = sourcedValue(finite.positive())
+const nonNegativeSourced = sourcedValue(finite.nonnegative())
+const unitSourced = sourcedValue(finite.min(0).max(1))
+
+export const sourcedSchema = sourcedValue(finite)
+
+export const bladeStationSchema = z.strictObject({
+  rM: finite.nonnegative(),
+  areaM2: finite.positive(),
+  secondMomentM4: finite.positive(),
+  sectionModulusM3: finite.positive(),
+})
+
+export const propellerDamageSchema = z
+  .strictObject({
+    partId: z.string().min(1),
+    motorIndex: z.int().nonnegative(),
+    blades: z.int().min(1),
+    hubRadiusM: finite.nonnegative(),
+    tipRadiusM: finite.positive(),
+    densityKgM3: positiveSourced,
+    modulusPa: positiveSourced,
+    strengthPa: positiveSourced,
+    stations: z.array(bladeStationSchema).min(1),
+  })
+  .superRefine((prop, ctx) => {
+    if (prop.hubRadiusM >= prop.tipRadiusM) {
+      ctx.addIssue({ code: 'custom', path: ['tipRadiusM'], message: 'Tip radius must be greater than hub radius' })
+    }
+    for (let i = 1; i < prop.stations.length; i++) {
+      if (prop.stations[i]!.rM <= prop.stations[i - 1]!.rM) {
+        ctx.addIssue({ code: 'custom', path: ['stations', i, 'rM'], message: 'Blade stations must increase strictly in radius' })
+      }
+    }
+  })
+
+export const armDamageSchema = z
+  .strictObject({
+    partId: z.string().min(1),
+    motorIndex: z.int().nonnegative(),
+    rootM: vec3,
+    tipM: vec3,
+    secondMomentM4: finite.positive(),
+    sectionModulusM3: finite.positive(),
+    massKg: finite.positive(),
+    modulusPa: positiveSourced,
+    strengthPa: positiveSourced,
+  })
+  .superRefine((arm, ctx) => {
+    const length = Math.hypot(arm.tipM[0] - arm.rootM[0], arm.tipM[1] - arm.rootM[1], arm.tipM[2] - arm.rootM[2])
+    if (length === 0) ctx.addIssue({ code: 'custom', path: ['tipM'], message: 'Arm tip must be distinct from root' })
+  })
+
+export const partDamageSchema = z.strictObject({
+  partId: z.string().min(1),
+  holdingForceN: positiveSourced,
+  contactStiffnessNPerM: positiveSourced,
+  hazardForceN: positiveSourced.optional(),
+})
+
+export const escDamageSchema = z.strictObject({
+  motorIndex: z.int().nonnegative(),
+  firmware: z.literal('am32'),
+  stallSpeedRadPerS: nonNegativeSourced,
+  stallBoostMax: unitSourced,
+  desyncDecelRadPerS2: positiveSourced,
+  desyncThrottleFactor: unitSourced,
+})
+
+export const damageConfigSchema = z.strictObject({
+  propellers: z.array(propellerDamageSchema),
+  arms: z.array(armDamageSchema),
+  parts: z.array(partDamageSchema),
+  escs: z.array(escDamageSchema),
+})
+
+export const contactEventSchema = z
+  .strictObject({
+    partId: z.string().min(1),
+    with: z.string().min(1),
+    startS: finite.nonnegative(),
+    endS: finite.nonnegative().nullable(),
+    normalSpeedMps: finite.nonnegative(),
+    tangentialSpeedMps: finite.nonnegative(),
+    impulseNs: finite.nonnegative(),
+    energyLostJ: finite,
+    pointM: vec3,
+    normalWorld: vec3,
+  })
+  .superRefine((c, ctx) => {
+    if (c.endS !== null && c.endS < c.startS) {
+      ctx.addIssue({ code: 'custom', path: ['endS'], message: 'Contact end time cannot precede start time' })
+    }
+  })
+
+export const damageKindSchema = z.enum(DAMAGE_KINDS)
+
+export const damageEventSchema = z.strictObject({
+  timeS: finite.nonnegative(),
+  partId: z.string().min(1),
+  kind: damageKindSchema,
+  with: z.string(),
+  forceN: finite.nonnegative(),
+  limitN: finite.nonnegative(),
+  detail: z.record(z.string(), finite),
+})
+
+export const detachedPoseSchema = z.strictObject({
+  partId: z.string().min(1),
+  positionM: vec3,
+  quaternion,
+})
+
 // Compile-time guarantee that schemas and contract types agree.
 type Assert<T extends true> = T
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
 export type _CreateMatches = Assert<Same<z.infer<typeof createProjectSchema>, CreateProjectInput>>
 export type _RenameMatches = Assert<Same<z.infer<typeof renameProjectSchema>, RenameProjectInput>>
 export type _SaveAssemblyMatches = Assert<Same<z.infer<typeof saveAssemblySchema>, SaveAssemblyInput>>
+export type _SourcedMatches = Assert<Same<z.infer<typeof sourcedSchema>, Sourced>>
+export type _BladeStationMatches = Assert<Same<z.infer<typeof bladeStationSchema>, BladeStation>>
+export type _PropellerDamageMatches = Assert<Same<z.infer<typeof propellerDamageSchema>, PropellerDamage>>
+export type _ArmDamageMatches = Assert<Same<z.infer<typeof armDamageSchema>, ArmDamage>>
+export type _PartDamageMatches = Assert<Same<z.infer<typeof partDamageSchema>, PartDamage>>
+export type _EscDamageMatches = Assert<Same<z.infer<typeof escDamageSchema>, EscDamage>>
+export type _DamageConfigMatches = Assert<Same<z.infer<typeof damageConfigSchema>, DamageConfig>>
+export type _ContactEventMatches = Assert<Same<z.infer<typeof contactEventSchema>, ContactEvent>>
+export type _DamageEventMatches = Assert<Same<z.infer<typeof damageEventSchema>, DamageEvent>>
+export type _DetachedPoseMatches = Assert<Same<z.infer<typeof detachedPoseSchema>, DetachedPose>>

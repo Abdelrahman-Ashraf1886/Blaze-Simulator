@@ -3,7 +3,8 @@ import { lstat, open, type FileHandle } from 'node:fs/promises'
 import { getDefaultHighWaterMark } from 'node:stream'
 import { crc32 } from 'node:zlib'
 import type {
-  RecordingHeader, RecordingPoint, RecordingRequestLog, RecordingSampleQuery, RecordingSampleWindow, RecordingSummary, SimulationRun,
+  DamageEvent, RecordingDamageLog, RecordingDetachedFrame, RecordingDetachedLog, RecordingHeader, RecordingPoint,
+  RecordingRequestLog, RecordingSampleQuery, RecordingSampleWindow, RecordingSummary, SimulationRun,
 } from '../../ipc/contract'
 import { MAX_ASSET_BYTES } from '../../ipc/contract'
 import { MAX_PARTS } from '../../ipc/schemas'
@@ -12,8 +13,8 @@ import { MAX_SCENARIO_S } from '../engine/protocol'
 import { MAX_ENGINE_REQUEST_BYTES } from '../engine/supervisor'
 import { minMaxBuckets } from './decimation'
 import {
-  endSchema, FLOAT_BYTES, Frame, FRAME_BYTES, headerSchema, MAGIC, parseJson,
-  PREAMBLE_BYTES, RecordingFormatError, ROW_COUNT_BYTES, VERSION,
+  damageFrameSchema, detachedFrameSchema, endSchema, FLOAT_BYTES, Frame, FRAME_BYTES, headerSchema, MAGIC,
+  MIN_VERSION, parseJson, PREAMBLE_BYTES, RecordingFormatError, ROW_COUNT_BYTES, VERSION,
 } from './format'
 
 export class RecordingQueryError extends Error {}
@@ -38,6 +39,8 @@ interface ChunkIndex {
   summary: RecordingSummary
   samples: SampleChunk[]
   requests: Chunk[]
+  damage: Chunk[]
+  detached: Chunk[]
 }
 
 // D19 (phase-7-telemetry.md:55) displays at most two recordings together.
@@ -48,6 +51,7 @@ const INDEX_CACHE_RUNS = 2
 // can double their escaping. Metadata shares one additional pipe block.
 const metadataBytes = getDefaultHighWaterMark(false)
 export const MAX_REQUEST_FRAME_BYTES = metadataBytes
+const maxEventFrameBytes = 16 * MAX_REQUEST_FRAME_BYTES
 const maxHeaderBytes = 4 * MAX_ENGINE_REQUEST_BYTES + metadataBytes
 const maxChannels = telemetryChannels(MAX_PARTS, 'flightLoop', true, true).length
 // One 60 s step-test at the engine's 1 ms cadence is the largest single writer batch.
@@ -82,7 +86,7 @@ async function* chunks(file: FileHandle, bytes: number, expected?: RunIdentity, 
   }
   if (prefix.length < PREAMBLE_BYTES) return
   const version = prefix.readUInt32LE(MAGIC.length)
-  if (version !== VERSION) throw new RecordingFormatError(`Unsupported recording version ${version}`)
+  if (version < MIN_VERSION || version > VERSION) throw new RecordingFormatError(`Unsupported recording version ${version}`)
 
   const buffer = Buffer.allocUnsafe(Math.max(ROW_COUNT_BYTES, getDefaultHighWaterMark(false)))
   let next = PREAMBLE_BYTES
@@ -100,7 +104,9 @@ async function* chunks(file: FileHandle, bytes: number, expected?: RunIdentity, 
     const offset = next + FRAME_BYTES
     const cap = type === Frame.header ? maxHeaderBytes
       : type === Frame.samples ? maxSampleFrameBytes
-      : type === Frame.request || type === Frame.end ? MAX_REQUEST_FRAME_BYTES : undefined
+      : type === Frame.request || type === Frame.end ? MAX_REQUEST_FRAME_BYTES
+      : version >= 2 && (type === Frame.damage || type === Frame.detached) ? maxEventFrameBytes
+      : undefined
     if (cap === undefined) throw new RecordingFormatError(`Unknown recording frame type ${type}`)
     if (length > cap) throw new RecordingFormatError('Recording frame exceeds its byte limit')
     if (length > bytes - offset) return
@@ -147,6 +153,8 @@ async function inspect(file: FileHandle, bytes: number, expected?: RunIdentity, 
   }
   const samples: SampleChunk[] = []
   const requests: Chunk[] = []
+  const damage: Chunk[] = []
+  const detached: Chunk[] = []
   try {
     for await (const chunk of chunks(file, bytes, expected, signal)) {
       switch (chunk.type) {
@@ -161,6 +169,12 @@ async function inspect(file: FileHandle, bytes: number, expected?: RunIdentity, 
           requests.push(chunk)
           summary.requestCount++
           break
+        case Frame.damage:
+          damage.push(chunk)
+          break
+        case Frame.detached:
+          detached.push(chunk)
+          break
         case Frame.end:
           summary.end = parseJson(await read(file, chunk.length, chunk.offset), endSchema, 'end')
           summary.incomplete = false
@@ -171,7 +185,7 @@ async function inspect(file: FileHandle, bytes: number, expected?: RunIdentity, 
     if (!(salvage && error instanceof RecordingFormatError) && !(summary.header && error instanceof RecordingCrcError)) throw error
     summary.integrityError = error.message
   }
-  return { summary, samples, requests }
+  return { summary, samples, requests, damage, detached }
 }
 
 export function sampleTimeS(header: RecordingHeader, index: number): number {
@@ -363,6 +377,34 @@ export class RecordingReader {
         lines.push(await this.requestLine(file, chunk))
       }
       return { lines, integrityError }
+    })
+  }
+
+  readDamage(): Promise<RecordingDamageLog> {
+    return this.usingFile(async (file) => {
+      const { summary: { integrityError }, damage: chunks } = await this.index(file)
+      let bytes = 0
+      const damage: DamageEvent[] = []
+      for (const chunk of chunks) {
+        bytes += chunk.length
+        if (bytes > MAX_ASSET_BYTES) throw new RecordingQueryError('Recording damage log exceeds its byte limit')
+        damage.push(...parseJson(await read(file, chunk.length, chunk.offset), damageFrameSchema, 'damage'))
+      }
+      return { damage, integrityError }
+    })
+  }
+
+  readDetached(): Promise<RecordingDetachedLog> {
+    return this.usingFile(async (file) => {
+      const { summary: { integrityError }, detached: chunks } = await this.index(file)
+      let bytes = 0
+      const detached: RecordingDetachedFrame[] = []
+      for (const chunk of chunks) {
+        bytes += chunk.length
+        if (bytes > MAX_ASSET_BYTES) throw new RecordingQueryError('Recording detached log exceeds its byte limit')
+        detached.push(parseJson(await read(file, chunk.length, chunk.offset), detachedFrameSchema, 'detached'))
+      }
+      return { detached, integrityError }
     })
   }
 }

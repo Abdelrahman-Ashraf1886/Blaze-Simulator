@@ -21,7 +21,7 @@ continues with the damaged drone and shows the consequences.
 ## Goals
 
 1. Measure every impact: which part, against what, the normal speed, the impulse,
-   the energy, and the peak acceleration of the drone.
+   the energy lost, and the peak force from the impact model (never impulse divided by the step).
 2. Propeller strikes: when a spinning disc touches something, work out the
    blade tip speed, how many blade passes hit, and the braking torque on the rotor.
 3. Damage per part, from material strength and the part's own geometry:
@@ -111,8 +111,6 @@ speed.
 - An impact runs from first contact to separation and keeps its peak force
   (impulse/dt), total impulse, and energy lost (from the body's kinetic energy
   before and after).
-- The drone's peak acceleration per impact is recorded from the body's velocity
-  change.
 - These extend `ContactEvent`. Flights with no contact produce the same results
   and hashes as today.
 
@@ -143,9 +141,9 @@ estimate), and can be overridden per component.
 | --- | --- | --- |
 | Propeller blade | Impact model below. The blade fails at the first station whose bending moment exceeds σ·Z: an outer station means a chip, the root means the blade is lost. | CFRP or nylon flexural strength (datasheet), with sections from the Sculta blade or from chord and thickness |
 | Motor | No separate rule: the strike's braking torque enters the rotor's ω equation, so a rotor stops when braking exceeds motor torque, as in reality. The ESC's stall protection cuts a rotor held below a minimum speed for a set time, and restarts it when the throttle is lowered (labelled estimates of the Tekko32's AM32 behaviour). Lost sync is a deceleration above a labelled estimate. | Motor model already in the engine, ESC estimates |
-| Arm | Bending at the arm root from the contact force at the arm or its motor, against σ·Z of the arm section. Cracked: stiffness unchanged, flagged. Broken: the motor and prop detach. | Frame parameters, CFRP laminate strength |
-| Plate-mounted part | Peak acceleration × part mass against the attachment's holding force: loosened, then detached. | New per-part **Attachment** field from a closed set (screws, standoffs, strap, tape, press-fit), with a labelled holding force per method and per fastener count |
-| Battery | Peak acceleration and crush force: a hazard is reported, mass unchanged | Estimate, labelled |
+| Arm | Spring-mass impact at the contact (k = 3EI/L³, m_eff = 33/140 of the arm plus its motor and prop), and the root moment against σ·Z of the arm section. Cracked at the CFRP matrix-cracking onset fraction from the research: stiffness unchanged, flagged. Broken above full strength: the motor and prop detach. | Frame parameters, CFRP laminate strength |
+| Plate-mounted part | Spring-mass impact force with the part's contact stiffness, against the attachment's holding force: loosened, then detached above the researched tear-off ratio. | New per-part **Attachment** field from a closed set (screws, standoffs, strap, tape, press-fit), with a labelled holding force per method and per fastener count |
+| Battery | Crush force from the same impact model: a hazard is reported, mass unchanged | Estimate, labelled |
 
 **Blade impact model.** A blade passing through an obstacle is a cantilever hit at
 radius r, not a quasi-static load: the contact lasts microseconds, far shorter

@@ -1,0 +1,154 @@
+# Holybro Tekko32 F4 45A ESC (AM32), single-channel arm ESC.
+#
+# Rules: README.md in this folder. Export and check with Sculta 0.4.6
+# (https://github.com/wrong-nebula/sculta): npm run models -- tekko45a
+#
+# Axes: Z up, +X forward, +Y left, centred on the stated 17.3 x 34.3 x 4.5 mm envelope
+# (Holybro lists 17.3*34.3*4.5 mm, so the narrow 17.3 mm board width runs along X and the
+# 34.3 mm length runs along Y; on an arm with yawDeg = 90 as in preset-definitions.ts, -Y
+# faces outward toward the motor and +Y faces inward toward the frame centre).
+# Material names are keys of ../materials.ts, which replace these colours.
+#
+# Stated (Holybro product specification, read 2026-11-21, database/seed/components.v1.json):
+#   https://holybro.com/products/tekko32-f4-45a-esc
+#   size 17.3 x 34.3 x 4.5 mm, mass 5.8 g, single-channel 45 A ESC, 2-6S LiPo input.
+# Estimated: 1.56 mm heavy-copper PCB split into a 0.84 mm FR-4 core, two 0.24 mm copper
+#   plane sheets (65% pour fill, 0.2 mm edge pullback) and two 0.08 mm solder-mask films,
+#   with 0.03 to 0.05 mm export seams and 1.0 mm corner chamfers; pad and socket anchors
+#   placed to match wire-connectors.ts when mounted along an arm at yawDeg = 90
+#   (boardZ = -0.55 mm: three motor phase pads at x = 0, y = -16.15 mm facing -Y; two battery
+#   power pads at x = +3.8, y = +16.15 mm facing +Y; recessed 4.0 mm signal socket at x = -3.8,
+#   y = +17.15 mm facing +Y, clamped to z = -2.25..-0.65 mm inside the envelope with three
+#   contact pins at z = -1.55 mm); six LFPAK56 / DFN5x6 power MOSFETs (4.8 x 5.2 x 1.05 mm);
+#   twelve 1210 50 V MLCC ceramic filter capacitors (2.5 x 3.2 x 2.4 mm and 3.2 x 2.5 x 2.4 mm);
+#   F4 MCU, QFN gate driver, 2512 current-sense shunt and LDO/TVS package; 0.45 mm ceramic-filled
+#   silicone thermal pad and a 1.22 mm finned Aluminium 6061 heat-spreader plate reaching z = +2.25 mm.
+# Left out: separate loose 330 uF 35 V external electrolytic capacitor and user-soldered wires,
+#   optional outer heat-shrink tubing, individual PCB traces and vias, tiny 0402/0603 passives,
+#   MOSFET gull leads, solder fillets, silkscreen markings and logos.
+
+units("mm")
+smooth(32)
+
+LENGTH = 17.3
+WIDTH = 34.3
+HEIGHT = 4.5
+STATED_MASS_G = 5.8
+
+SEAM = 0.03
+XY_GAP = 0.05
+CH = 1.0
+CORE_T = 0.84
+COPPER_T = 0.24
+COPPER_INSET = 0.2
+MASK_T = 0.08
+PAD_TOP_T = 0.14
+PAD_BOT_T = 0.12
+SOCK_X = -3.8
+SOCK_W = 4.0
+SOCK_D = 2.6
+SOCK_H = 1.6
+PIN_W = 0.25
+PIN_L = 1.5
+PIN_PITCH = 0.8
+PIN_Z = -1.55
+FET_X = 4.8
+FET_Y = 5.2
+FET_H = 1.05
+CAP_L = 3.2
+CAP_W = 2.5
+CAP_H = 2.4
+TPAD_W = 15.6
+TPAD_L = 16.8
+TPAD_T = 0.45
+SINK_W = 16.4
+SINK_Y0 = -10.4
+SINK_Y1 = 6.8
+SINK_Z0 = 1.03
+SINK_BASE_Z1 = 1.75
+
+HX = LENGTH / 2
+HY = WIDTH / 2
+Z_BOT = -HEIGHT / 2
+Z_TOP = HEIGHT / 2
+PAD_Z = -0.2 * HEIGHT + 0.35
+MASK_TOP_Z0 = PAD_Z - PAD_TOP_T
+MASK_TOP_Z1 = MASK_TOP_Z0 + MASK_T
+CU_TOP_Z1 = MASK_TOP_Z0 - SEAM
+CU_TOP_Z0 = CU_TOP_Z1 - COPPER_T
+CORE_Z1 = CU_TOP_Z0 - SEAM
+CORE_Z0 = CORE_Z1 - CORE_T
+CU_BOT_Z1 = CORE_Z0 - SEAM
+CU_BOT_Z0 = CU_BOT_Z1 - COPPER_T
+MASK_BOT_Z1 = Z_BOT + MASK_T
+COMP_Z0 = MASK_TOP_Z1 + 0.04
+
+# Chamfered outer PCB rectangle inset by d, with the +Y notch for the signal receptacle.
+def plan(d) = [(HX - d, HY - d - CH + 0.5 * d), (HX - d - CH + 0.5 * d, HY - d), (-HX + d + CH - 0.5 * d, HY - d), (-HX + d, HY - d - CH + 0.5 * d), (-HX + d, -HY + d + CH - 0.5 * d), (-HX + d + CH - 0.5 * d, -HY + d), (HX - d - CH + 0.5 * d, -HY + d), (HX - d, -HY + d + CH - 0.5 * d)]
+
+def slab(d, z0, z1) = extrude2d(plan(d), z0, z1)
+  | cut(box(SOCK_W + 2 * XY_GAP + 2 * d, 2 * (SOCK_D + XY_GAP) + 2 * d, 10, at=(SOCK_X, HY, 0)))
+
+# FR-4 dielectric core (0.84 mm, z -1.83 to -0.99).
+board = slab(0, CORE_Z0, CORE_Z1)
+  | mat("pcb", color=(0.11, 0.23, 0.17), metallic=0.1, roughness=0.6)
+
+# Upper and lower heavy copper plane groups (2 x 0.24 mm, 0.2 mm edge pullback).
+copper = slab(COPPER_INSET, CU_TOP_Z0, CU_TOP_Z1)
+  | add(slab(COPPER_INSET, CU_BOT_Z0, CU_BOT_Z1))
+  | mat("copper", color=(0.72, 0.45, 0.24), metallic=0.9, roughness=0.3)
+
+# Top and bottom 0.08 mm solder-mask films (bottom flush with Z_BOT = -2.25) with pad windows.
+_mask_windows = box(4.25, 3.2, 10, at=(0, -16.0, 0))
+  | add(box(5.8, 3.6, 10, at=(4.3, 15.8, 0)))
+solderMask = slab(0, MASK_TOP_Z0, MASK_TOP_Z1)
+  | add(slab(0, Z_BOT, MASK_BOT_Z1))
+  | cut(_mask_windows)
+  | mat("pcb", color=(0.11, 0.23, 0.17), metallic=0.1, roughness=0.6)
+
+# Double-sided motor phase pads (0, -16.15) and power pads (+3.8, +16.15); top face at PAD_Z = -0.55.
+def pad_layer(z_mid, t) = box(1.15, 2.6, t, at=[(-1.5, -15.75, z_mid), (0, -15.75, z_mid), (1.5, -15.75, z_mid)])
+  | add(box(2.1, 3.0, t, at=(2.5, 15.55, z_mid)))
+  | add(box(3.1, 3.0, t, at=(5.6, 15.55, z_mid)))
+pads = pad_layer(PAD_Z - PAD_TOP_T / 2, PAD_TOP_T)
+  | add(pad_layer(Z_BOT + PAD_BOT_T / 2, PAD_BOT_T))
+  | mat("gold", color=(0.82, 0.65, 0.30), metallic=1, roughness=0.3)
+
+# Recessed 4.0 mm wide signal socket at (-3.8, +17.15) facing +Y, clamped to Z_BOT = -2.25.
+socket = box(SOCK_W, SOCK_D, SOCK_H, at=(SOCK_X, HY - SOCK_D / 2, Z_BOT + SOCK_H / 2))
+  | cut(box(2.8, 2.1, 0.9, at=(SOCK_X, 16.2, -1.5)))
+  | mat("plasticWhite", color=(0.86, 0.85, 0.81), metallic=0, roughness=0.55)
+
+# Three 0.8 mm pitch phosphor-bronze signal pins centred at the (-3.8, +17.15, -1.55) anchor height.
+pins = box(PIN_W, PIN_L, PIN_W, at=[(SOCK_X - PIN_PITCH, 16.15, PIN_Z), (SOCK_X, 16.15, PIN_Z), (SOCK_X + PIN_PITCH, 16.15, PIN_Z)])
+  | mat("gold", color=(0.82, 0.65, 0.30), metallic=1, roughness=0.3)
+
+# Six LFPAK56 / DFN5x6 power MOSFETs (two columns x three half-bridges), z -0.57 to +0.48.
+FET_Z = COMP_Z0 + FET_H / 2
+mosfets = box(FET_X, FET_Y, FET_H, at=[(-4.3, -7.7, FET_Z), (4.3, -7.7, FET_Z), (-4.3, -1.8, FET_Z), (4.3, -1.8, FET_Z), (-4.3, 4.1, FET_Z), (4.3, 4.1, FET_Z)])
+  | mat("chip", color=(0.07, 0.08, 0.09), metallic=0.2, roughness=0.5)
+
+# Twelve 1210 50 V MLCC ceramic input filter capacitors, z -0.57 to +1.83.
+CAP_Z = COMP_Z0 + CAP_H / 2
+capacitors = box(CAP_W, CAP_L, CAP_H, at=[((i - 2) * 3.0, 8.7, CAP_Z) for i in range(5)])
+  | add(box(CAP_W, CAP_L, CAP_H, at=[((i - 2) * 3.0, 12.1, CAP_Z) for i in range(5)]))
+  | add(box(CAP_L, CAP_W, CAP_H, at=[(-4.8, -12.3, CAP_Z), (4.8, -12.3, CAP_Z)]))
+  | mat("plasticYellow", color=(0.84, 0.65, 0.18), metallic=0, roughness=0.5)
+
+# F4 MCU, QFN gate driver, 2512 current-sense shunt and LDO/TVS regulator, z bottom at -0.57.
+chips = box(3.6, 3.6, 0.85, at=(0, -12.35, COMP_Z0 + 0.425))
+  | add(box(2.8, 3.0, 0.85, at=(0, -7.5, COMP_Z0 + 0.425)))
+  | add(box(2.8, 5.8, 1.0, at=(0, -1.5, COMP_Z0 + 0.5)))
+  | add(box(2.8, 3.2, 1.0, at=(0, 4.3, COMP_Z0 + 0.5)))
+  | mat("chip", color=(0.07, 0.08, 0.09), metallic=0.2, roughness=0.5)
+
+# Ceramic-filled silicone thermal interface pad over the MOSFET array, z +0.53 to +0.98.
+thermalPad = box(TPAD_W, TPAD_L, TPAD_T, at=(0, -1.8, COMP_Z0 + FET_H + 0.05 + TPAD_T / 2))
+  | mat("shrinkBlue", color=(0.18, 0.36, 0.54), metallic=0, roughness=0.5)
+
+# Finned Aluminium 6061 heat-spreader plate over the thermal pad, z +1.03 to Z_TOP = +2.25.
+SINK_HX = SINK_W / 2
+_fin_profile = [(-SINK_HX, SINK_Z0), (SINK_HX, SINK_Z0), (SINK_HX, Z_TOP), (6.2, Z_TOP), (6.2, SINK_BASE_Z1), (4.6, SINK_BASE_Z1), (4.6, Z_TOP), (2.6, Z_TOP), (2.6, SINK_BASE_Z1), (1.0, SINK_BASE_Z1), (1.0, Z_TOP), (-1.0, Z_TOP), (-1.0, SINK_BASE_Z1), (-2.6, SINK_BASE_Z1), (-2.6, Z_TOP), (-4.6, Z_TOP), (-4.6, SINK_BASE_Z1), (-6.2, SINK_BASE_Z1), (-6.2, Z_TOP), (-SINK_HX, Z_TOP)]
+heatsink = extrude2d(_fin_profile, -SINK_Y1, -SINK_Y0)
+  | rot(90, 0, 0)
+  | mat("aluminiumDark", color=(0.36, 0.39, 0.42), metallic=0.9, roughness=0.38)

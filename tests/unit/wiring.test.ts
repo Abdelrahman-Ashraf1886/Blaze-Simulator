@@ -89,6 +89,21 @@ describe('auto-wire', () => {
     expect(wiringFindings(parts, wires)).toEqual([]) // the harness passes its own checks
   })
 
+  it.each([['uart', 'Telem2'], ['rc', 'PPM/SBUS RC']] as const)('wires an RC receiver using %s to %s and keeps the radio on Telem1', (kind, target) => {
+    const { parts, by } = hex()
+    const rp3 = lib('RP3 V2 ExpressLRS 2.4GHz Nano Receiver')
+    const component = kind === 'uart' ? rp3 : { ...rp3, specs: { ...rp3.specs, requiredPort: { value: 'rc', source: 'user' } as const } }
+    const receiver = part('ExpressLRS receiver', 'sensor', component)
+    parts.push(receiver)
+    const { wires, notes } = autoWire(parts, id)
+    const fc = by('Flight controller 1')
+    expect(notes).toEqual([])
+    expect(wires).toEqual(expect.arrayContaining([
+      expect.objectContaining({ from: { partId: receiver.id, port: 'data' }, to: { partId: fc.id, port: target } }),
+      expect.objectContaining({ from: { partId: by('Radio').id, port: 'data' }, to: { partId: fc.id, port: 'Telem1' } }),
+    ]))
+  })
+
   it('keeps PX4 numbering when a motor is missing, and says what it could not wire', () => {
     const parts = [part('ESC', 'esc', lib('Tekko32 F4 4in1 50A ESC (AM32)')), part('M1', 'motor', null, 1), part('M3', 'motor', null, 3)]
     const { wires, notes } = autoWire(parts, id)

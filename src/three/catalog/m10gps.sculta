@@ -1,0 +1,91 @@
+# Holybro Standard M10 / M9N GPS (V2 case, the M9N V2 has the same size).
+#
+# Rules: README.md in this folder. Export and check with Sculta 0.4.6
+# (https://github.com/wrong-nebula/sculta): npm run models -- m10gps
+#
+# Axes: Z up, +X forward (the light slot side), centred on the stated size.
+# Material names are keys of ../materials.ts, which replace these colours.
+#
+# Stated (Holybro dimension drawing, V2, and the overview page of the same section,
+# https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/dimension,
+# read 2026-12-10):
+#   diameter 51.03 mm, height 18.49 mm, flat top 31.82 mm across, case screws 30.92 x 30.92 mm
+#   apart, 3 x M2 at 120 degrees, antenna 25 x 25 x 4 mm.
+# Estimated: wall 2.0 mm; everything inside the case (screws, light pipe, board, shield, antenna
+#   position); the split between the two shells, the light slot, the cable slot and the depth of
+#   all holes and recesses.
+# Left out: the cable (26 cm, outside the stated size), seals, small electronic parts, text, logo.
+
+units("mm")
+smooth(20)
+
+DIAMETER = 51.03
+HEIGHT = 18.49
+TOP_FLAT_D = 31.82
+SCREW_SPACING = 30.92
+ANT_XY = 25
+ANT_T = 4
+
+WALL = 2.0
+R = DIAMETER / 2
+Z_TOP = HEIGHT / 2
+R_FLAT = TOP_FLAT_D / 2
+SCREW_P = SCREW_SPACING / 2
+Z_CONE_TOP = 4.45
+Z_TOP_LOW = -0.6
+Z_BOT_HIGH = -0.65
+Z_BOT_STRAIGHT = -4.75
+R_BOT_FLAT = 16.6
+LIGHT_X = 19.5
+
+# Slopes of the two cones (z change per mm of radius).
+SLOPE_T = (Z_TOP - Z_CONE_TOP) / (R - R_FLAT)
+SLOPE_B = (Z_BOT_STRAIGHT + Z_TOP) / (R - R_BOT_FLAT)
+def zb(r) = -Z_TOP + (r - R_BOT_FLAT) * SLOPE_B
+
+# Stadium (slot) outline with round ends, n + 1 points on each end.
+def stad(cx, cy, rx, ry) = [(cx + (rx - ry) * (1 - 2 * floor(k / 9)) + ry * cos(rad(-90 + 180 * (k % 9) / 8 + 180 * floor(k / 9))), cy + ry * sin(rad(-90 + 180 * (k % 9) / 8 + 180 * floor(k / 9)))) for k in range(18)]
+
+# Upper shell: flat top, cone, straight side; 2 mm wall measured along Z or R; open at the bottom.
+top = revolve([(0, Z_TOP), (R_FLAT, Z_TOP), (R, Z_CONE_TOP), (R, Z_TOP_LOW), (0, Z_TOP_LOW)], segs=96)
+  | cut(revolve([(0, Z_TOP - WALL), (R_FLAT, Z_TOP - WALL), (R - WALL, Z_TOP - WALL - (R - WALL - R_FLAT) * SLOPE_T), (R - WALL, Z_TOP_LOW - 1), (0, Z_TOP_LOW - 1)], segs=96))
+  | cut(pipe(R_FLAT + 0.15, R_FLAT - 0.15, 1, segs=96, at=(0, 0, Z_TOP - 0.15 + 0.5)))
+  | cut(extrude2d(stad(LIGHT_X, 0, 2.65, 0.9), 1, 12))
+  | mat("plasticBlack", color=(0.11, 0.12, 0.13), metallic=0, roughness=0.6)
+
+# Lower shell: straight side, cone, flat bottom; 2 mm wall; open at the top.
+_cable_slot = revolve([(0, -Z_TOP - 1), (0, -Z_TOP + 1.4), (R_BOT_FLAT, -Z_TOP + 1.4), (R, Z_BOT_STRAIGHT + 1.4), (R + 1, Z_BOT_STRAIGHT + 1.4), (R + 1, -Z_TOP - 1)], segs=96)
+  | intersect(box(24, 5.6, 12, at=(-18, 0, -5)))
+_bolt_floor = zb(sqrt(2) * SCREW_P) + 1.5
+bottom = revolve([(0, -Z_TOP), (R_BOT_FLAT, -Z_TOP), (R, Z_BOT_STRAIGHT), (R, Z_BOT_HIGH), (0, Z_BOT_HIGH)], segs=96)
+  | cut(revolve([(0, -Z_TOP + WALL), (R_BOT_FLAT, -Z_TOP + WALL), (R - WALL, zb(R - WALL) + WALL), (R - WALL, 0), (0, 0)], segs=96))
+  | cut(cyl(1.1, 8, segs=32, at=[(SCREW_P, SCREW_P, -6), (SCREW_P, -SCREW_P, -6), (-SCREW_P, SCREW_P, -6), (-SCREW_P, -SCREW_P, -6)]))
+  | cut(cyl(2.0, 8, segs=32, at=[(SCREW_P, SCREW_P, _bolt_floor - 4), (SCREW_P, -SCREW_P, _bolt_floor - 4), (-SCREW_P, SCREW_P, _bolt_floor - 4), (-SCREW_P, -SCREW_P, _bolt_floor - 4)]))
+  | cut(cyl(0.8, 3, segs=32, at=[(13 * cos(rad(120 * a)), 13 * sin(rad(120 * a)), -Z_TOP + 1.2 - 1.5) for a in range(3)]))
+  | cut(_cable_slot)
+  | mat("plasticBlack", color=(0.11, 0.12, 0.13), metallic=0, roughness=0.6)
+
+# Four case screws from below: shank upwards through the wall, head thin enough to stay inside the cone.
+def screw(x, y) = cyl(1.9, 0.45, segs=32, at=(x, y, _bolt_floor - 0.05 - 0.225))
+  | add(cyl(0.95, 5.3, segs=32, at=(x, y, _bolt_floor + 2.3)))
+screws = [screw(SCREW_P, SCREW_P), screw(SCREW_P, -SCREW_P), screw(-SCREW_P, SCREW_P), screw(-SCREW_P, -SCREW_P)]
+  | mat("steel", color=(0.61, 0.64, 0.67), metallic=1, roughness=0.22)
+
+# Light pipe: fills the slot with 0.05 clearance, flush with the outer cone at most.
+lightPipe = extrude2d(stad(LIGHT_X, 0, 2.6, 0.85), 0, 12)
+  | intersect(revolve([(0, -1), (R, -1), (R, Z_CONE_TOP), (R_FLAT, Z_TOP), (0, Z_TOP)], segs=96))
+  | mat("lens", color=(0.85, 0.87, 0.89), metallic=0, roughness=0.15)
+
+# Board disc r 22.5, 1.6 thick, with the four screw holes (they reach the rim, so they are notches).
+board = cyl(22.5, 1.6, segs=96, at=(0, 0, -1.0))
+  | cut(cyl(1.2, 4, segs=32, at=[(SCREW_P, SCREW_P, -1.0), (SCREW_P, -SCREW_P, -1.0), (-SCREW_P, SCREW_P, -1.0), (-SCREW_P, -SCREW_P, -1.0)]))
+  | mat("pcb", color=(0.11, 0.23, 0.17), metallic=0.1, roughness=0.6)
+
+# Ceramic patch antenna 25 x 25 x 4.
+antenna = box(ANT_XY, ANT_XY, ANT_T, at=(0, 0, 3.6))
+  | mat("plasticWhite", color=(0.86, 0.85, 0.81), metallic=0, roughness=0.55)
+
+# Shield can under the board: 16 x 16 x 2.6, 0.2 walls, closed below, open towards the board.
+shield = box(16, 16, 2.6, at=(0, 0, -3.15))
+  | cut(box(15.6, 15.6, 2.5, at=(0, 0, -3.0)))
+  | mat("steel", color=(0.61, 0.64, 0.67), metallic=1, roughness=0.22)

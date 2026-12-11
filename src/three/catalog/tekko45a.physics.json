@@ -1,0 +1,265 @@
+{
+  "statedMass": {
+    "g": 5.8,
+    "note": "Holybro stated mass for one Tekko32 F4 45A ESC board; the loose external 330 uF capacitor and user-soldered leads are excluded."
+  },
+  "pieces": {
+    "board": {
+      "rotating": false,
+      "material": "FR-4 glass-epoxy laminate",
+      "density": {
+        "value": 1.85,
+        "low": 1.8,
+        "high": 1.9,
+        "source": "https://en.wikipedia.org/wiki/FR-4, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid cured glass-epoxy dielectric core of the PCB."
+      },
+      "extent": {
+        "low": 0.85,
+        "high": 1.15,
+        "note": "Estimated uncertainty in dielectric core thickness."
+      }
+    },
+    "copper": {
+      "rotating": false,
+      "material": "Copper",
+      "density": {
+        "value": 8.96,
+        "low": 8.89,
+        "high": 8.96,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 0.65,
+        "low": 0.52,
+        "high": 0.78,
+        "note": "Estimated copper pour and bus coverage across the heavy-copper power, ground and phase layers."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Estimated uncertainty in PCB layer count and copper foil weight."
+      }
+    },
+    "solderMask": {
+      "rotating": false,
+      "material": "Epoxy solder mask",
+      "density": {
+        "value": 1.4,
+        "low": 1.25,
+        "high": 1.55,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10 (cured epoxy resin range)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Continuous cured solder-mask coating outside the exposed pad windows."
+      },
+      "extent": {
+        "low": 0.6,
+        "high": 1.4,
+        "note": "Estimated uncertainty in solder-mask film thickness."
+      }
+    },
+    "pads": {
+      "rotating": false,
+      "material": "Copper",
+      "density": {
+        "value": 8.96,
+        "low": 8.89,
+        "high": 8.96,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid copper and surface finish of the exposed motor and battery solder pads."
+      },
+      "extent": {
+        "low": 0.75,
+        "high": 1.6,
+        "note": "Estimated uncertainty in pad dimensions and factory pre-tinning."
+      }
+    },
+    "socket": {
+      "rotating": false,
+      "material": "Polyamide or PBT",
+      "density": {
+        "value": 1.35,
+        "low": 1.13,
+        "high": 1.5,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid moulded wall of the signal receptacle drawn for the wire-connectors.ts anchor."
+      },
+      "extent": {
+        "low": 0.5,
+        "high": 1.2,
+        "note": "Drawn for the app's JST signal anchor where the real board uses signal solder pads."
+      }
+    },
+    "pins": {
+      "rotating": false,
+      "material": "Phosphor bronze",
+      "density": {
+        "value": 8.9,
+        "low": 8.7,
+        "high": 8.9,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid contact pins at the signal anchor."
+      },
+      "extent": {
+        "low": 0.5,
+        "high": 1.8,
+        "note": "Estimated contact metal volume."
+      }
+    },
+    "mosfets": {
+      "rotating": false,
+      "material": "Copper-leadframe epoxy MOSFET package",
+      "density": {
+        "value": 3.9,
+        "low": 3.3,
+        "high": 4.4,
+        "source": "Effective density of ~30% copper clip/drain slug (8.96 g/cm3, https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html) and ~70% silica-filled epoxy mould compound (1.9 g/cm3, as in pixhawk6c.physics.json)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid moulded LFPAK56 / DFN5x6 power MOSFET bodies."
+      },
+      "extent": {
+        "low": 0.85,
+        "high": 1.15,
+        "note": "Estimated uncertainty in MOSFET package dimensions."
+      }
+    },
+    "capacitors": {
+      "rotating": false,
+      "material": "Barium titanate MLCC with nickel electrodes",
+      "density": {
+        "value": 5.8,
+        "low": 5.3,
+        "high": 6.2,
+        "source": "https://en.wikipedia.org/wiki/Barium_titanate (6.02 g/cm3 ceramic dielectric with internal nickel electrodes)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid sintered multilayer ceramic chip capacitor bodies."
+      },
+      "extent": {
+        "low": 0.75,
+        "high": 1.25,
+        "note": "Estimated uncertainty in 1210 capacitor count and stack height."
+      }
+    },
+    "chips": {
+      "rotating": false,
+      "material": "Moulded IC, diode and shunt packages",
+      "density": {
+        "value": 2.6,
+        "low": 1.9,
+        "high": 3.4,
+        "source": "Effective density of silica-filled epoxy packages (1.9 g/cm3, as in pixhawk6c.physics.json) with copper leadframes and metal-strip current shunt (8.96 g/cm3, https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid moulded SMD control, regulator and current-sense packages."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.4,
+        "note": "Estimated uncertainty in auxiliary SMD package sizes and unmodelled small passives."
+      }
+    },
+    "thermalPad": {
+      "rotating": false,
+      "material": "Ceramic-filled silicone thermal pad",
+      "density": {
+        "value": 2.2,
+        "low": 1.8,
+        "high": 2.6,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10 (silicone elastomer 1.15 g/cm3 loaded with alumina/ceramic filler)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Continuous compliant thermal interface sheet beneath the heatsink."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated uncertainty in thermal pad thickness and footprint."
+      }
+    },
+    "heatsink": {
+      "rotating": false,
+      "material": "Aluminium 6061",
+      "density": {
+        "value": 2.7,
+        "low": 2.7,
+        "high": 2.72,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid extruded or machined aluminium heat-spreader plate."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Estimated uncertainty in heatsink thickness, fin depth and footprint."
+      }
+    }
+  },
+  "calculated": {
+    "scultaVersion": "0.4.6",
+    "sourceSha256": "6204889daaab0af3bbeda181d8af87b6b0442f5dde5d6b72cca9c07b8ee91bc0",
+    "physicsSha256": "2225b2ba1e1a158a970e788671943b01daacbe0ef7117b71940d00374b7ead66",
+    "glbSha256": "a1a2e7543096d3f861df74cb980ea312580b65857ea8840c48f5af6d6d26c6e9",
+    "massG": {
+      "value": 5.76692,
+      "low": 4.04312,
+      "high": 7.75526
+    },
+    "rotatingMassG": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    },
+    "fixedMassG": {
+      "value": 5.76692,
+      "low": 4.04312,
+      "high": 7.75526
+    },
+    "rotorInertiaGcm2": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    }
+  }
+}

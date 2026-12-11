@@ -49,8 +49,10 @@ describe('linked parts', () => {
     const battery = linkedShape(part({ kind: 'battery', shape: { type: 'box', size: [0.1, 0.1, 0.1] } }), byName('Tattu G-Tech 5200mAh 4S 35C'))
     expect(battery?.type === 'box' && r(battery.size)).toEqual([0.133, 0.045, 0.0335])
     expect(linkedShape(part({ kind: 'flight-controller' }), byName('Pixhawk 6C'))).toMatchObject({ type: 'box' })
-    // The GPS states no box size: the part keeps its own shape. Imported models always keep their mesh.
-    expect(linkedShape(part({ kind: 'payload' }), byName('M10 GPS'))).toBeNull()
+    const gps = linkedShape(part({ kind: 'gps' }), byName('M10 GPS'))
+    expect(gps?.type === 'box' && r(gps.size)).toEqual([0.05103, 0.05103, 0.01849])
+    // A component that states no size: the part keeps its own shape. Imported models always keep their mesh.
+    expect(linkedShape(part({ kind: 'payload' }), { ...byName('M10 GPS'), specs: {} } as Component)).toBeNull()
     expect(linkedShape(part({ shape: { type: 'model', assetId: 'a'.repeat(64), units: 'mm', upAxis: 'y' } }), motor)).toBeNull()
   })
 

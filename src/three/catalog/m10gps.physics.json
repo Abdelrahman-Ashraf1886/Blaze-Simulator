@@ -1,0 +1,184 @@
+{
+  "statedMass": {
+    "g": 31.5,
+    "note": "36.8 g stated for the V2, less about 5.3 g for its 26 cm cable and plug (estimated: 3.9 mm PVC cable with ten 28 AWG cores); Holybro does not say whether the weight includes the cable"
+  },
+  "looksOnly": {
+    "reason": "The fixed estimates for the GPS housing and internal parts put the calculated mass outside the 10% limit for the housing."
+  },
+  "pieces": {
+    "top": {
+      "rotating": false,
+      "material": "ABS or polycarbonate",
+      "density": {
+        "value": 1.15,
+        "low": 1.02,
+        "high": 1.21,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate: the upper shell is solid moulded plastic."
+      },
+      "extent": {
+        "low": 0.75,
+        "high": 1.25,
+        "note": "Estimate of volume uncertainty in the 2 mm wall of the upper shell."
+      }
+    },
+    "bottom": {
+      "rotating": false,
+      "material": "ABS or polycarbonate",
+      "density": {
+        "value": 1.15,
+        "low": 1.02,
+        "high": 1.21,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate: the lower shell is solid moulded plastic."
+      },
+      "extent": {
+        "low": 0.75,
+        "high": 1.25,
+        "note": "Estimate of volume uncertainty in the 2 mm wall of the lower shell."
+      }
+    },
+    "screws": {
+      "rotating": false,
+      "material": "Carbon steel",
+      "density": {
+        "value": 7.85,
+        "low": 7.8,
+        "high": 7.87,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate: solid steel screws."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Estimate of volume uncertainty in head and shank size."
+      }
+    },
+    "lightPipe": {
+      "rotating": false,
+      "material": "Polycarbonate",
+      "density": {
+        "value": 1.2,
+        "low": 1.02,
+        "high": 1.21,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate: solid clear plastic."
+      },
+      "extent": {
+        "low": 0.5,
+        "high": 1.5,
+        "note": "Estimate of volume uncertainty in the pipe length and depth."
+      }
+    },
+    "board": {
+      "rotating": false,
+      "material": "FR-4 laminate with copper and small parts",
+      "density": {
+        "value": 1.85,
+        "low": 1.85,
+        "high": 1.85,
+        "source": "https://en.wikipedia.org/wiki/FR-4, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate: the drawn disc stands for laminate, copper and small parts together."
+      },
+      "extent": {
+        "low": 1,
+        "high": 1.8,
+        "note": "Estimate of the extra volume of copper and small parts on the board."
+      }
+    },
+    "antenna": {
+      "rotating": false,
+      "material": "Antenna ceramic",
+      "density": {
+        "value": 3.8,
+        "low": 3.7,
+        "high": 4.1,
+        "source": "9.5 g for 25 x 25 x 4 mm, https://www.taoglas.com/datasheets/CGGP.25.4.E.02.pdf, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate: solid ceramic block."
+      },
+      "extent": {
+        "low": 1,
+        "high": 1,
+        "note": "Estimate: the stated 25 x 25 x 4 mm block size is used as it is."
+      }
+    },
+    "shield": {
+      "rotating": false,
+      "material": "Stainless steel",
+      "density": {
+        "value": 7.9,
+        "low": 7.48,
+        "high": 8,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Estimate: solid sheet steel can."
+      },
+      "extent": {
+        "low": 0.5,
+        "high": 1.5,
+        "note": "Estimate of volume uncertainty in the 0.2 mm can wall."
+      }
+    }
+  },
+  "calculated": {
+    "scultaVersion": "0.4.6",
+    "sourceSha256": "c138dcecd543c707050e052aa37de9097e55b81c06e940a779a33b0f82e4b442",
+    "physicsSha256": "93f20f0e6e0c31c6597cbe9acda5745e7ebbda2c4a41a3d4dfdff3c4dbac17db",
+    "glbSha256": "332f2affb4a6848ab6e07272647404788528738c5c602057c4a59da8d1af1ffe",
+    "massG": {
+      "value": 26.7542,
+      "low": 22.2252,
+      "high": 35.2808
+    },
+    "rotatingMassG": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    },
+    "fixedMassG": {
+      "value": 26.7542,
+      "low": 22.2252,
+      "high": 35.2808
+    },
+    "rotorInertiaGcm2": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    }
+  }
+}

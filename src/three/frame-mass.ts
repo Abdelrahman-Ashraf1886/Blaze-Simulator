@@ -3,14 +3,16 @@
  * drawn carbon frame outlines (src/three/frame-shapes.ts). Pure (no React or WebGL).
  *
  * Outlines are sampled with `extractPoints(24)` — the same curve subdivision used by
- * the rendered extrusion — and integrated by Green's theorem. Each arm shares the
- * plate's height, so only the part of an arm outside the plate's chamfered corners
- * is counted; plate holes that an arm passes under stay empty.
+ * the rendered extrusion — and integrated by Green's theorem. A flat frame has each arm
+ * share the plate's height, so only the part of an arm outside the plate's chamfered
+ * corners is counted; plate holes that an arm passes under stay empty. A frame with
+ * `plateThickness` has two plates (one section, used for both) clamping the whole
+ * arms, so each arm is its entire outline from its clamp root, unclipped.
  */
 import type { Shape } from 'three'
 import type { FrameParams } from '../../electron/ipc/contract'
 import type { FrameGeometry } from './frame-geometry'
-import { armShape, plateCorners, plateShape } from './frame-shapes'
+import { armShape, clampRoot, plateCorners, plateShape, sandwichPlateShape } from './frame-shapes'
 
 export interface Section {
   area: number
@@ -148,7 +150,7 @@ function toSection(m: RawMoments): Section | null {
 
 /**
  * 2D section properties of the plate (in frame axes) and each arm outside the plate
- * (in its own axes, x from the frame centre along the arm). Returns null when the
+ * (in its own axes, x from the frame centre along the arm; the whole arm for a sandwich frame). Returns null when the
  * arm has no straight part or any section has non-positive or non-finite area.
  */
 export function frameSections(geo: FrameGeometry, params: FrameParams): { plate: Section; arms: Section[] } | null {
@@ -157,7 +159,21 @@ export function frameSections(geo: FrameGeometry, params: FrameParams): { plate:
   const s = params.plateSize
   if (!(motorRadius > 0) || !(w > 0) || !(s > 0)) return null
   const padOffset = Math.sqrt((1.05 * w) ** 2 - (w / 2) ** 2)
-  if (!(motorRadius - padOffset > 0.3 * s)) return null
+  const sandwich = (params.plateThickness ?? 0) > 0
+  const root = sandwich ? clampRoot(s, w, geo.arms.length) : 0.3 * s
+  if (!(motorRadius - padOffset > root)) return null
+
+  if (sandwich) {
+    const plate = toSection(extractedMoments(extract(sandwichPlateShape(s))))
+    if (!plate) return null
+    const arms: Section[] = []
+    for (const arm of geo.arms) {
+      const sec = toSection(extractedMoments(extract(armShape(motorRadius, w, s, { root, angle: arm.angle }).shape)))
+      if (!sec) return null
+      arms.push(sec)
+    }
+    return { plate, arms }
+  }
 
   const plate = toSection(extractedMoments(extract(plateShape(s))))
   if (!plate) return null

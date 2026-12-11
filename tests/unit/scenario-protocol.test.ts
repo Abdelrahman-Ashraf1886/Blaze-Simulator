@@ -18,7 +18,6 @@ import physics from '../../database/reference/physics.v1.json'
 import seed from '../../database/seed/components.v1.json'
 import type { Component } from '../../electron/ipc/component-fields'
 import type { AssemblyDocument, FlightSensorsDoc, IpcResult, ObstacleDoc, StepTestInput } from '../../electron/ipc/contract'
-import { STARTING_FRAME } from '../../electron/main/db/repositories'
 import {
   BodyDragSchema,
   BUILTIN_SCENARIO_NAMES,
@@ -94,7 +93,7 @@ function catalogueAssembly() {
       internalResistance: { value: 12, unit: 'mΩ', source: 'measured', condition: '4-wire AC, 1 kHz, 25 °C' },
     } },
   } satisfies Record<string, Component>
-  const frame = { ...STARTING_FRAME['quad-x'], motorDiagonal: 0.55 }
+  const frame = { motorDiagonal: 0.55, armWidth: 0.02, armThickness: 0.004, plateSize: 0.12 } // flat: saved hashes were taken with one plate level with the arms
   const geo = buildFrame('quad-x', frame)
   const frameTop = geo.plates.find(({ id }) => id === 'plate-top')!.position[2]
   let doc: AssemblyDocument = {

@@ -1,7 +1,7 @@
 import { Edges, TransformControls } from '@react-three/drei'
 import { useLoader, type ThreeEvent } from '@react-three/fiber'
 import { Component, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Vector3, type Mesh, type Object3D } from 'three'
+import { Vector3, type Matrix4, type Mesh, type Object3D } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { assetUrl, type AssemblyDocument, type AssemblyPart, type PartKind, type PartShape } from '../../../electron/ipc/contract'
@@ -10,12 +10,13 @@ import { CatalogModel } from '@/three/catalog/CatalogModel'
 import type { FrameGeometry } from '@/three/frame-geometry'
 import { placeModel } from '@/three/model-units'
 import type { Vec3 } from '@/three/views'
+import { partConnectors, type WireConnector } from '@/three/wire-connectors'
 import { attach, halfHeight, mountFrames, resizable, scaledShape, shapeExtent, updatePart } from './assembly-ops'
 import { useAssembly } from './assembly-store'
 import { attachPlaced, editSize } from './place-actions'
 import { useAssets } from './asset-store'
 import { NO_CAPTURE } from './capture'
-import { mountPoints, snapMount } from './inspection'
+import { mountPoints, snapMount, worldMatrices } from './inspection'
 import { useComponentIndex } from './component-index'
 import { effectiveShape, linkedComponent, type ComponentIndex } from './links'
 import { toSI, type Unit } from '@/domain/units'
@@ -30,9 +31,12 @@ import {
   LandingGearModel,
   RadioModel,
   MotorModel,
+  PropellerDisc,
   PropellerModel,
+  PartSockets,
 } from '@/three/part-models'
 import { SNAP_DEG, SNAP_MM, useWorkshopView } from './view-store'
+import { boxModelOf } from './part-look'
 
 // sRGB hex; three.js materials do not read CSS variables.
 const KIND_COLOR: Record<PartKind, string> = {
@@ -95,13 +99,14 @@ export function PartsModel({
   }, [doc.parts, frames])
 
   const byId = useMemo(() => new Map(doc.parts.map((p) => [p.id, p])), [doc.parts])
+  const matrices = useMemo(() => worldMatrices(doc, geo), [doc, geo])
   const node = (p: AssemblyPart) => (
     <PartNode
       key={p.id}
       part={p}
       selected={selection?.kind === 'part' && selection.id === p.id}
       onObject={onObject}
-      look={detail ? lookOf(p, byId, geo, components) : null}
+      look={detail ? lookOf(p, byId, geo, components, matrices.get(p.id)!) : null}
     >
       {(children.get(p.id) ?? []).map(node)}
     </PartNode>
@@ -195,7 +200,7 @@ export function PartsModel({
 interface Look {
   spin: 'cw' | 'ccw'
   blades: number
-  ports: number
+  connectors: Map<string, WireConnector>
   /** Stated propeller pitch in metres, if linked. */
   pitch?: number
   /** Carbon-fibre propeller (from the linked component's material). */
@@ -206,19 +211,18 @@ interface Look {
 }
 
 /** Spin from the motor mount the part (or its root) sits on; blades and ports from a linked component. */
-function lookOf(part: AssemblyPart, byId: ReadonlyMap<string, AssemblyPart>, geo: FrameGeometry, components: ComponentIndex): Look {
+function lookOf(part: AssemblyPart, byId: ReadonlyMap<string, AssemblyPart>, geo: FrameGeometry, components: ComponentIndex, matrix: Matrix4): Look {
   let root = part
   for (let i = 0; root.parentId && byId.has(root.parentId) && i < 64; i++) root = byId.get(root.parentId)!
   const spin = geo.motors.find((m) => m.id === root.mountId)?.spin ?? 'ccw'
   const c = linkedComponent(part, components)
   const blades = typeof c?.specs.blades?.value === 'number' ? (c.specs.blades.value as number) : 2
-  const ports = Array.isArray(c?.specs.ports?.value) ? (c.specs.ports.value as unknown[]).length : 6
   const p = c?.specs.pitch as { value: number; unit: Unit } | undefined
   const material = c?.specs.material?.value
   return {
     spin,
     blades,
-    ports,
+    connectors: partConnectors({ id: part.id, name: part.name, kind: part.kind, component: c }, part.shape, matrix, geo, geo.armMounts.find((a) => root.mountId === a.id || root.mountId === 'motor-' + a.number)?.number),
     pitch: p && typeof p.value === 'number' ? toSI(p.value, p.unit) : undefined,
     carbon: typeof material === 'string' && /CF|carbon/i.test(material),
     category: c?.category,
@@ -226,31 +230,36 @@ function lookOf(part: AssemblyPart, byId: ReadonlyMap<string, AssemblyPart>, geo
   }
 }
 
-/** A detailed model for the part's kind and envelope, or null to draw the plain shape. */
+/** A detailed model for the part: its library model when the size matches, else one for its kind; null to draw the plain shape. */
 function detailedModel(part: AssemblyPart, look: Look): ReactNode {
+  const model = genericModel(part, look)
+  const catalog = catalogModelFor(part.componentId, part.shape)
+  const generic = model && <>{model}<PartSockets connectors={look.connectors} catalogFallback={!!catalog} /></>
+  const disc = catalog && part.kind === 'propeller' && part.shape.type === 'cylinder' ? <PropellerDisc radius={part.shape.radius} height={part.shape.height} /> : null
+  return catalog ? <><CatalogModel model={catalog} fallback={generic} propellerSpin={part.kind === 'propeller' ? look.spin : undefined} />{disc}<PartSockets connectors={look.connectors} catalog /></> : generic
+}
+
+function genericModel(part: AssemblyPart, look: Look): ReactNode {
   const s = part.shape
   if (s.type === 'cylinder') {
-    if (part.kind === 'motor') {
-      const generic = <MotorModel radius={s.radius} height={s.height} />
-      const catalog = catalogModelFor(part.componentId, s)
-      return catalog ? <CatalogModel model={catalog} fallback={generic} /> : generic
-    }
+    if (part.kind === 'motor') return <MotorModel radius={s.radius} height={s.height} />
     if (part.kind === 'propeller')
       return <PropellerModel radius={s.radius} height={s.height} blades={look.blades} spin={look.spin} pitch={look.pitch} carbon={look.carbon} />
     return null
   }
   if (s.type !== 'box') return null
-  if (part.kind === 'battery') return <BatteryModel size={s.size} />
-  if (part.kind === 'esc') return <EscModel size={s.size} />
-  if (part.kind === 'flight-controller') return <FlightControllerModel size={s.size} ports={look.ports} />
-  if (look.category === 'power-module') return <PowerModuleModel size={s.size} />
-  if (look.role === 'gps' || part.kind === 'gps') return <GpsModel size={s.size} />
-  if (part.kind === 'camera') return <CameraModel size={s.size} />
-  if (part.kind === 'landing-gear') return <LandingGearModel size={s.size} />
-  if (part.kind === 'sensor') return <ModuleModel size={s.size} />
-  if (look.role === 'telemetry-radio') return <RadioModel size={s.size} />
-  if (part.kind === 'payload') return <ModuleModel size={s.size} />
-  return null
+  switch (boxModelOf(part.kind, look.category, look.role)) {
+    case 'battery': return <BatteryModel size={s.size} />
+    case 'esc': return <EscModel size={s.size} />
+    case 'flight-controller': return <FlightControllerModel size={s.size} />
+    case 'power-module': return <PowerModuleModel size={s.size} />
+    case 'gps': return <GpsModel size={s.size} />
+    case 'radio': return <RadioModel size={s.size} />
+    case 'camera': return <CameraModel size={s.size} />
+    case 'landing-gear': return <LandingGearModel size={s.size} />
+    case 'module': return <ModuleModel size={s.size} />
+    default: return null
+  }
 }
 
 function PartNode({

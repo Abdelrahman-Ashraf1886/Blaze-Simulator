@@ -42,6 +42,7 @@ export function checkInput(doc: AssemblyDocument, geo: FrameGeometry, components
   return {
     rotors: geo.motors.length,
     motorMounts: geo.motors.map((m) => ({ id: m.id, number: m.number })),
+    // The arm top, not the plate: propellers pass over the arms.
     frameTop: doc.frame.armThickness,
     parts,
   }

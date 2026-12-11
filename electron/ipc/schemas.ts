@@ -118,6 +118,7 @@ export const frameParamsSchema = z
     armWidth: limited('armWidth', 'Arm width'),
     armThickness: limited('armThickness', 'Arm thickness'),
     plateSize: limited('plateSize', 'Centre plate'),
+    plateThickness: limited('plateThickness', 'Plate thickness').optional(),
   })
   .refine((f) => f.plateSize < f.motorDiagonal, {
     message: 'Centre plate must be smaller than the motor-to-motor diagonal',

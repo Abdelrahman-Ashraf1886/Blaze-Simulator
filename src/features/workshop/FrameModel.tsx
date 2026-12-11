@@ -1,9 +1,10 @@
 import { Edges } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useMemo } from 'react'
-import { ExtrudeGeometry, Quaternion, Vector3, type Shape } from 'three'
+import { BufferGeometry, CylinderGeometry, ExtrudeGeometry, Path, Quaternion, ShapeGeometry, Vector3, Shape } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { materials } from '@/three/materials'
-import { armShape, plateShape } from '@/three/frame-shapes'
+import { armShape, clampRoot, clampScrews, padHoles, plateShape, sandwichPlateShape, spacers } from '@/three/frame-shapes'
 import type { FrameParams } from '../../../electron/ipc/contract'
 import { cn } from '@/lib/utils'
 import type { FrameGeometry, MotorMountPoint } from '@/three/frame-geometry'
@@ -24,6 +25,7 @@ export function FrameModel({ geo, params }: { geo: FrameGeometry; params: FrameP
   const selected = useWorkshopView((s) => s.selectedMount)
   const detail = useWorkshopView((s) => s.detail)
   const t = params.armThickness
+  const tp = params.plateThickness ?? 0
   const m = materials()
   // Extruded carbon outlines with a small bevel, all within z ∈ [0, t]. The arms are a
   // hair thinner than the plate so the faces where they overlap never z-fight.
@@ -35,11 +37,13 @@ export function FrameModel({ geo, params }: { geo: FrameGeometry; params: FrameP
   if (!detail) {
     return (
       <group key="simple">
-        <mesh position={[0, 0, t / 2]}>
-          <boxGeometry args={[params.plateSize, params.plateSize, t]} />
-          <meshStandardMaterial color={C.frame} roughness={0.7} metalness={0.15} />
-          <Edges color={C.frameEdge} />
-        </mesh>
+        {(tp ? [t + tp / 2, -tp / 2] : [t / 2]).map((z) => (
+          <mesh key={z} position={[0, 0, z]}>
+            <boxGeometry args={[params.plateSize, params.plateSize, tp || t]} />
+            <meshStandardMaterial color={C.frame} roughness={0.7} metalness={0.15} />
+            <Edges color={C.frameEdge} />
+          </mesh>
+        ))}
         {geo.arms.map((a, i) => (
           <mesh key={i} position={a.center} rotation-z={a.angle}>
             <boxGeometry args={[a.length, params.armWidth, t]} />
@@ -48,7 +52,17 @@ export function FrameModel({ geo, params }: { geo: FrameGeometry; params: FrameP
           </mesh>
         ))}
         {geo.motors.map((mm) => (
-          <MotorMount key={mm.id} mount={mm} armWidth={params.armWidth} selected={selected === mm.id} detail={false} />
+          <MotorMount key={mm.id} mount={mm} armWidth={params.armWidth} selected={selected === mm.id} detail={false} clamped={tp > 0} />
+        ))}
+      </group>
+    )
+  }
+  if (tp) {
+    return (
+      <group key="detail-sandwich">
+        <SandwichFrame geo={geo} params={params} tp={tp} />
+        {geo.motors.map((mm) => (
+          <MotorMount key={mm.id} mount={mm} armWidth={params.armWidth} selected={selected === mm.id} detail clamped />
         ))}
       </group>
     )
@@ -67,7 +81,7 @@ export function FrameModel({ geo, params }: { geo: FrameGeometry; params: FrameP
         </group>
       ))}
       {geo.motors.map((mm) => (
-        <MotorMount key={mm.id} mount={mm} armWidth={params.armWidth} selected={selected === mm.id} detail />
+        <MotorMount key={mm.id} mount={mm} armWidth={params.armWidth} selected={selected === mm.id} detail clamped={false} />
       ))}
     </group>
   )
@@ -88,6 +102,89 @@ function extrude(shape: Shape, depth: number, z0: number) {
   return g
 }
 
+/** Two carbon plates clamping whole arms between them, with countersunk heads, spacers and the motor bolts under the pads. */
+function SandwichFrame({ geo, params, tp }: { geo: FrameGeometry; params: FrameParams; tp: number }) {
+  const m = materials()
+  const { plateSize, armWidth, motorDiagonal, armThickness: t } = params
+  const plates = useMemo(() => [extrude(sandwichPlateShape(plateSize), tp, -tp), extrude(sandwichPlateShape(plateSize), tp, t)], [plateSize, tp, t])
+  // Angles as a string so the hardware is rebuilt only when an arm really moves.
+  const key = geo.arms.map((a) => a.angle).join(',')
+  const angles = useMemo(() => (key ? key.split(',').map(Number) : []), [key])
+  const hardware = useMemo(() => sandwichHardware(angles, plateSize, armWidth, motorDiagonal / 2, t, tp), [angles, plateSize, armWidth, motorDiagonal, t, tp])
+  return (
+    <>
+      {plates.map((g, i) => (
+        <mesh key={i} geometry={g} material={m.carbon} />
+      ))}
+      {angles.map((angle, i) => (
+        <SandwichArm key={i} angle={angle} arms={angles.length} params={params} />
+      ))}
+      {hardware.steel && <mesh geometry={hardware.steel} material={m.steel} />}
+      {hardware.chip && <mesh geometry={hardware.chip} material={m.chip} />}
+      {hardware.aluminium && <mesh geometry={hardware.aluminium} material={m.aluminium} />}
+    </>
+  )
+}
+
+/** One arm, z in [0, t], with the pad holes turned for its angle. */
+function SandwichArm({ angle, arms, params }: { angle: number; arms: number; params: FrameParams }) {
+  const { plateSize, armWidth, motorDiagonal, armThickness: t } = params
+  const geometry = useMemo(() => {
+    const outline = armShape(motorDiagonal / 2, armWidth, plateSize, { root: clampRoot(plateSize, armWidth, arms), angle })
+    return extrude(outline.shape, t, 0)
+  }, [motorDiagonal, armWidth, plateSize, arms, angle, t])
+  return <mesh geometry={geometry} rotation-z={angle} material={materials().carbon} />
+}
+
+/** A cylinder along z (three.js builds them along y) from `z - h / 2` to `z + h / 2`. */
+function post(rTop: number, rBottom: number, h: number, x: number, y: number, z: number, sides: number) {
+  const g = new CylinderGeometry(rTop, rBottom, h, sides)
+  g.rotateX(Math.PI / 2)
+  g.translate(x, y, z)
+  return g
+}
+
+function merged(list: BufferGeometry[]) {
+  const g = list.length ? mergeGeometries(list) : null
+  for (const x of list) x.dispose()
+  return g
+}
+
+/**
+ * All static hardware of a sandwich frame, one geometry per material: steel screw heads
+ * (flush with both outer plate faces, 0.1 mm proud) and motor bolt heads under the pads,
+ * their dark hex sockets, and the aluminium spacers.
+ */
+function sandwichHardware(angles: number[], plateSize: number, armWidth: number, motorRadius: number, t: number, tp: number) {
+  const steel: BufferGeometry[] = []
+  const chip: BufferGeometry[] = []
+  const aluminium: BufferGeometry[] = []
+  const r = Math.min(0.0028, plateSize * 0.03)
+  const head = (x: number, y: number) => {
+    for (const [face, dir] of [[t + tp, 1], [-tp, -1]] as const) {
+      steel.push(post(r, r, 0.00012, x, y, face + dir * 0.00004, 16))
+      chip.push(post(r * 0.45, r * 0.45, 0.00006, x, y, face + dir * 0.00012, 6))
+    }
+  }
+  const root = clampRoot(plateSize, armWidth, angles.length)
+  for (const a of angles) {
+    const c = Math.cos(a)
+    const s = Math.sin(a)
+    for (const d of clampScrews(plateSize, root)) head(c * d, s * d)
+    // Four bolts hold each motor, up through the arm from below: the outer four of the six holes,
+    // since heads in all six would overlap. A pad with four holes uses them all.
+    for (const h of padHoles(armWidth, a).slice(-4)) {
+      const x = motorRadius + h.x
+      steel.push(post(h.r * 1.5, h.r * 1.75, 0.0016, c * x - s * h.y, s * x + c * h.y, -0.0008, 14))
+    }
+  }
+  for (const [x, y] of spacers(angles, plateSize, armWidth)) {
+    aluminium.push(post(0.00275, 0.00275, t, x, y, t / 2, 6))
+    head(x, y)
+  }
+  return { steel: merged(steel), chip: merged(chip), aluminium: merged(aluminium) }
+}
+
 /** A socket-head cap screw on a surface at height z: aluminium head with a dark hex socket. */
 function SocketScrew({ x, y, z, r }: { x: number; y: number; z: number; r: number }) {
   const m = materials()
@@ -106,7 +203,7 @@ function SocketScrew({ x, y, z, r }: { x: number; y: number; z: number; r: numbe
 /** Matches materials().anodizedBlack. */
 const ANODIZED_BLACK = '#1d2024'
 
-function MotorMount({ mount, armWidth, selected, detail }: { mount: MotorMountPoint; armWidth: number; selected: boolean; detail: boolean }) {
+function MotorMount({ mount, armWidth, selected, detail, clamped }: { mount: MotorMountPoint; armWidth: number; selected: boolean; detail: boolean; clamped: boolean }) {
   const select = (e: ThreeEvent<MouseEvent>) => {
     if (useWorkshopView.getState().measuring) return // the measure tool takes the click
     e.stopPropagation()
@@ -118,29 +215,45 @@ function MotorMount({ mount, armWidth, selected, detail }: { mount: MotorMountPo
     [mount.armDirection, mount.tilt],
   )
   const padRadius = armWidth * 0.9
+  // The holes are in the arm's axes; the mount group is in body axes, so the pad is turned by the arm's angle.
+  const pad = useMemo(() => {
+    const shape = new Shape()
+    shape.absarc(0, 0, padRadius, 0, Math.PI * 2, false)
+    for (const h of padHoles(armWidth, clamped ? mount.angle : null)) {
+      const hole = new Path()
+      hole.absarc(h.x, h.y, h.r, 0, Math.PI * 2, false)
+      shape.holes.push(hole)
+    }
+    return new ShapeGeometry(shape, 24)
+  }, [armWidth, padRadius, clamped, mount.angle])
   const color = selected ? C.selected : C.arc
+  // One material whose props change: swapping an attached primitive for a
+  // new material on a live mesh leaves the renderer with a detached one.
+  const padMaterial = (
+    <meshStandardMaterial
+      color={selected ? C.selected : detail ? ANODIZED_BLACK : C.pad}
+      metalness={detail && !selected ? 0.6 : 0}
+      roughness={detail && !selected ? 0.4 : 0.6}
+    />
+  )
   return (
     <group position={mount.position} quaternion={tilt}>
-      {/* The mount pad: clickable, and the motor's footprint. Anodized, with the four motor bolts. */}
-      <mesh rotation-x={Math.PI / 2} position-z={0.0005} onClick={select}>
-        <cylinderGeometry args={[padRadius, padRadius, 0.001, 32]} />
-        {/* One material whose props change: swapping an attached primitive for a
-            new material on a live mesh leaves the renderer with a detached one. */}
-        <meshStandardMaterial
-          color={selected ? C.selected : detail ? ANODIZED_BLACK : C.pad}
-          metalness={detail && !selected ? 0.6 : 0}
-          roughness={detail && !selected ? 0.4 : 0.6}
-        />
+      {/* The mount pad: the motor's footprint, 0.1 mm proud so the motor rests on it. Anodized in detail mode, with the bolt holes cut out. */}
+      {detail ? (
+        <mesh geometry={pad} position-z={0.0001} rotation-z={mount.angle}>
+          {padMaterial}
+        </mesh>
+      ) : (
+        <mesh rotation-x={Math.PI / 2} position-z={0.00005}>
+          <cylinderGeometry args={[padRadius, padRadius, 0.0001, 32]} />
+          {padMaterial}
+        </mesh>
+      )}
+      {/* The holes must not swallow clicks: an invisible full circle takes them. */}
+      <mesh position-z={0.0002} onClick={select}>
+        <circleGeometry args={[padRadius, 32]} />
+        <meshBasicMaterial visible={false} />
       </mesh>
-      {detail &&
-        [0, 1, 2, 3].map((i) => {
-          const a = Math.PI / 4 + (i * Math.PI) / 2
-          return (
-            <mesh key={i} rotation-x={Math.PI / 2} position={[Math.cos(a) * armWidth * 0.48, Math.sin(a) * armWidth * 0.48, 0.0012]} material={materials().steel}>
-              <cylinderGeometry args={[armWidth * 0.07, armWidth * 0.07, 0.0004, 12]} />
-            </mesh>
-          )
-        })}
       <SpinArrow radius={armWidth * 1.7} spin={mount.spin} color={color} />
     </group>
   )

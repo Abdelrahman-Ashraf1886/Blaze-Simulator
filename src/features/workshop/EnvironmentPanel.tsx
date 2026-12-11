@@ -14,7 +14,7 @@ import type { FrameGeometry } from '@/three/frame-geometry'
 import { useAssembly } from './assembly-store'
 import { useAssets } from './asset-store'
 import { useComponentIndex } from './component-index'
-import { massState } from './mass-input'
+import { frameBodyName, massState } from './mass-input'
 import { SectionFieldLinks } from './SectionFieldLinks'
 import { ChoiceField } from './environment/fields'
 import { ObstacleFields } from './environment/ObstacleFields'
@@ -240,7 +240,7 @@ function DropTest({ doc, geo, env, controls }: {
         ? 'The engine is not connected.'
         : null
   const names = new Map(doc.parts.map((p) => [p.id, p.name]))
-  const nameOf = (id: string) => names.get(id) ?? (id === 'frame:plate' ? 'Frame plate' : id.startsWith('frame:arm-') ? `Frame arm ${id.slice(10)}` : id)
+  const nameOf = (id: string) => names.get(id) ?? frameBodyName(id)
 
   const run = async () => {
     if (blocked || !env.ok || !vehicle) return

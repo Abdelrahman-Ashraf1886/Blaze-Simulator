@@ -151,6 +151,13 @@ describe('only a trustworthy hull is used', () => {
     const bad = pointsGlb(cube(1), { accessor: { count: 100 } }) // runs past its buffer view
     expect(hullOf(bad).hull.reason).toMatch(/^The vertices could not be read: accessor 0 runs past its buffer view\.$/)
   })
+
+  it('bounds written as rounded decimals still contain their float32 vertices (Sculta exports)', () => {
+    // ±0.1 is stored as float32 0.10000000149…, outside the decimal 0.1 the accessor states.
+    const { hull } = hullOf(pointsGlb(cube(0.1)))
+    expect(hull.reason).toBeNull()
+    expect(hull.points).toHaveLength(8)
+  })
 })
 
 describe('in the workshop', () => {

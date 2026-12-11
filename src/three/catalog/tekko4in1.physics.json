@@ -1,0 +1,244 @@
+{
+  "statedMass": {
+    "g": 13.8,
+    "note": "Holybro stated mass for the Tekko32 F4 4in1 50A ESC board with fitted M3 grommets; loose external capacitor and harness cables are outside the stated envelope."
+  },
+  "pieces": {
+    "board": {
+      "rotating": false,
+      "material": "FR-4 glass-epoxy laminate",
+      "density": {
+        "value": 1.85,
+        "low": 1.8,
+        "high": 1.9,
+        "source": "https://en.wikipedia.org/wiki/FR-4, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid cured glass-epoxy dielectric core of the 6-layer PCB."
+      },
+      "extent": {
+        "low": 0.88,
+        "high": 1.12,
+        "note": "Estimated uncertainty in dielectric core thickness and tab recess outline."
+      }
+    },
+    "copper": {
+      "rotating": false,
+      "material": "Copper",
+      "density": {
+        "value": 8.96,
+        "low": 8.89,
+        "high": 8.96,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 0.65,
+        "low": 0.52,
+        "high": 0.78,
+        "note": "Estimated copper pour and bus coverage across six 3 oz power, ground and phase layers."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.15,
+        "note": "Estimated uncertainty in layer count and copper foil weight (2 to 3.5 oz)."
+      }
+    },
+    "solderMask": {
+      "rotating": false,
+      "material": "Epoxy solder mask",
+      "density": {
+        "value": 1.4,
+        "low": 1.25,
+        "high": 1.55,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10 (cured epoxy resin range)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Continuous cured solder-mask coating outside the exposed pad windows."
+      },
+      "extent": {
+        "low": 0.6,
+        "high": 1.4,
+        "note": "Estimated uncertainty in top and bottom solder-mask film thickness."
+      }
+    },
+    "pads": {
+      "rotating": false,
+      "material": "Copper",
+      "density": {
+        "value": 8.96,
+        "low": 8.89,
+        "high": 8.96,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid copper and surface finish of the exposed motor and battery solder tabs."
+      },
+      "extent": {
+        "low": 0.75,
+        "high": 1.5,
+        "note": "Estimated uncertainty in pad area, thickness and factory pre-tinning."
+      }
+    },
+    "mosfets": {
+      "rotating": false,
+      "material": "Copper-leadframe epoxy MOSFET package",
+      "density": {
+        "value": 3.9,
+        "low": 3.3,
+        "high": 4.4,
+        "source": "Effective density of ~30% copper clip/drain slug (8.96 g/cm3, https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html) and ~70% silica-filled epoxy mould compound (1.9 g/cm3, as in pixhawk6c.physics.json)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid moulded LFPAK56 / DFN5x6 power MOSFET bodies."
+      },
+      "extent": {
+        "low": 0.85,
+        "high": 1.15,
+        "note": "Estimated uncertainty in MOSFET package dimensions."
+      }
+    },
+    "capacitors": {
+      "rotating": false,
+      "material": "Barium titanate MLCC with nickel electrodes",
+      "density": {
+        "value": 5.8,
+        "low": 5.3,
+        "high": 6.2,
+        "source": "https://en.wikipedia.org/wiki/Barium_titanate (6.02 g/cm3 ceramic dielectric with internal nickel electrodes)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid sintered multilayer ceramic chip capacitor bodies."
+      },
+      "extent": {
+        "low": 0.75,
+        "high": 1.25,
+        "note": "Estimated uncertainty in 1210 capacitor count and stack height."
+      }
+    },
+    "chips": {
+      "rotating": false,
+      "material": "Moulded IC, diode and shunt packages",
+      "density": {
+        "value": 2.6,
+        "low": 1.9,
+        "high": 3.4,
+        "source": "Effective density of silica-filled epoxy packages (1.9 g/cm3, as in pixhawk6c.physics.json) with copper leadframes and metal-strip current shunt (8.96 g/cm3, https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid moulded SMD control, protection and current-sense packages."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.4,
+        "note": "Estimated uncertainty in auxiliary SMD package sizes and unmodelled small passives."
+      }
+    },
+    "socket": {
+      "rotating": false,
+      "material": "Polyamide or PBT",
+      "density": {
+        "value": 1.35,
+        "low": 1.13,
+        "high": 1.5,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid moulded plastic wall of the JST-SH signal receptacle."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.25,
+        "note": "Estimated uncertainty in receptacle wall thickness."
+      }
+    },
+    "pins": {
+      "rotating": false,
+      "material": "Phosphor bronze",
+      "density": {
+        "value": 8.9,
+        "low": 8.7,
+        "high": 8.9,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid stamped contact pins."
+      },
+      "extent": {
+        "low": 1,
+        "high": 2.2,
+        "note": "Real SMD contacts include bent solder tails behind the housing."
+      }
+    },
+    "grommets": {
+      "rotating": false,
+      "material": "Silicone elastomer",
+      "density": {
+        "value": 1.15,
+        "low": 1.1,
+        "high": 1.25,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid moulded silicone damping sleeves."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Estimated uncertainty in grommet outer collar diameter and profile."
+      }
+    }
+  },
+  "calculated": {
+    "scultaVersion": "0.4.6",
+    "sourceSha256": "534c956344bdea416951f09e4b3a0f5d1358b389595d5a0309065a5f39d9b035",
+    "physicsSha256": "2120bb6c43c520cca8a5d86c875da766dd9a1130ac0567a26a4e566b250712e8",
+    "glbSha256": "fe8270b896ea50ab281ac6f4c61a81a9c87d6b1aa6e05a355b5c83c362b72ab8",
+    "massG": {
+      "value": 13.71,
+      "low": 9.66235,
+      "high": 18.133
+    },
+    "rotatingMassG": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    },
+    "fixedMassG": {
+      "value": 13.71,
+      "low": 9.66235,
+      "high": 18.133
+    },
+    "rotorInertiaGcm2": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    }
+  }
+}

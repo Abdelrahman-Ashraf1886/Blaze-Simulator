@@ -14,6 +14,8 @@ import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { TwinWorldScene } from './TwinWorldScene'
 import { useComponentIndex } from '../workshop/component-index'
 import { linkedComponent, type ComponentIndex } from '../workshop/links'
+import { catalogModelFor } from '@/three/catalog'
+import { CatalogModel } from '@/three/catalog/CatalogModel'
 import { PropellerModel } from '@/three/part-models'
 import { toSI, type Unit } from '@/domain/units'
 import { FlightTimingProbe, flightTiming } from './flight-timing'
@@ -122,13 +124,16 @@ function SpinningPropeller({ rotor, frame, geo }: { rotor: Rotor; frame: FlightF
     if (blades.current) blades.current.visible = !blurred
     if (disc.current) disc.current.visible = blurred
   })
+  const { componentId, shape } = rotor.prop
+  const catalog = shape.type === 'cylinder' ? catalogModelFor(componentId, shape) : null
+  const fallback = shape.type === 'cylinder'
+    ? <PropellerModel radius={shape.radius} height={shape.height} blades={rotor.blades} spin={rotor.spin} pitch={rotor.pitch} carbon={rotor.carbon} />
+    : <PartsModel doc={rotor.localDoc} geo={geo} editable={false} />
   return <group position={rotor.position}>
     <group ref={rotation}>
       <group quaternion={rotor.orientation}>
         <group ref={blades}>
-          {rotor.prop.shape.type === 'cylinder'
-            ? <PropellerModel radius={rotor.prop.shape.radius} height={rotor.prop.shape.height} blades={rotor.blades} spin={rotor.spin} pitch={rotor.pitch} carbon={rotor.carbon} />
-            : <PartsModel doc={rotor.localDoc} geo={geo} editable={false} />}
+          {catalog ? <CatalogModel model={catalog} fallback={fallback} propellerSpin={rotor.spin} /> : fallback}
         </group>
         <PartsModel doc={rotor.childrenDoc} geo={geo} editable={false} />
       </group>

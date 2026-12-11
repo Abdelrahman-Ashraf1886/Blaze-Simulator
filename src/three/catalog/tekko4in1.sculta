@@ -1,0 +1,157 @@
+# Holybro Tekko32 F4 4in1 50A ESC (AM32).
+#
+# Rules: README.md in this folder. Export and check with Sculta 0.4.6
+# (https://github.com/wrong-nebula/sculta): npm run models -- tekko4in1
+#
+# Axes: Z up, +X forward, +Y left, centred on the stated 48 x 37 x 6 mm envelope.
+# Material names are keys of ../materials.ts, which replace these colours.
+#
+# Stated (Holybro product specification, read 2026-11-21, database/seed/components.v1.json):
+#   https://holybro.com/products/tekko32-f4-4in1-50a-esc
+#   size 48 x 37 x 6 mm, mass 13.8 g, 4-in-1 format (50 A continuous / 60 A burst per motor,
+#   4-6S), mounting M4 30.5 x 30.5 mm with M3 grommets included, onboard analog current sensor.
+# Estimated: 1.60 mm 6-layer 3 oz copper PCB split into a 0.97 mm FR-4 core, two 0.315 mm
+#   copper plane sheets (65% pour fill, 0.2 mm edge pullback, 3.1 mm mounting keepouts) and
+#   two 0.05 mm solder-mask films, with 0.03 to 0.05 mm export seams; 1.5 mm corner chamfers
+#   and 2.5 mm end recesses leaving four corner motor tabs and a central front power tab;
+#   pad and socket anchors placed to match wire-connectors.ts (boardZ = -0.85 mm: four 3-pad
+#   motor phase rows at x = +/-23, y = +/-14.5 mm facing +/-X; two power pads at x = +23,
+#   y = 0 mm facing +X; recessed 8-pin JST-SH signal socket 9.2 x 2.8 x 2.6 mm with mouth at
+#   x = 0, y = -18.5, z = -0.85 mm facing -Y and eight 1.0 mm pitch contact pins); 24 LFPAK56 /
+#   DFN5x6 power MOSFETs (4.6 x 5.0 x 1.05 mm); 17 x 1210 50 V MLCC filter capacitors
+#   (3.2 x 2.5 x 2.4 mm); F4 MCU, LDO, TVS diode, four QFN gate drivers and a metal-strip
+#   current-sense shunt; four 6.0 mm tall silicone M4-to-M3 anti-vibration grommets spanning
+#   z = -3 to +3 mm.
+# Left out: separate loose accessories outside the board envelope (external 1000 uF 35 V
+#   electrolytic capacitor, JST-SH harness cable, power leads), individual PCB traces and vias,
+#   tiny 0402/0603 passives, MOSFET gull leads, solder fillets, silkscreen markings and logos.
+
+units("mm")
+smooth(32)
+
+LENGTH = 48
+WIDTH = 37
+HEIGHT = 6
+STATED_MASS_G = 13.8
+MOUNT_PITCH = 30.5
+MOUNT_HOLE_D = 4
+GROMMET_BORE_D = 3
+
+SEAM = 0.03
+XY_GAP = 0.05
+CH = 1.5
+CORE_T = 0.97
+COPPER_T = 0.315
+COPPER_INSET = 0.2
+HOLE_KEEPOUT_R = 3.1
+MASK_T = 0.05
+PAD_T = 0.19
+TAB_RECESS_X = 2.5
+SOCK_W = 9.2
+SOCK_D = 2.8
+SOCK_H = 2.6
+PIN_W = 0.25
+PIN_L = 1.6
+PIN_PITCH = 1.0
+FET_X = 4.6
+FET_Y = 5.0
+FET_H = 1.05
+FET_PITCH_X = 5.3
+CAP_L = 3.2
+CAP_W = 2.5
+CAP_H = 2.4
+GROMMET_FLANGE_R = 2.95
+GROMMET_TOP_R = 2.6
+GROMMET_WAIST_R = 1.95
+
+HX = LENGTH / 2
+HY = WIDTH / 2
+Z_BOT = -HEIGHT / 2
+Z_TOP = HEIGHT / 2
+MP = MOUNT_PITCH / 2
+PAD_Z = -0.2 * HEIGHT + 0.35
+MASK_TOP_Z1 = PAD_Z - PAD_T + MASK_T
+MASK_TOP_Z0 = MASK_TOP_Z1 - MASK_T
+CU_TOP_Z1 = MASK_TOP_Z0 - SEAM
+CU_TOP_Z0 = CU_TOP_Z1 - COPPER_T
+CORE_Z1 = CU_TOP_Z0 - SEAM
+CORE_Z0 = CORE_Z1 - CORE_T
+CU_BOT_Z1 = CORE_Z0 - SEAM
+CU_BOT_Z0 = CU_BOT_Z1 - COPPER_T
+MASK_BOT_Z1 = CU_BOT_Z0 - SEAM
+MASK_BOT_Z0 = MASK_BOT_Z1 - MASK_T
+COMP_Z0 = MASK_TOP_Z1 + 0.04
+
+# Chamfered outer rectangle inset by d, with end recesses between the corner and power tabs
+# and the -Y notch for the signal receptacle.
+def plan(d) = [(HX - d, HY - d - CH + 0.5 * d), (HX - d - CH + 0.5 * d, HY - d), (-HX + d + CH - 0.5 * d, HY - d), (-HX + d, HY - d - CH + 0.5 * d), (-HX + d, -HY + d + CH - 0.5 * d), (-HX + d + CH - 0.5 * d, -HY + d), (HX - d - CH + 0.5 * d, -HY + d), (HX - d, -HY + d + CH - 0.5 * d)]
+
+_mount_pts = [(MP, MP, 0), (MP, -MP, 0), (-MP, MP, 0), (-MP, -MP, 0)]
+
+def slab(d, z0, z1, hole_r) = extrude2d(plan(d), z0, z1)
+  | cut(box(2 * TAB_RECESS_X + 2 * d, 7 + 2 * d, 10, at=[(HX, 7, 0), (HX, -7, 0)]))
+  | cut(box(2 * TAB_RECESS_X + 2 * d, 21 + 2 * d, 10, at=(-HX, 0, 0)))
+  | cut(box(SOCK_W + 2 * XY_GAP + 2 * d, 2 * (SOCK_D + XY_GAP) + 2 * d, 10, at=(0, -HY, 0)))
+  | cut(cyl(hole_r, 10, segs=32, at=_mount_pts))
+
+# FR-4 dielectric core (0.97 mm, z -2.385 to -1.415).
+board = slab(0, CORE_Z0, CORE_Z1, MOUNT_HOLE_D / 2 + XY_GAP)
+  | mat("pcb", color=(0.11, 0.23, 0.17), metallic=0.1, roughness=0.6)
+
+# Upper and lower 3 oz copper plane groups (2 x 0.315 mm, 0.2 mm edge pullback, 3.1 mm hole keepout).
+copper = slab(COPPER_INSET, CU_TOP_Z0, CU_TOP_Z1, HOLE_KEEPOUT_R)
+  | add(slab(COPPER_INSET, CU_BOT_Z0, CU_BOT_Z1, HOLE_KEEPOUT_R))
+  | mat("copper", color=(0.72, 0.45, 0.24), metallic=0.9, roughness=0.3)
+
+# Top and bottom 0.05 mm solder-mask films with windows over all motor and battery solder pads.
+_mask_windows = box(3.65, 4.25, 10, at=[(22.675, 14.5, 0), (22.675, -14.5, 0), (-22.675, 14.5, 0), (-22.675, -14.5, 0)])
+  | add(box(4.05, 5.2, 10, at=(22.475, 0, 0)))
+solderMask = slab(0, MASK_TOP_Z0, MASK_TOP_Z1, HOLE_KEEPOUT_R)
+  | add(slab(0, MASK_BOT_Z0, MASK_BOT_Z1, HOLE_KEEPOUT_R))
+  | cut(_mask_windows)
+  | mat("pcb", color=(0.11, 0.23, 0.17), metallic=0.1, roughness=0.6)
+
+# Double-sided motor phase pads (+/-23, +/-14.5) and front power pads (+23, 0); top face at PAD_Z = -0.85.
+def pad_layer(z_mid) = box(3.0, 1.15, PAD_T, at=[(22.4, 13.0, z_mid), (22.4, 14.5, z_mid), (22.4, 16.0, z_mid), (22.4, -13.0, z_mid), (22.4, -14.5, z_mid), (22.4, -16.0, z_mid), (-22.4, 13.0, z_mid), (-22.4, 14.5, z_mid), (-22.4, 16.0, z_mid), (-22.4, -13.0, z_mid), (-22.4, -14.5, z_mid), (-22.4, -16.0, z_mid)])
+  | add(box(3.4, 2.4, PAD_T, at=[(22.2, -1.35, z_mid), (22.2, 1.35, z_mid)]))
+pads = pad_layer(PAD_Z - PAD_T / 2)
+  | add(pad_layer(MASK_BOT_Z1 - PAD_T / 2))
+  | mat("gold", color=(0.82, 0.65, 0.30), metallic=1, roughness=0.3)
+
+# Twenty-four LFPAK56 / DFN5x6 power MOSFETs (6 per channel x 4 rows), z -0.95 to +0.10.
+def fet_row(y) = box(FET_X, FET_Y, FET_H, at=[((i - 2.5) * FET_PITCH_X, y, COMP_Z0 + FET_H / 2) for i in range(6)])
+mosfets = fet_row(-9.1)
+  | add(fet_row(-3.3))
+  | add(fet_row(3.3))
+  | add(fet_row(9.1))
+  | mat("chip", color=(0.07, 0.08, 0.09), metallic=0.2, roughness=0.5)
+
+# Seventeen 1210 50 V MLCC ceramic filter capacitors along the +X, -X and +Y power rails, z -0.95 to +1.45.
+CAP_Z = COMP_Z0 + CAP_H / 2
+capacitors = box(CAP_L, CAP_W, CAP_H, at=[(17.8, -9.6, CAP_Z), (17.8, -6.5, CAP_Z), (17.8, -3.4, CAP_Z), (17.8, 3.4, CAP_Z), (17.8, 6.5, CAP_Z), (17.8, 9.6, CAP_Z)])
+  | add(box(CAP_L, CAP_W, CAP_H, at=[(-17.8, (i - 3) * 3.0, CAP_Z) for i in range(7)]))
+  | add(box(CAP_L, CAP_W, CAP_H, at=[((i - 1.5) * 5.0, 13.3, CAP_Z) for i in range(4)]))
+  | mat("plasticYellow", color=(0.84, 0.65, 0.18), metallic=0, roughness=0.5)
+
+# F4 MCU, LDO regulator, TVS surge diode, four QFN gate drivers and current-sense shunt, z bottom at -0.95.
+chips = box(4.0, 4.0, 0.85, at=(-8.2, -14.3, COMP_Z0 + 0.425))
+  | add(box(3.0, 1.6, 1.0, at=(-8.2, -17.3, COMP_Z0 + 0.5)))
+  | add(box(4.5, 3.6, 2.1, at=(8.2, -14.8, COMP_Z0 + 1.05)))
+  | add(box(3.0, 3.0, 0.85, at=[(-8.5, 16.5, COMP_Z0 + 0.425), (-3.0, 16.5, COMP_Z0 + 0.425), (3.0, 16.5, COMP_Z0 + 0.425), (8.5, 16.5, COMP_Z0 + 0.425)]))
+  | add(box(3.2, 3.8, 1.2, at=(17.8, 0, COMP_Z0 + 0.6)))
+  | mat("chip", color=(0.07, 0.08, 0.09), metallic=0.2, roughness=0.5)
+
+# Recessed 8-pin JST-SH signal socket with mouth flush at (0, -18.5, -0.85), facing -Y.
+socket = box(SOCK_W, SOCK_D, SOCK_H, at=(0, -HY + SOCK_D / 2, PAD_Z))
+  | cut(box(7.8, 2.3, 1.8, at=(0, -17.55, PAD_Z)))
+  | mat("plasticWhite", color=(0.86, 0.85, 0.81), metallic=0, roughness=0.55)
+
+# Eight 1.0 mm pitch phosphor-bronze signal pins inside the socket cavity.
+pins = box(PIN_W, PIN_L, PIN_W, at=[((k - 3.5) * PIN_PITCH, -17.4, PAD_Z) for k in range(8)])
+  | mat("gold", color=(0.82, 0.65, 0.30), metallic=1, roughness=0.3)
+
+# Four M4-to-M3 silicone anti-vibration grommets spanning the stated 6 mm height (z -3 to +3).
+_grommet = revolve([(0, Z_TOP), (GROMMET_TOP_R, Z_TOP), (GROMMET_FLANGE_R, 1.5), (GROMMET_FLANGE_R, CORE_Z1 + 0.055), (GROMMET_WAIST_R, CORE_Z1 + 0.055), (GROMMET_WAIST_R, CORE_Z0 - 0.055), (GROMMET_FLANGE_R, CORE_Z0 - 0.055), (GROMMET_FLANGE_R, Z_BOT), (0, Z_BOT)], segs=32)
+  | cut(cyl(GROMMET_BORE_D / 2, HEIGHT + 2, segs=32))
+grommets = [_grommet | move(MP, MP, 0), _grommet | move(MP, -MP, 0), _grommet | move(-MP, MP, 0), _grommet | move(-MP, -MP, 0)]
+  | mat("shrinkBlue", color=(0.18, 0.36, 0.54), metallic=0, roughness=0.5)

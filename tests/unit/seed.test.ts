@@ -14,6 +14,7 @@ const seed = JSON.parse(seedText) as { components: (Omit<Component, 'origin'> & 
 /** Manufacturer domains the built-in data may cite. */
 const ALLOWED_HOSTS = [
   'docs.holybro.com', 'holybro.com', 'store.tmotor.com', 'www.apcprop.com', 'genstattu.com',
+  'www.radiomasterrc.com',
   'invensense.tdk.com', 'www.te.com', // Pixhawk 6C IMU and barometer makers
 ]
 
@@ -89,6 +90,37 @@ describe('built-in components', () => {
         expect(Math.abs((r.thrust! * n * D * r.cp!) / r.ct! / r.power! - 1), where).toBeLessThan(0.01)
       }
     }
+  })
+
+  it('adds the RP3 V2 when refreshing a version 7 library and leaves its current draw unknown', () => {
+    const previous = JSON.parse(seedText) as typeof seed & { seedVersion: number }
+    expect(previous.seedVersion).toBe(9)
+    previous.seedVersion = 7
+    const receiver = previous.components.find((c) => c.name === 'RP3 V2 ExpressLRS 2.4GHz Nano Receiver')!
+    previous.components = previous.components.filter((c) => c.id !== receiver.id)
+    loadBuiltIns(repos, JSON.stringify(previous))
+
+    expect(loadBuiltIns(repos)).toEqual({ added: 1, updated: 0, unchanged: previous.components.length })
+    const stored = repos.components.get(receiver.id)
+    expect(stored.specs.requiredPort?.value).toBe('uart')
+    expect(stored.specs.supplyCurrent).toBeUndefined()
+  })
+
+  it('corrects the Gens ace 3600 battery mass when refreshing a version 8 library', () => {
+    const previous = JSON.parse(seedText) as typeof seed & { seedVersion: number }
+    previous.seedVersion = 8
+    const battery = previous.components.find((c) => c.id === 'f9dce680-adf3-5e24-a58f-891aa138ae8a')!
+    const mass = battery.specs.mass!
+    battery.specs.mass = { ...mass, value: 215, reference: { ...mass.reference, locator: 'Specifications table' }, condition: 'Net weight ±20 g' }
+    loadBuiltIns(repos, JSON.stringify(previous))
+    expect(repos.components.get(battery.id).specs.mass?.value).toBe(215)
+
+    expect(loadBuiltIns(repos)).toEqual({ added: 0, updated: 1, unchanged: previous.components.length - 1 })
+    expect(repos.components.get(battery.id).specs.mass).toMatchObject({
+      value: 312, unit: 'g', source: 'manufacturer',
+      reference: { url: mass.reference!.url, locator: 'Product description, Weight' },
+    })
+    expect(loadBuiltIns(repos)).toEqual({ added: 0, updated: 0, unchanged: previous.components.length })
   })
 
   it('has stable, unique ids', () => {

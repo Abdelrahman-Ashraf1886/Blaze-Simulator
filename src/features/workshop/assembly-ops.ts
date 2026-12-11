@@ -305,6 +305,12 @@ export function mountFrames(geo: FrameGeometry): Map<string, { position: Vec3; q
     const q = p.id === 'plate-bottom' ? new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI) : new Quaternion()
     frames.set(p.id, { position: p.position, quaternion: q })
   }
+  for (const a of geo.armMounts) {
+    // Local +X runs outward along the arm, local +Z points down: the columns (dx, dy, 0), (dy, -dx, 0), (0, 0, -1).
+    const [dx, dy] = a.armDirection
+    const q = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(new Vector3(dx, dy, 0), new Vector3(dy, -dx, 0), new Vector3(0, 0, -1)))
+    frames.set(a.id, { position: a.position, quaternion: q })
+  }
   return frames
 }
 

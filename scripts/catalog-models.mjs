@@ -12,11 +12,11 @@ import {
   bytesHash,
   catalogPhysics,
   glbPieces,
-  modelProblems,
   physicsHash,
   readGlb,
   roundSig,
   textHash,
+  validateModel,
 } from './catalog-physics.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -127,7 +127,8 @@ function exportModel(name, tmpDir) {
     return false
   }
   const source = readFileSync(sourcePath, 'utf8')
-  const physics = JSON.parse(readFileSync(physicsPath, 'utf8'))
+  const physicsText = readFileSync(physicsPath, 'utf8')
+  const physics = JSON.parse(physicsText)
 
   // 1. Export strict GLB scene into the temporary folder.
   const tmpGlbPath = join(tmpDir, `${name}.glb`)
@@ -171,24 +172,28 @@ function exportModel(name, tmpDir) {
   const nextPhysics = { ...restPhysics, calculated }
 
   // 4. Verify every catalog rule before touching the repo.
-  const problems = modelProblems({ source, bytes: glbBytes, physics: nextPhysics })
+  const { problems, notes } = validateModel({ source, bytes: glbBytes, physics: nextPhysics })
+  for (const note of notes) console.log(`${name}: note: ${note}`)
   if (problems.length > 0) {
     console.error(`${name}: failed validation:`)
     for (const problem of problems) console.error(`  - ${problem}`)
     return false
   }
 
-  // 5. Write the GLB and the formatted physics JSON (calculated last, LF, trailing newline).
-  const jsonText = `${JSON.stringify(nextPhysics, null, 2).replace(/\r\n/g, '\n')}\n`
+  // 5. Write the GLB and the formatted physics JSON (calculated last, trailing newline).
+  const newline = physicsText.includes('\r\n') ? '\r\n' : '\n'
+  const jsonText = `${JSON.stringify(nextPhysics, null, 2)}\n`.replace(/\n/g, newline)
   writeFileSync(glbPath, glbBytes)
   writeFileSync(physicsPath, jsonText, 'utf8')
 
   const stated = nextPhysics.statedMass.g
-  const pct = ((result.massG.value - stated) / stated) * 100
+  const { comparisonMassG, massG } = result
+  const pct = ((comparisonMassG.value - stated) / stated) * 100
   const pctText = `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`
   const triangles = Object.values(result.pieces).reduce((sum, p) => sum + p.triangles, 0)
   console.log(
-    `${name}: mass ${result.massG.value.toFixed(2)} g vs stated ${stated} g (${pctText}, range ${result.massG.low.toFixed(2)}..${result.massG.high.toFixed(2)} g)`
+    `${name}: mass for comparison ${comparisonMassG.value.toFixed(2)} g vs stated ${stated} g (${pctText}, range ${comparisonMassG.low.toFixed(2)}..${comparisonMassG.high.toFixed(2)} g)`
+    + ` | total mass ${massG.value.toFixed(2)} g (range ${massG.low.toFixed(2)}..${massG.high.toFixed(2)} g)`
     + ` | rotating ${result.rotatingMassG.value.toFixed(2)} g, fixed ${result.fixedMassG.value.toFixed(2)} g`
     + ` | rotor inertia ${result.rotorInertiaGcm2.value.toFixed(2)} g·cm² (range ${result.rotorInertiaGcm2.low.toFixed(2)}..${result.rotorInertiaGcm2.high.toFixed(2)} g·cm²)`
     + ` | ${triangles} triangles, ${glbBytes.byteLength} bytes`,

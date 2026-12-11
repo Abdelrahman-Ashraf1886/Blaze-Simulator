@@ -1,0 +1,83 @@
+# Holybro PM06 V2 analog power distribution module, centred, Z up and +X forward.
+#
+# Stated (Holybro Analog Power Module comparison, retrieved 2026-11-21 per the seed):
+#   https://docs.holybro.com/power-module-and-pdb/power-module-comparison
+#   35 x 35 x 10 mm and 24 g. The seed notes four B+ pads and 30.5 x 30.5 mm mounting.
+# Estimated: clipped, notched FR-4 outline, 3.2 mm bores, copper and mask stack,
+#   eight pad sizes and positions, regulator magnetics, ICs, passives and shunt.
+#   The input has a recessed XT60-style opening and the output a recessed
+#   copper landing for the app plugs. The top sense socket layout, contacts and seams are estimates.
+# Left out: external XT60 battery lead and plug, detachable sense harness,
+#   internal traces and vias, fine solder joints, small parts, hardware, lettering and logos.
+
+units("mm")
+
+BODY_L = 35
+BODY_W = 35
+BODY_H = 10
+STATED_MASS_G = 24
+MOUNT_PITCH = 30.5
+BPLUS_COUNT = 4
+
+SEAM = 0.025
+CORNER = 1.3
+MOUNT_D = 3.2
+BOARD_H = 1.6
+LAYER_L = 25
+LAYER_W = 19
+COPPER_T = 0.07
+MASK_T = 0.035
+PAD_L = 4.8
+PAD_W = 3.4
+PAD_T = 0.25
+PAD_PITCH = 7
+PAD_Y = 14.7
+POWER_W = 16
+POWER_D = 3.25
+POWER_WALL = 0.9
+POWER_BACK = 0.55
+OUTPUT_TOP = 2.2
+SENSE_W = 8.2
+SENSE_L = 3.6
+SENSE_OPEN_W = 7.1
+SENSE_OPEN_L = 2.05
+SENSE_PITCH = 1.25
+SENSE_D = 5.25
+
+X = BODY_L / 2
+Y = BODY_W / 2
+Z = BODY_H / 2
+M = MOUNT_PITCH / 2
+NOTCH_X = X - POWER_D - SEAM
+NOTCH_Y = POWER_W / 2 + SEAM
+BOARD_TOP = -Z + BOARD_H
+COPPER_TOP = BOARD_TOP + SEAM + COPPER_T
+MASK_TOP = COPPER_TOP + SEAM + MASK_T
+SENSE_Y = -BODY_W / 4
+
+board = extrude2d([(-X + CORNER, -Y), (X - CORNER, -Y), (X, -Y + CORNER), (X, -NOTCH_Y), (NOTCH_X, -NOTCH_Y), (NOTCH_X, NOTCH_Y), (X, NOTCH_Y), (X, Y - CORNER), (X - CORNER, Y), (-X + CORNER, Y), (-X, Y - CORNER), (-X, NOTCH_Y), (-NOTCH_X, NOTCH_Y), (-NOTCH_X, -NOTCH_Y), (-X, -NOTCH_Y), (-X, -Y + CORNER)], -Z, BOARD_TOP)
+  | cut(cyl(MOUNT_D / 2, BOARD_H + 2, segs=16), at=[(-M, -M, -Z + BOARD_H / 2), (M, -M, -Z + BOARD_H / 2), (M, M, -Z + BOARD_H / 2), (-M, M, -Z + BOARD_H / 2)])
+  | mat("pcb")
+copperLayer = box(LAYER_L, LAYER_W, COPPER_T, at=(0, 0, COPPER_TOP - COPPER_T / 2)) | mat("copper")
+solderMask = box(LAYER_L, LAYER_W, MASK_T, at=(0, 0, MASK_TOP - MASK_T / 2)) | mat("pcb")
+distributionPads = box(PAD_L, PAD_W, PAD_T, at=[((i % BPLUS_COUNT - (BPLUS_COUNT - 1) / 2) * PAD_PITCH, PAD_Y * (2 * floor(i / BPLUS_COUNT) - 1), BOARD_TOP + SEAM + PAD_T / 2) for i in range(2 * BPLUS_COUNT)]) | mat("gold")
+
+inputHousing = box(POWER_D, POWER_W, BODY_H, at=(-X + POWER_D / 2, 0, 0))
+  | cut(box(POWER_D - POWER_BACK + 1, POWER_W - 2 * POWER_WALL, BODY_H - 2 * POWER_WALL, at=(-X + (POWER_D - POWER_BACK - 1) / 2, 0, 0)))
+  | mat("plasticYellow")
+_terminal = pipe(1.45, 0.85, 1.35, segs=16) | rot(0, 90, 0)
+inputContacts = [_terminal | move(-X + 1.95, -3.6, 0), _terminal | move(-X + 1.95, 3.6, 0)] | mat("gold")
+outputLanding = box(POWER_D, POWER_W, Z + OUTPUT_TOP, at=(X - POWER_D / 2, 0, (OUTPUT_TOP - Z) / 2))
+  | cut(box(POWER_D - POWER_BACK + 1, POWER_W - 2 * POWER_WALL, Z + OUTPUT_TOP - POWER_WALL + 1, at=(X + (1 - POWER_D + POWER_BACK) / 2, 0, (OUTPUT_TOP - Z + POWER_WALL + 1) / 2)))
+  | mat("copper")
+
+SENSE_BOTTOM = MASK_TOP + SEAM
+senseHousing = box(SENSE_L, SENSE_W, Z - SENSE_BOTTOM, at=(0, SENSE_Y, (Z + SENSE_BOTTOM) / 2))
+  | cut(box(SENSE_OPEN_L, SENSE_OPEN_W, SENSE_D + 1, at=(0, SENSE_Y, Z + (1 - SENSE_D) / 2)))
+  | mat("plasticWhite")
+senseContacts = box(0.3, 0.3, 1.4, at=[(0, SENSE_Y + (i - 2.5) * SENSE_PITCH, Z - 4.4) for i in range(6)]) | mat("gold")
+
+inductor = box(8, 8, 4, at=(-4.3, 4.4, MASK_TOP + SEAM + 2)) | mat("chip")
+chips = [box(4.4, 4.4, 1.15, at=(5.3, 3.9, MASK_TOP + SEAM + 0.575)), box(3.2, 2.7, 1, at=(7.9, -5.1, MASK_TOP + SEAM + 0.5))] | mat("chip")
+passives = box(1.8, 1, 0.7, at=[(-7.2 + 2.4 * i, -2.7, MASK_TOP + SEAM + 0.35) for i in range(7)]) | mat("plasticGrey")
+shunt = box(6.6, 3, 0.9, at=(-7, -6.9, MASK_TOP + SEAM + 0.45)) | mat("steel")

@@ -58,6 +58,8 @@ export interface BodyInput {
   massKg: number | null
   model: InertiaModel
   shape: CollisionShape
+  /** Contributes mass and inertia to this part without a collision shape of its own. */
+  massOnlyFor?: string
   /**
    * Shape for the derived inertia when it is not the collision shape (an imported model:
    * its bounding box, while it collides as its hull). Absent: `shape`.
@@ -268,32 +270,49 @@ export function principalAxes(inertia: Inertia6): { moments: Vec3; axes: [Vec3, 
 
 // ---- totals ---------------------------------------------------------------------
 
-export function massProperties(bodies: readonly BodyInput[]): MassProperties {
-  const parts: PartBody[] = []
-  const missingMass: { id: string; name: string }[] = []
-  for (const b of bodies) {
-    if (b.massKg === null || !(b.massKg > 0)) {
-      missingMass.push({ id: b.id, name: b.name })
-      continue
-    }
-    parts.push({
-      partId: b.id,
-      massKg: b.massKg,
-      com: b.override ? add3(b.position, rotate(b.quaternion, b.override.comOffset)) : [...b.position],
-      inertia: rotateInertia(b.override ? b.override.inertia : shapeInertia(b.inertiaShape ?? b.shape, b.massKg, b.model, b.spinInertia), b.quaternion),
-      pose: { position: [...b.position], quaternion: [...b.quaternion] },
-      shape: b.shape,
-    })
-  }
+function combineMass(parts: readonly PartBody[]) {
   const total = parts.reduce((s, p) => s + p.massKg, 0)
-  if (total <= 0) return { totalMassKg: 0, com: null, inertia: null, parts, missingMass }
   const com: Vec3 = [0, 1, 2].map((i) => parts.reduce((s, p) => s + p.massKg * p.com[i]!, 0) / total) as Vec3
   let inertia = ZERO6
   for (const p of parts) {
     const d: Vec3 = [p.com[0] - com[0], p.com[1] - com[1], p.com[2] - com[2]]
     inertia = add6(inertia, add6(p.inertia, pointInertia(p.massKg, d)))
   }
-  return { totalMassKg: total, com, inertia, parts, missingMass }
+  return { massKg: total, com, inertia }
+}
+
+export function massProperties(bodies: readonly BodyInput[]): MassProperties {
+  const parts: PartBody[] = []
+  const massOnly = new Map<string, PartBody[]>()
+  const missingMass: { id: string; name: string }[] = []
+  for (const b of bodies) {
+    if (b.massKg === null || !(b.massKg > 0)) {
+      missingMass.push({ id: b.id, name: b.name })
+      continue
+    }
+    const part: PartBody = {
+      partId: b.id,
+      massKg: b.massKg,
+      com: b.override ? add3(b.position, rotate(b.quaternion, b.override.comOffset)) : [...b.position],
+      inertia: rotateInertia(b.override ? b.override.inertia : shapeInertia(b.inertiaShape ?? b.shape, b.massKg, b.model, b.spinInertia), b.quaternion),
+      pose: { position: [...b.position], quaternion: [...b.quaternion] },
+      shape: b.shape,
+    }
+    if (b.massOnlyFor === undefined) parts.push(part)
+    else {
+      const group = massOnly.get(b.massOnlyFor)
+      if (group) group.push(part)
+      else massOnly.set(b.massOnlyFor, [part])
+    }
+  }
+  // The engine makes a collider for every PartBody and accepts mass properties independent of its shape.
+  for (const [i, part] of parts.entries()) {
+    const group = massOnly.get(part.partId)
+    if (group) parts[i] = { ...part, ...combineMass([part, ...group]) }
+  }
+  if (parts.length === 0) return { totalMassKg: 0, com: null, inertia: null, parts, missingMass }
+  const { massKg, com, inertia } = combineMass(parts)
+  return { totalMassKg: massKg, com, inertia, parts, missingMass }
 }
 
 /** The engine's vehicle definition; null while any mass is missing or there is no mass at all. */

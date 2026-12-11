@@ -105,7 +105,7 @@ export function targetFor(selection: Selection): AttachTarget {
 function mountLabel(geo: FrameGeometry, id: string): string {
   const m = geo.motors.find((x) => x.id === id)
   if (m) return `Motor ${m.number} mount`
-  return geo.plates.find((p) => p.id === id)?.name ?? id
+  return geo.plates.find((p) => p.id === id)?.name ?? geo.armMounts.find((a) => a.id === id)?.name ?? id
 }
 
 function targetLabel(geo: FrameGeometry, doc: AssemblyDocument, t: AttachTarget): string {
@@ -188,7 +188,7 @@ export function AssemblyTree({ doc, geo }: { doc: AssemblyDocument; geo: FrameGe
   if (doc.parts.length === 0) {
     return <p className="border-t border-line py-3 text-label text-fg-subtle">No parts yet.</p>
   }
-  const mountIds = new Set([...geo.motors.map((m) => m.id), ...geo.plates.map((p) => p.id)])
+  const mountIds = new Set([...geo.motors.map((m) => m.id), ...geo.plates.map((p) => p.id), ...geo.armMounts.map((a) => a.id)])
   const childrenOf = (parentId: string) => doc.parts.filter((p) => p.parentId === parentId)
   // Roots of one mount group, or (mountId = null) the free parts.
   const roots = (mountId: string | null) =>
@@ -219,6 +219,7 @@ export function AssemblyTree({ doc, geo }: { doc: AssemblyDocument; geo: FrameGe
   const groups = [
     ...geo.motors.map((m) => ({ id: m.id, label: `Motor ${m.number} · ${m.name}` })),
     ...geo.plates.map((p) => ({ id: p.id, label: p.name })),
+    ...geo.armMounts.map((a) => ({ id: a.id, label: a.name })),
   ]
   return (
     <div className="border-t border-line pt-1" data-testid="assembly-tree">
@@ -267,7 +268,7 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
   const mass = effectiveMass(part, components)
   const shapeOf = shapeOfFor(components)
   const set = (label: string, patch: Partial<AssemblyPart>) => edit(label, (d) => updatePart(d, id, patch))
-  const isMount = (m: string | null) => !!m && (geo.motors.some((x) => x.id === m) || geo.plates.some((x) => x.id === m))
+  const isMount = (m: string | null) => !!m && (geo.motors.some((x) => x.id === m) || geo.plates.some((x) => x.id === m) || geo.armMounts.some((x) => x.id === m))
   const attachedTo = part.parentId !== null ? `part:${part.parentId}` : isMount(part.mountId) ? `mount:${part.mountId}` : 'none'
   const relativeTo =
     attachedTo === 'none'
@@ -343,6 +344,11 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
                 {geo.plates.map((p) => (
                   <option key={p.id} value={`mount:${p.id}`}>
                     {p.name}
+                  </option>
+                ))}
+                {geo.armMounts.map((a) => (
+                  <option key={a.id} value={`mount:${a.id}`}>
+                    {a.name}
                   </option>
                 ))}
               </optgroup>

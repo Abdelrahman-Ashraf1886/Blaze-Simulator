@@ -109,10 +109,10 @@ test('placement and interference: new parts land clear; a full frame is refused;
   await expect(interference(page)).toHaveCount(1)
   await commit(page, 'interference-tolerance', '0.5')
 
-  // Debug view (B): the frame's plate and 4 arms, and both batteries.
+  // Debug view (B): the frame's two plates and 4 arms, and both batteries.
   await page.getByTestId('viewport-3d').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('b')
-  await expect(view(page)).toHaveAttribute('data-shapes', '7')
+  await expect(view(page)).toHaveAttribute('data-shapes', '8')
   await page.waitForTimeout(500)
   await page.getByTestId('viewport-3d').screenshot({ path: join(shots, '4.4-collision-debug-view.png') })
   await page.keyboard.press('b')
@@ -233,8 +233,8 @@ test('environment: values are required, saved with the project, and a drop test 
   await page.getByTestId('run-drop-test').click()
   await expect(page.getByTestId('drop-test-result')).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('drop-contact').first()).toContainText('ground')
-  // The frame rests on the ground: its origin (the bottom of the plate) within 0.5 mm of z = 0.
-  expect(Math.abs(Number(await page.getByTestId('drop-z').textContent()))).toBeLessThan(0.5)
+  // The frame rests on its bottom plate: its origin (the top of that 2 mm plate) within 0.5 mm of z = 2 mm.
+  expect(Math.abs(Number(await page.getByTestId('drop-z').textContent()) - 2)).toBeLessThan(0.5)
   await page.getByTestId('environment-panel').screenshot({ path: join(shots, '4.4-environment-drop-test.png') })
   await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved', { timeout: 10_000 })
   expect(errors).toEqual([])
@@ -266,8 +266,8 @@ test('an imported model collides as its convex hull, computed at import by the b
   await expect(page.getByTestId('model-status')).toHaveAttribute('data-state', 'loaded')
   await page.getByTestId('viewport-3d').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('b')
-  // Plate + 4 arms + the model, which is a hull.
-  await expect(view(page)).toHaveAttribute('data-shapes', '6')
+  // Two plates + 4 arms + the model, which is a hull.
+  await expect(view(page)).toHaveAttribute('data-shapes', '7')
   await expect(view(page)).toHaveAttribute('data-hulls', '1')
   await page.keyboard.press('f')
   await page.waitForTimeout(800)

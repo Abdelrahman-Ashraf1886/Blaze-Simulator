@@ -19,6 +19,7 @@ The screenshots show a test quad and a simulated gamepad. Use your own build dat
 - [Sensors](sensors.md)
 - [Telemetry, replay and reports](telemetry.md)
 - [Model limits](model-limits.md)
+- [Weigh parts to replace estimates](weighing.md)
 
 ## Keep the workspace running
 

@@ -57,6 +57,9 @@ interface ViewState {
   /** Show the centre-of-mass marker in the viewport. */
   showCom: boolean
   setShowCom(on: boolean): void
+  /** Show the routed cables in the viewport. */
+  showWires: boolean
+  setShowWires(on: boolean): void
   /** Debug view: draw every part's collision shape (what the interference check and the engine use). */
   showCollision: boolean
   setShowCollision(on: boolean): void
@@ -158,6 +161,11 @@ export const useWorkshopView = create<ViewState>((set) => ({
   setShowCom(showCom) {
     writePref('workshop.showCom', showCom)
     set({ showCom })
+  },
+  showWires: readPref('workshop.showWires', true),
+  setShowWires(showWires) {
+    writePref('workshop.showWires', showWires)
+    set({ showWires })
   },
   placementNote: null,
   setPlacementNote(placementNote) {

@@ -5,13 +5,15 @@
  * Frame: its entered mass spread evenly over the drawn 2D outlines of the centre
  * plate and each arm outside the plate (chamfers, lightening holes, slots and
  * motor pads included, extruded to armThickness; see src/three/frame-mass.ts).
- * Collision shapes and positions still come from `frameBoxes`; each body carries
- * the outline's inertia and centroid offset as an override, falling back to plain
- * boxes when the outline has no valid straight arm. Screws are ignored (labelled
- * in the UI).
+ * With `plateThickness` the frame is a sandwich: a top and a bottom plate (each
+ * extruded to plateThickness) and whole arms from their clamp root, with the mass
+ * spread by volume (section area × its thickness). Collision shapes and positions
+ * still come from `frameBoxes`; each body carries the outline's inertia and centroid
+ * offset as an override, falling back to plain boxes when the outline has no valid
+ * straight arm. Screws are ignored (labelled in the UI).
  */
 import { Matrix4, Quaternion, Vector3 } from 'three'
-import type { AssemblyDocument, PartShape } from '../../../electron/ipc/contract'
+import type { AssemblyDocument, AssemblyPart, PartShape } from '../../../electron/ipc/contract'
 import {
   hoverBalance,
   massProperties,
@@ -23,16 +25,49 @@ import {
   type Quat,
   type Vec3,
 } from '../../domain/mass'
+import { dimensionOf, isUnit, toSI } from '../../domain/units'
+import { portsOf } from '../../domain/wiring'
 import type { FrameGeometry } from '../../three/frame-geometry'
 import { frameSections } from '../../three/frame-mass'
+import { clampRoot } from '../../three/frame-shapes'
 import { placeModel, placePoint } from '../../three/model-units'
 import { mountFrames, shapeExtent, worldMatrix, type AssetBounds } from './assembly-ops'
-import { effectiveMass, effectiveShape, effectiveSpinInertia, type ComponentIndex } from './links'
+import { effectiveMass, effectiveShape, effectiveSpinInertia, linkedComponent, type ComponentIndex } from './links'
+import { wireHarness, type HarnessRoute } from './wire-routes'
+import { wiringParts } from './wiring-input'
 
 export const FRAME_BODY_ID = 'frame'
 
-/** The frame as boxes of uniform density: id suffix, centre, size, rotation about Z. */
-export function frameBoxes(geo: FrameGeometry, plateSize: number, armWidth: number, t: number) {
+/** Display name of a frame body from its id (plates and arms); other ids come back unchanged. */
+export function frameBodyName(id: string): string {
+  if (id === `${FRAME_BODY_ID}:plate`) return 'Frame plate'
+  if (id === `${FRAME_BODY_ID}:plate-top`) return 'Frame top plate'
+  if (id === `${FRAME_BODY_ID}:plate-bottom`) return 'Frame bottom plate'
+  if (id.startsWith(`${FRAME_BODY_ID}:arm-`)) return `Frame arm ${id.split('-').pop()}`
+  return id
+}
+
+/**
+ * The frame as boxes of uniform density: id suffix, centre, size, rotation about Z.
+ * With a plate thickness: a top and a bottom plate clamping arms that start at their clamp root.
+ */
+export function frameBoxes(geo: FrameGeometry, plateSize: number, armWidth: number, t: number, plateThickness = 0) {
+  if (plateThickness > 0) {
+    const tp = plateThickness
+    const root = clampRoot(plateSize, armWidth, geo.arms.length)
+    const sandwich: { id: string; center: Vec3; size: Vec3; angle: number }[] = [
+      { id: `${FRAME_BODY_ID}:plate-top`, center: [0, 0, t + tp / 2], size: [plateSize, plateSize, tp], angle: 0 },
+      { id: `${FRAME_BODY_ID}:plate-bottom`, center: [0, 0, -tp / 2], size: [plateSize, plateSize, tp], angle: 0 },
+    ]
+    geo.arms.forEach((arm, i) => {
+      const dir = geo.motors[i]!.armDirection
+      const length = arm.length - root
+      if (length <= 0) return
+      const mid = root + length / 2
+      sandwich.push({ id: `${FRAME_BODY_ID}:arm-${i + 1}`, center: [dir[0] * mid, dir[1] * mid, t / 2], size: [length, armWidth, t], angle: arm.angle })
+    })
+    return sandwich
+  }
   const boxes: { id: string; center: Vec3; size: Vec3; angle: number }[] = [
     { id: `${FRAME_BODY_ID}:plate`, center: [0, 0, t / 2], size: [plateSize, plateSize, t], angle: 0 },
   ]
@@ -86,6 +121,38 @@ function pose(m: Matrix4): { position: Vec3; quaternion: Quat } {
   return { position: [p.x, p.y, p.z], quaternion: [q.x, q.y, q.z, q.w] }
 }
 
+function motorLeadRoutes(doc: AssemblyDocument, geo: FrameGeometry, components: ComponentIndex, assets: AssetBounds) {
+  const escPorts = new Map(wiringParts(doc, geo, components).filter((p) => p.kind === 'esc')
+    .map((p) => [p.id, new Set(portsOf(p).filter((port) => port.kind === 'phases').map((port) => port.id))]))
+  const routes = new Map<string, HarnessRoute>()
+  for (const route of wireHarness(doc, geo, components, assets).values()) {
+    const [a, b] = route.ends
+    const [motor, esc] = a.port === 'phases' ? [a, b] : [b, a]
+    if (motor.port === 'phases' && escPorts.get(esc.partId)?.has(esc.port) && !routes.has(motor.partId)) routes.set(motor.partId, route)
+  }
+  return routes
+}
+
+function leadBodies(motor: AssemblyPart, massKg: number, route: HarnessRoute): BodyInput[] {
+  const segments = route.points.slice(1).map((point, i) => {
+    const start = new Vector3(...route.points[i]!)
+    const direction = new Vector3(...point).sub(start)
+    return { start, direction, length: direction.length() }
+  })
+  const total = segments.reduce((sum, segment) => sum + segment.length, 0)
+  const axis = new Vector3(0, 0, 1)
+  return segments.flatMap(({ start, direction, length }, i) => length > 0 ? [{
+    id: `${motor.id}:lead:${i}`,
+    name: `${motor.name} lead`,
+    massKg: massKg * length / total,
+    model: 'solid',
+    massOnlyFor: motor.id,
+    shape: { type: 'cylinder', radius: route.radius, halfHeight: length / 2 },
+    position: start.addScaledVector(direction, 0.5).toArray(),
+    quaternion: new Quaternion().setFromUnitVectors(axis, direction.divideScalar(length)).toArray(),
+  }] : [])
+}
+
 export function massBodies(
   doc: AssemblyDocument,
   geo: FrameGeometry,
@@ -93,30 +160,36 @@ export function massBodies(
   assets: AssetBounds = {},
 ): BodyInput[] {
   const { plateSize, armWidth, armThickness: t } = doc.frame
-  const boxes = frameBoxes(geo, plateSize, armWidth, t)
+  const tp = doc.frame.plateThickness ?? 0
+  const boxes = frameBoxes(geo, plateSize, armWidth, t, tp)
   const frameMass = doc.frameMass?.valueKg ?? null
   const bodies: BodyInput[] = []
   if (frameMass === null) {
     bodies.push({ id: FRAME_BODY_ID, name: 'Frame', massKg: null, model: 'solid', shape: { type: 'box', halfExtents: [0, 0, 0] }, position: [0, 0, 0], quaternion: [0, 0, 0, 1] })
   } else {
-    const sections = boxes.length === geo.arms.length + 1 ? frameSections(geo, doc.frame) : null
+    const plates = tp > 0 ? 2 : 1
+    const sections = boxes.length === geo.arms.length + plates ? frameSections(geo, doc.frame) : null
     if (sections) {
-      const list = [sections.plate, ...sections.arms]
-      const totalArea = list.reduce((s, sec) => s + sec.area, 0)
+      const list = tp > 0 ? [sections.plate, sections.plate, ...sections.arms] : [sections.plate, ...sections.arms]
+      // Thickness of each body; a flat frame weighs by area only.
+      const thick = (i: number) => (i < plates ? (tp > 0 ? tp : t) : t)
+      const weight = (sec: { area: number }, i: number) => (tp > 0 ? sec.area * thick(i) : sec.area)
+      const totalWeight = list.reduce((s, sec, i) => s + weight(sec, i), 0)
       boxes.forEach((b, i) => {
         const sec = list[i]!
-        const m = (frameMass * sec.area) / totalArea
-        const dist = i === 0 ? 0 : Math.hypot(b.center[0], b.center[1])
+        const h = thick(i)
+        const m = (frameMass * weight(sec, i)) / totalWeight
+        const dist = i < plates ? 0 : Math.hypot(b.center[0], b.center[1])
         bodies.push({
           id: b.id,
-          name: b.id === `${FRAME_BODY_ID}:plate` ? 'Frame plate' : `Frame arm ${b.id.split('-').pop()}`,
+          name: frameBodyName(b.id),
           massKg: m,
           model: 'solid',
           shape: { type: 'box', halfExtents: b.size.map((v) => v / 2) as Vec3 },
           position: b.center,
           quaternion: quatZ(b.angle),
           override: {
-            inertia: [m * (sec.yy + (t * t) / 12), m * (sec.xx + (t * t) / 12), m * (sec.xx + sec.yy), -m * sec.xy, 0, 0],
+            inertia: [m * (sec.yy + (h * h) / 12), m * (sec.xx + (h * h) / 12), m * (sec.xx + sec.yy), -m * sec.xy, 0, 0],
             comOffset: [sec.cx - dist, sec.cy, 0],
           },
         })
@@ -126,7 +199,7 @@ export function massBodies(
       for (const b of boxes) {
         bodies.push({
           id: b.id,
-          name: b.id === `${FRAME_BODY_ID}:plate` ? 'Frame plate' : `Frame arm ${b.id.split('-').pop()}`,
+          name: frameBodyName(b.id),
           massKg: (frameMass * b.size[0] * b.size[1] * b.size[2]) / volume,
           model: 'solid',
           shape: { type: 'box', halfExtents: b.size.map((v) => v / 2) as Vec3 },
@@ -136,19 +209,27 @@ export function massBodies(
       }
     }
   }
+  let routes: ReturnType<typeof motorLeadRoutes> | undefined
   for (const p of doc.parts) {
     const placed = pose(worldMatrix(doc, geo, p.id))
+    const massKg = effectiveMass(p, components)?.valueKg ?? null
+    const spec = p.kind === 'motor' ? p.overrides?.leadMass ?? linkedComponent(p, components)?.specs.leadMass : undefined
+    const leadKg = typeof spec?.value === 'number' && 'unit' in spec && typeof spec.unit === 'string' && isUnit(spec.unit) && dimensionOf(spec.unit) === 'mass'
+      ? toSI(spec.value, spec.unit) : 0
+    const route = massKg !== null && leadKg > 0 && leadKg < massKg && doc.wires?.length
+      ? (routes ??= motorLeadRoutes(doc, geo, components, assets)).get(p.id) : undefined
+    const leads = route ? leadBodies(p, leadKg, route) : []
     bodies.push({
       id: p.id,
       name: p.name,
-      massKg: effectiveMass(p, components)?.valueKg ?? null,
+      massKg: leads.length && massKg !== null ? massKg - leadKg : massKg,
       model: p.kind === 'propeller' ? 'propeller' : 'solid',
       shape: collisionShape(effectiveShape(p, components), assets),
       inertiaShape: massShape(effectiveShape(p, components), assets),
       spinInertia: effectiveSpinInertia(p, components),
       ...placed,
       override: p.inertia ? { inertia: p.inertia.inertia, comOffset: p.inertia.comOffset } : null,
-    })
+    }, ...leads)
   }
   return bodies
 }

@@ -153,7 +153,7 @@ function TiltField({ motor }: { motor: MotorMountPoint }) {
         <div
           className={cn(
             'flex h-7 w-[92px] items-center rounded-[var(--radius-sm)] border bg-chrome pr-2 focus-within:border-accent',
-            error ? 'border-fault' : 'border-line-strong hover:border-fg-subtle/70',
+            error ? 'border-fault' : 'border-field-line hover:border-fg-subtle',
           )}
         >
           <input

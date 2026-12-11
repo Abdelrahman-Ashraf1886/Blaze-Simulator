@@ -135,7 +135,7 @@ export function ComponentEditor({
                 maxLength={2000}
                 value={draft.notes}
                 onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
-                className="w-full rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2.5 py-1.5 text-body text-fg focus:border-accent focus:outline-none"
+                className="w-full rounded-[var(--radius-sm)] border border-field-line bg-chrome px-2.5 py-1.5 text-body text-fg focus:border-accent focus:outline-none"
               />
             </div>
           </div>

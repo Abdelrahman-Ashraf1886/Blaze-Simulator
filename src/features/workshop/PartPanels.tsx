@@ -850,7 +850,7 @@ function NameField({ part }: { part: AssemblyPart }) {
           }}
           className={cn(
             'h-7 w-[150px] min-w-0 rounded-[var(--radius-sm)] border bg-chrome px-2 text-label text-fg outline-none focus:border-accent',
-            error ? 'border-fault' : 'border-line-strong',
+            error ? 'border-fault' : 'border-field-line',
           )}
         />
       </div>

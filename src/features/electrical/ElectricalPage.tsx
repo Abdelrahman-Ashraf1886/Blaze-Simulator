@@ -563,7 +563,7 @@ function NumberInput({ label, testId, value, min, max, onCommit }: { label: stri
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        className={cn('num h-7 w-[90px] rounded-[var(--radius-sm)] border bg-chrome px-2 text-right text-label text-fg outline-none focus:border-accent', error ? 'border-fault' : 'border-line-strong')}
+        className={cn('num h-7 w-[90px] rounded-[var(--radius-sm)] border bg-chrome px-2 text-right text-label text-fg outline-none focus:border-accent', error ? 'border-fault' : 'border-field-line')}
       />
       {error && (
         <span role="alert" className="text-caption text-fault">

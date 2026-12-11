@@ -79,7 +79,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                   motorCurrentA: e.target.value.trim() !== '' && Number.isFinite(v) && v >= 0 && v <= 500 ? v : undefined,
                 })
               }}
-              className="num h-7 w-[70px] rounded-[var(--radius-sm)] border border-line-strong bg-chrome px-2 text-right text-fg outline-none focus:border-accent"
+              className="num h-7 w-[70px] rounded-[var(--radius-sm)] border border-field-line bg-chrome px-2 text-right text-fg outline-none focus:border-accent"
             />
             A per motor
           </label>

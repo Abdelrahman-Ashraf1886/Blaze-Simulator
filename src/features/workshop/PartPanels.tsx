@@ -21,9 +21,11 @@ import { useState, type ReactNode } from 'react'
 import {
   CAMERA_FOV_DEG,
   MODEL_UNITS,
+  PART_ATTACHMENTS,
   PART_KINDS,
   type AssemblyDocument,
   type AssemblyPart,
+  type PartAttachment,
   type PartKind,
   type PartShape,
 } from '../../../electron/ipc/contract'
@@ -90,6 +92,14 @@ const KIND_ICON: Record<PartKind, LucideIcon> = {
   'landing-gear': Footprints,
   payload: Package,
   custom: Box,
+}
+
+const ATTACHMENT_LABELS: Record<PartAttachment, string> = {
+  screws: 'Screws',
+  standoffs: 'Standoffs',
+  strap: 'Hook-and-loop strap',
+  tape: 'Double-sided foam tape',
+  pressFit: 'Press-fit',
 }
 
 const edit = (label: string, recipe: (d: AssemblyDocument) => AssemblyDocument) =>
@@ -452,6 +462,49 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
           ))}
         </div>
       </Section>
+
+      {part.kind !== 'motor' && part.kind !== 'propeller' && (
+        <Section title="Attachment" collapsible persistKey="workshop.inspector.attachment" className="mt-2">
+          <div className="border-t border-line">
+            <Row label="Attachment">
+              <Select
+                id="part-attachment"
+                aria-label="Attachment"
+                data-testid="part-attachment"
+                value={part.attachment ?? ''}
+                onChange={(e) => {
+                  const v = e.target.value as PartAttachment | ''
+                  const attachment = v || undefined
+                  set(attachment ? `Set ${part.name} attachment` : `Clear ${part.name} attachment`, { attachment })
+                }}
+                className="w-[150px]"
+              >
+                <option value="">Default for kind</option>
+                {PART_ATTACHMENTS.map((a) => (
+                  <option key={a} value={a}>
+                    {ATTACHMENT_LABELS[a]}
+                  </option>
+                ))}
+              </Select>
+            </Row>
+            <NumberField
+              key={`fasteners:${part.fasteners ?? 'none'}`}
+              id="part-fasteners"
+              label="Fasteners"
+              initial={part.fasteners === undefined ? '' : String(part.fasteners)}
+              placeholder="Default"
+              parse={(text) => {
+                if (text.trim() === '') return { ok: true, value: undefined }
+                const value = Number(text.trim())
+                return Number.isInteger(value) && value >= 1 && value <= 32
+                  ? { ok: true, value }
+                  : { ok: false, message: 'Enter a whole number from 1 to 32' }
+              }}
+              onCommit={(fasteners) => set(fasteners === undefined ? `Clear ${part.name} fasteners` : `Set ${part.name} fasteners`, { fasteners })}
+            />
+          </div>
+        </Section>
+      )}
 
       <Section title="Mass" collapsible persistKey="workshop.inspector.mass" className="mt-2">
         <div className="border-t border-line">

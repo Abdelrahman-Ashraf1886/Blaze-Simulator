@@ -15,6 +15,7 @@ import {
   MAX_MOTOR_TILT,
   MAX_OBSTACLES,
   MODEL_UNITS,
+  PART_ATTACHMENTS,
   PART_KINDS,
   VALUE_SOURCES,
   WIRE_COLORS,
@@ -164,6 +165,8 @@ const partSchema = z.object({
   position: z.tuple([coord, coord, coord]),
   rotation: quaternion,
   cameraFovDeg: z.number().gt(CAMERA_FOV_DEG.min).lt(CAMERA_FOV_DEG.max).optional(),
+  attachment: z.enum(PART_ATTACHMENTS).optional(),
+  fasteners: z.int().min(1, 'Fastener count must be at least 1').max(32, 'Fastener count must be at most 32').optional(),
   mass: z.object({ valueKg: z.number().gt(0).max(1000), source: z.literal('user') }).nullable(),
   componentId: z.uuid().nullable().optional(),
   inertia: z

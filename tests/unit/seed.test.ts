@@ -94,7 +94,7 @@ describe('built-in components', () => {
 
   it('adds the RP3 V2 when refreshing a version 7 library and leaves its current draw unknown', () => {
     const previous = JSON.parse(seedText) as typeof seed & { seedVersion: number }
-    expect(previous.seedVersion).toBe(9)
+    expect(previous.seedVersion).toBe(10)
     previous.seedVersion = 7
     const receiver = previous.components.find((c) => c.name === 'RP3 V2 ExpressLRS 2.4GHz Nano Receiver')!
     previous.components = previous.components.filter((c) => c.id !== receiver.id)
@@ -120,6 +120,35 @@ describe('built-in components', () => {
       value: 312, unit: 'g', source: 'manufacturer',
       reference: { url: mass.reference!.url, locator: 'Product description, Weight' },
     })
+    expect(loadBuiltIns(repos)).toEqual({ added: 0, updated: 0, unchanged: previous.components.length })
+  })
+
+  it('adds APC blade stations and Tekko32 AM32 firmware when refreshing a version 9 library', () => {
+    const previous = JSON.parse(seedText) as typeof seed & { seedVersion: number }
+    previous.seedVersion = 9
+    const addedFields = {
+      '10x4.5MR': 'bladeStations',
+      '11x4.5MR': 'bladeStations',
+      '12x4.5MR': 'bladeStations',
+      'Tekko32 F4 4in1 50A ESC (AM32)': 'firmware',
+      'Tekko32 F4 45A ESC (AM32)': 'firmware',
+    } as const
+    for (const [name, key] of Object.entries(addedFields)) {
+      const entry = previous.components.find((c) => c.name === name)!
+      delete entry.specs[key]
+    }
+    loadBuiltIns(repos, JSON.stringify(previous))
+
+    const apc10 = previous.components.find((c) => c.name === '10x4.5MR')!
+    const fill = { value: 250e6, unit: 'Pa', source: 'measured' } as const
+    repos.components.setFill(apc10.id, 'flexuralStrength', fill)
+
+    expect(loadBuiltIns(repos)).toEqual({ added: 0, updated: 5, unchanged: previous.components.length - 5 })
+    for (const [name, key] of Object.entries(addedFields)) {
+      const current = seed.components.find((c) => c.name === name)!
+      expect(repos.components.get(current.id).specs[key]).toEqual(current.specs[key])
+    }
+    expect(repos.components.get(apc10.id).fills?.flexuralStrength).toEqual(fill)
     expect(loadBuiltIns(repos)).toEqual({ added: 0, updated: 0, unchanged: previous.components.length })
   })
 

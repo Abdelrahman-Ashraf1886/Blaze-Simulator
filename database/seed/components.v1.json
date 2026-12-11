@@ -1,7 +1,7 @@
 {
   "format": "blaze-uav.components",
   "version": 1,
-  "seedVersion": 9,
+  "seedVersion": 10,
   "note": "Built-in components. Every value was read on the manufacturer's page given in its reference on the date shown.",
   "components": [
     {
@@ -2336,6 +2336,16 @@
             "locator": "Specification"
           }
         },
+        "firmware": {
+          "value": "am32",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://holybro.com/products/tekko32-f4-4in1-50a-esc",
+            "retrieved": "2026-11-21",
+            "locator": "Product title"
+          },
+          "condition": "AM32 firmware; stall protection raises duty without cutting out, desync lowers throttle (damage-sources.md, ESC behaviour rows 1–2)"
+        },
         "mass": {
           "value": 13.8,
           "unit": "g",
@@ -2445,6 +2455,16 @@
             "retrieved": "2026-11-21",
             "locator": "Features"
           }
+        },
+        "firmware": {
+          "value": "am32",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://holybro.com/products/tekko32-f4-45a-esc",
+            "retrieved": "2026-11-21",
+            "locator": "Product title"
+          },
+          "condition": "AM32 firmware; stall protection raises duty without cutting out, desync lowers throttle (damage-sources.md, ESC behaviour rows 1–2)"
         },
         "mass": {
           "value": 5.8,
@@ -2694,6 +2714,37 @@
             "locator": "INERTIA AND AREA DATA"
           },
           "condition": "Computed by APC from its blade geometry at specific gravity 1.70; the file names no axis, taken as the whole propeller about its shaft"
+        },
+        "bladeStations": {
+          "value": {
+            "units": {
+              "r": "mm",
+              "chord": "mm",
+              "thickness": "mm",
+              "area": "mm²",
+              "secondMomentMm4": "1",
+              "sectionModulusMm3": "1"
+            },
+            "rows": [
+              { "r": 17.8, "chord": 17.06, "thickness": 3.03, "area": 40.66, "secondMomentMm4": 23.401, "sectionModulusMm3": 15.422 },
+              { "r": 29.2, "chord": 24.15, "thickness": 2.56, "area": 48.63, "secondMomentMm4": 19.966, "sectionModulusMm3": 15.579 },
+              { "r": 40.6, "chord": 27.83, "thickness": 2.36, "area": 51.61, "secondMomentMm4": 17.976, "sectionModulusMm3": 15.229 },
+              { "r": 52.1, "chord": 28.01, "thickness": 2.21, "area": 48.59, "secondMomentMm4": 14.815, "sectionModulusMm3": 13.415 },
+              { "r": 63.5, "chord": 26.59, "thickness": 2, "area": 41.67, "secondMomentMm4": 10.369, "sectionModulusMm3": 10.394 },
+              { "r": 74.9, "chord": 24.42, "thickness": 1.78, "area": 34.09, "secondMomentMm4": 6.73, "sectionModulusMm3": 7.574 },
+              { "r": 86.4, "chord": 21.61, "thickness": 1.55, "area": 26.35, "secondMomentMm4": 3.968, "sectionModulusMm3": 5.113 },
+              { "r": 97.8, "chord": 18.25, "thickness": 1.31, "area": 18.77, "secondMomentMm4": 2.012, "sectionModulusMm3": 3.073 },
+              { "r": 109.2, "chord": 14.44, "thickness": 1.05, "area": 11.87, "secondMomentMm4": 0.812, "sectionModulusMm3": 1.552 },
+              { "r": 120.6, "chord": 10.26, "thickness": 0.75, "area": 6.06, "secondMomentMm4": 0.214, "sectionModulusMm3": 0.569 }
+            ]
+          },
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.apcprop.com/propeller-technical-data-files/10x45MR-PERF.PE0",
+            "retrieved": "2026-12-11",
+            "locator": "Station geometry table (CHORD, MAX-THICK, v2025-1001)"
+          },
+          "condition": "Interpolated from APC's CHORD and MAX-THICK columns; elliptical section area = pi c t / 4, I = pi c t^3 / 64, Z = pi c t^2 / 32 (damage-sources.md, Blade stations)"
         },
         "performanceTable": {
           "value": {
@@ -3186,6 +3237,37 @@
           },
           "condition": "Computed by APC from its blade geometry at specific gravity 1.70; the file names no axis, taken as the whole propeller about its shaft"
         },
+        "bladeStations": {
+          "value": {
+            "units": {
+              "r": "mm",
+              "chord": "mm",
+              "thickness": "mm",
+              "area": "mm²",
+              "secondMomentMm4": "1",
+              "sectionModulusMm3": "1"
+            },
+            "rows": [
+              { "r": 19.6, "chord": 17.92, "thickness": 3.39, "area": 47.66, "secondMomentMm4": 34.145, "sectionModulusMm3": 20.169 },
+              { "r": 32.1, "chord": 25.43, "thickness": 2.86, "area": 57.18, "secondMomentMm4": 29.286, "sectionModulusMm3": 20.461 },
+              { "r": 44.7, "chord": 29.3, "thickness": 2.64, "area": 60.68, "secondMomentMm4": 26.367, "sectionModulusMm3": 20 },
+              { "r": 57.3, "chord": 29.46, "thickness": 2.47, "area": 57.04, "secondMomentMm4": 21.665, "sectionModulusMm3": 17.577 },
+              { "r": 69.8, "chord": 27.95, "thickness": 2.22, "area": 48.84, "secondMomentMm4": 15.112, "sectionModulusMm3": 13.584 },
+              { "r": 82.4, "chord": 25.66, "thickness": 1.98, "area": 39.94, "secondMomentMm4": 9.802, "sectionModulusMm3": 9.893 },
+              { "r": 95, "chord": 22.71, "thickness": 1.73, "area": 30.87, "secondMomentMm4": 5.782, "sectionModulusMm3": 6.68 },
+              { "r": 107.6, "chord": 19.18, "thickness": 1.46, "area": 21.98, "secondMomentMm4": 2.926, "sectionModulusMm3": 4.01 },
+              { "r": 120.1, "chord": 15.18, "thickness": 1.17, "area": 13.91, "secondMomentMm4": 1.184, "sectionModulusMm3": 2.029 },
+              { "r": 132.7, "chord": 10.8, "thickness": 0.84, "area": 7.12, "secondMomentMm4": 0.314, "sectionModulusMm3": 0.748 }
+            ]
+          },
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.apcprop.com/propeller-technical-data-files/11x45MR-PERF.PE0",
+            "retrieved": "2026-12-11",
+            "locator": "Station geometry table (CHORD, MAX-THICK, v2025-1001)"
+          },
+          "condition": "Interpolated from APC's CHORD and MAX-THICK columns; elliptical section area = pi c t / 4, I = pi c t^3 / 64, Z = pi c t^2 / 32 (damage-sources.md, Blade stations)"
+        },
         "performanceTable": {
           "value": {
             "units": {
@@ -3640,6 +3722,37 @@
             "locator": "INERTIA AND AREA DATA"
           },
           "condition": "Computed by APC from its blade geometry at specific gravity 1.70; the file names no axis, taken as the whole propeller about its shaft"
+        },
+        "bladeStations": {
+          "value": {
+            "units": {
+              "r": "mm",
+              "chord": "mm",
+              "thickness": "mm",
+              "area": "mm²",
+              "secondMomentMm4": "1",
+              "sectionModulusMm3": "1"
+            },
+            "rows": [
+              { "r": 21.3, "chord": 19.48, "thickness": 3.68, "area": 56.25, "secondMomentMm4": 47.521, "sectionModulusMm3": 25.85 },
+              { "r": 35.1, "chord": 27.72, "thickness": 3.12, "area": 67.91, "secondMomentMm4": 41.287, "sectionModulusMm3": 26.476 },
+              { "r": 48.8, "chord": 31.94, "thickness": 2.87, "area": 72.05, "secondMomentMm4": 37.14, "sectionModulusMm3": 25.865 },
+              { "r": 62.5, "chord": 32.12, "thickness": 2.68, "area": 67.72, "secondMomentMm4": 30.508, "sectionModulusMm3": 22.728 },
+              { "r": 76.2, "chord": 30.47, "thickness": 2.42, "area": 57.98, "secondMomentMm4": 21.27, "sectionModulusMm3": 17.559 },
+              { "r": 89.9, "chord": 27.98, "thickness": 2.16, "area": 47.45, "secondMomentMm4": 13.827, "sectionModulusMm3": 12.807 },
+              { "r": 103.6, "chord": 24.76, "thickness": 1.88, "area": 36.64, "secondMomentMm4": 8.129, "sectionModulusMm3": 8.629 },
+              { "r": 117.3, "chord": 20.91, "thickness": 1.59, "area": 26.14, "secondMomentMm4": 4.141, "sectionModulusMm3": 5.202 },
+              { "r": 131.1, "chord": 16.54, "thickness": 1.27, "area": 16.49, "secondMomentMm4": 1.662, "sectionModulusMm3": 2.618 },
+              { "r": 144.8, "chord": 11.75, "thickness": 0.91, "area": 8.44, "secondMomentMm4": 0.44, "sectionModulusMm3": 0.964 }
+            ]
+          },
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.apcprop.com/propeller-technical-data-files/12x45MR-PERF.PE0",
+            "retrieved": "2026-12-11",
+            "locator": "Station geometry table (CHORD, MAX-THICK, v2025-1001)"
+          },
+          "condition": "Interpolated from APC's CHORD and MAX-THICK columns; elliptical section area = pi c t / 4, I = pi c t^3 / 64, Z = pi c t^2 / 32 (damage-sources.md, Blade stations)"
         },
         "performanceTable": {
           "value": {

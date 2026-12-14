@@ -39,6 +39,7 @@
 //! outside this model. Battery cut-off is opt-in (`set_cutoff`).
 
 use crate::aero::{rotate_inverse, BodyDrag};
+use crate::damage::{DamageConfig, DamageEvent, DamageState, RotorSweep};
 use crate::ground_effect::{self, InvalidInput, RotorInput};
 use crate::math::Vec3 as MVec3;
 use crate::propulsion::{Propulsion, PropulsionState};
@@ -297,6 +298,8 @@ pub struct Flight {
     /// (k_T, k_Q) of each propulsion motor as loaded, the data's own coefficients;
     /// `scale_to_air_density` always scales from these, never from a scaled value.
     base_coefficients: Vec<(f64, f64)>,
+    part_ids: Vec<String>,
+    damage: Option<DamageState>,
 }
 
 impl Flight {
@@ -331,9 +334,11 @@ impl Flight {
         let state = propulsion.rest();
         let n = motors.len();
         let base_coefficients = propulsion.motors.iter().map(|m| (m.k_thrust, m.k_torque)).collect();
+        let part_ids = vehicle.definition.parts.iter().map(|p| p.part_id.clone()).collect();
         Ok(Flight {
             motors, propulsion, state, drag, throttle: vec![0.0; n], cutoff: None,
             ended: None, loads: StepLoads::default(), base_coefficients,
+            part_ids, damage: None,
             rotor_air_density: air_density.filter(|rho| rho.is_finite() && *rho > 0.0),
             wind: None, gust: None, turbulence: None, rotor_radii: Vec::new(), last_ground_effect_rotors: None,
         })
@@ -378,6 +383,24 @@ impl Flight {
         }
         self.cutoff = Some(cutoff);
         Ok(())
+    }
+
+    /// Enables rotor angle integration, propeller strike braking and blade failure events.
+    pub fn set_damage(&mut self, config: DamageConfig) -> Result<(), String> {
+        self.damage = Some(DamageState::new(config, &self.part_ids, self.motors.len())?);
+        Ok(())
+    }
+
+    pub fn has_damage(&self) -> bool {
+        self.damage.is_some()
+    }
+
+    pub fn damage_events(&self) -> &[DamageEvent] {
+        self.damage.as_ref().map_or(&[], |d| &d.events)
+    }
+
+    pub fn damage_dropped(&self) -> u64 {
+        self.damage.as_ref().map_or(0, |d| d.dropped)
     }
 
     /// Scales each motor's thrust and torque coefficients from the air density its data was
@@ -599,7 +622,14 @@ impl Flight {
             wind_above_range: wind_flags.above_range,
             wind_invalid: wind_flags.invalid,
         };
-        sim.step(&BodyInput { force_body_n: loads.force_body_n, torque_body_nm: loads.torque_body_nm });
+        let input = BodyInput { force_body_n: loads.force_body_n, torque_body_nm: loads.torque_body_nm };
+        if let Some(damage) = &mut self.damage {
+            damage.contacts.points.clear();
+            sim.step_with_strikes(&input, Some(&mut damage.contacts));
+            self.apply_strikes(sim, &s, &before, dt);
+        } else {
+            sim.step(&input);
+        }
         if let Some(cutoff) = self.cutoff {
             let b = self.battery();
             self.ended = match cutoff {
@@ -642,6 +672,55 @@ impl Flight {
         }
     }
 
+    fn apply_strikes(&mut self, sim: &mut Simulation, start: &SimState, omega0: &[f64], dt: f64) {
+        let damage = self.damage.as_mut().expect("strike contacts collected");
+        let contacts = &damage.contacts.points;
+        let mut events = Vec::new();
+        let mut braking = Vec::new();
+        let [x, y, z, w] = start.quaternion;
+        let com_velocity_body = Rotation::from_xyzw(x, y, z, w).inverse() * vec(start.linear_velocity_mps);
+        // Evaluate parts in vehicle order at the end of their free sweep.
+        for prop in &mut damage.propellers {
+            if contacts.is_empty() { break; }
+            let i = prop.config.motor_index;
+            let motor = &self.motors[i];
+            let w0 = omega0[motor.model];
+            let w1 = self.state.omega[motor.model];
+            if w0 == 0.0 && w1 == 0.0 { continue; }
+            let angle0 = damage.rotor_angles[i];
+            let sweep = RotorSweep {
+                angle0, angle1: angle0 + 0.5 * (w0 + w1) * dt, omega0: w0, omega1: w1,
+                axis: motor.axis, spin: motor.spin, hub: motor.arm, com_velocity_body,
+                angular_velocity_body: vec(start.angular_velocity_body_radps),
+            };
+            let (struck, impulse) = prop.strikes(sweep, contacts, start.time_s, &mut events);
+            damage.had_strike |= struck;
+            if impulse > 0.0 { braking.push((i, impulse)); }
+        }
+        for (i, motor) in self.motors.iter().enumerate() {
+            damage.rotor_angles[i] += 0.5 * (omega0[motor.model] + self.state.omega[motor.model]) * dt;
+        }
+        let mut reaction = Vector::ZERO;
+        for (i, impulse) in braking {
+            // Impulse form of J dω = -Q_brake dt, limited by the rotor's angular momentum.
+            let motor = &self.motors[i];
+            let inertia = self.propulsion.motors[motor.model].j;
+            let w = &mut self.state.omega[motor.model];
+            let absorbed = impulse.min(inertia * *w);
+            *w = (inertia * *w - absorbed) / inertia;
+            reaction += motor.axis * (motor.spin * absorbed);
+        }
+        for event in events {
+            damage.push_event(event);
+        }
+        if reaction != Vector::ZERO {
+            sim.apply_body_angular_impulse(reaction);
+            // StepLoads reports the step-average torque, separate from the spring-mass peak impact force.
+            self.loads.spin_up_reaction_torque_nm = arr(vec(self.loads.spin_up_reaction_torque_nm) + reaction / dt);
+            self.loads.total_torque_nm = arr(vec(self.loads.total_torque_nm) + reaction / dt);
+        }
+    }
+
     /// Exact bit patterns of the rotor speeds, charge used and optional wind state, appended
     /// to the body's state hash (`Simulation::state_hash_with`).
     pub fn hash_words(&self) -> Vec<u64> {
@@ -652,6 +731,9 @@ impl Flight {
         }
         if let Some(turbulence) = self.turbulence {
             words.extend(turbulence.hash_words());
+        }
+        if let Some(damage) = &self.damage {
+            words.extend(damage.hash_words());
         }
         words
     }

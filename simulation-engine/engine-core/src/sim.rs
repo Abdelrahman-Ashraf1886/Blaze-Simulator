@@ -17,7 +17,7 @@
 //!   v ← v + a·dt, then x ← x + v·dt. The analytical tests below state the
 //!   resulting error bounds.
 
-use crate::environment::{BodyStep, ContactEvent, Environment, Placed};
+use crate::environment::{BodyStep, ContactEvent, Environment, Placed, StrikeContacts};
 use crate::math::STANDARD_GRAVITY;
 use crate::vehicle::{arr, inertia_matrix, Vehicle};
 use rapier3d_f64::math::{Matrix, Vector};
@@ -189,12 +189,21 @@ impl Simulation {
         self.env.as_ref().is_some_and(Placed::touching_ground)
     }
 
+    pub(crate) fn apply_body_angular_impulse(&mut self, impulse_body_nms: Vector) {
+        let rb = &mut self.world.bodies[self.body];
+        rb.apply_torque_impulse(*rb.rotation() * impulse_body_nms, true);
+    }
+
     pub fn config(&self) -> SimConfig {
         self.config
     }
 
     /// Advances one fixed step with `input` held constant over it.
     pub fn step(&mut self, input: &BodyInput) {
+        self.step_with_strikes(input, None);
+    }
+
+    pub(crate) fn step_with_strikes(&mut self, input: &BodyInput, strikes: Option<&mut StrikeContacts>) {
         let before = self.env.is_some().then(|| {
             let ke = self.kinetic_energy();
             let rb = &self.world.bodies[self.body];
@@ -211,7 +220,7 @@ impl Simulation {
         if let Some((com_m, linear_velocity_mps, angular_velocity_radps, kinetic_energy_before_j)) = before {
             let kinetic_energy_after_j = self.kinetic_energy();
             if let Some(env) = &mut self.env {
-                env.record(
+                env.record_with_strikes(
                     &self.world,
                     self.body,
                     BodyStep {
@@ -222,6 +231,7 @@ impl Simulation {
                         kinetic_energy_after_j,
                     },
                     (self.steps - 1) as f64 * self.config.dt_s,
+                    strikes,
                 );
             }
         }

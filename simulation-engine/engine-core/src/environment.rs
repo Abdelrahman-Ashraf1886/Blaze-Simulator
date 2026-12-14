@@ -552,6 +552,22 @@ struct StepSample {
     normal: Vector,
 }
 
+/// Solved points on tracked propellers. The rotor needs each point's own radius and impulse.
+#[derive(Debug, Clone)]
+pub(crate) struct StepContact {
+    pub(crate) part_index: usize,
+    pub(crate) object: Object,
+    pub(crate) friction: f64,
+    pub(crate) impulse_ns: f64,
+    pub(crate) arm_body: Vector,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct StrikeContacts {
+    pub(crate) tracked_parts: Vec<bool>,
+    pub(crate) points: Vec<StepContact>,
+}
+
 fn clean_zero(x: f64) -> f64 {
     if x == 0.0 { 0.0 } else { x }
 }
@@ -826,8 +842,21 @@ impl Placed {
     /// Updates the contact log after a step; `time_s` is the time at its start,
     /// the state the step's narrow phase saw.
     pub fn record(&mut self, world: &PhysicsWorld, vehicle: RigidBodyHandle, motion: BodyStep, time_s: f64) {
+        self.record_with_strikes(world, vehicle, motion, time_s, None);
+    }
+
+    pub(crate) fn record_with_strikes(&mut self, world: &PhysicsWorld, vehicle: RigidBodyHandle, motion: BodyStep, time_s: f64, mut strikes: Option<&mut StrikeContacts>) {
         let mut active: BTreeMap<(usize, Object), StepSample> = BTreeMap::new();
         for pair in world.narrow_phase.contact_pairs() {
+            let (a, b) = (pair.collider1, pair.collider2);
+            let find = |h: ColliderHandle| self.objects.iter().find(|(x, _, _)| *x == h).map(|(_, o, _)| o);
+            let (part, object) = match (find(a), find(b)) {
+                (Some(o), None) => (b, o),
+                (None, Some(o)) => (a, o),
+                _ => continue,
+            };
+            let part_index = world.colliders[part].user_data as usize;
+            let mut tracked = strikes.as_deref_mut().filter(|s| s.tracked_parts.get(part_index) == Some(&true));
             let touching = pair
                 .manifolds()
                 .iter()
@@ -842,6 +871,15 @@ impl Placed {
                     let data = &m.points[id].data;
                     let imp = data.impulse.max(0.0);
                     step_impulse += imp;
+                    if let Some(points) = &mut tracked {
+                        if imp > 0.0 || m.points[id].dist <= ALLOWED_LINEAR_ERROR_M {
+                            // Rapier solver anchors on a dynamic body are in its CoM-centred local frame.
+                            points.points.push(StepContact {
+                                part_index, object: object.clone(), friction: m.data.friction, impulse_ns: imp,
+                                arm_body: if dynamic_first { c.anchor1 } else { c.anchor2 },
+                            });
+                        }
+                    }
                     let arm = if dynamic_first { data.solver_dp1 } else { data.solver_dp2 };
                     let rank = (imp > 0.0, if imp > 0.0 { imp } else { -c.dist });
                     let take = match best {
@@ -856,13 +894,6 @@ impl Placed {
             if !touching && step_impulse == 0.0 {
                 continue;
             }
-            let (a, b) = (pair.collider1, pair.collider2);
-            let find = |h: ColliderHandle| self.objects.iter().find(|(x, _, _)| *x == h).map(|(_, o, _)| o);
-            let (part, object) = match (find(a), find(b)) {
-                (Some(o), None) => (b, o),
-                (None, Some(o)) => (a, o),
-                _ => continue,
-            };
             let rank = best.map_or((false, f64::NEG_INFINITY), |(has_imp, score, _, _)| (has_imp, score));
             let (arm, normal) = match best {
                 Some((_, _, arm, normal)) => (arm, normal),
@@ -874,7 +905,7 @@ impl Placed {
                 }
             };
             active
-                .entry((world.colliders[part].user_data as usize, object.clone()))
+                .entry((part_index, object.clone()))
                 .and_modify(|s| {
                     s.touching |= touching;
                     s.impulse_ns += step_impulse;

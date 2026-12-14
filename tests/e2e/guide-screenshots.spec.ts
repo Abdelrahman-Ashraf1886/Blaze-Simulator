@@ -17,9 +17,8 @@ async function capture(page: Page, name: string) {
   await writeFile(join(shots, `${name}.png`), png)
 }
 
-async function open(page: Page, route: string, projectScoped = false) {
+async function open(page: Page, route: string) {
   await page.getByTestId(`nav-/${route}`).click()
-  if (projectScoped) await page.getByRole('link', { name: project, exact: true }).click()
 }
 
 test('capture the user guide in the unpackaged app', async () => {
@@ -46,11 +45,11 @@ test('capture the user guide in the unpackaged app', async () => {
       await expect(page.getByTestId('spec-list')).toBeVisible()
       await capture(page, 'components')
 
-      await open(page, 'electrical', true)
+      await open(page, 'electrical')
       await expect(page.getByTestId('schematic')).toBeVisible()
       await capture(page, 'electrical')
 
-      await open(page, 'analysis', true)
+      await open(page, 'analysis')
       await expect(page.getByTestId('analysis-mass')).toBeVisible()
       await capture(page, 'analysis')
 
@@ -62,7 +61,7 @@ test('capture the user guide in the unpackaged app', async () => {
       await capture(page, 'input')
       await setPad(page, false)
 
-      await open(page, 'flight', true)
+      await open(page, 'flight')
       // Same recording conditions and elapsed time as recording.spec.ts:22–29.
       await commit(page, 'flight-altitude', '0')
       await commit(page, 'flight-cutoff-value', '12')
@@ -81,12 +80,12 @@ test('capture the user guide in the unpackaged app', async () => {
       await expect(page.getByLabel('Sensor mode')).toBeVisible()
       await capture(page, 'sensors')
 
-      await open(page, 'scenarios', true)
+      await open(page, 'scenarios')
       await expect(page.getByTestId('scenario-list')).toBeVisible()
       await expect(page.getByRole('button', { name: 'Help: Scenarios', exact: true })).toBeVisible()
       await capture(page, 'scenarios')
 
-      await open(page, 'tuning', true)
+      await open(page, 'tuning')
       await expect(page.getByRole('button', { name: 'Run step test' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Return', exact: true })).toHaveAttribute('aria-expanded', 'false')
       await capture(page, 'tuning')

@@ -48,7 +48,7 @@ export function NumberField<T>({
           className={cn(
             'flex h-7 shrink-0 items-center rounded-[var(--radius-sm)] border bg-chrome focus-within:border-accent',
             unit ? 'pr-2' : '',
-            error ? 'border-fault' : 'border-line-strong hover:border-fg-subtle/70',
+            error ? 'border-fault' : 'border-field-line hover:border-fg-subtle',
           )}
         >
           <input

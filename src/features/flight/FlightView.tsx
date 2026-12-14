@@ -7,6 +7,7 @@ import { FlightModeStatus } from './FlightModeStatus'
 import { FlightViewport, propellerBlurHint } from './FlightViewport'
 import type { FlightFrame, FlightMode } from './frame'
 import { mapPx4Sticks, mapSticks } from './sticks'
+import { useDocumentTitle } from '@/lib/use-document-title'
 
 type FlightViewProps = Pick<ComponentProps<typeof FlightViewport>, 'projectId' | 'worldId'> & {
   doc: AssemblyDocument
@@ -41,6 +42,7 @@ function StickPreview({ mode, pressed, heldHeading }: Pick<FlightViewProps, 'mod
 
 export function FlightView({ doc, geo, projectId, projectName, worldId, frame, idle, running, device, mode, pressed, heldHeading,
   unrealOpen, unrealPreview, region, onBlur, onKeyDown, onKeyUp }: FlightViewProps) {
+  useDocumentTitle(`${projectName} · Flight Simulator`)
   const status = <FlightModeStatus frame={frame} />
   const title = <h1 className="break-words text-label font-semibold">{projectName} · Flight Simulator</h1>
   const help = <HelpTip topic="Flight controls" className="pointer-events-auto bg-chrome/90">

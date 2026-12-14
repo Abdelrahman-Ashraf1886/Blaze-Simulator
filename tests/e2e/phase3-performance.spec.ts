@@ -194,7 +194,7 @@ test('200 library components and a 100-wire assembly: library, Electrical Design
   await page.getByTestId('nav-/').click()
   await createProject(page, 'Perf wiring', 'Octo X')
   await buildLargeAssembly(page, 'Perf wiring')
-  await page.getByTestId('nav-/electrical').click()
+  await page.evaluate(() => { location.hash = '#/electrical' })
   const projectId = await page.evaluate(async () => {
     const api = (window as unknown as { api: { projects: { list(): Promise<{ ok: true; data: { id: string; name: string }[] }> } } }).api
     return (await api.projects.list()).data.find((p) => p.name === 'Perf wiring')!.id
@@ -272,10 +272,10 @@ test('200 library components and a 100-wire assembly: library, Electrical Design
   // The checks panel and the 3D view are timed apart: the view builds 85 detailed part
   // models, which is the workshop's cost (Phase 2), not the checks'.
   const findings = '[data-testid=checks] [data-testid=finding]'
-  const checksMs = await timed(page, 'open the workshop and expand Checks (85 parts, 100 wires)', click(`a[href$="/workshop/${projectId}"]`), `(() => {
-    document.querySelector('[data-testid=checks-section] button[aria-expanded=false]')?.click()
-    return ${count(findings)} > 0
-  })()`)
+  // The page is timed before Checks is opened: opening it in the same frame can land behind the models' build.
+  const workshopMs = await timed(page, 'open the workshop (85 parts, 100 wires)', click(`a[href$="/workshop/${projectId}"]`), `!!document.querySelector('[data-testid=checks-section]')`)
+  expect(workshopMs).toBeLessThan(PAGE_MS)
+  const checksMs = await timed(page, 'expand Checks', `document.querySelector('[data-testid=checks-section] button[aria-expanded=false]')?.click()`, `${count(findings)} > 0`)
   expect(checksMs).toBeLessThan(PAGE_MS)
   const canvasMs = await timed(page, '… then the 3D view', '', `!!document.querySelector('[data-testid=viewport-3d] canvas')`)
   expect(canvasMs).toBeLessThan(10_000) // logged; GPU start-up varies widely between runs

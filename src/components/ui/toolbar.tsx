@@ -39,7 +39,7 @@ export function ToolButton({
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
-      className={cn(toolButton(), className, pressed && 'text-fg')}
+      className={cn(toolButton(), className, pressed && 'bg-hover text-accent hover:text-accent')}
     >
       {children}
     </button>

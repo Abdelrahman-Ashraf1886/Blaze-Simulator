@@ -4,7 +4,7 @@ import { MAX_PACK_BYTES, MAX_PACK_ENTRIES, PackError, buildPack, importPack, par
 import { loadBuiltIns } from '../../electron/main/components/seed'
 import { openDatabase } from '../../electron/main/db/database'
 import { createRepositories } from '../../electron/main/db/repositories'
-import { draftFrom, parseNumber, toInput } from '../../src/features/components/editor-model'
+import { draftFrom, isDirty, parseNumber, toInput } from '../../src/features/components/editor-model'
 import { formatReference, formatValue, matches, provenanceSummary } from '../../src/features/components/spec-format'
 import { COMPONENT_FIELDS, componentFieldApplies } from '../../electron/ipc/component-fields'
 
@@ -113,6 +113,16 @@ describe('component packs', () => {
 })
 
 describe('component editor model', () => {
+  it('knows when a component form has changes', () => {
+    const fresh = draftFrom(null, 'motor')
+    expect(isDirty(fresh, null)).toBe(false)
+    // Choosing another category starts that category's form.
+    const battery = draftFrom(null, 'battery')
+    expect(isDirty(battery, null)).toBe(false)
+    expect(isDirty({ ...battery, name: 'Test' }, null)).toBe(true)
+    expect(isDirty({ ...battery, name: '' }, null)).toBe(false)
+  })
+
   it('round-trips a stored component through the form unchanged', () => {
     const c = repos.components.create(battery)
     const r = toInput(draftFrom(c, 'motor'))

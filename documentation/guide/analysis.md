@@ -1,6 +1,6 @@
 # Engineering Analysis
 
-Open **Engineering Analysis** from the sidebar and choose your project. Use the page to review the build before you start a run. [Project chooser](../../src/features/analysis/AnalysisPage.tsx#L30)
+Open **Engineering Analysis** from the sidebar. It opens the current project; switch projects using the project select at the top of the sidebar. Use the page to review the build before you start a run. [Page](../../src/features/analysis/AnalysisPage.tsx#L30)
 
 ![Engineering Analysis for the example quad](../screenshots/guide/analysis.png)
 

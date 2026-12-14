@@ -3,13 +3,14 @@ import { mkdtemp, readFile, rm, stat, truncate } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApiWithRecordings } from '../../electron/ipc/contract'
-import { buildQuad, commit, launchApp, openFlight, openFlightDebug } from './helpers'
+import { buildQuad, commit, contrastShare, expectNoWindowScroll, launchApp, openFlight, openFlightDebug } from './helpers'
 
 const seconds = (text: string | null) => Number.parseFloat(text ?? '')
 
 async function prepareFlight(page: Page, project: string) {
   await buildQuad(page, project, { environment: true })
   await openFlight(page, project)
+  await page.getByRole('combobox', { name: 'World', exact: true }).selectOption({ label: 'Project environment' })
   // Same user-entered conditions as flight-live.spec.ts:40–42.
   await commit(page, 'flight-altitude', '0')
   await commit(page, 'flight-cutoff-value', '12')
@@ -56,7 +57,10 @@ test('shows a live trace, then replays, scrubs and verifies a three-second recor
       await page.getByRole('button', { name: 'Flight Simulator', exact: true }).click()
       const replay = page.getByRole('region', { name: 'Recording replay' })
       const time = replay.getByLabel('Replay time')
-      await expect(replay.getByTestId('flight-viewport').locator('canvas')).toBeVisible()
+      const viewport = replay.getByTestId('flight-viewport')
+      await expect(viewport.locator('canvas')).toBeVisible()
+      await expect.poll(() => contrastShare(page, viewport), { timeout: 10_000 }).toBeGreaterThan(3)
+      await expectNoWindowScroll(page)
       await replay.getByRole('button', { name: 'Help: Replay' }).click()
       await expect(page.getByRole('dialog', { name: 'Replay' })).toContainText('the viewport uses those for its parts')
       await page.keyboard.press('Escape')

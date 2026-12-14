@@ -101,7 +101,6 @@ test('auto-wire a hex, then move the GPS onto the telemetry port: a port conflic
   await buildHex(page, 'Wired hex')
 
   await page.getByTestId('nav-/electrical').click()
-  await page.getByTestId('electrical-chooser').getByRole('link', { name: 'Wired hex' }).click()
   await expect(page.getByTestId('schematic-node')).toHaveCount(17)
   await expect(page.getByTestId('schematic-node').filter({ hasText: 'Flight controller 1' })).toContainText('Telem1')
   await expect(wireRows(page)).toHaveCount(0)
@@ -151,11 +150,34 @@ test('auto-wire a hex, then move the GPS onto the telemetry port: a port conflic
 
   page = (await launch()).page
   await page.getByTestId('nav-/electrical').click()
-  await page.getByTestId('electrical-chooser').getByRole('link', { name: 'Wired hex' }).click()
   await expect(wireRows(page)).toHaveCount(22)
   await wireRows(page).filter({ hasText: 'Battery 1 · Power out → Power module · Power in' }).click()
   await expect(page.getByTestId('wire-gauge')).toHaveValue('12')
   await expect(page.getByTestId('wire-length')).toHaveValue('150')
+})
+
+test('a single wire can be added from the keyboard', async () => {
+  const { page } = await launch()
+  const errors = trackErrors(page)
+  await createProject(page, 'Keyboard wire', 'Hex X')
+  await buildHex(page, 'Keyboard wire')
+  await page.getByTestId('nav-/electrical').click()
+  await expect(wireRows(page)).toHaveCount(0)
+
+  const connect = page.getByTestId('add-wire-connect')
+  await expect(connect).toHaveAttribute('aria-disabled', 'true')
+  await page.getByTestId('add-wire-from').selectOption({ label: 'Battery 1 · Power out (Power)' })
+  // Only ports of the same kind on other parts are offered.
+  await expect(page.getByTestId('add-wire-to').locator('option', { hasText: 'Telem1' })).toHaveCount(0)
+  await page.getByTestId('add-wire-to').selectOption({ label: 'Power module · Power in (Power)' })
+  await connect.focus()
+  await page.keyboard.press('Enter')
+
+  await expect(wireRows(page)).toHaveCount(1)
+  await expect(wireRows(page)).toContainText('Battery 1 · Power out → Power module · Power in')
+  await expect(page.getByTestId('add-wire-from')).toHaveValue('')
+  await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved')
+  expect(errors).toEqual([])
 })
 
 test('a second auto-wire asks before replacing the wiring', async () => {
@@ -163,7 +185,6 @@ test('a second auto-wire asks before replacing the wiring', async () => {
   await createProject(page, 'Rewire quad')
   await buildHex(page, 'Rewire quad')
   await page.getByTestId('nav-/electrical').click()
-  await page.getByTestId('electrical-chooser').getByRole('link', { name: 'Rewire quad' }).click()
   await page.getByTestId('auto-wire').click()
   await expect(wireRows(page)).toHaveCount(22)
   // Delete one wire, then auto-wire again: confirm, and the harness is complete again.
@@ -183,7 +204,6 @@ test('calculations: a hex at maximum current overloads the PM02; cable drops fol
   await createProject(page, 'Calc hex', 'Hex X')
   await buildHex(page, 'Calc hex')
   await page.getByTestId('nav-/electrical').click()
-  await page.getByTestId('electrical-chooser').getByRole('link', { name: 'Calc hex' }).click()
   await page.getByTestId('toggle-calculations').click()
   await expect(page.getByTestId('calc-problem')).toContainText('No battery is wired')
 
@@ -200,7 +220,8 @@ test('calculations: a hex at maximum current overloads the PM02; cable drops fol
   await expect(page.getByTestId('calc-cable')).toHaveCount(7)
 
   // Battery → PM: 12 AWG, 150 mm → R = 1.5632 mΩ; 126 A → ΔV = 197.0 mV.
-  await page.getByTestId('calc-cable').filter({ hasText: 'Battery 1 → Power module' }).click()
+  // Selected from the keyboard: the cable name is a button.
+  await page.getByTestId('calc-cable').filter({ hasText: 'Battery 1 → Power module' }).getByRole('button').press('Enter')
   await page.getByTestId('wire-gauge').fill('12')
   await page.getByTestId('wire-gauge').press('Enter')
   await page.getByTestId('wire-length').fill('150')

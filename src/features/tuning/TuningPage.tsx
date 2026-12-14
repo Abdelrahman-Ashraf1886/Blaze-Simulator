@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import type { AssemblyDocument, Project } from '../../../electron/ipc/contract'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
@@ -10,7 +10,7 @@ import { buildFrame } from '@/three/frame-geometry'
 import { useAssembly } from '../workshop/assembly-store'
 import { useAssets } from '../workshop/asset-store'
 import { useComponentIndex } from '../workshop/component-index'
-import { focusWhenPresent, useFollow } from '../flight/FlightSetup'
+import { useFollow } from '../flight/field-links'
 import { conditionsOf, enginePayload, flightGate } from '../flight/readiness'
 import { StepTestPanel } from './StepTestPanel'
 import { thrustFactorReadout } from '@/domain/thrust-curve'
@@ -69,7 +69,6 @@ function LoadTuning({ project }: { project: Project }) {
 }
 
 function ProjectTuning({ project, doc }: { project: Project; doc: AssemblyDocument }) {
-  const navigate = useNavigate()
   const follow = useFollow(project.id)
   const components = useComponentIndex()
   const assets = useAssets((s) => s.assets)
@@ -96,12 +95,7 @@ function ProjectTuning({ project, doc }: { project: Project; doc: AssemblyDocume
               <ul className="border-t border-line text-label">
                 {gate.blockers.map(({ id, label, detail, link }) => (
                   <li key={id} className="border-b border-line/60 py-2">
-                    {link ? <button type="button" className="text-left text-accent" onClick={() => {
-                      if (link.to === 'flight-field') {
-                        void navigate(`/flight/${project.id}`)
-                        focusWhenPresent(link.elementId)
-                      } else follow(link)
-                    }}>{label}</button> : label}
+                    {link ? <button type="button" className="text-left text-accent" onClick={() => follow(link)}>{label}</button> : label}
                     <p className="text-fg-muted">{detail}</p>
                   </li>
                 ))}

@@ -2,8 +2,8 @@ import { expect, test, type ElectronApplication } from '@playwright/test'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { DesktopApi } from '../../electron/ipc/contract'
-import { launchApp } from './helpers'
+import type { AssemblyDocument, DesktopApi } from '../../electron/ipc/contract'
+import { createProject, launchApp } from './helpers'
 
 test('logs renderer and main errors and offers to reload a lost renderer', async () => {
   const userData = await mkdtemp(join(tmpdir(), 'blaze-e2e-crashes-'))
@@ -76,6 +76,60 @@ test('previews diagnostics and saves a local ZIP through the preload API', async
     const zip = await readFile(path)
     expect(zip.readUInt32LE(0)).toBe(0x04034b50)
     expect(zip.readUInt32LE(zip.length - 22)).toBe(0x06054b50)
+  } finally {
+    await running?.close()
+    await rm(userData, { recursive: true, force: true })
+  }
+})
+
+test('a page that fails to render leaves the app usable', async () => {
+  const userData = await mkdtemp(join(tmpdir(), 'blaze-e2e-page-error-'))
+  let running: ElectronApplication | undefined
+  try {
+    const { app, page } = await launchApp(userData)
+    running = app
+    const name = 'Page error recovery'
+    await createProject(page, name)
+    await page.getByTestId('recent-projects').getByRole('link', { name }).click()
+    const canvas = page.getByTestId('viewport-3d').locator('canvas')
+    await expect(canvas).toBeVisible()
+
+    type AssemblyHook = {
+      getState(): { doc: AssemblyDocument }
+      setState(state: { doc: Omit<AssemblyDocument, 'parts'> & { parts: AssemblyDocument['parts'] | null } }): void
+    }
+    type TestWindow = {
+      __blazeTest: { assembly: AssemblyHook }
+      savedStore: AssemblyHook
+      savedDoc: AssemblyDocument
+    }
+    const breakWorkshop = async () => {
+      await expect(page.getByTestId('assembly-status')).toBeVisible()
+      await page.evaluate(() => {
+        const w = window as unknown as TestWindow
+        w.savedStore = w.__blazeTest.assembly
+        w.savedDoc = w.savedStore.getState().doc
+        w.savedStore.setState({ doc: { ...w.savedDoc, parts: null } })
+      })
+    }
+    await breakWorkshop()
+    const failure = page.getByTestId('page-error')
+    await expect(failure.getByRole('alert')).toContainText('This page stopped working')
+    await expect(page.getByTestId('status-bar')).toBeVisible()
+    // React never passes a caught render error to the window handler, so this is the boundary's own report.
+    await expect.poll(() => readFile(join(userData, 'logs', 'main.log'), 'utf8').catch(() => '')).toContain('TypeError')
+    await page.evaluate(() => {
+      const w = window as unknown as TestWindow
+      w.savedStore.setState({ doc: w.savedDoc })
+    })
+    await failure.getByRole('button', { name: 'Retry' }).click()
+    await expect(canvas).toBeVisible()
+
+    await breakWorkshop()
+    await expect(failure.getByRole('alert')).toBeVisible()
+    await page.getByTestId('nav-/components').click()
+    await expect(page.getByRole('heading', { name: 'Components' })).toBeVisible()
+    await expect(failure).toHaveCount(0)
   } finally {
     await running?.close()
     await rm(userData, { recursive: true, force: true })

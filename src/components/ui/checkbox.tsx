@@ -3,7 +3,7 @@ import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react
 import { cn } from '@/lib/utils'
 
 const checkbox = cva('accent-accent')
-const label = cva('flex items-center gap-2')
+const label = cva('flex min-h-6 items-center gap-2')
 
 type CheckboxProps = Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'children'> & {
   children: ReactNode

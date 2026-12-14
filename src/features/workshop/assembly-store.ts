@@ -147,6 +147,7 @@ export function createAssemblyStore(api: () => DesktopApi = getApi, opts: Assemb
             set({ loading: false, saveState: 'error', error: res.error.message })
           }
         } catch (e) {
+          if (get().projectId !== projectId) return
           set({ loading: false, saveState: 'error', error: (e as Error).message })
         }
       },
@@ -195,3 +196,11 @@ export function createAssemblyStore(api: () => DesktopApi = getApi, opts: Assemb
 }
 
 export const useAssembly = createAssemblyStore()
+
+export function openAssembly(projectId: string, store = useAssembly): () => void {
+  let cancelled = false
+  void store.getState().flush().then(() => {
+    if (!cancelled) return store.getState().load(projectId)
+  })
+  return () => { cancelled = true }
+}

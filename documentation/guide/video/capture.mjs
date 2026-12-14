@@ -22,10 +22,8 @@ const launch = async (record = false) => {
     await page.setViewportSize(size);
     return { app, page };
 };
-const open = async (page, route, scoped = false) => {
+const open = async (page, route) => {
     await page.getByTestId(`nav-/${route}`).click();
-    if (scoped)
-        await page.getByRole('link', { name: project, exact: true }).click();
 };
 async function capture() {
     await mkdir(out, { recursive: true });
@@ -72,12 +70,12 @@ async function capture() {
                     action = async () => { await page.waitForTimeout(4000); await page.getByTestId('recent-projects').getByRole('link', { name: project }).click(); await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible(); };
                 }
                 else if (s.id.includes('analysis-clip')) {
-                    await open(page, 'analysis', true);
+                    await open(page, 'analysis');
                     await expect(page.getByTestId('analysis-mass')).toBeVisible();
                     action = async () => { await page.waitForTimeout(8000); await page.getByTestId('analysis-mass').scrollIntoViewIfNeeded(); await page.mouse.wheel(0, 450); };
                 }
                 else if (s.id.includes('flight-clip')) {
-                    await open(page, 'flight', true);
+                    await open(page, 'flight');
                     await commit(page, 'flight-altitude', '0');
                     await commit(page, 'flight-cutoff-value', '12');
                     await page.getByTestId('flight-mode').selectOption('position');
@@ -97,11 +95,11 @@ async function capture() {
                     };
                 }
                 else if (s.id.includes('scenario-clip')) {
-                    await open(page, 'scenarios', true);
+                    await open(page, 'scenarios');
                     action = async () => { await page.getByTestId('scenario-run-balanced_hover').click(); await expect(page.getByTestId('scenario-verdict-balanced_hover')).toHaveText('Pass', { timeout: 60000 }); await page.getByTestId('scenario-result-balanced_hover').scrollIntoViewIfNeeded(); };
                 }
                 else if (s.id.includes('tuning-clip')) {
-                    await open(page, 'tuning', true);
+                    await open(page, 'tuning');
                     await page.getByLabel('Step', { exact: true }).selectOption('Roll rate');
                     await page.getByLabel('Amplitude (rad/s)', { exact: true }).fill(String(10 * Math.PI / 180));
                     await page.getByLabel('Hold (s)', { exact: true }).fill('1');

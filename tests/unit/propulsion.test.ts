@@ -464,6 +464,12 @@ describe('ready-to-fly checklist', () => {
     })
   })
 
+  it('links an empty motor mount and a missing battery', () => {
+    const items = readyToFly({ ...base, motors: [{ partId: 'motor-1', name: 'Motor 1', motor: null, prop: null }], battery: null })
+    expect(items.find((i) => i.id === 'mount:motor-1')?.link).toEqual({ to: 'mount', mountId: 'motor-1' })
+    expect(items.find((i) => i.id === 'battery')?.link).toEqual({ to: 'add-part', kind: 'battery' })
+  })
+
   it('is empty when everything is entered, and the engine definition is then complete', () => {
     const motor = withSpec(withSpec(KV470, 'rotorInertia', { value: 150, unit: 'g·cm²', source: 'measured' }), 'referenceDensity', { value: 1.225, unit: 'kg/m³', source: 'user', condition: 'the bench\'s stated air' })
     const battery = withSpec(TATTU, 'internalResistance', { value: 12, unit: 'mΩ', source: 'measured' })

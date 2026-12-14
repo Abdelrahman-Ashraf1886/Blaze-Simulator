@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { DesktopApi } from '../../electron/ipc/contract'
 import { ignoreRealMouse } from './helpers'
 
 const root = join(__dirname, '../..')
@@ -59,6 +60,8 @@ test('engine connects and projects persist across restarts', async () => {
   await page.locator('label').filter({ hasText: 'Hex X' }).click()
   await expect(page.getByRole('radio', { name: /Hex X/ })).toBeChecked()
   await page.getByRole('button', { name: 'Create project' }).click()
+  await expect(page).toHaveURL(/#\/workshop\//)
+  await page.getByTestId('nav-/').click()
   await expect(page.getByTestId('recent-projects').getByTestId('project-row')).toHaveCount(1)
   await expect(page.getByTestId('recent-projects')).toContainText('Hex X')
 
@@ -83,6 +86,29 @@ test('engine connects and projects persist across restarts', async () => {
   await expect(page.getByTestId('projects-table')).toContainText('No projects yet')
   expect(errors).toEqual([])
 
+  await app.close()
+})
+
+test('a failed delete is explained in the dialog', async () => {
+  const { app, page } = await launch()
+  await page.getByTestId('new-project').click()
+  await page.getByLabel('Name').fill('Ghost')
+  await page.getByRole('button', { name: 'Create project' }).click()
+  await expect(page).toHaveURL(/#\/workshop\//)
+  const id = await page.evaluate(async () => {
+    const result = await (window as typeof window & { api: DesktopApi }).api.projects.list()
+    if (!result.ok) throw new Error(result.error.message)
+    return result.data[0]!.id
+  })
+  await page.getByTestId('nav-/projects').click()
+  await page.getByRole('button', { name: 'Delete Ghost' }).click()
+  await page.evaluate(async (projectId) => { await (window as typeof window & { api: DesktopApi }).api.projects.delete(projectId) }, id)
+  const dialog = page.getByRole('dialog', { name: 'Delete project?' })
+  await dialog.getByRole('button', { name: 'Delete project' }).click()
+  await expect(dialog.getByRole('alert')).toContainText('“Ghost” could not be deleted')
+  await expect(dialog.getByRole('alert')).not.toContainText(id)
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.getByTestId('project-row')).toHaveCount(0)
   await app.close()
 })
 
@@ -153,6 +179,8 @@ test('layout adapts to window size and zoom without horizontal overflow', async 
   await page.getByTestId('new-project').click()
   await page.getByLabel('Name').fill(projectName)
   await page.getByRole('button', { name: 'Create project' }).click()
+  await expect(page).toHaveURL(/#\/workshop\//)
+  await page.getByTestId('nav-/').click()
   await expect(page.getByTestId('recent-projects').getByTestId('project-row')).toHaveCount(1)
   const projectLink = page.getByTestId('recent-projects').getByRole('link', { name: projectName, exact: true })
   const projectId = (await projectLink.getAttribute('href'))!.split('/').at(-1)

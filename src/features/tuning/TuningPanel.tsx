@@ -1,8 +1,10 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { CONTROLLER_PARAM_GROUPS, CONTROLLER_PARAMS, type ParamError, type TuningOverrides } from '@/domain/controller-params'
 import { getApi } from '@/services/api'
+import { useTuningDrafts } from './draft-store'
 import { ExactSignalsNotice } from './tuning-notice'
 import { documentedRange, readOverrides, tuningInputClass } from './tuning-values'
 
@@ -22,15 +24,10 @@ export function TuningPanel(props: TuningPanelProps) {
 function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecondaryGroups, renderStepTest }: TuningPanelProps) {
   const id = useId()
   const [saved, setSaved] = useState<TuningOverrides | null>(null)
-  const [draft, setDraft] = useState<Record<string, string>>({})
+  const storedDraft = useTuningDrafts((s) => s.drafts[projectId])
   const [pending, setPending] = useState<'save' | 'reset' | null>(null)
   const [ipcError, setIpcError] = useState<{ message: string; errors?: ParamError[] } | null>(null)
   const [loadAttempt, setLoadAttempt] = useState(0)
-
-  function accept(overrides: TuningOverrides) {
-    setSaved(overrides)
-    setDraft(Object.fromEntries(Object.entries(overrides).map(([name, value]) => [name, String(value)])))
-  }
 
   useEffect(() => {
     let alive = true
@@ -38,7 +35,7 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecon
       try {
         const result = await getApi().tuning.get(projectId)
         if (!alive) return
-        if (result.ok) accept(result.data.overrides)
+        if (result.ok) setSaved(result.data.overrides)
         else setIpcError(result.error)
       } catch (error) {
         if (alive) setIpcError({ message: String(error instanceof Error ? error.message : error) })
@@ -48,6 +45,7 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecon
     return () => { alive = false }
   }, [projectId, loadAttempt])
 
+  const draft = storedDraft ?? Object.fromEntries(Object.entries(saved ?? {}).map(([name, value]) => [name, String(value)]))
   const { overrides, dirty, validation } = readOverrides(draft, saved ?? {})
   const errors = [
     ...(validation.ok ? [] : validation.errors),
@@ -55,14 +53,17 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecon
   ]
 
   async function write(action: 'save' | 'reset') {
+    const sent = storedDraft
     setPending(action)
     setIpcError(null)
     try {
       const result = action === 'save'
         ? await getApi().tuning.set({ id: projectId, overrides })
         : await getApi().tuning.reset(projectId)
-      if (result.ok) accept(result.data.overrides)
-      else setIpcError(result.error)
+      if (result.ok) {
+        setSaved(result.data.overrides)
+        useTuningDrafts.getState().clearIfSame(projectId, sent)
+      } else setIpcError(result.error)
     } catch (error) {
       setIpcError({ message: String(error instanceof Error ? error.message : error) })
     } finally {
@@ -72,12 +73,10 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecon
 
   function change(name: string, value: string | null) {
     setIpcError(null)
-    setDraft((previous) => {
-      const next = { ...previous }
-      if (value === null) delete next[name]
-      else next[name] = value
-      return next
-    })
+    const next = { ...draft }
+    if (value === null) delete next[name]
+    else next[name] = value
+    useTuningDrafts.getState().set(projectId, next)
   }
 
   const editor = (
@@ -93,7 +92,17 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecon
         ) : (
           <div className="flex flex-wrap items-center gap-2 border-t border-line py-2">
             <Button type="button" variant="primary" size="sm" disabled={pending !== null || !dirty || !validation.ok} onClick={() => void write('save')}>Save</Button>
-            <Button type="button" size="sm" disabled={pending !== null || (!dirty && Object.keys(saved).length === 0)} onClick={() => void write('reset')}>Reset all to PX4 defaults</Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button type="button" size="sm" disabled={pending !== null || (!dirty && Object.keys(saved).length === 0)}>Reset all to PX4 defaults</Button>
+              </DialogTrigger>
+              <DialogContent title="Reset all tuning?" description="Every saved and unsaved value for this project returns to its PX4 default. This can’t be undone.">
+                <div className="flex flex-wrap justify-end gap-2">
+                  <DialogClose asChild><Button type="button">Cancel</Button></DialogClose>
+                  <DialogClose asChild><Button type="button" variant="danger" onClick={() => void write('reset')}>Reset tuning</Button></DialogClose>
+                </div>
+              </DialogContent>
+            </Dialog>
             <span role="status" className="text-label text-fg-muted">
               {pending === 'save' ? 'Saving…' : pending === 'reset' ? 'Resetting…' : dirty ? 'Unsaved changes' : 'All changes saved'}
             </span>

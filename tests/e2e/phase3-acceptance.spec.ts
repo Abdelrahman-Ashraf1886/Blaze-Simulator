@@ -48,7 +48,6 @@ const errorsIn = (scope: ReturnType<Page['getByTestId']>) => scope.locator('[dat
 
 async function openWorkshop(page: Page) {
   await page.getByTestId('nav-/workshop').click()
-  await page.getByRole('link', { name: NAME }).click()
   await expect(page.getByTestId('viewport-3d').locator('canvas')).toBeVisible()
 }
 
@@ -99,7 +98,6 @@ test('hex from library parts: auto-wire, zero errors; an 8S battery on 6S ESCs i
 
   // 2. Auto-wire in the Electrical Designer: 1 battery→PM, 6 PM→ESC, 6 ESC→motor, 6 PWM→ESC, sense, GPS, radio.
   await page.getByTestId('nav-/electrical').click()
-  await page.getByTestId('electrical-chooser').getByRole('link', { name: NAME }).click()
   await expect(page.getByTestId('schematic-node')).toHaveCount(17) // propellers have no ports
   await page.getByTestId('auto-wire').click()
   await expect(page.getByTestId('wire-row')).toHaveCount(22)
@@ -151,7 +149,6 @@ test('hex from library parts: auto-wire, zero errors; an 8S battery on 6S ESCs i
   await expect(page.getByTestId('checks').locator('[data-testid=finding]').first()).toBeVisible()
   await expect(errorsIn(page.getByTestId('checks'))).toHaveCount(0)
   await page.getByTestId('nav-/electrical').click()
-  await page.getByTestId('electrical-chooser').getByRole('link', { name: NAME }).click()
   await expect(page.getByTestId('wire-row')).toHaveCount(22)
   await expect(errorsIn(page.getByTestId('electrical-checks'))).toHaveCount(0)
   expect(errors3).toEqual([])

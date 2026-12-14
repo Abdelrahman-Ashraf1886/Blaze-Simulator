@@ -2,7 +2,7 @@
 
 ## Set the flight conditions
 
-1. Open **Flight Simulator** and choose your project. In **Flight setup**, enter **Ambient altitude**. Enter **Air temperature** if you have a value for this run. A blank temperature uses the standard atmosphere.
+1. Open **Flight Simulator** for the current project, or switch projects with the sidebar select. In **Flight setup**, enter **Ambient altitude**. Enter **Air temperature** if you have a value for this run. A blank temperature uses the standard atmosphere.
 2. Under **Battery cut-off at**, choose **pack voltage** or **charge drawn**. Enter the corresponding **Cut-off value** in V or mAh. The run ends at that limit.
 3. Follow the missing-input links. In Drone Workshop, use **Environment** to enter friction and restitution for the ground or terrain and each obstacle you use. Configure wind or ground effect in **Flight setup** if they are part of this run. Wait for **Ready to fly** and an engine connection before starting. Conditions take effect at the next start. [Flight setup](../../src/features/flight/FlightSetup.tsx#L63) · [Surface inputs](../../src/features/workshop/EnvironmentPanel.tsx#L48) · [Start and cutoff](../../src/features/flight/FlightPage.tsx#L431)
 

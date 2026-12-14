@@ -9,9 +9,9 @@
 
 ## Electrical Designer
 
-1. Open **Electrical Designer** and choose the project. Add the electrical parts in Drone Workshop so their ports appear on the schematic.
+1. Open **Electrical Designer** for the current project, or switch projects with the sidebar select. Add the electrical parts in Drone Workshop so their ports appear on the schematic.
 2. Drag from one port to another on the schematic or choose **Auto-wire** to build the reference harness. When replacing existing wires, review the confirmation and read **Auto-wire notes**.
-3. Select a wire. Check its endpoints and enter its **Gauge (AWG)** and **Length (mm)**. Review **Checks** for problems. Open **Calculations** for current, voltage drop and losses where the required inputs are present. [Project chooser and wiring controls](../../src/features/electrical/ElectricalPage.tsx#L67) · [Schematic and auto-wire](../../src/features/electrical/ElectricalPage.tsx#L164) · [Wire fields](../../src/features/electrical/ElectricalPage.tsx#L461) · [Checks](../../src/features/electrical/ElectricalPage.tsx#L604) · [Calculations](../../src/features/electrical/CalculationsPanel.tsx)
+3. Select a wire. Check its endpoints and enter its **Gauge (AWG)** and **Length (mm)**. Review **Checks** for problems. Open **Calculations** for current, voltage drop and losses where the required inputs are present. [Wiring controls](../../src/features/electrical/ElectricalPage.tsx#L67) · [Schematic and auto-wire](../../src/features/electrical/ElectricalPage.tsx#L164) · [Wire fields](../../src/features/electrical/ElectricalPage.tsx#L461) · [Checks](../../src/features/electrical/ElectricalPage.tsx#L604) · [Calculations](../../src/features/electrical/CalculationsPanel.tsx)
 
 ![Project schematic and checks in Electrical Designer](../screenshots/guide/electrical.png)
 

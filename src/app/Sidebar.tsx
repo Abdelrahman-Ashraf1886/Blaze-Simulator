@@ -1,11 +1,13 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { NavLink } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { BrandMark } from '@/components/brand-mark'
 import { readPref, writePref } from '@/lib/prefs'
 import { useMediaQuery } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
-import { CURRENT_PHASE, GROUP_LABELS, NAV_ITEMS, isAvailable, type NavGroup, type NavItem } from './nav'
+import { useProjects } from '@/stores/projects'
+import { CURRENT_PHASE, GROUP_LABELS, NAV_ITEMS, isActivePath, isAvailable, navTarget, type NavGroup, type NavItem } from './nav'
+import { ProjectSwitcher } from './ProjectSwitcher'
 
 /** Below this width (CSS px, so zoom counts) the sidebar becomes an icon rail by default. */
 export const RAIL_BREAKPOINT = 1180
@@ -38,6 +40,8 @@ export function Sidebar() {
         <BrandMark className="size-5 shrink-0" />
         {!collapsed && <span className="truncate text-body font-semibold">Blaze UAV</span>}
       </div>
+
+      <ProjectSwitcher collapsed={collapsed} />
 
       {/* Scrolls (without a visible bar) only when zoomed far in on a short window. */}
       <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:none]" aria-label="Main">
@@ -97,6 +101,9 @@ function NavSection({
 }
 
 function NavEntry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
+  const currentId = useProjects((s) => s.currentId)
+  const { pathname } = useLocation()
+  const isActive = isActivePath(item.path, pathname)
   const Icon = item.icon
   const base = cn(
     'relative flex h-8 items-center gap-2.5 rounded-[var(--radius-sm)] text-body',
@@ -129,23 +136,21 @@ function NavEntry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   }
 
   return (
-    <NavLink
-      to={item.path}
-      end={item.path === '/'}
+    <Link
+      to={navTarget(item, currentId)}
+      aria-current={isActive ? 'page' : undefined}
       data-testid={`nav-${item.path}`}
       aria-label={collapsed ? item.label : undefined}
       title={collapsed ? item.label : undefined}
-      className={({ isActive }) =>
-        cn(
-          base,
-          isActive
-            ? 'bg-hover text-fg before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-accent'
-            : 'text-fg-muted hover:bg-hover/70 hover:text-fg',
-        )
-      }
+      className={cn(
+        base,
+        isActive
+          ? 'bg-hover text-fg before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-accent'
+          : 'text-fg-muted hover:bg-hover/70 hover:text-fg',
+      )}
     >
       <Icon className="size-4 shrink-0" strokeWidth={1.75} />
       {!collapsed && <span className="truncate">{item.label}</span>}
-    </NavLink>
+    </Link>
   )
 }

@@ -7,6 +7,7 @@ import { HelpTip } from '@/components/ui/help-tip'
 import { cn } from '@/lib/utils'
 import { otherTablesKT, type MotorPropulsion, type PairFit, type ReadyItem, type ReadyLink, type SquareLawFit, type ThrottleMap } from '@/domain/propulsion'
 import type { FrameGeometry } from '@/three/frame-geometry'
+import { focusWhenPresent } from '../flight/field-links'
 import type { ComponentIndex } from './links'
 import { useComponentIndex } from './component-index'
 import { propulsionState } from './propulsion-input'
@@ -40,21 +41,21 @@ const pct = (e: number) => `${e >= 0 ? '+' : '−'}${Math.abs(e * 100).toFixed(1
 const GF = 9.80665e-3
 
 /** Follows a checklist link: a field on this page, a part, or a library component. */
-function useFollow() {
+function useFollowInWorkshop() {
   const navigate = useNavigate()
   return (link: ReadyLink) => {
     if (link.to === 'part') return useWorkshopView.getState().selectPart(link.partId)
+    if (link.to === 'mount') return useWorkshopView.getState().selectMount(link.mountId)
+    if (link.to === 'add-part') return focusWhenPresent(`add-part-${link.kind}`)
     if (link.to === 'component') return void navigate(`/components?id=${encodeURIComponent(link.componentId)}&field=${encodeURIComponent(link.field)}`)
     const id = link.to === 'frame-mass' ? 'frame-mass' : link.to === 'body-drag' ? `body-cd-${link.axis}` : link.elementId
-    const el = id ? document.getElementById(id) : null
-    el?.scrollIntoView({ block: 'center' })
-    el?.focus()
+    focusWhenPresent(id)
   }
 }
 
 /** The "Ready to fly" section: every value the simulation still needs, each linked to its field. */
 function ReadyPanel({ ready }: { ready: ReadyItem[] }) {
-  const follow = useFollow()
+  const follow = useFollowInWorkshop()
   if (ready.length === 0) {
     return (
       <p className="flex items-center gap-2 border-t border-line py-3 text-label text-ok" data-testid="ready-ok">

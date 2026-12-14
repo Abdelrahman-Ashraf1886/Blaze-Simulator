@@ -121,7 +121,7 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
       </div>
       <Tabs value={tab} onValueChange={(value) => { if (isFlightPanelTab(value)) onTabChange(value) }}>
         <TabsList aria-label="Flight panel" className="gap-2 overflow-x-auto px-0.5">
-          {Object.entries(panelTabs).map(([value, label]) => <TabsTrigger key={value} value={value}>{label}</TabsTrigger>)}
+          {Object.entries(panelTabs).map(([value, label]) => <TabsTrigger className="mb-0" key={value} value={value}>{label}</TabsTrigger>)}
         </TabsList>
         <TabsContent value="setup" className="space-y-3 pt-3">
           <div className="space-y-1 text-label text-fg-muted">
@@ -158,7 +158,8 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
             <span>This run <span className="num">{bytes(recording.runBytes)}</span></span>
             <span>On disk <span className="num">{bytes(recording.totalBytes)}</span></span>
           </div>
-          {tab === 'recording' && <LiveGraphs {...recording.graphs} />}
+          {/* The graph cards title themselves with h3. */}
+          {tab === 'recording' && <><h2 className="sr-only">Live graphs</h2><LiveGraphs {...recording.graphs} /></>}
         </TabsContent>
         <TabsContent value="debug" className="pt-3"><DebugPanel {...debug} /></TabsContent>
       </Tabs>

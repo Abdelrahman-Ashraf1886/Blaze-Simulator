@@ -1,5 +1,35 @@
 # Development log
 
+## 2026-12-11 — Accessibility fixes
+
+The [accessibility audit](../.ui-design/audits/full-app_20261211_020748.md) checked the app against WCAG 2.1 AA. This branch fixes all ten of its issues.
+
+- Saving is announced to screen readers: "All changes saved" politely, "Could not save" and "Changed elsewhere" at once. The Projects note stays mounted, so export and import are announced too.
+- Subtle text is brighter (`fg-subtle` 0.61 to 0.65) and reaches 5.0:1 on hovered rows, up from 4.28:1.
+- The workshop's resize handles have names and a wider focus bar. Help buttons are 24 px.
+- Headings no longer skip levels on the flight page.
+- The Electrical Designer has an "Add a wire" section, so a single wire can be made from the keyboard. Power-cable rows in the calculations are buttons.
+- Form fields have a `field-line` border token at 3:1 or more. Checkbox labels are at least 24 px tall.
+- The window title names the page and project, for example "Title quad · Drone Workshop · Blaze UAV".
+- Settings › Keyboard can turn off the workshop's letter and digit shortcuts (WCAG 2.1.4). They stay on by default.
+
+Checks on 2026-12-11. Typecheck clean. Lint: the same 25 errors in the guide's PDF and video scripts. Unit 1068 of 1070: `ipc.test.ts` (request channels) fails as before, and `recording-format` timed out under load and passes on its own. e2e: 85 passed, 4 skipped, none failed, including the new `titles`, `shortcuts-setting` and keyboard-wire tests. The audit's runtime scan is clean on all 19 views.
+
+## 2026-12-11 — UI review fixes
+
+The [UI review](../.ui-design/reviews/full-ui_20261210_174500.md) found 8 major and several minor issues. This branch fixes the 8 major issues and minor issues 9, 10 and 12, following the [plan](plans/ui-review-fixes.md).
+
+- Panels keep their own scrolling and the active tool is highlighted. A page that fails shows Retry and Dashboard instead of an empty window.
+- The current project stays open across pages, and the sidebar select switches it. Creating a project opens its workshop. A preset that fails to apply is undone.
+- A failed delete explains why in its dialog, and project export and import say what they did. A disabled button says why on hover, and when clicked or activated from the keyboard.
+- Unsaved tuning stays when you change pages, and Reset all asks first. The component editor asks before discarding changes.
+- Checklist links open the page and focus the field, mount or part they name. The flight page folds a long list of missing values into a grouped summary.
+- Without a world, flight and replay light the drone and mark its front. Contrast in the middle of the view went from 2.21 % to 6.08 % in flight and from 0.06 % to 3.99 % in replay.
+- Found while testing: the wind speed label disappeared in about half of flight starts after the first layout change, because the 3D label moved to a new parent and lost its content. It now has a fixed parent. A 1 px overflow beside the flight tabs, there before this branch, is gone.
+
+Checks on 2026-12-11. Typecheck clean. Lint: 25 errors, all in the guide's PDF and video scripts, as before. Unit 1023 of 1027: `ipc.test.ts` (request channels) fails as it did before, and the 3 recording-format and scenario-protocol tests that time out under load pass when run alone (36 of 36). E2E 79 passed, 4 skipped, 1 failed: `parts.spec.ts` fails under load because an Escape key press is sometimes lost. It also fails at `043d173` (1 of 16 runs under load). Link check: 2 old line links to `WorkshopPage.tsx` point past the end of the file, also before this branch. [Parts spec](../tests/e2e/parts.spec.ts#L100-L106)
+
+Not changed here: Issue 11 (leaving a running flight), the other minor issues and suggestions, and unsaved tuning when the app quits. The guide's PDF, video and screenshots were not rebuilt.
 ## 2026-12-11 — Two-plate frame, electronics models and 3D wiring
 
 Uncommitted on `agy/electronics-models`, awaiting review.

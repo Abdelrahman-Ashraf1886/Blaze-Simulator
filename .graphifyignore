@@ -1,0 +1,10 @@
+# Images, video and PDFs: mostly screenshots and a rendered copy of the guide.
+# Leaving them out keeps `/graphify --update` cheap.
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.svg
+*.mp4
+*.pdf

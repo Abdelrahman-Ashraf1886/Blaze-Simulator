@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlight, openFlightDebug, trackErrors } from './helpers'
+import { buildQuad, commit, createProject, launchApp, openFlight, openFlightDebug, setWorkshopSection, trackErrors, followBlocker } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -95,8 +95,12 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
 
   await page.getByRole('tab', { name: 'Setup', exact: true }).click()
   // A charge cut-off ends the run, and the end reason is shown (the keys are cleared, the source stops).
+  const start = page.getByTestId('flight-start')
+  await expect(start).toBeEnabled()
+  await start.focus()
   await page.getByTestId('flight-cutoff-type').selectOption('chargeMah')
-  await expect(page.getByTestId('flight-start')).toBeDisabled() // the new type's value is not entered yet
+  await expect(start).toBeDisabled() // the new type's value is not entered yet
+  await expect(start).toBeFocused()
   await commit(page, 'flight-cutoff-value', '1')
   await expect(page.getByTestId('flight-start')).toBeEnabled()
   await page.getByTestId('flight-start').click()
@@ -127,6 +131,8 @@ test('live flight: a build missing a cut-off or an environment value shows the c
   const errors = trackErrors(page)
   await buildQuad(page, 'Unready quad', { environment: false })
   await openFlight(page, 'Unready quad')
+  // The default world on Windows brings its own ground; this test needs the project's, which is not entered yet.
+  await page.locator('#flight-world').selectOption({ label: 'Project environment' })
   await page.getByRole('tab', { name: 'Debug', exact: true }).click()
   await expect(page.getByTestId('flight-blockers')).toBeVisible()
   await page.reload()
@@ -145,8 +151,16 @@ test('live flight: a build missing a cut-off or an environment value shows the c
   await commit(page, 'flight-altitude', '0')
   await commit(page, 'flight-cutoff-value', '12')
   await expect(items).toHaveCount(2)
-  await expect(page.getByTestId('flight-start')).toBeDisabled()
-  await page.getByTestId('flight-start').click({ force: true })
+  const start = page.getByTestId('flight-start')
+  const reason = 'Enter the missing values first (Flight setup).'
+  await expect(start).toBeDisabled()
+  await expect(start).toHaveAttribute('title', reason)
+  await start.focus()
+  await page.keyboard.press('Enter')
+  const explanation = page.getByRole('dialog', { name: 'Why this is unavailable' })
+  await expect(explanation.getByText(reason, { exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(explanation).toBeHidden()
   await expect(page.getByTestId('flight-status')).toHaveText('Stopped')
 
   // An item links to its field: the workshop's ground friction.
@@ -161,4 +175,59 @@ test('live flight: a build missing a cut-off or an environment value shows the c
   await expect(page.getByTestId('flight-ready')).toBeVisible()
   await expect(page.getByTestId('flight-start')).toBeEnabled()
   expect(errors).toEqual([])
+})
+
+test('live flight: missing motor and battery links open their workshop targets', async () => {
+  const { app, page } = await launchApp(userData)
+  running.push(app)
+  const name = 'Empty quad'
+  await createProject(page, name)
+  await openFlight(page, name)
+
+  await followBlocker(page, 'mount:motor-1')
+  await expect(page).toHaveURL(/#\/workshop\//)
+  const selection = () => page.evaluate(() => {
+    const { workshopView } = (window as unknown as {
+      __blazeTest?: { workshopView?: { getState(): { selection: { kind: string; id: string } | null } } }
+    }).__blazeTest ?? {}
+    return workshopView?.getState().selection ?? null
+  })
+  await expect.poll(selection).toEqual({ kind: 'mount', id: 'motor-1' })
+  await expect(page).not.toHaveURL(/[?&]select=/)
+
+  await setWorkshopSection(page, 'Add part', false)
+  await openFlight(page, name)
+  await followBlocker(page, 'battery')
+  await expect(page).toHaveURL(/#\/workshop\//)
+  await expect(page.locator('#add-part-battery')).toBeFocused()
+  await expect(page).not.toHaveURL(/[?&]select=/)
+
+  // The new battery has no library component yet: its item opens the workshop with that part selected.
+  await page.keyboard.press('Enter')
+  await expect.poll(async () => (await selection())?.kind).toBe('part')
+  const battery = await selection()
+  await page.waitForTimeout(600) // the debounced save
+  await openFlight(page, name)
+  await followBlocker(page, `link:${battery!.id}`)
+  await expect(page).toHaveURL(/#\/workshop\//)
+  await expect.poll(selection).toEqual(battery)
+  await expect(page.getByTestId('part-component')).toBeVisible()
+})
+
+test('a long checklist leaves the flight setup in view', async () => {
+  const { app, page } = await launchApp(userData)
+  running.push(app)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await createProject(page, 'Empty checklist')
+  await openFlight(page, 'Empty checklist')
+
+  const checklist = page.getByTestId('flight-blockers')
+  const summary = checklist.locator('summary')
+  await expect(summary).toHaveText(/^\d+ values missing before flight$/)
+  await expect(checklist).not.toHaveAttribute('open', '')
+  const tabs = page.getByRole('tablist')
+  expect(await tabs.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0)
+  await expect.poll(() => tabs.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(300)
+  await summary.click()
+  await expect.poll(() => tabs.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(500)
 })

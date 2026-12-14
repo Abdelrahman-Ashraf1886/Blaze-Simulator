@@ -160,6 +160,7 @@ export function PartLibrary({ doc, geo, frameTop }: { doc: AssemblyDocument; geo
           return (
             <button
               key={kind}
+              id={`add-part-${kind}`}
               type="button"
               onClick={() => add(kind)}
               draggable
@@ -914,7 +915,7 @@ function NameField({ part }: { part: AssemblyPart }) {
           }}
           className={cn(
             'h-7 w-[150px] min-w-0 rounded-[var(--radius-sm)] border bg-chrome px-2 text-label text-fg outline-none focus:border-accent',
-            error ? 'border-fault' : 'border-line-strong',
+            error ? 'border-fault' : 'border-field-line',
           )}
         />
       </div>

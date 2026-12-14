@@ -47,6 +47,8 @@ test('the survey preset hits an obstacle at 5 m/s and reports propeller damage',
     await openFlight(page, project)
     await page.getByRole('tab', { name: 'Setup', exact: true }).click()
     await expect(page.getByRole('switch', { name: 'Damage' })).toBeChecked()
+    // On Windows the flight page defaults to the forest twin world, which replaces the project's obstacles.
+    await page.locator('#flight-world').selectOption('')
     await page.getByTestId('flight-mode').selectOption('position')
     await page.getByRole('tab', { name: 'Recording', exact: true }).click()
     await page.getByRole('checkbox', { name: 'Record runs' }).check()

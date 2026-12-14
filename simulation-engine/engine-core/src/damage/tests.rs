@@ -623,21 +623,27 @@ fn stall_boost_raises_duty_without_cutting() {
     assert_eq!(state.duty(&esc, 0.5, 0.0), 0.75);
     assert_eq!(state.duty(&esc, 0.9, 0.0), 1.0);
     assert_eq!(state.duty(&esc, 0.5, 50.0), 0.625);
-    assert_eq!(state.observe(&esc, 0.5, 50.0, 0.0), [Some(DamageKind::MotorStalled), None]);
-    assert_eq!(state.observe(&esc, 0.5, 60.0, 0.0), [None; 2]);
-    assert_eq!(state.observe(&esc, 0.5, 101.0, 0.0), [Some(DamageKind::MotorRestarted), None]);
+    // Spin-up from rest and unloaded slowing are not stalls; a loaded running rotor is.
+    assert_eq!(state.observe(&esc, 0.5, 50.0, 0.0, true), [None; 2]);
+    assert_eq!(state.observe(&esc, 0.5, 150.0, 0.0, false), [None; 2]);
+    assert_eq!(state.observe(&esc, 0.5, 50.0, 0.0, false), [None; 2]);
+    assert_eq!(state.observe(&esc, 0.5, 150.0, 0.0, false), [None; 2]);
+    assert_eq!(state.observe(&esc, 0.5, 50.0, 0.0, true), [Some(DamageKind::MotorStalled), None]);
+    assert_eq!(state.observe(&esc, 0.5, 60.0, 0.0, true), [None; 2]);
+    assert_eq!(state.observe(&esc, 0.5, 101.0, 0.0, false), [Some(DamageKind::MotorRestarted), None]);
 }
 
 #[test]
 fn desync_lowers_duty_until_recovered() {
     let esc = test_esc();
     let mut state = EscState::default();
-    assert_eq!(state.observe(&esc, 0.5, 80.0, 40000.0), [Some(DamageKind::MotorStalled), Some(DamageKind::MotorDesync)]);
+    assert_eq!(state.observe(&esc, 0.5, 150.0, 0.0, false), [None; 2]);
+    assert_eq!(state.observe(&esc, 0.5, 80.0, 40000.0, true), [Some(DamageKind::MotorStalled), Some(DamageKind::MotorDesync)]);
     assert_eq!(state.duty(&esc, 0.5, 80.0), 0.55 * 0.5);
-    assert_eq!(state.observe(&esc, 0.5, 90.0, 0.0), [None; 2]);
-    assert_eq!(state.observe(&esc, 0.5, 100.0, 0.0), [None; 2]);
+    assert_eq!(state.observe(&esc, 0.5, 90.0, 0.0, false), [None; 2]);
+    assert_eq!(state.observe(&esc, 0.5, 100.0, 0.0, false), [None; 2]);
     assert_eq!(state.duty(&esc, 0.5, 100.0), 0.25);
-    assert_eq!(state.observe(&esc, 0.5, 101.0, 0.0), [Some(DamageKind::MotorRestarted), None]);
+    assert_eq!(state.observe(&esc, 0.5, 101.0, 0.0, false), [Some(DamageKind::MotorRestarted), None]);
     assert_eq!(state.duty(&esc, 0.5, 101.0), 0.5);
 }
 
@@ -774,7 +780,46 @@ fn am32_boost_drives_motor_and_pack_after_throttle_mapping() {
     assert_eq!(flight.battery().charge_used_c, expected.charge_used_c);
     assert_eq!(flight.motors()[0].rpm, expected.omega[0] * 60.0 / TAU);
     for _ in 0..100 { flight.step(&mut sim, &[0.5]); }
-    assert_eq!(flight.damage_events().iter().map(|e| e.kind).collect::<Vec<_>>(), [DamageKind::MotorStalled, DamageKind::MotorRestarted]);
+    assert!(flight.motors()[0].rpm * TAU / 60.0 > 100.0, "the rotor passed the stall speed");
+    assert!(flight.damage_events().is_empty(), "spin-up from rest is not a stall: {:?}", flight.damage_events());
+}
+
+#[test]
+fn hover_throttle_steps_raise_no_esc_events() {
+    let (vehicle, propulsion) = single_prop_vehicle();
+    let mut sim = Simulation::new(&vehicle, SimConfig::default()).unwrap();
+    let mut flight = Flight::new(&vehicle, propulsion, None, None).unwrap();
+    flight.set_damage(DamageConfig { escs: vec![test_esc()], ..Default::default() }).unwrap();
+    for throttle in [0.5, 0.8, 0.3, 0.6, 0.2, 0.7, 0.4] {
+        for _ in 0..80 { flight.step(&mut sim, &[throttle]); }
+    }
+    assert!(flight.damage_events().is_empty(), "throttle changes are not stalls: {:?}", flight.damage_events());
+}
+
+#[test]
+fn strike_that_stops_the_rotor_stalls_then_restarts_it_once() {
+    let (vehicle, propulsion) = single_prop_vehicle();
+    // A hub-only post, as in `hub_contact_brakes_without_blade_damage`.
+    let post = Environment::from_json(&json!({"ground": null, "obstacles": [{
+        "id": "hub-post", "center": [0.008, 0.0, -0.054], "halfExtents": [0.002, 0.002, 0.05],
+        "quaternion": [0.0, 0.0, 0.0, 1.0], "friction": 0.8, "restitution": 0.0 }]})).unwrap();
+    let mut sim = Simulation::with_environment(&vehicle, SimConfig::default(), &post, [0.0, 0.0, 0.005]).unwrap();
+    let mut flight = Flight::new(&vehicle, propulsion, None, None).unwrap();
+    let mut config = weak_prop_damage_config(0);
+    config.escs.push(test_esc());
+    flight.set_damage(config).unwrap();
+    flight.set_rotor_speeds(&[800.0]).unwrap();
+    let mut slowest = f64::MAX;
+    // Hub friction alone brakes the rotor to a stop; full throttle then spins it up through the post.
+    for throttle in [0.0, 1.0] {
+        for _ in 0..4000 {
+            flight.step(&mut sim, &[throttle]);
+            slowest = slowest.min(flight.motors()[0].rpm * TAU / 60.0);
+        }
+    }
+    let kinds: Vec<_> = flight.damage_events().iter().map(|e| e.kind).collect();
+    assert!(slowest < 100.0, "the strike must stop the rotor below the stall speed, slowest {slowest}");
+    assert_eq!(kinds, [DamageKind::MotorStalled, DamageKind::MotorRestarted]);
 }
 
 #[test]

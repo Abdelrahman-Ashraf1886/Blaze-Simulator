@@ -602,11 +602,14 @@ fn arm_impact(arm: &ArmDamage, end_mass: f64, point: Vector, normal: Vector, spe
 pub(crate) struct EscState {
     stalled: bool,
     desync: bool,
+    /// The rotor has been above the stall speed since it last stalled.
+    running: bool,
 }
 
 impl EscState {
     // AM32 action and limits: documentation/validation/damage-sources.md. Approximate
     // interval control by a bounded boost proportional to fractional speed deficit.
+    // The boost applies whenever the rotor is slow with throttle above zero; it never cuts.
     pub(crate) fn duty(&self, esc: &EscDamage, duty: f64, speed: f64) -> f64 {
         if duty == 0.0 { return 0.0; }
         let target = esc.stall_speed_rad_per_s.value;
@@ -614,24 +617,20 @@ impl EscState {
         (duty + boost).min(1.0) * if self.desync { esc.desync_throttle_factor.value } else { 1.0 }
     }
 
-    pub(crate) fn begin(&mut self, esc: &EscDamage, duty: f64, speed: f64) -> bool {
-        let boosting = duty > 0.0 && speed < esc.stall_speed_rad_per_s.value && esc.stall_boost_max.value > 0.0;
-        let engaged = boosting && !self.stalled;
-        self.stalled |= boosting;
-        engaged
-    }
-
-    pub(crate) fn observe(&mut self, esc: &EscDamage, throttle: f64, speed: f64, decel: f64) -> [Option<DamageKind>; 2] {
-        let low = speed < esc.stall_speed_rad_per_s.value;
+    /// A stall is a running rotor (one that was above the stall speed) driven below it by an
+    /// external load, a strike braking torque. Spin-up from rest and throttle changes are not stalls.
+    pub(crate) fn observe(&mut self, esc: &EscDamage, throttle: f64, speed: f64, decel: f64, loaded: bool) -> [Option<DamageKind>; 2] {
+        let stall_speed = esc.stall_speed_rad_per_s.value;
         let new_desync = throttle > 0.0 && decel > esc.desync_decel_rad_per_s2.value;
-        let boosting = throttle > 0.0 && low && esc.stall_boost_max.value > 0.0;
-        let recovered = speed > esc.stall_speed_rad_per_s.value && !new_desync;
-        let transition = if boosting && !self.stalled { Some(DamageKind::MotorStalled) }
+        let recovered = speed > stall_speed && !new_desync;
+        let stalling = self.running && speed < stall_speed && loaded && esc.stall_boost_max.value > 0.0 && !self.stalled;
+        let transition = if stalling { Some(DamageKind::MotorStalled) }
             else if recovered && (self.stalled || self.desync) { Some(DamageKind::MotorRestarted) }
             else { None };
         let lost_sync = (new_desync && !self.desync).then_some(DamageKind::MotorDesync);
         self.desync = (self.desync || new_desync) && !recovered;
-        self.stalled = (self.stalled || boosting) && !recovered;
+        self.stalled = (self.stalled || stalling) && !recovered;
+        if speed > stall_speed { self.running = true; } else if stalling { self.running = false; }
         [transition, lost_sync]
     }
 }

@@ -39,7 +39,7 @@
 //! outside this model. Battery cut-off is opt-in (`set_cutoff`).
 
 use crate::aero::{rotate_inverse, BodyDrag};
-use crate::damage::{esc_event, DamageConfig, DamageEvent, DamageKind, DamageState, RotorSweep};
+use crate::damage::{esc_event, DamageConfig, DamageEvent, DamageState, RotorSweep};
 use crate::ground_effect::{self, InvalidInput, RotorInput};
 use crate::math::Vec3 as MVec3;
 use crate::propulsion::{Propulsion, PropulsionState};
@@ -607,7 +607,7 @@ impl Flight {
             d[m.model] = x;
         }
         let before = self.state.omega.clone();
-        let mut events = Vec::new();
+        let events = Vec::new();
         if let Some(damage) = &mut self.damage {
             for prop in &damage.propellers {
                 let i = prop.config.motor_index;
@@ -624,10 +624,7 @@ impl Flight {
             for (esc, state) in &mut damage.escs {
                 let m = &self.motors[esc.motor_index];
                 let duty = &mut damage.duties[m.model];
-                let speed = before[m.model];
-                let engaged = state.begin(esc, *duty, speed);
-                *duty = state.duty(esc, *duty, speed);
-                if engaged { events.push(esc_event(&m.part_id, DamageKind::MotorStalled, s.time_s, esc, speed, 0.0, *duty)); }
+                *duty = state.duty(esc, *duty, before[m.model]);
             }
             self.propulsion.step_duties(&mut self.state, &damage.duties, dt);
         } else {
@@ -752,7 +749,7 @@ impl Flight {
             damage.rotor_angles[i] += 0.5 * (omega0[motor.model] + self.state.omega[motor.model]) * dt;
         }
         let mut reaction = Vector::ZERO;
-        for (i, impulse) in braking {
+        for &(i, impulse) in &braking {
             // Impulse form of J dω = -Q_brake dt, limited by the rotor's angular momentum.
             let motor = &self.motors[i];
             let inertia = self.propulsion.motors[motor.model].j;
@@ -765,7 +762,8 @@ impl Flight {
             let m = &self.motors[esc.motor_index];
             let speed = self.state.omega[m.model];
             let decel = (omega0[m.model] - speed) / dt;
-            for kind in state.observe(esc, self.throttle[esc.motor_index], speed, decel).into_iter().flatten() {
+            let loaded = braking.iter().any(|&(i, _)| i == esc.motor_index);
+            for kind in state.observe(esc, self.throttle[esc.motor_index], speed, decel, loaded).into_iter().flatten() {
                 events.push(esc_event(&m.part_id, kind, (start.steps + 1) as f64 * dt, esc, speed, decel, damage.duties[m.model]));
             }
         }

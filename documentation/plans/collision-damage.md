@@ -1,6 +1,6 @@
 # Collisions, strikes and damage: design
 
-Status (2026-12-11): **Design, awaiting the user's approval. Nothing is built.**
+Status (2026-12-14): **Built** on branch agy/collision-damage (plan: [collision-damage-plan.md](collision-damage-plan.md)); not merged into blaze-sim or pushed.
 
 ## Intent
 

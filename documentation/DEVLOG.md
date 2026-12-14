@@ -1,5 +1,23 @@
 # Development log
 
+## 2026-12-14 — Collisions, propeller strikes and damage
+
+A crash now damages the parts that take the hit. The [design](plans/collision-damage.md) and the [values and sources](validation/damage-sources.md) describe the model, and the [crash guide](guide/crashes.md) explains it for designers.
+
+- **Impacts.** Each contact, from first touch to separation, keeps its impulse, energy lost and peak force from the impact model, not the impulse divided by the step.
+- **Propeller strikes.** The rotor angle is integrated. A contact on a spinning disc gives the blade speed, the blade passes, the first blade to arrive and the braking torque. A blade fails at the first station whose bending moment exceeds its strength: an outer station chips it, the root loses it.
+- **Effects.** Thrust and torque scale with the blade area left, and the lost mass adds a rotating m·e·ω² force at the motor. A stalled motor gives no thrust. Arms crack or break, and a broken arm takes its motor and propeller with it. Parts with an Attachment loosen, then come off and fall as their own bodies. The controller is not told.
+- **ESC.** Modelled as AM32. Its source shows that stall protection raises the throttle rather than cutting the motor, and that a desync lowers it. The earlier assumption that the ESC cuts a stalled motor is withdrawn.
+- **Values.** Strengths, blade sections, fastener, battery, ESC and contact-stiffness values are in the [damage sources](validation/damage-sources.md), each with its class and range. The Attachment and fastener-count types landed in 1082eeb.
+- **App.** A Damage switch on the flight setup, on for new flights; recordings replay as recorded. Live part outlines and notes, viewport blades and detached parts, a "Collisions and damage" report section, and a "Crash survival" readout in the Workshop.
+- **Guide.** [Crashes and damage](guide/crashes.md), linked from the guide index.
+
+Checks on 2026-12-14. Median engine step, release build: no contact 11.40 µs with damage off and 15.43 µs on; contact 22.28 µs off and 27.97 µs on. Damage on costs 26 to 35 % more per step, above the 10 % target. The crash test now flies in the project environment and follows the project flow (Workshop, then Dashboard): the default forest world had replaced the project's wall, so the drone never hit it.
+
+Flight performance with damage on, focused window, i7-9750H with GTX 1650: ground and free hover passed; heavy near ground reported a 16.6 ms frame median (limit 17.5), 18.9 ms p95 (limit 35) and 49.2 ms stick-to-draw p95 (limit 67). So the extra engine time does not show in live flight. Unit tests: all pass (the recording-format and telemetry-graphs tests time out only under full-suite load and pass alone). Regression: only the known scenario/gust.finalAltitudeErrorM difference at about 1e-15. The full e2e first found every new flight ending at 0.001 s on the voltage cut-off: the AM32 boost acted on a motor at rest. It now acts only on a running or stalled motor, as AM32 does. Real crashes ([damage sources](validation/damage-sources.md)): the simulated impulse matches Mili et al.'s bench tests within 0.25 sd (DJI Avata) and 1.5 % (three others) at restitution 0.5, which the paper does not give; the damage model's half-sine peak force misses their measured peaks by up to 5 sd.
+
+Still open. The engine step with damage on costs 26 to 35 % more than with it off, above the plan's 10 % target, though live flight is unaffected. The peak-force model's miss against the bench tests. The estimates still in use are the attachment holding forces, the LiPo crush force, and the AM32 boost and desync values.
+
 ## 2026-12-11 — Accessibility fixes
 
 The [accessibility audit](../.ui-design/audits/full-app_20261211_020748.md) checked the app against WCAG 2.1 AA. This branch fixes all ten of its issues.

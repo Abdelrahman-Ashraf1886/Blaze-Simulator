@@ -288,12 +288,16 @@ impl Propulsion {
     /// Supply current drawn from the pack, Σ e_i I_m,i, for throttle commands.
     pub fn pack_current(&self, omega: &[f64], throttle: &[f64]) -> f64 {
         let e = self.duties(throttle);
-        let v = self.pack_voltage_at(omega, &e);
-        self.motors.iter().zip(omega).zip(&e).map(|((m, &w), &d)| d * m.motor_current(w, d * v)).sum()
+        self.pack_current_at(omega, &e)
+    }
+
+    pub(crate) fn pack_current_at(&self, omega: &[f64], duties: &[f64]) -> f64 {
+        let v = self.pack_voltage_at(omega, duties);
+        self.motors.iter().zip(omega).zip(duties).map(|((m, &w), &d)| d * m.motor_current(w, d * v)).sum()
     }
 
     /// Pack voltage for effective duties (header formula with d → e).
-    fn pack_voltage_at(&self, omega: &[f64], throttle: &[f64]) -> f64 {
+    pub(crate) fn pack_voltage_at(&self, omega: &[f64], throttle: &[f64]) -> f64 {
         let r_int = self.battery.internal_resistance_ohm;
         let (mut num, mut den) = (self.battery.open_circuit_voltage_v, 1.0);
         for ((m, &w), &d) in self.motors.iter().zip(omega).zip(throttle) {
@@ -323,13 +327,16 @@ impl Propulsion {
     /// Advances the rotors and the drawn charge by `dt` (RK4), throttles held
     /// constant over the step. Throttles are clamped to [0, 1].
     pub fn step(&self, state: &mut PropulsionState, throttle: &[f64], dt: f64) {
-        let d = self.duties(throttle);
+        self.step_duties(state, &self.duties(throttle), dt);
+    }
+
+    pub(crate) fn step_duties(&self, state: &mut PropulsionState, d: &[f64], dt: f64) {
         let w0 = state.omega.clone();
         let add = |w: &[f64], k: &[f64], h: f64| -> Vec<f64> { w.iter().zip(k).map(|(a, b)| (a + h * b).max(0.0)).collect() };
-        let (k1, i1) = self.derivative(&w0, &d);
-        let (k2, i2) = self.derivative(&add(&w0, &k1, dt / 2.0), &d);
-        let (k3, i3) = self.derivative(&add(&w0, &k2, dt / 2.0), &d);
-        let (k4, i4) = self.derivative(&add(&w0, &k3, dt), &d);
+        let (k1, i1) = self.derivative(&w0, d);
+        let (k2, i2) = self.derivative(&add(&w0, &k1, dt / 2.0), d);
+        let (k3, i3) = self.derivative(&add(&w0, &k2, dt / 2.0), d);
+        let (k4, i4) = self.derivative(&add(&w0, &k3, dt), d);
         for i in 0..w0.len() {
             state.omega[i] = (w0[i] + dt / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])).max(0.0);
         }

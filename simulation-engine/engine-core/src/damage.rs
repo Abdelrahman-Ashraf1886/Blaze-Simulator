@@ -19,7 +19,8 @@
 //! - **Coulomb rotor braking torque** (`braking_torque`): `Q_brake = μ · F_N · r` at contact radius
 //!   `r` (Goldstein, *Classical Mechanics*, 3rd ed., ch. 1).
 
-use crate::environment::{StepContact, StrikeContacts};
+use crate::environment::{ContactEvent, Object, StepContact, StrikeContacts};
+use crate::vehicle::vec;
 use rapier3d_f64::math::Vector;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
@@ -547,6 +548,94 @@ pub fn braking_torque(friction: f64, normal_force: f64, r: f64) -> f64 {
 // ---------------------------------------------------------------------------
 // Per-flight damage state managed by `Flight` (engine-core/src/flight.rs)
 
+/// Blade-element thrust at constant lift coefficient is proportional to ∫c(r)r² dr
+/// (Leishman, Principles of Helicopter Aerodynamics, ch. 3). The equivalent symmetric
+/// section has thickness 2I/Z and chord A/thickness. Interpolate chord between stations.
+pub fn thrust_fraction(stations: &[BladeStation], lost: &[(u32, f64)], blades: u32) -> f64 {
+    if blades == 0 || stations.len() < 2 || lost.is_empty() { return 1.0; }
+    let chord = |s: &BladeStation| s.area_m2 * s.section_modulus_m3 / (2.0 * s.second_moment_m4);
+    let integral = |end: f64| stations.windows(2).take_while(|w| w[0].r_m < end).map(|w| {
+        let a = w[0].r_m;
+        let b = end.min(w[1].r_m);
+        let ca = chord(&w[0]);
+        let cb = ca + (chord(&w[1]) - ca) * ((b - a) / (w[1].r_m - a));
+        // Simpson's rule is exact for the cubic integrand.
+        (b - a) / 6.0 * (ca * a * a + 0.5 * (ca + cb) * (a + b).powi(2) + cb * b * b)
+    }).sum::<f64>();
+    let full = integral(stations.last().unwrap().r_m);
+    let mut retained = f64::from(blades);
+    // Multiple losses on one blade describe the innermost surviving cut.
+    for blade in 0..blades {
+        if let Some(end) = lost.iter().filter(|(i, _)| *i == blade).map(|(_, r)| *r).reduce(f64::min) {
+            retained -= 1.0 - integral(end) / full;
+        }
+    }
+    (retained / f64::from(blades)).clamp(0.0, 1.0)
+}
+
+/// Rotating unbalance load (centripetal acceleration rω² times eccentric mass).
+pub fn imbalance_force(lost_mass: f64, centroid_r: f64, omega: f64) -> f64 {
+    lost_mass * centroid_r * omega.powi(2)
+}
+
+// documentation/validation/damage-sources.md: estimates, matrix cracking 0.4–0.8,
+// attachment tear-off 1.5–3 times nominal holding force. Neither is a DamageConfig field.
+const MATRIX_CRACKING_FRACTION: f64 = 0.6;
+const TEAR_OFF_RATIO: f64 = 2.0;
+
+fn arm_impact(arm: &ArmDamage, end_mass: f64, point: Vector, normal: Vector, speed: f64) -> Option<(DamageKind, f64, f64)> {
+    let span = vec(arm.tip_m) - vec(arm.root_m);
+    let direction = span.normalize();
+    let length = (point - vec(arm.root_m)).dot(direction).clamp(0.0, span.length());
+    let lever = length * direction.cross(normal).length();
+    if lever == 0.0 { return None; }
+    // Euler–Bernoulli point load, Rayleigh tip mass, Goldsmith spring-mass impact.
+    let stiffness = 3.0 * arm.modulus_pa.value * arm.second_moment_m4 / length.powi(3);
+    let force = impact_force(speed, RAYLEIGH_CANTILEVER_MASS_FACTOR * arm.mass_kg + end_mass, stiffness);
+    let ultimate = arm.strength_pa.value * arm.section_modulus_m3 / lever;
+    if force > ultimate { Some((DamageKind::ArmBroken, force, ultimate)) }
+    else if force > MATRIX_CRACKING_FRACTION * ultimate { Some((DamageKind::ArmCracked, force, MATRIX_CRACKING_FRACTION * ultimate)) }
+    else { None }
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct EscState {
+    stalled: bool,
+    desync: bool,
+}
+
+impl EscState {
+    // AM32 action and limits: documentation/validation/damage-sources.md. Approximate
+    // interval control by a bounded boost proportional to fractional speed deficit.
+    pub(crate) fn duty(&self, esc: &EscDamage, duty: f64, speed: f64) -> f64 {
+        if duty == 0.0 { return 0.0; }
+        let target = esc.stall_speed_rad_per_s.value;
+        let boost = if speed < target { esc.stall_boost_max.value * (1.0 - speed / target) } else { 0.0 };
+        (duty + boost).min(1.0) * if self.desync { esc.desync_throttle_factor.value } else { 1.0 }
+    }
+
+    pub(crate) fn begin(&mut self, esc: &EscDamage, duty: f64, speed: f64) -> bool {
+        let boosting = duty > 0.0 && speed < esc.stall_speed_rad_per_s.value && esc.stall_boost_max.value > 0.0;
+        let engaged = boosting && !self.stalled;
+        self.stalled |= boosting;
+        engaged
+    }
+
+    pub(crate) fn observe(&mut self, esc: &EscDamage, throttle: f64, speed: f64, decel: f64) -> [Option<DamageKind>; 2] {
+        let low = speed < esc.stall_speed_rad_per_s.value;
+        let new_desync = throttle > 0.0 && decel > esc.desync_decel_rad_per_s2.value;
+        let boosting = throttle > 0.0 && low && esc.stall_boost_max.value > 0.0;
+        let recovered = speed > esc.stall_speed_rad_per_s.value && !new_desync;
+        let transition = if boosting && !self.stalled { Some(DamageKind::MotorStalled) }
+            else if recovered && (self.stalled || self.desync) { Some(DamageKind::MotorRestarted) }
+            else { None };
+        let lost_sync = (new_desync && !self.desync).then_some(DamageKind::MotorDesync);
+        self.desync = (self.desync || new_desync) && !recovered;
+        self.stalled = (self.stalled || boosting) && !recovered;
+        [transition, lost_sync]
+    }
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct TrackedPropeller {
     pub(crate) part_index: Option<usize>,
@@ -554,6 +643,9 @@ pub(crate) struct TrackedPropeller {
     /// Remaining outer radius per blade; `0.0` when lost at the root.
     pub(crate) blade_outer_r: Vec<f64>,
     pub(crate) destroyed: bool,
+    // Combined missing mass, its centroid radius and azimuth in the blade-zero frame.
+    imbalance: Option<(f64, f64, f64)>,
+    pub(crate) thrust_fraction: f64,
 }
 
 /// Free rotor motion during one rigid-body step, before contact impulses are applied.
@@ -578,6 +670,33 @@ struct BladeHit {
 }
 
 impl TrackedPropeller {
+    // Recompute from surviving radii only on fracture. Equal losses on every blade balance exactly.
+    fn update_effects(&mut self) {
+        let stations = stations_up_to(&self.config.stations, self.config.tip_radius_m);
+        let mut cuts = Vec::new();
+        let (mut mass, mut x, mut y) = (0.0, 0.0, 0.0);
+        for (i, &r) in self.blade_outer_r.iter().enumerate() {
+            if r >= self.config.tip_radius_m { continue; }
+            cuts.push((i as u32, r));
+            let (volume, moment) = area_volume_and_moment(&stations, r.max(stations[0].r_m), self.config.tip_radius_m);
+            let (sin, cos) = (TAU * i as f64 / f64::from(self.config.blades)).sin_cos();
+            mass += self.config.density_kg_m3.value * volume;
+            x += self.config.density_kg_m3.value * moment * cos;
+            y += self.config.density_kg_m3.value * moment * sin;
+        }
+        let balanced = self.config.blades > 1 && self.blade_outer_r.iter().all(|r| *r == self.blade_outer_r[0]);
+        self.imbalance = (mass > 0.0 && !balanced).then(|| (mass, x.hypot(y) / mass, y.atan2(x)));
+        self.thrust_fraction = thrust_fraction(&stations, &cuts, self.config.blades);
+    }
+
+    pub(crate) fn unbalance(&self, axis: Vector, spin: f64, angle: f64, omega: f64) -> Vector {
+        let Some((mass, radius, phase)) = self.imbalance else { return Vector::ZERO };
+        let (sin, cos) = (angle + phase).sin_cos();
+        let (e1, e2) = rotor_plane_basis(axis, spin);
+        // Remaining mass lies opposite the missing mass (phase + π).
+        -(e1 * cos + e2 * sin) * imbalance_force(mass, radius, omega)
+    }
+
     /// Integrating Q = μ F_N r through contact gives angular impulse μ J_N r.
     /// Use the solver's normal impulse directly, including for sustained hub contact.
     pub(crate) fn strikes(&mut self, sweep: RotorSweep, contacts: &[StepContact], time_s: f64, events: &mut Vec<DamageEvent>) -> (bool, f64) {
@@ -594,6 +713,7 @@ impl TrackedPropeller {
                 struck = true;
                 continue;
             }
+            if self.destroyed { continue; }
             let azimuth = radial.dot(e2).atan2(radial.dot(e1));
             let crossings = blade_pass_angles(sweep.angle0, sweep.angle1, azimuth, self.config.blades);
             for (first, blade) in crossings {
@@ -655,6 +775,7 @@ impl TrackedPropeller {
                 event_contacts.push(contact_index);
             }
         }
+        if events.len() != first_event { self.update_effects(); }
         for (event, index) in events[first_event..].iter_mut().zip(event_contacts) {
             let passes = pass_counts[index] as f64;
             event.detail.insert("bladePasses".into(), passes);
@@ -664,9 +785,37 @@ impl TrackedPropeller {
     }
 }
 
+pub(crate) fn esc_event(id: &str, kind: DamageKind, time_s: f64, esc: &EscDamage, speed: f64, decel: f64, duty: f64) -> DamageEvent {
+    // The triggering quantities are angular speed/deceleration. No force threshold applies.
+    DamageEvent { part_id: id.into(), kind, time_s, with: "esc".into(), force_n: 0.0, limit_n: 0.0,
+        detail: BTreeMap::from([("speedRadPerS".into(), speed), ("stallSpeedRadPerS".into(), esc.stall_speed_rad_per_s.value),
+            ("decelRadPerS2".into(), decel), ("desyncDecelRadPerS2".into(), esc.desync_decel_rad_per_s2.value), ("duty".into(), duty)]) }
+}
+
+#[derive(Debug, Clone)]
+struct TrackedArm {
+    config: ArmDamage,
+    end_mass: f64,
+    end_parts: Vec<usize>,
+    condition: Option<DamageKind>,
+}
+
+#[derive(Debug, Clone)]
+struct TrackedPart {
+    config: PartDamage,
+    condition: Option<DamageKind>,
+    hazard: bool,
+}
+
 #[derive(Debug, Clone)]
 pub(crate) struct DamageState {
     pub(crate) contacts: StrikeContacts,
+    arms: Vec<TrackedArm>,
+    parts: Vec<TrackedPart>,
+    structural: Vec<bool>,
+    open_impacts: Vec<(usize, Object)>,
+    pub(crate) escs: Vec<(EscDamage, EscState)>,
+    pub(crate) duties: Vec<f64>,
     pub(crate) propellers: Vec<TrackedPropeller>,
     pub(crate) rotor_angles: Vec<f64>,
     pub(crate) events: Vec<DamageEvent>,
@@ -687,7 +836,7 @@ impl DamageState {
                 }
                 let part_index = part_ids.iter().position(|id| id == &p.part_id);
                 let blade_outer_r = vec![p.tip_radius_m; p.blades as usize];
-                Ok(TrackedPropeller { part_index, config: p, blade_outer_r, destroyed: false })
+                Ok(TrackedPropeller { part_index, config: p, blade_outer_r, destroyed: false, imbalance: None, thrust_fraction: 1.0 })
             })
             .collect::<Result<_, String>>()?;
         // Deterministic evaluation order: vehicle part index first (`collision-damage.md` §4).
@@ -702,7 +851,15 @@ impl DamageState {
         for index in propellers.iter().filter_map(|p| p.part_index) {
             tracked_parts[index] = true;
         }
+        let mut structural = vec![false; part_ids.len()];
+        for part in config.arms.iter().map(|a| &a.part_id).chain(config.parts.iter().map(|p| &p.part_id)) {
+            if let Some(i) = part_ids.iter().position(|p| p == part) { structural[i] = true; }
+        }
+        let arms = config.arms.into_iter().map(|config| TrackedArm { config, end_mass: 0.0, end_parts: Vec::new(), condition: None }).collect();
+        let parts = config.parts.into_iter().map(|config| TrackedPart { config, condition: None, hazard: false }).collect();
+        let escs = config.escs.into_iter().map(|esc| (esc, EscState::default())).collect();
         Ok(Self {
+            structural, arms, parts, escs, duties: vec![0.0; motor_count], open_impacts: Vec::new(),
             contacts: StrikeContacts { tracked_parts, points: Vec::new() },
             propellers,
             rotor_angles: vec![0.0; motor_count],
@@ -710,6 +867,74 @@ impl DamageState {
             dropped: 0,
             had_strike: false,
         })
+    }
+
+    pub(crate) fn bind_structure(&mut self, part_ids: &[String], masses: &[f64], motor_ids: &[&str]) {
+        for arm in &mut self.arms {
+            let motor = arm.config.motor_index;
+            let motor_part = part_ids.iter().position(|id| id == motor_ids[motor]);
+            for i in motor_part.into_iter().chain(self.propellers.iter().filter(|p| p.config.motor_index == motor).filter_map(|p| p.part_index)) {
+                if !arm.end_parts.contains(&i) {
+                    arm.end_parts.push(i);
+                    arm.end_mass += masses[i];
+                    self.structural[i] = true;
+                }
+            }
+        }
+        for (tracked, structural) in self.contacts.tracked_parts.iter_mut().zip(&self.structural) { *tracked |= *structural; }
+        if !self.structural.contains(&true) { self.structural.clear(); }
+    }
+
+    // E1 retains the incoming normal speed, including the first speculative impulse.
+    // Read its snapshot only when a structural part begins a new contact.
+    pub(crate) fn needs_impact_sample(&mut self) -> bool {
+        if self.structural.is_empty() { return false; }
+        let points = &self.contacts.points;
+        self.open_impacts.retain(|(i, object)| points.iter().any(|p| p.part_index == *i && p.object == *object));
+        points.iter().any(|p| self.structural[p.part_index] &&
+            !self.open_impacts.iter().any(|(i, o)| *i == p.part_index && *o == p.object))
+    }
+
+    pub(crate) fn structural_impact(&mut self, hit: &ContactEvent, point: Vector, normal: Vector, mass: f64, ids: &[String], events: &mut Vec<DamageEvent>) {
+        let Some(index) = ids.iter().position(|id| *id == hit.part_id) else { return };
+        if !self.structural[index] { return; }
+        if let Some(p) = self.contacts.points.iter().find(|p| p.part_index == index && p.object.label() == hit.with) {
+            self.open_impacts.push((index, p.object.clone()));
+        }
+        let mut emit = |id: &str, kind, force_n, limit_n| events.push(DamageEvent {
+            time_s: hit.start_s, part_id: id.into(), with: hit.with.clone(), kind, force_n, limit_n,
+            detail: BTreeMap::from([("normalSpeedMps".into(), hit.normal_speed_mps)]),
+        });
+        for arm in &mut self.arms {
+            if arm.condition == Some(DamageKind::ArmBroken) { continue; }
+            let load_point = if hit.part_id == arm.config.part_id { point }
+                else if arm.end_parts.contains(&index) { vec(arm.config.tip_m) }
+                else { continue };
+            if let Some((kind, force, limit)) = arm_impact(&arm.config, arm.end_mass, load_point, normal, hit.normal_speed_mps) {
+                if arm.condition != Some(kind) {
+                    arm.condition = Some(kind);
+                    emit(&arm.config.part_id, kind, force, limit);
+                }
+            }
+        }
+        for part in self.parts.iter_mut().filter(|p| p.config.part_id == hit.part_id) {
+            let force = impact_force(hit.normal_speed_mps, mass, part.config.contact_stiffness_n_per_m.value);
+            let holding = part.config.holding_force_n.value;
+            let result = if force > TEAR_OFF_RATIO * holding { Some((DamageKind::PartDetached, TEAR_OFF_RATIO * holding)) }
+                else if force > holding { Some((DamageKind::PartLoosened, holding)) } else { None };
+            if let Some((kind, limit)) = result {
+                if part.condition != Some(DamageKind::PartDetached) && part.condition != Some(kind) {
+                    part.condition = Some(kind);
+                    emit(&hit.part_id, kind, force, limit);
+                }
+            }
+            if let Some(limit) = &part.config.hazard_force_n {
+                if !part.hazard && force > limit.value {
+                    part.hazard = true;
+                    emit(&hit.part_id, DamageKind::BatteryHazard, force, limit.value);
+                }
+            }
+        }
     }
 
     pub(crate) fn push_event(&mut self, event: DamageEvent) {
@@ -737,6 +962,14 @@ impl DamageState {
             for &r in &prop.blade_outer_r {
                 words.push(r.to_bits());
             }
+        }
+        for (_, esc) in &self.escs {
+            words.push(u64::from(esc.stalled) | (u64::from(esc.desync) << 1));
+        }
+        for arm in &self.arms { words.push(arm.condition.map_or(0, DamageKind::tag)); }
+        for part in &self.parts {
+            words.push(part.condition.map_or(0, DamageKind::tag));
+            words.push(u64::from(part.hazard));
         }
         for ev in &self.events {
             words.push(ev.time_s.to_bits());

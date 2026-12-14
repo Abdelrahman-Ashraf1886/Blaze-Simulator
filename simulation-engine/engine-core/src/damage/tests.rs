@@ -470,6 +470,19 @@ fn propeller_blade_strike_records_event_and_hashes_damage_state() {
     assert!(flight_off.damage_events().is_empty());
     assert_eq!(flight_off.hash_words().len(), 2);
     assert!(flight_on.hash_words().len() > flight_off.hash_words().len());
+    let prop = &weak_prop_damage_config(0).propellers[0];
+    let cuts: Vec<_> = events.iter().filter(|e| matches!(e.kind, DamageKind::BladeChipped | DamageKind::BladeLost))
+        .map(|e| (e.detail["bladeIndex"] as u32, e.detail["stationRM"])).collect();
+    let share = thrust_fraction(&stations_up_to(&prop.stations, prop.tip_radius_m), &cuts, prop.blades);
+    flight_on.set_rotor_speeds(&[500.0]).unwrap();
+    // The fixture's loaded coefficients are at 1.225 kg/m³, including after a density change.
+    for density in [1.225, 0.9, 1.225] {
+        flight_on.scale_to_air_density(density).unwrap();
+        let motor = &flight_on.motors()[0];
+        let scale = density / 1.225 * share * 500.0_f64.powi(2);
+        assert!((motor.thrust_n - 2e-5 * scale).abs() < 1e-12);
+        assert!((motor.drag_torque_nm - 1e-7 * scale).abs() < 1e-14);
+    }
 }
 
 #[test]
@@ -580,4 +593,274 @@ fn damage_config_serde_mirrors_contract_and_denies_unknown_fields() {
     bad_estimate["escs"][0]["stallBoostMax"].as_object_mut().unwrap().remove("low");
     let parsed_bad: DamageConfig = serde_json::from_value(bad_estimate).unwrap();
     assert!(parsed_bad.validate(1).unwrap_err().contains("escs[0].stallBoostMax.low"));
+}
+
+#[test]
+fn losing_half_a_blade_reduces_thrust_by_blade_element_share() {
+    // Two blades, c(r) = 1 + r over [0,1]. Primitive r³/3 + r⁴/4.
+    let stations = [0.0, 1.0].map(|r| BladeStation { r_m: r, area_m2: 1.0 + r, second_moment_m4: 0.5, section_modulus_m3: 1.0 });
+    let expected = 0.5 * (1.0 + (0.125 / 3.0 + 0.0625 / 4.0) / (1.0 / 3.0 + 0.25));
+    assert!((thrust_fraction(&stations, &[(0, 0.5)], 2) - expected).abs() < 1e-14);
+    assert_eq!(thrust_fraction(&stations, &[(0, 0.0), (1, 0.0)], 2), 0.0);
+}
+
+#[test]
+fn imbalance_force_is_mr_omega_squared() {
+    assert_eq!(imbalance_force(0.002, 0.125, 200.0), 10.0);
+}
+
+fn test_esc() -> EscDamage {
+    EscDamage { motor_index: 0, firmware: EscFirmware::Am32,
+        stall_speed_rad_per_s: stated(100.0, "test speed"), stall_boost_max: stated(0.25, "test boost"),
+        desync_decel_rad_per_s2: stated(30000.0, "test deceleration"), desync_throttle_factor: stated(0.5, "test factor") }
+}
+
+#[test]
+fn stall_boost_raises_duty_without_cutting() {
+    let esc = test_esc();
+    let mut state = EscState::default();
+    assert_eq!(state.duty(&esc, 0.0, 0.0), 0.0);
+    assert_eq!(state.duty(&esc, 0.5, 0.0), 0.75);
+    assert_eq!(state.duty(&esc, 0.9, 0.0), 1.0);
+    assert_eq!(state.duty(&esc, 0.5, 50.0), 0.625);
+    assert_eq!(state.observe(&esc, 0.5, 50.0, 0.0), [Some(DamageKind::MotorStalled), None]);
+    assert_eq!(state.observe(&esc, 0.5, 60.0, 0.0), [None; 2]);
+    assert_eq!(state.observe(&esc, 0.5, 101.0, 0.0), [Some(DamageKind::MotorRestarted), None]);
+}
+
+#[test]
+fn desync_lowers_duty_until_recovered() {
+    let esc = test_esc();
+    let mut state = EscState::default();
+    assert_eq!(state.observe(&esc, 0.5, 80.0, 40000.0), [Some(DamageKind::MotorStalled), Some(DamageKind::MotorDesync)]);
+    assert_eq!(state.duty(&esc, 0.5, 80.0), 0.55 * 0.5);
+    assert_eq!(state.observe(&esc, 0.5, 90.0, 0.0), [None; 2]);
+    assert_eq!(state.observe(&esc, 0.5, 100.0, 0.0), [None; 2]);
+    assert_eq!(state.duty(&esc, 0.5, 100.0), 0.25);
+    assert_eq!(state.observe(&esc, 0.5, 101.0, 0.0), [Some(DamageKind::MotorRestarted), None]);
+    assert_eq!(state.duty(&esc, 0.5, 101.0), 0.5);
+}
+
+#[test]
+fn arm_breaks_above_strength_only() {
+    // Unit span, EI = 3, m_eff = 33/140 * (140/33) + 3 = 4. F = 6v, ultimate moment = 10.
+    let arm = ArmDamage { part_id: "arm".into(), motor_index: 0, root_m: [0.0; 3], tip_m: [1.0, 0.0, 0.0],
+        second_moment_m4: 1.0, section_modulus_m3: 1.0, mass_kg: 140.0 / 33.0,
+        modulus_pa: stated(3.0, "hand case"), strength_pa: stated(10.0, "hand case") };
+    let hit = |speed| arm_impact(&arm, 3.0, Vector::X, Vector::Z, speed);
+    assert!(hit(1.0).is_none());
+    assert_eq!(hit(1.5), Some((DamageKind::ArmCracked, 9.0, 6.0)));
+    assert_eq!(hit(10.0 / 6.0), Some((DamageKind::ArmCracked, 10.0, 6.0)));
+    assert_eq!(hit(2.0), Some((DamageKind::ArmBroken, 12.0, 10.0)));
+    assert!(arm_impact(&arm, 3.0, Vector::X, Vector::X, 2.0).is_none());
+}
+
+// Radix-2 Cooley–Tukey FFT; each butterfly combines even and odd sample spectra.
+fn fft(samples: &[f64]) -> Vec<(f64, f64)> {
+    let n = samples.len();
+    if n == 1 { return vec![(samples[0], 0.0)]; }
+    let even = fft(&samples.iter().step_by(2).copied().collect::<Vec<_>>());
+    let odd = fft(&samples.iter().skip(1).step_by(2).copied().collect::<Vec<_>>());
+    (0..n).map(|k| {
+        let (sin, cos) = (-TAU * k as f64 / n as f64).sin_cos();
+        let (a, b) = even[k % (n / 2)];
+        let (c, d) = odd[k % (n / 2)];
+        (a + cos * c - sin * d, b + sin * c + cos * d)
+    }).collect()
+}
+
+#[test]
+fn imu_sees_imbalance_at_rotor_frequency() {
+    use crate::sensors::{ImuConfig, SensorConfig, Sensors};
+    let (mut vehicle, propulsion) = single_prop_vehicle();
+    // Isolate translation: hub at CoM and zero aerodynamic yaw torque in the analytical hover.
+    vehicle.definition.motors[0].position = vehicle.totals.com;
+    let mut propulsion = propulsion;
+    propulsion.motors[0].k_torque = 0.0;
+    let mut config = weak_prop_damage_config(0);
+    let prop = &mut config.propellers[0];
+    prop.stations[0].section_modulus_m3 = 1.0;
+    let mut weak = prop.stations[0];
+    weak.r_m = 0.08;
+    weak.section_modulus_m3 = 1e-12;
+    prop.stations.insert(1, weak);
+    let span = stations_up_to(&prop.stations, prop.tip_radius_m);
+    let fraction = thrust_fraction(&span, &[(0, 0.08)], 2);
+    let omega = (vehicle.totals.mass_kg * G / (propulsion.motors[0].k_thrust * fraction)).sqrt();
+    // At steady zero drag, I_m = I0. Solve d(Voc - Rpack*d*I0) = omega/Kv + Rm*I0.
+    let m = &propulsion.motors[0];
+    let vm = omega / m.kv + m.r * m.i0;
+    let voc = propulsion.battery.open_circuit_voltage_v;
+    let duty = 2.0 * vm / (voc + (voc * voc - 4.0 * propulsion.battery.internal_resistance_ohm * m.i0 * vm).sqrt());
+    let mut flight = Flight::new(&vehicle, propulsion, None, None).unwrap();
+    flight.set_damage(config).unwrap();
+    flight.set_rotor_speeds(&[omega]).unwrap();
+    let env = Environment::from_json(&json!({"ground": null, "obstacles": [{
+        "id": "post", "center": [0.0, 0.10, -0.054], "halfExtents": [0.01, 0.01, 0.05],
+        "quaternion": [0.0,0.0,0.0,1.0], "friction": 0.0, "restitution": 0.0
+    }]})).unwrap();
+    let mut strike = Simulation::with_environment(&vehicle, SimConfig::default(), &env, [0.0; 3]).unwrap();
+    strike.set_velocity(-Vector::Z, Vector::ZERO);
+    for _ in 0..10 {
+        flight.step(&mut strike, &[duty]);
+        if !flight.damage_events().is_empty() { break; }
+    }
+    assert_eq!(flight.damage_events().iter().map(|e| e.kind).collect::<Vec<_>>(), [DamageKind::BladeChipped]);
+    let event = &flight.damage_events()[0];
+    let expected_accel = imbalance_force(event.detail["lostMassKg"], event.detail["lostCentroidRM"], omega) / vehicle.totals.mass_kg;
+    let mut sim = Simulation::new(&vehicle, SimConfig::default()).unwrap();
+    flight.set_rotor_speeds(&[omega]).unwrap();
+    let imu = ImuConfig { noise_sigma: 0.0, vibration_sigma: 0.0, bias: [0.0; 3], random_walk: 0.0, delay_steps: 0, range: None };
+    let mut sensors = Sensors::new(0, SensorConfig { accelerometer: Some((imu, vehicle.totals.com)), ..Default::default() }).unwrap();
+    sensors.observe(sim.state(), sim.config());
+    let samples: Vec<_> = (0..1024).map(|_| {
+        flight.step(&mut sim, &[duty]);
+        sensors.observe(sim.state(), sim.config());
+        sensors.accelerometer().unwrap().value[0]
+    }).collect();
+    let spectrum = fft(&samples);
+    let (bin, amplitude) = spectrum[1..samples.len() / 2].iter().enumerate().map(|(i, (re, im))| (i + 1, re.hypot(*im)))
+        .max_by(|a, b| a.1.total_cmp(&b.1)).unwrap();
+    let bin_hz = 1.0 / (samples.len() as f64 * sim.config().dt_s);
+    assert!((bin as f64 * bin_hz - omega / TAU).abs() <= bin_hz);
+    // Rectangular window worst-case half-bin scalloping retains 2/π of the amplitude.
+    assert!(2.0 * amplitude / samples.len() as f64 >= 0.63 * expected_accel);
+    assert!((sim.state().com_m[2] - vehicle.totals.com[2]).abs() < 1e-8);
+}
+
+#[test]
+fn attachment_limits_and_battery_hazard_use_incoming_normal_speed() {
+    // One kg at 2 m/s into a 100 N/m spring gives 20 N. Exercise thresholds
+    // on either side and at equality, and verify persistent contact emits once.
+    for (holding, expected) in [(21.0, None), (20.0, None), (12.0, Some(DamageKind::PartLoosened)),
+        (10.0, Some(DamageKind::PartLoosened)), (9.0, Some(DamageKind::PartDetached))] {
+        let (vehicle, propulsion) = single_prop_vehicle();
+        let params = SimConfig { gravity_mps2: 0.0, ..Default::default() };
+        let ground = Environment::from_json(&json!({"ground": {"friction": 0.0, "restitution": 0.0}, "obstacles": []})).unwrap();
+        let mut sim = Simulation::with_environment(&vehicle, params, &ground, [0.0, 0.0, 0.015]).unwrap();
+        sim.set_velocity(-2.0 * Vector::Z, Vector::ZERO);
+        let mut flight = Flight::new(&vehicle, propulsion, None, None).unwrap();
+        flight.set_damage(DamageConfig { parts: vec![PartDamage { part_id: "prop-1".into(), holding_force_n: stated(holding, "hand case"),
+            contact_stiffness_n_per_m: stated(100.0, "hand case"), hazard_force_n: Some(stated(19.0, "hand case")) }], ..Default::default() }).unwrap();
+        for _ in 0..60 { flight.step(&mut sim, &[0.0]); }
+        let events = flight.damage_events();
+        let kinds: Vec<_> = expected.into_iter().chain([DamageKind::BatteryHazard]).collect();
+        assert_eq!(events.iter().map(|e| e.kind).collect::<Vec<_>>(), kinds);
+        for e in events {
+            assert_eq!(e.force_n, 20.0);
+            assert_eq!(e.with, "ground");
+            let expected_limit = match e.kind { DamageKind::BatteryHazard => 19.0, DamageKind::PartDetached => 2.0 * holding, _ => holding };
+            assert_eq!(e.limit_n, expected_limit);
+        }
+    }
+}
+
+#[test]
+fn am32_boost_drives_motor_and_pack_after_throttle_mapping() {
+    let (vehicle, mut propulsion) = single_prop_vehicle();
+    propulsion.motors[0].map = vec![[0.5, 0.3], [1.0, 1.0]];
+    let mut expected = propulsion.rest();
+    let applied = [0.55]; // mapped duty 0.3 plus the configured maximum boost at rest
+    let dt = SimConfig::default().dt_s;
+    propulsion.step_duties(&mut expected, &applied, dt);
+    let voltage = propulsion.pack_voltage_at(&expected.omega, &applied);
+    let current = propulsion.pack_current_at(&expected.omega, &applied);
+    let mut sim = Simulation::new(&vehicle, SimConfig::default()).unwrap();
+    let mut flight = Flight::new(&vehicle, propulsion, None, None).unwrap();
+    flight.set_damage(DamageConfig { escs: vec![test_esc()], ..Default::default() }).unwrap();
+    flight.step(&mut sim, &[0.5]);
+    assert_eq!(flight.battery().voltage_v, voltage);
+    assert_eq!(flight.battery().current_a, current);
+    assert_eq!(flight.battery().charge_used_c, expected.charge_used_c);
+    assert_eq!(flight.motors()[0].rpm, expected.omega[0] * 60.0 / TAU);
+    for _ in 0..100 { flight.step(&mut sim, &[0.5]); }
+    assert_eq!(flight.damage_events().iter().map(|e| e.kind).collect::<Vec<_>>(), [DamageKind::MotorStalled, DamageKind::MotorRestarted]);
+}
+
+#[test]
+#[ignore = "release step-time benchmark"]
+fn step_time() {
+    use std::time::Instant;
+    let (vehicle, propulsion) = single_prop_vehicle();
+    let ground = Environment::from_json(&json!({"ground": {"friction": 0.6, "restitution": 0.0}, "obstacles": []})).unwrap();
+    // Same fixture and command in all four cases. Start high enough for the
+    // airborne case to stay clear throughout each timing window.
+    const STEPS: usize = 4096;
+    for contact in [false, true] {
+        let mut timings = [Vec::new(), Vec::new()];
+        for round in 0..7 {
+            // Alternate off/on order to share clock and temperature drift.
+            for toggle in 0..2 {
+                let enabled = (round + toggle) % 2;
+                let height = if contact { 0.004 } else { 200.0 };
+                let mut sim = Simulation::with_environment(&vehicle, SimConfig::default(), &ground, [0.0, 0.0, height]).unwrap();
+                let mut flight = Flight::new(&vehicle, propulsion.clone(), None, None).unwrap();
+                if enabled == 1 {
+                    let mut config = weak_prop_damage_config(0);
+                    config.escs.push(test_esc());
+                    flight.set_damage(config).unwrap();
+                }
+                // Both cases have a turning rotor. At this sub-hover command the
+                // grounded disc continuously carries load, even after blade loss.
+                flight.set_rotor_speeds(&[200.0]).unwrap();
+                for _ in 0..128 { flight.step(&mut sim, &[0.2]); }
+                let start = Instant::now();
+                for _ in 0..STEPS { flight.step(&mut sim, &[0.2]); }
+                timings[enabled].push(start.elapsed().as_secs_f64() * 1e6 / STEPS as f64);
+                assert_eq!(sim.touching_ground(), contact);
+                assert_eq!(sim.contacts().0.is_empty(), !contact);
+                std::hint::black_box(sim.state_hash_with(&flight.hash_words()));
+            }
+        }
+        for (enabled, samples) in timings.iter_mut().enumerate() {
+            samples.sort_by(f64::total_cmp);
+            println!("contact={contact} damage={} median {:.3} us/step", enabled == 1, samples[samples.len() / 2]);
+        }
+    }
+}
+
+#[test]
+fn successive_chips_replace_the_missing_mass_and_follow_motor_spin() {
+    let mut config = weak_prop_damage_config(0);
+    config.propellers[0].blades = 4;
+    let mut state = DamageState::new(config, &["prop-1".into()], 1).unwrap();
+    let prop = &mut state.propellers[0];
+    // Uniform blade section makes missing mass rho A (tip - cut), centroid (tip + cut)/2.
+    for station in &mut prop.config.stations { station.area_m2 = 2e-5; }
+    for cut in [0.12, 0.06] {
+        prop.blade_outer_r[1] = cut;
+        prop.update_effects();
+        let tip = prop.config.tip_radius_m;
+        let expected = 1500.0 * 2e-5 * (tip - cut) * (tip + cut) / 2.0 * 100.0_f64.powi(2);
+        // Blade 1 starts 90° around the rotor. The remaining mass is diametrically opposite.
+        for spin in [-1.0, 1.0] {
+            assert!((prop.unbalance(Vector::Z, spin, 0.0, 100.0) + Vector::Y * (spin * expected)).length() < 1e-12);
+            assert!((prop.unbalance(Vector::Z, spin, FRAC_PI_2, 100.0) - Vector::X * expected).length() < 1e-12);
+        }
+    }
+    prop.blade_outer_r.fill(0.0);
+    prop.update_effects();
+    assert_eq!(prop.thrust_fraction, 0.0);
+    assert_eq!(prop.unbalance(Vector::Z, 1.0, 1.0, 100.0), Vector::ZERO);
+}
+
+#[test]
+fn tip_load_includes_motor_and_propeller_mass() {
+    let mut config = weak_prop_damage_config(0);
+    config.arms.push(ArmDamage { part_id: "arm".into(), motor_index: 0, root_m: [0.0; 3], tip_m: [1.0, 0.0, 0.0],
+        second_moment_m4: 1.0, section_modulus_m3: 1.0, mass_kg: 140.0 / 33.0,
+        modulus_pa: stated(3.0, "hand case"), strength_pa: stated(10.0, "hand case") });
+    let ids = ["arm".into(), "motor".into(), "prop-1".into()];
+    let mut damage = DamageState::new(config, &ids, 1).unwrap();
+    damage.bind_structure(&ids, &[140.0 / 33.0, 2.5, 0.5], &["motor"]);
+    let mut hit = ContactEvent { part_id: "prop-1".into(), with: "ground".into(), start_s: 0.0, end_s: None,
+        normal_speed_mps: 1.5, tangential_speed_mps: 0.0, impulse_ns: 0.0, energy_lost_j: 0.0,
+        point_m: [1.0, 0.15, 0.0], normal_world: [0.0, 0.0, 1.0] };
+    let mut events = Vec::new();
+    for speed in [1.5, 1.5, 2.0, 1.5] {
+        hit.normal_speed_mps = speed;
+        damage.structural_impact(&hit, vec(hit.point_m), Vector::Z, 5.0, &ids, &mut events);
+    }
+    assert_eq!(events.iter().map(|e| (e.kind, e.part_id.as_str(), e.force_n, e.limit_n)).collect::<Vec<_>>(),
+        [(DamageKind::ArmCracked, "arm", 9.0, 6.0), (DamageKind::ArmBroken, "arm", 12.0, 10.0)]);
 }

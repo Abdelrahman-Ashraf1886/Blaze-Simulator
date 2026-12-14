@@ -8,6 +8,8 @@
  *   - a motor mount: the mount pose itself; no other position (the motor's bolt pattern);
  *   - a plate mount, or free on the frame: resting on the plate face, its centre within
  *     the plate square;
+ *   - an arm mount: hanging from the arm's underside, its centre within a rectangle of half
+ *     size [free length / 2, arm width / 2] around the mount (x along the arm);
  *   - a parent part: resting on the parent's top face, its centre within that face (a
  *     box's rectangle, a cylinder's disc).
  *   "Resting" means its bottom face is on the support's surface (unrotated parts only).
@@ -69,8 +71,13 @@ export function supportOf(doc: AssemblyDocument, geo: FrameGeometry, part: Assem
   if (part.mountId === 'plate-top' || part.mountId === 'plate-bottom') {
     return { label: part.mountId === 'plate-top' ? 'the top plate' : 'the bottom plate', fixed: false, restZ: h, half: [plate, plate], contains: square(plate) }
   }
-  // Free: on top of the frame (its plate).
-  return { label: 'the frame', fixed: false, restZ: doc.frame.armThickness + h, half: [plate, plate], contains: square(plate) }
+  const arm = part.mountId ? geo.armMounts.find((a) => a.id === part.mountId) : undefined
+  if (arm) {
+    const [hx, hy] = [arm.freeLength / 2, doc.frame.armWidth / 2]
+    return { label: arm.name, fixed: false, restZ: h, half: [hx, hy], contains: (x, y) => Math.abs(x) <= hx + 1e-12 && Math.abs(y) <= hy + 1e-12 }
+  }
+  // Free: on top of the frame (its top plate).
+  return { label: 'the frame', fixed: false, restZ: geo.plates[0]!.position[2] + h, half: [plate, plate], contains: square(plate) }
 }
 
 /** Rotation of the frame the part's position is expressed in (its mount, parent or the world). */

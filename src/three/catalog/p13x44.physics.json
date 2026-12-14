@@ -1,0 +1,142 @@
+{
+  "statedMass": {
+    "g": 14.2,
+    "note": "T-Motor library mass for one carbon/epoxy propeller. The inferred mount kit is excluded from the stated mass."
+  },
+  "pieces": {
+    "blades": {
+      "rotating": true,
+      "material": "Carbon fibre/epoxy laminate",
+      "density": {
+        "value": 1.57,
+        "low": 1.5,
+        "high": 1.64,
+        "source": "Hexcel HexPly 8552 UD Carbon Prepreg product data sheet, typical cured IM7 laminate density. Low and high are estimates for the unknown laminate."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid cured laminate in the drawn blade sections."
+      },
+      "extent": {
+        "low": 0.75,
+        "high": 1.25,
+        "note": "Estimated uncertainty in blade chord, section thickness and root transition."
+      }
+    },
+    "hub": {
+      "rotating": true,
+      "material": "Carbon fibre/epoxy laminate",
+      "density": {
+        "value": 1.57,
+        "low": 1.5,
+        "high": 1.64,
+        "source": "Hexcel HexPly 8552 UD Carbon Prepreg product data sheet, typical cured IM7 laminate density. Low and high are estimates for the unknown laminate."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid cured laminate around the drawn bores."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Estimated uncertainty in hub diameter and thickness."
+      }
+    },
+    "adapter": {
+      "rotating": true,
+      "inStatedMass": false,
+      "material": "C36000 brass (assumed alloy)",
+      "density": {
+        "value": 8.49,
+        "low": 8.4,
+        "high": 8.6,
+        "source": "Copper Development Association, C36000 alloy properties, https://alloys.copper.org/alloy/C36000. Range estimated for the unknown brass alloy."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid wall of the drawn brass sleeve."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Kit bore and outside diameter assumed from the 12 in kit, and length estimated from the hub."
+      }
+    },
+    "cover": {
+      "rotating": true,
+      "inStatedMass": false,
+      "material": "Aluminium 6061 (assumed alloy)",
+      "density": {
+        "value": 2.7,
+        "low": 2.7,
+        "high": 2.72,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, aluminium alloy density range as used for MN3110."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid aluminium around the drawn holes."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Estimated plate diameter and thickness."
+      }
+    },
+    "screws": {
+      "rotating": true,
+      "inStatedMass": false,
+      "material": "Carbon steel",
+      "density": {
+        "value": 7.85,
+        "low": 7.8,
+        "high": 7.87,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid steel around the drawn sockets."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Estimated head diameter, height and socket depth. The range covers heads only."
+      }
+    }
+  },
+  "calculated": {
+    "scultaVersion": "0.4.6",
+    "sourceSha256": "7317e9df2cd9bcc4558f4accfa1ab1616a6ee3104b7aba273e6628cac4f614c1",
+    "physicsSha256": "bb14255ac8273a9e491572a4cfc742b1386e4d536c6fcb5b834625212440cf56",
+    "glbSha256": "db801f21bc404846c95247f9a8ede0d27c71ce29c5b899cc5e1cc8ee9c828baf",
+    "massG": {
+      "value": 17.4987,
+      "low": 12.8675,
+      "high": 22.4566
+    },
+    "rotatingMassG": {
+      "value": 17.4987,
+      "low": 12.8675,
+      "high": 22.4566
+    },
+    "fixedMassG": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    },
+    "rotorInertiaGcm2": {
+      "value": 932.761,
+      "low": 668.528,
+      "high": 1217.76
+    }
+  }
+}

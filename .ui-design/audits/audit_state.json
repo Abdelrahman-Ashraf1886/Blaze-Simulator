@@ -1,0 +1,19 @@
+{
+  "audit_id": "full-app_20261211_020748",
+  "target": "src/ (entire application) at 69c7c49",
+  "wcag_level": "AA",
+  "focus_areas": ["all"],
+  "status": "complete",
+  "started_at": "2026-12-11T01:40:00",
+  "completed_at": "2026-12-11T02:10:00",
+  "compliance_status": "needs_improvement",
+  "files_audited": 103,
+  "issues_found": {
+    "critical": 0,
+    "serious": 3,
+    "moderate": 5,
+    "minor": 2
+  },
+  "criteria_checked": 33,
+  "criteria_passed": 25
+}

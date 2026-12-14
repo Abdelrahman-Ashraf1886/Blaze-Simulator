@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import type { EngineStatus, RecordingChannel, RecordingEnd, RecordingHeader, RecordingKind, RecordingOptions, RecordingProgress } from '../../ipc/contract'
+import type { DamageEvent, DetachedPose, EngineStatus, RecordingChannel, RecordingEnd, RecordingHeader, RecordingKind, RecordingOptions, RecordingProgress } from '../../ipc/contract'
 import { telemetryChannels, type TelemetryControllerKind } from '../../../src/domain/telemetry-channels'
 import { MAX_SCENARIO_S, type FlightSessionStartParams, type ScenarioRequest, type StepTestRunParams, type StepTestRunResult } from '../engine/protocol'
 import { FLOAT_BYTES, FRAME_BYTES, PREAMBLE_BYTES, ROW_COUNT_BYTES } from './format'
@@ -175,6 +175,15 @@ export class RunRecording {
   append(rows?: readonly (readonly (number | null)[])[]) {
     if (!rows?.length) return
     this.enqueue(() => FRAME_BYTES + ROW_COUNT_BYTES + rows.length * this.sampling.channels.length * FLOAT_BYTES, (writer) => writer.appendSamples(rows))
+  }
+
+  appendDamage(timeS: number, damage?: readonly DamageEvent[], detached?: readonly DetachedPose[]) {
+    if (damage?.length) {
+      this.enqueue(() => FRAME_BYTES + Buffer.byteLength(JSON.stringify(damage)), (writer) => writer.appendDamage(damage))
+    }
+    if (detached?.length) {
+      this.enqueue(() => FRAME_BYTES + Buffer.byteLength(JSON.stringify({ timeS, poses: detached })), (writer) => writer.appendDetached(timeS, detached))
+    }
   }
 
   private enqueue(bytes: () => number, write: (writer: RecordingWriter) => boolean) {

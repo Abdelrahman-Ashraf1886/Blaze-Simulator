@@ -17,11 +17,11 @@
 //!   v ← v + a·dt, then x ← x + v·dt. The analytical tests below state the
 //!   resulting error bounds.
 
-use crate::environment::{ContactEvent, Environment, Placed};
+use crate::environment::{BodyStep, ContactEvent, Environment, Placed, StrikeContacts};
 use crate::math::STANDARD_GRAVITY;
-use crate::vehicle::{arr, inertia_matrix, Vehicle};
+use crate::vehicle::{arr, inertia_matrix, recompute_totals, vec, MassTotals, PartBody, Vehicle};
 use rapier3d_f64::math::{Matrix, Vector};
-use rapier3d_f64::prelude::{PhysicsWorld, QueryFilter, Ray, RigidBodyHandle};
+use rapier3d_f64::prelude::{Group, InteractionGroups, InteractionTestMode, PhysicsWorld, QueryFilter, Ray, RigidBodyBuilder, RigidBodyHandle};
 use serde::Serialize;
 
 /// Default fixed step, s (plan: rapier at 1 ms, controller at 1 kHz).
@@ -59,6 +59,20 @@ pub struct BodyInput {
     pub torque_body_nm: Vector,
 }
 
+/// At most this many parts come off the vehicle in one flight (collision-damage plan, global constraints).
+pub const MAX_DETACHED_BODIES: usize = 16;
+
+/// Pose of a part that came off, for drawing it. The pose is of the body frame the part was
+/// built in, so the part's mesh is placed exactly as on the vehicle (`position_m` is the origin).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DetachedPose {
+    pub part_id: String,
+    pub position_m: [f64; 3],
+    /// Body → world, x y z w.
+    pub quaternion: [f64; 4],
+}
+
 /// Snapshot of the vehicle's motion, world frame unless stated.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -86,6 +100,14 @@ pub struct Simulation {
     steps: u64,
     /// Ground, obstacles and the contact log; None for free space (`Simulation::new`).
     env: Option<Placed>,
+    /// Part definitions, for the mass properties of what stays on the vehicle.
+    parts: Vec<PartBody>,
+    attached: Vec<bool>,
+    /// Mass, CoM and inertia of the parts still attached (body axes).
+    totals: MassTotals,
+    /// Parts that came off, in order, with their bodies.
+    detached: Vec<(usize, RigidBodyHandle)>,
+    detach_refused: u64,
 }
 
 impl Simulation {
@@ -109,6 +131,11 @@ impl Simulation {
             config,
             steps: 0,
             env: None,
+            parts: vehicle.definition.parts.clone(),
+            attached: vec![true; vehicle.definition.parts.len()],
+            totals: vehicle.totals,
+            detached: Vec::new(),
+            detach_refused: 0,
         })
     }
 
@@ -189,12 +216,115 @@ impl Simulation {
         self.env.as_ref().is_some_and(Placed::touching_ground)
     }
 
+    pub(crate) fn apply_body_angular_impulse(&mut self, impulse_body_nms: Vector) {
+        let rb = &mut self.world.bodies[self.body];
+        rb.apply_torque_impulse(*rb.rotation() * impulse_body_nms, true);
+    }
+
     pub fn config(&self) -> SimConfig {
         self.config
     }
 
+    /// Mass, CoM and inertia (about the CoM, body axes) of the parts still on the vehicle.
+    pub fn totals(&self) -> MassTotals {
+        self.totals
+    }
+
+    /// Detach requests refused because 16 parts had already come off.
+    pub fn detach_refused(&self) -> u64 {
+        self.detach_refused
+    }
+
+    /// Parts that came off, in order.
+    pub fn detached_parts(&self) -> Vec<usize> {
+        self.detached.iter().map(|(i, _)| *i).collect()
+    }
+
+    pub fn detached_count(&self) -> usize {
+        self.detached.len()
+    }
+
+    /// Poses of the parts that came off, in the order they came off; empty when none did.
+    pub fn detached_poses(&self) -> Vec<DetachedPose> {
+        self.detached
+            .iter()
+            .map(|&(index, handle)| {
+                let rb = &self.world.bodies[handle];
+                let q = *rb.rotation();
+                DetachedPose { part_id: self.parts[index].part_id.clone(), position_m: arr(rb.translation()), quaternion: [q.x, q.y, q.z, q.w] }
+            })
+            .collect()
+    }
+
+    /// The rigid body a detached part now lives on.
+    pub fn detached_body(&self, part_index: usize) -> Option<RigidBodyHandle> {
+        self.detached.iter().find(|(i, _)| *i == part_index).map(|(_, h)| *h)
+    }
+
+    /// Moves a part's collider to a new dynamic body with the part's own mass properties.
+    /// Rigid motion is kept: the part gets the velocity of its CoM, v + ω × (p − c), and the
+    /// vehicle's ω; the vehicle keeps ω and gets the velocity of its new CoM, v + ω × (c′ − c).
+    /// Since m c′ + m_p p = M c, this conserves linear momentum, and by the parallel-axis
+    /// theorem (Goldstein, 3rd ed., §5.3) the angular momentum about any point.
+    /// The vehicle's mass, CoM and inertia are recomputed from the parts left.
+    /// Returns None for an unknown or already detached part, for the last part on the
+    /// vehicle, and, counted in `detach_refused`, once 16 parts are off.
+    /// The part no longer collides with the vehicle or other detached parts (they overlap in
+    /// the model), only with the environment.
+    pub fn detach(&mut self, part_index: usize) -> Option<RigidBodyHandle> {
+        if !self.attached.get(part_index).copied().unwrap_or(false) || self.attached.iter().filter(|a| **a).count() < 2 {
+            return None;
+        }
+        if self.detached.len() >= MAX_DETACHED_BODIES {
+            self.detach_refused += 1;
+            return None;
+        }
+        let user_data = part_index as u128;
+        let collider = *self.world.bodies[self.body].colliders().iter().find(|&&h| self.world.colliders[h].user_data == user_data)?;
+        let (pose, rotation, origin, c_old, v_old, w) = {
+            let rb = &self.world.bodies[self.body];
+            (*rb.position(), *rb.rotation(), rb.translation(), rb.center_of_mass(), rb.linvel(), rb.angvel())
+        };
+        // Vehicle and parts that came off interact only with the environment.
+        let vehicle_group = Group::GROUP_1;
+        let part_group = Group::GROUP_2;
+        if self.detached.is_empty() {
+            let groups = InteractionGroups::new(vehicle_group, Group::ALL & !part_group, InteractionTestMode::And);
+            for h in self.world.bodies[self.body].colliders().to_vec() {
+                self.world.colliders[h].set_collision_groups(groups);
+            }
+        }
+        self.world.colliders[collider]
+            .set_collision_groups(InteractionGroups::new(part_group, Group::ALL & !(vehicle_group | part_group), InteractionTestMode::And));
+        let p_world = origin + rotation * vec(self.parts[part_index].com);
+        let handle = self.world.bodies.insert(RigidBodyBuilder::dynamic().can_sleep(false).pose(pose).build());
+        self.world.colliders.set_parent(collider, Some(handle), &mut self.world.bodies);
+        self.attached[part_index] = false;
+        let remaining: Vec<PartBody> = self.parts.iter().zip(&self.attached).filter(|(_, a)| **a).map(|(p, _)| p.clone()).collect();
+        self.totals = recompute_totals(&remaining);
+        self.inertia_body = inertia_matrix(self.totals.inertia);
+        let world = &mut self.world;
+        world.bodies[handle].recompute_mass_properties_from_colliders(&world.colliders);
+        world.bodies[self.body].recompute_mass_properties_from_colliders(&world.colliders);
+        let c_new = world.bodies[self.body].center_of_mass();
+        world.bodies[handle].set_linvel(v_old + w.cross(p_world - c_old), true);
+        world.bodies[handle].set_angvel(w, true);
+        world.bodies[self.body].set_linvel(v_old + w.cross(c_new - c_old), true);
+        self.detached.push((part_index, handle));
+        Some(handle)
+    }
+
     /// Advances one fixed step with `input` held constant over it.
     pub fn step(&mut self, input: &BodyInput) {
+        self.step_with_strikes(input, None);
+    }
+
+    pub(crate) fn step_with_strikes(&mut self, input: &BodyInput, strikes: Option<&mut StrikeContacts>) {
+        let before = self.env.is_some().then(|| {
+            let ke = self.kinetic_energy();
+            let rb = &self.world.bodies[self.body];
+            (rb.center_of_mass(), rb.linvel(), rb.angvel(), ke)
+        });
         let rb = &mut self.world.bodies[self.body];
         let r = *rb.rotation();
         rb.reset_forces(false);
@@ -203,8 +333,23 @@ impl Simulation {
         rb.add_torque(r * input.torque_body_nm, true);
         self.world.step();
         self.steps += 1;
-        if let Some(env) = &mut self.env {
-            env.record(&self.world, (self.steps - 1) as f64 * self.config.dt_s);
+        if let Some((com_m, linear_velocity_mps, angular_velocity_radps, kinetic_energy_before_j)) = before {
+            let kinetic_energy_after_j = self.kinetic_energy();
+            if let Some(env) = &mut self.env {
+                env.record_with_strikes(
+                    &self.world,
+                    self.body,
+                    BodyStep {
+                        com_m,
+                        linear_velocity_mps,
+                        angular_velocity_radps,
+                        kinetic_energy_before_j,
+                        kinetic_energy_after_j,
+                    },
+                    (self.steps - 1) as f64 * self.config.dt_s,
+                    strikes,
+                );
+            }
         }
     }
 
@@ -250,6 +395,13 @@ impl Simulation {
         0.5 * wb.dot(self.inertia_body * wb)
     }
 
+    /// Total kinetic energy ½ m |v|² + ½ ωᵀ I ω, J (König's theorem about the CoM;
+    /// Goldstein, *Classical Mechanics*, 3rd ed., §5.1).
+    pub fn kinetic_energy(&self) -> f64 {
+        let rb = &self.world.bodies[self.body];
+        0.5 * rb.mass() * rb.linvel().length_squared() + self.rotational_energy()
+    }
+
     /// State hash: 64-bit FNV-1a over the step count and the exact bit
     /// patterns (`f64::to_bits`, little endian) of position, attitude
     /// quaternion, linear and angular velocity. Equal hashes mean
@@ -275,6 +427,27 @@ impl Simulation {
             h.write(&w.to_le_bytes());
         }
         h.finish()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn vehicle_body(&self) -> RigidBodyHandle {
+        self.body
+    }
+
+    /// Linear momentum and angular momentum about the world origin of the vehicle and every part
+    /// that came off: Σ m v and Σ (m c × v + R I Rᵀ ω).
+    #[cfg(test)]
+    pub(crate) fn momentum(&self) -> (Vector, Vector) {
+        let (mut p, mut l) = (Vector::ZERO, Vector::ZERO);
+        for h in std::iter::once(self.body).chain(self.detached.iter().map(|(_, h)| *h)) {
+            let rb = &self.world.bodies[h];
+            let (m, c, v, w) = (rb.mass(), rb.center_of_mass(), rb.linvel(), rb.angvel());
+            let r = Matrix::from_quat(*rb.rotation());
+            let inertia = r * rb.mass_properties().local_mprops.reconstruct_inertia_matrix() * r.transpose();
+            p += m * v;
+            l += m * c.cross(v) + inertia * w;
+        }
+        (p, l)
     }
 
     #[cfg(test)]

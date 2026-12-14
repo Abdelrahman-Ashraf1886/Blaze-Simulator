@@ -1,0 +1,115 @@
+# Gens ace Adventure G-Tech 3600mAh 4S 60C LiPo pack, 4S1P, XT60 power lead and G-Tech 5-pin balance lead.
+#
+# Rules: README.md in this folder. Export and check with Sculta 0.4.6
+# (https://github.com/wrong-nebula/sculta): npm run models -- gensace3600
+#
+# Axes: Z up, +X forward, +Y left, centred on the stated 135.86 x 44.12 x 24.05 mm envelope.
+# Material names are keys of ../materials.ts, which replace these colours.
+#
+# Stated (Gens ace / Genstattu product page, read 2026-11-21, database/seed/components.v1.json):
+#   https://genstattu.com/gens-ace-3600mah-4s-60c-14-8v-adventure-g-tech-lipo-battery-with-xt60-plug/
+#   size 135.86 x 44.12 x 24.05 mm (+/-5, +/-2, +/-2 mm), net weight 215 g (+/-20 g), 4S1P, XT60,
+#   discharge wire 12 AWG 120 mm, balance connector G-Tech-5P (database notes).
+# Estimated: four stacked pouch cells (0.3 mm gaps, 0.5 mm shorter than the pack at each end,
+#   drawn as one solid with an effective density), a 0.2 mm open-ended PVC shrink wrap that
+#   fixes the stated envelope, and two connector pockets cut into the -Y side. XT60 pocket at
+#   the wire-connectors.ts battery anchor (x = -0.3 L, y = -W/2, z = -0.35 H, facing -Y): nylon
+#   housing 15.8 x 16 x 6.6 mm (the real XT60 is 8 mm tall; at z = -0.35 H a taller housing would leave the 24.05 mm envelope), two 3.6 mm bores at 7.2 mm pitch, 3.5 mm brass female contacts,
+#   12 AWG silicone leads drawn as 3.2 mm round wire for the first 8 mm only. Balance plug (no
+#   anchor in wire-connectors.ts, placed at x = +0.3 L, z = -0.35 H facing -Y): JST-XH sized
+#   5-pin (G-Tech-5P dimensions not stated) nylon housing 14.9 x 7 x 5.75 mm with a 4.5 mm deep cavity, five 0.64 mm square pins
+#   at 2.5 mm pitch and 1.6 mm silicone wires drawn for the first 5 mm only.
+# Left out: the 120 mm of discharge and balance wire outside the stated envelope, cell tabs and
+#   the busbar between cells, pouch seal folds, protective tape, the label, text and logos.
+
+units("mm")
+smooth(32)
+
+LENGTH = 135.86
+WIDTH = 44.12
+HEIGHT = 24.05
+STATED_MASS_G = 215
+
+WRAP_T = 0.2
+SEAM = 0.03
+CELL_COUNT = 4
+CELL_GAP = 0.3
+CELL_END_GAP = 0.5
+CLR = 0.05
+
+XT_X = -0.3 * LENGTH
+XT_Z = -0.35 * HEIGHT
+XT_W = 15.8
+XT_D = 16
+XT_H = 6.6
+XT_PITCH = 7.2
+XT_BORE_D = 3.6
+XT_CONTACT_D = 3.5
+XT_CONTACT_ID = 2.6
+XT_WIRE_D = 3.2
+STUB = 8
+
+BAL_X = 0.3 * LENGTH
+BAL_Z = -0.35 * HEIGHT
+BAL_W = 14.9
+BAL_D = 7
+BAL_H = 5.75
+BAL_CAV_W = 13.9
+BAL_CAV_D = 4.5
+BAL_CAV_H = 4.5
+BAL_PITCH = 2.5
+BAL_PIN = 0.64
+BAL_HOLE = 0.74
+BAL_WIRE_D = 1.6
+BAL_STUB = 5
+
+Y0 = -WIDTH / 2
+CELL_L = LENGTH - 2 * CELL_END_GAP
+CELL_W = WIDTH - 2 * WRAP_T - 2 * SEAM
+CELL_H = HEIGHT - 2 * WRAP_T - 2 * SEAM
+CELL_T = (CELL_H - (CELL_COUNT - 1) * CELL_GAP) / CELL_COUNT
+
+# Box-shaped pocket open to the -Y side, deep enough for a part of depth d.
+def pocket(cx, cz, w, h, d) = box(w + 2 * CLR, d + 1.1, h + 2 * CLR, at=(cx, Y0 - 1 + (d + 1.1) / 2, cz))
+def ycyl(r, h, x, y, z) = cyl(r, h, segs=24) | rot(90, 0, 0) | move(x, y, z)
+def ypipe(ro, ri, h, x, y, z) = pipe(ro, ri, h, segs=24) | rot(90, 0, 0) | move(x, y, z)
+
+# Four stacked pouch cells as one solid with an effective density.
+cells = box(CELL_L, CELL_W, CELL_T, at=[(0, 0, -CELL_H / 2 + CELL_T / 2 + k * (CELL_T + CELL_GAP)) for k in range(CELL_COUNT)])
+  | cut(pocket(XT_X, XT_Z, XT_W, XT_H, XT_D + STUB))
+  | cut(pocket(BAL_X, BAL_Z, BAL_W, BAL_H, BAL_D + BAL_STUB))
+  | mat("plasticGrey", color=(0.30, 0.31, 0.33), metallic=0, roughness=0.5)
+
+# PVC shrink wrap, open at both ends, with windows for the two connectors.
+wrap = box(LENGTH, WIDTH, HEIGHT)
+  | cut(box(LENGTH + 2, WIDTH - 2 * WRAP_T, HEIGHT - 2 * WRAP_T))
+  | cut(pocket(XT_X, XT_Z, XT_W, XT_H, XT_D + STUB))
+  | cut(pocket(BAL_X, BAL_Z, BAL_W, BAL_H, BAL_D + BAL_STUB))
+  | mat("shrinkBlue", color=(0.18, 0.33, 0.52), metallic=0, roughness=0.5)
+
+# XT60 housing with two through bores, mouth flush with the -Y face.
+xt60 = box(XT_W, XT_D, XT_H, at=(XT_X, Y0 + XT_D / 2, XT_Z))
+  | cut(ycyl(XT_BORE_D / 2, XT_D + 2, XT_X - XT_PITCH / 2, Y0 + XT_D / 2, XT_Z))
+  | cut(ycyl(XT_BORE_D / 2, XT_D + 2, XT_X + XT_PITCH / 2, Y0 + XT_D / 2, XT_Z))
+  | mat("plasticYellow", color=(0.84, 0.65, 0.18), metallic=0, roughness=0.5)
+
+contacts = ypipe(XT_CONTACT_D / 2, XT_CONTACT_ID / 2, XT_D - 2, XT_X - XT_PITCH / 2, Y0 + XT_D / 2, XT_Z)
+  | add(ypipe(XT_CONTACT_D / 2, XT_CONTACT_ID / 2, XT_D - 2, XT_X + XT_PITCH / 2, Y0 + XT_D / 2, XT_Z))
+  | mat("gold", color=(0.82, 0.65, 0.30), metallic=1, roughness=0.3)
+
+leads = ycyl(XT_WIRE_D / 2, STUB - 0.05, XT_X - XT_PITCH / 2, Y0 + XT_D + 0.05 + (STUB - 0.05) / 2, XT_Z)
+  | add(ycyl(XT_WIRE_D / 2, STUB - 0.05, XT_X + XT_PITCH / 2, Y0 + XT_D + 0.05 + (STUB - 0.05) / 2, XT_Z))
+  | mat("plasticBlack", color=(0.10, 0.10, 0.11), metallic=0, roughness=0.5)
+
+# Balance plug: cavity from the mouth, five pin holes through the back wall.
+balance = box(BAL_W, BAL_D, BAL_H, at=(BAL_X, Y0 + BAL_D / 2, BAL_Z))
+  | cut(box(BAL_CAV_W, BAL_CAV_D + 0.5, BAL_CAV_H, at=(BAL_X, Y0 + (BAL_CAV_D - 0.5) / 2, BAL_Z)))
+  | cut(box(BAL_HOLE, 3, BAL_HOLE, at=[(BAL_X + (i - 2) * BAL_PITCH, Y0 + 5.5, BAL_Z) for i in range(5)]))
+  | mat("plasticWhite", color=(0.86, 0.85, 0.81), metallic=0, roughness=0.55)
+
+balancePins = box(BAL_PIN, 4.9, BAL_PIN, at=[(BAL_X + (i - 2) * BAL_PITCH, Y0 + 4.45, BAL_Z) for i in range(5)])
+  | mat("gold", color=(0.82, 0.65, 0.30), metallic=1, roughness=0.3)
+
+balanceWires = ycyl(BAL_WIRE_D / 2, BAL_STUB - 0.05, BAL_X - 2 * BAL_PITCH, Y0 + BAL_D + 0.05 + (BAL_STUB - 0.05) / 2, BAL_Z)
+  | add([ycyl(BAL_WIRE_D / 2, BAL_STUB - 0.05, BAL_X + (i - 2) * BAL_PITCH, Y0 + BAL_D + 0.05 + (BAL_STUB - 0.05) / 2, BAL_Z) for i in range(1, 5)])
+  | mat("plasticBlack", color=(0.10, 0.10, 0.11), metallic=0, roughness=0.5)

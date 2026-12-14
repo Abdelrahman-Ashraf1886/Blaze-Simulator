@@ -149,7 +149,7 @@ function sum(items: Calc[], what: string): Calc {
 
 // ---- calculation --------------------------------------------------------------------------------
 
-export function calculate(parts: readonly WiringPart[], wires: readonly Wire[], load: LoadCase): ElectricalResult {
+export function calculate(parts: readonly WiringPart[], wires: readonly Wire[], load: LoadCase, routedLengths?: ReadonlyMap<string, number>): ElectricalResult {
   const empty = (problem: string): ElectricalResult => ({
     problem,
     battery: null,
@@ -261,10 +261,13 @@ export function calculate(parts: readonly WiringPart[], wires: readonly Wire[], 
       continue
     }
     const w = up.wire
+    const length = w.lengthMm ?? routedLengths?.get(w.id)
     const resistance: Calc =
-      w.gaugeAwg === null || w.lengthMm === null
+      length === undefined
         ? missing(`Set the gauge and length of the cable ${describe(byId, up.from)} → ${describe(byId, n)}.`)
-        : ok(cableResistance(w.gaugeAwg, w.lengthMm, load.conductorTempC), `ρ(${fmt(load.conductorTempC)} °C)·2·${fmt(w.lengthMm)} mm / A(${fmt(w.gaugeAwg)} AWG)`)
+        : w.gaugeAwg === null
+        ? missing(`Set the gauge of the cable ${describe(byId, up.from)} → ${describe(byId, n)}.`)
+        : ok(cableResistance(w.gaugeAwg, length, load.conductorTempC), `ρ(${fmt(load.conductorTempC)} °C)·2·${w.lengthMm === null ? `routed ${Math.round(length)}` : fmt(length)} mm / A(${fmt(w.gaugeAwg)} AWG)`)
     const drop =
       current.value !== null && resistance.value !== null ? ok(current.value * resistance.value, 'I·R') : missing(current.value === null ? current.reason : (resistance as { reason: string }).reason)
     const loss = current.value !== null && resistance.value !== null ? ok(current.value ** 2 * resistance.value, 'I²·R') : missing(drop.value === null ? drop.reason : '')

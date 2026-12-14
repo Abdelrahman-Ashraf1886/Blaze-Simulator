@@ -247,6 +247,10 @@ export function createRecordingHandlers(store: RecordingStore) {
       validatedAsync(recordingSampleSchema, p, (i) => store.read(i.id, (reader) => reader.readSamples(i))),
     [Channels.recordingReadRequests]: (p: unknown) =>
       validatedAsync(recordingIdSchema, p, (i) => store.read(i.id, (reader) => reader.readRequests())),
+    [Channels.recordingReadDamage]: (p: unknown) =>
+      validatedAsync(recordingIdSchema, p, (i) => store.read(i.id, (reader) => reader.readDamage())),
+    [Channels.recordingReadDetached]: (p: unknown) =>
+      validatedAsync(recordingIdSchema, p, (i) => store.read(i.id, (reader) => reader.readDetached())),
     [Channels.recordingTotalSize]: (p: unknown) => validatedAsync(z.undefined(), p, () => store.totalSize()),
   }
 }

@@ -39,6 +39,7 @@
 //! outside this model. Battery cut-off is opt-in (`set_cutoff`).
 
 use crate::aero::{rotate_inverse, BodyDrag};
+use crate::damage::{esc_event, DamageConfig, DamageEvent, DamageState, RotorSweep};
 use crate::ground_effect::{self, InvalidInput, RotorInput};
 use crate::math::Vec3 as MVec3;
 use crate::propulsion::{Propulsion, PropulsionState};
@@ -60,6 +61,8 @@ struct FlightMotor {
     axis: Vector,
     /// +1 CCW, −1 CW (seen from above the rotor).
     spin: f64,
+    /// The motor or its propeller came off (`Simulation::detach`): no thrust, torque or current.
+    detached: bool,
 }
 
 /// Per-motor values at the end of a run (or step).
@@ -297,6 +300,13 @@ pub struct Flight {
     /// (k_T, k_Q) of each propulsion motor as loaded, the data's own coefficients;
     /// `scale_to_air_density` always scales from these, never from a scaled value.
     base_coefficients: Vec<(f64, f64)>,
+    part_ids: Vec<String>,
+    part_masses: Vec<f64>,
+    vehicle_mass: f64,
+    /// CoM the motor arms are measured from, body axes; moves when parts come off.
+    com_body: Vector,
+    coefficient_density: Option<f64>,
+    damage: Option<DamageState>,
 }
 
 impl Flight {
@@ -320,6 +330,7 @@ impl Flight {
                     Spin::Ccw => 1.0,
                     Spin::Cw => -1.0,
                 },
+                detached: false,
             });
         }
         let drag = match (drag, air_density) {
@@ -331,9 +342,12 @@ impl Flight {
         let state = propulsion.rest();
         let n = motors.len();
         let base_coefficients = propulsion.motors.iter().map(|m| (m.k_thrust, m.k_torque)).collect();
+        let part_ids = vehicle.definition.parts.iter().map(|p| p.part_id.clone()).collect();
         Ok(Flight {
             motors, propulsion, state, drag, throttle: vec![0.0; n], cutoff: None,
             ended: None, loads: StepLoads::default(), base_coefficients,
+            part_ids, part_masses: vehicle.definition.parts.iter().map(|p| p.mass_kg).collect(), vehicle_mass: vehicle.totals.mass_kg, com_body: c,
+            damage: None, coefficient_density: None,
             rotor_air_density: air_density.filter(|rho| rho.is_finite() && *rho > 0.0),
             wind: None, gust: None, turbulence: None, rotor_radii: Vec::new(), last_ground_effect_rotors: None,
         })
@@ -380,6 +394,28 @@ impl Flight {
         Ok(())
     }
 
+    /// Enables rotor angle integration, propeller strike braking and blade failure events.
+    pub fn set_damage(&mut self, config: DamageConfig) -> Result<(), String> {
+        let mut damage = DamageState::new(config, &self.part_ids, self.motors.len())?;
+        let motor_ids: Vec<_> = self.motors.iter().map(|m| m.part_id.as_str()).collect();
+        damage.bind_structure(&self.part_ids, &self.part_masses, &motor_ids);
+        self.damage = Some(damage);
+        self.refresh_coefficients();
+        Ok(())
+    }
+
+    pub fn has_damage(&self) -> bool {
+        self.damage.is_some()
+    }
+
+    pub fn damage_events(&self) -> &[DamageEvent] {
+        self.damage.as_ref().map_or(&[], |d| &d.events)
+    }
+
+    pub fn damage_dropped(&self) -> u64 {
+        self.damage.as_ref().map_or(0, |d| d.dropped)
+    }
+
     /// Scales each motor's thrust and torque coefficients from the air density its data was
     /// fitted at (`MotorPropulsion::reference_density_kg_m3`: stated by the data's source, or
     /// the user's entry for it, per motor) to the density of this flight (`air_kg_m3`):
@@ -392,19 +428,30 @@ impl Flight {
         if !(air_kg_m3.is_finite() && air_kg_m3 > 0.0) {
             return Err(ScaleToAirDensityError::InvalidDensity(air_kg_m3));
         }
-        let mut ratios = Vec::with_capacity(self.propulsion.motors.len());
         for (m, def) in self.propulsion.motors.iter().zip(&self.propulsion.definition.motors) {
-            match m.reference_density {
-                Some(rho) if rho.is_finite() && rho > 0.0 => ratios.push(air_kg_m3 / rho),
-                _ => return Err(ScaleToAirDensityError::MissingReferenceDensity { part_id: def.part_id.clone() }),
+            if !m.reference_density.is_some_and(|rho| rho.is_finite() && rho > 0.0) {
+                return Err(ScaleToAirDensityError::MissingReferenceDensity { part_id: def.part_id.clone() });
             }
         }
-        for ((m, (k_thrust, k_torque)), ratio) in self.propulsion.motors.iter_mut().zip(&self.base_coefficients).zip(ratios) {
-            m.k_thrust = k_thrust * ratio;
-            m.k_torque = k_torque * ratio;
-        }
+        self.coefficient_density = Some(air_kg_m3);
+        self.refresh_coefficients();
         self.rotor_air_density = Some(air_kg_m3);
         Ok(())
+    }
+
+    fn refresh_coefficients(&mut self) {
+        for (model, &(kt, kq)) in self.propulsion.motors.iter_mut().zip(&self.base_coefficients) {
+            let ratio = self.coefficient_density.zip(model.reference_density).map_or(1.0, |(rho, reference)| rho / reference);
+            model.k_thrust = kt * ratio;
+            model.k_torque = kq * ratio;
+        }
+        if let Some(damage) = &self.damage {
+            for prop in &damage.propellers {
+                let model = &mut self.propulsion.motors[self.motors[prop.config.motor_index].model];
+                model.k_thrust *= prop.thrust_fraction;
+                model.k_torque *= prop.thrust_fraction;
+            }
+        }
     }
 
     /// Why the run ended, once the cut-off was reached. An ended flight no longer steps.
@@ -565,7 +612,32 @@ impl Flight {
             d[m.model] = x;
         }
         let before = self.state.omega.clone();
-        self.propulsion.step(&mut self.state, &d, dt);
+        let events = Vec::new();
+        if let Some(damage) = &mut self.damage {
+            for prop in &damage.propellers {
+                let i = prop.config.motor_index;
+                let m = &self.motors[i];
+                let force = prop.unbalance(m.axis, m.spin, damage.rotor_angles[i], before[m.model]);
+                if force != Vector::ZERO {
+                    loads.force_body_n += force;
+                    loads.torque_body_nm += m.arm.cross(force);
+                }
+            }
+            for ((command, model), duty) in d.iter().zip(&self.propulsion.motors).zip(&mut damage.duties) {
+                *duty = model.effective_duty(*command);
+            }
+            for (esc, state) in &mut damage.escs {
+                let m = &self.motors[esc.motor_index];
+                let duty = &mut damage.duties[m.model];
+                *duty = state.duty(esc, *duty, before[m.model]);
+            }
+            // A rotor that came off is not driven: only physics removes it, the controller is not told.
+            for m in self.motors.iter().filter(|m| m.detached) { damage.duties[m.model] = 0.0; }
+            self.propulsion.step_duties(&mut self.state, &damage.duties, dt);
+            for m in self.motors.iter().filter(|m| m.detached) { self.state.omega[m.model] = 0.0; }
+        } else {
+            self.propulsion.step(&mut self.state, &d, dt);
+        }
         for m in &self.motors {
             let dw = self.state.omega[m.model] - before[m.model];
             let q = m.axis * (m.spin * self.propulsion.motors[m.model].j * dw / dt);
@@ -599,7 +671,14 @@ impl Flight {
             wind_above_range: wind_flags.above_range,
             wind_invalid: wind_flags.invalid,
         };
-        sim.step(&BodyInput { force_body_n: loads.force_body_n, torque_body_nm: loads.torque_body_nm });
+        let input = BodyInput { force_body_n: loads.force_body_n, torque_body_nm: loads.torque_body_nm };
+        if let Some(damage) = &mut self.damage {
+            damage.contacts.points.clear();
+            sim.step_with_strikes(&input, Some(&mut damage.contacts));
+            self.apply_strikes(sim, &s, &before, dt, events);
+        } else {
+            sim.step(&input);
+        }
         if let Some(cutoff) = self.cutoff {
             let b = self.battery();
             self.ended = match cutoff {
@@ -629,17 +708,120 @@ impl Flight {
     }
 
     pub fn battery(&self) -> BatteryReading {
-        let mut d = vec![0.0; self.propulsion.motors.len()];
-        for (m, &x) in self.motors.iter().zip(&self.throttle) {
-            d[m.model] = x;
-        }
+        let commands;
+        let duties = if let Some(damage) = &self.damage {
+            &damage.duties
+        } else {
+            let mut d = vec![0.0; self.propulsion.motors.len()];
+            for (m, &x) in self.motors.iter().zip(&self.throttle) { d[m.model] = x; }
+            commands = self.propulsion.duties(&d);
+            &commands
+        };
         let used = self.state.charge_used_c;
         BatteryReading {
-            voltage_v: self.propulsion.pack_voltage(&self.state.omega, &d),
-            current_a: self.propulsion.pack_current(&self.state.omega, &d),
+            voltage_v: self.propulsion.pack_voltage_at(&self.state.omega, duties),
+            current_a: self.propulsion.pack_current_at(&self.state.omega, duties),
             charge_used_c: used,
             state_of_charge: 1.0 - used / self.propulsion.battery.capacity_c,
         }
+    }
+
+    fn apply_strikes(&mut self, sim: &mut Simulation, start: &SimState, omega0: &[f64], dt: f64, mut events: Vec<DamageEvent>) {
+        let damage = self.damage.as_mut().expect("strike contacts collected");
+        let contacts = &damage.contacts.points;
+        let mut braking = Vec::new();
+        let mut coefficients_changed = false;
+        let [x, y, z, w] = start.quaternion;
+        let com_velocity_body = Rotation::from_xyzw(x, y, z, w).inverse() * vec(start.linear_velocity_mps);
+        // Evaluate parts in vehicle order at the end of their free sweep.
+        for prop in &mut damage.propellers {
+            if contacts.is_empty() { break; }
+            let i = prop.config.motor_index;
+            let motor = &self.motors[i];
+            let w0 = omega0[motor.model];
+            let w1 = self.state.omega[motor.model];
+            if w0 == 0.0 && w1 == 0.0 { continue; }
+            let angle0 = damage.rotor_angles[i];
+            let sweep = RotorSweep {
+                angle0, angle1: angle0 + 0.5 * (w0 + w1) * dt, omega0: w0, omega1: w1,
+                axis: motor.axis, spin: motor.spin, hub: motor.arm, com_velocity_body,
+                angular_velocity_body: vec(start.angular_velocity_body_radps),
+            };
+            let prior_fraction = prop.thrust_fraction;
+            let (struck, impulse) = prop.strikes(sweep, contacts, start.time_s, &mut events);
+            coefficients_changed |= prop.thrust_fraction != prior_fraction;
+            damage.had_strike |= struck;
+            if impulse > 0.0 { braking.push((i, impulse)); }
+        }
+        for (i, motor) in self.motors.iter().enumerate() {
+            damage.rotor_angles[i] += 0.5 * (omega0[motor.model] + self.state.omega[motor.model]) * dt;
+        }
+        let mut reaction = Vector::ZERO;
+        for &(i, impulse) in &braking {
+            // Impulse form of J dω = -Q_brake dt, limited by the rotor's angular momentum.
+            let motor = &self.motors[i];
+            let inertia = self.propulsion.motors[motor.model].j;
+            let w = &mut self.state.omega[motor.model];
+            let absorbed = impulse.min(inertia * *w);
+            *w = (inertia * *w - absorbed) / inertia;
+            reaction += motor.axis * (motor.spin * absorbed);
+        }
+        for (esc, state) in &mut damage.escs {
+            let m = &self.motors[esc.motor_index];
+            let speed = self.state.omega[m.model];
+            let decel = (omega0[m.model] - speed) / dt;
+            let loaded = braking.iter().any(|&(i, _)| i == esc.motor_index);
+            for kind in state.observe(esc, self.throttle[esc.motor_index], speed, decel, loaded).into_iter().flatten() {
+                events.push(esc_event(&m.part_id, kind, (start.steps + 1) as f64 * dt, esc, speed, decel, damage.duties[m.model]));
+            }
+        }
+        if damage.needs_impact_sample() {
+            let to_body = Rotation::from_xyzw(x, y, z, w).inverse();
+            let (mut hits, _) = sim.contacts();
+            let first = hits.partition_point(|hit| hit.start_s < start.time_s);
+            let incoming = &mut hits[first..];
+            incoming.sort_by_key(|hit| self.part_ids.iter().position(|id| id == &hit.part_id));
+            for hit in incoming {
+                let point = to_body * (vec(hit.point_m) - vec(start.position_m));
+                damage.structural_impact(hit, point, to_body * vec(hit.normal_world), self.vehicle_mass, &self.part_ids, &mut events);
+            }
+        }
+        let part_index = |event: &DamageEvent| self.part_ids.iter().position(|id| id == &event.part_id).unwrap_or(usize::MAX);
+        events.sort_by(|a, b| a.time_s.total_cmp(&b.time_s).then_with(|| part_index(a).cmp(&part_index(b))));
+        let (mut parts, mut stopped) = (Vec::new(), Vec::new());
+        for event in &events { damage.detaches(event, &self.part_ids, &mut parts, &mut stopped); }
+        for event in events { damage.push_event(event); }
+        if !parts.is_empty() || !stopped.is_empty() { self.separate(sim, &parts, stopped); }
+        if coefficients_changed { self.refresh_coefficients(); }
+        if reaction != Vector::ZERO {
+            sim.apply_body_angular_impulse(reaction);
+            // StepLoads reports the step-average torque, separate from the spring-mass peak impact force.
+            self.loads.spin_up_reaction_torque_nm = arr(vec(self.loads.spin_up_reaction_torque_nm) + reaction / dt);
+            self.loads.total_torque_nm = arr(vec(self.loads.total_torque_nm) + reaction / dt);
+        }
+    }
+
+    /// Takes the parts off the vehicle (`Simulation::detach`) and stops the rotors of `stopped` and of
+    /// every motor or propeller that came off. The vehicle's mass and CoM changed, so the motor arms
+    /// are measured from the new CoM. The controller is not told.
+    pub(crate) fn separate(&mut self, sim: &mut Simulation, parts: &[usize], mut stopped: Vec<usize>) {
+        for &part in parts {
+            if sim.detach(part).is_none() { continue; }
+            for (i, m) in self.motors.iter().enumerate() {
+                let propeller = self.damage.as_ref().is_some_and(|d| d.propellers.iter().any(|p| p.part_index == Some(part) && p.config.motor_index == i));
+                if propeller || m.part_id == self.part_ids[part] { stopped.push(i); }
+            }
+        }
+        for i in stopped {
+            let m = &mut self.motors[i];
+            m.detached = true;
+            self.state.omega[m.model] = 0.0;
+        }
+        let totals = sim.totals();
+        let com = vec(totals.com);
+        for m in &mut self.motors { m.arm -= com - self.com_body; }
+        self.com_body = com;
+        self.vehicle_mass = totals.mass_kg;
     }
 
     /// Exact bit patterns of the rotor speeds, charge used and optional wind state, appended
@@ -652,6 +834,9 @@ impl Flight {
         }
         if let Some(turbulence) = self.turbulence {
             words.extend(turbulence.hash_words());
+        }
+        if let Some(damage) = &self.damage {
+            words.extend(damage.hash_words());
         }
         words
     }

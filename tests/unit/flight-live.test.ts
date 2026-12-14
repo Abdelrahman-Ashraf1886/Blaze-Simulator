@@ -48,6 +48,9 @@ import { mapPx4Sticks, mapSticks } from '../../src/features/flight/sticks'
 import type { AssemblyDocument, FrameParams } from '../../electron/ipc/contract'
 import { buildFrame } from '../../src/three/frame-geometry'
 
+/** Impact fields of an engine contact event; these tests only read the part and time. */
+const hit = { normalSpeedMps: 0, tangentialSpeedMps: 0, impulseNs: 0, energyLostJ: 0, pointM: [0, 0, 0] as [number, number, number], normalWorld: [0, 0, 1] as [number, number, number] }
+
 // The 4.7 test quad (engine-core's test motor, not a catalogue part): 1 kg on 0.15 m arms, as the sidecar tests fly it.
 const A = 0.15
 const mount = (id: string, x: number, y: number, spin: 'cw' | 'ccw') => ({ partId: id, position: [x, y, 0], thrustAxis: [0, 0, 1], spin })
@@ -99,7 +102,7 @@ const stepResult = (over: Partial<FlightStepResult> = {}, diag: Record<string, u
 describe('the response adapter', () => {
   it('maps the engine diagnostic and contacts to a FlightFrame', () => {
     const d = FlightDiagnosticSchema.parse(diagnostic())
-    const frame = toFlightFrame(d, null, [{ partId: 'frame', with: 'obstacle:wall', startS: 0.01, endS: null }, { partId: 'leg-1', with: 'ground', startS: 0, endS: 0.5 }])
+    const frame = toFlightFrame(d, null, [{ partId: 'frame', with: 'obstacle:wall', startS: 0.01, endS: null, ...hit }, { partId: 'leg-1', with: 'ground', startS: 0, endS: 0.5, ...hit }])
     const rad = (rpm: number) => rpm * ((2 * Math.PI) / 60)
     expect(frame).toEqual({
       timeS: 0.016,
@@ -248,7 +251,7 @@ const ok = <T,>(data: T): IpcResult<T> => ({ ok: true, data })
 const flush = () => new Promise<void>((r) => setTimeout(r, 0))
 
 function harness(step: (input: FlightStepInput) => IpcResult<FlightStepResult> | Promise<IpcResult<FlightStepResult>> = () => ok(stepResult()),
-  liveTelemetry?: EngineFlightSourceOptions['liveTelemetry'], channels?: string[]) {
+  liveTelemetry?: EngineFlightSourceOptions['liveTelemetry'], channels?: string[], input = startInput()) {
   let clock = 1000
   let pending: (() => void) | null = null
   const api = {
@@ -259,7 +262,7 @@ function harness(step: (input: FlightStepInput) => IpcResult<FlightStepResult> |
     flightStep: vi.fn(async (input: FlightStepInput) => step(input)),
     flightEnd: vi.fn(async () => ok({ ended: true })),
   }
-  const source = new EngineFlightSource(api, startInput(), { liveTelemetry, now: () => clock, schedule: (cb) => { pending = cb; return () => { if (pending === cb) pending = null } } })
+  const source = new EngineFlightSource(api, input, { liveTelemetry, now: () => clock, schedule: (cb) => { pending = cb; return () => { if (pending === cb) pending = null } } })
   const frames: ReturnType<typeof toFlightFrame>[] = []
   const errors: string[] = []
   source.subscribe((f) => frames.push(f))
@@ -279,6 +282,15 @@ function harness(step: (input: FlightStepInput) => IpcResult<FlightStepResult> |
 }
 
 describe('EngineFlightSource', () => {
+  it.each([true, false])('starts a flight with damage enabled %s', async (enabled) => {
+    const damage = { propellers: [], arms: [], parts: [], escs: [] }
+    const { api, source } = harness(undefined, undefined, undefined, { ...startInput(), ...(enabled ? { damage } : {}) })
+    source.start(() => ({ attitude: [0, 0, 0, 1], yawRateRadps: 0, verticalVelocityMps: 0 }))
+    await flush()
+    expect(api.flightStart).toHaveBeenCalledExactlyOnceWith({ ...startInput(), ...(enabled ? { damage } : {}) })
+    source.stop()
+  })
+
   it('opens a sampled flight mid-run using the engine column order, including sensors', async () => {
     // Deliberately shorten and reorder the columns to catch any reconstruction in the renderer.
     const channels = ['time', 'sensor.gyro.x', 'pack.voltage']
@@ -369,9 +381,9 @@ describe('EngineFlightSource', () => {
   it('accumulates contacts across steps, by part, object and start time', async () => {
     let n = 0
     const lists = [
-      [{ partId: 'frame', with: 'ground', startS: 0, endS: null }],
+      [{ partId: 'frame', with: 'ground', startS: 0, endS: null, ...hit }],
       [],
-      [{ partId: 'frame', with: 'ground', startS: 0, endS: 0.4 }, { partId: 'frame', with: 'obstacle:wall', startS: 0.4, endS: null }],
+      [{ partId: 'frame', with: 'ground', startS: 0, endS: 0.4, ...hit }, { partId: 'frame', with: 'obstacle:wall', startS: 0.4, endS: null, ...hit }],
     ]
     const h = harness(() => ok(stepResult({ contacts: lists[n++]! })))
     h.source.start(() => mapSticks(new Set()))
@@ -1657,7 +1669,7 @@ describe('6.5 on the real NDJSON engine', () => {
 })
 
 const fakeBinary = 'recording-test-engine'
-type StepMode = 'ok' | 'voltageCutoff' | 'chargeCutoff' | 'refused' | 'timeout' | 'crash'
+type StepMode = 'damage' | 'ok' | 'voltageCutoff' | 'chargeCutoff' | 'refused' | 'timeout' | 'crash'
 let spawnRecordingFake: () => unknown
 
 vi.mock('node:child_process', async (importOriginal) => {
@@ -1719,6 +1731,7 @@ function fakeRecordingEngine() {
               }
               send(stepResult({
                 stepsRun: requestedSteps,
+                ...(stepMode === 'damage' ? damageOutput : {}),
                 endReason: stepMode === 'voltageCutoff' || stepMode === 'chargeCutoff' ? stepMode : null,
                 stateHash: steps.toString(16).padStart(16, '0'),
                 ...(period ? { samples: samples(sampleSteps) } : {}),
@@ -1732,7 +1745,7 @@ function fakeRecordingEngine() {
         done()
       },
     })
-    return Object.assign(child, { stdout, stdin, stderr: new PassThrough() })
+    return Object.assign(child, { stdout, stdin, stderr: new PassThrough(), kill: () => child.emit('close') })
   }
   const engine = new EngineSupervisor({ binaryPath: fakeBinary, maxRestarts: 0, requestTimeoutMs: 150 })
   return {
@@ -1767,6 +1780,13 @@ async function withRecordingStore(engine: EngineSupervisor, test: (fixture: Reco
   }
 }
 
+// Protocol fixtures for the obstacle crash described in collision-damage-plan.md, I1.
+const damageOutput = {
+  damage: [{ kind: 'bladeLost' as const, timeS: 0.004, partId: 'prop', with: 'obstacle:wall', forceN: 5, limitN: 4, detail: {} }],
+  damageDropped: 0,
+  detached: [{ partId: 'arm', positionM: v3(0, 0, 0), quaternion: [0, 0, 0, 1] as [number, number, number, number] }],
+}
+
 const recordStep = (steps = RECORD_EVERY_STEPS) => ({ steps, setpoint: { attitude: [0, 0, 0, 1], yawRateRadps: 0, climbRateMps: 0 } })
 const getRecording = (store: RecordingStore, id: string) => store.read(id, async (reader) => ({
   summary: await reader.summary(),
@@ -1787,6 +1807,29 @@ describe('main recording with a fake engine transport', () => {
       await fake.engine.stop()
     }
   }
+
+  it.each([true, false])('records and verifies the original damage setting %s', async (enabled) => testFlight(async ({ engine, wire, setStepMode }, { store, recorder, recording }) => {
+    const damage = { propellers: [], arms: [], parts: [], escs: [] }
+    const input = { ...startInput(), recording, ...(enabled ? { damage } : {}) }
+    if (enabled) setStepMode('damage')
+    const { recordingId } = unwrap(await flightStart(engine, input, recorder))
+    const step = unwrap(await flightStep(engine, recordStep(), recorder))
+    if (enabled) expect(step).toMatchObject(damageOutput)
+    unwrap(await flightEnd(engine, recorder))
+    const signal = new AbortController().signal
+    await store.read(recordingId!, async (reader) => {
+      const { header } = await reader.summary()
+      const request = JSON.parse(header!.startRequest)
+      if (enabled) expect(request.damage).toEqual(damage)
+      else expect(request).not.toHaveProperty('damage')
+      expect(await reader.readDamage()).toEqual({ damage: enabled ? damageOutput.damage : [], integrityError: null })
+      expect(await reader.readDetached()).toEqual({
+        detached: enabled ? [{ timeS: step.diagnostic.state.timeS, poses: damageOutput.detached }] : [], integrityError: null,
+      })
+      expect(await verifyRecording(reader, fakeBinary, signal, vi.fn())).toEqual({ status: 'same', step: RECORD_EVERY_STEPS })
+      expect(wire.filter((line) => JSON.parse(line).type === 'flight.session.start')).toEqual([header!.startRequest, header!.startRequest])
+    })
+  }))
 
   it('saves the stdin bytes, writes rows in order across chunks and hides samples unless requested', async () => testFlight(async ({ engine, wire }, { store, recorder, recording }) => {
     const started = unwrap(await flightStart(engine, { ...startInput(), recording }, recorder))

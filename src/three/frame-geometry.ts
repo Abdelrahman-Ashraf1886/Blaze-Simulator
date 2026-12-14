@@ -3,7 +3,9 @@
  * renderer only draws what these return.
  *
  * World frame: right-handed, Z-up, metres; +X forward, +Y left. The frame sits on
- * the ground plane: plate and arms occupy z ∈ [0, armThickness].
+ * the ground plane: the arms occupy z ∈ [0, armThickness]. A frame with `plateThickness`
+ * clamps them between two centre plates (bottom z ∈ [-tp, 0], top z ∈ [t, t + tp]); a
+ * frame without it has one flat plate level with the arms (z ∈ [0, armThickness]).
  *
  * Motor numbering and spin directions follow PX4's generic airframes, taken from
  * PX4-Autopilot v1.13.3 `src/lib/mixer/MultirotorMixer/geometries/{quad_x,hex_x,octa_x}.toml`.
@@ -11,6 +13,7 @@
  * Spin is as seen from above.
  */
 import type { FrameParams, FrameType, MotorMount, Spin } from '../../electron/ipc/contract'
+import { plateReach } from './frame-shapes'
 import type { Bounds, Vec3 } from './views'
 
 interface Px4Rotor {
@@ -78,9 +81,21 @@ export interface PlateMountPoint {
   normal: Vec3
 }
 
+export interface ArmMountPoint {
+  id: string
+  number: number
+  name: string
+  /** Centre of the free stretch on the bottom face of the arm. */
+  position: Vec3
+  armDirection: Vec3
+  /** Usable length along the arm, in metres. */
+  freeLength: number
+}
+
 export interface FrameGeometry {
   motors: MotorMountPoint[]
   plates: PlateMountPoint[]
+  armMounts: ArmMountPoint[]
   /** Arm boxes: centre, length along `direction`, width, thickness. */
   arms: { center: Vec3; angle: number; length: number }[]
   bounds: Bounds
@@ -98,6 +113,7 @@ export function buildFrame(
 ): FrameGeometry {
   const r = p.motorDiagonal / 2
   const top = p.armThickness
+  const tp = p.plateThickness ?? 0
   const motors = PX4_ROTORS[type].map((rotor, i): MotorMountPoint => {
     const dx = rotor.x
     const dy = -rotor.y // PX4 y-right → our y-left
@@ -127,15 +143,32 @@ export function buildFrame(
     angle: m.angle,
     length: armLength,
   }))
+  const padRadius = p.armWidth * 0.9
+  const armMounts = motors.map((m): ArmMountPoint => {
+    const start = plateReach(p.plateSize, m.angle)
+    const end = r - padRadius - 0.005
+    const freeLength = Math.max(0, end - start)
+    // If the plate consumes the free span, keep the zero-length mount on the arm.
+    const mid = Math.min(r, start + freeLength / 2)
+    return {
+      id: `arm-${m.number}`,
+      number: m.number,
+      name: `Arm ${m.number} underside`,
+      position: [m.armDirection[0] * mid, m.armDirection[1] * mid, 0],
+      armDirection: m.armDirection,
+      freeLength,
+    }
+  })
   const reach = Math.max(armLength, (p.plateSize / 2) * Math.SQRT2)
   return {
     motors,
     plates: [
-      { id: 'plate-top', name: 'Plate top', position: [0, 0, top], normal: [0, 0, 1] },
-      { id: 'plate-bottom', name: 'Plate bottom', position: [0, 0, 0], normal: [0, 0, -1] },
+      { id: 'plate-top', name: 'Plate top', position: [0, 0, top + tp], normal: [0, 0, 1] },
+      { id: 'plate-bottom', name: 'Plate bottom', position: [0, 0, tp ? -tp : 0], normal: [0, 0, -1] },
     ],
+    armMounts,
     arms,
     // Headroom above the frame keeps parts placed on top in view.
-    bounds: { min: [-reach, -reach, 0], max: [reach, reach, Math.max(top, reach * 0.35)] },
+    bounds: { min: [-reach, -reach, tp ? -tp : 0], max: [reach, reach, Math.max(top + tp, reach * 0.35)] },
   }
 }

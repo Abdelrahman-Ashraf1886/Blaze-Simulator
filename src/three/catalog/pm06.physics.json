@@ -1,0 +1,310 @@
+{
+  "statedMass": {
+    "g": 24,
+    "note": "Holybro Analog Power Module comparison, retrieved 2026-11-21 per the seed. The stated mass is treated as including the XT60 battery lead."
+  },
+  "looksOnly": {
+    "reason": "The stated 24 g includes the XT60 battery input lead that extends outside the stated envelope, so the in-envelope model has a hand-estimated mass of 7.10 g."
+  },
+  "pieces": {
+    "board": {
+      "rotating": false,
+      "material": "FR-4 glass-epoxy laminate",
+      "density": {
+        "value": 1.85,
+        "low": 1.8,
+        "high": 1.9,
+        "source": "FR-4 density as cited in tekko45a.physics.json, https://en.wikipedia.org/wiki/FR-4"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Estimated board thickness and area of the power reliefs and mounting bores."
+      }
+    },
+    "copperLayer": {
+      "rotating": false,
+      "material": "Copper foil",
+      "density": {
+        "value": 8.96,
+        "low": 8.9,
+        "high": 8.96,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html"
+      },
+      "fill": {
+        "value": 0.75,
+        "low": 0.55,
+        "high": 0.95,
+        "note": "Estimated foil coverage in the central power-plane region."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated unspecified power-plane foil thickness."
+      }
+    },
+    "solderMask": {
+      "rotating": false,
+      "material": "Cured epoxy solder mask",
+      "density": {
+        "value": 1.4,
+        "low": 1.25,
+        "high": 1.55,
+        "source": "https://www.specialchem.com/plastics/guide/density (cured epoxy range as used in tekko45a.physics.json)"
+      },
+      "fill": {
+        "value": 0.9,
+        "low": 0.8,
+        "high": 1,
+        "note": "Estimated top coverage over the central region."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated top mask thickness."
+      }
+    },
+    "distributionPads": {
+      "rotating": false,
+      "material": "Copper with thin solder or tin finish",
+      "density": {
+        "value": 8.96,
+        "low": 8.5,
+        "high": 8.96,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html (copper; range allows for the finish)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated footprint and built-up thickness of the exposed power pads."
+      }
+    },
+    "inputHousing": {
+      "rotating": false,
+      "material": "Nylon PA66 connector housing (assumed)",
+      "density": {
+        "value": 1.14,
+        "low": 1.12,
+        "high": 1.18,
+        "source": "https://www.specialchem.com/plastics/guide/density (polyamide 66)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated depth and wall thickness of the in-envelope XT60-style recess."
+      }
+    },
+    "inputContacts": {
+      "rotating": false,
+      "material": "C36000 brass with thin plating (assumed alloy)",
+      "density": {
+        "value": 8.49,
+        "low": 8.4,
+        "high": 8.6,
+        "source": "Copper Development Association, C36000, https://alloys.copper.org/alloy/C36000"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated contact wall thickness and length in the recess."
+      }
+    },
+    "outputLanding": {
+      "rotating": false,
+      "material": "Copper with thin solder or tin finish",
+      "density": {
+        "value": 8.96,
+        "low": 8.5,
+        "high": 8.96,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html (copper; range allows for the finish)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated thickness and depth of the recessed landing at the app output anchor."
+      }
+    },
+    "senseHousing": {
+      "rotating": false,
+      "material": "Nylon PA66 connector housing (assumed)",
+      "density": {
+        "value": 1.14,
+        "low": 1.12,
+        "high": 1.18,
+        "source": "https://www.specialchem.com/plastics/guide/density (polyamide 66)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated header proportions and wall thickness."
+      }
+    },
+    "senseContacts": {
+      "rotating": false,
+      "material": "C36000 brass with thin plating (assumed alloy)",
+      "density": {
+        "value": 8.49,
+        "low": 8.4,
+        "high": 8.6,
+        "source": "Copper Development Association, C36000, https://alloys.copper.org/alloy/C36000"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated contact cross section and exposed length."
+      }
+    },
+    "inductor": {
+      "rotating": false,
+      "material": "Ferrite, copper and encapsulant (effective)",
+      "density": {
+        "value": 5.28,
+        "low": 4.4,
+        "high": 6.1,
+        "source": "Estimated volume mix of 68% ferrite (TDK SIFERRIT N87 material data, 4.8 g/cm3), 20% copper (8.96 g/cm3, https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html) and 12% filled epoxy (1.9 g/cm3 as in pixhawk6c.physics.json)."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated main regulator inductor package size."
+      }
+    },
+    "chips": {
+      "rotating": false,
+      "material": "Silica-filled epoxy packages and copper leadframes (effective)",
+      "density": {
+        "value": 2.61,
+        "low": 1.9,
+        "high": 3.5,
+        "source": "Estimated volume mix of 90% filled epoxy (1.9 g/cm3 as in pixhawk6c.physics.json) and 10% copper (8.96 g/cm3, https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html)."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated regulator and monitor package sizes."
+      }
+    },
+    "passives": {
+      "rotating": false,
+      "material": "Ceramic chip passives with metal electrodes (effective)",
+      "density": {
+        "value": 5.4,
+        "low": 4.5,
+        "high": 6.2,
+        "source": "Estimate for barium titanate capacitors with electrodes and terminations. Barium titanate density is 6.02 g/cm3, https://en.wikipedia.org/wiki/Barium_titanate."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated representative chip passive size and count."
+      }
+    },
+    "shunt": {
+      "rotating": false,
+      "material": "Manganin resistive alloy (assumed)",
+      "density": {
+        "value": 8.4,
+        "low": 8.2,
+        "high": 8.6,
+        "source": "Isabellenhütte MANGANIN alloy product data, density 8.4 g/cm3."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated current shunt strip size."
+      }
+    }
+  },
+  "calculated": {
+    "scultaVersion": "0.4.6",
+    "sourceSha256": "d385a4731732c46a876270fd8fbad1352c19b75013cef54e1ebfb52ca52304ff",
+    "physicsSha256": "073657024de32903270902b26414952d07f2a74dc60643af3a51e987186c438e",
+    "glbSha256": "04fe686e62c83bff19d5354bbbbc0e7d73fb0181f68a3021474bdcadd79d9b7d",
+    "massG": {
+      "value": 7.0961,
+      "low": 4.8487,
+      "high": 9.53298
+    },
+    "rotatingMassG": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    },
+    "fixedMassG": {
+      "value": 7.0961,
+      "low": 4.8487,
+      "high": 9.53298
+    },
+    "rotorInertiaGcm2": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    }
+  }
+}

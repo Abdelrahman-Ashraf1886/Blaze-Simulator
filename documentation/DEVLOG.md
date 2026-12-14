@@ -1,5 +1,38 @@
 # Development log
 
+## 2026-12-14 — Collisions, propeller strikes and damage
+
+A crash now damages the parts that take the hit. The [design](plans/collision-damage.md) and the [values and sources](validation/damage-sources.md) describe the model, and the [crash guide](guide/crashes.md) explains it for designers.
+
+- **Impacts.** Each contact, from first touch to separation, keeps its impulse, energy lost and peak force from the impact model, not the impulse divided by the step.
+- **Propeller strikes.** The rotor angle is integrated. A contact on a spinning disc gives the blade speed, the blade passes, the first blade to arrive and the braking torque. A blade fails at the first station whose bending moment exceeds its strength: an outer station chips it, the root loses it.
+- **Effects.** Thrust and torque scale with the blade area left, and the lost mass adds a rotating m·e·ω² force at the motor. A stalled motor gives no thrust. Arms crack or break, and a broken arm takes its motor and propeller with it. Parts with an Attachment loosen, then come off and fall as their own bodies. The controller is not told.
+- **ESC.** Modelled as AM32. Its source shows that stall protection raises the throttle rather than cutting the motor, and that a desync lowers it. The earlier assumption that the ESC cuts a stalled motor is withdrawn.
+- **Values.** Strengths, blade sections, fastener, battery, ESC and contact-stiffness values are in the [damage sources](validation/damage-sources.md), each with its class and range. The Attachment and fastener-count types landed in 1082eeb.
+- **App.** A Damage switch on the flight setup, on for new flights; recordings replay as recorded. Live part outlines and notes, viewport blades and detached parts, a "Collisions and damage" report section, and a "Crash survival" readout in the Workshop.
+- **Guide.** [Crashes and damage](guide/crashes.md), linked from the guide index.
+
+Checks on 2026-12-14. Median engine step, release build: no contact 11.40 µs with damage off and 15.43 µs on; contact 22.28 µs off and 27.97 µs on. Damage on costs 26 to 35 % more per step, above the 10 % target. The crash test now flies in the project environment and follows the project flow (Workshop, then Dashboard): the default forest world had replaced the project's wall, so the drone never hit it.
+
+Flight performance with damage on, focused window, i7-9750H with GTX 1650: ground and free hover passed; heavy near ground reported a 16.6 ms frame median (limit 17.5), 18.9 ms p95 (limit 35) and 49.2 ms stick-to-draw p95 (limit 67). So the extra engine time does not show in live flight. Unit tests: all pass (the recording-format and telemetry-graphs tests time out only under full-suite load and pass alone). Regression: only the known scenario/gust.finalAltitudeErrorM difference at about 1e-15. The full e2e first found every new flight ending at 0.001 s on the voltage cut-off: the AM32 boost acted on a motor at rest. It now acts only on a running or stalled motor, as AM32 does. Real crashes ([damage sources](validation/damage-sources.md)): the simulated impulse matches Mili et al.'s bench tests within 0.25 sd (DJI Avata) and 1.5 % (three others) at restitution 0.5, which the paper does not give; the damage model's half-sine peak force misses their measured peaks by up to 5 sd.
+
+Still open. The engine step with damage on costs 26 to 35 % more than with it off, above the plan's 10 % target, though live flight is unaffected. The peak-force model's miss against the bench tests. The estimates still in use are the attachment holding forces, the LiPo crush force, and the AM32 boost and desync values.
+
+## 2026-12-11 — Accessibility fixes
+
+The [accessibility audit](../.ui-design/audits/full-app_20261211_020748.md) checked the app against WCAG 2.1 AA. This branch fixes all ten of its issues.
+
+- Saving is announced to screen readers: "All changes saved" politely, "Could not save" and "Changed elsewhere" at once. The Projects note stays mounted, so export and import are announced too.
+- Subtle text is brighter (`fg-subtle` 0.61 to 0.65) and reaches 5.0:1 on hovered rows, up from 4.28:1.
+- The workshop's resize handles have names and a wider focus bar. Help buttons are 24 px.
+- Headings no longer skip levels on the flight page.
+- The Electrical Designer has an "Add a wire" section, so a single wire can be made from the keyboard. Power-cable rows in the calculations are buttons.
+- Form fields have a `field-line` border token at 3:1 or more. Checkbox labels are at least 24 px tall.
+- The window title names the page and project, for example "Title quad · Drone Workshop · Blaze UAV".
+- Settings › Keyboard can turn off the workshop's letter and digit shortcuts (WCAG 2.1.4). They stay on by default.
+
+Checks on 2026-12-11. Typecheck clean. Lint: the same 25 errors in the guide's PDF and video scripts. Unit 1068 of 1070: `ipc.test.ts` (request channels) fails as before, and `recording-format` timed out under load and passes on its own. e2e: 85 passed, 4 skipped, none failed, including the new `titles`, `shortcuts-setting` and keyboard-wire tests. The audit's runtime scan is clean on all 19 views.
+
 ## 2026-12-11 — UI review fixes
 
 The [UI review](../.ui-design/reviews/full-ui_20261210_174500.md) found 8 major and several minor issues. This branch fixes the 8 major issues and minor issues 9, 10 and 12, following the [plan](plans/ui-review-fixes.md).
@@ -15,6 +48,25 @@ The [UI review](../.ui-design/reviews/full-ui_20261210_174500.md) found 8 major 
 Checks on 2026-12-11. Typecheck clean. Lint: 25 errors, all in the guide's PDF and video scripts, as before. Unit 1023 of 1027: `ipc.test.ts` (request channels) fails as it did before, and the 3 recording-format and scenario-protocol tests that time out under load pass when run alone (36 of 36). E2E 79 passed, 4 skipped, 1 failed: `parts.spec.ts` fails under load because an Escape key press is sometimes lost. It also fails at `043d173` (1 of 16 runs under load). Link check: 2 old line links to `WorkshopPage.tsx` point past the end of the file, also before this branch. [Parts spec](../tests/e2e/parts.spec.ts#L100-L106)
 
 Not changed here: Issue 11 (leaving a running flight), the other minor issues and suggestions, and unsaved tuning when the app quits. The guide's PDF, video and screenshots were not rebuilt.
+## 2026-12-11 — Two-plate frame, electronics models and 3D wiring
+
+Uncommitted on `agy/electronics-models`, awaiting review.
+
+- **Frame.** New frames clamp the arms between two 2 mm centre plates. Parts can mount on the top plate, under the bottom plate or on an arm. The 15-inch preset carries four separate 45 A ESCs on its arms. [Frame geometry](../src/three/frame-geometry.ts)
+- **Collision hulls.** A model's hull bounds no longer lose precision when converted to 32-bit floats. [Hull](../electron/main/assets/gltf.ts)
+- **Receiver.** The presets carry a RadioMaster RP3 on TELEM2.
+- **Models.** Sculta models for the Pixhawk 6C, M10 GPS, T-Motor 13 and 15-inch propellers, both Tekko32 ESCs and the Tattu 5200 pack. The Pixhawk and GPS are looks-only, by agreement. Every other model's calculated mass is within 10 % of the stated mass: propellers +3.6 % and +2.2 %, ESCs −0.7 % and −0.6 %, Tattu −8.7 %. Propellers keep their swept disc. [Catalog rules](../src/three/catalog/README.md)
+- **Wiring.** Wires drawn in the Electrical Designer show in the workshop. They follow the plates and arms, with plugs seated and phase wires soldered. In the calculations, a wire without an entered length uses its routed length. Routing has a fixed search budget per wire: a 100-wire drone routes in about 95 ms (it took 28 s) and the Electrical page no longer waits for it. [Routes](../src/features/workshop/wire-routes.ts)
+- **Motor leads.** A motor can state the mass of its leads. The presets set 18 g on the MN3110. That mass lies along the routed leads, not at the motor, which lowers the presets' roll, pitch and yaw inertia by 4–9 %. Hover throttle is unchanged. [Mass](../src/domain/mass.ts)
+- **Balance.** The presets move the battery until the centre of mass is centred to within 10⁻¹² m. One move was no longer enough, because the cables move with the battery.
+- **Weighing.** A [weighing sheet](guide/weighing.md) lists the parts to weigh and how to enter the results.
+
+Checks: unit 1,148 of 1,153 (IPC channel list, two recording tests that time out only under full load). E2E 70 of 72 (the two live-flight failures that were already open). Regression fails only on the known `gust.finalAltitudeErrorM` difference at the 15th decimal place. Flight performance passes, with hover stick response at 49.7 ms p95.
+
+- **More models.** The PM02, PM06 and SiK radio are looks-only, by agreement: their stated mass includes leads or an antenna outside the stated size. The Gens ace 3600 model is within 10 % (282 g against 312 g).
+- **Gens ace 3600.** Its stated mass is now 312 g (was 215 g), from the maker's product description; its specifications table says 215 g, which is too light for a pack of its size. Library seed 9 updates existing databases. The 13-inch light preset rises from 1,090.5 g to 1,187.5 g and its predicted hover throttle from 50.3 % to 53.1 %. Propeller inertia stays on the APC-based estimates.
+
+Still open. The battery XT60 sits on the pack's side rather than its end, and the two ESCs' and the SiK radio's connector positions differ from the real parts. Propellers never break: a strike or damage model would be new work.
 
 ## 2026-12-10 — Catalog models and realistic inertia
 

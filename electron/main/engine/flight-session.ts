@@ -92,6 +92,7 @@ export async function flightStep(engine: EngineForFlight, payload: unknown, reco
     const data = await run.trackStep(engine.stepFlightSession(parsed.data, run.captureStep))
     run.update(data.diagnostic.state.timeS, data.stateHash)
     run.append(data.samples?.rows)
+    run.appendDamage(data.diagnostic.state.timeS, data.damage, data.detached)
     if (data.endReason) void run.finish('completed', data.endReason)
     if (!run.live) delete data.samples
     return { ok: true, data: run.reply(data) }

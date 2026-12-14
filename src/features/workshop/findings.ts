@@ -55,9 +55,8 @@ function computeFindings(
   const parts = wiringParts(doc, geo, components)
   const wires = doc.wires ?? []
   const assembly = runChecks({ ...checkInput(doc, geo, components), escOfMotor: escOfMotor(parts, wires) })
-  // The CoM depends only on positions and masses, so model bounds are not needed here.
   // A bare frame has nothing to balance yet, so the hover check starts with the first part.
-  const { mp, motors, hover } = massState(doc, geo, components)
+  const { mp, motors, hover } = massState(doc, geo, components, assets)
   const mass = doc.parts.length > 0 ? massFindings(mp, motors, hover, balanceTolerance) : []
   const interference = assemblyInterferenceFindings(doc, geo, components, assets)
   return [...assembly, ...wiringFindings(parts, wires), ...mass, ...interference].sort((a, b) => ORDER[a.severity] - ORDER[b.severity])

@@ -10,6 +10,7 @@
  * we do not trust blindly).
  */
 import { z } from 'zod'
+import { contactEventSchema, damageConfigSchema, damageEventSchema, detachedPoseSchema } from '../../ipc/schemas'
 import { ISA_MAX_ALTITUDE_M, ISA_MIN_ALTITUDE_M } from '../../../src/domain/atmosphere'
 import type { SimFlightEnvironment } from '../../../src/domain/environment'
 import { validGyroFilterHz, type SensorPayload } from '../../../src/domain/sensors'
@@ -360,7 +361,7 @@ export const SimRunResultSchema = z.strictObject({
   state: SimStateSchema,
   stateHash: z.string().regex(/^[0-9a-f]{16}$/),
   /** Which part touched what, and when (s); `endS` null = still touching at the end. */
-  contacts: z.array(z.strictObject({ partId: z.string(), with: z.string(), startS: num, endS: num.nullable() })),
+  contacts: z.array(contactEventSchema),
   contactsDropped: z.number().int().nonnegative(),
   /** With propulsion (4.6): each motor at the end of the run. */
   motors: z
@@ -462,6 +463,7 @@ const telemetryColumnsMatch = ({ channels, samples }: {
 export const FlightSessionStartParamsSchema = z.strictObject({
   environment: EnvironmentSchema,
   ...flightEnvironmentShape,
+  damage: damageConfigSchema.nullable().optional(),
   /** Body origin at the start, world frame. */
   startPositionM: vec3.optional(),
   startClearanceM: StartClearanceSchema.optional(),
@@ -575,13 +577,21 @@ export const FlightSessionStartResultSchema = z.strictObject({
 )
 export type FlightSessionStartResult = z.infer<typeof FlightSessionStartResultSchema>
 
+const damageResultShape = {
+  // Run bounds from the collision-damage plan's fixed interfaces.
+  damage: z.array(damageEventSchema).max(256).optional(),
+  damageDropped: z.int().nonnegative().optional(),
+  detached: z.array(detachedPoseSchema).max(16).optional(),
+}
+
 export const FlightSessionStepResultSchema = z.strictObject({
   /** Fewer than asked only when the cut-off ended the run (an ended run runs none). */
   stepsRun: z.number().int().nonnegative(),
   diagnostic: FlightDiagnosticSchema,
   /** Contacts whose start or end time falls in the steps just run (an event can repeat across requests). */
-  contacts: z.array(z.strictObject({ partId: z.string(), with: z.string(), startS: num, endS: num.nullable() })),
+  contacts: z.array(contactEventSchema),
   contactsDropped: z.number().int().nonnegative(),
+  ...damageResultShape,
   endReason: cutoffReason.nullable(),
   stateHash: z.string().regex(/^[0-9a-f]{16}$/),
   samples: telemetrySamples.optional(),
@@ -685,6 +695,7 @@ export const ScenarioConfigSchema = z.strictObject({
   thrustModelFactor: mixerShape.thrustModelFactor,
   environment: EnvironmentSchema.optional(),
   ...flightEnvironmentShape,
+  damage: damageConfigSchema.nullable().optional(),
   /** With an environment: the body origin at the start, world frame. */
   startPositionM: vec3.optional(),
   startClearanceM: StartClearanceSchema.optional(),
@@ -752,6 +763,7 @@ export const ScenarioRunResultSchema = z.strictObject({
   /** The report's `finalStateHash`. */
   stateHash: z.string().regex(/^[0-9a-f]{16}$/),
   ...telemetryRecordingShape,
+  ...damageResultShape,
 }).refine(telemetryColumnsMatch, 'telemetry rows match the declared channels')
 export type ScenarioRunResult = z.infer<typeof ScenarioRunResultSchema>
 

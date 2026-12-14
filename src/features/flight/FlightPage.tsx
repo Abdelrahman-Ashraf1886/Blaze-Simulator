@@ -23,7 +23,8 @@ import { NO_DEVICES, type DeviceHandle } from '../input/gamepads'
 import { LIVE_CAPACITY, LIVE_WINDOW_S } from '../telemetry/LiveGraphs'
 import { useLiveTelemetry } from '../telemetry/use-live-telemetry'
 import { endReason } from './DebugPanel'
-import { EngineFlightSource, idleFrame } from './EngineFlightSource'
+import { partNameMap } from './damage-notes'
+import { damageForFlight, EngineFlightSource, idleFrame } from './EngineFlightSource'
 import { FlightProject, type FlightBuild } from './FlightProject'
 import { FlightToolbar, FlightRunStrip } from './FlightToolbar'
 import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type FlightPanelTab } from './FlightSidePanel'
@@ -281,8 +282,10 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     setSamplesEnabled(recordRuns || liveOpen.current)
     setRunSensorMode(conditions.sensors?.mode)
     liveTelemetry.reset()
+    const damage = damageForFlight(doc, geo, components, assets)
     const next = new EngineFlightSource(getApi().engine, {
       ...gate.input, ...tuning.session,
+      ...(damage === undefined ? {} : { damage }),
       ...(recordRuns ? { recording: { projectId: project.id, title: 'Flight Simulator' } } : {}),
     }, {
       liveTelemetry: { ...liveTelemetry, isOpen: () => liveOpen.current },
@@ -382,9 +385,11 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
       setHeldHeading(headingHold.current.headingRad)
       return mapSticks(keys.current, headingHold.current.headingRad)
     })
+    if (conditions.damage === false) setConditions('Reset damage for next flight', { damage: true })
     sticksRegion.current?.focus()
   }
   const findings = useMemo(() => runChecks(checkInput(doc, geo, components)), [doc, geo, components])
+  const partNames = useMemo(() => partNameMap(doc, geo.arms.length), [doc, geo.arms.length])
   const thrust = useMemo(() => assemblyThrust(doc, geo, components, mass, conditions).indicator, [doc, geo, components, mass, conditions])
   const indicators = {
     'Unbalanced mass': massIndicator(mass, tolerance),
@@ -394,7 +399,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     'Instability': instabilityIndicator(history),
   }
   const externalActions = () => flightExternalActions({
-    projectId: project.id, doc, geo, payload, gate, worldId, aircraftMesh, autopilotSensors, exporting: exportPending, startingSitl,
+    projectId: project.id, doc, geo, components, assets, payload, gate, worldId, aircraftMesh, autopilotSensors, exporting: exportPending, startingSitl,
     ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
     setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError,
   })
@@ -495,7 +500,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             onSensorChange: (key, checked) => setAutopilotSensorOverrides((previous) => ({ ...previous, [key]: checked })) }}
           recording={{ enabled: recordRuns, runBytes, totalBytes, graphs: { source: liveTelemetry.source, needsNewFlight: running && !samplesEnabled },
             onChange: (enabled) => { writeRecordRuns(enabled); setRecordRuns(enabled) } }}
-          debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode) }}
+          debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode), partNames }}
+          partNames={partNames}
           alerts={{ engineBlock, landingWarning, startingSitl, sitlError, localUnrealError, recordingError, exportError, tuningError, runSensorMode,
             loadingTuning: tuning === null, unsupported: tuning?.unsupported,
             onRetryTuning: () => { setTuningError(null); setTuningAttempt(tuningAttempt + 1) } }} />

@@ -32,7 +32,7 @@
  */
 
 import type { Finding } from './checks'
-import type { CollisionShape, Quat, Vec3 } from './mass'
+import type { BodyInput, CollisionShape, Quat, Vec3 } from './mass'
 import { rotationMatrix } from './mass'
 
 /** One collision shape placed in body coordinates. */
@@ -358,11 +358,13 @@ export function penetration(a: CollisionBody, b: CollisionBody): { depthM: numbe
 /**
  * Lowest z of a set of placed shapes (body coordinates): the support point of each shape
  * along −Z. Exact for boxes, cylinders and hulls. Used to release a drop test from a
- * stated clearance above the ground.
+ * stated clearance above the ground. Mass-only bodies do not contribute support.
  */
-export function lowestPoint(bodies: readonly Pick<CollisionBody, 'shape' | 'position' | 'quaternion'>[]): number {
+export function lowestPoint(bodies: readonly Pick<BodyInput, 'shape' | 'position' | 'quaternion' | 'massOnlyFor'>[]): number {
   let low = Infinity
-  for (const b of bodies) low = Math.min(low, place(b as CollisionBody).support([0, 0, -1])[2])
+  for (const b of bodies) {
+    if (b.massOnlyFor === undefined) low = Math.min(low, place(b as CollisionBody).support([0, 0, -1])[2])
+  }
   return low
 }
 

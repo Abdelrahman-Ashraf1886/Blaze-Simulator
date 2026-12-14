@@ -15,6 +15,7 @@ use crate::protocol::{parse_sensors, present, ControllerRequest, ErrorCode, Flig
 use engine_core::aero::BodyDrag;
 use engine_core::auto_modes::ReturnParams;
 use engine_core::closed_loop::{ClosedLoop, ControlDiagnostic};
+use engine_core::damage::DamageConfig;
 use engine_core::flight::{BatteryReading, Cutoff, EndReason, Flight, MotorReading, RotorGroundEffect, StepLoads};
 use engine_core::flight_loop::FlightLoop;
 use engine_core::flight_modes::FlightCommand;
@@ -86,6 +87,8 @@ struct StartParams {
     #[serde(default, deserialize_with = "present")]
     sample_every_steps: Option<SampleEverySteps>,
     sensors: Option<Value>,
+    #[serde(default)]
+    damage: Option<DamageConfig>,
 }
 
 #[derive(Deserialize)]
@@ -360,6 +363,11 @@ fn build_plant(
     if let Err(e) = flight.set_cutoff(cutoff) {
         return bad(format!("cutoff: {e}"));
     }
+    if let Some(damage) = &p.damage {
+        if let Err(e) = flight.set_damage(damage.clone()) {
+            return bad(format!("damage: {e}"));
+        }
+    }
     Ok((sim, flight, rho))
 }
 
@@ -491,7 +499,7 @@ pub fn step(id: u64, mut params: Map<String, Value>, line: String, slot: &mut Op
     let contacts: Vec<_> = all.into_iter().filter(|c| within(c.start_s) || c.end_s.is_some_and(within)).collect();
     let hash = session.sim.state_hash_with(&session.controller.hash_words());
     let hash = session.sampling.as_ref().map_or(hash, |sampling| sampling.extend_hash(hash));
-    let result = json!({
+    let mut result = json!({
         "stepsRun": ran,
         "diagnostic": diagnostic(session),
         "contacts": contacts,
@@ -499,6 +507,15 @@ pub fn step(id: u64, mut params: Map<String, Value>, line: String, slot: &mut Op
         "endReason": end_reason(session),
         "stateHash": hash_hex(hash),
     });
+    let flight = session.controller.flight();
+    if flight.has_damage() {
+        let damage: Vec<_> = flight.damage_events().iter().filter(|e| within(e.time_s)).collect();
+        if let Some(obj) = result.as_object_mut() {
+            obj.insert("damage".into(), json!(damage));
+            obj.insert("damageDropped".into(), json!(flight.damage_dropped()));
+            obj.insert("detached".into(), json!(session.sim.detached_poses()));
+        }
+    }
     if session.sampling.as_ref().is_some_and(Sampling::recording) {
         sampled_result(id, result, None, samples)
     } else {
@@ -557,5 +574,76 @@ mod tests {
         assert!(loads_are_finite(&loads));
         loads.ground_effect_added_thrust_n = f64::INFINITY;
         assert!(!loads_are_finite(&loads));
+    }
+
+    #[test]
+    fn damage_absent_or_null_omits_damage_keys_and_preserves_step_output() {
+        let vehicle = Vehicle::from_json(json!({
+            "version": 1,
+            "parts": [{
+                "partId": "body", "massKg": 1.0, "com": [0.0, 0.0, 0.0],
+                "inertia": [0.01, 0.01, 0.015, 0.0, 0.0, 0.0],
+                "pose": { "position": [0.0, 0.0, 0.0], "quaternion": [0.0, 0.0, 0.0, 1.0] },
+                "shape": { "type": "box", "halfExtents": [0.05, 0.05, 0.02] }
+            }],
+            "motors": [
+                { "partId": "m1", "position": [0.15, -0.15, 0.0], "thrustAxis": [0.0, 0.0, 1.0], "spin": "ccw" },
+                { "partId": "m2", "position": [-0.15, 0.15, 0.0], "thrustAxis": [0.0, 0.0, 1.0], "spin": "ccw" },
+                { "partId": "m3", "position": [0.15, 0.15, 0.0], "thrustAxis": [0.0, 0.0, 1.0], "spin": "cw" },
+                { "partId": "m4", "position": [-0.15, -0.15, 0.0], "thrustAxis": [0.0, 0.0, 1.0], "spin": "cw" }
+            ],
+            "totalMassKg": 1.0, "com": [0.0, 0.0, 0.0],
+            "inertia": [0.01, 0.01, 0.015, 0.0, 0.0, 0.0], "missingMass": []
+        })).unwrap();
+        let motor = |id: &str| json!({
+            "partId": id, "kvRadPerSV": 100.0, "resistanceOhm": 0.1, "noLoadCurrentA": 0.5,
+            "thrustCoefNs2": 2e-5, "torqueCoefNms2": 1e-7, "inertiaKgM2": 2e-5, "referenceDensityKgM3": 1.225
+        });
+        let propulsion = Propulsion::from_json(json!({
+            "version": 1,
+            "motors": [motor("m1"), motor("m2"), motor("m3"), motor("m4")],
+            "battery": { "openCircuitVoltageV": 10.0, "internalResistanceOhm": 0.01, "capacityC": 18720.0 }
+        }), &vehicle.definition).unwrap();
+
+        let run_case = |damage_field: Option<Value>| -> String {
+            let mut start_obj = json!({
+                "id": 1,
+                "environment": { "ground": null, "obstacles": [] },
+                "airDensityKgM3": 1.225,
+                "cutoff": { "type": "voltageV", "value": 6.0 }
+            });
+            if let Some(d) = damage_field {
+                start_obj.as_object_mut().unwrap().insert("damage".into(), d);
+            }
+            let mut slot = None;
+            let r = start(
+                1,
+                start_obj.as_object().unwrap().clone(),
+                start_obj.to_string(),
+                &mut slot,
+                Some(&vehicle),
+                Some(&propulsion),
+                None,
+            );
+            let start_v: Value = serde_json::from_str(&r.into_line()).unwrap();
+            assert_eq!(start_v["ok"], json!(true));
+            let step_obj = json!({ "id": 2, "steps": 10, "setpoint": { "altitudeM": 0.0 } });
+            step(2, step_obj.as_object().unwrap().clone(), step_obj.to_string(), &mut slot).into_line()
+        };
+
+        let absent_line = run_case(None);
+        let null_line = run_case(Some(Value::Null));
+        assert_eq!(absent_line, null_line);
+        let absent_v: Value = serde_json::from_str(&absent_line).unwrap();
+        assert!(absent_v["result"].get("damage").is_none());
+        assert!(absent_v["result"].get("damageDropped").is_none());
+        assert!(absent_v["result"].get("detached").is_none());
+
+        let on_line = run_case(Some(json!({ "propellers": [], "arms": [], "parts": [], "escs": [] })));
+        let on_v: Value = serde_json::from_str(&on_line).unwrap();
+        assert_eq!(on_v["result"]["damage"], json!([]));
+        assert_eq!(on_v["result"]["damageDropped"], json!(0));
+        assert_eq!(on_v["result"]["detached"], json!([]));
+        assert_eq!(on_v["result"]["stateHash"], absent_v["result"]["stateHash"]);
     }
 }

@@ -198,7 +198,7 @@ function MassSection({ a, follow }: { a: Analysis; follow: (l: Target) => void }
       {mp.com && a.comOffsetM !== null ? (
         <Readouts>
           {(['X', 'Y', 'Z'] as const).map((axis, i) => (
-            <Readout key={axis} label={axis} value={<span data-testid={`analysis-com-${axis.toLowerCase()}`}>{mm(mp.com![i]!)}</span>} unit="mm" title="CoM = Σ mᵢ rᵢ / Σ mᵢ, body axes (X forward, Y left, Z up), origin at the frame centre, bottom of the centre plate" />
+            <Readout key={axis} label={axis} value={<span data-testid={`analysis-com-${axis.toLowerCase()}`}>{mm(mp.com![i]!)}</span>} unit="mm" title="CoM = Σ mᵢ rᵢ / Σ mᵢ, body axes (X forward, Y left, Z up), origin at the frame centre, bottom of the arms (the top of the bottom plate on a two-plate frame)" />
           ))}
           <Readout label="Horizontal offset" value={<span data-testid="analysis-com-offset">{mm(a.comOffsetM)}</span>} unit="mm" title="Distance from the frame's vertical axis: √(X² + Y²) (horizontalOffset)" />
         </Readouts>

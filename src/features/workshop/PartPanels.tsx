@@ -17,15 +17,18 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import {
   CAMERA_FOV_DEG,
   MODEL_UNITS,
+  PART_ATTACHMENTS,
   PART_KINDS,
   type AssemblyDocument,
   type AssemblyPart,
+  type PartAttachment,
   type PartKind,
   type PartShape,
+  type ValueSource,
 } from '../../../electron/ipc/contract'
 import { NumberField, numberParser } from '@/components/number-field'
 import { Section } from '@/components/section'
@@ -46,6 +49,7 @@ import {
   subtreeIds,
   toEulerDeg,
   updatePart,
+  type AssetBounds,
   type AttachTarget,
 } from './assembly-ops'
 import { useAssembly } from './assembly-store'
@@ -76,6 +80,8 @@ import { addPlaced, attachPlaced, editSize } from './place-actions'
 export { useComponentIndex }
 const shapeOfFor = (components: ComponentIndex) => (p: AssemblyPart) => effectiveShape(p, components)
 import { InertiaEditor } from './InertiaEditor'
+import { damageConfig } from './damage-input'
+import { partCrashSurvival, VALUE_SOURCE_LABELS } from '../flight/damage-notes'
 import { useWorkshopView, type Selection } from './view-store'
 
 const KIND_ICON: Record<PartKind, LucideIcon> = {
@@ -92,6 +98,14 @@ const KIND_ICON: Record<PartKind, LucideIcon> = {
   custom: Box,
 }
 
+const ATTACHMENT_LABELS: Record<PartAttachment, string> = {
+  screws: 'Screws',
+  standoffs: 'Standoffs',
+  strap: 'Hook-and-loop strap',
+  tape: 'Double-sided foam tape',
+  pressFit: 'Press-fit',
+}
+
 const edit = (label: string, recipe: (d: AssemblyDocument) => AssemblyDocument) =>
   useAssembly.getState().edit(label, recipe)
 
@@ -105,7 +119,7 @@ export function targetFor(selection: Selection): AttachTarget {
 function mountLabel(geo: FrameGeometry, id: string): string {
   const m = geo.motors.find((x) => x.id === id)
   if (m) return `Motor ${m.number} mount`
-  return geo.plates.find((p) => p.id === id)?.name ?? id
+  return geo.plates.find((p) => p.id === id)?.name ?? geo.armMounts.find((a) => a.id === id)?.name ?? id
 }
 
 function targetLabel(geo: FrameGeometry, doc: AssemblyDocument, t: AttachTarget): string {
@@ -189,7 +203,7 @@ export function AssemblyTree({ doc, geo }: { doc: AssemblyDocument; geo: FrameGe
   if (doc.parts.length === 0) {
     return <p className="border-t border-line py-3 text-label text-fg-subtle">No parts yet.</p>
   }
-  const mountIds = new Set([...geo.motors.map((m) => m.id), ...geo.plates.map((p) => p.id)])
+  const mountIds = new Set([...geo.motors.map((m) => m.id), ...geo.plates.map((p) => p.id), ...geo.armMounts.map((a) => a.id)])
   const childrenOf = (parentId: string) => doc.parts.filter((p) => p.parentId === parentId)
   // Roots of one mount group, or (mountId = null) the free parts.
   const roots = (mountId: string | null) =>
@@ -220,6 +234,7 @@ export function AssemblyTree({ doc, geo }: { doc: AssemblyDocument; geo: FrameGe
   const groups = [
     ...geo.motors.map((m) => ({ id: m.id, label: `Motor ${m.number} · ${m.name}` })),
     ...geo.plates.map((p) => ({ id: p.id, label: p.name })),
+    ...geo.armMounts.map((a) => ({ id: a.id, label: a.name })),
   ]
   return (
     <div className="border-t border-line pt-1" data-testid="assembly-tree">
@@ -268,7 +283,7 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
   const mass = effectiveMass(part, components)
   const shapeOf = shapeOfFor(components)
   const set = (label: string, patch: Partial<AssemblyPart>) => edit(label, (d) => updatePart(d, id, patch))
-  const isMount = (m: string | null) => !!m && (geo.motors.some((x) => x.id === m) || geo.plates.some((x) => x.id === m))
+  const isMount = (m: string | null) => !!m && (geo.motors.some((x) => x.id === m) || geo.plates.some((x) => x.id === m) || geo.armMounts.some((x) => x.id === m))
   const attachedTo = part.parentId !== null ? `part:${part.parentId}` : isMount(part.mountId) ? `mount:${part.mountId}` : 'none'
   const relativeTo =
     attachedTo === 'none'
@@ -344,6 +359,11 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
                 {geo.plates.map((p) => (
                   <option key={p.id} value={`mount:${p.id}`}>
                     {p.name}
+                  </option>
+                ))}
+                {geo.armMounts.map((a) => (
+                  <option key={a.id} value={`mount:${a.id}`}>
+                    {a.name}
                   </option>
                 ))}
               </optgroup>
@@ -448,6 +468,49 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
         </div>
       </Section>
 
+      {part.kind !== 'motor' && part.kind !== 'propeller' && (
+        <Section title="Attachment" collapsible persistKey="workshop.inspector.attachment" className="mt-2">
+          <div className="border-t border-line">
+            <Row label="Attachment">
+              <Select
+                id="part-attachment"
+                aria-label="Attachment"
+                data-testid="part-attachment"
+                value={part.attachment ?? ''}
+                onChange={(e) => {
+                  const v = e.target.value as PartAttachment | ''
+                  const attachment = v || undefined
+                  set(attachment ? `Set ${part.name} attachment` : `Clear ${part.name} attachment`, { attachment })
+                }}
+                className="w-[150px]"
+              >
+                <option value="">Default for kind</option>
+                {PART_ATTACHMENTS.map((a) => (
+                  <option key={a} value={a}>
+                    {ATTACHMENT_LABELS[a]}
+                  </option>
+                ))}
+              </Select>
+            </Row>
+            <NumberField
+              key={`fasteners:${part.fasteners ?? 'none'}`}
+              id="part-fasteners"
+              label="Fasteners"
+              initial={part.fasteners === undefined ? '' : String(part.fasteners)}
+              placeholder="Default"
+              parse={(text) => {
+                if (text.trim() === '') return { ok: true, value: undefined }
+                const value = Number(text.trim())
+                return Number.isInteger(value) && value >= 1 && value <= 32
+                  ? { ok: true, value }
+                  : { ok: false, message: 'Enter a whole number from 1 to 32' }
+              }}
+              onCommit={(fasteners) => set(fasteners === undefined ? `Clear ${part.name} fasteners` : `Set ${part.name} fasteners`, { fasteners })}
+            />
+          </div>
+        </Section>
+      )}
+
       <Section title="Mass" collapsible persistKey="workshop.inspector.mass" className="mt-2">
         <div className="border-t border-line">
           {mass?.from === 'component' && linked && mass.spec ? (
@@ -485,6 +548,8 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
       {part.componentId && components[part.componentId] && (
         <LinkedSpecs part={part} component={components[part.componentId]!} set={set} />
       )}
+
+      <CrashSurvival doc={doc} geo={geo} part={part} components={components} assets={assets} />
 
       <Section title="Inertia" collapsible persistKey="workshop.inspector.inertia" className="mt-2">
         <InertiaEditor part={part} components={components} />
@@ -850,7 +915,7 @@ function NameField({ part }: { part: AssemblyPart }) {
           }}
           className={cn(
             'h-7 w-[150px] min-w-0 rounded-[var(--radius-sm)] border bg-chrome px-2 text-label text-fg outline-none focus:border-accent',
-            error ? 'border-fault' : 'border-line-strong',
+            error ? 'border-fault' : 'border-field-line',
           )}
         />
       </div>
@@ -876,6 +941,95 @@ const LAYER_LABELS: Record<SpecLayer, string> = {
   instance: 'Override on this part',
   catalog: 'Library gap-fill',
   manufacturer: 'Component',
+}
+
+const SOURCE_CLASS_TONE: Record<ValueSource, string> = {
+  measured: 'border-ok/40 text-ok',
+  stated: 'border-line-strong text-fg-muted',
+  calculated: 'border-accent/40 text-accent',
+  estimate: 'border-warn/40 text-warn',
+}
+
+function CrashSurvival({
+  doc,
+  geo,
+  part,
+  components,
+  assets,
+}: {
+  doc: AssemblyDocument
+  geo: FrameGeometry
+  part: AssemblyPart
+  components: ComponentIndex
+  assets: AssetBounds
+}) {
+  const { config } = useMemo(() => damageConfig(doc, geo, components, assets), [doc, geo, components, assets])
+  const motorIndex = useMemo(() => {
+    if (part.kind !== 'motor' || part.parentId !== null || !part.mountId) return undefined
+    const idx = geo.motors.findIndex((m) => m.id === part.mountId)
+    return idx >= 0 ? idx : undefined
+  }, [part.kind, part.parentId, part.mountId, geo.motors])
+  const escIndex = useMemo(() => {
+    if (part.kind !== 'esc' || !part.mountId?.startsWith('arm-')) return undefined
+    const n = Number(part.mountId.slice(4))
+    return Number.isInteger(n) && n >= 1 ? n - 1 : undefined
+  }, [part.kind, part.mountId])
+  const limits = useMemo(
+    () => partCrashSurvival(part, config, { motorIndex, escIndex }),
+    [part, config, motorIndex, escIndex],
+  )
+  if (limits.length === 0) return null
+  const estimateCount = limits.filter((l) => l.source === 'estimate').length
+  const summary = estimateCount > 0
+    ? `${estimateCount} estimate${estimateCount === 1 ? '' : 's'}`
+    : `${limits.length} limit${limits.length === 1 ? '' : 's'}`
+  return (
+    <Section
+      title="Crash survival"
+      collapsible
+      persistKey="workshop.inspector.crash-survival"
+      className="mt-2"
+      testId="part-crash-survival"
+      summary={<span className={estimateCount > 0 ? 'text-warn' : 'text-fg-muted'}>{summary}</span>}
+      actions={
+        <HelpTip topic="Crash survival">
+          Thresholds sent to the damage model for this part, with each value&apos;s source class (measured, stated, calculated or estimate).
+        </HelpTip>
+      }
+    >
+      <div className="border-t border-line">
+        {limits.map((limit) => (
+          <div key={limit.id} className="border-b border-line/60 py-1.5" data-testid={`crash-limit-${limit.id}`} data-source={limit.source}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-label text-fg-muted">{limit.label}</span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <span className="num text-label text-fg">{limit.value}</span>
+                <span className={cn('rounded-[2px] border px-1 py-px text-caption', SOURCE_CLASS_TONE[limit.source])}>
+                  {VALUE_SOURCE_LABELS[limit.source]}
+                </span>
+                <SourceTip field={limit.label}>
+                  <p>Source class: {VALUE_SOURCE_LABELS[limit.source]}</p>
+                  {limit.range && <p className="num">Range: {limit.range}</p>}
+                  <p>{limit.note}</p>
+                </SourceTip>
+              </div>
+            </div>
+            {limit.range && <p className="num text-right text-caption text-fg-subtle">Range {limit.range}</p>}
+          </div>
+        ))}
+        {(part.kind === 'propeller' || part.kind === 'esc') && (
+          <p className="pt-1.5 text-caption text-fg-subtle">
+            Override strength or ESC values in Specifications above, or in the Components library, to enter measured values.
+          </p>
+        )}
+        {part.kind !== 'motor' && part.kind !== 'propeller' && part.kind !== 'esc' && (
+          <p className="pt-1.5 text-caption text-fg-subtle">
+            Change Attachment and Fasteners above to update loosening and detachment limits.
+          </p>
+        )}
+      </div>
+    </Section>
+  )
 }
 
 /**

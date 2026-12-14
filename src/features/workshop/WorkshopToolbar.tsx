@@ -1,6 +1,6 @@
 import * as Popover from '@radix-ui/react-popover'
 import {
-  Camera, Expand, Grid3x3, Magnet, Maximize, Maximize2, Minimize2, Move3d,
+  Cable, Camera, Crosshair, Expand, Grid3x3, Magnet, Maximize, Maximize2, Minimize2, Move3d,
   PanelLeft, PanelRight, Redo2, Rotate3d, Ruler, Scaling, Undo2, type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { VIEW_LABELS, type ViewPreset } from '@/three/views'
 import { useAssembly } from './assembly-store'
 import { SNAP_MM, useWorkshopView } from './view-store'
+import { useDocumentTitle } from '@/lib/use-document-title'
 
 export const PRESETS: ViewPreset[] = ['top', 'front', 'right', 'iso']
 
@@ -42,6 +43,7 @@ export function WorkshopToolbar({ project, leftOpen, rightOpen, toggleLeft, togg
   toggleRight: () => void
   saveImage: () => void
 }) {
+  useDocumentTitle(`${project.name} · Drone Workshop`)
   const view = useWorkshopView()
   const undo = useAssembly((s) => s.past.at(-1)?.label)
   const redo = useAssembly((s) => s.future[0]?.label)
@@ -117,6 +119,8 @@ export function WorkshopToolbar({ project, leftOpen, rightOpen, toggleLeft, togg
           <div className="mr-1 hidden gap-1 @min-[760px]:flex">{views}</div>
           <ToolbarAction label={view.exploded ? 'Exploded view on: display only, gizmo off (X)' : 'Exploded view (X)'}
             icon={Expand} pressed={view.exploded} onClick={() => view.setExploded(!view.exploded)} />
+          <ToolbarAction label="Centre of mass marker (C)" icon={Crosshair} pressed={view.showCom} onClick={() => view.setShowCom(!view.showCom)} />
+          <ToolbarAction label="Wires" icon={Cable} pressed={view.showWires} onClick={() => view.setShowWires(!view.showWires)} />
           <ToolbarAction label={view.selection?.kind === 'part' ? 'Fit selected part (F)' : 'Fit view (F)'} icon={Maximize} onClick={view.fit} />
           <div className="hidden @min-[960px]:flex"><ToolbarAction {...fullscreen} /></div>
         </ToolbarGroup>

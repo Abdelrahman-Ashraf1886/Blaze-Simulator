@@ -107,11 +107,12 @@ const q = (key: string, label: string, dimension: Dimension, unit: Unit, help?: 
 })
 const int = (key: string, label: string, min: number, max: number, help?: string): FieldDef => ({ key, label, kind: 'integer', min, max, help })
 const text = (key: string, label: string, help?: string): FieldDef => ({ key, label, kind: 'text', maxLength: 200, help })
-const choice = (key: string, label: string, options: [string, string][]): FieldDef => ({
+const choice = (key: string, label: string, options: [string, string][], help?: string): FieldDef => ({
   key,
   label,
   kind: 'choice',
   options: options.map(([value, l]) => ({ value, label: l })),
+  help,
 })
 
 const mass = q('mass', 'Mass', 'mass', 'g')
@@ -151,6 +152,7 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
       'τm = J·R/Kt² of the bare motor, as datasheets define it; used when the rotor inertia is not stated',
     ),
     mass,
+    q('leadMass', 'Lead mass', 'mass', 'g', 'Mass of the motor\'s own leads, already included in its mass. When set, that share sits along the routed motor cable instead of at the motor.'),
     q('statorDiameter', 'Stator diameter', 'length', 'mm'),
     q('statorHeight', 'Stator height', 'length', 'mm'),
     q('shaftDiameter', 'Shaft diameter', 'length', 'mm'),
@@ -198,6 +200,34 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
       'Of the whole propeller about its shaft axis. Without it, blades are taken as uniform rods (J = m R²/3), which is probably too high for tapered blades',
     ),
     text('material', 'Material'),
+    q(
+      'flexuralStrength',
+      'Flexural strength',
+      'pressure',
+      'Pa',
+      'Bending failure stress of the blade material. Without it, falls back to the researched CFRP or PA6-GF30 flexural strength for the stated material (or the PA6-GF30 estimate when no material is stated)',
+    ),
+    q(
+      'elasticModulus',
+      'Elastic modulus',
+      'pressure',
+      'Pa',
+      'Flexural modulus of the blade material. Without it, falls back to the researched CFRP or PA6-GF30 flexural modulus for the stated material (or the PA6-GF30 estimate when no material is stated)',
+    ),
+    {
+      key: 'bladeStations',
+      label: 'Blade stations',
+      help: 'Cross-section area, second moment I and section modulus Z along the blade radius for strike bending. Without it, built-in T-Motor and APC multirotor propellers use their researched station tables and other propellers scale the nearest table by diameter as an estimate',
+      kind: 'table',
+      columns: [
+        { key: 'r', label: 'Radius r', kind: 'quantity', dimension: 'length', unit: 'mm' },
+        { key: 'chord', label: 'Chord', kind: 'quantity', dimension: 'length', unit: 'mm' },
+        { key: 'thickness', label: 'Thickness', kind: 'quantity', dimension: 'length', unit: 'mm' },
+        { key: 'area', label: 'Area', kind: 'quantity', dimension: 'area', unit: 'mm²' },
+        { key: 'secondMomentMm4', label: 'Second moment I (mm⁴)', kind: 'quantity', dimension: 'dimensionless', unit: '1' },
+        { key: 'sectionModulusMm3', label: 'Section modulus Z (mm³)', kind: 'quantity', dimension: 'dimensionless', unit: '1' },
+      ],
+    },
     q(
       'referenceDensity',
       'Air density of the performance data',
@@ -262,6 +292,40 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
     q('continuousCurrent', 'Continuous current', 'current', 'A', 'Per motor output'),
     q('burstCurrent', 'Burst current', 'current', 'A', 'Put the duration in the condition'),
     text('protocols', 'Protocols', 'As stated, e.g. "PWM, DShot150/300/600"'),
+    choice(
+      'firmware',
+      'Firmware',
+      [['am32', 'AM32']],
+      'ESC firmware family for rotor stall and desync handling. Without it, falls back to AM32',
+    ),
+    q(
+      'stallSpeed',
+      'Stall protection speed',
+      'angularSpeed',
+      'rpm',
+      'Rotor speed below which stall protection boosts throttle duty. Without it, falls back to 10 % of the motor slot maximum speed (AM32 estimate, 5–25 %)',
+    ),
+    q(
+      'stallBoostMax',
+      'Maximum stall duty boost',
+      'dimensionless',
+      '1',
+      'Largest duty fraction (0 to 1) added by stall protection below the stall speed. Without it, falls back to 0.25 (AM32 estimate, 0.1–0.5)',
+    ),
+    q(
+      'desyncDecelRadPerS2',
+      'Desync deceleration (rad/s²)',
+      'dimensionless',
+      '1',
+      'Rotor deceleration threshold in rad/s² above which commutation loses sync. Without it, falls back to 30,000 rad/s² (estimate, 10,000–100,000 rad/s²)',
+    ),
+    q(
+      'desyncThrottleFactor',
+      'Desync throttle factor',
+      'dimensionless',
+      '1',
+      'Duty multiplier (0 to 1) applied during a desync until the rotor recovers above the stall speed. Without it, falls back to 0.5 (AM32 estimate, 0.25–0.75)',
+    ),
     q('becVoltage', 'BEC voltage', 'voltage', 'V'),
     q('becCurrent', 'BEC current', 'current', 'A'),
     mass,

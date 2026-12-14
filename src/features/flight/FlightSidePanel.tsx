@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TWIN_WORLDS, TWIN_WORLD_IDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { LiveGraphs } from '../telemetry/LiveGraphs'
 import { DebugPanel } from './DebugPanel'
+import { damageNote, damageSeverity } from './damage-notes'
 import { FlightBlockerChecklist, FlightSetup } from './FlightSetup'
 import { PixhawkFirmware } from './PixhawkFirmware'
 import { SensorNotice } from './sensors/SensorSection'
@@ -47,6 +48,7 @@ type SidePanelProps = {
     graphs: ComponentProps<typeof LiveGraphs>
   }
   debug: ComponentProps<typeof DebugPanel>
+  partNames?: ReadonlyMap<string, string>
   alerts: {
     engineBlock: string | null
     landingWarning?: string | null
@@ -65,8 +67,13 @@ type SidePanelProps = {
 
 const bytes = (size?: number) => size === undefined ? '—' : `${size.toLocaleString()} B`
 
-export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thrustFactor, autopilot, recording, debug, alerts }: SidePanelProps) {
+const emptyNames = new Map<string, string>()
+
+export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thrustFactor, autopilot, recording, debug, partNames, alerts }: SidePanelProps) {
   const sensorMode = setup.conditions.sensors?.mode
+  const damage = debug.frame.damage
+  const damageDropped = debug.frame.damageDropped ?? 0
+  const names = partNames ?? emptyNames
   return (
     <aside aria-label="Flight panel" className="w-full min-w-0 shrink-0 overflow-y-auto border-t border-line bg-chrome px-4 py-3 @min-[800px]:h-full @min-[800px]:w-[min(40%,400px)] @min-[800px]:border-l @min-[800px]:border-t-0">
       <div className="space-y-2 text-label text-fg-muted empty:hidden">
@@ -91,6 +98,26 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
           <p className="text-warn" role="status">Attitude hold cannot use these saved overrides: {alerts.unsupported.join(', ')}. Choose a PX4 mode to apply them.</p>
         )}
         {setup.locked && alerts.runSensorMode !== sensorMode && <SensorNotice mode={alerts.runSensorMode} compact />}
+        {damage && damage.length > 0 && (
+          <section aria-label="Damage" data-testid="flight-damage-notes" className="border-t border-line pt-2">
+            <div className="flex items-baseline justify-between gap-2 text-caption font-medium text-fg">
+              <span>Damage ({damage.length})</span>
+              {damageDropped > 0 && <span className="num text-fg-subtle">+{damageDropped} omitted</span>}
+            </div>
+            <ul role="status" className="mt-1 max-h-36 space-y-1 overflow-y-auto">
+              {damage.map((event, index) => {
+                const severity = damageSeverity(event.kind)
+                const tone = severity === 'fault' ? 'text-fault' : severity === 'warn' ? 'text-warn' : 'text-ok'
+                return (
+                  <li key={`${event.timeS}-${event.partId}-${event.kind}-${index}`} className="flex items-baseline gap-2 leading-snug">
+                    <span className="num shrink-0 text-caption text-fg-subtle">{event.timeS.toFixed(2)} s</span>
+                    <span className={tone}>{damageNote(event, names)}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
       </div>
       <Tabs value={tab} onValueChange={(value) => { if (isFlightPanelTab(value)) onTabChange(value) }}>
         <TabsList aria-label="Flight panel" className="gap-2 overflow-x-auto px-0.5">
@@ -131,7 +158,8 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
             <span>This run <span className="num">{bytes(recording.runBytes)}</span></span>
             <span>On disk <span className="num">{bytes(recording.totalBytes)}</span></span>
           </div>
-          {tab === 'recording' && <LiveGraphs {...recording.graphs} />}
+          {/* The graph cards title themselves with h3. */}
+          {tab === 'recording' && <><h2 className="sr-only">Live graphs</h2><LiveGraphs {...recording.graphs} /></>}
         </TabsContent>
         <TabsContent value="debug" className="pt-3"><DebugPanel {...debug} /></TabsContent>
       </Tabs>

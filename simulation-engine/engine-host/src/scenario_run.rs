@@ -19,6 +19,8 @@ use crate::flight_environment;
 use crate::protocol::{parse_sensors, present, ErrorCode, Response};
 use crate::telemetry::{ControllerKind, SampleEverySteps, Samples, Sampling};
 use engine_core::aero::BodyDrag;
+use engine_core::damage::{DamageConfig, DamageEvent};
+use engine_core::sim::DetachedPose;
 use engine_core::environment::Environment;
 use engine_core::flight::{Cutoff, Flight, ScaleToAirDensityError};
 use engine_core::propulsion::Propulsion;
@@ -109,6 +111,8 @@ struct ConfigRequest {
     #[serde(default, deserialize_with = "present")]
     sample_every_steps: Option<SampleEverySteps>,
     sensors: Option<Value>,
+    #[serde(default)]
+    damage: Option<DamageConfig>,
 }
 
 #[derive(Deserialize)]
@@ -180,6 +184,11 @@ pub fn handle(
         };
         return Response::err(Some(id), code, e.to_string());
     }
+    if let Some(damage) = &p.config.damage {
+        if let Err(e) = flight.set_damage(damage.clone()) {
+            return bad(format!("config.damage: {e}"));
+        }
+    }
     match flight_script(&p.scenario) {
         Ok(Some((scenario, builtin))) => {
             let context = FlightRun { vehicle, propulsion, aero, rho };
@@ -187,7 +196,7 @@ pub fn handle(
             let mut sampling = Sampling::new(p.config.sample_every_steps, sensors, vehicle, propulsion, ControllerKind::FlightLoop);
             let observer = sampling.as_mut().map(|sampling| (sampling, &mut samples));
             return match context.run(&p.config, cutoff, flight, &scenario, builtin, observer) {
-                Ok(report) => result(id, &scenario, report, sampling.as_ref(), samples),
+                Ok((report, damage)) => result(id, &scenario, report, damage, sampling.as_ref(), samples),
                 Err(e) => invalid_scenario(e),
             };
         }
@@ -238,47 +247,98 @@ pub fn handle(
             Err(e) => return bad(format!("config.{e}")),
         }
     }
+    let damage_config = p.config.damage;
+    let mut damage_out = damage_config.as_ref().map(|_| (Vec::<DamageEvent>::new(), 0_u64, Vec::<DetachedPose>::new()));
     let configure = |flight: &mut Flight| {
-        flight_environment::configure(flight, p.config.wind.as_ref(), p.config.ground_effect.as_ref(), "config.")
+        flight_environment::configure(flight, p.config.wind.as_ref(), p.config.ground_effect.as_ref(), "config.")?;
+        if let Some(damage) = damage_config {
+            flight.set_damage(damage).map_err(|e| format!("config.damage: {e}"))?;
+        }
+        Ok(())
     };
     let mut samples = Samples::default();
     let mut sampling = Sampling::new(p.config.sample_every_steps, sensors, vehicle, propulsion, ControllerKind::AttitudeHold);
-    let report = if let Some(sampling) = &mut sampling {
+    let report = if sampling.is_some() || damage_out.is_some() {
         run_observed(vehicle, propulsion.clone(), aero, &config, &scenario, configure, |sim, cl, input| {
-            sampling.attitude(&mut samples, sim, cl, input);
-            sampling.rate_feedback()
+            if let Some((events, dropped, poses)) = &mut damage_out {
+                if sim.detached_count() > 0 {
+                    *poses = sim.detached_poses();
+                }
+                let current = cl.flight().damage_events();
+                if events.len() < current.len() {
+                    events.extend_from_slice(&current[events.len()..]);
+                }
+                *dropped = cl.flight().damage_dropped();
+            }
+            if let Some(sampling) = &mut sampling {
+                sampling.attitude(&mut samples, sim, cl, input);
+                return sampling.rate_feedback();
+            }
+            None
         })
     } else {
         run_with_flight_config(vehicle, propulsion.clone(), aero, &config, &scenario, configure)
     };
     match report {
-        Ok(report) => result(id, &scenario, report, sampling.as_ref(), samples),
+        Ok(report) => result(id, &scenario, report, damage_out, sampling.as_ref(), samples),
         Err(e) => bad(e),
     }
 }
 
-fn result(id: u64, scenario: &Scenario, mut report: ScenarioReport, sampling: Option<&Sampling>, samples: Samples) -> Response {
+fn result(
+    id: u64,
+    scenario: &Scenario,
+    mut report: ScenarioReport,
+    damage: Option<(Vec<DamageEvent>, u64, Vec<DetachedPose>)>,
+    sampling: Option<&Sampling>,
+    samples: Samples,
+) -> Response {
     if let Some(sampling) = sampling {
         let hash = u64::from_str_radix(&report.final_state_hash, 16).expect("scenario returned a u64 hex hash");
         report.final_state_hash = hash_hex(sampling.extend_hash(hash));
     }
     if let Some(sampling) = sampling.filter(|s| s.recording()) {
+        let (damage_events, damage_dropped, detached) = match &damage {
+            Some((events, dropped, poses)) => (Some(events.as_slice()), Some(*dropped), Some(poses.as_slice())),
+            None => (None, None, None),
+        };
         #[derive(Serialize)]
         #[serde(rename_all = "camelCase")]
         struct SampledResult<'a> {
             scenario: &'a Scenario,
             report: &'a ScenarioReport,
             state_hash: &'a str,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            damage: Option<&'a [DamageEvent]>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            damage_dropped: Option<u64>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            detached: Option<&'a [DetachedPose]>,
             channels: &'a [String],
             samples: Samples,
         }
         return Response::serialized_ok(id, SampledResult {
-            scenario, report: &report, state_hash: &report.final_state_hash, channels: sampling.channels(), samples,
+            scenario,
+            report: &report,
+            state_hash: &report.final_state_hash,
+            damage: damage_events,
+            damage_dropped,
+            detached,
+            channels: sampling.channels(),
+            samples,
         });
     }
-    Response::ok(id, json!({
+    let mut out = json!({
         "scenario": scenario, "report": report, "stateHash": report.final_state_hash,
-    }))
+    });
+    if let Some((events, dropped, poses)) = damage {
+        if let Some(obj) = out.as_object_mut() {
+            obj.insert("damage".into(), json!(events));
+            obj.insert("damageDropped".into(), json!(dropped));
+            obj.insert("detached".into(), json!(poses));
+        }
+    }
+    Response::ok(id, out)
 }
 
 fn flight_script(request: &ScenarioRequest) -> Result<Option<(Scenario, Option<Builtin>)>, String> {
@@ -318,7 +378,7 @@ impl FlightRun<'_> {
     fn run(
         self, config: &ConfigRequest, cutoff: Cutoff, mut flight: Flight,
         scenario: &Scenario, builtin: Option<Builtin>, observer: Option<(&mut Sampling, &mut Samples)>,
-    ) -> Result<ScenarioReport, String> {
+    ) -> Result<(ScenarioReport, Option<(Vec<DamageEvent>, u64, Vec<DetachedPose>)>), String> {
         let FlightRun { vehicle, propulsion, aero, rho } = self;
         let plant = modified_vehicle(vehicle, scenario)?;
         let mut sim = Self::simulation(config, &plant, scenario.duration_s, builtin)?;
@@ -327,6 +387,9 @@ impl FlightRun<'_> {
         if !scenario.modifications.is_empty() {
             flight = Flight::new(&plant, propulsion.clone(), aero, Some(rho))?;
             flight.scale_to_air_density(rho)?;
+            if let Some(damage) = &config.damage {
+                flight.set_damage(damage.clone()).map_err(|e| format!("config.damage: {e}"))?;
+            }
         }
         let mut acceptance = FlightAcceptance::None;
         let mut mean_wind = None;
@@ -365,7 +428,7 @@ impl FlightRun<'_> {
             let land_speed_mps = gains.parameters()["MPC_LAND_SPEED"].as_f64().ok_or("MPC_LAND_SPEED is unavailable")?;
             acceptance = FlightAcceptance::TakeoffLand { land_speed_mps };
         }
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let report = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             if let Some((sampling, samples)) = observer {
                 run_flight_script_observed(&mut sim, &mut controller, scenario, acceptance, |sim, loop_, input| {
                     sampling.flight_loop(samples, sim, loop_, input);
@@ -374,7 +437,12 @@ impl FlightRun<'_> {
             } else {
                 run_flight_script(&mut sim, &mut controller, scenario, acceptance)
             }
-        })).unwrap_or_else(|_| Err("FlightLoop failed while stepping the scenario".into()))
+        })).unwrap_or_else(|_| Err("FlightLoop failed while stepping the scenario".into()))?;
+        let damage_out = controller
+            .flight()
+            .has_damage()
+            .then(|| (controller.flight().damage_events().to_vec(), controller.flight().damage_dropped(), sim.detached_poses()));
+        Ok((report, damage_out))
     }
 
     fn simulation(
@@ -452,5 +520,86 @@ fn build(request: &ScenarioRequest, v: &Vehicle, p: &Propulsion, config: &Scenar
                 _ => unreachable!("FlightLoop built-ins dispatched above"),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn scenario_damage_absent_or_null_omits_damage_keys_and_preserves_hash() {
+        let vehicle = Vehicle::from_json(json!({
+            "version": 1,
+            "parts": [{
+                "partId": "body", "massKg": 1.0, "com": [0.0, 0.0, 0.0],
+                "inertia": [0.01, 0.01, 0.015, 0.0, 0.0, 0.0],
+                "pose": { "position": [0.0, 0.0, 0.0], "quaternion": [0.0, 0.0, 0.0, 1.0] },
+                "shape": { "type": "box", "halfExtents": [0.05, 0.05, 0.02] }
+            }],
+            "motors": [
+                { "partId": "m1", "position": [0.15, -0.15, 0.0], "thrustAxis": [0.0, 0.0, 1.0], "spin": "ccw" },
+                { "partId": "m2", "position": [-0.15, 0.15, 0.0], "thrustAxis": [0.0, 0.0, 1.0], "spin": "ccw" },
+                { "partId": "m3", "position": [0.15, 0.15, 0.0], "thrustAxis": [0.0, 0.0, 1.0], "spin": "cw" },
+                { "partId": "m4", "position": [-0.15, -0.15, 0.0], "thrustAxis": [0.0, 0.0, 1.0], "spin": "cw" }
+            ],
+            "totalMassKg": 1.0, "com": [0.0, 0.0, 0.0],
+            "inertia": [0.01, 0.01, 0.015, 0.0, 0.0, 0.0], "missingMass": []
+        })).unwrap();
+        let motor = |id: &str| json!({
+            "partId": id, "kvRadPerSV": 100.0, "resistanceOhm": 0.1, "noLoadCurrentA": 0.5,
+            "thrustCoefNs2": 2e-5, "torqueCoefNms2": 1e-7, "inertiaKgM2": 2e-5, "referenceDensityKgM3": 1.225
+        });
+        let propulsion = Propulsion::from_json(json!({
+            "version": 1,
+            "motors": [motor("m1"), motor("m2"), motor("m3"), motor("m4")],
+            "battery": { "openCircuitVoltageV": 10.0, "internalResistanceOhm": 0.01, "capacityC": 18720.0 }
+        }), &vehicle.definition).unwrap();
+
+        let run_case = |damage_field: Option<Value>| -> String {
+            let mut config = json!({
+                "airDensityKgM3": 1.225,
+                "cutoff": { "type": "voltageV", "value": 6.0 }
+            });
+            if let Some(d) = damage_field {
+                config.as_object_mut().unwrap().insert("damage".into(), d);
+            }
+            let req = json!({
+                "id": 1,
+                "scenario": {
+                    "type": "custom",
+                    "scenario": {
+                        "name": "short_hover",
+                        "durationS": 0.02,
+                        "modifications": [],
+                        "script": [{
+                            "fromS": 0.0,
+                            "attitude": { "type": "quaternion", "xyzw": [0.0, 0.0, 0.0, 1.0] },
+                            "yawRateRadps": 0.0,
+                            "zM": 0.0,
+                            "zVelocityMps": 0.0
+                        }],
+                        "checks": []
+                    }
+                },
+                "config": config
+            });
+            handle(1, req.as_object().unwrap().clone(), Some(&vehicle), Some(&propulsion), None).into_line()
+        };
+
+        let absent_line = run_case(None);
+        let null_line = run_case(Some(Value::Null));
+        assert_eq!(absent_line, null_line);
+        let absent_v: Value = serde_json::from_str(&absent_line).unwrap();
+        assert_eq!(absent_v["ok"], json!(true));
+        assert!(absent_v["result"].get("damage").is_none());
+        assert!(absent_v["result"].get("damageDropped").is_none());
+
+        let on_line = run_case(Some(json!({ "propellers": [], "arms": [], "parts": [], "escs": [] })));
+        let on_v: Value = serde_json::from_str(&on_line).unwrap();
+        assert_eq!(on_v["ok"], json!(true));
+        assert_eq!(on_v["result"]["damage"], json!([]));
+        assert_eq!(on_v["result"]["damageDropped"], json!(0));
+        assert_eq!(on_v["result"]["stateHash"], absent_v["result"]["stateHash"]);
     }
 }

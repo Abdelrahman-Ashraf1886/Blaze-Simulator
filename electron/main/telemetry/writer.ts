@@ -1,8 +1,8 @@
 import { mkdir, open } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import type { RecordingEnd, RecordingHeader } from '../../ipc/contract'
+import type { DamageEvent, DetachedPose, RecordingEnd, RecordingHeader } from '../../ipc/contract'
 import {
-  endSchema, FLOAT_BYTES, Frame, frame, FRAME_BYTES, headerSchema,
+  damageFrameSchema, detachedFrameSchema, endSchema, FLOAT_BYTES, Frame, frame, FRAME_BYTES, headerSchema,
   MAX_FRAME_PAYLOAD, preamble, ROW_COUNT_BYTES, textFrame,
 } from './format'
 
@@ -92,6 +92,18 @@ export class RecordingWriter {
     return this.enqueue(length, 0, () => textFrame(Frame.request, line, length))
   }
 
+  appendDamage(events: readonly DamageEvent[]): boolean {
+    if (this.closing) return false
+    if (events.length === 0) return true
+    return this.enqueueJson(Frame.damage, () => damageFrameSchema.parse(events))
+  }
+
+  appendDetached(timeS: number, poses: readonly DetachedPose[]): boolean {
+    if (this.closing) return false
+    if (poses.length === 0) return true
+    return this.enqueueJson(Frame.detached, () => detachedFrameSchema.parse({ timeS, poses }))
+  }
+
   finish(end: RecordingEnd): Promise<RecordingWriteResult> {
     this.closing ??= this.close({ ...end })
     return this.closing
@@ -112,6 +124,17 @@ export class RecordingWriter {
     const length = Buffer.byteLength(text, 'utf8')
     this.checkSize(length, pending)
     return textFrame(type, text, length)
+  }
+
+  private enqueueJson(type: number, value: () => unknown): boolean {
+    try {
+      const text = JSON.stringify(value())
+      const length = Buffer.byteLength(text, 'utf8')
+      return this.enqueue(length, 0, () => textFrame(type, text, length))
+    } catch (error) {
+      this.fail(error)
+      return false
+    }
   }
 
   private enqueue(length: number, rows: number, encode: () => Buffer): boolean {

@@ -3,15 +3,15 @@
  * Blaze-Simulator workshop, rebuilt for this Z-up, metre renderer with realistic
  * materials (carbon weave, anodized and bare aluminium, steel, copper, PCB).
  *
- * Each model fills the part's envelope (centred on the origin, Z up) and stays
- * inside it, so a linked part still matches its datasheet size. Models are
- * decoration: sizes, bounds and checks always use the envelope.
+ * Model bodies fill the part's envelope (centred on the origin, Z up).
+ * Connector lips can extend past it. Sizes, bounds and checks use the envelope.
  */
 import { RoundedBox } from '@react-three/drei'
 import { useMemo } from 'react'
 import { BufferGeometry, Float32BufferAttribute, LatheGeometry, Quaternion, Shape, Vector2, Vector3, type Material } from 'three'
 import { materials } from './materials'
 import type { Vec3 } from './views'
+import { connectorBasis, connectorFinish, type WireConnector } from './wire-connectors'
 
 /** Cylinder along Z (three.js cylinders run along Y). */
 function Cyl({ r, h, z = 0, x = 0, y = 0, n = 36, m }: { r: number; h: number; z?: number; x?: number; y?: number; n?: number; m: Material }) {
@@ -167,6 +167,11 @@ function sweptMaterial(): Material {
   return swept
 }
 
+/** The faint swept disc alone, for propellers drawn from a catalog model. */
+export function PropellerDisc({ radius, height }: { radius: number; height: number }) {
+  return <Cyl r={radius} h={height * 0.04} n={64} m={sweptMaterial()} />
+}
+
 export function PropellerModel({
   radius: R,
   height: t,
@@ -204,7 +209,7 @@ export function PropellerModel({
       ))}
       <Lathe points={hubProfile} m={carbon ? m.carbon : m.plasticGrey} n={32} />
       <Cyl r={hub * 0.32} h={t} m={m.steel} n={6} />
-      <Cyl r={R} h={t * 0.04} n={64} m={sweptMaterial()} />
+      <PropellerDisc radius={R} height={t} />
     </group>
   )
 }
@@ -239,7 +244,6 @@ export function BatteryModel({ size: [l, w, h] }: { size: Vec3 }) {
           <cylinderGeometry args={[lead, lead, l * 0.55, 12]} />
         </mesh>
       ))}
-      <Box size={[Math.min(l * 0.14, 0.017), Math.min(w * 0.4, 0.016), (h - body) * 0.95]} at={[-l * 0.44, 0, -h / 2 + body + (h - body) / 2]} m={m.plasticYellow} />
       {/* Balance lead connector at the front. */}
       <Box size={[Math.min(l * 0.08, 0.012), Math.min(w * 0.3, 0.012), (h - body) * 0.8]} at={[l * 0.42, w * 0.2, -h / 2 + body + (h - body) * 0.4]} m={m.plasticWhite} />
     </group>
@@ -261,9 +265,6 @@ export function EscModel({ size: [l, w, h] }: { size: Vec3 }) {
       {/* Microcontroller and an electrolytic capacitor. */}
       <Box size={[l * 0.14, w * 0.14, (h - board) * 0.35]} at={[0, 0, z0 + board + (h - board) * 0.175]} m={m.chip} />
       <Cyl r={Math.min(w, h) * 0.18} h={h - board} x={l * 0.38} y={0} z={z0 + board + (h - board) / 2} m={m.aluminium} n={20} />
-      {Array.from({ length: 6 }, (_, i) =>
-        [-1, 1].map((s) => <Box key={`${i}${s}`} size={[l * 0.06, w * 0.07, board * 0.25]} at={[(i - 2.5) * l * 0.14, s * w * 0.43, z0 + board + board * 0.125]} m={m.gold} />),
-      )}
     </group>
   )
 }
@@ -271,7 +272,7 @@ export function EscModel({ size: [l, w, h] }: { size: Vec3 }) {
 // ---- Flight controller --------------------------------------------------------------------------------------
 
 /** Pixhawk-style case: rounded body, lip, cover, forward arrow, screws, LEDs and JST-GH sockets on the rear. */
-export function FlightControllerModel({ size: [l, w, h], ports = 6 }: { size: Vec3; ports?: number }) {
+export function FlightControllerModel({ size: [l, w, h] }: { size: Vec3 }) {
   const m = materials()
   const z0 = -h / 2
   const body = h * 0.72
@@ -288,7 +289,6 @@ export function FlightControllerModel({ size: [l, w, h], ports = 6 }: { size: Ve
     s.closePath()
     return s
   }, [l, w])
-  const sockets = Math.max(1, Math.min(ports, 14))
   return (
     <group>
       <RBox size={[l, w, body]} at={[0, 0, z0 + body / 2]} r={Math.min(l, w) * 0.06} m={m.anodizedBlack} />
@@ -300,9 +300,6 @@ export function FlightControllerModel({ size: [l, w, h], ports = 6 }: { size: Ve
       {[-1, 1].flatMap((sx) => [-1, 1].map((sy) => <Cyl key={`${sx}${sy}`} r={Math.min(l, w) * 0.025} h={h * 0.03} x={sx * l * 0.43} y={sy * w * 0.4} z={zt + h * 0.015} m={m.steel} n={12} />))}
       {[0, 1, 2].map((i) => (
         <Box key={i} size={[l * 0.022, w * 0.04, h * 0.02]} at={[l * 0.36, -w * 0.3 + i * w * 0.06, zt + h * 0.01]} m={i === 0 ? m.ledGreen : i === 1 ? m.ledBlue : m.chip} />
-      ))}
-      {Array.from({ length: sockets }, (_, i) => (
-        <Box key={i} size={[l * 0.03, (w * 0.9) / sockets - w * 0.012, body * 0.42]} at={[-l / 2 + l * 0.015, -w * 0.45 + ((i + 0.5) * w * 0.9) / sockets, z0 + body * 0.55]} m={m.plasticWhite} />
       ))}
     </group>
   )
@@ -373,10 +370,6 @@ export function PowerModuleModel({ size: [l, w, h] }: { size: Vec3 }) {
   return (
     <group>
       <RBox size={[l - 2 * xt * 0.8, w * 0.8, h * 0.35]} at={[0, 0, -h / 2 + h * 0.175]} r={h * 0.08} m={m.pcb} />
-      {[-1, 1].map((s) => (
-        <Box key={s} size={[xt, Math.min(w, 0.016), h]} at={[s * (l / 2 - xt / 2), 0, 0]} m={m.plasticYellow} />
-      ))}
-      <Box size={[l * 0.18, w * 0.25, h * 0.4]} at={[0, w * 0.25, -h / 2 + h * 0.55]} m={m.plasticWhite} />
       <Box size={[l * 0.2, w * 0.2, h * 0.25]} at={[0, -w * 0.15, -h / 2 + h * 0.47]} m={m.chip} />
     </group>
   )
@@ -390,7 +383,6 @@ export function ModuleModel({ size: [l, w, h] }: { size: Vec3 }) {
     <group>
       <RBox size={[l, w, h * 0.85]} at={[0, 0, z0 + h * 0.425]} r={Math.min(l, w, h) * 0.08} m={m.anodizedBlack} />
       <RBox size={[l * 0.92, w * 0.92, h * 0.15]} at={[0, 0, h / 2 - h * 0.075]} r={h * 0.05} m={m.aluminiumDark} />
-      <Box size={[l * 0.04, w * 0.35, h * 0.3]} at={[-l / 2 + l * 0.02, 0, z0 + h * 0.35]} m={m.plasticWhite} />
     </group>
   )
 }
@@ -464,4 +456,43 @@ export function LandingGearModel({ size: [l, w, h] }: { size: Vec3 }) {
       <Box size={[tx * 2 + r * 4, ty * 2, r * 1.2]} at={[0, 0, h / 2 - r * 0.6]} m={m.anodizedBlack} />
     </group>
   )
+}
+
+/** Model-side sockets, glands and pad rows. The harness uses the same mouths and axes. */
+export function PartSockets({ connectors, catalog = false, catalogFallback = false }: { connectors: ReadonlyMap<string, WireConnector>; catalog?: boolean; catalogFallback?: boolean }) {
+  const m = materials()
+  const groups = new Set<string>()
+  return <group name="Part connectors">
+    {[...connectors].map(([port, socket]) => {
+      const { direction, kind, height, group, catalog: inCatalog } = socket
+      if ((catalog && inCatalog) || (catalogFallback && !inCatalog) || (group && groups.has(group))) return null
+      if (group) groups.add(group)
+      const anchor = socket.plugAnchor ?? socket.anchor
+      const width = socket.plugWidth ?? socket.width
+      const finish = connectorFinish(socket)
+      const rotation = new Quaternion().setFromRotationMatrix(connectorBasis(new Vector3(...direction)))
+      if (finish.kind === 'fillet') {
+        const power = port === 'power'
+        const count = power ? 2 : 3
+        const { pitch } = finish
+        return <group key={port} position={anchor} quaternion={rotation} name={port}>
+          {Array.from({ length: count }, (_, i) => <Box key={i} size={[pitch * 0.88, height, 0.0028]} at={[(i - (count - 1) / 2) * pitch, -height / 2, -0.00055]} m={m.gold} />)}
+        </group>
+      }
+      const depth = socket.socketDepth ?? 0.002
+      const wall = finish.kind === 'plug' ? finish.wall : 0
+      const material = kind === 'xt60' ? m.plasticYellow : kind === 'gland' ? m.plasticBlack : m.plasticWhite
+      return <group key={port} position={anchor} quaternion={rotation} name={port}>
+        {kind === 'gland'
+          ? <Box size={[width, height, depth]} at={[0, 0, 0.00045]} m={material} />
+          : <>
+            <Box size={[width, height, wall]} at={[0, 0, -depth]} m={material} />
+            {[-1, 1].flatMap((sign) => [
+              <Box key={sign + 'x'} size={[wall, height, depth + 0.001]} at={[sign * (width - wall) / 2, 0, (0.001 - depth) / 2]} m={material} />,
+              <Box key={sign + 'y'} size={[width - 2 * wall, wall, depth + 0.001]} at={[0, sign * (height - wall) / 2, (0.001 - depth) / 2]} m={material} />,
+            ])}
+          </>}
+      </group>
+    })}
+  </group>
 }

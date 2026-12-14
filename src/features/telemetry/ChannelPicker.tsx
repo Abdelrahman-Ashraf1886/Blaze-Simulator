@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { groupAxes, MAX_AXES, type PlotChannel } from './layout'
 
-export const fieldClass = 'min-w-0 rounded-sm border border-line-strong bg-bg px-2 py-1 text-fg'
+export const fieldClass = 'min-w-0 rounded-sm border border-field-line bg-bg px-2 py-1 text-fg'
 
 interface PickerProps {
   available: readonly PlotChannel[]

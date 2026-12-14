@@ -65,8 +65,8 @@ test('import a GLB: choose units and up axis, it shows at the right size, undoes
   await expect(page.getByTestId('part-size')).toHaveText('100 × 50 × 20 mm')
   await expect(page.getByTestId('model-status')).toHaveAttribute('data-state', 'loaded')
   await expect(page.getByTestId('model-status')).toHaveText('Shown · 12 triangles')
-  // Resting on the frame: centre at frame top (4 mm arm thickness) + half the 20 mm height.
-  await expect(page.getByTestId('part-pos-z')).toHaveValue('14')
+  // Resting on the frame: centre at the top plate's top (4 mm arms + 2 mm plate) + half the 20 mm height.
+  await expect(page.getByTestId('part-pos-z')).toHaveValue('16')
 
   // The import is one undoable edit.
   await page.keyboard.press('Control+z')

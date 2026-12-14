@@ -137,6 +137,15 @@ fn drop_onto_the_ground_comes_to_rest_at_its_half_height_and_reports_the_contact
     assert!(c.start_s >= impact && c.start_s <= impact + 1e-3 + 1e-12, "contact at {} s, impact {impact} s", c.start_s);
 }
 
+fn pyramid() -> Vehicle {
+    let mut part = brick().definition.parts[0].clone();
+    part.part_id = "pyramid".into();
+    part.shape = CollisionShape::Hull {
+        points: vec![[0.0, 0.0, -0.02], [0.05, 0.05, 0.02], [-0.05, 0.05, 0.02], [0.05, -0.05, 0.02], [-0.05, -0.05, 0.02]],
+    };
+    Vehicle::from_definition(with_totals(vec![part])).unwrap()
+}
+
 /// A pyramid touching the ground with its apex only, right below the CoM (one
 /// contact point, so no spin). Dropped from 480 mm with restitution e, it
 /// leaves the ground at e·√(2·g·h) and rises e²·h. Measured with rapier
@@ -144,12 +153,7 @@ fn drop_onto_the_ground_comes_to_rest_at_its_half_height_and_reports_the_contact
 /// tested to 1 % and 2 %. Each bounce is a separate contact event.
 #[test]
 fn restitution_sets_the_rebound_speed_and_height() {
-    let mut part = brick().definition.parts[0].clone();
-    part.part_id = "pyramid".into();
-    part.shape = CollisionShape::Hull {
-        points: vec![[0.0, 0.0, -0.02], [0.05, 0.05, 0.02], [-0.05, 0.05, 0.02], [0.05, -0.05, 0.02], [-0.05, -0.05, 0.02]],
-    };
-    let v = Vehicle::from_definition(with_totals(vec![part])).unwrap();
+    let v = pyramid();
     for e in [0.25, 0.5, 0.8] {
         let mut sim = Simulation::with_environment(&v, SimConfig::default(), &ground(0.5, e), [0.0, 0.0, 0.5]).unwrap();
         let still = BodyInput::default();
@@ -533,20 +537,93 @@ fn obstacle_shape_validation_reports_paths() {
 fn open_ground_contact_survives_a_full_event_log() {
     let mut placed = Placed {
         objects: Vec::new(), part_ids: vec!["brick".into()], open: BTreeMap::new(),
+        pending: BTreeMap::new(), last_kinetic_energy_j: 0.0,
         events: Vec::new(), dropped: 0,
     };
     let ground = (0, Object::Ground);
     let obstacle = (0, Object::Obstacle("box".into()));
+    let sample = OpenContact::default();
     for _ in 0..MAX_CONTACT_EVENTS {
-        placed.push(&ground, 0.0, Some(0.0));
+        placed.push(&ground, sample, Some(0.0), 0.0);
     }
-    placed.open.insert(obstacle, 0.0);
+    placed.open.insert(obstacle, sample);
     assert!(!placed.touching_ground());
-    placed.open.insert(ground.clone(), 0.0);
+    placed.open.insert(ground.clone(), sample);
     assert_eq!(placed.events().1, 2);
     assert!(placed.touching_ground());
     placed.open.remove(&ground);
-    placed.push(&ground, 0.0, Some(0.0));
+    placed.push(&ground, sample, Some(0.0), 0.0);
     assert_eq!(placed.dropped, 1);
     assert!(!placed.touching_ground());
+}
+
+#[test]
+fn drop_impulse_matches_momentum_change() {
+    let v = brick();
+    let h = 0.2; // E1 free-fall clearance, measured from the brick's lower face.
+    let dt = SimConfig::default().dt_s;
+    let mut sim = Simulation::with_environment(&v, SimConfig::default(), &ground(0.5, 0.0), [0.0, 0.0, h + 0.02]).unwrap();
+    // Include the landing and the following solver step. Subsequent resting support also transfers mg dt per step.
+    steps(&mut sim, ((2.0 * h / G).sqrt() / dt).ceil() as u64 + 1, &BodyInput::default());
+    let hit = &sim.contacts().0[0];
+    let speed = (2.0 * G * h).sqrt();
+    let impulse = v.totals.mass_kg * speed;
+    assert!((hit.impulse_ns - impulse).abs() < 0.02 * impulse, "{hit:?}, expected {impulse}");
+    assert!((hit.normal_speed_mps - speed).abs() < 0.01 * speed, "{hit:?}, expected {speed}");
+    assert_eq!(hit.normal_world, [0.0, 0.0, 1.0]);
+    assert_eq!(hit.tangential_speed_mps, 0.0);
+}
+
+fn apex_impact() -> ContactEvent {
+    // Same centred apex, release height and mass properties as spin_study's control.
+    let mut sim = Simulation::with_environment(&pyramid(), SimConfig::default(), &ground(0.5, 0.5), [0.0, 0.0, 0.5]).unwrap();
+    steps(&mut sim, 400, &BodyInput::default()); // After separation, before the next landing.
+    let hit = sim.contacts().0.remove(0);
+    assert!(hit.end_s.is_some());
+    hit
+}
+
+#[test]
+fn apex_rebound_impulse_includes_restitution() {
+    let hit = apex_impact();
+    let impulse = pyramid().totals.mass_kg * 1.5 * (2.0 * G * 0.48).sqrt();
+    assert!((hit.impulse_ns - impulse).abs() < 0.03 * impulse, "{hit:?}, expected {impulse}");
+}
+
+#[test]
+fn energy_lost_matches_restitution() {
+    let hit = apex_impact();
+    let loss = (1.0 - 0.5_f64.powi(2)) * pyramid().totals.mass_kg * G * 0.48;
+    assert!((hit.energy_lost_j - loss).abs() < 0.03 * loss, "{hit:?}, expected {loss}");
+}
+
+#[test]
+fn no_contact_output_unchanged() {
+    // Counter-rotating test motors at the brick's CoM use the synthetic motor and pack from flight/tests.rs.
+    use crate::flight::Flight;
+    use crate::propulsion::{BatteryParams, MotorPropulsion, Propulsion, PropulsionDefinition};
+    use crate::vehicle::{MotorBody, Spin};
+    let mut def = brick().definition;
+    def.motors = [Spin::Cw, Spin::Ccw].into_iter().enumerate().map(|(i, spin)| MotorBody {
+        part_id: format!("m{i}"), position: [0.0; 3], thrust_axis: [0.0, 0.0, 1.0], spin,
+    }).collect();
+    let vehicle = Vehicle::from_definition(def).unwrap();
+    let motors = vehicle.definition.motors.iter().map(|m| MotorPropulsion {
+        part_id: m.part_id.clone(), kv_rad_per_sv: 100.0, resistance_ohm: 0.1, no_load_current_a: 0.5,
+        thrust_coef_ns2: 2e-5, torque_coef_nms2: 1e-7, inertia_kg_m2: 2e-5, throttle_map: None, reference_density_kg_m3: None,
+    }).collect();
+    let p = Propulsion::from_definition(PropulsionDefinition {
+        version: 1, motors, battery: BatteryParams { open_circuit_voltage_v: 10.0, internal_resistance_ohm: 0.01, capacity_c: 18_720.0 },
+    }, &vehicle.definition).unwrap();
+    // Hover trim: sum(kT omega?) = mg. Use the scenario runner's steady-thrust inversion.
+    let throttle = crate::scenario::predicted_hover_throttle(&vehicle, &p, vehicle.totals.mass_kg).unwrap();
+    let omega = (vehicle.totals.mass_kg * G / (2.0 * p.motors[0].k_thrust)).sqrt();
+    let mut flight = Flight::new(&vehicle, p, None, None).unwrap();
+    flight.set_rotor_speeds(&[omega; 2]).unwrap();
+    let mut sim = Simulation::with_environment(&vehicle, SimConfig::default(), &ground(0.5, 0.0), [0.0, 0.0, 1.0]).unwrap();
+    for _ in 0..1000 { flight.step(&mut sim, &[throttle; 2]); }
+    assert!(sim.contacts().0.is_empty());
+    // Captured before E1 at a68d4ee (engine source identical to 162bb9a).
+    assert_eq!(flight.hash_words(), [0x407ef24851e122f3, 0x407ef24851e122f3, 0x4008dae79208d231]);
+    assert_eq!(sim.state_hash_with(&flight.hash_words()), 0x8192b3f93b738014);
 }

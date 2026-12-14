@@ -14,6 +14,7 @@ pub mod aero;
 pub mod thrust_model;
 pub mod ground_effect;
 pub mod closed_loop;
+pub mod damage;
 pub mod environment;
 pub mod flight;
 pub mod flight_loop;

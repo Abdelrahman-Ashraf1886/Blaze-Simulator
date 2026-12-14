@@ -99,6 +99,8 @@ function apiFor(summary: RecordingSummary) {
   const api: DesktopApiWithRecordings['recording'] = {
     summary: vi.fn(async () => ({ ok: true as const, data: summary })),
     readRequests: vi.fn(async () => ({ ok: true as const, data: { lines: [], integrityError: null } })),
+    readDamage: vi.fn(async () => ({ ok: true as const, data: { damage: [], integrityError: null } })),
+    readDetached: vi.fn(async () => ({ ok: true as const, data: { detached: [], integrityError: null } })),
     totalSize: vi.fn(async () => ({ ok: true as const, data: 0 })),
     printReportPdf: vi.fn(async () => ({ ok: true as const, data: null })),
     readSamples: vi.fn(async ({ channels, fromS, toS }: RecordingSampleQuery) => ({

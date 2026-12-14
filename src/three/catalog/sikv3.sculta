@@ -1,0 +1,115 @@
+# Holybro SiK Telemetry Radio V3 100 mW, centred, Z up and +X forward.
+#
+# Stated (Holybro Specification, 100mW column, retrieved 2026-11-21 per the seed):
+#   https://docs.holybro.com/radio/sik-telemetry-radio-v3
+#   28 x 53 x 10.7 mm without antenna, 23.5 g with antenna, six-pin JST-GH serial.
+# Estimated: chamfered aluminium case and seams, wall and plate thicknesses,
+#   PCB stack (solder mask 0.2 mm short of the board edge), RF shield and chips, two status lenses, USB opening and flush SMA
+#   stub. The serial socket follows the app's long-side anchor.
+# Left out: external antenna, detachable serial and USB cables, threads, fasteners,
+#   RF passives, USB spring contacts, traces and vias, lettering and logos.
+
+units("mm")
+
+BODY_L = 28
+BODY_W = 53
+BODY_H = 10.7
+STATED_MASS_G = 23.5
+SERIAL_PINS = 6
+
+SEAM = 0.025
+CORNER = 1.4
+WALL = 0.95
+BASE_T = 0.85
+LID_T = 0.8
+BOARD_L = 25.5
+BOARD_W = 49.3
+BOARD_H = 1.35
+BOARD_BOTTOM = -3.85
+COPPER_T = 0.035
+MASK_T = 0.03
+MASK_EDGE = 0.2  # solder mask pulled back from the board edge, typical fab clearance (estimate)
+SERIAL_W = 8.2
+SERIAL_H = 2.6
+SERIAL_D = 4.1
+SERIAL_OPEN_W = 7.1
+SERIAL_OPEN_H = 1.88
+SERIAL_OPEN_D = 3.4
+SERIAL_PITCH = 1.25
+USB_X = 3.5
+USB_W = 7.65
+USB_H = 2.65
+USB_D = 4.2
+USB_OPEN_W = 6.45
+USB_OPEN_H = 1.8
+USB_OPEN_D = 3.65
+SMA_Z = 0.75
+SMA_R = 3.1
+SMA_BORE = 2
+SMA_D = 3.8
+SMA_WINDOW_W = 6.35
+SMA_WINDOW_H = 5.6
+LED_Y = -20
+LED_X = 2
+LED_R = 0.75
+LED_T = 0.75
+SHIELD_L = 15
+SHIELD_W = 14
+SHIELD_H = 2.4
+SHIELD_T = 0.25
+SHIELD_Y = 8.5
+
+X = BODY_L / 2
+Y = BODY_W / 2
+Z = BODY_H / 2
+FRAME_BOTTOM = -Z + BASE_T + SEAM
+FRAME_TOP = Z - LID_T - SEAM
+BOARD_TOP = BOARD_BOTTOM + BOARD_H
+COPPER_TOP = BOARD_TOP + SEAM + COPPER_T
+MASK_TOP = COPPER_TOP + SEAM + MASK_T
+PART_BOTTOM = MASK_TOP + SEAM
+SERIAL_Y = -BODY_W / 5
+
+def corner_at(d) = CORNER - d * (2 - sqrt(2))
+def outline(d) = [(X - d, Y - d - corner_at(d)), (X - d - corner_at(d), Y - d), (-X + d + corner_at(d), Y - d), (-X + d, Y - d - corner_at(d)), (-X + d, -Y + d + corner_at(d)), (-X + d + corner_at(d), -Y + d), (X - d - corner_at(d), -Y + d), (X - d, -Y + d + corner_at(d))]
+
+caseBase = extrude2d(outline(0), -Z, -Z + BASE_T) | mat("anodizedBlack")
+caseFrame = extrude2d(outline(0), FRAME_BOTTOM, FRAME_TOP, holes=[outline(WALL)])
+  | cut(box(3, SERIAL_W + 2 * SEAM, SERIAL_H + 2 * SEAM, at=(-X, SERIAL_Y, 0)))
+  | cut(box(USB_W + 2 * SEAM, 3, USB_H + 2 * SEAM, at=(USB_X, -Y, 0)))
+  | cut(box(SMA_WINDOW_W, 3, SMA_WINDOW_H, at=(0, Y, SMA_Z)))
+  | mat("anodizedBlack")
+caseLid = extrude2d(outline(0), Z - LID_T, Z)
+  | cut(cyl(LED_R + 0.075, LID_T + 2, segs=16), at=[(-LED_X, LED_Y, Z - LID_T / 2), (LED_X, LED_Y, Z - LID_T / 2)])
+  | mat("anodizedBlack")
+
+board = box(BOARD_L, BOARD_W, BOARD_H, at=(0, 0, BOARD_BOTTOM + BOARD_H / 2)) | mat("pcb")
+copperLayer = box(BOARD_L, BOARD_W, COPPER_T, at=(0, 0, COPPER_TOP - COPPER_T / 2)) | mat("copper")
+solderMask = extrude2d([(-BOARD_L / 2 + MASK_EDGE, -BOARD_W / 2 + MASK_EDGE), (BOARD_L / 2 - MASK_EDGE, -BOARD_W / 2 + MASK_EDGE), (BOARD_L / 2 - MASK_EDGE, BOARD_W / 2 - MASK_EDGE), (-BOARD_L / 2 + MASK_EDGE, BOARD_W / 2 - MASK_EDGE)], MASK_TOP - MASK_T, MASK_TOP) | mat("pcb")
+rfShield = box(SHIELD_L, SHIELD_W, SHIELD_H, at=(0, SHIELD_Y, PART_BOTTOM + SHIELD_H / 2))
+  | cut(box(SHIELD_L - 2 * SHIELD_T, SHIELD_W - 2 * SHIELD_T, SHIELD_H - SHIELD_T + 1, at=(0, SHIELD_Y, PART_BOTTOM + (SHIELD_H - SHIELD_T - 1) / 2)))
+  | mat("steel")
+chips = [box(5.8, 5.8, 1.1, at=(0, SHIELD_Y, PART_BOTTOM + 0.55)), box(6.4, 6.4, 1, at=(1, -9.4, PART_BOTTOM + 0.5)), box(3.4, 3.4, 0.95, at=(7, -14.8, PART_BOTTOM + 0.475))] | mat("chip")
+
+serialHousing = box(SERIAL_D, SERIAL_W, SERIAL_H, at=(-X + SERIAL_D / 2, SERIAL_Y, 0))
+  | cut(box(SERIAL_OPEN_D + 1, SERIAL_OPEN_W, SERIAL_OPEN_H, at=(-X + (SERIAL_OPEN_D - 1) / 2, SERIAL_Y, 0)))
+  | mat("plasticWhite")
+serialContacts = box(1.55, 0.3, 0.3, at=[(-X + 2.55, SERIAL_Y + (i - (SERIAL_PINS - 1) / 2) * SERIAL_PITCH, 0) for i in range(SERIAL_PINS)]) | mat("gold")
+
+usbShell = box(USB_W, USB_D, USB_H, at=(USB_X, -Y + USB_D / 2, 0))
+  | cut(box(USB_OPEN_W, USB_OPEN_D + 1, USB_OPEN_H, at=(USB_X, -Y + (USB_OPEN_D - 1) / 2, 0)))
+  | mat("steel")
+usbTongue = box(5.1, 2, 0.52, at=(USB_X, -Y + 2.45, -0.42)) | mat("plasticBlack")
+
+smaStub = cyl(SMA_R, SMA_D, segs=6)
+  | cut(cyl(SMA_BORE, SMA_D + 2, segs=16))
+  | rot(90, 0, 0)
+  | move(0, Y - SMA_D / 2, SMA_Z)
+  | mat("gold")
+smaInsulator = cyl(1.92, 0.65, segs=16, axis=y, at=(0, Y - SMA_D + 0.4, SMA_Z))
+  | cut(cyl(0.48, 1.65, segs=16, axis=y, at=(0, Y - SMA_D + 0.4, SMA_Z)))
+  | mat("plasticWhite")
+smaContact = cyl(0.4, 1.2, segs=12, axis=y, at=(0, Y - SMA_D + 0.675, SMA_Z)) | mat("gold")
+
+linkLed = cyl(LED_R, LED_T, segs=16, at=(-LED_X, LED_Y, Z - LED_T / 2)) | mat("ledGreen")
+activityLed = cyl(LED_R, LED_T, segs=16, at=(LED_X, LED_Y, Z - LED_T / 2)) | mat("ledBlue")

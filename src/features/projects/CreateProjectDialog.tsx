@@ -131,7 +131,7 @@ export function CreateProjectDialog() {
                   />
                   <FrameGlyph type={f} className="mb-1 size-9 text-fg-subtle group-has-[:checked]:text-accent" />
                   <span className="text-label font-medium">{FRAME_SPECS[f].name}</span>
-                  <span className="num text-caption text-fg-subtle">{FRAME_SPECS[f].rotors} rotors</span>
+                  <span className="num text-caption text-fg-subtle group-has-[:checked]:text-fg-muted">{FRAME_SPECS[f].rotors} rotors</span>
                 </label>
               ))}
             </div>

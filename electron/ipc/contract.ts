@@ -165,6 +165,21 @@ export interface RecordingRequestLog {
   integrityError: string | null
 }
 
+export interface RecordingDamageLog {
+  damage: DamageEvent[]
+  integrityError: string | null
+}
+
+export interface RecordingDetachedFrame {
+  timeS: number
+  poses: DetachedPose[]
+}
+
+export interface RecordingDetachedLog {
+  detached: RecordingDetachedFrame[]
+  integrityError: string | null
+}
+
 export type RecordingVerifyResult =
   | { status: 'same'; step: number }
   | { status: 'different'; step: number; reason: string }
@@ -213,6 +228,11 @@ export interface FrameParams {
   armThickness: number
   /** Edge length of the square centre plate. */
   plateSize: number
+  /**
+   * Thickness of each of the two centre plates that clamp the arms. Absent = one flat
+   * plate level with the arms (frames saved before plates had a thickness).
+   */
+  plateThickness?: number
 }
 
 export const FRAME_PARAM_LIMITS: Record<keyof FrameParams, { min: number; max: number }> = {
@@ -220,6 +240,7 @@ export const FRAME_PARAM_LIMITS: Record<keyof FrameParams, { min: number; max: n
   armWidth: { min: 0.003, max: 0.1 },
   armThickness: { min: 0.001, max: 0.05 },
   plateSize: { min: 0.02, max: 0.6 },
+  plateThickness: { min: 0.0005, max: 0.02 },
 }
 
 export const PART_KINDS = [
@@ -236,6 +257,9 @@ export const PART_KINDS = [
   'custom',
 ] as const
 export type PartKind = (typeof PART_KINDS)[number]
+
+export const PART_ATTACHMENTS = ['screws', 'standoffs', 'strap', 'tape', 'pressFit'] as const
+export type PartAttachment = (typeof PART_ATTACHMENTS)[number]
 
 /** Length unit of an imported model's coordinates (glTF specifies metres; many exporters ignore that). */
 export const MODEL_UNITS = ['m', 'mm', 'in'] as const
@@ -336,6 +360,10 @@ export interface AssemblyPart {
   overrides?: Record<string, SpecValue>
   /** User-entered vertical field of view in degrees, used by a camera part in flight. */
   cameraFovDeg?: number
+  /** Mounting method for crash-detachment strength; absent = estimated from the part kind. */
+  attachment?: PartAttachment
+  /** Number of fasteners or straps holding this part; absent = estimated from the attachment method. */
+  fasteners?: number
 }
 
 /** Open interval for perspective projection: tan(vertical FOV / 2) must be positive and finite. */
@@ -446,6 +474,7 @@ export interface FlightConditionsDoc {
   cutoffValue: number | null
   wind?: WindDoc | null
   groundEffect?: boolean | null
+  damage?: boolean
   sensors?: FlightSensorsDoc | null
 }
 
@@ -544,6 +573,118 @@ export interface DropTestInput {
   durationS: number
 }
 
+// ---- Collisions and damage (documentation/plans/collision-damage-plan.md) ---
+
+export const VALUE_SOURCES = ['measured', 'stated', 'calculated', 'estimate'] as const
+export type ValueSource = (typeof VALUE_SOURCES)[number]
+
+export interface Sourced {
+  value: number
+  source: ValueSource
+  low?: number
+  high?: number
+  note: string
+}
+
+export interface BladeStation {
+  rM: number
+  areaM2: number
+  secondMomentM4: number
+  sectionModulusM3: number
+}
+
+export interface PropellerDamage {
+  partId: string
+  motorIndex: number
+  blades: number
+  hubRadiusM: number
+  tipRadiusM: number
+  densityKgM3: Sourced
+  modulusPa: Sourced
+  strengthPa: Sourced
+  stations: BladeStation[]
+}
+
+export interface ArmDamage {
+  partId: string
+  motorIndex: number
+  rootM: [number, number, number]
+  tipM: [number, number, number]
+  secondMomentM4: number
+  sectionModulusM3: number
+  massKg: number
+  modulusPa: Sourced
+  strengthPa: Sourced
+}
+
+export interface PartDamage {
+  partId: string
+  holdingForceN: Sourced
+  contactStiffnessNPerM: Sourced
+  hazardForceN?: Sourced
+}
+
+export interface EscDamage {
+  motorIndex: number
+  /** AM32 never cuts a stalled motor: it boosts the duty, and lowers it on a desync (documentation/validation/damage-sources.md). */
+  firmware: 'am32'
+  stallSpeedRadPerS: Sourced
+  stallBoostMax: Sourced
+  desyncDecelRadPerS2: Sourced
+  desyncThrottleFactor: Sourced
+}
+
+export interface DamageConfig {
+  propellers: PropellerDamage[]
+  arms: ArmDamage[]
+  parts: PartDamage[]
+  escs: EscDamage[]
+}
+
+export interface ContactEvent {
+  partId: string
+  with: string
+  startS: number
+  endS: number | null
+  normalSpeedMps: number
+  tangentialSpeedMps: number
+  impulseNs: number
+  energyLostJ: number
+  pointM: [number, number, number]
+  normalWorld: [number, number, number]
+}
+
+export const DAMAGE_KINDS = [
+  'bladeChipped',
+  'bladeLost',
+  'propellerDestroyed',
+  'motorStalled',
+  'motorDesync',
+  'motorRestarted',
+  'armCracked',
+  'armBroken',
+  'partLoosened',
+  'partDetached',
+  'batteryHazard',
+] as const
+export type DamageKind = (typeof DAMAGE_KINDS)[number]
+
+export interface DamageEvent {
+  timeS: number
+  partId: string
+  kind: DamageKind
+  with: string
+  forceN: number
+  limitN: number
+  detail: Record<string, number>
+}
+
+export interface DetachedPose {
+  partId: string
+  positionM: [number, number, number]
+  quaternion: [number, number, number, number]
+}
+
 export interface DropTestResult {
   durationS: number
   startZM: number
@@ -553,8 +694,10 @@ export interface DropTestResult {
     linearVelocityMps: [number, number, number]
     angularVelocityRadps: [number, number, number]
   }
-  contacts: { partId: string; with: string; startS: number; endS: number | null }[]
+  contacts: ContactEvent[]
   contactsDropped: number
+  damage?: DamageEvent[]
+  damageDropped?: number
 }
 
 /**
@@ -598,10 +741,16 @@ export interface FlightStartInput {
   /** PX4 gain overrides by exact parameter name; absent = the v1.13.3 defaults. */
   gains?: Record<string, number>
   controller?: FlightSessionStartParams['controller']
+  damage?: DamageConfig | null
 }
 export type FlightStartResult = FlightSessionStartResult & RecordingProgress
 export type FlightStepInput = FlightSessionStepParams & { live?: true }
-export type FlightStepResult = FlightSessionStepResult & RecordingProgress
+export type FlightStepResult = Omit<FlightSessionStepResult, 'contacts'> & RecordingProgress & {
+  contacts: ContactEvent[]
+  damage?: DamageEvent[]
+  damageDropped?: number
+  detached?: DetachedPose[]
+}
 export type FlightEndResult = FlightSessionEndResult & RecordingProgress
 
 /**
@@ -620,9 +769,12 @@ export interface ScenarioRunInput {
   /** A built-in with its inputs, or a custom script. */
   scenario: ScenarioRequest
   /** Air density, the user's cut-off, gain overrides, optionally a ground and its start position. */
-  config: ScenarioConfigParams
+  config: ScenarioConfigParams & { damage?: DamageConfig | null }
 }
-export type ScenarioRunOutput = ScenarioRunResult & RecordingProgress
+export type ScenarioRunOutput = ScenarioRunResult & RecordingProgress & {
+  damage?: DamageEvent[]
+  damageDropped?: number
+}
 
 export type StepTestInput = Pick<ScenarioRunInput, 'vehicle' | 'propulsion' | 'aero' | 'recording'> & StepTestRunParams
 export type StepTestOutput = StepTestRunResult & RecordingProgress
@@ -737,6 +889,8 @@ export const Channels = {
   recordingSummary: 'recording:summary',
   recordingReadSamples: 'recording:readSamples',
   recordingReadRequests: 'recording:readRequests',
+  recordingReadDamage: 'recording:readDamage',
+  recordingReadDetached: 'recording:readDetached',
   recordingVerify: 'recording:verify',
   recordingVerifyCancel: 'recording:verifyCancel',
   recordingVerifyProgress: 'recording:verifyProgress',
@@ -803,6 +957,8 @@ interface RecordingApi {
   summary(id: string): Promise<IpcResult<RecordingSummary>>
   readSamples(query: RecordingSampleQuery): Promise<IpcResult<RecordingSampleWindow>>
   readRequests(id: string): Promise<IpcResult<RecordingRequestLog>>
+  readDamage(id: string): Promise<IpcResult<RecordingDamageLog>>
+  readDetached(id: string): Promise<IpcResult<RecordingDetachedLog>>
   verify(id: string, requestId: string): Promise<IpcResult<RecordingVerifyResult>>
   cancelVerify(requestId: string): Promise<IpcResult<null>>
   onVerifyProgress(listener: (progress: RecordingVerifyProgress) => void): () => void

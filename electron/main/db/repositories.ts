@@ -46,9 +46,9 @@ import type { Db } from './database'
  * specifications; the workshop labels them as starting values.
  */
 export const STARTING_FRAME: Record<FrameType, FrameParams> = {
-  'quad-x': { motorDiagonal: 0.45, armWidth: 0.02, armThickness: 0.004, plateSize: 0.12 },
-  'hex-x': { motorDiagonal: 0.55, armWidth: 0.02, armThickness: 0.004, plateSize: 0.15 },
-  'octo-x': { motorDiagonal: 0.8, armWidth: 0.022, armThickness: 0.005, plateSize: 0.2 },
+  'quad-x': { motorDiagonal: 0.45, armWidth: 0.02, armThickness: 0.004, plateSize: 0.12, plateThickness: 0.002 },
+  'hex-x': { motorDiagonal: 0.55, armWidth: 0.02, armThickness: 0.004, plateSize: 0.15, plateThickness: 0.002 },
+  'octo-x': { motorDiagonal: 0.8, armWidth: 0.022, armThickness: 0.005, plateSize: 0.2, plateThickness: 0.002 },
 }
 
 interface PartRow {

@@ -1,4 +1,14 @@
-import type { DesktopApiWithRecordings, RecordingHeader, RecordingSeries, RecordingSummary } from '../../../../electron/ipc/contract'
+import type {
+  ContactEvent,
+  DamageConfig,
+  DamageEvent,
+  DesktopApiWithRecordings,
+  RecordingDetachedFrame,
+  RecordingHeader,
+  RecordingSeries,
+  RecordingSummary,
+} from '../../../../electron/ipc/contract'
+import { contactEventSchema, damageConfigSchema, damageEventSchema } from '../../../../electron/ipc/schemas'
 import { BUILTIN_SCENARIO_NAMES, ScenarioReportSchema } from '../../../../electron/main/engine/protocol'
 import { createFlightMetrics, flightMetricChannels, type FlightMetric } from '../../../domain/flight-metrics'
 import { sampleQuery } from '../samples'
@@ -53,6 +63,7 @@ export function parseReportRequests(header: Pick<RecordingHeader, 'vehicleLoad' 
   const scenarioReport = ScenarioReportSchema.safeParse(fields(scenarioResponse?.result)?.report).data
   const gains = fields(config?.gains)
   const wind = fields(config?.wind)
+  const damageConfig: DamageConfig | undefined = damageConfigSchema.safeParse(config?.damage).data
   const rateStepAxis = step?.type === 'rate' && typeof step.axis === 'string' && Object.hasOwn(rotationAxis, step.axis)
     ? rotationAxis[step.axis as keyof typeof rotationAxis] : undefined
   return {
@@ -60,6 +71,7 @@ export function parseReportRequests(header: Pick<RecordingHeader, 'vehicleLoad' 
     propulsion: load?.type === 'vehicle.load' ? load.propulsion : undefined,
     aero: load?.type === 'vehicle.load' ? load.aero : undefined,
     config, environment: config?.environment, wind, controllerMode, gains, rateStepAxis, scenarioReport,
+    ...(damageConfig ? { damageConfig } : {}),
     thrustFactor: (flight ? controller?.thrustModelFactor : config?.thrustModelFactor) ?? gains?.THR_MDL_FAC,
     turbulence: fields(wind?.turbulence), sensors: config?.sensors, scenarioRequest, test: stepTest ? start.test : undefined,
     airmode: flight ? controller?.airmode : config?.airmode,
@@ -75,6 +87,36 @@ export interface ReportData {
   metrics: FlightMetric[]
   graphs: RecordingSeries[]
   notices: string[]
+  contacts?: ContactEvent[]
+  damage?: DamageEvent[]
+  detached?: RecordingDetachedFrame[]
+}
+
+function recordedEvents(requests: readonly string[]): { contacts: ContactEvent[]; damage: DamageEvent[] } {
+  const byContact = new Map<string, ContactEvent>()
+  const damage: DamageEvent[] = []
+  for (const text of requests) {
+    const line = parseLine(text)
+    if (!line || line.ok !== true) continue
+    const result = fields(line.result)
+    if (!result) continue
+    if (Array.isArray(result.contacts)) {
+      for (const entry of result.contacts) {
+        const parsed = contactEventSchema.safeParse(entry)
+        if (parsed.success) {
+          const c = parsed.data
+          byContact.set(`${c.partId}|${c.with}|${c.startS}`, c)
+        }
+      }
+    }
+    if (Array.isArray(result.damage)) {
+      for (const entry of result.damage) {
+        const parsed = damageEventSchema.safeParse(entry)
+        if (parsed.success) damage.push(parsed.data)
+      }
+    }
+  }
+  return { contacts: [...byContact.values()], damage }
 }
 
 // SVG nominal width uses the minimum app width in DESIGN.md:45–47, with
@@ -115,6 +157,26 @@ export async function readReport(api: RecordingApi, id: string, signal: AbortSig
     else notices.push('Recorded requests could not be read. ' + reply.error.message)
   }
   const recorded = parseReportRequests(header ?? { vehicleLoad: '', startRequest: '' }, requests)
+  const fromRequests = recordedEvents(requests)
+  const contacts = fromRequests.contacts
+  let damage = fromRequests.damage
+  let detached: RecordingDetachedFrame[] = []
+  if (header) {
+    const [reply, poses] = await Promise.all([api.readDamage(id), api.readDetached(id)])
+    signal.throwIfAborted()
+    if (reply.ok) {
+      if (reply.data.damage.length > 0) damage = reply.data.damage
+      if (reply.data.integrityError) notices.push('Recorded damage events may be incomplete. ' + reply.data.integrityError)
+    } else {
+      notices.push('Recorded damage events could not be read. ' + reply.error.message)
+    }
+    if (poses.ok) {
+      detached = poses.data.detached
+      if (poses.data.integrityError) notices.push('Recorded detached poses may be incomplete. ' + poses.data.integrityError)
+    } else {
+      notices.push('Recorded detached poses could not be read. ' + poses.error.message)
+    }
+  }
   const channels = header?.channels.map(({ name }) => name) ?? []
   const accumulator = createFlightMetrics({ channels, elapsedS: summary.end?.elapsedS, rateStepAxis: recorded.rateStepAxis })
   let graphs: RecordingSeries[] = []
@@ -156,5 +218,10 @@ export async function readReport(api: RecordingApi, id: string, signal: AbortSig
       else notices.push('Graph samples could not be read. ' + reply.error.message)
     }
   }
-  return { summary, recorded, notices, graphs, metrics: accumulator.results() }
+  return {
+    summary, recorded, notices, graphs, metrics: accumulator.results(),
+    ...(contacts.length > 0 ? { contacts } : {}),
+    ...(damage.length > 0 ? { damage } : {}),
+    ...(detached.length > 0 ? { detached } : {}),
+  }
 }

@@ -76,4 +76,21 @@ describe('frame geometry', () => {
       { id: 'plate-bottom', name: 'Plate bottom', position: [0, 0, 0], normal: [0, 0, -1] },
     ])
   })
+
+  it('with plateThickness the motors stay where the flat frame has them; plates sit at t + tp and -tp', () => {
+    const tp = 0.002
+    for (const type of FRAME_TYPES) {
+      const flat = buildFrame(type, P)
+      const sandwich = buildFrame(type, { ...P, plateThickness: tp })
+      expect(sandwich.motors).toEqual(flat.motors)
+      expect(sandwich.arms).toEqual(flat.arms)
+      expect(sandwich.plates).toEqual([
+        { id: 'plate-top', name: 'Plate top', position: [0, 0, P.armThickness + tp], normal: [0, 0, 1] },
+        { id: 'plate-bottom', name: 'Plate bottom', position: [0, 0, -tp], normal: [0, 0, -1] },
+      ])
+      expect(sandwich.bounds.min[2]).toBe(-tp)
+      expect(sandwich.bounds.max[2]).toBeGreaterThanOrEqual(P.armThickness + tp)
+      expect(sandwich.bounds.min[0]).toBe(flat.bounds.min[0])
+    }
+  })
 })

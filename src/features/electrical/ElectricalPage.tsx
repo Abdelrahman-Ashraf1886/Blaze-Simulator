@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
 import { useProjects } from '@/stores/projects'
 import { buildFrame, type FrameGeometry } from '@/three/frame-geometry'
-import { PORT_KIND_LABELS, canConnect, portsOf, type Port, type PortKind, type WiringPart } from '@/domain/wiring'
+import { PORT_KIND_LABELS, canConnect, portsOf, type Port, type WiringPart } from '@/domain/wiring'
 import { openAssembly, useAssembly } from '../workshop/assembly-store'
 import { SEVERITY } from '../workshop/ChecksPanel'
 import { useAssets } from '../workshop/asset-store'
@@ -34,22 +34,12 @@ import { allFindings } from '../workshop/findings'
 import { useWorkshopView } from '../workshop/view-store'
 import { useComponentIndex } from '../workshop/component-index'
 import { SaveIndicator } from '../workshop/save-indicator'
+import { wireRoutes } from '../workshop/wire-routes'
 import { wiringParts } from '../workshop/wiring-input'
 import { CalculationsPanel } from './CalculationsPanel'
+import { KIND_COLOR, wireColor } from './wire-colors'
 import { addWire, applyAutoWire, movePort, placeNode, removeWire, updateWire } from './wiring-ops'
-
-/** Cable colours in the schematic, by port kind (sRGB; React Flow draws SVG). */
-const KIND_COLOR: Record<PortKind, string> = {
-  power: '#e0605a',
-  phases: '#d9a03f',
-  signal: '#62d2e0',
-  uart: '#9aa3ad',
-  can: '#7ea7d8',
-  i2c: '#a58fd0',
-  rc: '#6fc27a',
-  usb: '#9aa3ad',
-  adc: '#e0605a',
-}
+import { useDocumentTitle } from '@/lib/use-document-title'
 
 const edit = (label: string, recipe: (d: AssemblyDocument) => AssemblyDocument) => useAssembly.getState().edit(label, recipe)
 
@@ -98,12 +88,14 @@ export default function ElectricalPage() {
 type Selection = { kind: 'wire'; id: string } | { kind: 'part'; id: string } | null
 
 function Designer({ project }: { project: Project }) {
+  useDocumentTitle(`${project.name} · Electrical Designer`)
   const doc = useAssembly((s) => (s.projectId === project.id ? s.doc : null))
   const undoLabel = useAssembly((s) => s.past.at(-1)?.label)
   const redoLabel = useAssembly((s) => s.future[0]?.label)
   const undoTitle = undoLabel ? `Undo ${undoLabel.toLowerCase()} (Ctrl+Z)` : 'Nothing to undo'
   const redoTitle = redoLabel ? `Redo ${redoLabel.toLowerCase()} (Ctrl+Y)` : 'Nothing to redo'
   const components = useComponentIndex()
+  const assets = useAssets((s) => s.assets)
   const [selection, setSelection] = useState<Selection>(null)
   const [notes, setNotes] = useState<string[]>([])
   const [confirmAuto, setConfirmAuto] = useState(false)
@@ -112,6 +104,7 @@ function Designer({ project }: { project: Project }) {
   useEffect(() => {
     const cancel = openAssembly(project.id)
     void useComponents.getState().load()
+    void useAssets.getState().load().catch((e: unknown) => console.warn('[assets] list failed', e))
     const onUnload = () => useAssembly.getState().flushSync()
     window.addEventListener('beforeunload', onUnload)
     return () => {
@@ -142,6 +135,13 @@ function Designer({ project }: { project: Project }) {
   const parts = useMemo(() => (doc && geo ? wiringParts(doc, geo, components) : []), [doc, geo, components])
   const index = useMemo(() => portIndex(parts), [parts])
   const wires = doc?.wires ?? NO_WIRES
+  // Routing is the slow part, so the calculations show first with the entered lengths and update once routed.
+  const [routedLengths, setRoutedLengths] = useState<ReadonlyMap<string, number>>()
+  useEffect(() => {
+    if (!doc || !geo || !showCalc) return
+    const timer = setTimeout(() => setRoutedLengths(new Map([...wireRoutes(doc, geo, components, assets)].map(([id, route]) => [id, route.lengthMm]))), 0)
+    return () => clearTimeout(timer)
+  }, [doc, geo, components, assets, showCalc])
   // Stable callbacks, so the memoised drawer and checks list do not re-render on a selection.
   const selectWire = useCallback((id: string) => setSelection({ kind: 'wire', id }), [])
   const selectPart = useCallback((id: string) => setSelection({ kind: 'part', id }), [])
@@ -204,7 +204,7 @@ function Designer({ project }: { project: Project }) {
           </div>
           {doc && showCalc && (
             <div className="h-[45%] min-h-[220px] shrink-0 border-t border-line bg-chrome">
-              <CalculationsPanel parts={parts} wires={wires} onSelectWire={selectWire} onSelectPart={selectPart} />
+              <CalculationsPanel parts={parts} wires={wires} routedLengths={showCalc ? routedLengths : undefined} onSelectWire={selectWire} onSelectPart={selectPart} />
             </div>
           )}
         </div>
@@ -225,6 +225,7 @@ function Designer({ project }: { project: Project }) {
           )}
           {doc && selection?.kind === 'part' && <PartPorts part={index.part(selection.id)} wires={wires} index={index} onSelectWire={selectWire} />}
           {doc && geo && <Diagnostics doc={doc} geo={geo} onSelect={selectPart} />}
+          {doc && <AddWire parts={parts} index={index} />}
           <Section title="Wires" count={wires.length}>
             <WireList wires={wires} index={index} selected={selection?.kind === 'wire' ? selection.id : null} onSelect={selectWire} />
           </Section>
@@ -341,7 +342,7 @@ function Schematic({ doc, parts, index, selection, onSelect }: { doc: AssemblyDo
           target: w.to.partId,
           targetHandle: w.to.port,
           selected: false,
-          style: { stroke: kind ? KIND_COLOR[kind] : '#9aa3ad', strokeWidth: 1.6 },
+          style: { stroke: wireColor(w.color, kind), strokeWidth: 1.6 },
         }
       }),
     [wires, index],
@@ -443,6 +444,59 @@ function PortCell({ port, side, used }: { port?: Port; side: 'left' | 'right'; u
 
 // ---- Side panel --------------------------------------------------------------------------------------------
 
+/** The keyboard route to a single wire. The schematic connects ports only by dragging (WCAG 2.1.1). */
+function AddWire({ parts, index }: { parts: WiringPart[]; index: PortIndex }) {
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const end = (key: string) => {
+    if (!key) return null
+    const [partId, portId] = JSON.parse(key) as [string, string]
+    const part = index.part(partId)
+    const port = part && index.port({ partId, port: portId })
+    return part && port ? { part, port } : null
+  }
+  const a = end(from)
+  const b = end(to)
+  const pair = a && b && canConnect(a, b) ? { a, b } : null
+  const options = (keep: (part: WiringPart, port: Port) => boolean) =>
+    parts.flatMap((part) =>
+      index.ports(part.id).filter((port) => keep(part, port)).map((port) => (
+        <option key={`${part.id}:${port.id}`} value={JSON.stringify([part.id, port.id])}>
+          {index.label({ partId: part.id, port: port.id })} ({PORT_KIND_LABELS[port.kind]})
+        </option>
+      )),
+    )
+  const connect = () => {
+    if (!pair) return
+    const { a, b } = pair
+    edit(`Connect ${a.part.name} ${a.port.label} to ${b.part.name} ${b.port.label}`, (d) =>
+      addWire(d, { partId: a.part.id, port: a.port.id }, { partId: b.part.id, port: b.port.id }),
+    )
+    setFrom('')
+    setTo('')
+  }
+  return (
+    <Section title="Add a wire" testId="add-wire">
+      <div className="space-y-2">
+        <Select aria-label="From port" data-testid="add-wire-from" className="w-full" value={from}
+          onChange={(e) => { setFrom(e.target.value); setTo('') }}>
+          <option value="">From port…</option>
+          {options(() => true)}
+        </Select>
+        <Select aria-label="To port" data-testid="add-wire-to" className="w-full" value={to} disabled={!a}
+          onChange={(e) => setTo(e.target.value)}>
+          <option value="">To port…</option>
+          {a && options((part, port) => canConnect(a, { part, port }))}
+        </Select>
+        <Button size="sm" data-testid="add-wire-connect" onClick={connect}
+          disabledReason={pair ? null : 'Choose two ports of the same kind on different parts.'}>
+          Connect
+        </Button>
+      </div>
+    </Section>
+  )
+}
+
 function WireList({ wires, index, selected, onSelect }: { wires: Wire[]; index: PortIndex; selected: string | null; onSelect: (id: string) => void }) {
   if (wires.length === 0) return <p className="border-t border-line py-3 text-label text-fg-subtle">No wires. Use Auto-wire, or drag from one port to another.</p>
   return (
@@ -523,7 +577,7 @@ function WireInspector({ wire, index, onDone }: { wire?: Wire; index: PortIndex;
           </Select>
         </Row>
       </div>
-      <p className="mt-1.5 text-label text-fg-subtle">Gauge and length are used by the electrical calculations; leave them empty until you know them.</p>
+      <p className="mt-1.5 text-label text-fg-subtle">Set the gauge to calculate resistance. Leave length empty to use the workshop route.</p>
       <Button
         size="sm"
         variant="danger"
@@ -563,7 +617,7 @@ function NumberInput({ label, testId, value, min, max, onCommit }: { label: stri
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        className={cn('num h-7 w-[90px] rounded-[var(--radius-sm)] border bg-chrome px-2 text-right text-label text-fg outline-none focus:border-accent', error ? 'border-fault' : 'border-line-strong')}
+        className={cn('num h-7 w-[90px] rounded-[var(--radius-sm)] border bg-chrome px-2 text-right text-label text-fg outline-none focus:border-accent', error ? 'border-fault' : 'border-field-line')}
       />
       {error && (
         <span role="alert" className="text-caption text-fault">

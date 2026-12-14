@@ -71,7 +71,7 @@ export function ProjectsPage() {
             {actionError}
           </p>
         )}
-        {note && <p role="status" data-testid="projects-note" className="mb-3 text-label text-ok">{note}</p>}
+        <p role="status" data-testid="projects-note" className={note ? 'mb-3 text-label text-ok' : 'sr-only'}>{note}</p>
         <section className="@container" data-testid="projects-table" aria-label="All projects">
           {error ? (
             <EmptyState>Could not load projects: {error}</EmptyState>

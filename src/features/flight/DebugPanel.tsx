@@ -2,6 +2,7 @@ import { Readout, Readouts, Section } from '@/components/section'
 import { fromSI, toSI, type Unit } from '@/domain/units'
 import type { MassProperties } from '@/domain/mass'
 import type { AxisVector, FlightFrame } from './frame'
+import { damageNote, damageSeverity } from './damage-notes'
 import type { Indicator } from './indicators'
 
 const value = (n: number, unit: Unit, digits = 3) => fromSI(n, unit).toFixed(digits)
@@ -38,14 +39,19 @@ function EnvironmentLoads({ loads, defaultOpen }: { loads: NonNullable<FlightFra
   </Section>
 }
 
-export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop = 'true rates' }: {
+const emptyNames = new Map<string, string>()
+
+export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop = 'true rates', partNames }: {
   frame: FlightFrame; mass: MassProperties; indicators: Record<string, Indicator>; source?: 'demo' | 'live'
   rateLoop?: 'true rates' | 'modelled gyro'
+  partNames?: ReadonlyMap<string, string>
 }) {
   const defaultOpen = source === 'demo'
   const loop = frame.flightLoop
   const saturation = loop?.saturation ?? frame.control?.saturation
   const warningCount = Object.values(indicators).filter(({ state }) => state === 'warning').length
+  const damage = frame.damage
+  const names = partNames ?? emptyNames
   return (
     <div className="space-y-1 text-label [&>section]:border-b [&>section]:border-line [&_dd]:break-words [&_dd]:!overflow-visible [&_dd]:!whitespace-normal" data-testid="flight-debug">
       <Section title="Physics debug" collapsible defaultOpen={defaultOpen} persistKey="flight.debug.physics"
@@ -149,6 +155,24 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           {frame.contacts.map((contact, i) => <li key={i} className="break-words border-b border-line/60 py-2">{contact.part} → {contact.object}<div className="num">{value(contact.startS, 's')} s → {contact.endS === null ? 'active' : `${value(contact.endS, 's')} s`}</div></li>)}
         </ul>
       </Section>
+      {damage && damage.length > 0 && (
+        <Section title="Damage" collapsible defaultOpen persistKey="flight.debug.damage"
+          summary={<span className="num text-fault">{damage.length}</span>}>
+          <ul className="border-t border-line" data-testid="flight-debug-damage">
+            {damage.map((event, i) => {
+              const severity = damageSeverity(event.kind)
+              const tone = severity === 'fault' ? 'text-fault' : severity === 'warn' ? 'text-warn' : 'text-ok'
+              return (
+                <li key={`${event.timeS}-${event.partId}-${event.kind}-${i}`} className="break-words border-b border-line/60 py-2">
+                  <div className={tone}>{damageNote(event, names)}</div>
+                  <div className="num text-caption text-fg-subtle">{value(event.timeS, 's')} s{event.with ? ` · ${event.with}` : ''}</div>
+                </li>
+              )
+            })}
+          </ul>
+          {(frame.damageDropped ?? 0) > 0 && <p className="py-1 text-caption text-fg-subtle">+{frame.damageDropped} damage event(s) omitted.</p>}
+        </Section>
+      )}
     </div>
   )
 }

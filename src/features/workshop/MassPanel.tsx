@@ -31,7 +31,8 @@ export function useMassState(doc: AssemblyDocument, geo: FrameGeometry): MassSta
   }, [doc, geo, components, assets, drag])
 }
 
-const mm = (m: number) => (m * 1000).toFixed(1)
+// A centred value can come out as a tiny negative number: show it as 0.0, not -0.0.
+const mm = (m: number) => (m * 1000).toFixed(1).replace(/^-(0\.0)$/, '$1')
 const grams = (kg: number) => (kg * 1000).toFixed(1)
 /** Inertia shown in g·m² (10⁻³ kg·m²), the scale of a small multirotor. */
 const gm2 = (v: number) => (v * 1000).toFixed(3)
@@ -185,7 +186,7 @@ function ToleranceField({ tolerance }: { tolerance: number }) {
       <label htmlFor="balance-tolerance" className="text-label text-fg-muted" title="A motor whose hover share exceeds the mean by more than this is flagged">
         Max over mean
       </label>
-      <div className={cn('flex h-7 w-[80px] items-center rounded-[var(--radius-sm)] border bg-chrome pr-2', error ? 'border-fault' : 'border-line-strong')}>
+      <div className={cn('flex h-7 w-[80px] items-center rounded-[var(--radius-sm)] border bg-chrome pr-2', error ? 'border-fault' : 'border-field-line')}>
         <input
           id="balance-tolerance"
           data-testid="balance-tolerance"

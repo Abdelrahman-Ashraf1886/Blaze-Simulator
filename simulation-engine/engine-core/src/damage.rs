@@ -936,6 +936,21 @@ impl DamageState {
         }
     }
 
+    /// What an event takes off the vehicle: `armBroken` the arm's motor and propellers and stops its
+    /// rotor, `partDetached` the part. Appends part indices to `parts` and motor indices to `stopped`.
+    pub(crate) fn detaches(&self, event: &DamageEvent, part_ids: &[String], parts: &mut Vec<usize>, stopped: &mut Vec<usize>) {
+        match event.kind {
+            DamageKind::ArmBroken => {
+                if let Some(arm) = self.arms.iter().find(|a| a.config.part_id == event.part_id) {
+                    parts.extend_from_slice(&arm.end_parts);
+                    stopped.push(arm.config.motor_index);
+                }
+            }
+            DamageKind::PartDetached => parts.extend(part_ids.iter().position(|id| *id == event.part_id)),
+            _ => {}
+        }
+    }
+
     pub(crate) fn push_event(&mut self, event: DamageEvent) {
         if self.events.len() >= MAX_DAMAGE_EVENTS {
             self.dropped += 1;

@@ -20,6 +20,8 @@ test('the survey preset hits an obstacle at 5 m/s and reports propeller damage',
     await page.getByLabel('Name').fill(project)
     await page.getByRole('button', { name: 'Create project' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
+    await expect(page).toHaveURL(/#\/workshop\//)
+    await page.getByTestId('nav-/').click()
     await expect(page.getByTestId('recent-projects').getByRole('link', { name: project, exact: true })).toBeVisible()
     const projectId = await page.evaluate(async (name) => {
       const api = (window as unknown as { api: DesktopApiWithRecordings }).api

@@ -20,6 +20,7 @@ use crate::protocol::{parse_sensors, present, ErrorCode, Response};
 use crate::telemetry::{ControllerKind, SampleEverySteps, Samples, Sampling};
 use engine_core::aero::BodyDrag;
 use engine_core::damage::{DamageConfig, DamageEvent};
+use engine_core::sim::DetachedPose;
 use engine_core::environment::Environment;
 use engine_core::flight::{Cutoff, Flight, ScaleToAirDensityError};
 use engine_core::propulsion::Propulsion;
@@ -247,7 +248,7 @@ pub fn handle(
         }
     }
     let damage_config = p.config.damage;
-    let mut damage_out = damage_config.as_ref().map(|_| (Vec::<DamageEvent>::new(), 0_u64));
+    let mut damage_out = damage_config.as_ref().map(|_| (Vec::<DamageEvent>::new(), 0_u64, Vec::<DetachedPose>::new()));
     let configure = |flight: &mut Flight| {
         flight_environment::configure(flight, p.config.wind.as_ref(), p.config.ground_effect.as_ref(), "config.")?;
         if let Some(damage) = damage_config {
@@ -259,7 +260,10 @@ pub fn handle(
     let mut sampling = Sampling::new(p.config.sample_every_steps, sensors, vehicle, propulsion, ControllerKind::AttitudeHold);
     let report = if sampling.is_some() || damage_out.is_some() {
         run_observed(vehicle, propulsion.clone(), aero, &config, &scenario, configure, |sim, cl, input| {
-            if let Some((events, dropped)) = &mut damage_out {
+            if let Some((events, dropped, poses)) = &mut damage_out {
+                if sim.detached_count() > 0 {
+                    *poses = sim.detached_poses();
+                }
                 let current = cl.flight().damage_events();
                 if events.len() < current.len() {
                     events.extend_from_slice(&current[events.len()..]);
@@ -285,7 +289,7 @@ fn result(
     id: u64,
     scenario: &Scenario,
     mut report: ScenarioReport,
-    damage: Option<(Vec<DamageEvent>, u64)>,
+    damage: Option<(Vec<DamageEvent>, u64, Vec<DetachedPose>)>,
     sampling: Option<&Sampling>,
     samples: Samples,
 ) -> Response {
@@ -294,9 +298,9 @@ fn result(
         report.final_state_hash = hash_hex(sampling.extend_hash(hash));
     }
     if let Some(sampling) = sampling.filter(|s| s.recording()) {
-        let (damage_events, damage_dropped) = match &damage {
-            Some((events, dropped)) => (Some(events.as_slice()), Some(*dropped)),
-            None => (None, None),
+        let (damage_events, damage_dropped, detached) = match &damage {
+            Some((events, dropped, poses)) => (Some(events.as_slice()), Some(*dropped), Some(poses.as_slice())),
+            None => (None, None, None),
         };
         #[derive(Serialize)]
         #[serde(rename_all = "camelCase")]
@@ -308,6 +312,8 @@ fn result(
             damage: Option<&'a [DamageEvent]>,
             #[serde(skip_serializing_if = "Option::is_none")]
             damage_dropped: Option<u64>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            detached: Option<&'a [DetachedPose]>,
             channels: &'a [String],
             samples: Samples,
         }
@@ -317,6 +323,7 @@ fn result(
             state_hash: &report.final_state_hash,
             damage: damage_events,
             damage_dropped,
+            detached,
             channels: sampling.channels(),
             samples,
         });
@@ -324,10 +331,11 @@ fn result(
     let mut out = json!({
         "scenario": scenario, "report": report, "stateHash": report.final_state_hash,
     });
-    if let Some((events, dropped)) = damage {
+    if let Some((events, dropped, poses)) = damage {
         if let Some(obj) = out.as_object_mut() {
             obj.insert("damage".into(), json!(events));
             obj.insert("damageDropped".into(), json!(dropped));
+            obj.insert("detached".into(), json!(poses));
         }
     }
     Response::ok(id, out)
@@ -370,7 +378,7 @@ impl FlightRun<'_> {
     fn run(
         self, config: &ConfigRequest, cutoff: Cutoff, mut flight: Flight,
         scenario: &Scenario, builtin: Option<Builtin>, observer: Option<(&mut Sampling, &mut Samples)>,
-    ) -> Result<(ScenarioReport, Option<(Vec<DamageEvent>, u64)>), String> {
+    ) -> Result<(ScenarioReport, Option<(Vec<DamageEvent>, u64, Vec<DetachedPose>)>), String> {
         let FlightRun { vehicle, propulsion, aero, rho } = self;
         let plant = modified_vehicle(vehicle, scenario)?;
         let mut sim = Self::simulation(config, &plant, scenario.duration_s, builtin)?;
@@ -433,7 +441,7 @@ impl FlightRun<'_> {
         let damage_out = controller
             .flight()
             .has_damage()
-            .then(|| (controller.flight().damage_events().to_vec(), controller.flight().damage_dropped()));
+            .then(|| (controller.flight().damage_events().to_vec(), controller.flight().damage_dropped(), sim.detached_poses()));
         Ok((report, damage_out))
     }
 

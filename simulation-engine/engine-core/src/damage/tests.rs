@@ -909,3 +909,140 @@ fn tip_load_includes_motor_and_propeller_mass() {
     assert_eq!(events.iter().map(|e| (e.kind, e.part_id.as_str(), e.force_n, e.limit_n)).collect::<Vec<_>>(),
         [(DamageKind::ArmCracked, "arm", 9.0, 6.0), (DamageKind::ArmBroken, "arm", 12.0, 10.0)]);
 }
+
+// Overlapping boxes 0.08 m apart along x, so each part's CoM differs and the colliders touch.
+fn row_of_parts(count: usize) -> Vehicle {
+    let parts = (0..count)
+        .map(|i| {
+            let m = 0.10 + 0.01 * i as f64;
+            let ixx = m * (0.1_f64.powi(2) + 0.1_f64.powi(2)) / 12.0;
+            let mut part = crate::vehicle::fixtures::box_part(&format!("p{i}"), m, [0.08 * i as f64, 0.01 * i as f64, -0.005 * i as f64], [ixx, ixx, ixx, 0.0, 0.0, 0.0]);
+            part.shape = CollisionShape::Box { half_extents: [0.05, 0.05, 0.05] };
+            part
+        })
+        .collect();
+    Vehicle::from_definition(with_totals(parts)).unwrap()
+}
+
+#[test]
+fn detach_conserves_momentum() {
+    let vehicle = row_of_parts(4);
+    let mut sim = Simulation::new(&vehicle, SimConfig::default()).unwrap();
+    sim.set_velocity(Vector::new(1.5, -2.0, 0.5), Vector::new(0.3, -0.7, 1.1));
+    let (p0, l0) = sim.momentum();
+    assert!(p0.length() > 1.0 && l0.length() > 0.01);
+    for part in [2, 0] {
+        assert!(sim.detach(part).is_some());
+        let (p, l) = sim.momentum();
+        assert!((p - p0).length() < 1e-9, "linear momentum {p:?} vs {p0:?}");
+        assert!((l - l0).length() < 1e-9, "angular momentum {l:?} vs {l0:?}");
+    }
+    // The detached part moves as a point of the rigid body did: v + ω × (p − c).
+    let state = sim.state();
+    let body = sim.detached_body(0).unwrap();
+    let rb = &sim.world_mut().bodies[body];
+    assert!((rb.angvel() - vec(state.angular_velocity_radps)).length() < 1e-12);
+    assert_ne!(rb.linvel(), vec(state.linear_velocity_mps));
+}
+
+#[test]
+fn vehicle_mass_drops_by_part_mass() {
+    let vehicle = row_of_parts(4);
+    let total = vehicle.totals.mass_kg;
+    let mut sim = Simulation::new(&vehicle, SimConfig::default()).unwrap();
+    let handle = sim.detach(3).unwrap();
+    let part = &vehicle.definition.parts[3];
+    assert!((sim.totals().mass_kg - (total - part.mass_kg)).abs() < 1e-12);
+    let vehicle_body = sim.vehicle_body();
+    let remaining: Vec<_> = vehicle.definition.parts[..3].to_vec();
+    let expected = crate::vehicle::recompute_totals(&remaining);
+    let world = sim.world_mut();
+    assert!((world.bodies[vehicle_body].mass() - expected.mass_kg).abs() < 1e-12);
+    assert!((world.bodies[vehicle_body].local_center_of_mass() - vec(expected.com)).length() < 1e-12);
+    assert!((world.bodies[handle].mass() - part.mass_kg).abs() < 1e-12);
+    assert!((world.bodies[handle].local_center_of_mass() - vec(part.com)).length() < 1e-12);
+    assert_eq!(sim.totals(), expected);
+    // The same part cannot come off twice, and an unknown part cannot come off.
+    assert!(sim.detach(3).is_none() && sim.detach(99).is_none());
+    assert_eq!(sim.detach_refused(), 0);
+}
+
+#[test]
+fn detached_part_falls_and_lands() {
+    let vehicle = row_of_parts(3);
+    let ground = Environment::from_json(&json!({"ground": {"friction": 0.6, "restitution": 0.0}, "obstacles": []})).unwrap();
+    let mut sim = Simulation::with_environment(&vehicle, SimConfig::default(), &ground, [0.0, 0.0, 1.0]).unwrap();
+    let part = 2;
+    sim.detach(part).unwrap();
+    // The rest of the vehicle hovers; the part, which overlaps its neighbour, is not pushed by it.
+    let hover = crate::sim::BodyInput { force_body_n: Vector::new(0.0, 0.0, sim.totals().mass_kg * G), torque_body_nm: Vector::ZERO };
+    let handle = sim.detached_body(part).unwrap();
+    let z = |sim: &mut Simulation| sim.world_mut().bodies[handle].translation().z;
+    for _ in 0..100 { sim.step(&hover); }
+    // Free fall after 0.1 s: g t² / 2 below the start.
+    assert!((1.0 - z(&mut sim) - 0.5 * G * 0.01).abs() < 1e-3, "fell to {}", z(&mut sim));
+    for _ in 0..1500 { sim.step(&hover); }
+    let rb = &sim.world_mut().bodies[handle];
+    // Box half height 0.05 m, resting on the ground within the solver's allowed error.
+    assert!((rb.translation().z + vehicle.definition.parts[part].com[2] - 0.05).abs() < 5e-4, "rests at {}", rb.translation().z);
+    assert!(rb.linvel().length() < 1e-3, "still moving at {}", rb.linvel().length());
+    assert!(sim.state().position_m[2] > 0.9, "the vehicle kept hovering");
+    let poses = sim.detached_poses();
+    assert_eq!(poses.len(), 1);
+    assert_eq!(poses[0].part_id, "p2");
+    // Only the vehicle's contacts are logged, never the part's.
+    assert!(sim.contacts().0.is_empty());
+}
+
+#[test]
+fn seventeenth_detach_is_refused_and_counted() {
+    let vehicle = row_of_parts(19);
+    let mut sim = Simulation::new(&vehicle, SimConfig::default()).unwrap();
+    for part in 0..16 { assert!(sim.detach(part).is_some(), "detach {part}"); }
+    assert_eq!(sim.detach_refused(), 0);
+    assert!(sim.detach(16).is_none());
+    assert_eq!(sim.detach_refused(), 1);
+    assert_eq!(sim.detached_parts().len(), 16);
+    assert_eq!(sim.detached_poses().len(), 16);
+    // The refused part stays on the vehicle.
+    let remaining: Vec<_> = vehicle.definition.parts[16..].to_vec();
+    assert_eq!(sim.totals(), crate::vehicle::recompute_totals(&remaining));
+}
+
+#[test]
+fn arm_break_and_part_detached_name_what_comes_off() {
+    let mut config = weak_prop_damage_config(0);
+    config.arms.push(ArmDamage { part_id: "arm".into(), motor_index: 0, root_m: [0.0; 3], tip_m: [1.0, 0.0, 0.0],
+        second_moment_m4: 1.0, section_modulus_m3: 1.0, mass_kg: 1.0,
+        modulus_pa: stated(3.0, "hand case"), strength_pa: stated(10.0, "hand case") });
+    let ids: [String; 4] = ["arm".into(), "motor".into(), "prop-1".into(), "battery".into()];
+    let mut damage = DamageState::new(config, &ids, 1).unwrap();
+    damage.bind_structure(&ids, &[1.0, 0.1, 0.02, 0.5], &["motor"]);
+    let event = |part: &str, kind| DamageEvent { time_s: 0.0, part_id: part.into(), kind, with: "ground".into(), force_n: 0.0, limit_n: 0.0, detail: Default::default() };
+    let (mut parts, mut stopped) = (Vec::new(), Vec::new());
+    damage.detaches(&event("arm", DamageKind::ArmCracked), &ids, &mut parts, &mut stopped);
+    damage.detaches(&event("battery", DamageKind::PartLoosened), &ids, &mut parts, &mut stopped);
+    assert!(parts.is_empty() && stopped.is_empty());
+    damage.detaches(&event("arm", DamageKind::ArmBroken), &ids, &mut parts, &mut stopped);
+    assert_eq!((parts.clone(), stopped.clone()), (vec![1, 2], vec![0]));
+    damage.detaches(&event("battery", DamageKind::PartDetached), &ids, &mut parts, &mut stopped);
+    assert_eq!((parts, stopped), (vec![1, 2, 3], vec![0]));
+}
+
+#[test]
+fn detached_propeller_stops_its_rotor_and_the_flight_goes_on() {
+    let (vehicle, propulsion) = single_prop_vehicle();
+    let mut sim = Simulation::new(&vehicle, SimConfig::default()).unwrap();
+    let mut flight = Flight::new(&vehicle, propulsion, None, None).unwrap();
+    flight.set_damage(weak_prop_damage_config(0)).unwrap();
+    for _ in 0..200 { flight.step(&mut sim, &[0.5]); }
+    assert!(flight.motors()[0].thrust_n > 0.1);
+    flight.separate(&mut sim, &[1], Vec::new());
+    assert_eq!(sim.detached_parts(), [1]);
+    assert!((sim.totals().mass_kg - 0.98).abs() < 1e-12);
+    // The throttle is still commanded; only physics removes the rotor.
+    for _ in 0..50 { flight.step(&mut sim, &[0.5]); }
+    let motor = &flight.motors()[0];
+    assert_eq!((motor.rpm, motor.thrust_n, motor.throttle), (0.0, 0.0, 0.5));
+    assert!(sim.state().linear_velocity_mps[2] < 0.0, "the vehicle falls without thrust");
+}

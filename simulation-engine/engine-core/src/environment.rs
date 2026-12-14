@@ -855,6 +855,10 @@ impl Placed {
                 (None, Some(o)) => (a, o),
                 _ => continue,
             };
+            // Parts that came off the vehicle (`Simulation::detach`) are on their own bodies; the log is the vehicle's.
+            if world.colliders[part].parent() != Some(vehicle) {
+                continue;
+            }
             let part_index = world.colliders[part].user_data as usize;
             let mut tracked = strikes.as_deref_mut().filter(|s| s.tracked_parts.get(part_index) == Some(&true));
             let touching = pair

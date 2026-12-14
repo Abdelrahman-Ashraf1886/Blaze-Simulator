@@ -513,6 +513,7 @@ pub fn step(id: u64, mut params: Map<String, Value>, line: String, slot: &mut Op
         if let Some(obj) = result.as_object_mut() {
             obj.insert("damage".into(), json!(damage));
             obj.insert("damageDropped".into(), json!(flight.damage_dropped()));
+            obj.insert("detached".into(), json!(session.sim.detached_poses()));
         }
     }
     if session.sampling.as_ref().is_some_and(Sampling::recording) {
@@ -636,11 +637,13 @@ mod tests {
         let absent_v: Value = serde_json::from_str(&absent_line).unwrap();
         assert!(absent_v["result"].get("damage").is_none());
         assert!(absent_v["result"].get("damageDropped").is_none());
+        assert!(absent_v["result"].get("detached").is_none());
 
         let on_line = run_case(Some(json!({ "propellers": [], "arms": [], "parts": [], "escs": [] })));
         let on_v: Value = serde_json::from_str(&on_line).unwrap();
         assert_eq!(on_v["result"]["damage"], json!([]));
         assert_eq!(on_v["result"]["damageDropped"], json!(0));
+        assert_eq!(on_v["result"]["detached"], json!([]));
         assert_eq!(on_v["result"]["stateHash"], absent_v["result"]["stateHash"]);
     }
 }

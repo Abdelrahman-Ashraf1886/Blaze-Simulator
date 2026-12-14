@@ -61,6 +61,8 @@ struct FlightMotor {
     axis: Vector,
     /// +1 CCW, −1 CW (seen from above the rotor).
     spin: f64,
+    /// The motor or its propeller came off (`Simulation::detach`): no thrust, torque or current.
+    detached: bool,
 }
 
 /// Per-motor values at the end of a run (or step).
@@ -301,6 +303,8 @@ pub struct Flight {
     part_ids: Vec<String>,
     part_masses: Vec<f64>,
     vehicle_mass: f64,
+    /// CoM the motor arms are measured from, body axes; moves when parts come off.
+    com_body: Vector,
     coefficient_density: Option<f64>,
     damage: Option<DamageState>,
 }
@@ -326,6 +330,7 @@ impl Flight {
                     Spin::Ccw => 1.0,
                     Spin::Cw => -1.0,
                 },
+                detached: false,
             });
         }
         let drag = match (drag, air_density) {
@@ -341,7 +346,7 @@ impl Flight {
         Ok(Flight {
             motors, propulsion, state, drag, throttle: vec![0.0; n], cutoff: None,
             ended: None, loads: StepLoads::default(), base_coefficients,
-            part_ids, part_masses: vehicle.definition.parts.iter().map(|p| p.mass_kg).collect(), vehicle_mass: vehicle.totals.mass_kg,
+            part_ids, part_masses: vehicle.definition.parts.iter().map(|p| p.mass_kg).collect(), vehicle_mass: vehicle.totals.mass_kg, com_body: c,
             damage: None, coefficient_density: None,
             rotor_air_density: air_density.filter(|rho| rho.is_finite() && *rho > 0.0),
             wind: None, gust: None, turbulence: None, rotor_radii: Vec::new(), last_ground_effect_rotors: None,
@@ -626,7 +631,10 @@ impl Flight {
                 let duty = &mut damage.duties[m.model];
                 *duty = state.duty(esc, *duty, before[m.model]);
             }
+            // A rotor that came off is not driven: only physics removes it, the controller is not told.
+            for m in self.motors.iter().filter(|m| m.detached) { damage.duties[m.model] = 0.0; }
             self.propulsion.step_duties(&mut self.state, &damage.duties, dt);
+            for m in self.motors.iter().filter(|m| m.detached) { self.state.omega[m.model] = 0.0; }
         } else {
             self.propulsion.step(&mut self.state, &d, dt);
         }
@@ -780,7 +788,10 @@ impl Flight {
         }
         let part_index = |event: &DamageEvent| self.part_ids.iter().position(|id| id == &event.part_id).unwrap_or(usize::MAX);
         events.sort_by(|a, b| a.time_s.total_cmp(&b.time_s).then_with(|| part_index(a).cmp(&part_index(b))));
+        let (mut parts, mut stopped) = (Vec::new(), Vec::new());
+        for event in &events { damage.detaches(event, &self.part_ids, &mut parts, &mut stopped); }
         for event in events { damage.push_event(event); }
+        if !parts.is_empty() || !stopped.is_empty() { self.separate(sim, &parts, stopped); }
         if coefficients_changed { self.refresh_coefficients(); }
         if reaction != Vector::ZERO {
             sim.apply_body_angular_impulse(reaction);
@@ -788,6 +799,29 @@ impl Flight {
             self.loads.spin_up_reaction_torque_nm = arr(vec(self.loads.spin_up_reaction_torque_nm) + reaction / dt);
             self.loads.total_torque_nm = arr(vec(self.loads.total_torque_nm) + reaction / dt);
         }
+    }
+
+    /// Takes the parts off the vehicle (`Simulation::detach`) and stops the rotors of `stopped` and of
+    /// every motor or propeller that came off. The vehicle's mass and CoM changed, so the motor arms
+    /// are measured from the new CoM. The controller is not told.
+    pub(crate) fn separate(&mut self, sim: &mut Simulation, parts: &[usize], mut stopped: Vec<usize>) {
+        for &part in parts {
+            if sim.detach(part).is_none() { continue; }
+            for (i, m) in self.motors.iter().enumerate() {
+                let propeller = self.damage.as_ref().is_some_and(|d| d.propellers.iter().any(|p| p.part_index == Some(part) && p.config.motor_index == i));
+                if propeller || m.part_id == self.part_ids[part] { stopped.push(i); }
+            }
+        }
+        for i in stopped {
+            let m = &mut self.motors[i];
+            m.detached = true;
+            self.state.omega[m.model] = 0.0;
+        }
+        let totals = sim.totals();
+        let com = vec(totals.com);
+        for m in &mut self.motors { m.arm -= com - self.com_body; }
+        self.com_body = com;
+        self.vehicle_mass = totals.mass_kg;
     }
 
     /// Exact bit patterns of the rotor speeds, charge used and optional wind state, appended

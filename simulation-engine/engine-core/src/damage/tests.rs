@@ -1,6 +1,6 @@
 use super::*;
 use crate::environment::Environment;
-use crate::flight::Flight;
+use crate::flight::{Cutoff, Flight};
 use crate::math::STANDARD_GRAVITY as G;
 use crate::propulsion::{BatteryParams, MotorPropulsion, Propulsion, PropulsionDefinition};
 use crate::sim::{SimConfig, Simulation};
@@ -620,9 +620,13 @@ fn stall_boost_raises_duty_without_cutting() {
     let esc = test_esc();
     let mut state = EscState::default();
     assert_eq!(state.duty(&esc, 0.0, 0.0), 0.0);
-    assert_eq!(state.duty(&esc, 0.5, 0.0), 0.75);
-    assert_eq!(state.duty(&esc, 0.9, 0.0), 1.0);
-    assert_eq!(state.duty(&esc, 0.5, 50.0), 0.625);
+    // At rest the rotor spins up on startup power: no boost until it has run.
+    assert_eq!(state.duty(&esc, 0.5, 0.0), 0.5);
+    assert_eq!(state.duty(&esc, 0.5, 50.0), 0.5);
+    let mut running = EscState::default();
+    running.observe(&esc, 0.5, 150.0, 0.0, false);
+    assert_eq!(running.duty(&esc, 0.5, 50.0), 0.625);
+    assert_eq!(running.duty(&esc, 0.9, 0.0), 1.0);
     // Spin-up from rest and unloaded slowing are not stalls; a loaded running rotor is.
     assert_eq!(state.observe(&esc, 0.5, 50.0, 0.0, true), [None; 2]);
     assert_eq!(state.observe(&esc, 0.5, 150.0, 0.0, false), [None; 2]);
@@ -766,7 +770,7 @@ fn am32_boost_drives_motor_and_pack_after_throttle_mapping() {
     let (vehicle, mut propulsion) = single_prop_vehicle();
     propulsion.motors[0].map = vec![[0.5, 0.3], [1.0, 1.0]];
     let mut expected = propulsion.rest();
-    let applied = [0.55]; // mapped duty 0.3 plus the configured maximum boost at rest
+    let applied = [0.3]; // mapped duty only: a rotor at rest spins up on startup power, no boost
     let dt = SimConfig::default().dt_s;
     propulsion.step_duties(&mut expected, &applied, dt);
     let voltage = propulsion.pack_voltage_at(&expected.omega, &applied);
@@ -782,6 +786,28 @@ fn am32_boost_drives_motor_and_pack_after_throttle_mapping() {
     for _ in 0..100 { flight.step(&mut sim, &[0.5]); }
     assert!(flight.motors()[0].rpm * TAU / 60.0 > 100.0, "the rotor passed the stall speed");
     assert!(flight.damage_events().is_empty(), "spin-up from rest is not a stall: {:?}", flight.damage_events());
+}
+
+#[test]
+fn spin_up_from_rest_draws_no_more_current_with_damage_on_and_never_cuts_off() {
+    let run = |damage: bool, cutoff: Option<f64>| {
+        let (vehicle, propulsion) = single_prop_vehicle();
+        let mut sim = Simulation::new(&vehicle, SimConfig::default()).unwrap();
+        let mut flight = Flight::new(&vehicle, propulsion, None, None).unwrap();
+        if damage { flight.set_damage(DamageConfig { escs: vec![test_esc()], ..Default::default() }).unwrap(); }
+        if let Some(v) = cutoff { flight.set_cutoff(Cutoff::VoltageV(v)).unwrap(); }
+        let (mut peak, mut min_v) = (0.0_f64, f64::INFINITY);
+        for _ in 0..400 {
+            flight.step(&mut sim, &[0.5]);
+            peak = peak.max(flight.battery().current_a);
+            min_v = min_v.min(flight.battery().voltage_v);
+        }
+        (peak, min_v, flight.ended())
+    };
+    let (off_peak, off_min_v, _) = run(false, None);
+    let (on_peak, _, ended) = run(true, Some(off_min_v - 1e-9));
+    assert!(on_peak <= off_peak, "damage on drew {on_peak} A at spin-up against {off_peak} A with it off");
+    assert_eq!(ended, None, "spin-up with damage on must not reach the voltage cut-off");
 }
 
 #[test]

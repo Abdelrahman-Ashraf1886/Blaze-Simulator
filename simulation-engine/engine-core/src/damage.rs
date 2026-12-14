@@ -609,11 +609,15 @@ pub(crate) struct EscState {
 impl EscState {
     // AM32 action and limits: documentation/validation/damage-sources.md. Approximate
     // interval control by a bounded boost proportional to fractional speed deficit.
-    // The boost applies whenever the rotor is slow with throttle above zero; it never cuts.
+    // The boost applies to a rotor that is running (or has stalled after running) and is slow with
+    // throttle above zero; it never cuts. This follows AM32's separation of startup and stall
+    // protection (documentation/validation/damage-sources.md, ESC behaviour): a rotor at rest spins
+    // up on its own limited startup power, so adding duty at omega = 0 (no back-EMF) would be a
+    // current spike that sags the pack.
     pub(crate) fn duty(&self, esc: &EscDamage, duty: f64, speed: f64) -> f64 {
         if duty == 0.0 { return 0.0; }
         let target = esc.stall_speed_rad_per_s.value;
-        let boost = if speed < target { esc.stall_boost_max.value * (1.0 - speed / target) } else { 0.0 };
+        let boost = if (self.running || self.stalled) && speed < target { esc.stall_boost_max.value * (1.0 - speed / target) } else { 0.0 };
         (duty + boost).min(1.0) * if self.desync { esc.desync_throttle_factor.value } else { 1.0 }
     }
 

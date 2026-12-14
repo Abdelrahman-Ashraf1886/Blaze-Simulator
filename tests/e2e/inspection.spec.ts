@@ -48,9 +48,9 @@ test('status strip, dimensions, connection markers, fit to selection and explode
   await expect(page.getByTestId('dim-y')).toHaveText('Y 60 mm')
   await expect(page.getByTestId('dim-z')).toHaveText('Z 50 mm')
 
-  // Connection markers on every mount (4 motors + 2 plates), as guides that never take clicks;
+  // Connection markers on every mount (4 motors + 2 plates + 4 arms), as guides that never take clicks;
   // the current mount is filled.
-  await expect(page.locator('[data-testid^=mount-marker-]')).toHaveCount(6)
+  await expect(page.locator('[data-testid^=mount-marker-]')).toHaveCount(10)
   await expect(page.locator('[data-testid^=mount-marker-][data-current]')).toHaveCount(0) // payload is free
   await page.getByLabel('Attached to').selectOption('mount:plate-top')
   await expect(page.getByTestId('mount-marker-plate-top')).toHaveAttribute('data-current', 'true')

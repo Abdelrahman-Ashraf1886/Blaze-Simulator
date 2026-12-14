@@ -1,0 +1,80 @@
+# Holybro PM02 V3 analog power module, centred, Z up and +X forward.
+#
+# Stated (Holybro Analog Power Module comparison, retrieved 2026-11-21 per the seed):
+#   https://docs.holybro.com/power-module-and-pdb/power-module-comparison
+#   25 x 25 x 10 mm, 20 g, XT60 and six-position GHR with 1.25 mm pitch.
+# Estimated: FR-4 core, copper and mask thickness, coverage and 0.2 mm edge pullback, open-ended PVC
+#   sleeve with sense cutout, regulator magnetics, ICs, passives and current shunt.
+#   End recesses stand in for lead-mounted XT60s. The sense socket opens up at the
+#   app anchor. All connector dimensions except the GHR pitch, and all seams, are estimated.
+# Left out: external XT60 power leads and plugs, detachable sense harness, internal
+#   traces, small solder joints and parts, lettering and logos.
+
+units("mm")
+
+BODY_L = 25
+BODY_W = 25
+BODY_H = 10
+STATED_MASS_G = 20
+SENSE_PITCH = 1.25
+
+SEAM = 0.025
+SLEEVE_L = 18.4
+SLEEVE_T = 0.25
+SLEEVE_TOP = 3.35
+BOARD_L = 18.25
+BOARD_W = 24.35
+BOARD_H = 1.6
+COPPER_T = 0.07
+MASK_T = 0.035
+MASK_EDGE = 0.2  # solder mask pulled back from the board edge, typical fab clearance (estimate)
+BOARD_BOTTOM = -BODY_H / 2 + SLEEVE_T + COPPER_T + 2 * SEAM
+POWER_W = 16
+POWER_D = 3.25
+POWER_WALL = 0.9
+POWER_BACK = 0.55
+POWER_CONTACT_Y = 3.6
+POWER_CONTACT_D = 1.35
+POWER_CONTACT_SETBACK = 1.95
+SENSE_W = 8.2
+SENSE_L = 3.6
+SENSE_OPEN_W = 7.1
+SENSE_OPEN_L = 2.05
+SENSE_D = 3.75
+
+X = BODY_L / 2
+Y = BODY_W / 2
+Z = BODY_H / 2
+SENSE_Y = -BODY_W / 4
+BOARD_TOP = BOARD_BOTTOM + BOARD_H
+COPPER_TOP = BOARD_TOP + SEAM + COPPER_T
+MASK_TOP = COPPER_TOP + SEAM + MASK_T
+SENSE_BOTTOM = MASK_TOP + SEAM
+
+# The sleeve profile uses local x = -world Z, local y = world Y.
+def sleeve_outline(inset) = [(-SLEEVE_TOP + inset, -Y + inset), (Z - inset, -Y + inset), (Z - inset, Y - inset), (-SLEEVE_TOP + inset, Y - inset)]
+sleeve = extrude2d(sleeve_outline(0), -SLEEVE_L / 2, SLEEVE_L / 2, holes=[sleeve_outline(SLEEVE_T)])
+  | rot(0, 90, 0)
+  | cut(box(SENSE_L + 2 * SEAM, SENSE_W + 2 * SEAM, 1, at=(0, SENSE_Y, SLEEVE_TOP)))
+  | mat("plasticBlack")
+
+board = box(BOARD_L, BOARD_W, BOARD_H, at=(0, 0, BOARD_BOTTOM + BOARD_H / 2)) | mat("pcb")
+copperLayers = box(BOARD_L, BOARD_W, COPPER_T, at=[(0, 0, BOARD_TOP + SEAM + COPPER_T / 2), (0, 0, BOARD_BOTTOM - SEAM - COPPER_T / 2)]) | mat("copper")
+solderMask = extrude2d([(-BOARD_L / 2 + MASK_EDGE, -BOARD_W / 2 + MASK_EDGE), (BOARD_L / 2 - MASK_EDGE, -BOARD_W / 2 + MASK_EDGE), (BOARD_L / 2 - MASK_EDGE, BOARD_W / 2 - MASK_EDGE), (-BOARD_L / 2 + MASK_EDGE, BOARD_W / 2 - MASK_EDGE)], MASK_TOP - MASK_T, MASK_TOP) | mat("pcb")
+
+_powerMouth = box(POWER_D, POWER_W, BODY_H, at=(X - POWER_D / 2, 0, 0))
+  | cut(box(POWER_D - POWER_BACK + 1, POWER_W - 2 * POWER_WALL, BODY_H - 2 * POWER_WALL, at=(X + (1 - POWER_D + POWER_BACK) / 2, 0, 0)))
+powerHousings = [_powerMouth, _powerMouth | rot(0, 0, 180)] | mat("plasticYellow")
+
+_terminal = pipe(1.45, 0.85, POWER_CONTACT_D, segs=16) | rot(0, 90, 0)
+powerContacts = [_terminal | move((X - POWER_CONTACT_SETBACK) * (2 * floor(i / 2) - 1), POWER_CONTACT_Y * (2 * (i % 2) - 1), 0) for i in range(4)] | mat("gold")
+
+senseHousing = box(SENSE_L, SENSE_W, Z - SENSE_BOTTOM, at=(0, SENSE_Y, (Z + SENSE_BOTTOM) / 2))
+  | cut(box(SENSE_OPEN_L, SENSE_OPEN_W, SENSE_D + 1, at=(0, SENSE_Y, Z + (1 - SENSE_D) / 2)))
+  | mat("plasticWhite")
+senseContacts = box(0.3, 0.3, 1.4, at=[(0, SENSE_Y + (i - 2.5) * SENSE_PITCH, Z - 2.9) for i in range(6)]) | mat("gold")
+
+inductor = box(7, 7, 3.8, at=(-3.9, 5.2, MASK_TOP + SEAM + 1.9)) | mat("chip")
+chips = [box(4.4, 4, 1.05, at=(4.5, 4.8, MASK_TOP + SEAM + 0.525)), box(3.1, 2.6, 0.85, at=(5.7, -6, MASK_TOP + SEAM + 0.425))] | mat("chip")
+passives = box(1.6, 0.85, 0.65, at=[(-6.5 + 2.1 * i, 0.5, MASK_TOP + SEAM + 0.325) for i in range(7)]) | mat("plasticGrey")
+shunt = box(5.8, 2.8, 0.7, at=(-5.5, -6.25, MASK_TOP + SEAM + 0.35)) | mat("steel")

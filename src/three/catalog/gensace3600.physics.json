@@ -1,0 +1,202 @@
+{
+  "statedMass": {
+    "g": 312,
+    "note": "Genstattu (Product description, Weight), https://genstattu.com/gens-ace-3600mah-4s-60c-14-8v-adventure-g-tech-lipo-battery-with-xt60-plug/. The specifications table lists 215 g. The description's 312 g matches the pack's size. The drawn envelope excludes the 120 mm discharge and balance leads."
+  },
+  "pieces": {
+    "cells": {
+      "rotating": false,
+      "material": "LiPo pouch cell stack (effective density)",
+      "density": {
+        "value": 2.1,
+        "low": 1.9,
+        "high": 2.3,
+        "source": "Estimate, not measured on this pack: typical LiPo pouch cell, about 180 Wh/kg specific energy over about 380 Wh/L volumetric energy density, gives about 2.1 g/cm3 for the cell stack (cell-class ranges in Battery University BU-205, https://batteryuniversity.com/article/bu-205-types-of-lithium-ion). Low and high cover 1.9 to 2.3 g/cm3. Fixed before the mass was calculated."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid slabs drawn; foil, electrolyte, separator and pouch are folded into the effective density."
+      },
+      "extent": {
+        "low": 0.95,
+        "high": 1.05,
+        "note": "Estimated cell slab thickness and gaps inside the stated envelope."
+      }
+    },
+    "wrap": {
+      "rotating": false,
+      "material": "PVC shrink wrap",
+      "density": {
+        "value": 1.38,
+        "low": 1.3,
+        "high": 1.45,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10 (rigid PVC range; thin shrink film assumed 1.38)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid 0.2 mm film."
+      },
+      "extent": {
+        "low": 0.5,
+        "high": 1.5,
+        "note": "Shrink film thickness is estimated (0.1 to 0.3 mm)."
+      }
+    },
+    "xt60": {
+      "rotating": false,
+      "material": "Nylon (PA66) connector housing",
+      "density": {
+        "value": 1.14,
+        "low": 1.13,
+        "high": 1.16,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10 (polyamide 66 about 1.14 g/cm3)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid housing around the drawn bores."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Housing 15.8 x 16 mm is the XT60 outline; height cut to 6.6 mm (real 8 mm) to stay inside the envelope at the anchor height."
+      }
+    },
+    "contacts": {
+      "rotating": false,
+      "material": "C36000 brass (assumed alloy)",
+      "density": {
+        "value": 8.49,
+        "low": 8.4,
+        "high": 8.6,
+        "source": "Copper Development Association, C36000 alloy properties, https://alloys.copper.org/alloy/C36000. Range estimated for the unknown brass alloy."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Drawn tube wall."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Contact outside diameter and wall are estimated from the XT60 3.5 mm bullet."
+      }
+    },
+    "leads": {
+      "rotating": false,
+      "material": "Silicone-insulated copper wire (effective density)",
+      "density": {
+        "value": 4.4,
+        "low": 4,
+        "high": 4.8,
+        "source": "Effective density of 12 AWG strand (3.31 mm2 copper, 8.96 g/cm3, https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10) in a 3.2 mm silicone sleeve (4.7 mm2 at 1.15 g/cm3, https://www.specialchem.com/plastics/guide/density, read 2026-12-10): 4.4 g/cm3."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Round wire drawn solid; copper strands and silicone sleeve are folded into the effective density."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Insulation outside diameter is estimated; only the first 8 mm of each lead is drawn."
+      }
+    },
+    "balance": {
+      "rotating": false,
+      "material": "Nylon (PA66) connector housing",
+      "density": {
+        "value": 1.14,
+        "low": 1.13,
+        "high": 1.16,
+        "source": "https://www.specialchem.com/plastics/guide/density, read 2026-12-10 (polyamide 66 about 1.14 g/cm3)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid housing around the drawn cavity and pin holes."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Housing sized like a JST-XH 5-pin; G-Tech-5P dimensions are not stated."
+      }
+    },
+    "balancePins": {
+      "rotating": false,
+      "material": "Phosphor bronze",
+      "density": {
+        "value": 8.8,
+        "low": 8.7,
+        "high": 8.9,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Solid square pins."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Pin section and length are estimated from the JST-XH series."
+      }
+    },
+    "balanceWires": {
+      "rotating": false,
+      "material": "Silicone-insulated copper wire (effective density)",
+      "density": {
+        "value": 2.4,
+        "low": 2,
+        "high": 2.8,
+        "source": "Effective density of 22 AWG strand (0.326 mm2 copper, 8.96 g/cm3, https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html, read 2026-12-10) in a 1.6 mm silicone sleeve (1.15 g/cm3, https://www.specialchem.com/plastics/guide/density, read 2026-12-10 silicone elastomer): 2.4 g/cm3."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Round wire drawn solid."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Sleeve outside diameter is estimated; only the first 5 mm of each wire is drawn."
+      }
+    }
+  },
+  "calculated": {
+    "scultaVersion": "0.4.6",
+    "sourceSha256": "198eecd5b4788e07bf36e371f747bc7a133fd576688bded9f8b450c990db4f69",
+    "physicsSha256": "130c3c4390feaa73ffd5393004e63dc45e55729e87aa3f99c04124aeceef40f2",
+    "glbSha256": "b2136d66ecd9d4f0ad29d48204795c5ed43d024e2c975132887fe337ba920172",
+    "massG": {
+      "value": 282.075,
+      "low": 240.2,
+      "high": 326.854
+    },
+    "rotatingMassG": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    },
+    "fixedMassG": {
+      "value": 282.075,
+      "low": 240.2,
+      "high": 326.854
+    },
+    "rotorInertiaGcm2": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    }
+  }
+}

@@ -70,7 +70,7 @@ interface UnitDef {
 const LBF_N = 0.45359237 * 9.80665
 const RAD_PER_DEG = Math.PI / 180
 
-const awgDiameterM = (n: number) => 0.127e-3 * 92 ** ((36 - n) / 39)
+export const awgDiameterM = (n: number) => 0.127e-3 * 92 ** ((36 - n) / 39)
 
 export const UNITS = {
   m: { dimension: 'length', factor: 1 },

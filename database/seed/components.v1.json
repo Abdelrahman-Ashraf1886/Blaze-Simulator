@@ -1,7 +1,7 @@
 {
   "format": "blaze-uav.components",
   "version": 1,
-  "seedVersion": 6,
+  "seedVersion": 9,
   "note": "Built-in components. Every value was read on the manufacturer's page given in its reference on the date shown.",
   "components": [
     {
@@ -632,6 +632,39 @@
             "locator": "Holybro M10 GPS column"
           },
           "condition": "V2 (V1: 32 g)"
+        },
+        "length": {
+          "value": 51.03,
+          "unit": "mm",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/dimension",
+            "retrieved": "2026-12-10",
+            "locator": "V2 drawing"
+          },
+          "condition": "V2, round body without cable"
+        },
+        "width": {
+          "value": 51.03,
+          "unit": "mm",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/dimension",
+            "retrieved": "2026-12-10",
+            "locator": "V2 drawing"
+          },
+          "condition": "V2, round body without cable"
+        },
+        "height": {
+          "value": 18.49,
+          "unit": "mm",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/dimension",
+            "retrieved": "2026-12-10",
+            "locator": "V2 drawing"
+          },
+          "condition": "V2, round body without cable"
         }
       }
     },
@@ -714,6 +747,119 @@
             "locator": "Holybro M9N GPS column"
           },
           "condition": "V2 (V1: 32 g)"
+        },
+        "length": {
+          "value": 51.03,
+          "unit": "mm",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/dimension",
+            "retrieved": "2026-12-10",
+            "locator": "V2 drawing"
+          },
+          "condition": "V2, round body without cable"
+        },
+        "width": {
+          "value": 51.03,
+          "unit": "mm",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/dimension",
+            "retrieved": "2026-12-10",
+            "locator": "V2 drawing"
+          },
+          "condition": "V2, round body without cable"
+        },
+        "height": {
+          "value": 18.49,
+          "unit": "mm",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/dimension",
+            "retrieved": "2026-12-10",
+            "locator": "V2 drawing"
+          },
+          "condition": "V2, round body without cable"
+        }
+      }
+    },
+    {
+      "id": "02497265-f6f7-4e17-bd1e-f5f3345e4c9b",
+      "category": "peripheral",
+      "name": "RP3 V2 ExpressLRS 2.4GHz Nano Receiver",
+      "manufacturer": "RadioMaster",
+      "notes": "Telemetry RF power: max 100 mW. Frequency range: 2.404–2.479 GHz. Two 65 mm 2.4 GHz T antennas. ExpressLRS v3.0 firmware pre-installed.",
+      "specs": {
+        "role": {
+          "value": "rc-receiver",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.radiomasterrc.com/products/rp3-expresslrs-2-4ghz-nano-receiver",
+            "retrieved": "2026-12-11",
+            "locator": "Specification"
+          }
+        },
+        "requiredPort": {
+          "value": "uart",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.radiomasterrc.com/products/rp3-expresslrs-2-4ghz-nano-receiver",
+            "retrieved": "2026-12-11",
+            "locator": "Specification"
+          },
+          "condition": "CRSF serial (bus interface stated as CRSF)"
+        },
+        "supplyVoltage": {
+          "value": 5,
+          "unit": "V",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.radiomasterrc.com/products/rp3-expresslrs-2-4ghz-nano-receiver",
+            "retrieved": "2026-12-11",
+            "locator": "Specification"
+          },
+          "condition": "Input voltage (DC)"
+        },
+        "mass": {
+          "value": 4.6,
+          "unit": "g",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.radiomasterrc.com/products/rp3-expresslrs-2-4ghz-nano-receiver",
+            "retrieved": "2026-12-11",
+            "locator": "Specification"
+          },
+          "condition": "Including two antennas"
+        },
+        "length": {
+          "value": 22,
+          "unit": "mm",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.radiomasterrc.com/products/rp3-expresslrs-2-4ghz-nano-receiver",
+            "retrieved": "2026-12-11",
+            "locator": "Specification"
+          }
+        },
+        "width": {
+          "value": 13,
+          "unit": "mm",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.radiomasterrc.com/products/rp3-expresslrs-2-4ghz-nano-receiver",
+            "retrieved": "2026-12-11",
+            "locator": "Specification"
+          }
+        },
+        "height": {
+          "value": 4,
+          "unit": "mm",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://www.radiomasterrc.com/products/rp3-expresslrs-2-4ghz-nano-receiver",
+            "retrieved": "2026-12-11",
+            "locator": "Specification"
+          }
         }
       }
     },
@@ -4073,15 +4219,15 @@
           "condition": "From the product title; the specification table lists no discharge rate"
         },
         "mass": {
-          "value": 215,
+          "value": 312,
           "unit": "g",
           "source": "manufacturer",
           "reference": {
             "url": "https://genstattu.com/gens-ace-3600mah-4s-60c-14-8v-adventure-g-tech-lipo-battery-with-xt60-plug/",
             "retrieved": "2026-11-21",
-            "locator": "Specifications table"
+            "locator": "Product description, Weight"
           },
-          "condition": "Net weight ±20 g"
+          "condition": "The specifications table lists 215 g. The description's 312 g matches the pack's size."
         },
         "length": {
           "value": 135.86,

@@ -151,6 +151,7 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
       'τm = J·R/Kt² of the bare motor, as datasheets define it; used when the rotor inertia is not stated',
     ),
     mass,
+    q('leadMass', 'Lead mass', 'mass', 'g', 'Mass of the motor\'s own leads, already included in its mass. When set, that share sits along the routed motor cable instead of at the motor.'),
     q('statorDiameter', 'Stator diameter', 'length', 'mm'),
     q('statorHeight', 'Stator height', 'length', 'mm'),
     q('shaftDiameter', 'Shaft diameter', 'length', 'mm'),

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { AssemblyDocument, BodyDragInput, FrameParams } from '../../../electron/ipc/contract'
+import { FRAME_PARAM_LIMITS, type AssemblyDocument, type BodyDragInput, type FrameParams } from '../../../electron/ipc/contract'
 import { NumberField, numberParser } from '@/components/number-field'
 import { cn } from '@/lib/utils'
 import type { FrameGeometry } from '@/three/frame-geometry'
@@ -9,7 +9,10 @@ import { useAssets } from './asset-store'
 import { useComponentIndex } from './component-index'
 import { parseFrameValue, toMm } from './frame-values'
 
-const FIELDS: { key: keyof FrameParams; label: string; edit: string }[] = [
+/** The four numeric frame fields; the plate thickness has its own optional field below. */
+type NumericFrameKey = Exclude<keyof FrameParams, 'plateThickness'>
+
+const FIELDS: { key: NumericFrameKey; label: string; edit: string }[] = [
   { key: 'motorDiagonal', label: 'Motor-to-motor diagonal', edit: 'Change motor-to-motor diagonal' },
   { key: 'plateSize', label: 'Centre plate', edit: 'Change centre plate size' },
   { key: 'armWidth', label: 'Arm width', edit: 'Change arm width' },
@@ -27,6 +30,14 @@ const frameMassG = (text: string): { ok: true; value: number | null } | { ok: fa
   return r.ok ? { ok: true, value: r.value } : r
 }
 
+const plateMm = (text: string): { ok: true; value: number | null } | { ok: false; message: string } => {
+  if (text.trim() === '') return { ok: true, value: null }
+  const { min, max } = FRAME_PARAM_LIMITS.plateThickness
+  // Limits in mm, to 0.1 mm like the other frame fields; the result is metres.
+  const r = numberParser(Math.round(min * 1e4) / 10, Math.round(max * 1e4) / 10, 'mm')(text)
+  return r.ok ? { ok: true, value: Math.round(r.value * 10) / 10_000 } : r
+}
+
 export function FrameEditor({ geo }: { geo?: FrameGeometry | null }) {
   const frame = useAssembly((s) => s.doc?.frame)
   const frameMass = useAssembly((s) => s.doc?.frameMass ?? null)
@@ -38,6 +49,27 @@ export function FrameEditor({ geo }: { geo?: FrameGeometry | null }) {
         // Keyed by the stored value: undo/redo or a reload resets the field to it.
         <FrameField key={`${f.key}:${frame[f.key]}`} field={f} frame={frame} />
       ))}
+      <div title="Two plates clamp the arms. Leave empty for one flat plate level with the arms.">
+        <NumberField
+          key={`frame-plateThickness:${frame.plateThickness ?? 'flat'}`}
+          id="frame-plateThickness"
+          label="Plate thickness"
+          initial={frame.plateThickness === undefined ? '' : toMm(frame.plateThickness)}
+          placeholder="flat"
+          unit="mm"
+          parse={plateMm}
+          onCommit={(m) =>
+            useAssembly
+              .getState()
+              .edit(m === null ? 'Use one flat plate' : 'Change plate thickness', (d) => {
+                if (m !== null) return { ...d, frame: { ...d.frame, plateThickness: m } }
+                const flat = { ...d.frame }
+                delete flat.plateThickness
+                return { ...d, frame: flat }
+              })
+          }
+        />
+      </div>
       <div className="border-b border-line/60">
         <NumberField
           key={`frame-mass:${frameMass?.valueKg ?? 'none'}`}

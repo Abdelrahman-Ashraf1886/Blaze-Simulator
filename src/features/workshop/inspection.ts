@@ -82,6 +82,7 @@ export function mountPoints(geo: FrameGeometry): { id: string; label: string; po
   return [
     ...geo.motors.map((m) => ({ id: m.id, label: `Motor ${m.number} mount`, position: m.position })),
     ...geo.plates.map((p) => ({ id: p.id, label: p.name, position: p.position })),
+    ...geo.armMounts.map((a) => ({ id: a.id, label: a.name, position: a.position })),
   ]
 }
 
@@ -121,6 +122,7 @@ export const EXPLODE_SCALE = 0.3
  * - on a motor mount: outward along the arm (the mount's tilt is about the arm axis,
  *   so the arm direction is the same in the mount frame);
  * - on a plate mount: away from the plate (local +Z faces up on top, down below);
+ * - on an arm mount: away from the arm, straight down (its local +Z faces down);
  * - on another part: lifted along the parent's local +Z, so each stack level separates;
  * - free: outward from the frame centre in plan, or straight up when near the centre.
  */
@@ -128,7 +130,7 @@ export function explodeOffset(part: AssemblyPart, geo: FrameGeometry, distance: 
   if (part.parentId) return [0, 0, distance]
   const motor = part.mountId ? geo.motors.find((m) => m.id === part.mountId) : undefined
   if (motor) return [motor.armDirection[0] * distance, motor.armDirection[1] * distance, motor.armDirection[2] * distance]
-  if (part.mountId && geo.plates.some((p) => p.id === part.mountId)) return [0, 0, distance]
+  if (part.mountId && (geo.plates.some((p) => p.id === part.mountId) || geo.armMounts.some((a) => a.id === part.mountId))) return [0, 0, distance]
   const [x, y] = part.position
   const r = Math.hypot(x, y)
   if (r < 0.01) return [0, 0, distance]
@@ -170,7 +172,7 @@ export function assemblyStatus(
   /** Whether a part has a mass (its own, or a linked component's). Defaults to the part's own. */
   hasMass: (p: AssemblyPart) => boolean = (p) => p.mass !== null,
 ): AssemblyStatus {
-  const mounts = new Set([...geo.motors.map((m) => m.id), ...geo.plates.map((p) => p.id)])
+  const mounts = new Set([...geo.motors.map((m) => m.id), ...geo.plates.map((p) => p.id), ...geo.armMounts.map((a) => a.id)])
   return {
     parts: doc.parts.length,
     unattached: doc.parts.filter((p) => p.parentId === null && !(p.mountId && mounts.has(p.mountId))).map((p) => p.id),

@@ -26,7 +26,7 @@ import { cn } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
 import { useProjects } from '@/stores/projects'
 import { buildFrame, type FrameGeometry } from '@/three/frame-geometry'
-import { PORT_KIND_LABELS, canConnect, portsOf, type Port, type PortKind, type WiringPart } from '@/domain/wiring'
+import { PORT_KIND_LABELS, canConnect, portsOf, type Port, type WiringPart } from '@/domain/wiring'
 import { openAssembly, useAssembly } from '../workshop/assembly-store'
 import { SEVERITY } from '../workshop/ChecksPanel'
 import { useAssets } from '../workshop/asset-store'
@@ -34,23 +34,12 @@ import { allFindings } from '../workshop/findings'
 import { useWorkshopView } from '../workshop/view-store'
 import { useComponentIndex } from '../workshop/component-index'
 import { SaveIndicator } from '../workshop/save-indicator'
+import { wireRoutes } from '../workshop/wire-routes'
 import { wiringParts } from '../workshop/wiring-input'
 import { CalculationsPanel } from './CalculationsPanel'
+import { KIND_COLOR, wireColor } from './wire-colors'
 import { addWire, applyAutoWire, movePort, placeNode, removeWire, updateWire } from './wiring-ops'
 import { useDocumentTitle } from '@/lib/use-document-title'
-
-/** Cable colours in the schematic, by port kind (sRGB; React Flow draws SVG). */
-const KIND_COLOR: Record<PortKind, string> = {
-  power: '#e0605a',
-  phases: '#d9a03f',
-  signal: '#62d2e0',
-  uart: '#9aa3ad',
-  can: '#7ea7d8',
-  i2c: '#a58fd0',
-  rc: '#6fc27a',
-  usb: '#9aa3ad',
-  adc: '#e0605a',
-}
 
 const edit = (label: string, recipe: (d: AssemblyDocument) => AssemblyDocument) => useAssembly.getState().edit(label, recipe)
 
@@ -106,6 +95,7 @@ function Designer({ project }: { project: Project }) {
   const undoTitle = undoLabel ? `Undo ${undoLabel.toLowerCase()} (Ctrl+Z)` : 'Nothing to undo'
   const redoTitle = redoLabel ? `Redo ${redoLabel.toLowerCase()} (Ctrl+Y)` : 'Nothing to redo'
   const components = useComponentIndex()
+  const assets = useAssets((s) => s.assets)
   const [selection, setSelection] = useState<Selection>(null)
   const [notes, setNotes] = useState<string[]>([])
   const [confirmAuto, setConfirmAuto] = useState(false)
@@ -114,6 +104,7 @@ function Designer({ project }: { project: Project }) {
   useEffect(() => {
     const cancel = openAssembly(project.id)
     void useComponents.getState().load()
+    void useAssets.getState().load().catch((e: unknown) => console.warn('[assets] list failed', e))
     const onUnload = () => useAssembly.getState().flushSync()
     window.addEventListener('beforeunload', onUnload)
     return () => {
@@ -144,6 +135,13 @@ function Designer({ project }: { project: Project }) {
   const parts = useMemo(() => (doc && geo ? wiringParts(doc, geo, components) : []), [doc, geo, components])
   const index = useMemo(() => portIndex(parts), [parts])
   const wires = doc?.wires ?? NO_WIRES
+  // Routing is the slow part, so the calculations show first with the entered lengths and update once routed.
+  const [routedLengths, setRoutedLengths] = useState<ReadonlyMap<string, number>>()
+  useEffect(() => {
+    if (!doc || !geo || !showCalc) return
+    const timer = setTimeout(() => setRoutedLengths(new Map([...wireRoutes(doc, geo, components, assets)].map(([id, route]) => [id, route.lengthMm]))), 0)
+    return () => clearTimeout(timer)
+  }, [doc, geo, components, assets, showCalc])
   // Stable callbacks, so the memoised drawer and checks list do not re-render on a selection.
   const selectWire = useCallback((id: string) => setSelection({ kind: 'wire', id }), [])
   const selectPart = useCallback((id: string) => setSelection({ kind: 'part', id }), [])
@@ -206,7 +204,7 @@ function Designer({ project }: { project: Project }) {
           </div>
           {doc && showCalc && (
             <div className="h-[45%] min-h-[220px] shrink-0 border-t border-line bg-chrome">
-              <CalculationsPanel parts={parts} wires={wires} onSelectWire={selectWire} onSelectPart={selectPart} />
+              <CalculationsPanel parts={parts} wires={wires} routedLengths={showCalc ? routedLengths : undefined} onSelectWire={selectWire} onSelectPart={selectPart} />
             </div>
           )}
         </div>
@@ -344,7 +342,7 @@ function Schematic({ doc, parts, index, selection, onSelect }: { doc: AssemblyDo
           target: w.to.partId,
           targetHandle: w.to.port,
           selected: false,
-          style: { stroke: kind ? KIND_COLOR[kind] : '#9aa3ad', strokeWidth: 1.6 },
+          style: { stroke: wireColor(w.color, kind), strokeWidth: 1.6 },
         }
       }),
     [wires, index],
@@ -579,7 +577,7 @@ function WireInspector({ wire, index, onDone }: { wire?: Wire; index: PortIndex;
           </Select>
         </Row>
       </div>
-      <p className="mt-1.5 text-label text-fg-subtle">Gauge and length are used by the electrical calculations; leave them empty until you know them.</p>
+      <p className="mt-1.5 text-label text-fg-subtle">Set the gauge to calculate resistance. Leave length empty to use the workshop route.</p>
       <Button
         size="sm"
         variant="danger"

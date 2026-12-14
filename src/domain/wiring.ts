@@ -154,8 +154,8 @@ const natural = (a: WiringPart, b: WiringPart) => a.name.localeCompare(b.name, u
  * - power-module sense → the flight controller's matching power port ("Power1" first);
  * - ESC outputs (ESCs by name, channels in order) → motors by motor-mount number;
  * - PWM n → the signal input of the ESC channel driving motor n;
- * - GPS → "GPS1", telemetry radio → "Telem1", RC receiver → an RC input, other
- *   peripherals → the first free port of their type.
+ * - GPS → "GPS1", telemetry radio → "Telem1", UART RC receiver → "Telem2",
+ *   SBUS/PPM receiver → an RC input, other peripherals → the first free port of their type.
  * Returns the wires and notes on what it could not wire.
  */
 export function autoWire(parts: readonly WiringPart[], newId: () => string = () => crypto.randomUUID()): { wires: Wire[]; notes: string[] } {
@@ -230,7 +230,7 @@ export function autoWire(parts: readonly WiringPart[], newId: () => string = () 
       continue
     }
     const r = value(p.component, 'role')
-    const prefer = r === 'gps' ? /gps\s*1|^gps$/i : r === 'telemetry-radio' ? /telem\s*1|^telem$/i : r === 'rc-receiver' ? /sbus|ppm|^rc$/i : undefined
+    const prefer = r === 'gps' ? /gps\s*1|^gps$/i : r === 'telemetry-radio' ? /telem\s*1|^telem$/i : r === 'rc-receiver' ? (port.kind === 'uart' ? /telem\s*2/i : /sbus|ppm|^rc$/i) : undefined
     const target = freePort(port.kind, prefer)
     if (target) connect({ partId: p.id, port: 'data' }, { partId: fc.id, port: target.id })
     else notes.push(`${p.name}: no free ${PORT_KIND_LABELS[port.kind]} port on ${fc.name}.`)

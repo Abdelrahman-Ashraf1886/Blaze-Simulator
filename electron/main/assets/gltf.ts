@@ -297,7 +297,9 @@ function measure(json: Gltf): { triangles: number; bounds: Bounds3 } {
         if (!acc?.min || !acc.max || acc.min.length < 3 || acc.max.length < 3) {
           throw new AssetError('A mesh has no position bounds (accessor min/max, required by glTF 2.0). Re-export the file.')
         }
-        for (const corner of corners(acc.min, acc.max)) {
+        // Float vertices are float32; exporters often write min/max as rounded decimals, a hair inside them.
+        const f32 = acc.componentType === 5126
+        for (const corner of corners(f32 ? acc.min.map(Math.fround) : acc.min, f32 ? acc.max.map(Math.fround) : acc.max)) {
           const w = transform(m, corner)
           for (let i = 0; i < 3; i++) {
             min[i] = Math.min(min[i]!, w[i]!)

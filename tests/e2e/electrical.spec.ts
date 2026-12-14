@@ -51,9 +51,11 @@ async function buildHex(page: Page, projectName: string) {
       frame: unknown
       motors: unknown
     }>(api.assembly!.load!(project.id))
-    // 30 × 30 × 20 mm boxes, each where it would sit on a real build, none inside another:
-    // the battery under the plate, the flight controller on it, the motors on their mounts,
-    // and the free parts in two rows of five, 35 mm apart, beside the flight controller.
+    // Each part where it would sit on a real build, none inside another: the battery under
+    // the plate, the flight controller on it, the motors on their mounts, and the free parts
+    // in two rows beside the flight controller. The library sizes them (the GPS is 51 mm wide,
+    // the radio 28 mm), so the second row is spaced for those. The plates are 4 mm up and
+    // 2 mm thick, so the top of the frame is at 6 mm and each part rests on it by its height.
     const part = (name: string, kind: string, componentId: string, mountId: string | null = null, position = [0, 0, 0.01]) => ({
       id: crypto.randomUUID(),
       name,
@@ -66,15 +68,15 @@ async function buildHex(page: Page, projectName: string) {
       mass: null,
       componentId,
     })
-    const spot = (i: number) => [-0.07 + (i % 5) * 0.035, i < 5 ? 0.06 : -0.06, 0.014] // resting on the 4 mm frame top
+    const rest = (x: number, y: number, height: number) => [x, y, 0.0063 + height / 2]
     const parts = [
       part('Battery 1', 'battery', c('Tattu G-Tech 5200mAh 4S 35C'), 'plate-bottom'),
-      part('Power module', 'payload', c('PM02 V3'), null, spot(0)),
+      part('Power module', 'payload', c('PM02 V3'), null, rest(-0.07, 0.06, 0.01)),
       part('Flight controller 1', 'flight-controller', c('Pixhawk 6C'), 'plate-top'),
-      ...Array.from({ length: 6 }, (_, i) => part(`ESC ${i + 1}`, 'esc', c('Tekko32 F4 45A ESC (AM32)'), null, spot(i + 1))),
+      ...Array.from({ length: 6 }, (_, i) => part(`ESC ${i + 1}`, 'esc', c('Tekko32 F4 45A ESC (AM32)'), null, rest(i < 4 ? -0.035 + i * 0.035 : -0.07 + (i - 4) * 0.03, i < 4 ? 0.06 : -0.06, 0.0045))),
       ...Array.from({ length: 6 }, (_, i) => part(`Motor ${i + 1}`, 'motor', c('MN3110 KV700'), `motor-${i + 1}`)),
-      part('GPS', 'payload', c('M10 GPS'), null, spot(7)),
-      part('Radio', 'payload', c('SiK Telemetry Radio V3 100mW'), null, spot(8)),
+      part('GPS', 'payload', c('M10 GPS'), null, rest(0, -0.06, 0.01849)),
+      part('Radio', 'payload', c('SiK Telemetry Radio V3 100mW'), null, rest(0.055, -0.06, 0.0107)),
     ]
     await unwrap(
       api.assembly!.save!({

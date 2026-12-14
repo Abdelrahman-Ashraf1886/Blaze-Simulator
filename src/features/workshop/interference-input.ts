@@ -62,8 +62,8 @@ export interface InterferenceInput {
 }
 
 export function interferenceInput(doc: AssemblyDocument, geo: FrameGeometry, components: ComponentIndex, assets: AssetBounds): InterferenceInput {
-  const { plateSize, armWidth, armThickness: t } = doc.frame
-  const bodies: CollisionBody[] = frameBoxes(geo, plateSize, armWidth, t).map((b) => ({
+  const { plateSize, armWidth, armThickness: t, plateThickness } = doc.frame
+  const bodies: CollisionBody[] = frameBoxes(geo, plateSize, armWidth, t, plateThickness).map((b) => ({
     id: b.id,
     ownerId: FRAME_PART_ID,
     name: 'Frame',
@@ -74,7 +74,7 @@ export function interferenceInput(doc: AssemblyDocument, geo: FrameGeometry, com
   }))
   const attached: [string, string][] = []
   const unknownSize: { id: string; name: string }[] = []
-  const mountIds = new Set(geo.motors.map((m) => m.id).concat(geo.plates.map((p) => p.id)))
+  const mountIds = new Set(geo.motors.map((m) => m.id).concat(geo.plates.map((p) => p.id), geo.armMounts.map((a) => a.id)))
   for (const p of doc.parts) {
     if (p.parentId) attached.push([p.id, p.parentId])
     else if (p.mountId && mountIds.has(p.mountId)) attached.push([p.id, FRAME_PART_ID])

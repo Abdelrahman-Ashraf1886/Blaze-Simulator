@@ -25,10 +25,10 @@ function Value({ c, unit, scale = 1, digits = 3, testId }: { c: Calc; unit: stri
 const reasons = (cs: Calc[]) => [...new Set(cs.flatMap((c) => (c.value === null && c.reason ? [c.reason] : [])))]
 
 /** Memoised: it re-renders when the wiring or the load case changes, not on every selection in the designer. */
-export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires, onSelectWire, onSelectPart }: { parts: WiringPart[]; wires: Wire[]; onSelectWire: (id: string) => void; onSelectPart: (id: string) => void }) {
+export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires, routedLengths, onSelectWire, onSelectPart }: { parts: WiringPart[]; wires: Wire[]; routedLengths?: ReadonlyMap<string, number>; onSelectWire: (id: string) => void; onSelectPart: (id: string) => void }) {
   const [load, setLoad] = useState<LoadCase>(DEFAULT_LOAD_CASE)
   const [currentText, setCurrentText] = useState('10')
-  const r = useMemo(() => calculate(parts, wires, load), [parts, wires, load])
+  const r = useMemo(() => calculate(parts, wires, load, routedLengths), [parts, wires, load, routedLengths])
   const name = (id: string) => parts.find((p) => p.id === id)?.name ?? 'removed part'
   const byWire = new Map(wires.map((w) => [w.id, w]))
 
@@ -203,6 +203,8 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                 <Table head={['Cable', 'Size', 'Current', 'R', 'Drop', 'Loss']}>
                   {r.cables.map((c) => {
                     const w = byWire.get(c.wireId)
+                    const routed = routedLengths?.get(c.wireId)
+                    const length = w?.lengthMm != null ? `${w.lengthMm} mm` : routed === undefined ? 'length not set' : `routed ${Math.round(routed)} mm`
                     return (
                       <tr key={c.wireId} data-testid="calc-cable" className="cursor-pointer border-b border-line/60 hover:bg-hover/50" onClick={() => onSelectWire(c.wireId)}>
                         <td className="max-w-[240px] truncate py-1 pr-2">
@@ -218,7 +220,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                             {name(c.from.partId)} → {name(c.to.partId)}
                           </button>
                         </td>
-                        <td className="num pr-2 text-right text-fg-subtle">{w?.gaugeAwg != null && w.lengthMm != null ? `${w.gaugeAwg} AWG · ${w.lengthMm} mm` : 'not set'}</td>
+                        <td className="num pr-2 text-right text-fg-subtle">{w?.gaugeAwg != null ? `${w.gaugeAwg} AWG` : 'gauge not set'} · {length}</td>
                         <td className="text-right">
                           <Value c={c.current} unit="A" digits={1} />
                         </td>

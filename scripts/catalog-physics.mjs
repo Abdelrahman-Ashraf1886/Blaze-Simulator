@@ -238,6 +238,7 @@ export function catalogPhysics(bytes, physics) {
   }
 
   const massG = { value: 0, low: 0, high: 0 }
+  const comparisonMassG = { value: 0, low: 0, high: 0 }
   const rotatingMassG = { value: 0, low: 0, high: 0 }
   const fixedMassG = { value: 0, low: 0, high: 0 }
   const rotorInertiaGcm2 = { value: 0, low: 0, high: 0 }
@@ -258,6 +259,7 @@ export function catalogPhysics(bytes, physics) {
       high: (polar * spec.extent.high * spec.density.high * spec.fill.high) / 100000,
     }
     addRange(massG, pieceMass)
+    if (spec.inStatedMass !== false) addRange(comparisonMassG, pieceMass)
     if (spec.rotating) {
       addRange(rotatingMassG, pieceMass)
       addRange(rotorInertiaGcm2, pieceInertia)
@@ -274,7 +276,7 @@ export function catalogPhysics(bytes, physics) {
       inertiaZGcm2: pieceInertia,
     }
   }
-  return { pieces, massG, rotatingMassG, fixedMassG, rotorInertiaGcm2 }
+  return { pieces, massG, comparisonMassG, rotatingMassG, fixedMassG, rotorInertiaGcm2 }
 }
 
 function matchesCalculatedNumber(actual, expected) {
@@ -286,8 +288,14 @@ function matchesCalculatedNumber(actual, expected) {
 }
 
 /** Return plain-English descriptions of every rule violation for a catalog model. */
-export function modelProblems({ source, bytes, physics }) {
+export function modelProblems(input) {
+  return validateModel(input).problems
+}
+
+/** Report rule violations and allowed mass misses for a catalog model. */
+export function validateModel({ source, bytes, physics }) {
   const problems = []
+  const notes = []
 
   // Source rules.
   if (typeof source !== 'string') {
@@ -359,7 +367,12 @@ export function modelProblems({ source, bytes, physics }) {
   // Physics JSON structure and piece rules.
   if (!physics || typeof physics !== 'object' || Array.isArray(physics)) {
     problems.push('Physics JSON is missing or not an object.')
-    return problems
+    return { problems, notes }
+  }
+  const looksOnly = physics.looksOnly
+  const validLooksOnly = looksOnly !== null && typeof looksOnly === 'object' && !Array.isArray(looksOnly) && nonEmptyString(looksOnly.reason)
+  if (Object.hasOwn(physics, 'looksOnly') && !validLooksOnly) {
+    problems.push('Physics JSON looksOnly must be an object with a non-empty reason string.')
   }
   const statedG = physics.statedMass?.g
   if (!isFiniteNum(statedG) || statedG <= 0) {
@@ -394,6 +407,9 @@ export function modelProblems({ source, bytes, physics }) {
         problems.push(`Piece "${name}" must have a boolean rotating flag.`)
         canCalculate = false
       }
+      if (Object.hasOwn(spec, 'inStatedMass') && typeof spec.inStatedMass !== 'boolean') {
+        problems.push(`Piece "${name}" must have a boolean inStatedMass flag when specified.`)
+      }
       const d = spec.density
       if (!d || !isFiniteNum(d.low) || !isFiniteNum(d.value) || !isFiniteNum(d.high) || !(d.low > 0) || d.low > d.value || d.value > d.high) {
         problems.push(`Piece "${name}" density must satisfy 0 < low <= value <= high.`)
@@ -421,9 +437,11 @@ export function modelProblems({ source, bytes, physics }) {
   if (canCalculate) {
     fresh = catalogPhysics(bytes, physics)
     if (isFiniteNum(statedG) && statedG > 0) {
-      const relError = Math.abs(fresh.massG.value - statedG) / statedG
+      const relError = Math.abs(fresh.comparisonMassG.value - statedG) / statedG
       if (relError > MASS_TOLERANCE) {
-        problems.push(`Calculated mass ${fresh.massG.value.toFixed(2)} g differs from statedMass ${statedG} g by ${(relError * 100).toFixed(1)}% (limit 10%).`)
+        const massMiss = `Calculated mass ${fresh.comparisonMassG.value.toFixed(2)} g differs from statedMass ${statedG} g by ${(relError * 100).toFixed(1)}% (limit 10%).`
+        if (validLooksOnly) notes.push(`${massMiss} Looks-only model. ${looksOnly.reason}`)
+        else problems.push(massMiss)
       }
     }
   }
@@ -461,5 +479,5 @@ export function modelProblems({ source, bytes, physics }) {
     }
   }
 
-  return problems
+  return { problems, notes }
 }

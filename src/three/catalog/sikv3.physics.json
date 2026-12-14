@@ -1,0 +1,394 @@
+{
+  "statedMass": {
+    "g": 23.5,
+    "note": "Holybro Specification, 100mW column, retrieved 2026-11-21 per the seed. Stated with antenna."
+  },
+  "looksOnly": {
+    "reason": "The stated 23.5 g includes the external SMA antenna that extends outside the stated envelope, so the in-envelope model has a hand-estimated mass of 15.13 g."
+  },
+  "pieces": {
+    "caseBase": {
+      "rotating": false,
+      "material": "Aluminium 6061 (assumed alloy)",
+      "density": {
+        "value": 2.7,
+        "low": 2.66,
+        "high": 2.74,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html (aluminium; range allows for unknown alloy)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.75,
+        "high": 1.25,
+        "note": "Estimated floor thickness and clipped corners."
+      }
+    },
+    "caseFrame": {
+      "rotating": false,
+      "material": "Aluminium 6061 (assumed alloy)",
+      "density": {
+        "value": 2.7,
+        "low": 2.66,
+        "high": 2.74,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html (aluminium; range allows for unknown alloy)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.75,
+        "high": 1.25,
+        "note": "Estimated case wall thickness, corner cuts and connector window sizes."
+      }
+    },
+    "caseLid": {
+      "rotating": false,
+      "material": "Aluminium 6061 (assumed alloy)",
+      "density": {
+        "value": 2.7,
+        "low": 2.66,
+        "high": 2.74,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html (aluminium; range allows for unknown alloy)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.75,
+        "high": 1.25,
+        "note": "Estimated lid thickness and status lens apertures."
+      }
+    },
+    "board": {
+      "rotating": false,
+      "material": "FR-4 glass-epoxy laminate",
+      "density": {
+        "value": 1.85,
+        "low": 1.8,
+        "high": 1.9,
+        "source": "FR-4 density as cited in tekko45a.physics.json, https://en.wikipedia.org/wiki/FR-4"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.8,
+        "high": 1.2,
+        "note": "Estimated pCB outline and thickness."
+      }
+    },
+    "copperLayer": {
+      "rotating": false,
+      "material": "Copper foil",
+      "density": {
+        "value": 8.96,
+        "low": 8.9,
+        "high": 8.96,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html"
+      },
+      "fill": {
+        "value": 0.65,
+        "low": 0.45,
+        "high": 0.85,
+        "note": "Estimated foil coverage."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated equivalent visible foil thickness."
+      }
+    },
+    "solderMask": {
+      "rotating": false,
+      "material": "Cured epoxy solder mask",
+      "density": {
+        "value": 1.4,
+        "low": 1.25,
+        "high": 1.55,
+        "source": "https://www.specialchem.com/plastics/guide/density (cured epoxy range as used in tekko45a.physics.json)"
+      },
+      "fill": {
+        "value": 0.9,
+        "low": 0.8,
+        "high": 1,
+        "note": "Estimated top coverage after pad windows."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated top mask thickness."
+      }
+    },
+    "rfShield": {
+      "rotating": false,
+      "material": "Steel with thin tin or nickel plating (assumed)",
+      "density": {
+        "value": 7.85,
+        "low": 7.7,
+        "high": 8,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated stamping size and sheet thickness."
+      }
+    },
+    "chips": {
+      "rotating": false,
+      "material": "Silica-filled epoxy packages and copper leadframes (effective)",
+      "density": {
+        "value": 2.61,
+        "low": 1.9,
+        "high": 3.5,
+        "source": "Estimated volume mix of 90% filled epoxy (1.9 g/cm3 as in pixhawk6c.physics.json) and 10% copper (8.96 g/cm3, https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html)."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated representative RF and control package sizes."
+      }
+    },
+    "serialHousing": {
+      "rotating": false,
+      "material": "Nylon PA66 connector housing (assumed)",
+      "density": {
+        "value": 1.14,
+        "low": 1.12,
+        "high": 1.18,
+        "source": "https://www.specialchem.com/plastics/guide/density (polyamide 66)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated serial socket cavity and casing dimensions."
+      }
+    },
+    "serialContacts": {
+      "rotating": false,
+      "material": "C36000 brass with thin plating (assumed alloy)",
+      "density": {
+        "value": 8.49,
+        "low": 8.4,
+        "high": 8.6,
+        "source": "Copper Development Association, C36000, https://alloys.copper.org/alloy/C36000"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated contact cross section and exposed length."
+      }
+    },
+    "usbShell": {
+      "rotating": false,
+      "material": "Steel with thin tin or nickel plating (assumed)",
+      "density": {
+        "value": 7.85,
+        "low": 7.7,
+        "high": 8,
+        "source": "https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated shell depth, mouth size and wall thickness."
+      }
+    },
+    "usbTongue": {
+      "rotating": false,
+      "material": "Nylon PA66 connector housing (assumed)",
+      "density": {
+        "value": 1.14,
+        "low": 1.12,
+        "high": 1.18,
+        "source": "https://www.specialchem.com/plastics/guide/density (polyamide 66)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.65,
+        "high": 1.35,
+        "note": "Estimated tongue size in the USB shell."
+      }
+    },
+    "smaStub": {
+      "rotating": false,
+      "material": "C36000 brass with thin plating (assumed alloy)",
+      "density": {
+        "value": 8.49,
+        "low": 8.4,
+        "high": 8.6,
+        "source": "Copper Development Association, C36000, https://alloys.copper.org/alloy/C36000"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated hex barrel size, bore and depth inside the case envelope."
+      }
+    },
+    "smaInsulator": {
+      "rotating": false,
+      "material": "PTFE dielectric (assumed)",
+      "density": {
+        "value": 2.17,
+        "low": 2.12,
+        "high": 2.22,
+        "source": "Chemours Teflon PTFE fluoropolymer resin typical properties, specific gravity about 2.16 to 2.20."
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated dielectric dimensions in the SMA bore."
+      }
+    },
+    "smaContact": {
+      "rotating": false,
+      "material": "C36000 brass with thin plating (assumed alloy)",
+      "density": {
+        "value": 8.49,
+        "low": 8.4,
+        "high": 8.6,
+        "source": "Copper Development Association, C36000, https://alloys.copper.org/alloy/C36000"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated centre contact diameter and length."
+      }
+    },
+    "linkLed": {
+      "rotating": false,
+      "material": "Moulded epoxy LED lenses",
+      "density": {
+        "value": 1.19,
+        "low": 1.11,
+        "high": 1.3,
+        "source": "https://www.specialchem.com/plastics/guide/density (epoxy resin range)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated link lens diameter and depth."
+      }
+    },
+    "activityLed": {
+      "rotating": false,
+      "material": "Moulded epoxy LED lenses",
+      "density": {
+        "value": 1.19,
+        "low": 1.11,
+        "high": 1.3,
+        "source": "https://www.specialchem.com/plastics/guide/density (epoxy resin range)"
+      },
+      "fill": {
+        "value": 1,
+        "low": 1,
+        "high": 1,
+        "note": "Full drawn solid after grooves, cavities or bores."
+      },
+      "extent": {
+        "low": 0.7,
+        "high": 1.3,
+        "note": "Estimated activity lens diameter and depth."
+      }
+    }
+  },
+  "calculated": {
+    "scultaVersion": "0.4.6",
+    "sourceSha256": "a1b4d5b877207337cc7148bd8f9e16b1edf5a94ff1cbac418d4fff092a61108d",
+    "physicsSha256": "972aa7bb436ac795fc60f8f8a96149450a4c20a5578a8cf58c4f87b19142dd65",
+    "glbSha256": "a9aada2bef518ca3996b14cc1074cf1ac8aba552876823e1ed4cdd6aae23259c",
+    "massG": {
+      "value": 15.1328,
+      "low": 11.0644,
+      "high": 19.4557
+    },
+    "rotatingMassG": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    },
+    "fixedMassG": {
+      "value": 15.1328,
+      "low": 11.0644,
+      "high": 19.4557
+    },
+    "rotorInertiaGcm2": {
+      "value": 0,
+      "low": 0,
+      "high": 0
+    }
+  }
+}

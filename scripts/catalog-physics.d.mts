@@ -28,6 +28,7 @@ export interface ValueRange {
 
 export interface PiecePhysicsSpec {
   rotating: boolean
+  inStatedMass?: boolean
   material: string
   density: ValueRange & { source: string }
   fill: ValueRange & { note: string }
@@ -64,6 +65,7 @@ export interface PiecePhysicsResult {
 export interface CatalogPhysicsResult {
   pieces: Record<string, PiecePhysicsResult>
   massG: ValueRange
+  comparisonMassG: ValueRange
   rotatingMassG: ValueRange
   fixedMassG: ValueRange
   rotorInertiaGcm2: ValueRange

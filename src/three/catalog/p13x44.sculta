@@ -1,0 +1,112 @@
+# T-Motor P13*4.4 carbon-fibre propeller with the MN3110 mount, counter-clockwise.
+#
+# Rules: README.md in this folder. Export with Sculta 0.4.6
+# (https://github.com/wrong-nebula/sculta): npm run models -- p13x44
+# Axes: Z up, +X forward, envelope centred. Hub bottom at z = -4 mm seats on the motor
+# bell top (z = +14.25 mm in mn3110.sculta). Blades run along +/-Y like PropellerModel.
+#
+# Stated (T-Motor, read 2026-11-21, database/seed/components.v1.json):
+#   https://store.tmotor.com/product/polish-carbon-fiber-13x4_4-prop.html
+#   13 in diameter, 4.4 in pitch, two blades, CF+Epoxy, 14.2 g for the propeller.
+#   MN3110 top: 4 x M3 on 12 mm, 4 mm shaft (mn3110.sculta cites the maker drawing).
+# Estimated: 8 mm display disc (PROP_DISC). Kit inferred from the retailer's 12 in kit:
+#   brass sleeve 6 mm OD / 4 mm ID, aluminium cover and four M3 x 10 screws.
+#   Carbon hub 22 x 4.5 mm, cover 18 x 1.45 mm, 3.2 mm clearance holes, 4 mm cover
+#   bore, 5.5 x 2 mm low heads with 2 mm AF x 1 mm deep hex sockets. Export seams:
+#   0.025 mm between the distinct solids, including around the nominal 6 mm hub bore.
+#   Blade planform from bladeGeometry: 0.12 R root, chord R (0.06 + 0.35 x (1-x)),
+#   tapered from 0.88 R and rounded beyond 0.98 R with a 0.6 mm closed tip chord.
+#   Root continuations blend into the hub from 8 mm radius. Sections have 1.5% camber
+#   and thickness tapering from 10% to 6% of chord. Twist is atan(pitch / (2 pi r)),
+#   capped by the rise left in 85% of the disc height after thickness, camber and
+#   any axial offset of the section centre are allowed for.
+# Left out: screw shanks and threads, including the portion entering the motor,
+#   actual laminate layup, surface markings and logos.
+
+units("mm")
+smooth(32)
+
+DIAMETER = 13 * 25.4
+PITCH = 4.4 * 25.4
+BLADE_COUNT = 2
+TOP_PCD = 12
+SHAFT_D = 4
+
+DISC_H = 8
+HUB_D = 22
+HUB_H = 4.5
+SLEEVE_D = 6
+COVER_D = 18
+COVER_H = 1.45
+BOLT_HOLE_D = 3.2
+HEAD_D = 5.5
+HEAD_H = 2
+SOCKET_AF = 2
+SOCKET_DEPTH = 1
+SEAM = 0.025
+
+ROOT_F = 0.12
+ROOT_INNER_R = 8
+ROOT_INNER_CHORD_F = 0.5
+CHORD_BASE = 0.06
+CHORD_BULGE = 0.35
+TAPER_START = 0.88
+TIP_START = 0.98
+TAPER_LOSS = 0.55
+TIP_CHORD = 0.6
+THICK_ROOT = 0.10
+THICK_TIP = 0.06
+THICK_SKEW = 0.25
+CAMBER = 0.015
+RISE_F = 0.85
+SPAN_STEPS = 24
+TIP_STEPS = 6
+PROFILE_POINTS = 32
+
+R = DIAMETER / 2
+BOTTOM = -DISC_H / 2
+HUB_Z = BOTTOM + HUB_H / 2
+COVER_Z = BOTTOM + HUB_H + SEAM + COVER_H / 2
+TOP = DISC_H / 2
+BOLT_R = TOP_PCD / 2
+END_R = sqrt(R * R - pow(TIP_CHORD / 2, 2))
+
+# Local loft x is part x, local y is negative part z, local z is part +y.
+# Corresponding samples start at the same chord edge on every section.
+def root_fraction(k) = clamp(-k / 2, 0, 1)
+def tip_angle(k) = (pi / 2) * clamp((k - SPAN_STEPS) / TIP_STEPS, 0, 1)
+def section_r(k) = ROOT_F * R - (ROOT_F * R - ROOT_INNER_R) * root_fraction(k) + (TIP_START - ROOT_F) * R * clamp(k / SPAN_STEPS, 0, 1) + (END_R - TIP_START * R) * sin(tip_angle(k))
+def plan_chord(x) = R * (CHORD_BASE + CHORD_BULGE * x * (1 - x)) * (1 - TAPER_LOSS * clamp((x - TAPER_START) / (TIP_START - TAPER_START), 0, 1))
+def section_chord(k, r) = max(TIP_CHORD, plan_chord(clamp(r / R, ROOT_F, TIP_START)) * (1 - (1 - ROOT_INNER_CHORD_F) * root_fraction(k)) * cos(tip_angle(k)))
+def thickness(c, r) = c * (THICK_ROOT + (THICK_TIP - THICK_ROOT) * clamp((r / R - ROOT_F) / (1 - ROOT_F), 0, 1))
+def twist(r, c, t, z) = min(atan(PITCH / (2 * pi * r)), asin(clamp((RISE_F * DISC_H - 2 * abs(z) - (1 + THICK_SKEW / 2) * t - 2 * CAMBER * c) / c, 0, 1)))
+# Per point: u along the chord, v the camber line plus half the thickness; inlined to stay under Sculta's macro-call limit.
+def profile(c, t, a, z) = [((-cos(2 * pi * k / PROFILE_POINTS) / 2) * c * cos(a) - (CAMBER * c * (1 - 4 * (-cos(2 * pi * k / PROFILE_POINTS) / 2) * (-cos(2 * pi * k / PROFILE_POINTS) / 2)) + t / 2 * sin(2 * pi * k / PROFILE_POINTS) * (1 - THICK_SKEW * (-cos(2 * pi * k / PROFILE_POINTS) / 2))) * sin(a), -((-cos(2 * pi * k / PROFILE_POINTS) / 2) * c * sin(a) + (CAMBER * c * (1 - 4 * (-cos(2 * pi * k / PROFILE_POINTS) / 2) * (-cos(2 * pi * k / PROFILE_POINTS) / 2)) + t / 2 * sin(2 * pi * k / PROFILE_POINTS) * (1 - THICK_SKEW * (-cos(2 * pi * k / PROFILE_POINTS) / 2))) * cos(a) + z)) for k in range(PROFILE_POINTS)]
+def station(r, c, t, z) = (r, profile(c, t, twist(r, c, t, z), z))
+def blade_section(r, c, z) = station(r, c, thickness(c, r), z)
+
+_blade = loft([blade_section(section_r(k), section_chord(k, section_r(k)), HUB_Z * root_fraction(k)) for k in range(-2, SPAN_STEPS + TIP_STEPS + 1)], segs=PROFILE_POINTS, align=false)
+  | rot(-90, 0, 0)
+  | cut(cyl(HUB_D / 2 + SEAM, DISC_H + 2, segs=64))
+blades = [_blade | rot(0, 0, 360 * i / BLADE_COUNT) for i in range(BLADE_COUNT)]
+  | mat("carbonBlade", color=(0.15, 0.16, 0.18), metallic=0, roughness=0.45)
+
+# The nominal sleeve and bore are both 6 mm. The bore cutter adds the export seam.
+def bolt_centres(z) = [(BOLT_R, 0, z), (-BOLT_R, 0, z), (0, BOLT_R, z), (0, -BOLT_R, z)]
+hub = cyl(HUB_D / 2, HUB_H, segs=64, at=(0, 0, HUB_Z))
+  | cut(cyl(SLEEVE_D / 2 + SEAM, DISC_H + 2, segs=32))
+  | cut(cyl(BOLT_HOLE_D / 2, HUB_H + 2, segs=24), at=bolt_centres(HUB_Z))
+  | mat("carbon", color=(0.15, 0.16, 0.18), metallic=0, roughness=0.5)
+
+adapter = pipe(SLEEVE_D / 2, SHAFT_D / 2, HUB_H, segs=32, at=(0, 0, HUB_Z))
+  | mat("gold", color=(0.67, 0.47, 0.18), metallic=1, roughness=0.3)
+
+cover = cyl(COVER_D / 2, COVER_H, segs=64, at=(0, 0, COVER_Z))
+  | cut(cyl(SHAFT_D / 2, DISC_H + 2, segs=32))
+  | cut(cyl(BOLT_HOLE_D / 2, COVER_H + 2, segs=24), at=bolt_centres(COVER_Z))
+  | mat("aluminium", color=(0.76, 0.79, 0.82), metallic=0.95, roughness=0.32)
+
+_head = cyl(HEAD_D / 2, HEAD_H, segs=32, at=(BOLT_R, 0, TOP - HEAD_H / 2))
+  | cut(cyl(SOCKET_AF / sqrt(3), SOCKET_DEPTH + 1, segs=6, at=(BOLT_R, 0, TOP + (1 - SOCKET_DEPTH) / 2)))
+screws = [_head | rot(0, 0, 90 * i) for i in range(4)]
+  | mat("steel", color=(0.61, 0.64, 0.67), metallic=1, roughness=0.22)

@@ -213,6 +213,11 @@ export interface FrameParams {
   armThickness: number
   /** Edge length of the square centre plate. */
   plateSize: number
+  /**
+   * Thickness of each of the two centre plates that clamp the arms. Absent = one flat
+   * plate level with the arms (frames saved before plates had a thickness).
+   */
+  plateThickness?: number
 }
 
 export const FRAME_PARAM_LIMITS: Record<keyof FrameParams, { min: number; max: number }> = {
@@ -220,6 +225,7 @@ export const FRAME_PARAM_LIMITS: Record<keyof FrameParams, { min: number; max: n
   armWidth: { min: 0.003, max: 0.1 },
   armThickness: { min: 0.001, max: 0.05 },
   plateSize: { min: 0.02, max: 0.6 },
+  plateThickness: { min: 0.0005, max: 0.02 },
 }
 
 export const PART_KINDS = [

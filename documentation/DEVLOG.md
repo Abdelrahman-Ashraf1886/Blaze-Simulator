@@ -30,6 +30,25 @@ The [UI review](../.ui-design/reviews/full-ui_20261210_174500.md) found 8 major 
 Checks on 2026-12-11. Typecheck clean. Lint: 25 errors, all in the guide's PDF and video scripts, as before. Unit 1023 of 1027: `ipc.test.ts` (request channels) fails as it did before, and the 3 recording-format and scenario-protocol tests that time out under load pass when run alone (36 of 36). E2E 79 passed, 4 skipped, 1 failed: `parts.spec.ts` fails under load because an Escape key press is sometimes lost. It also fails at `043d173` (1 of 16 runs under load). Link check: 2 old line links to `WorkshopPage.tsx` point past the end of the file, also before this branch. [Parts spec](../tests/e2e/parts.spec.ts#L100-L106)
 
 Not changed here: Issue 11 (leaving a running flight), the other minor issues and suggestions, and unsaved tuning when the app quits. The guide's PDF, video and screenshots were not rebuilt.
+## 2026-12-11 — Two-plate frame, electronics models and 3D wiring
+
+Uncommitted on `agy/electronics-models`, awaiting review.
+
+- **Frame.** New frames clamp the arms between two 2 mm centre plates. Parts can mount on the top plate, under the bottom plate or on an arm. The 15-inch preset carries four separate 45 A ESCs on its arms. [Frame geometry](../src/three/frame-geometry.ts)
+- **Collision hulls.** A model's hull bounds no longer lose precision when converted to 32-bit floats. [Hull](../electron/main/assets/gltf.ts)
+- **Receiver.** The presets carry a RadioMaster RP3 on TELEM2.
+- **Models.** Sculta models for the Pixhawk 6C, M10 GPS, T-Motor 13 and 15-inch propellers, both Tekko32 ESCs and the Tattu 5200 pack. The Pixhawk and GPS are looks-only, by agreement. Every other model's calculated mass is within 10 % of the stated mass: propellers +3.6 % and +2.2 %, ESCs −0.7 % and −0.6 %, Tattu −8.7 %. Propellers keep their swept disc. [Catalog rules](../src/three/catalog/README.md)
+- **Wiring.** Wires drawn in the Electrical Designer show in the workshop. They follow the plates and arms, with plugs seated and phase wires soldered. In the calculations, a wire without an entered length uses its routed length. Routing has a fixed search budget per wire: a 100-wire drone routes in about 95 ms (it took 28 s) and the Electrical page no longer waits for it. [Routes](../src/features/workshop/wire-routes.ts)
+- **Motor leads.** A motor can state the mass of its leads. The presets set 18 g on the MN3110. That mass lies along the routed leads, not at the motor, which lowers the presets' roll, pitch and yaw inertia by 4–9 %. Hover throttle is unchanged. [Mass](../src/domain/mass.ts)
+- **Balance.** The presets move the battery until the centre of mass is centred to within 10⁻¹² m. One move was no longer enough, because the cables move with the battery.
+- **Weighing.** A [weighing sheet](guide/weighing.md) lists the parts to weigh and how to enter the results.
+
+Checks: unit 1,148 of 1,153 (IPC channel list, two recording tests that time out only under full load). E2E 70 of 72 (the two live-flight failures that were already open). Regression fails only on the known `gust.finalAltitudeErrorM` difference at the 15th decimal place. Flight performance passes, with hover stick response at 49.7 ms p95.
+
+- **More models.** The PM02, PM06 and SiK radio are looks-only, by agreement: their stated mass includes leads or an antenna outside the stated size. The Gens ace 3600 model is within 10 % (282 g against 312 g).
+- **Gens ace 3600.** Its stated mass is now 312 g (was 215 g), from the maker's product description; its specifications table says 215 g, which is too light for a pack of its size. Library seed 9 updates existing databases. The 13-inch light preset rises from 1,090.5 g to 1,187.5 g and its predicted hover throttle from 50.3 % to 53.1 %. Propeller inertia stays on the APC-based estimates.
+
+Still open. The battery XT60 sits on the pack's side rather than its end, and the two ESCs' and the SiK radio's connector positions differ from the real parts. Propellers never break: a strike or damage model would be new work.
 
 ## 2026-12-10 — Catalog models and realistic inertia
 

@@ -31,7 +31,8 @@ export function useMassState(doc: AssemblyDocument, geo: FrameGeometry): MassSta
   }, [doc, geo, components, assets, drag])
 }
 
-const mm = (m: number) => (m * 1000).toFixed(1)
+// A centred value can come out as a tiny negative number: show it as 0.0, not -0.0.
+const mm = (m: number) => (m * 1000).toFixed(1).replace(/^-(0\.0)$/, '$1')
 const grams = (kg: number) => (kg * 1000).toFixed(1)
 /** Inertia shown in g·m² (10⁻³ kg·m²), the scale of a small multirotor. */
 const gm2 = (v: number) => (v * 1000).toFixed(3)

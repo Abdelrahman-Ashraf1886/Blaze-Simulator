@@ -59,6 +59,7 @@ import { useWorkshopView } from './view-store'
 import { Viewport } from './Viewport'
 
 import { PRESETS, WorkshopToolbar } from './WorkshopToolbar'
+import { WiresModel } from './WiresModel'
 import { SectionFieldLinks } from './SectionFieldLinks'
 
 /** localStorage wrapper that never throws; the layout simply is not remembered. */
@@ -352,7 +353,7 @@ function Workshop({ project }: { project: Project }) {
               if (!doc || !PART_KINDS.includes(kind)) return
               e.preventDefault()
               const mount = markerUnder(e.clientX, e.clientY)
-              if (geo) addLibraryPart(kind, mount ? { kind: 'mount', id: mount } : { kind: 'none' }, doc.frame.armThickness, geo)
+              if (geo) addLibraryPart(kind, mount ? { kind: 'mount', id: mount } : { kind: 'none' }, geo.plates[0]!.position[2], geo)
             }}
           >
             <Viewport
@@ -375,6 +376,8 @@ function Workshop({ project }: { project: Project }) {
                 {geo && doc && <FrameModel geo={geo} params={doc.frame} />}
                 {geo && display && <PartsModel doc={display} geo={geo} editable={!view.exploded && !view.measuring} />}
               </MeasureCapture>
+              {/* Workshop image capture sees these meshes. Unreal exports its own frame and parts scene. */}
+              {geo && doc && <WiresModel doc={doc} geo={geo} components={components} assets={assets} visible={view.showWires && !view.exploded} />}
               <MeasureLine />
               {geo && doc && <ComDropLine doc={doc} geo={geo} />}
               {geo && doc && <CollisionShapes doc={doc} geo={geo} />}
@@ -515,7 +518,7 @@ function ProjectPanel({
         <div data-flight-field-group="add-part" className="max-h-[60%] shrink-0 overflow-y-auto border-b border-line px-4 py-2 [scrollbar-gutter:stable]">
           <Section title="Add part" collapsible persistKey="workshop.add-part"
             summary={<span className="num text-fg-muted">{PART_KINDS.length} types</span>}>
-            <PartLibrary doc={doc} geo={geo} frameTop={doc.frame.armThickness} />
+            <PartLibrary doc={doc} geo={geo} frameTop={geo ? geo.plates[0]!.position[2] : doc.frame.armThickness} />
           </Section>
         </div>
       )}
@@ -568,6 +571,7 @@ function ViewPanel() {
   const projection = useWorkshopView((s) => s.projection)
   const detail = useWorkshopView((s) => s.detail)
   const showCom = useWorkshopView((s) => s.showCom)
+  const showWires = useWorkshopView((s) => s.showWires)
   const showCollision = useWorkshopView((s) => s.showCollision)
   return (
     <>
@@ -599,6 +603,16 @@ function ViewPanel() {
                 onClick={() => useWorkshopView.getState().setShowCom(on)}
                 title={on ? 'Show the centre-of-mass marker (C)' : 'Hide the centre-of-mass marker (C)'}
               >
+                {on ? 'Show' : 'Hide'}
+              </SegmentButton>
+            ))}
+          </Segmented>
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-line py-1.5">
+          <span className="text-label text-fg-muted">Wires</span>
+          <Segmented label="Wires">
+            {([true, false] as const).map((on) => (
+              <SegmentButton key={String(on)} pressed={showWires === on} onClick={() => useWorkshopView.getState().setShowWires(on)} title={on ? 'Show wires' : 'Hide wires'}>
                 {on ? 'Show' : 'Hide'}
               </SegmentButton>
             ))}

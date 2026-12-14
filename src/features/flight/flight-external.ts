@@ -3,6 +3,9 @@ import type { AssemblyDocument } from '../../../electron/ipc/contract'
 import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { getApi, unwrap } from '@/services/api'
 import type { FrameGeometry } from '@/three/frame-geometry'
+import type { AssetBounds } from '../workshop/assembly-ops'
+import type { ComponentIndex } from '../workshop/links'
+import { damageForFlight } from './EngineFlightSource'
 import type { AutopilotSensors } from './FlightSidePanel'
 import { cameraMount } from './camera-view'
 import type { flightGate, PayloadResult } from './readiness'
@@ -11,6 +14,8 @@ type ExternalActionState = {
   projectId: string
   doc: AssemblyDocument
   geo: FrameGeometry
+  components: ComponentIndex
+  assets: AssetBounds
   payload: PayloadResult
   gate: ReturnType<typeof flightGate>
   worldId?: TwinWorldId
@@ -30,7 +35,7 @@ type ExternalActionState = {
   setLocalUnrealError: (error: string | undefined) => void
 }
 
-export function flightExternalActions({ projectId, doc, geo, payload, gate, worldId, aircraftMesh, autopilotSensors, exporting, startingSitl,
+export function flightExternalActions({ projectId, doc, geo, components, assets, payload, gate, worldId, aircraftMesh, autopilotSensors, exporting, startingSitl,
   ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
   setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError }: ExternalActionState) {
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
@@ -38,10 +43,11 @@ export function flightExternalActions({ projectId, doc, geo, payload, gate, worl
     if (!gate.ok || !payload.ok) return
     const { vehicle, propulsion, aero } = payload.payload
     const { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff } = gate.input
+    const damage = damageForFlight(doc, geo, components, assets)
     const mountedCamera = doc.parts.map((part) => cameraMount(doc, geo, part)).find(Boolean)
     return {
       vehicleLoad: { vehicle, propulsion, aero },
-      flightStart: { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff },
+      flightStart: { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff, ...(damage === undefined ? {} : { damage }) },
       motorChannels: vehicle.motors.map((_, index) => index + 1),
       sensorProfile: autopilotSensors,
       twinProjectId: projectId,

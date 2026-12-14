@@ -67,6 +67,11 @@ describe('IPC handlers', () => {
     })
   })
 
+  it.each([Channels.recordingReadDamage, Channels.recordingReadDetached])('validates the recording ID for %s', async (channel) => {
+    expect(await handlers[channel]!({ id: 'invalid' })).toMatchObject({ ok: false, error: { code: 'VALIDATION' } })
+    expect(await handlers[channel]!({ id: '00000000-0000-4000-8000-000000000000' })).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } })
+  })
+
   it('bounds the run history limit', async () => {
     expect(await handlers[Channels.runsListRecent]!({ limit: 0 })).toMatchObject({ ok: false })
     expect(await handlers[Channels.runsListRecent]!({ limit: 10 })).toEqual({ ok: true, data: [] })
@@ -97,6 +102,15 @@ describe('IPC handlers', () => {
       Channels.assetsImport,
       Channels.terrainImport,
       Channels.viewportSavePng,
+      // Bound in main with the local Unreal viewer and SITL manager.
+      Channels.viewportStartSitl,
+      Channels.viewportOpenUnreal,
+      Channels.viewportLocalUnrealStatus,
+      Channels.viewportCloseLocalUnreal,
+      Channels.viewportStopSitl,
+      Channels.viewportSitlStatus,
+      Channels.viewportTwinFrame,
+      Channels.viewportSaveAutopilotModel,
       Channels.recordingPrintReportPdf,
       // Wired in main with the preference file path and powerMonitor (electron/main/index.ts).
       Channels.dataOverview,

@@ -44,8 +44,12 @@ import { noiseDensityToSampleSigma, resolveSensorSpecs } from '../../src/domain/
 import { buildSensorPayload, type SensorPayload } from '../../src/domain/sensors'
 import { toSI } from '../../src/domain/units'
 import { thrustFactor, thrustFactorReadout } from '../../src/domain/thrust-curve'
+import { damageForFlight } from '../../src/features/flight/EngineFlightSource'
+import { damageConfig } from '../../src/features/workshop/damage-input'
 import { enginePayload, flightGate, terrainLandingWarning } from '../../src/features/flight/readiness'
-import { px4GyroDefaults } from '../../src/features/flight/sensors/settings'
+import { px4GyroDefaults, sensorSources } from '../../src/features/flight/sensors/settings'
+// @ts-expect-error The Node tsconfig omits JSX. Vitest applies the Vite React transform.
+import { FlightSetup } from '../../src/features/flight/FlightSetup'
 // @ts-expect-error The Node tsconfig omits JSX. Vitest applies the Vite React transform.
 import { ScenarioCard } from '../../src/features/scenarios/ScenariosPage'
 import { BUILTINS, NO_ENTRIES, scenarioRequest, scenarioRunInput } from '../../src/features/scenarios/scenarios'
@@ -118,6 +122,16 @@ function catalogueAssembly() {
 }
 
 const conditions = { ambientAltitudeM: 0, temperatureC: null, cutoffType: 'voltageV', cutoffValue: 12 } as const
+
+it('renders the Damage switch on by default and reflects an explicit off setting', () => {
+  const markup = (damage?: boolean) => renderToStaticMarkup(createElement(FlightSetup, {
+    conditions: { ...conditions, ...(damage === undefined ? {} : { damage }) },
+    onChange: vi.fn(), blockers: [], locked: false, sensorSources: sensorSources([], {}), sensorMountOf: () => undefined,
+  })).match(/<input[^>]*role="switch"[^>]*>/)?.[0]
+  expect(markup()).toContain('checked')
+  expect(markup(false)).toMatch(/role="switch"/)
+  expect(markup(false)).not.toContain('checked')
+})
 
 describe('saved sensor payloads', () => {
   // The headless catalogue quad above and the step fixture from engine-core/src/step_test/tests.rs:40–47.
@@ -369,6 +383,16 @@ describe('the scenario.run result schema', () => {
     expect(ScenarioReportSchema.safeParse(report).success).toBe(true)
     expect(ScenarioRunResultSchema.safeParse({ scenario: { ...holdLevel, checks: [] }, report, stateHash: report.finalStateHash }).success).toBe(true)
   })
+  it('accepts and validates the scenario damage streams', () => {
+    // The I1 obstacle crash fields, with a finite fixture force and limit.
+    const damage = [{ timeS: report.elapsedS, partId: 'prop', kind: 'bladeLost', with: 'obstacle:wall', forceN: 5, limitN: 4, detail: {} }]
+    const detached = [{ partId: 'arm', positionM: [0, 0, 0], quaternion: [0, 0, 0, 1] }]
+    const result = { scenario: { ...holdLevel, checks: [] }, report, stateHash: report.finalStateHash, damage, damageDropped: 1, detached }
+    expect(ScenarioRunResultSchema.parse(result)).toEqual(result)
+    expect(ScenarioRunResultSchema.safeParse({ ...result, damageDropped: -1 }).success).toBe(false)
+    expect(ScenarioRunResultSchema.safeParse({ ...result, detached: [{ ...detached[0], positionM: [0, 0] }] }).success).toBe(false)
+  })
+
   it('refuses a report the engine could not have written', () => {
     for (const bad of [
       { ...report, endReason: 'landed' },
@@ -401,6 +425,21 @@ describe('the scenario IPC handler', () => {
     expect(engine.loadVehicle).toHaveBeenCalledWith(quad.vehicle, { propulsion: quad.propulsion, aero: quad.aero })
     expect(engine.runScenario).toHaveBeenCalledWith({ scenario: hover, config })
   })
+  it.each([undefined, true, false])('forwards scenario damage with the setup switch %s', async (enabled) => {
+    const engine = fake()
+    const { doc, geo, components } = catalogueAssembly()
+    doc.flight = { ...conditions, ...(enabled === undefined ? {} : { damage: enabled }) }
+    const damage = damageForFlight(doc, geo, components, {})
+    if (enabled === false) expect(damage).toBeUndefined()
+    else {
+      expect(damage).toEqual(damageConfig(doc, geo, components).config)
+      expect(damage?.propellers).toHaveLength(geo.motors.length)
+    }
+    const configured = { ...config, ...(damage === undefined ? {} : { damage }) }
+    expect((await scenarioRun(engine, request({ config: configured }))).ok).toBe(true)
+    expect(engine.runScenario).toHaveBeenCalledWith({ scenario: hover, config: configured })
+  })
+
   it('forwards grounded scripted scenarios with all environment fields', async () => {
     const engine = fake()
     const { doc, geo, components } = catalogueAssembly()

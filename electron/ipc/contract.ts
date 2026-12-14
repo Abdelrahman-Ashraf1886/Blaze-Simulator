@@ -474,6 +474,7 @@ export interface FlightConditionsDoc {
   cutoffValue: number | null
   wind?: WindDoc | null
   groundEffect?: boolean | null
+  damage?: boolean
   sensors?: FlightSensorsDoc | null
 }
 
@@ -888,6 +889,8 @@ export const Channels = {
   recordingSummary: 'recording:summary',
   recordingReadSamples: 'recording:readSamples',
   recordingReadRequests: 'recording:readRequests',
+  recordingReadDamage: 'recording:readDamage',
+  recordingReadDetached: 'recording:readDetached',
   recordingVerify: 'recording:verify',
   recordingVerifyCancel: 'recording:verifyCancel',
   recordingVerifyProgress: 'recording:verifyProgress',
@@ -954,6 +957,8 @@ interface RecordingApi {
   summary(id: string): Promise<IpcResult<RecordingSummary>>
   readSamples(query: RecordingSampleQuery): Promise<IpcResult<RecordingSampleWindow>>
   readRequests(id: string): Promise<IpcResult<RecordingRequestLog>>
+  readDamage(id: string): Promise<IpcResult<RecordingDamageLog>>
+  readDetached(id: string): Promise<IpcResult<RecordingDetachedLog>>
   verify(id: string, requestId: string): Promise<IpcResult<RecordingVerifyResult>>
   cancelVerify(requestId: string): Promise<IpcResult<null>>
   onVerifyProgress(listener: (progress: RecordingVerifyProgress) => void): () => void

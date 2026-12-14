@@ -89,6 +89,10 @@ export function FlightSetup({ conditions: c, onChange, blockers, environment, te
           parse={optional(0.001, 1e6, c.cutoffType === 'voltageV' ? 'V' : 'mAh', 0.001)}
           onCommit={(v) => onChange('Set battery cut-off', { cutoffValue: v })}
         />
+        <label className="flex items-center justify-between gap-3 border-b border-line/60 py-1.5 text-label text-fg-muted">
+          Damage
+          <input type="checkbox" role="switch" checked={c.damage !== false} onChange={(event) => onChange('Set damage', { damage: event.currentTarget.checked })} />
+        </label>
         <div data-flight-field-group="wind" className="mt-2 border-b border-line">
           <Section title="Wind" collapsible defaultOpen={false} persistKey="flight.setup.wind"
             summary={c.wind?.kind === 'wind' ? 'Set' : c.wind?.kind === 'none' ? 'None' : 'Unset'}

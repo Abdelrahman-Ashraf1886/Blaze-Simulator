@@ -53,6 +53,7 @@ export async function scenarioRun(engine: EngineForScenario, payload: unknown, r
     const data = await engine.runScenario({ scenario, config: { ...config, sampleEverySteps: RECORD_EVERY_STEPS } }, run.captureStart)
     run.update(data.report.elapsedS, data.stateHash)
     run.sampled(data.channels, data.samples?.rows)
+    run.appendDamage(data.report.elapsedS, data.damage, data.detached)
     const { endReason, passed } = data.report
     await run.finish('completed', endReason === 'duration' ? `duration (${passed ? 'passed' : 'failed'})` : endReason)
     if (!run.live) {

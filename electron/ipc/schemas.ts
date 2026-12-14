@@ -346,6 +346,7 @@ export const flightConditionsDocSchema = z
     cutoffValue: optionalNumber(0.001, 1e6, 'The battery cut-off'),
     wind: windDocSchema.nullable().optional(),
     groundEffect: z.boolean().nullable().optional(),
+    damage: z.boolean().optional(),
     sensors: flightSensorsDocSchema.nullish(),
   })
   .strict()

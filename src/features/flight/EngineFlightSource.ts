@@ -7,8 +7,12 @@
  * last diagnostic becomes one `FlightFrame`, so subscribers see at most one frame per animation frame, never
  * the 1 kHz step stream.
  */
-import type { DamageEvent, DesktopApi, DetachedPose, FlightStartInput, FlightStepInput, FlightStepResult, RecordingProgress } from '../../../electron/ipc/contract'
+import type { AssemblyDocument, DamageEvent, DesktopApi, DetachedPose, FlightStartInput, FlightStepInput, FlightStepResult, RecordingProgress } from '../../../electron/ipc/contract'
 import type { FlightSessionStartParams } from '../../../electron/main/engine/protocol'
+import type { FrameGeometry } from '../../three/frame-geometry'
+import type { AssetBounds } from '../workshop/assembly-ops'
+import { damageConfig } from '../workshop/damage-input'
+import type { ComponentIndex } from '../workshop/links'
 import { flightTiming } from './flight-timing'
 import type { AxisVector, FlightFrame, FlightSource, SetpointProvider, Vec3 } from './frame'
 
@@ -31,6 +35,10 @@ export function stepsForElapsed(owedMs: number): { steps: number; owedMs: number
 export function toEngineSetpoint(s: ReturnType<SetpointProvider>): FlightStepInput['setpoint'] {
   if ('mode' in s || 'command' in s) return s
   return { attitude: [...s.attitude], yawRateRadps: s.yawRateRadps, climbRateMps: s.verticalVelocityMps }
+}
+
+export function damageForFlight(doc: AssemblyDocument, geo: FrameGeometry, components: ComponentIndex, assets: AssetBounds) {
+  return doc.flight?.damage === false ? undefined : damageConfig(doc, geo, components, assets).config
 }
 
 type Diagnostic = FlightStepResult['diagnostic']

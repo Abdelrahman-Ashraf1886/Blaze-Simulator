@@ -20,6 +20,7 @@ import { useAssembly } from '../workshop/assembly-store'
 import { useAssets } from '../workshop/asset-store'
 import { useComponentIndex } from '../workshop/component-index'
 import { useWorkshopView } from '../workshop/view-store'
+import { damageForFlight } from '../flight/EngineFlightSource'
 import { airDensityFor, conditionsOf, enginePayload, flightGate, terrainLandingWarning, type FlightBlocker, type FlightConditions, type FlightGate, type FlightLink, type PayloadResult } from '../flight/readiness'
 import { SensorNotice } from '../flight/sensors/SensorSection'
 import { checkRows, fmt, modificationRows, summaryRows } from './report'
@@ -145,9 +146,12 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
       }
       const input = scenarioRunInput(gate, info, entries, tuning.data.overrides)
       if (!input) return
-      const r = await getApi().engine.scenarioRun(readRecordRuns()
-        ? { ...input, recording: { projectId: project.id, title: info.title } }
-        : input)
+      const damage = damageForFlight(doc, geo, components, assets)
+      const r = await getApi().engine.scenarioRun({
+        ...input,
+        config: damage === undefined ? input.config : { ...input.config, damage },
+        ...(readRecordRuns() ? { recording: { projectId: project.id, title: info.title } } : {}),
+      })
       set(r.ok ? { status: 'done', result: r.data } : { status: 'error', message: r.error.message })
     } catch (e) {
       set({ status: 'error', message: (e as Error).message })

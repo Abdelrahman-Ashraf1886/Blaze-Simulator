@@ -3,8 +3,7 @@ import type {
   DamageConfig,
   DamageEvent,
   DesktopApiWithRecordings,
-  IpcResult,
-  RecordingDamageLog,
+  RecordingDetachedFrame,
   RecordingHeader,
   RecordingSeries,
   RecordingSummary,
@@ -15,9 +14,7 @@ import { createFlightMetrics, flightMetricChannels, type FlightMetric } from '..
 import { sampleQuery } from '../samples'
 
 type Fields = Record<string, unknown>
-type RecordingApi = DesktopApiWithRecordings['recording'] & {
-  readDamage?: (id: string) => Promise<IpcResult<RecordingDamageLog>>
-}
+type RecordingApi = DesktopApiWithRecordings['recording']
 const rotationAxis = { roll: 'x', pitch: 'y', yaw: 'z' } as const
 
 function fields(value: unknown): Fields | undefined {
@@ -92,6 +89,7 @@ export interface ReportData {
   notices: string[]
   contacts?: ContactEvent[]
   damage?: DamageEvent[]
+  detached?: RecordingDetachedFrame[]
 }
 
 function recordedEvents(requests: readonly string[]): { contacts: ContactEvent[]; damage: DamageEvent[] } {
@@ -162,14 +160,21 @@ export async function readReport(api: RecordingApi, id: string, signal: AbortSig
   const fromRequests = recordedEvents(requests)
   const contacts = fromRequests.contacts
   let damage = fromRequests.damage
-  if (header && api.readDamage) {
-    const reply = await api.readDamage(id)
+  let detached: RecordingDetachedFrame[] = []
+  if (header) {
+    const [reply, poses] = await Promise.all([api.readDamage(id), api.readDetached(id)])
     signal.throwIfAborted()
     if (reply.ok) {
       if (reply.data.damage.length > 0) damage = reply.data.damage
       if (reply.data.integrityError) notices.push('Recorded damage events may be incomplete. ' + reply.data.integrityError)
     } else {
       notices.push('Recorded damage events could not be read. ' + reply.error.message)
+    }
+    if (poses.ok) {
+      detached = poses.data.detached
+      if (poses.data.integrityError) notices.push('Recorded detached poses may be incomplete. ' + poses.data.integrityError)
+    } else {
+      notices.push('Recorded detached poses could not be read. ' + poses.error.message)
     }
   }
   const channels = header?.channels.map(({ name }) => name) ?? []
@@ -217,5 +222,6 @@ export async function readReport(api: RecordingApi, id: string, signal: AbortSig
     summary, recorded, notices, graphs, metrics: accumulator.results(),
     ...(contacts.length > 0 ? { contacts } : {}),
     ...(damage.length > 0 ? { damage } : {}),
+    ...(detached.length > 0 ? { detached } : {}),
   }
 }

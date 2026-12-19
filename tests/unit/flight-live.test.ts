@@ -1352,6 +1352,21 @@ describe('6.5 on the real NDJSON engine', () => {
     expect(run.contacts.some(contact => contact.with === 'obstacle:Roof')).toBe(true)
   }))
 
+  it('lands on Engineering through the Alamein export and the real Rapier sidecar', async () => withProtocol(async ({ result }) => {
+    await result(load)
+    const exported = simEnvironment(TWIN_WORLDS.alamein.environment)
+    if (!exported.ok) throw new Error(JSON.stringify(exported.missing))
+    const roof = exported.environment.obstacles.find(o => o.id === 'alm-B1_Interior-415')
+    if (roof?.type !== 'box') throw new Error('Missing Engineering roof')
+    const [x, y, z] = roof.center
+    const run = SimRunResultSchema.parse(await result({
+      type: 'sim.run',
+      ...SimRunParamsSchema.parse({ airDensityKgM3, durationS: 0.5,
+        startPositionM: v3(x, y, z + roof.halfExtents[2] + REST_Z + 0.05), environment: exported.environment }),
+    }))
+    expect(run.contacts.some(contact => contact.with === 'obstacle:' + roof.id)).toBe(true)
+  }))
+
   it('registers Rapier contacts with authored Town10HD geometry', async () => withProtocol(async ({ result }) => {
     await result(load)
     const { environment, terrain } = TWIN_WORLDS['city-street']

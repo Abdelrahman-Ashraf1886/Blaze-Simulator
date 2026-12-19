@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["engine-core", "engine-host"]
+members = ["engine-core", "engine-host", "alamein-contract"]
 
 [workspace.package]
 version = "0.8.0"

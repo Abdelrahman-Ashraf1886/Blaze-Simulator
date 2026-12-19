@@ -40,7 +40,7 @@ export class LocalUnrealView {
     if (this.view) throw new Error('The local Unreal viewer is already opening or open.')
     const { twinProjectId, twinWorldId } = JSON.parse(model)
     if (typeof twinProjectId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(twinProjectId)
-        || !['warehouse', 'forest', 'city-street', 'project'].includes(twinWorldId)) {
+        || !['warehouse', 'forest', 'city-street', 'alamein', 'project'].includes(twinWorldId)) {
       throw new Error('The Unreal preview needs a valid simulation world.')
     }
     this.error = undefined

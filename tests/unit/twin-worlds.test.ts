@@ -47,3 +47,14 @@ it('feeds Town10HD buildings, streetlights and vehicles into the flight physics 
     expect(result.environment.obstacles.some(({ id }) => id.startsWith(`town10-${kind}-`))).toBe(true)
   }
 })
+
+it('keeps the rotated Engineering stairs and round posts in the Alamein flight environment', () => {
+  const { environment } = TWIN_WORLDS.alamein
+  const { obstacles } = environment
+  expect(obstacles.filter(o => o.type === 'box')).toHaveLength(1075)
+  expect(obstacles.filter(o => o.type === 'cylinder')).toHaveLength(165)
+  expect(obstacles.find(o => o.id === 'alm-B1-319')).toMatchObject({
+    type: 'box', center: [428.986694, 105.240094, 0.115], size: [10, 0.36, 0.23], yaw: 1.029744259,
+  })
+  expect(obstacles.some(o => o.id.startsWith('alm-B1_Interior-'))).toBe(true)
+})

@@ -57,7 +57,7 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
         camera: mountedCamera ?? { positionM: [doc.frame.motorDiagonal * 0.65, 0, 0.09], quaternion: [0, 0, 0, 1], fovDeg: 60 },
         ...(world && {
           ...(worldId === 'warehouse' && { authoredWarehouse: true }),
-          ...((worldId === 'city-street' || worldId === 'forest') && { authoredWorld: true }),
+          ...((worldId === 'city-street' || worldId === 'forest' || worldId === 'alamein') && { authoredWorld: true }),
           ...(worldId === 'city-street' && { authoredCity: 'carla-town10' }),
           groundColor: world.groundColor,
           obstacleColors: Object.fromEntries(world.props.map(({ obstacle, color }) => [obstacle.id, color])),

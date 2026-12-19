@@ -1,4 +1,7 @@
 use crate::flight_session::{external_diagnostic, external_plant};
+use alamein_contract::frames::{
+    flu_to_frd, velocity_enu_to_ned_mps, EnuM, FluToEnu, Rotation, V8_ORIGIN_DEG,
+};
 use engine_core::aero::BodyDrag;
 use engine_core::flight::Flight;
 use engine_core::propulsion::Propulsion;
@@ -51,6 +54,7 @@ enum TwinWorldId {
     Warehouse,
     Forest,
     CityStreet,
+    Alamein,
 }
 
 #[derive(Clone, Copy, Deserialize)]
@@ -138,6 +142,7 @@ struct Plant {
     flight: Flight,
     channels: Vec<usize>,
     home: Home,
+    map_is_enu: bool,
     pwm_range: [u16; 2],
     sensors: SensorProfile,
     density_kg_m3: f64,
@@ -169,10 +174,20 @@ impl Plant {
                 "motorChannels must specify one distinct, 1-based output channel per motor".into(),
             );
         }
-        let home = model.home.unwrap_or(Home {
-            latitude_deg: 47.397742,
-            longitude_deg: 8.545594,
-            altitude_m: 488.0,
+        // Alamein geometry stays ENU in the physics world, including headless runs.
+        let map_is_enu = matches!(model.twin_world_id, Some(TwinWorldId::Alamein));
+        let home = model.home.unwrap_or(if map_is_enu {
+            Home {
+                latitude_deg: V8_ORIGIN_DEG[0],
+                longitude_deg: V8_ORIGIN_DEG[1],
+                altitude_m: 0.0, // Unsurveyed V8 placeholder. An explicit home takes precedence.
+            }
+        } else {
+            Home {
+                latitude_deg: 47.397742,
+                longitude_deg: 8.545594,
+                altitude_m: 488.0,
+            }
         });
         if !(-89.0..=89.0).contains(&home.latitude_deg)
             || !(-180.0..=180.0).contains(&home.longitude_deg)
@@ -191,6 +206,7 @@ impl Plant {
             flight,
             channels: model.motor_channels,
             home,
+            map_is_enu,
             pwm_range,
             sensors: model.sensor_profile.unwrap_or_default(),
             density_kg_m3,
@@ -220,13 +236,30 @@ impl Plant {
         let [ax, ay, az] = world_accel;
         let [x, y, z, w] = after.quaternion;
         let specific_force = rotate([-x, -y, -z, w], [ax, ay, az + gravity]);
+        // Rotate world vectors and body-to-world attitude only at the autopilot
+        // boundary. Body rates and specific force always use FLU -> FRD.
+        let (position, velocity, quaternion) = if self.map_is_enu {
+            let orientation = Rotation::from_xyzw(after.quaternion)
+                .ok_or("invalid Alamein vehicle orientation")?;
+            (
+                EnuM(after.com_m).ned().0,
+                velocity_enu_to_ned_mps(after.linear_velocity_mps),
+                FluToEnu(orientation).ned().0.wxyz(),
+            )
+        } else {
+            (
+                change_axes(after.com_m),
+                change_axes(after.linear_velocity_mps),
+                [w, x, -y, -z],
+            )
+        };
         let sample = Sample {
             state: after,
-            gyro: change_axes(after.angular_velocity_body_radps),
-            accel: change_axes(specific_force),
-            position: change_axes(after.com_m),
-            velocity: change_axes(after.linear_velocity_mps),
-            quaternion: [w, x, -y, -z],
+            gyro: flu_to_frd(after.angular_velocity_body_radps),
+            accel: flu_to_frd(specific_force),
+            position,
+            velocity,
+            quaternion,
         };
         if sample
             .gyro
@@ -623,6 +656,52 @@ mod tests {
     use mavlink::{peek_reader::PeekReader, MavHeader};
     use std::net::TcpStream;
     use std::thread;
+
+    #[test]
+    fn alamein_stair_reaches_the_autopilot_in_ned_without_rotating_the_twin() {
+        let mut model = demo_model().unwrap();
+        let campus: TwinWorldId = serde_json::from_str(r#""alamein""#).unwrap();
+        assert_eq!(json!(campus), "alamein");
+        model.twin_world_id = Some(campus);
+        model.flight_start["startPositionM"] = json!([429.1924, 105.1165, 0.0]);
+        let mut plant = Plant::new(model).unwrap();
+        assert_eq!(plant.home.latitude_deg, 30.828385);
+        assert_eq!(plant.home.longitude_deg, 28.880146);
+        assert_eq!(plant.home.altitude_m, 0.0);
+        let sample = plant.advance(&[0.0; 4], 0).unwrap();
+        assert_eq!(sample.state.com_m[..2], [429.1924, 105.1165]);
+        assert_eq!(sample.position[..2], [105.1165, 429.1924]);
+        let h = std::f64::consts::FRAC_1_SQRT_2;
+        assert_eq!(sample.quaternion, [h, 0., 0., h]);
+        assert_eq!(sample.accel, [0., 0., -plant.sim.config().gravity_mps2]);
+    }
+
+    #[test]
+    fn alamein_honours_custom_home_and_preserves_body_measurements() {
+        let mut model = demo_model().unwrap();
+        model.twin_world_id = Some(TwinWorldId::Alamein);
+        model.home = Some(Home {
+            latitude_deg: 31.,
+            longitude_deg: 29.,
+            altitude_m: 22.,
+        });
+        let mut campus = Plant::new(model).unwrap();
+        assert_eq!(campus.home.latitude_deg, 31.);
+        assert_eq!(campus.home.longitude_deg, 29.);
+        assert_eq!(campus.home.altitude_m, 22.);
+        let mut old = Plant::new(demo_model().unwrap()).unwrap();
+        assert_eq!(old.home.latitude_deg, 47.397742);
+        assert_eq!(old.home.longitude_deg, 8.545594);
+        assert_eq!(old.home.altitude_m, 488.);
+        let motors = [0.8, 0.2, 0.4, 0.1];
+        let a = campus.advance(&motors, 4).unwrap();
+        let b = old.advance(&motors, 4).unwrap();
+        assert_eq!(a.gyro, b.gyro);
+        assert_eq!(a.accel, b.accel);
+        assert_eq!(a.velocity, [-b.velocity[1], b.velocity[0], b.velocity[2]]);
+        assert_eq!(a.position, [-b.position[1], b.position[0], b.position[2]]);
+        assert_eq!(campus.sim.state_hash(), old.sim.state_hash());
+    }
 
     #[test]
     fn digital_twin_receives_pose_and_motor_states_from_the_same_plant() {

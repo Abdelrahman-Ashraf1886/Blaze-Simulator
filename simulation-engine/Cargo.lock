@@ -12,6 +12,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "alamein-contract"
+version = "0.8.0"
+
+[[package]]
 name = "allocator-api2"
 version = "0.2.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -124,6 +128,7 @@ dependencies = [
 name = "engine-host"
 version = "0.8.0"
 dependencies = [
+ "alamein-contract",
  "engine-core",
  "mavlink",
  "serde",

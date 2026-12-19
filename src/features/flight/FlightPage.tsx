@@ -112,20 +112,20 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const terrainId = simulationDoc.environment?.terrain?.assetId
   const importedTerrain = useTerrainGrid(world?.terrain ? undefined : terrainId)
   const terrain = world?.terrain ?? importedTerrain
-  const payload = useMemo(() => enginePayload(simulationDoc, geo, components, assets, { terrain }), [simulationDoc, geo, components, assets, terrain])
+  const payload = useMemo(() => enginePayload(simulationDoc, geo, components, assets, { terrain, spawnXYM: world?.spawnXYM }), [simulationDoc, geo, components, assets, terrain, world])
   const landingWarning = useMemo(() => terrainLandingWarning(payload), [payload])
   const gate = useMemo(() => flightGate(payload, conditions), [payload, conditions])
   const engineBlock = engineState === 'connected' ? null : 'The engine is not connected.'
   const idle = useMemo(() => {
-    let position: [number, number, number] = payload.ok ? payload.payload.startPositionM : [0, 0, 0]
+    let position: [number, number, number] = payload.ok ? payload.payload.startPositionM : [world?.spawnXYM?.[0] ?? 0, world?.spawnXYM?.[1] ?? 0, 0]
     const grid = terrain?.grid
-    const height = grid && terrainHeightAt(grid, 0, 0)
+    const height = grid && terrainHeightAt(grid, position[0], position[1])
     if (height !== undefined) {
       // Preview only. The engine resolves the actual start from the collision shapes and clearance.
-      position = [0, 0, height - lowestPoint(massBodies(doc, geo, components, assets))]
+      position = [position[0], position[1], height - lowestPoint(massBodies(doc, geo, components, assets))]
     }
     return idleFrame(mass.motors.length, position, mass.mp.com ?? [0, 0, 0])
-  }, [mass, payload, terrain, doc, geo, components, assets])
+  }, [mass, payload, terrain, doc, geo, components, assets, world])
   const [recordRuns, setRecordRuns] = useState(readRecordRuns)
   const [search, setSearch] = useSearchParams()
   const [panelTab, setPanelTab] = useState<FlightPanelTab>(() => {

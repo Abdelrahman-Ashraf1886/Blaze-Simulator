@@ -1,3 +1,4 @@
+import { TWIN_WORLDS } from '../../src/domain/twin-worlds'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createInterface } from 'node:readline'
@@ -231,6 +232,15 @@ describe('saved environment payloads', () => {
       }
       expect(html).not.toContain('disabled=""')
     }
+  })
+
+  it('starts the Alamein payload 10 m in front of Engineering with the original gear height', () => {
+    const { doc, geo, components } = catalogueAssembly()
+    const { environment, spawnXYM } = TWIN_WORLDS.alamein
+    const start = flightGate(enginePayload({ ...doc, environment }, geo, components, {}, { spawnXYM }), conditions)
+    if (!start.ok) throw new Error('Unexpected Alamein start rejection')
+    expect(start.input.startPositionM).toEqual([437.76407, 99.96612, catalogueQuad().input.startPositionM[2]])
+    expect(start.input.environment?.obstacles).toHaveLength(1240)
   })
 
   it('preserves legacy flight and free-space built-in payloads', () => {

@@ -7,7 +7,7 @@ export const TwinWorldScene = memo(function TwinWorldScene({ worldId }: { worldI
   const world = TWIN_WORLDS[worldId]
   return <>
     {world.terrain ? <TerrainMesh grid={world.terrain.grid} color={world.groundColor} /> : <mesh position-z={-0.004}>
-      <planeGeometry args={[260, 260]} />
+      <planeGeometry args={worldId === 'alamein' ? [1400, 1400] : [260, 260]} />
       <meshStandardMaterial color={world.groundColor} roughness={0.95} />
     </mesh>}
     {world.markings.map((mark, i) => <mesh key={mark.id} position={[...mark.center, 0]} renderOrder={i + 1}>
@@ -50,7 +50,7 @@ export const TwinWorldScene = memo(function TwinWorldScene({ worldId }: { worldI
             <boxGeometry args={[width * 0.96, 0.03, 0.16]} />
             <meshStandardMaterial color="#d69a49" />
           </mesh>))}
-        {kind === 'post' && worldId !== 'city-street' && <mesh position-z={height / 2 - 0.14}>
+        {kind === 'post' && worldId !== 'city-street' && worldId !== 'alamein' && <mesh position-z={height / 2 - 0.14}>
           <sphereGeometry args={[width * 0.47, 10, 8]} />
           <meshStandardMaterial color="#f0e7c6" emissive="#715b30" />
         </mesh>}

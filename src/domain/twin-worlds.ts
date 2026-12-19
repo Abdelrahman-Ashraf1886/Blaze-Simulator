@@ -1,12 +1,13 @@
 import type { EnvironmentDoc, ObstacleDoc } from '../../electron/ipc/contract'
 
+import alameinSource from './alamein-colliders.json'
 import pineForestSource from './pine-forest-terrain.json'
 import carlaColliders from './carla-town10-colliders.json'
 import carlaTerrainSource from './carla-town10-terrain.json'
 import warehouseColliders from './warehouse-colliders.json'
 import { terrainHeightAt, type TerrainGrid } from './terrain'
 
-export const TWIN_WORLD_IDS = ['warehouse', 'forest', 'city-street'] as const
+export const TWIN_WORLD_IDS = ['warehouse', 'forest', 'city-street', 'alamein'] as const
 export type TwinWorldId = typeof TWIN_WORLD_IDS[number]
 type Vec3 = [number, number, number]
 type Kind = 'wall' | 'rack' | 'crate' | 'trunk' | 'canopy' | 'rock' | 'building' | 'post' | 'vehicle'
@@ -24,6 +25,7 @@ type TwinWorld = {
   groundColor: string
   skyColor: string
   props: Prop[]
+  spawnXYM?: [number, number]
   markings: Marking[]
   environment: EnvironmentDoc
   terrain?: { id: string; grid: TerrainGrid }
@@ -98,7 +100,26 @@ const streets: TwinWorld = {
   environment: { ...city.environment, terrain: { ...surface, assetId: carlaTerrain.id } },
 }
 
-export const TWIN_WORLDS: Record<TwinWorldId, TwinWorld> = { warehouse, forest, 'city-street': streets }
+// Read the exported geometry in Blaze metres, preserving the yaw of every box.
+const alameinProps: Prop[] = alameinSource.map((row) => {
+  const [x, y, z] = row.center
+  if (row.type === 'cylinder' && row.radius !== undefined && row.height !== undefined) {
+    return cylinder(row.id, 'post', x!, y!, z! - row.height / 2, row.radius, row.height, '#7a8083')
+  }
+  if (row.type !== 'box' || !row.size || row.yaw === undefined) {
+    throw new Error('Invalid Alamein obstacle ' + row.id)
+  }
+  const [w, d, h] = row.size
+  const kind: Kind = row.kind === 'vehicle' ? 'vehicle' : 'wall'
+  const prop = box(row.id, kind, x!, y!, z! - h! / 2, [w!, d!, h!], kind === 'vehicle' ? '#256481' : row.zone.startsWith('B1') ? '#eee7d8' : '#b0a999')
+  return { ...prop, obstacle: { ...prop.obstacle, yaw: row.yaw } }
+})
+const alamein = world('AAST New Alamein', 'Campus collision preview with Engineering atrium',
+  '#bfae94', '#aabecb', alameinProps, [])
+// 10 m outward from the first Engineering step along the V8 façade normal.
+alamein.spawnXYM = [437.76407, 99.96612]
+
+export const TWIN_WORLDS: Record<TwinWorldId, TwinWorld> = { warehouse, forest, 'city-street': streets, alamein }
 
 export function isTwinWorldId(value: unknown): value is TwinWorldId {
   return TWIN_WORLD_IDS.some((id) => id === value)

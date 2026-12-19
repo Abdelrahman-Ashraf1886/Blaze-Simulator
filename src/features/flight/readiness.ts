@@ -134,8 +134,9 @@ const environmentControls: Record<string, string> = {
 /** Flight and scenarios supply the loaded terrain state. The step-test caller keeps its existing readiness. */
 export function enginePayload(
   doc: AssemblyDocument, geo: FrameGeometry, components: ComponentIndex, assets: AssetBounds,
-  environmentInput?: { terrain?: GridRead },
+  environmentInput?: { terrain?: GridRead; spawnXYM?: [number, number] },
 ): PayloadResult {
+  const [startX, startY] = environmentInput?.spawnXYM ?? [0, 0]
   const { mp, motors } = massState(doc, geo, components, assets)
   const propulsion = propulsionState(doc, geo, components)
   const blockers: FlightBlocker[] = environmentInput
@@ -194,8 +195,8 @@ export function enginePayload(
       ...(wind.wind === undefined ? {} : { wind: wind.wind }),
       ...(groundEffect.radiiM === undefined ? {} : { groundEffect: groundEffect.radiiM }),
       ...(env.environment.terrain
-        ? { startPositionM: [0, 0, 0], startClearanceM: 0 }
-        : { startPositionM: [0, 0, -lowestPoint(vehicle.parts.map((p) => ({ shape: p.shape, ...p.pose })))] }),
+        ? { startPositionM: [startX, startY, 0], startClearanceM: 0 }
+        : { startPositionM: [startX, startY, -lowestPoint(vehicle.parts.map((p) => ({ shape: p.shape, ...p.pose })))] }),
     },
   }
 }

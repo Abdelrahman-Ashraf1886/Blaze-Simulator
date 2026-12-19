@@ -28,6 +28,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Base64.h"
 #include "Misc/FileHelper.h"
+#include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonSerializer.h"
@@ -146,9 +147,10 @@ void ABlazeRenderGameMode::BeginPlay()
     const TSharedPtr<FJsonObject> Model = FFileHelper::LoadFileToString(Text, *File) ? ParseObject(Text) : nullptr;
     if (!Model || !Model->TryGetStringField(TEXT("twinProjectId"), ProjectId) || ProjectId.IsEmpty()
         || !Model->TryGetStringField(TEXT("twinWorldId"), WorldId)
-        || (WorldId != TEXT("warehouse") && WorldId != TEXT("forest") && WorldId != TEXT("city-street") && WorldId != TEXT("project")))
+        || (WorldId != TEXT("warehouse") && WorldId != TEXT("forest") && WorldId != TEXT("city-street")
+            && WorldId != TEXT("alamein") && WorldId != TEXT("project")))
     {
-        UE_LOG(LogBlazeRenderer, Error, TEXT("Pass -BlazeModel= with a Warehouse, Forest, or City streets model exported from Blaze."));
+        UE_LOG(LogBlazeRenderer, Error, TEXT("Pass -BlazeModel= with a supported world or project exported from Blaze."));
         return;
     }
 
@@ -182,6 +184,13 @@ void ABlazeRenderGameMode::BeginPlay()
             ? TEXT("/Game/Blaze/Worlds/CarlaTown10") : TEXT("/Game/Blaze/Worlds/HelsinkiCity");
     }
     if (bAuthoredWorld && WorldId == TEXT("forest")) AuthoredMap = TEXT("/Game/Blaze/Worlds/PineForest");
+    if (bAuthoredWorld && WorldId == TEXT("alamein"))
+    {
+        // The optional campus assets may not be present in a stock build.
+        const TCHAR* CampusMap = TEXT("/Game/Blaze/Worlds/Alamein");
+        if (FPackageName::DoesPackageExist(FString(CampusMap))) AuthoredMap = CampusMap;
+        else UE_LOG(LogBlazeRenderer, Warning, TEXT("Alamein level absent. Rendering exported collision geometry."));
+    }
     if (AuthoredMap)
     {
         bool bRequested = false;
@@ -430,7 +439,11 @@ bool ABlazeRenderGameMode::LoadWorld(const TSharedPtr<FJsonObject>& Model)
     const FJsonObject* Visual = ObjectField(*Model, TEXT("visualization"));
     const FJsonObject* ObstacleColors = Visual ? ObjectField(*Visual, TEXT("obstacleColors")) : nullptr;
     const TArray<TSharedPtr<FJsonValue>>* Obstacles = nullptr;
-    if (!Environment || !Environment->TryGetArrayField(TEXT("obstacles"), Obstacles) || !Obstacles || Obstacles->Num() > 50)
+    // V8 exports 1,075 boxes and 165 cylinders, including the atrium and entrance.
+    const bool bCampus = WorldId == TEXT("alamein");
+    const int32 MaxObstacles = bCampus ? 2048 : 50;
+    if (!Environment || !Environment->TryGetArrayField(TEXT("obstacles"), Obstacles) || !Obstacles
+        || Obstacles->Num() > MaxObstacles || (bCampus && Obstacles->IsEmpty()))
     {
         return false;
     }
@@ -443,7 +456,9 @@ bool ABlazeRenderGameMode::LoadWorld(const TSharedPtr<FJsonObject>& Model)
     }
     else if (ObjectField(*Environment, TEXT("ground")))
     {
-        AddBox(Scene, FVector(0, 0, -20), FQuat::Identity, FVector(26000, 26000, 40), GroundColor);
+        // Ground top stays at Z = 0. The engineering entrance is 429 m east of the V8 origin.
+        const double GroundSizeCm = bCampus ? 160000.0 : 26000.0;
+        AddBox(Scene, FVector(0, 0, -20), FQuat::Identity, FVector(GroundSizeCm, GroundSizeCm, 40), GroundColor);
     }
     const bool bForest = WorldId == TEXT("forest");
     UStaticMesh* Cone = bForest ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cone.Cone")) : nullptr;

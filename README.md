@@ -4,6 +4,8 @@ Blaze UAV is a Windows desktop app for designing hobby multicopters and flying t
 
 **Status** · Phase 8, quality and distribution, is in progress. The 0.8.0 Windows build was packaged and checked on the build PC. Clean-PC install and upgrade testing is pending. [Phase 8 plan](documentation/plans/phase-8-quality.md#L74)
 
+**New Alamein research preview** · [Try the campus and Engineering cutaway](documentation/alamein/PROGRESS.md) · [خطة التطوير والاختبارات](documentation/alamein/Blaze_Alamein_Final_Plan.md)
+
 ## Use the app
 
 Windows 11 x64 is the tested platform. The installer and portable build include the simulation engine. Start with the [user guide](documentation/guide/README.md), [installation](documentation/guide/install.md), or [first build](documentation/guide/workshop.md). See the [release notes and verification instructions](documentation/release/README.md) for the Windows build. [Platform decision](documentation/plans/phase-8-quality.md#L65) · [Engine packaging](electron-builder.yml#L30)

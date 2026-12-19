@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blaze · Alamein in 3D</title>
+<style>
+:root{color-scheme:dark;--ink:#eaf4f7;--muted:#adbfce;--accent:#68f1cb;--border:#314553}
+*{box-sizing:border-box}body{background:#0b1823;margin:0;color:var(--ink);font:15px/1.4 Arial,sans-serif}main{display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:auto minmax(0,1fr);height:100dvh}header,aside,#view{min-width:0}header{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;gap:15px;padding:18px 24px;border-bottom:1px solid var(--border)}.brand,.row,nav{display:flex;align-items:center;gap:12px}.brand{font-weight:800;letter-spacing:.12em;font-size:19px}.brand span{color:var(--muted);letter-spacing:0;font-weight:400;font-size:15px;border-left:1px solid var(--border);padding-left:14px}
+button{color:inherit;background:none;font:inherit;cursor:pointer;border:1px solid var(--border);border-radius:6px;padding:9px 15px;white-space:nowrap}button:hover{background:#213948}button[aria-pressed=true]{background:var(--accent);color:#102735;border-color:var(--accent)}button:focus-visible{outline:3px solid #ffc677}aside{background:#101e2b;border-left:1px solid var(--border);padding:24px;overflow:auto}h1{font-size:28px;line-height:1.1;margin:9px 0 12px;letter-spacing:-.04em}p{font-size:14px;color:var(--muted);margin:8px 0 15px}small{font:600 11px/1.4 monospace;color:var(--accent);letter-spacing:.12em;text-transform:uppercase}section{border-top:1px solid var(--border);padding-top:17px;margin-top:19px}nav{gap:6px}#view{position:relative;overflow:hidden;isolation:isolate;background:#152a39}canvas{width:100%;height:100%;display:block;cursor:grab}canvas:active{cursor:grabbing}.badge,#legend,#help,#error{position:absolute;z-index:1;background:#0d1e2eea;border:1px solid var(--border);border-radius:6px;padding:8px 11px;font-size:12px;pointer-events:none}.badge{left:18px;top:17px}#help{bottom:15px;left:17px;color:#bbced7}#legend{top:17px;right:18px;display:flex;gap:14px;align-items:center}#legend span:before{content:'';display:inline-block;background:var(--chip);border-radius:2px;width:9px;height:9px;margin-right:6px}#error{top:43%;left:10%;width:80%;pointer-events:auto}#route{margin-top:6px}#route button{border-color:transparent;width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:7px 9px;font-size:14px}#route button b{font:12px monospace;color:#8faabb}#route button[aria-pressed=true] b{color:#0b5c50}#route button i{margin-left:auto;font-style:normal}#readout{font:13px/1.6 monospace;font-variant-numeric:tabular-nums;margin:9px 0}#reset{position:absolute;z-index:2;bottom:14px;right:17px;background:#112333e8;font-size:13px}#reset:hover{border-color:#59c9b0}.tag{position:absolute;pointer-events:none;z-index:1;transform:translate(-50%,-100%);font:600 11px monospace;text-align:center;letter-spacing:.03em;border-radius:4px;background:#102430e8;color:#fff;border:1px solid #5e798b;padding:5px 8px;white-space:nowrap}.tag:after{content:'';position:absolute;height:15px;width:1px;top:100%;background:currentColor;left:50%}.tag.hot{background:#72f7ce;color:#0d302a;border-color:#a1ffdf}.tag.hot:after{background:#72f7ce}
+@media (max-width:875px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58dvh auto;height:auto}header{flex-wrap:wrap;padding:10px 14px}nav{flex-wrap:wrap}nav button{padding:7px;font-size:13px}.badge{display:none}aside{border:0;padding:18px}#legend{font-size:11px;left:12px;right:auto;top:12px}#help{display:none}.brand{font-size:16px}h1{font-size:24px}#route{display:grid;grid-template-columns:1fr 1fr}#route button{gap:6px!important}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg width="27" height="30" viewBox="0 0 27 30" aria-hidden="true"><path d="M14 0L0 18h11L9 30l18-21H15z" fill="#61edc2"/></svg>BLAZE<span>AASTMT · New Alamein</span></div>
+<nav aria-label="Camera views"><button data-view="campus">Campus</button><button data-view="building">Engineering</button><button data-view="inside">Cutaway</button></nav></header>
+<div id="view">
+<div class="badge">V8 &nbsp; / &nbsp; COLLISION GEOMETRY</div>
+<div id="legend"><span style="--chip:#58e4c1">Engineering</span><span style="--chip:#ffab63">Exhibits</span><span style="--chip:#f4da68">Start</span></div>
+<div id="help">Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Right-drag to pan</div>
+<button id="reset">↺ &nbsp; Reset view</button>
+<div id="error" hidden>WebGL 2 is unavailable. Open this file in a browser with hardware acceleration enabled.</div>
+</div>
+<aside>
+<small id="status">Offline geometry study</small>
+<h1 id="heading">New Alamein</h1>
+<p id="desc">Explore the campus collision geometry. This study shows simplified obstacles, not an Unreal render or a live flight.</p>
+<section><small>Engineering route · 26.42 m</small><p>Choose a station to inspect its location on the entrance-to-hall route.</p><div id="route"></div></section>
+<section><small id="info">Spawn · ENU metres</small><div id="readout"></div><p id="note">The spawn marker shows the horizontal launch position. Heights use the V8 world datum.</p></section>
+</aside>
+</main><!-- app --></body></html>

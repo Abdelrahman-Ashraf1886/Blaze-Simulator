@@ -89,7 +89,11 @@ pub(super) fn run(
             thrust.fill(0.0);
         }
         let sample = plant.advance(&thrust, steps)?;
-        writer.send_sensors(sample, &plant.home, plant.sensors, tick, steps)?;
+        if plant.suite.is_some() {
+            writer.send_measurements(&plant.events, &plant.home)?;
+        } else {
+            writer.send_sensors(sample, &plant.home, plant.sensors, tick, steps)?;
+        }
     }
 }
 
@@ -233,6 +237,8 @@ impl<W: Write> SimulatorLink<W> {
         Ok(())
     }
 }
+
+mod measurements;
 
 #[cfg(test)]
 mod tests {

@@ -1,0 +1,91 @@
+{
+  "sky": {
+    "counts": {
+      "imu": 120,
+      "mag": 24,
+      "baro": 12,
+      "range": 10,
+      "gnss": 4
+    },
+    "firstRangeM": 1.73,
+    "firstGps": {
+      "delivery_ms": 180,
+      "device_us": 102000,
+      "fix": {
+        "hdop": 1.0,
+        "position_enu_m": [
+          434.896,
+          97.238,
+          1.156
+        ],
+        "variance_m2": [
+          2.8853900817779268,
+          2.8853900817779268,
+          7.839999999999999
+        ],
+        "vdop": 1.5,
+        "velocity_enu_mps": [
+          -0.01,
+          0.06,
+          -0.98
+        ],
+        "velocity_variance_m2ps2": 0.0064
+      },
+      "id": 35,
+      "sample_ms": 100,
+      "satellites": 12,
+      "sensor": "gnss"
+    },
+    "loopback": {
+      "imu": 69,
+      "distances": 5,
+      "fixTypes": [
+        3,
+        3
+      ],
+      "sourceMs": [
+        100,
+        200
+      ],
+      "receiptMs": [
+        180,
+        280
+      ]
+    }
+  },
+  "hall": {
+    "counts": {
+      "imu": 120,
+      "mag": 24,
+      "baro": 12,
+      "range": 10,
+      "gnss": 4
+    },
+    "firstRangeM": 0.9500000000000001,
+    "firstGps": {
+      "delivery_ms": 180,
+      "device_us": 102000,
+      "fix": null,
+      "id": 35,
+      "sample_ms": 100,
+      "satellites": 0,
+      "sensor": "gnss"
+    },
+    "loopback": {
+      "imu": 69,
+      "distances": 5,
+      "fixTypes": [
+        1,
+        1
+      ],
+      "sourceMs": [
+        100,
+        200
+      ],
+      "receiptMs": [
+        180,
+        280
+      ]
+    }
+  }
+}

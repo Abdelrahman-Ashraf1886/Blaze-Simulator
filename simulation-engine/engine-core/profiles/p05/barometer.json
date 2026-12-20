@@ -1,0 +1,6 @@
+{
+  "clock":{"hz":25,"delay_ms":0,"offset_us":0},
+  "mount":{"position_m":[0,0,0],"sensor_to_flu_xyzw":[0,0,0,1]},
+  "unit":"Pa","limits":[30000,110000],"resolution":0.25,
+  "sigma":1.2,"bias":2.0,"time_constant_s":0.16
+}

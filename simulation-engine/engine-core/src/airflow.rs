@@ -72,6 +72,18 @@ fn smooth(x: f64) -> f64 {
     u * u * (3.0 - 2.0 * u)
 }
 
+/// Signed distance to the V8 building envelope. The sensor suite shares
+/// the registered footprint even when aerodynamic shelter is disabled.
+pub(crate) fn engineering_distance_m(point: Vector) -> f64 {
+    let s = FIELD.shelters.iter().find(|s| s.floor == "alm-B1-346").unwrap();
+    let (sin, cos) = s.yaw_rad.sin_cos();
+    let [dx, dy] = [point.x - s.center_m[0], point.y - s.center_m[1]];
+    let x = (cos * dx + sin * dy).abs() - s.half_extents_m[0];
+    let y = (cos * dy - sin * dx).abs() - s.half_extents_m[1];
+    let z = point.z - s.roof_m;
+    x.max(0.).hypot(y.max(0.)).hypot(z.max(0.)) + x.max(y).max(z).min(0.)
+}
+
 impl Shelter {
     fn factor(&self, point: Vector, dir: Vector) -> f64 {
         let [cx, cy] = self.center_m;

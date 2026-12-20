@@ -710,3 +710,52 @@ fn p04_v8_hall_stair_and_roof() {
         assert_eq!(disc.disc_m.iter().filter(|d| (d.unwrap() - expected).abs() < 0.005).count(), 16);
     }
 }
+
+#[test]
+fn p05_mounted_range_on_v8_and_control_surfaces() {
+    use engine_core::sensors::p05::{Config, Mode, Reading, Suite};
+    let v = vehicle(vec![body()]);
+    let measure = |env: &Environment, position| {
+        let mut sim = Simulation::with_environment(&v, ZERO_G, env, position).unwrap();
+        let mut suite = Suite::new(Config { mode: Mode::Ideal, seed: 42 }, 0.);
+        let mut data = Vec::new();
+        for _ in 0..40 {
+            let before = sim.state();
+            sim.step(&BodyInput::default());
+            suite.tick(before, &sim, 0.);
+            suite.drain(sim.state().steps, &mut data);
+        }
+        data.iter().find_map(|e| match e.reading {
+            Reading::Range { distance_m, .. } => Some(distance_m),
+            _ => None,
+        }).unwrap()
+    };
+    let env = campus();
+    for (label, position, expected) in [
+        ("hall", [404.33161, 115.38783, 1.79], 0.963),
+        ("roof", [416.848836, 111.949938, 26.0], 0.770),
+    ] {
+        let actual = measure(&env, position).unwrap();
+        assert!((actual - expected).abs() < 0.001);
+        println!("P05_RANGE,{label},{actual}");
+    }
+    let mut env = Environment { ground: Some(TILE), ..Default::default() };
+    assert_eq!(measure(&env, [0., 0., 13.]), None);
+    assert_eq!(measure(&env, [0., 0., 0.12]), None);
+    env.obstacles.push(Obstacle {
+        id: "tile".into(),
+        center: [0., 0., 1.],
+        shape: ObstacleShape::Box { half_extents: [0.5, 0.5, 0.02] },
+        quaternion: IDENTITY,
+        surface: TILE,
+    });
+    let above = [0., 0., 2.];
+    assert!((measure(&env, above).unwrap() - 0.94).abs() < 1e-10);
+    for id in ["glass:sample", "mesh:sample"] {
+        env.obstacles[0].id = id.into();
+        assert_eq!(measure(&env, above), None);
+    }
+    env.obstacles[0].id = "steep".into();
+    env.obstacles[0].quaternion = Rotation::from_rotation_x(70_f64.to_radians()).to_array();
+    assert_eq!(measure(&env, above), None);
+}

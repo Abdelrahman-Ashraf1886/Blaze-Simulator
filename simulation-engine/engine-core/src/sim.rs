@@ -426,6 +426,24 @@ impl Simulation {
             .map(|(_, distance)| distance)
     }
 
+    /// First fixed surface along a mounted beam. Explicit material tags
+    /// suppress a return at that surface, including anything behind it.
+    pub(crate) fn mounted_range_m(
+        &self, mount: Vector, direction: Vector, max_m: f64, min_cosine: f64,
+    ) -> Option<f64> {
+        let body = &self.world.bodies[self.body];
+        let ray = Ray::new(body.translation() + body.rotation() * mount, body.rotation() * direction);
+        let (handle, hit) = self.world.cast_ray_and_get_normal(
+            &ray, max_m, true, QueryFilter::only_fixed(),
+        )?;
+        if let Some(id) = self.env.as_ref()?.obstacle_id(handle) {
+            if id.starts_with("glass:") || id.starts_with("mesh:") {
+                return None;
+            }
+        }
+        (-hit.normal.dot(ray.dir) >= min_cosine).then_some(hit.time_of_impact)
+    }
+
     /// Angular momentum about the CoM in the world frame:
     /// L = R I_b Rᵀ ω, with I_b our inertia about the CoM in body axes.
     pub fn angular_momentum_world(&self) -> Vector {

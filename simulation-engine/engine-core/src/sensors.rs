@@ -416,5 +416,7 @@ fn isa_altitude(pressure: f64) -> Option<f64> {
     })
 }
 
+pub mod p05;
+
 #[cfg(test)]
 mod tests;

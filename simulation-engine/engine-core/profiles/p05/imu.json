@@ -1,0 +1,9 @@
+{
+  "clock": {"hz":250,"delay_ms":0,"offset_us":0},
+  "mount": {"position_m":[0.04,0,0.01],"sensor_to_flu_xyzw":[0,0,0,1]},
+  "vibration_hz": 87,
+  "accel": {"unit":"m/s^2","limit":156.9064,"resolution":0.0047884033203125,
+    "density":0.0006864655,"bias":[0.002,-0.003,0.001],"walk":0.00002,"vibration_per_amp":0.003},
+  "gyro": {"unit":"rad/s","limit":34.90658503988659,"resolution":0.0010652644360316953,
+    "density":0.00004886921905584123,"bias":[0.0001,-0.00015,0.0002],"walk":0.000002,"vibration_per_amp":0.00004}
+}

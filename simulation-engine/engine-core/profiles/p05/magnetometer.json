@@ -1,0 +1,6 @@
+{
+  "clock":{"hz":50,"delay_ms":0,"offset_us":0},
+  "mount":{"position_m":[0,0,0.08],"sensor_to_flu_xyzw":[0,0,0,1]},
+  "unit":"uT","limit":800,"resolution":0.1,"sigma":0.12,
+  "field_enu":[0,21.5,-42.7],"motor_flu_per_amp":[0.18,0,0.04],"metal_flu":[-3,5,1.5],"metal_reach_m":4
+}

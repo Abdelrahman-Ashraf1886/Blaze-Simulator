@@ -17,6 +17,8 @@ use std::net::{SocketAddr, TcpListener, UdpSocket};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 mod px4;
+mod measurements;
+use engine_core::sensors::p05;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const TWIN_DESTINATION: &str = "127.0.0.1:14680";
@@ -24,12 +26,14 @@ const UNREAL_DESTINATION: &str = "127.0.0.1:14681";
 const SIMULATION_TIMEOUT: Duration = Duration::from_secs(2);
 const DEFAULT_MODEL: &str = include_str!("../../../scripts/release/fixtures/self-check.json");
 const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.json]
+  sensor-stream  Number of physics ticks, then a P05 Alamein model. Motors idle.
   px4-sitl       TCP simulator listen address, e.g. 127.0.0.1:4560
   px4-hitl       Serial device and baud, e.g. /dev/ttyACM0:921600
   ardupilot-sitl UDP listen address, e.g. 127.0.0.1:9002
   ardupilot-hitl UDP listen address for Simulation on Hardware JSON firmware
   ardupilot-params MODEL.json  Print the matching ArduPilot parameter file
   Add --sensor-profile-applied to ArduPilot runs after loading the parameter file.
+  Add --emit-sensors to mirror P05 px4-sitl measurements to stdout as NDJSON.
   Add --unreal-view to forward digital twin poses to the local Unreal renderer.
 MODEL.json defines the virtual vehicle, environment, motor channels, and sensor availability.";
 
@@ -42,10 +46,17 @@ struct Model {
     home: Option<Home>,
     pwm_range: Option<[u16; 2]>,
     sensor_profile: Option<SensorProfile>,
+    #[serde(default, deserialize_with = "sensor_suite")]
+    sensor_suite: Option<p05::Config>,
     twin_project_id: Option<String>,
     twin_world_id: Option<TwinWorldId>,
     #[serde(rename = "visualization")]
     _visualization: Option<Value>,
+}
+
+// Only omission selects the legacy truth path. An explicit null is a bad profile.
+fn sensor_suite<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<Option<p05::Config>, D::Error> {
+    p05::Config::deserialize(d).map(Some)
 }
 
 #[derive(Clone, Copy, Deserialize, serde::Serialize)]
@@ -145,6 +156,10 @@ struct Plant {
     map_is_enu: bool,
     pwm_range: [u16; 2],
     sensors: SensorProfile,
+    suite: Option<p05::Suite>,
+    events: Vec<p05::Event>,
+    emit_sensors: bool,
+    started: Instant,
     density_kg_m3: f64,
     twin: Option<TwinStream>,
 }
@@ -201,7 +216,14 @@ impl Plant {
                 "pwmRange must contain increasing servo pulse endpoints in microseconds".into(),
             );
         }
+        if model.sensor_suite.is_some() && (!map_is_enu || sim.config().dt_s != DEFAULT_DT_S) {
+            return Err("sensorSuite requires the 1 kHz Alamein ENU plant".into());
+        }
         Ok(Self {
+            suite: model.sensor_suite.map(|c| p05::Suite::new(c, home.altitude_m)),
+            events: Vec::new(),
+            emit_sensors: false,
+            started: Instant::now(),
             sim,
             flight,
             channels: model.motor_channels,
@@ -216,13 +238,25 @@ impl Plant {
 
     fn advance(&mut self, throttle: &[f64], steps: usize) -> Result<Sample> {
         let before = self.sim.state();
+        self.events.clear();
         for _ in 0..steps {
+            let prior = self.suite.as_ref().map(|_| self.sim.state());
             self.flight.step(&mut self.sim, throttle);
+            if let (Some(suite), Some(prior)) = (&mut self.suite, prior) {
+                suite.tick(prior, &self.sim, self.flight.battery().current_a);
+            }
         }
         if let Some(reason) = self.flight.ended() {
             return Err(format!("virtual battery cutoff: {reason:?}").into());
         }
         let after = self.sim.state();
+        if let Some(suite) = &mut self.suite {
+            suite.drain(after.steps, &mut self.events);
+            self.events.retain(|event| self.sensors.enabled(event.reading));
+            if self.emit_sensors && !self.events.is_empty() {
+                self.write_measurements(std::io::stdout().lock(), after.steps)?;
+            }
+        }
         let dt = after.time_s - before.time_s;
         let gravity = self.sim.config().gravity_mps2;
         let world_accel = std::array::from_fn(|axis| {
@@ -416,6 +450,9 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     if let [mode, path] = args.as_slice() {
         if mode == "ardupilot-params" {
             let model: Model = serde_json::from_slice(&fs::read(path)?)?;
+            if model.sensor_suite.is_some() {
+                return Err("sensorSuite is not available on ArduPilot JSON".into());
+            }
             print!(
                 "{}",
                 model.sensor_profile.unwrap_or_default().ardupilot_params()
@@ -425,9 +462,13 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     }
     let mut profile_applied = false;
     let mut unreal_view = false;
+    let mut emit_sensors = false;
     args.retain(|arg| {
         if arg == "--sensor-profile-applied" {
             profile_applied = true;
+            false
+        } else if arg == "--emit-sensors" {
+            emit_sensors = true;
             false
         } else if arg == "--unreal-view" {
             unreal_view = true;
@@ -457,7 +498,25 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     let mut model = model;
     let twin_project_id = model.twin_project_id.take();
     let twin_world_id = model.twin_world_id;
+    if model.sensor_suite.is_some() && !matches!(mode, "sensor-stream" | "px4-sitl") {
+        return Err("sensorSuite is only available for px4-sitl and sensor-stream".into());
+    }
+    if (emit_sensors || mode == "sensor-stream") && model.sensor_suite.is_none() {
+        return Err("measurement output requires sensorSuite".into());
+    }
     let mut plant = Plant::new(model)?;
+    plant.emit_sensors = emit_sensors || mode == "sensor-stream";
+    if mode == "sensor-stream" {
+        let ticks = endpoint.parse::<u64>()?;
+        if !(1..=3_600_000).contains(&ticks) {
+            return Err("sensor-stream requires 1..=3600000 ticks".into());
+        }
+        let idle = vec![0.; plant.channels.len()];
+        for _ in 0..ticks {
+            plant.advance(&idle, 1)?;
+        }
+        return Ok(());
+    }
     if let Some(project_id) = twin_project_id {
         let mut twin = TwinStream::new(project_id, mode, TWIN_DESTINATION.parse()?, twin_world_id)?;
         if unreal_view {

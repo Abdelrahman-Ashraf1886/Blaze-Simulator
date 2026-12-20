@@ -744,6 +744,13 @@ fn terrain_part_start_z(ground: &Collider, part: &Collider) -> Result<Option<f64
 }
 
 impl Placed {
+    pub(crate) fn obstacle_id(&self, handle: ColliderHandle) -> Option<&str> {
+        self.objects.iter().find_map(|(h, object, _)| match object {
+            Object::Obstacle(id) if *h == handle => Some(id.as_str()),
+            _ => None,
+        })
+    }
+
     /// Adds the ground and obstacles as fixed bodies, and sets the vehicle's
     /// colliders to friction and restitution 0 (see the module docs).
     pub fn insert(env: &Environment, world: &mut PhysicsWorld, vehicle: RigidBodyHandle, part_ids: Vec<String>) -> Placed {

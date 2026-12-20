@@ -1,0 +1,6 @@
+{
+  "clock":{"hz":25,"delay_ms":8,"offset_us":0},
+  "mount":{"position_m":[0,0,-0.04],"sensor_to_flu_xyzw":[0,0.7071067811865476,0,0.7071067811865476]},
+  "unit":"m","limits":[0.1,12],"resolution":0.01,"sigma":0.015,"min_cosine":0.5,
+  "fault_delay_ms":40,"fault_drop_every":10
+}

@@ -21,7 +21,7 @@ fn input(case: &str, tick: u64, v: &Vehicle) -> BodyInput {
 
 // Evaluate the committed pose, including any overturned body contact.
 // The boxes in these fixtures have their axes aligned with the body.
-fn support_gap(v: &Vehicle, z: f64, up: Vector) -> f64 {
+pub(super) fn support_gap(v: &Vehicle, z: f64, up: Vector) -> f64 {
     let mut gap = f64::INFINITY;
     for part in &v.definition.parts {
         let CollisionShape::Box { half_extents } = part.shape else {

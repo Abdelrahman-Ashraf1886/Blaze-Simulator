@@ -23,7 +23,7 @@ CHECKSUM = "f4588855e9c5451702147b5c6ddff4d93887f1e59c9504b6ac3571818f6ec3d2"
 # Apply the full-step friction budget at the patch centre. Rapier stores
 # the last substep separately from all preceding substeps. Keep that split
 # for writeback. Select per SIMD lane, including mixed bouncy/resting batches.
-FRICTION = """
+FULL_STEP = """
         let zero = SimdReal::zero();
         let mut active = zero.simd_lt(zero);
         let mut total = zero;
@@ -32,12 +32,26 @@ FRICTION = """
                 & point.total_impulse().simd_gt(zero));
             total += point.total_impulse();
         }
+        let limit = constraint.limit * total;
+"""
+
+# In the revised experiment only the last substep is adjustable. Earlier
+# impulses have already moved the bodies and must keep their own budgets.
+LAST_STEP = """
+        let mut last = zero;
+        for point in &constraint.normal_part[..num] {
+            last += point.impulse;
+        }
+        let limit = constraint.limit * last;
+"""
+
+FRICTION = """
         let axes = [&constraint.tangent1, &constraint.dir1.gcross(constraint.tangent1)];
         let mut patch = constraint.tangent_part;
         patch.rhs = patch.rhs_wo_bias;
-        patch.impulse += patch.impulse_accumulator;
+        @accumulate
         let old = patch.impulse;
-        patch.solve(axes, &constraint.im1, &constraint.im2, constraint.limit * total,
+        patch.solve(axes, &constraint.im1, &constraint.im2, limit,
                     &mut solver_vel1.clone(), &mut solver_vel2.clone());
         for i in 0..2 {
             let delta = (patch.impulse[i] - old[i]).select(active, zero);
@@ -56,10 +70,8 @@ def edit(path, old, new):
     path.write_text(text.replace(old, new), encoding="utf8")
 
 
-def prepare(temp, passes):
+def copy_sources(temp):
     """Copy sources and redirect only the verified pinned dependency."""
-    if passes not in (32, 64):
-        raise ValueError("Unsupported sweep count")
     home = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
     cache = home / "registry/cache"
     archive = next((p for p in cache.glob(f"*/{CRATE}.crate")
@@ -82,13 +94,35 @@ def prepare(temp, passes):
         source.extractall(temp, filter="data")
     with (workspace / "Cargo.toml").open("a", encoding="utf8") as file:
         file.write(f'\n[patch.crates-io]\nrapier3d-f64 = {{ path = "../{CRATE}" }}\n')
+    return workspace
+
+
+def prepare(temp, passes, *, substep=False):
+    if passes not in (32, 64):
+        raise ValueError("Unsupported sweep count")
+    workspace = copy_sources(temp)
     solver = temp / CRATE / "src/dynamics/solver"
     # Sweep across the whole island, including different pad manifolds.
     edit(solver / "staged_island_solver/worker.rs", "        if has_bouncy {",
          "        for _ in 0..(if !has_bouncy { 0 } else if ctx.use_twist { "
          + str(passes) + " } else { 1 }) {")
     site = "        bodies.scatter_vels(constraint.solver_vel1, solver_vel1);"
-    edit(solver / "contact_constraint/contact_with_twist_friction.rs", site, FRICTION + site)
+    source = solver / "contact_constraint/contact_with_twist_friction.rs"
+    if substep:
+        # Freeze eligibility before projection, so even a point that loses
+        # its load during this pass can release its old friction impulse.
+        start = "        let num = constraint.num_contacts as usize;\n        for (info, normal_part)"
+        edit(source, start, """        let num = constraint.num_contacts as usize;
+        let zero = SimdReal::zero();
+        let mut active = zero.simd_lt(zero);
+        for (info, normal_part)""")
+        line = "            normal_part.solve_restitution("
+        edit(source, line, """            active = active | (info.restitution_seed.simd_lt(zero)
+                & normal_part.total_impulse().simd_gt(zero));
+""" + line)
+    accumulate = "" if substep else "patch.impulse += patch.impulse_accumulator;"
+    friction = (LAST_STEP if substep else FULL_STEP) + FRICTION.replace("@accumulate", accumulate)
+    edit(source, site, friction + site)
     return workspace
 
 
@@ -176,7 +210,7 @@ def parse(log):
     return frames, cases, control, failures
 
 
-def compare(stock, candidate):
+def validate_controls(stock, candidate):
     if stock[2] != candidate[2]:
         raise ValueError("Zero-restitution control changed")
     for i, (before, after) in enumerate(zip(stock[1], candidate[1], strict=True)):
@@ -185,6 +219,10 @@ def compare(stock, candidate):
         if (before["impact_tick"] != after["impact_tick"]
                 or stock[0][start:stop] != candidate[0][start:stop]):
             raise ValueError(f"Inputs or impact timing changed for {before['case']}")
+
+
+def compare(stock, candidate):
+    validate_controls(stock, candidate)
     frames, cases = [], []
     for variant, (trace, summary, _, failures) in (("stock", stock), ("candidate", candidate)):
         frames.extend(dict(variant=variant, **r) for r in trace)

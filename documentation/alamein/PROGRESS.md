@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 06
+# New Alamein · Research checkpoint 07
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -13,13 +13,13 @@
 
 ## Implementation and evidence
 
-Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 06 builds on `1dbe673`. The simulator and its locked dependencies are unchanged.
+Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 07 builds on `bdd1a64`. The simulator and its locked dependencies are unchanged.
 
 | Phase | Verified so far | Outstanding acceptance work |
 | --- | --- | --- |
 | P00 | Clean Linux rebuild and hover match, V8 preflight, motor replay, room flight through rest, command gap and touchdown. [Parameters and reproduction](baseline.md) | Confirm supported Windows build and investigate three trajectory hashes. |
 | P01 | Acquisition and delivery ticks, per-channel cursor, delayed and reordered sidecar GPS across resets. | Adopt the cursor in external clients. Test camera synchronization, SITL and vertical datum. |
-| P02 | Integration, spin, per-point impulses, four rigid landing surfaces, skid and four-pad drops, thin wall, doorway and V8 rays. | Production K4 rebound, mixed contacts, measured inertia, loaded gear, rotor contacts and consolidated `rigid-body.csv`. |
+| P02 | Integration, spin, per-point impulses, four rigid landing surfaces, skid and four-pad drops, thin wall, doorway and V8 rays. | Production K4 rebound, drift, pitched impacts, measured inertia, loaded gear, rotor contacts and consolidated `rigid-body.csv`. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
 | P03–08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
@@ -54,13 +54,13 @@ At 1 kHz the simulated free-fall position error after one second was 1.226 mm. T
 
 ### P02 · Rebound remains open
 
-![Matched stock and experimental solver drops through rest](evidence/P02-landings.png)
+![Stock and two isolated 32-pass solvers across 24 pad orders and five friction tests](evidence/P02-contact-audit.png)
 
-[Reproduce the landings](landings.md) · [Ten trajectories](evidence/P02-landings.csv) · [First-impact replay](k4-sweep.md) · [Impulses and surfaces](contact-trace.md) · [K4 diagnosis](../validation/k4-rebound.md)
+[Reproduce the audit](contact-audit.md) · [Pad orders](evidence/P02-orders.csv) · [Friction](evidence/P02-friction.csv) · [Mixed contacts](evidence/P02-mixed.csv) · [CPU](evidence/P02-cost.csv) · [Previous comparison](landings.md) · [First apex](k4-sweep.md) · [Surfaces](contact-trace.md)
 
-- **Stock** fails [four original checks](evidence/P02-rebound.csv). The box and skid miss 120 mm ±2%, the skid moves during 194 landed ticks and the pads return 25.75% of incident energy against a 25.64% limit. The box, skid and pitched assembly also tilt through 90°.
-- **Isolated build** runs 32 coupled passes at successive impacts. Vertical first apices are 119.24–119.26 mm. All five cases including the slide and pitched drop have zero moving or unsupported landed ticks. Four-pad drift drops from 3.11 to 2.80 mm at [64 passes](evidence/P02-landings-64.csv), but slide rest starts 55 ms later. No production rollout or phase closure.
-- **Controls** include the ordinary K4 drop test, matching pre-impact trajectories and 1,000 identical zero-restitution state hashes. Two runs produced byte-identical motion CSVs, summary CSVs and plots. The separate [floor tests](evidence/P02-surfaces.csv) remain synthetic rigid surfaces.
+- **Stock** still fails [four K4 checks](evidence/P02-rebound.csv). Changing only the order of the pad shapes caused tilt ≥90° in 18/24 drops and missed landing detection in two. Pre-impact hashes and mass properties matched.
+- **Experiments** use 32 restitution passes. The full-step correction exceeded the stored friction bound 99 times and the net bound seven times in five drops. The revised last-substep correction had zero violations across 26,225 checks. All 24 orders met the landing gates. Median drift fell from 1.48 to 0.75 mm, with a 4.50 mm maximum. The 5° pitched case reached 9.06° versus 5.72° previously.
+- **Cost and scope** on Linux were 2.383 CPU s per 60,000 steps versus 1.240 stock, including the harness. All builds passed 480 neighbour comparisons each. Both experiments exercised all four SIMD lanes. No solver rollout or phase closure.
 
 ### P11 · Engineering study
 
@@ -79,8 +79,8 @@ Linux x86-64, Node 24, Rust 1.100.1, Rapier 0.36.1. Windows and Unreal runtime c
 | Production build, TypeScript, ESLint on the changes | Passed |
 | Python preflight and comparison suite with V8 kit | 13 passed |
 | Offline WebGL 2 smoke test | Three views, seven stations, hall and reset coordinates, phone layout passed |
-| Rust workspace including autopilot | 375 passed, 2 pre-existing failures, 6 ignored. All 9 stock contact tests passed. |
-| Repeated landings | 32 and 64 passes met the strict candidate checks. 25,000 motion samples per comparison. Six malformed or mismatched inputs rejected. |
+| Rust workspace including autopilot | 376 passed, 2 pre-existing failures, 7 ignored. All 10 default contact tests passed. The opt-in order test ran separately in release mode. |
+| Contact audit | Two identical plots and four identical numerical CSVs. Seven invalid inputs rejected. Six timed runs per build reproduced all 24 order rows. |
 | Vitest (checkpoint 04) | 1,236 passed, 2 failed with two workers. |
 | Repository-wide ESLint | 25 existing errors in the original documentation scripts |
 
@@ -105,10 +105,13 @@ python3 -B scripts/alamein/benchmarks/queue_rebound.py --out ../measurements
 python3 -B scripts/alamein/benchmarks/contact_trace.py --out ../contact-study
 python3 -B scripts/alamein/benchmarks/k4_sweep.py --out ../k4
 python3 -B scripts/alamein/benchmarks/landing_study.py --out ../landings --strict
+python3 -B scripts/alamein/benchmarks/contact_audit.py --out ../contacts
+# Optional on Unix
+python3 -B scripts/alamein/benchmarks/contact_cost.py --out ../contacts
 ```
 
 ## Next supervised batch
 
-1. Check resting and bouncing contacts in the same SIMD batch and verify tangential warm-start limits. Vary pad order to isolate drift, then measure timestep sensitivity and CPU cost.
+1. Sweep lower pass counts and timesteps on the revised solver. Check all order, friction, detector and energy gates. Investigate the 5° tilt transient and residual drift before considering production changes.
 2. Compare Windows and Linux trajectories at the first diverging tick before changing any hash. Keep platform notices separate.
 3. Verify external camera timing, closed-loop simulation and measured-airframe parameters before phase closure.

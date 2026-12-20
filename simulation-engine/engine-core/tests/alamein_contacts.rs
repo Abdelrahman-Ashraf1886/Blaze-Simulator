@@ -15,6 +15,10 @@ use serde::Deserialize;
 mod continuous;
 #[path = "alamein_contacts/impulses.rs"]
 mod impulses;
+#[path = "alamein_contacts/mixed.rs"]
+mod mixed;
+#[path = "alamein_contacts/pad_order.rs"]
+mod pad_order;
 
 const IDENTITY: [f64; 4] = [0., 0., 0., 1.];
 const TILE: Surface = Surface {

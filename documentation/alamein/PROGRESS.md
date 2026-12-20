@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 05
+# New Alamein · Research checkpoint 06
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -13,16 +13,16 @@
 
 ## Implementation and evidence
 
-Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 05 builds on `dbe3f94` and adds a test-only solver experiment. Checkpoint 04 verified the release hover and both command-gap CSVs byte for byte.
+Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 06 builds on `1dbe673`. The simulator and its locked dependencies are unchanged.
 
-| Phase | Verified in this batch | Outstanding acceptance work |
+| Phase | Verified so far | Outstanding acceptance work |
 | --- | --- | --- |
 | P00 | Clean Linux rebuild and hover match, V8 preflight, motor replay, room flight through rest, command gap and touchdown. [Parameters and reproduction](baseline.md) | Confirm supported Windows build and investigate three trajectory hashes. |
 | P01 | Acquisition and delivery ticks, per-channel cursor, delayed and reordered sidecar GPS across resets. | Adopt the cursor in external clients. Test camera synchronization, SITL and vertical datum. |
-| P02 | Integration, spin, per-point impulses, four rigid landing surfaces, skid and four-pad drops, thin wall, doorway and V8 rays. | K4 rebound and tilt, skid motion, measured inertia, loaded gear, rotor contacts and consolidated `rigid-body.csv`. |
+| P02 | Integration, spin, per-point impulses, four rigid landing surfaces, skid and four-pad drops, thin wall, doorway and V8 rays. | Production K4 rebound, mixed contacts, measured inertia, loaded gear, rotor contacts and consolidated `rigid-body.csv`. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
-| P03–08, P10, P12–15 | No completed phase in this batch. | Follow the plan in order. P16 and P17 remain optional. |
+| P03–08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap
 
@@ -54,19 +54,13 @@ At 1 kHz the simulated free-fall position error after one second was 1.226 mm. T
 
 ### P02 · Rebound remains open
 
-![Tilt after impact and four landing surfaces](evidence/P02-contact-trace.png)
+![Matched stock and experimental solver drops through rest](evidence/P02-landings.png)
 
-[Reproduce and read the traces](contact-trace.md) · [First impulses](evidence/P02-impact.csv) · [Surface results](evidence/P02-surfaces.csv) · [Rebound plot](evidence/P02-rebound.png)
+[Reproduce the landings](landings.md) · [Ten trajectories](evidence/P02-landings.csv) · [First-impact replay](k4-sweep.md) · [Impulses and surfaces](contact-trace.md) · [K4 diagnosis](../validation/k4-rebound.md)
 
-- The opt-in Rust trace recorded 15,963 positive normal impulses. Across 5,000 ticks, observed and ordinary runs had identical state and hashes. Normal impulse matched vertical momentum change after gravity within 1e−9 N·s. With restitution 0.5 the level K4 box turned over. At zero it settled upright. Solver defaults are unchanged.
-- Four-pad drops from 100 mm onto tile, rigid turf, a 5° ramp and a stair lip all registered landed at 1.145 s with zero moving landed ticks. Peak penetration was 0.05753 mm on the ramp. These are synthetic rigid fixtures.
-- [Four stricter checks](evidence/P02-rebound.csv) remain open in the separate 480 mm drops. Box and skid reached 65.69 and 88.38 mm against 120 mm ±2%. The skid had 194 moving landed ticks, the regression ceiling, while acceptance requires zero. Pads returned 25.75% of incident energy against 25% plus 0.64 percentage points. [K4 diagnosis](../validation/k4-rebound.md).
-
-### P02 · Isolated first-impact experiment
-
-![Rapier and coupled first-impact replay through first apex](evidence/P02-sweep.png)
-
-[Reproduce the comparison](k4-sweep.md) · [63 measurements](evidence/P02-sweep.csv). Nine Rapier controls matched the earlier matrix. At 480 mm and e = 0.5 the coupled replay reached 119.26 mm versus 65.69 mm, with apex tilt 0.144° versus 79.603°. Normal-only iteration exceeded the early energy limit in 5/9 cases. Coupled iteration met it in 9/9, with worst apex error 1.074%. Tests stop after the first apex. No production solver change or phase closure.
+- **Stock** fails [four original checks](evidence/P02-rebound.csv). The box and skid miss 120 mm ±2%, the skid moves during 194 landed ticks and the pads return 25.75% of incident energy against a 25.64% limit. The box, skid and pitched assembly also tilt through 90°.
+- **Isolated build** runs 32 coupled passes at successive impacts. Vertical first apices are 119.24–119.26 mm. All five cases including the slide and pitched drop have zero moving or unsupported landed ticks. Four-pad drift drops from 3.11 to 2.80 mm at [64 passes](evidence/P02-landings-64.csv), but slide rest starts 55 ms later. No production rollout or phase closure.
+- **Controls** include the ordinary K4 drop test, matching pre-impact trajectories and 1,000 identical zero-restitution state hashes. Two runs produced byte-identical motion CSVs, summary CSVs and plots. The separate [floor tests](evidence/P02-surfaces.csv) remain synthetic rigid surfaces.
 
 ### P11 · Engineering study
 
@@ -85,7 +79,8 @@ Linux x86-64, Node 24, Rust 1.100.1, Rapier 0.36.1. Windows and Unreal runtime c
 | Production build, TypeScript, ESLint on the changes | Passed |
 | Python preflight and comparison suite with V8 kit | 13 passed |
 | Offline WebGL 2 smoke test | Three views, seven stations, hall and reset coordinates, phone layout passed |
-| Rust workspace including autopilot | 373 passed, 2 pre-existing failures, 6 ignored. Both ignored K4 studies passed separately in release mode. |
+| Rust workspace including autopilot | 375 passed, 2 pre-existing failures, 6 ignored. All 9 stock contact tests passed. |
+| Repeated landings | 32 and 64 passes met the strict candidate checks. 25,000 motion samples per comparison. Six malformed or mismatched inputs rejected. |
 | Vitest (checkpoint 04) | 1,236 passed, 2 failed with two workers. |
 | Repository-wide ESLint | 25 existing errors in the original documentation scripts |
 
@@ -93,7 +88,7 @@ Both before and after, the two vertical 4.7 Rust hashes and the Vitest `com_offs
 
 ### Reproduce from the repository root
 
-Use a second checkout at `b7077ef` as `$BASE`. Build both with `npm run engine:build` after installing dependencies. Use a fresh output directory for each run. Use Python 3.10+ and Matplotlib for the plots. The last three commands use only the current checkout with Cargo dependencies cached. Add `--strict` to `queue_rebound.py` to exit 1 on any open rebound check. Run [the kit checks](../../scripts/alamein/baseline/README.md) separately with the extracted V8 kit.
+Use a second checkout at `b7077ef` as `$BASE`. Build both with `npm run engine:build` after installing dependencies. Use a fresh output directory for each run. Use Python 3.10+ and Matplotlib for the plots. The landing experiment requires Python 3.12+ and the locked Rapier crate cached by Cargo. Add `--strict` to `queue_rebound.py` to exit 1 on any open rebound check. Run [the kit checks](../../scripts/alamein/baseline/README.md) separately with the extracted V8 kit.
 
 ```sh
 npm run typecheck
@@ -109,10 +104,11 @@ python3 -B scripts/alamein/benchmarks/p02.py
 python3 -B scripts/alamein/benchmarks/queue_rebound.py --out ../measurements
 python3 -B scripts/alamein/benchmarks/contact_trace.py --out ../contact-study
 python3 -B scripts/alamein/benchmarks/k4_sweep.py --out ../k4
+python3 -B scripts/alamein/benchmarks/landing_study.py --out ../landings --strict
 ```
 
 ## Next supervised batch
 
-1. Test the coupled candidate through repeated impacts with consistent contact histories in isolation. Check sliding, asymmetric contact and detector timing, then repeat skid and pad drops against the existing strict gates. Keep production settings unchanged until verified.
+1. Check resting and bouncing contacts in the same SIMD batch and verify tangential warm-start limits. Vary pad order to isolate drift, then measure timestep sensitivity and CPU cost.
 2. Compare Windows and Linux trajectories at the first diverging tick before changing any hash. Keep platform notices separate.
 3. Verify external camera timing, closed-loop simulation and measured-airframe parameters before phase closure.

@@ -11,6 +11,8 @@ use engine_core::{
 use rapier3d_f64::math::{Rotation, Vector};
 use serde::Deserialize;
 
+#[path = "alamein_contacts/continuous.rs"]
+mod continuous;
 #[path = "alamein_contacts/impulses.rs"]
 mod impulses;
 

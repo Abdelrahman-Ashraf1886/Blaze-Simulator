@@ -160,6 +160,42 @@ impl Clock {
     }
 }
 
+/// Tracks the newest acquisition processed by one consumer for one sensor
+/// channel on one world clock. Keep separate cursors for independent streams.
+#[derive(Debug, Default)]
+pub struct SensorCursor {
+    last_acquisition: Option<Stamp>,
+}
+
+impl SensorCursor {
+    /// Return acquisition and delivery stamps once per new acquisition.
+    /// A held reading or a late older sample returns `Ok(None)`. Ordering uses
+    /// acquisition time because delays can differ between samples.
+    ///
+    /// Pass the session saved with the request. Invalid or premature packets
+    /// leave the cursor unchanged. After a clock reset, the first valid sample
+    /// in the new session starts a fresh sequence.
+    pub fn accept(
+        &mut self,
+        clock: &Clock,
+        session: u64,
+        acquired: u64,
+        delivered: u64,
+    ) -> Result<Option<(Stamp, Stamp)>, Error> {
+        let stamps = clock.sensor_stamps(session, acquired, delivered)?;
+        if let Some(last) = self.last_acquisition {
+            if session < last.session {
+                return Err(Error::WrongSession);
+            }
+            if session == last.session && acquired <= last.tick {
+                return Ok(None);
+            }
+        }
+        self.last_acquisition = Some(stamps.0);
+        Ok(Some(stamps))
+    }
+}
+
 /// A deterministic, non-cryptographic word for stochastic sensor models.
 /// Use stable numeric IDs, independent of entity insertion order or render FPS.
 /// An axis/draw index makes each draw independent of call ordering.

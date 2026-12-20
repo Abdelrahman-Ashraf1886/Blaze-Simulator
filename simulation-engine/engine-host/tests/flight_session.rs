@@ -443,9 +443,23 @@ fn the_same_build_hovers_faster_in_thin_air_as_rho_over_rho_ref_predicts() {
 #[cfg(feature = "autopilot")]
 #[test]
 fn alamein_gps_timing_survives_display_rate_changes_and_rejects_old_sessions() {
-    use alamein_contract::clock::{Clock, Error, DEFAULT_STEP_NS};
+    use alamein_contract::clock::{Clock, Error, SensorCursor, Stamp, DEFAULT_STEP_NS};
 
-    fn fly(e: &mut Engine, clock: &mut Clock, fps: u32) -> (Value, Vec<Value>) {
+    #[derive(Clone, Copy)]
+    struct Fix {
+        source: Stamp,
+        ready: Stamp,
+        z: f64,
+    }
+
+    struct Run {
+        hash: Value,
+        trace: Vec<Value>,
+        fixes: Vec<Fix>,
+    }
+
+    fn fly(e: &mut Engine, clock: &mut Clock, gps: &mut SensorCursor, fps: u32) -> Run {
+        let mut fixes = Vec::<Fix>::new();
         let mut request = start();
         request["includeSensorTiming"] = json!(true);
         request["sampleEverySteps"] = json!(1);
@@ -486,20 +500,58 @@ fn alamein_gps_timing_survives_display_rate_changes_and_rejects_old_sessions() {
                 ).unwrap();
                 assert_eq!(ready.time_ns - source.time_ns, 70_000_000);
                 assert!(row[z].is_number());
+                let height = row[z].as_f64().unwrap();
+                let update = gps.accept(clock, sent.session, source.tick, ready.tick).unwrap();
+                if now == ready {
+                    assert_eq!(update, Some((source, ready)));
+                    fixes.push(Fix { source, ready, z: height });
+                } else {
+                    assert_eq!(update, None);
+                    assert_eq!(height, fixes.last().unwrap().z);
+                }
                 trace.push(row[z].clone());
             }
             hash = response["stateHash"].clone();
         }
         assert!(hash.is_string());
         assert_eq!(e.ok(json!({"type": "flight.session.end"}))["ended"], true);
-        (hash, trace)
+        assert_eq!(fixes.len(), 5);
+        assert_eq!(trace.len() - fixes.len(), 925);
+        Run { hash, trace, fixes }
     }
 
     let mut e = Engine::loaded();
     let mut clock = Clock::new(41, DEFAULT_STEP_NS).unwrap();
-    let first = fly(&mut e, &mut clock, 30);
+    let mut gps = SensorCursor::default();
+    let first = fly(&mut e, &mut clock, &mut gps, 30);
     clock.reset(42).unwrap();
-    assert_eq!(first, fly(&mut e, &mut clock, 144));
+    let second = fly(&mut e, &mut clock, &mut gps, 144);
+    assert_eq!(first.hash, second.hash);
+    assert_eq!(first.trace, second.trace);
+    let (old, current) = (first.fixes, second.fixes);
+
+    // A second client drains a delayed queue at tick 1000. Replay actual
+    // sidecar fixes with duplicates, reversed pairs and a pre-reset packet.
+    let mut delayed = SensorCursor::default();
+    let mut latest = None;
+    let mut applied = Vec::new();
+    let queue = [current[1], current[0], current[1], current[2], old[4],
+                 current[4], current[3]];
+    for (i, fix) in queue.iter().enumerate() {
+        let result = delayed.accept(&clock, fix.source.session, fix.source.tick, fix.ready.tick);
+        if fix.source.session != clock.stamp().session {
+            assert_eq!(result, Err(Error::WrongSession));
+        } else if let Some((source, ready)) = result.unwrap() {
+            assert_eq!((source, ready), (fix.source, fix.ready));
+            applied.push(source.tick);
+            latest = Some((source.tick, fix.z));
+        }
+        let (tick, height) = latest.unwrap();
+        assert_eq!(tick, [201, 201, 201, 401, 401, 801, 801][i]);
+        println!("P01_QUEUE,{i},{},{},{},{tick},{height}", fix.source.session, fix.source.tick, fix.z);
+    }
+    assert_eq!(applied, [201, 401, 801]);
+    assert_eq!(latest, Some((801, current[4].z)));
     assert_eq!(clock.sensor_stamps(41, 801, 871), Err(Error::WrongSession));
     for (taken, ready) in [(0, 0), (10, 9), (901, 1001)] {
         assert_eq!(clock.sensor_stamps(42, taken, ready), Err(Error::WrongTick));

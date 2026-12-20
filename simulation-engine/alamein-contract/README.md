@@ -76,6 +76,32 @@ step. Sample zero is a separate initialization event. Frequencies above
 one sample per step are rejected. A paused clock only advances through
 `single_step`. The host must also pause its physics integrator.
 
+## Consume a delayed observation
+
+Keep one `SensorCursor` per vehicle, sensor channel and consumer. Save the
+session ID with the request. A 100 Hz logger can first see a GPS reading
+at tick 80 even though the sensor acquired it at 1 and delivered it at 71.
+
+```rust
+use alamein_contract::clock::{Clock, SensorCursor, DEFAULT_STEP_NS};
+
+let mut clock = Clock::new(1, DEFAULT_STEP_NS).unwrap();
+let mut gps = SensorCursor::default();
+let request_session = clock.stamp().session;
+for _ in 0..80 {
+    clock.advance().unwrap();
+}
+let (sample, delivery) = gps.accept(&clock, request_session, 1, 71).unwrap().unwrap();
+assert_eq!((sample.time_ns, delivery.time_ns), (1_000_000, 71_000_000));
+assert_eq!(gps.accept(&clock, request_session, 1, 71), Ok(None));
+```
+
+Apply a measurement only on `Ok(Some(...))`. A repeated or older acquisition
+returns `Ok(None)`. A wrong session or invalid tick pair returns an error
+without advancing the cursor. The caller must retain any pending future
+delivery to retry when due. Clear cached values on reset. The same cursor
+can then accept lower ticks under the new session ID.
+
 ## Evidence and scope
 
 - T01.1 checks axis signs, units and body/world rotations on all three axes.

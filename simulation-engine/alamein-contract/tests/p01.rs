@@ -1,4 +1,4 @@
-use alamein_contract::clock::{sample_word, Clock, Error, DEFAULT_STEP_NS};
+use alamein_contract::clock::{sample_word, Clock, Error, SensorCursor, DEFAULT_STEP_NS};
 use alamein_contract::frames::*;
 use std::f64::consts::FRAC_1_SQRT_2 as H;
 
@@ -155,6 +155,54 @@ fn t01_4_clock_pause_reset_and_stale_packets() {
     assert_eq!(c.accept_command(start), Err(Error::WrongSession));
     c.accept_command(c.stamp()).unwrap();
     assert_eq!(c.advance().unwrap().time_ns, DEFAULT_STEP_NS);
+}
+
+#[test]
+fn t01_4_sensor_cursor_orders_by_acquisition_per_channel() {
+    let mut clock = Clock::new(7, 2_000_000).unwrap();
+    let mut gps = SensorCursor::default();
+    let mut barometer = SensorCursor::default();
+    for _ in 0..10 {
+        clock.advance().unwrap();
+    }
+
+    let (sample, delivery) = gps.accept(&clock, 7, 4, 8).unwrap().unwrap();
+    assert_eq!((sample.time_ns, delivery.time_ns), (8_000_000, 16_000_000));
+    assert_eq!(gps.accept(&clock, 7, 4, 8), Ok(None));
+    assert_eq!(gps.accept(&clock, 7, 3, 9), Ok(None));
+    assert_eq!(gps.accept(&clock, 7, 4, 10), Ok(None));
+    assert_eq!(
+        barometer.accept(&clock, 7, 4, 8),
+        Ok(Some((sample, delivery)))
+    );
+    // Shorter delay, newer reading. Both packets were available at tick 10.
+    assert!(gps.accept(&clock, 7, 5, 6).unwrap().is_some());
+}
+
+#[test]
+fn t01_4_sensor_cursor_validates_before_consuming_and_survives_reset() {
+    let mut clock = Clock::new(8, DEFAULT_STEP_NS).unwrap();
+    let mut cursor = SensorCursor::default();
+    clock.advance().unwrap();
+    clock.advance().unwrap();
+    assert_eq!(cursor.accept(&clock, 8, 0, 1), Err(Error::WrongTick));
+    assert_eq!(cursor.accept(&clock, 8, 2, 1), Err(Error::WrongTick));
+    assert_eq!(cursor.accept(&clock, 8, 2, 3), Err(Error::WrongTick));
+    assert!(cursor.accept(&clock, 8, 1, 2).unwrap().is_some());
+    clock.advance().unwrap();
+    assert!(cursor.accept(&clock, 8, 2, 3).unwrap().is_some());
+    assert_eq!(cursor.accept(&clock, 8, 1, 4), Err(Error::WrongTick));
+
+    clock.reset(9).unwrap();
+    let first = clock.advance().unwrap();
+    assert_eq!(cursor.accept(&clock, 8, 1, 1), Err(Error::WrongSession));
+    assert_eq!(cursor.accept(&clock, 9, 1, 1), Ok(Some((first, first))));
+    assert_eq!(cursor.accept(&clock, 8, 1, 1), Err(Error::WrongSession));
+    // Even a retired clock that validates its own session cannot rewind us.
+    let mut retired = Clock::new(8, DEFAULT_STEP_NS).unwrap();
+    retired.advance().unwrap();
+    assert_eq!(cursor.accept(&retired, 8, 1, 1), Err(Error::WrongSession));
+    assert_eq!(cursor.accept(&clock, 9, 1, 1), Ok(None));
 }
 
 #[test]

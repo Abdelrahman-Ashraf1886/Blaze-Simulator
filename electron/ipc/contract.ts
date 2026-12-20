@@ -924,6 +924,9 @@ export const Channels = {
   componentsImportPack: 'components:importPack',
   /** Shows a save dialog in main and writes a PNG of the viewport. */
   viewportSavePng: 'viewport:savePng',
+  viewportStartBench: 'viewport:startBench',
+  viewportStopBench: 'viewport:stopBench',
+  viewportBenchStatus: 'viewport:benchStatus',
   viewportStartSitl: 'viewport:startSitl',
   viewportOpenUnreal: 'viewport:openUnreal',
   viewportLocalUnrealStatus: 'viewport:localUnrealStatus',
@@ -1041,6 +1044,9 @@ export interface DesktopApi {
     importPack(): Promise<IpcResult<{ imported: number; skipped: number } | null>>
   }
   viewport: {
+    startBench(profile: import('./firmware').Profile, json: string): Promise<IpcResult<import('./firmware').BenchStatus>>
+    stopBench(): Promise<IpcResult<import('./firmware').BenchStatus>>
+    benchStatus(): Promise<IpcResult<import('./firmware').BenchStatus>>
     startSitl(json: string): Promise<IpcResult<null>>
     localUnrealStatus(): Promise<IpcResult<{ open: boolean; error?: string; preview?: string }>>
     closeLocalUnreal(): Promise<IpcResult<null>>

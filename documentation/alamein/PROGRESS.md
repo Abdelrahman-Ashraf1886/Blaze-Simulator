@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 12
+# New Alamein · Research checkpoint 13
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -14,6 +14,14 @@
 8. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
+
+## Checkpoint 13 · Multi-stack SITL
+
+[PX4 square, EKF2 and GNSS loss](px4-square.md) · [Native firmware responses](evidence/P06-native.json) · [Bench and board guide](firmware-support.md)
+
+PX4 v1.16.0 flew the reference square at 0.153 m route RMSE and landed in a separate outage run. Betaflight and INAV exchanged 250 disarmed replies each. The Alamein Autopilot panel can start and stop a local PX4 or custom listener. The ESP-IDF 5.4.2 probe built for ESP32. Physical boards, custom sensor extensions, active rate qualification and alternate controllers remain open.
+
+The 20 focused IPC and firmware tests passed, including real exclusive listener startup and port reuse. Type checking, changed-file lint, Electron renderer build, Linux PTY and the PX4 fault harness passed. The full Vitest run had 1,242 passes and two existing failures in notices and the historical catalogue. The stock Rust suite had 420 passes, two existing vertical conformance failures and nine ignored. See the earlier checkpoint for the historical baseline.
 
 ## Implementation and evidence
 
@@ -87,7 +95,7 @@ The old build had no Alamein option. The left panel demonstrates the error **if*
 - The V8 loopback receiver decoded a 3D fix outdoors and no fix in the hall. The two GNSS acquisitions at 100 and 200 ms reached the bridge at ticks 180 and 280. Both streams matched the ROS adapter input. [Sidecar evidence](evidence/P05-sidecar.json).
 - The range fault delivered 900 of 1,000 samples with 40 ms delay. A moving probe crossed the door in both directions. Stationary probes measured a mean horizontal error of 2.51 m outdoors and 10.75 m at the door. The hall produced 30 consecutive no-fix reports. No autopilot or live ROS network was running.
 
-### P06 · Independent controller prototype
+### P06.0 · Independent controller prototype
 
 [![Standalone Quad X response to simulated IMU measurements](evidence/P06-custom.png)](evidence/P06-custom.png)
 
@@ -153,6 +161,6 @@ python3 -B scripts/alamein/benchmarks/contact_cost.py --out ../contacts
 
 ## Next supervised batch
 
-1. P06 A06.1 · Pin PX4 SITL, Quad X and EKF2 settings. Test the local simulator endpoint separately from QGroundControl. Verify P05 acquisition times, no-fix handling and noise at firmware input before using the estimator for flight.
-2. P06 A06.7–13 · Establish the capability registry. Verify Betaflight and INAV against real simulator builds. Start isolated ESP32 and second-board qualification after build and output checks. Track axis and individual motor paths separately.
+1. P06 A06.6 · Compare controllers only after the stock reference. Revisit calibrated receiver dynamics.
+2. P06 A06.7–13 · Qualify active native adapters, board builds and isolated links independently.
 3. Keep P00 and P01 platform hashes, sensor clients, camera timing and closed-loop tests open. Diagnose off-rate landing behaviour before broadening the profile.

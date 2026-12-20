@@ -6,6 +6,7 @@ import { release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { LocalUnrealView } from './local-unreal'
+import { FirmwareBench } from './firmware-bench'
 import { WindowsSitl } from './windows-sitl'
 import { thirdPartyNoticesPath } from './notices'
 import { checkComputer, formatComputerCheck, releaseLaunchOptions, selfCheckPath } from './self-check'
@@ -92,6 +93,9 @@ let mainWindow: BrowserWindow | null = null
 let twinReceiver: ReturnType<typeof startTwinReceiver> | undefined
 let restartRequested = false
 const localUnreal = new LocalUnrealView(join(app.getPath('userData'), 'unreal'))
+const bench = new FirmwareBench(engineBinaryPath)
+app.on('render-process-gone', () => void bench.stop())
+let launchingSitl = false
 const sitl = new WindowsSitl(join(app.getPath('userData'), 'sitl'), engineBinaryPath)
 
 if (autopilotArg >= 0) {
@@ -509,10 +513,25 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     twinReceiver ??= startTwinReceiver()
     return twinReceiver.read(projectId)
   })
+  handle(Channels.viewportStartBench, (_event, payload: unknown) => {
+    try {
+      const { profile, json } = z.strictObject({ profile: z.unknown(), json: z.string() }).parse(payload)
+      if (launchingSitl || sitl.status().running) throw new Error('Stop ArduCopter first.')
+      return { ok: true, data: bench.start(profile, json) }
+    } catch (error) {
+      return { ok: false, error: { code: 'VALIDATION', message: (error as Error).message } }
+    }
+  })
+  handle(Channels.viewportStopBench, async () => ({ ok: true, data: await bench.stop() }))
+  handle(Channels.viewportBenchStatus, () => ({ ok: true, data: bench.status() }))
   handle(Channels.viewportStartSitl, async (_event, json: unknown): Promise<IpcResult<null>> => {
     if (typeof json !== 'string' || !json.length || Buffer.byteLength(json) > MAX_ASSET_BYTES) {
       return { ok: false, error: { code: 'VALIDATION', message: 'The autopilot model is empty or too large.' } }
     }
+    if (bench.status().running || launchingSitl) {
+      return { ok: false, error: { code: 'VALIDATION', message: 'Stop the active simulator first.' } }
+    }
+    launchingSitl = true
     try {
       twinReceiver ??= startTwinReceiver()
       await localUnreal.stop()
@@ -520,6 +539,8 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       return { ok: true, data: null }
     } catch (error) {
       return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
+    } finally {
+      launchingSitl = false
     }
   })
   handle(Channels.viewportOpenUnreal, async (_event, payload: unknown): Promise<IpcResult<boolean>> => {
@@ -783,6 +804,7 @@ let quitting = false
 app.on('before-quit', (event) => {
   void localUnreal.stop()
   void sitl.stop()
+  void bench.stop()
   if (quitting || !engine) return
   event.preventDefault()
   quitting = true

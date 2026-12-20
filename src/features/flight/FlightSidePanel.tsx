@@ -12,6 +12,7 @@ import { LiveGraphs } from '../telemetry/LiveGraphs'
 import { DebugPanel } from './DebugPanel'
 import { damageNote, damageSeverity } from './damage-notes'
 import { FlightBlockerChecklist, FlightSetup } from './FlightSetup'
+import { FirmwarePanel } from './FirmwarePanel'
 import { PixhawkFirmware } from './PixhawkFirmware'
 import { SensorNotice } from './sensors/SensorSection'
 
@@ -39,6 +40,7 @@ type SidePanelProps = {
     gustSeed?: number; setGustSeed: (value?: number) => void
   }
   thrustFactor?: string
+  bench: ComponentProps<typeof FirmwarePanel>
   autopilot: {
     sensors: AutopilotSensors
     onSensorChange: (key: keyof AutopilotSensors, checked: boolean) => void
@@ -74,7 +76,7 @@ const bytes = (size?: number) => size === undefined ? '—' : `${size.toLocaleSt
 
 const emptyNames = new Map<string, string>()
 
-export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thrustFactor, autopilot, recording, debug, partNames, alerts }: SidePanelProps) {
+export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thrustFactor, bench, autopilot, recording, debug, partNames, alerts }: SidePanelProps) {
   const sensorMode = setup.conditions.sensors?.mode
   const damage = debug.frame.damage
   const damageDropped = debug.frame.damageDropped ?? 0
@@ -158,12 +160,13 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
           <FlightSetup {...setup} />
           {thrustFactor && <p className="text-label text-fg-muted" data-testid="thrust-factor">{thrustFactor}</p>}
         </TabsContent>
-        <TabsContent value="autopilot" className="space-y-3 pt-3 text-label text-fg-muted">
+        <TabsContent value="autopilot" forceMount className="space-y-3 pt-3 text-label text-fg-muted data-[state=inactive]:hidden">
+          <FirmwarePanel {...bench} />
           <PixhawkFirmware />
           <Section title="External autopilot sensors" actions={<HelpTip topic="External autopilot sensors">
             Match the sensors connected to the simulated Pixhawk. Waypoints in this profile require an IMU, compass, GPS and position estimation.
           </HelpTip>}>
-            <fieldset className="mb-3 flex flex-wrap gap-x-3 gap-y-1">
+            <fieldset disabled={bench.active} className="mb-3 flex flex-wrap gap-x-3 gap-y-1">
               <legend className="sr-only">Sensors available to PX4 or ArduPilot</legend>
               {(Object.keys(autopilotSensorLabels) as (keyof AutopilotSensors)[]).map((key) => (
                 <Checkbox key={key} labelClassName="gap-1.5" checked={autopilot.sensors[key]}

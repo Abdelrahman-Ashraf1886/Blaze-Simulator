@@ -1,0 +1,38 @@
+[
+  {
+    "stack": "betaflight",
+    "build": "2025.12.2",
+    "binarySha256": "b548602b2a253f3c8b6546d781ecb2978dae7ef8b86a609eabc91ca7a62a3865",
+    "input": "Blaze IMU, level fixture, constant auxiliary fields",
+    "virtualMs": 1000,
+    "sent": 250,
+    "received": 250,
+    "startupTimeoutMs": [],
+    "armed": false,
+    "output": "motors",
+    "lastReply": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "stack": "inav",
+    "build": "9.0.1",
+    "binarySha256": "6c50f96456798668426debb6b8474494135088cab4d4317f7cd36ee3596d6684",
+    "input": "Blaze IMU, level fixture, constant auxiliary fields",
+    "virtualMs": 1000,
+    "sent": 250,
+    "received": 250,
+    "startupTimeoutMs": [],
+    "armed": false,
+    "output": "axes",
+    "lastReply": [
+      0,
+      0,
+      0,
+      -500
+    ]
+  }
+]

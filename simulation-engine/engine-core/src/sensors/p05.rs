@@ -17,6 +17,8 @@ use std::f64::consts::{LN_2, TAU};
 pub enum Mode {
     Ideal,
     Calibrated,
+    /// P06 synthetic precision receiver. All other instruments use P05 calibration.
+    Reference,
     Faulted,
 }
 
@@ -80,6 +82,7 @@ pub struct Suite {
     gyro_walk: [f64; 3],
     pressure: Option<f64>,
     recovery: f64,
+    outage_ms: Option<[u64; 3]>,
     next_id: u64,
     queue: Vec<Event>,
 }
@@ -120,9 +123,21 @@ impl Suite {
             gyro_walk: [0.; 3],
             pressure: None,
             recovery: 0.,
+            outage_ms: None,
             next_id: 1,
             queue: Vec::new(),
         }
+    }
+
+    /// Ramp to full multipath, lose the fix, then use the normal recovery curve.
+    /// All boundaries refer to acquisition time, before the GNSS delivery delay.
+    pub fn set_gnss_outage(&mut self, times: [u64; 3]) -> Result<(), &'static str> {
+        let [ramp, loss, restore] = times;
+        if self.mode == Mode::Ideal || !(ramp < loss && loss < restore) {
+            return Err("gnssOutageMs needs non-ideal sensors and ramp < loss < restore");
+        }
+        self.outage_ms = Some(times);
+        Ok(())
     }
 
     fn emit(&mut self, step: u64, clock: Clock, reading: Reading) {
@@ -283,7 +298,7 @@ impl Suite {
             let point = position(gps.mount.position_m);
             let velocity = v(after.linear_velocity_mps)
                 + v(after.angular_velocity_radps).cross(point - v(after.com_m));
-            let reading = self.gnss(point, velocity);
+            let reading = self.gnss(t, point, velocity);
             self.emit(t, gps.clock, reading);
         }
         let range = &S.range;
@@ -311,11 +326,19 @@ impl Suite {
         }
     }
 
-    fn gnss(&mut self, point: Vector, velocity: Vector) -> Reading {
+    fn gnss(&mut self, t: u64, point: Vector, velocity: Vector) -> Reading {
         let p = &S.gnss;
         let ideal = self.mode == Mode::Ideal;
         let distance = engineering_distance_m(point);
-        if (!ideal && distance <= 0.)
+        let mut ramp = 0_f64;
+        let mut lost = false;
+        if let Some([start, loss, restore]) = self.outage_ms {
+            lost = (loss..restore).contains(&t);
+            if (start..loss).contains(&t) {
+                ramp = (t - start) as f64 / (loss - start) as f64;
+            }
+        }
+        if lost || (!ideal && distance <= 0.)
             || !contains(p.altitude_limits_m, point.z + self.altitude_origin_m)
             || velocity.length() > p.speed_limit_mps
         {
@@ -330,12 +353,17 @@ impl Suite {
         } else {
             (1. - distance / p.facade_m).clamp(0., 1.)
         };
-        let severity = exposure.max(self.recovery);
+        let severity = exposure.max(self.recovery).max(ramp);
         self.recovery = (self.recovery - 1. / (p.recovery_s * f64::from(p.clock.hz))).max(0.);
         let scale = if ideal { 0. } else { 1. + severity * 2. };
-        let xy = p.cep_m / (2. * LN_2).sqrt();
-        let sigma = [xy, xy, p.vertical_sigma_m].map(|x| x * scale);
-        let speed_sigma = p.speed_sigma_mps * scale;
+        let [xy, vertical, speed] = if self.mode == Mode::Reference {
+            // Per-axis standard deviations in metres and m/s, not measured hardware.
+            [0.05, 0.08, 0.02]
+        } else {
+            [p.cep_m / (2. * LN_2).sqrt(), p.vertical_sigma_m, p.speed_sigma_mps]
+        };
+        let sigma = [xy, xy, vertical].map(|x| x * scale);
+        let speed_sigma = speed * scale;
         let rng = &mut self.rng[5];
         let noise = rng.normals();
         let drift = rng.normals();
@@ -369,3 +397,30 @@ impl Suite {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod outage_tests {
+    use super::*;
+
+    #[test]
+    fn scheduled_loss_uses_acquisition_clock_and_recovers_without_reboot() {
+        let new = |mode| Suite::new(Config { mode, seed: 42 }, 0.);
+        let mut suite = new(Mode::Calibrated);
+        assert!(new(Mode::Ideal).set_gnss_outage([0, 100, 200]).is_err());
+        assert!(suite.set_gnss_outage([0, 100, 100]).is_err());
+        suite.set_gnss_outage([100, 300, 500]).unwrap();
+        let mut sample = |t| match suite.gnss(t, Vector::ZERO, Vector::ZERO) {
+            Reading::Gnss { satellites, fix } => (satellites, fix.map(|f| f.hdop)),
+            _ => unreachable!(),
+        };
+        assert_eq!(sample(100), (12, Some(1.)));
+        assert_eq!(sample(200), (8, Some(3.)));
+        assert_eq!(sample(300), (0, None));
+        assert_eq!(sample(400), (0, None));
+        assert_eq!(sample(500), (5, Some(5.)));
+        for t in 6..100 {
+            sample(t * 100);
+        }
+        assert_eq!(sample(10000), (12, Some(1.)));
+    }
+}

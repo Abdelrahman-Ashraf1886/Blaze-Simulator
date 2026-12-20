@@ -80,7 +80,14 @@ pub(super) fn run(
         if (hardware || priming) && now < next_tick || !hardware && !priming && !actuated {
             continue;
         }
-        next_tick = now + period;
+        // Keep the first exchanges from outrunning the host firmware startup.
+        // A delayed reply never advances the clock on its own or generates catch-up ticks.
+        if plant.pace_px4 && !priming {
+            std::thread::sleep(next_tick.saturating_duration_since(now));
+            next_tick = Instant::now() + period / 4;
+        } else {
+            next_tick = now + period;
+        }
         tick = tick.wrapping_add(1);
         if hardware
             && last_actuator
@@ -89,6 +96,7 @@ pub(super) fn run(
             thrust.fill(0.0);
         }
         let sample = plant.advance(&thrust, steps)?;
+        plant.trace(&sample, &thrust, previous_time)?;
         if plant.suite.is_some() {
             writer.send_measurements(&plant.events, &plant.home)?;
         } else {

@@ -36,6 +36,8 @@ const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.js
   ardupilot-hitl UDP listen address for Simulation on Hardware JSON firmware
   ardupilot-params MODEL.json  Print the matching ArduPilot parameter file
   Add --sensor-profile-applied to ArduPilot runs after loading the parameter file.
+  Add --pace-px4 to limit PX4 SITL to at most four times real time.
+  Add --emit-trace for SITL evaluation on stdout (separate from sensor output).
   Add --emit-sensors to mirror P05 px4-sitl measurements to stdout as NDJSON.
   Add --unreal-view to forward digital twin poses to the local Unreal renderer.
 MODEL.json defines the virtual vehicle, environment, motor channels, and sensor availability.";
@@ -51,6 +53,7 @@ struct Model {
     sensor_profile: Option<SensorProfile>,
     #[serde(default, deserialize_with = "sensor_suite")]
     sensor_suite: Option<p05::Config>,
+    gnss_outage_ms: Option<[u64; 3]>,
     twin_project_id: Option<String>,
     twin_world_id: Option<TwinWorldId>,
     #[serde(rename = "visualization")]
@@ -162,6 +165,8 @@ struct Plant {
     suite: Option<p05::Suite>,
     events: Vec<p05::Event>,
     emit_sensors: bool,
+    emit_trace: bool,
+    pace_px4: bool,
     started: Instant,
     density_kg_m3: f64,
     twin: Option<TwinStream>,
@@ -222,8 +227,14 @@ impl Plant {
         if model.sensor_suite.is_some() && (!map_is_enu || sim.config().dt_s != DEFAULT_DT_S) {
             return Err("sensorSuite requires the 1 kHz Alamein ENU plant".into());
         }
+        let mut suite = model.sensor_suite.map(|c| p05::Suite::new(c, home.altitude_m));
+        if let Some(schedule) = model.gnss_outage_ms {
+            suite.as_mut().ok_or("gnssOutageMs needs sensorSuite")?.set_gnss_outage(schedule)?;
+        }
         Ok(Self {
-            suite: model.sensor_suite.map(|c| p05::Suite::new(c, home.altitude_m)),
+            suite,
+            emit_trace: false,
+            pace_px4: false,
             events: Vec::new(),
             emit_sensors: false,
             started: Instant::now(),
@@ -313,6 +324,26 @@ impl Plant {
             twin.publish(&self.sim, &self.flight, self.density_kg_m3);
         }
         Ok(sample)
+    }
+
+    // Never send truth or the scoring reference to the firmware.
+    fn trace(&self, sample: &Sample, motors: &[f64], actuator_us: Option<u64>) -> Result<()> {
+        if self.emit_trace {
+            use std::io::Write;
+            let gps = self.events.iter().find_map(|e| match e.reading {
+                p05::Reading::Gnss { satellites, fix } => Some(json!({
+                    "ms": e.sample_ms, "satellites": satellites, "valid": fix.is_some()
+                })),
+                _ => None,
+            });
+            let record = json!({
+                "ms":sample.state.steps, "ned":sample.position, "velocity":sample.velocity,
+                "motors":motors, "actuator_us":actuator_us, "gps":gps,
+                "host_us":self.started.elapsed().as_micros() as u64
+            });
+            writeln!(std::io::stdout().lock(), "{record}")?;
+        }
+        Ok(())
     }
 
     fn validate_channels(&self, count: usize) -> Result<()> {
@@ -466,6 +497,8 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     let mut profile_applied = false;
     let mut unreal_view = false;
     let mut emit_sensors = false;
+    let mut emit_trace = false;
+    let mut pace_px4 = false;
     let mut isolated_bench = false;
     args.retain(|arg| {
         if arg == "--sensor-profile-applied" {
@@ -473,6 +506,12 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
             false
         } else if arg == "--isolated-bench" {
             isolated_bench = true;
+            false
+        } else if arg == "--pace-px4" {
+            pace_px4 = true;
+            false
+        } else if arg == "--emit-trace" {
+            emit_trace = true;
             false
         } else if arg == "--emit-sensors" {
             emit_sensors = true;
@@ -501,6 +540,15 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     } else {
         demo_model()?
     };
+    if pace_px4 && mode != "px4-sitl" {
+        return Err("--pace-px4 requires px4-sitl".into());
+    }
+    if emit_trace && (emit_sensors || !matches!(mode, "px4-sitl" | "ardupilot-sitl")) {
+        return Err("--emit-trace requires SITL without --emit-sensors".into());
+    }
+    if model.gnss_outage_ms.is_some() && !matches!(mode, "px4-sitl" | "sensor-stream") {
+        return Err("GNSS scenarios require px4-sitl or sensor-stream".into());
+    }
     if isolated_bench != (mode == "custom-hitl") {
         return Err("--isolated-bench is required exclusively for custom-hitl".into());
     }
@@ -521,6 +569,8 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
         return Err("measurement output requires sensorSuite".into());
     }
     let mut plant = Plant::new(model)?;
+    plant.emit_trace = emit_trace;
+    plant.pace_px4 = pace_px4;
     plant.emit_sensors = emit_sensors || mode == "sensor-stream";
     if mode == "sensor-stream" {
         let ticks = endpoint.parse::<u64>()?;
@@ -709,6 +759,7 @@ fn ardupilot(mut plant: Plant, socket: UdpSocket) -> Result<()> {
             continue;
         }
         let sample = plant.advance(&throttle, steps)?;
+        plant.trace(&sample, &throttle, None)?;
         let battery = plant.flight.battery();
         wire_timestamp_s = ardupilot_timestamp_after(wire_timestamp_s, steps);
         let packet = json!({

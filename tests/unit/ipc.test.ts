@@ -103,6 +103,9 @@ describe('IPC handlers', () => {
       Channels.terrainImport,
       Channels.viewportSavePng,
       // Bound in main with the local Unreal viewer and SITL manager.
+      Channels.viewportStartBench,
+      Channels.viewportStopBench,
+      Channels.viewportBenchStatus,
       Channels.viewportStartSitl,
       Channels.viewportOpenUnreal,
       Channels.viewportLocalUnrealStatus,

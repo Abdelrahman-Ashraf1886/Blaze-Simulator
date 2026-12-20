@@ -85,6 +85,9 @@ const api: DesktopApiWithRecordings = {
   viewport: {
     savePng: (input) => ipcRenderer.invoke('viewport:savePng', input),
     twinFrame: (projectId) => ipcRenderer.invoke('viewport:twinFrame', projectId),
+    startBench: (profile, json) => ipcRenderer.invoke('viewport:startBench', { profile, json }),
+    stopBench: () => ipcRenderer.invoke('viewport:stopBench'),
+    benchStatus: () => ipcRenderer.invoke('viewport:benchStatus'),
     startSitl: (json) => ipcRenderer.invoke('viewport:startSitl', json),
     openUnreal: (capture, model) => ipcRenderer.invoke('viewport:openUnreal', { capture, ...(model !== undefined && { model }) }),
     localUnrealStatus: () => ipcRenderer.invoke('viewport:localUnrealStatus'),

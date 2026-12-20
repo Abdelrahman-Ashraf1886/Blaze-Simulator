@@ -1,3 +1,4 @@
+import { quadChannels } from '../../../electron/ipc/firmware'
 import type { RefObject } from 'react'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
 import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
@@ -86,12 +87,8 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
       setSitlError('Enable the simulated Pixhawk IMU in External autopilot sensors. ArduCopter needs it to start.')
       return
     }
-    const channels = model.vehicleLoad.vehicle.motors.map(({ position: [forward, left], spin }) => {
-      if (Math.abs(forward) < 1e-5 || Math.abs(left) < 1e-5) return 0
-      const channel = forward > 0 ? (left > 0 ? 3 : 1) : (left > 0 ? 2 : 4)
-      return spin === (channel <= 2 ? 'ccw' : 'cw') ? channel : 0
-    })
-    if (channels.length !== 4 || channels.includes(0) || new Set(channels).size !== 4) {
+    const channels = quadChannels(model.vehicleLoad.vehicle.motors)
+    if (!channels) {
       setSitlError('One-click SITL requires a Quad X with the standard ArduCopter motor rotation directions.')
       return
     }
@@ -126,7 +123,7 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
       setOpeningLocalUnreal(false)
     }
   }
-  return { exportAutopilotModel, startSitl, openLocalUnreal }
+  return { autopilotModel, exportAutopilotModel, startSitl, openLocalUnreal }
 }
 
 export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error: string | undefined) => void, onPreview: (preview: string | undefined) => void) {

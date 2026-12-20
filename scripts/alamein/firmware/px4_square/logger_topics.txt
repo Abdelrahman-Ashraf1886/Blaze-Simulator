@@ -1,0 +1,11 @@
+vehicle_local_position 50
+vehicle_attitude 100
+vehicle_status 100
+vehicle_land_detected 100
+estimator_status 100
+estimator_status_flags 100
+estimator_innovations 100
+vehicle_gps_position 100
+trajectory_setpoint 100
+actuator_motors 100
+failsafe_flags 100

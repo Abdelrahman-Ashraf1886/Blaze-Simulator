@@ -1,0 +1,61 @@
+{
+  "square": {
+    "epochS": 14.0,
+    "ulogSha256": "c87f7fdcb800614577b0c469fd03e9f8a08028f77205a184a23d5ed193b712bb",
+    "plantSamples": 32234,
+    "acceptedActuators": 32225,
+    "stepMs": 4,
+    "intervalHostMsP50P95P99Max": [
+      1.073,
+      1.177,
+      2.4723,
+      26.016
+    ],
+    "landedS": 119.464,
+    "resetTimesS": {
+      "xy": [],
+      "z": [],
+      "heading": [
+        18.632
+      ]
+    },
+    "ulogDropouts": 0,
+    "validFlightHorizontalInnovationRmsM": 0.0737,
+    "hoverAndCornerRmseM": [
+      0.09923,
+      0.11235,
+      0.05683,
+      0.1377,
+      0.14944
+    ],
+    "routeRmseM": 0.15285,
+    "estimatorRelativeRmseM": 0.03372
+  },
+  "outage": {
+    "epochS": 14.004,
+    "ulogSha256": "cf795eb0cc2ed91e1c81afd5f5657264ee10e754b60abb74f7ed8aefcf23927e",
+    "plantSamples": 15228,
+    "acceptedActuators": 15219,
+    "stepMs": 4,
+    "intervalHostMsP50P95P99Max": [
+      1.074,
+      1.287,
+      2.7168,
+      20.184
+    ],
+    "landedS": 38.828,
+    "resetTimesS": {
+      "xy": [],
+      "z": [],
+      "heading": [
+        18.604
+      ]
+    },
+    "ulogDropouts": 0,
+    "validFlightHorizontalInnovationRmsM": 2.5075,
+    "firstNoFixS": 25.076,
+    "failsafeS": 28.752,
+    "firstRestoredPlantSampleS": 43.0,
+    "touchdownOffsetM": 4.8687
+  }
+}

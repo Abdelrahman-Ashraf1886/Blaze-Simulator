@@ -78,6 +78,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     if (!localUnrealOpen) return
     return pollLocalUnreal(setLocalUnrealOpen, setLocalUnrealError, setUnrealPreview)
   }, [localUnrealOpen])
+  const [benchActive, setBenchActive] = useState(false)
+  useEffect(() => () => { void getApi().viewport.stopBench() }, [project.id])
   const [managedSitl, setManagedSitl] = useState(false)
   const [startingSitl, setStartingSitl] = useState(false)
   const [sitlError, setSitlError] = useState<string>()
@@ -197,9 +199,9 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const dismissedSession = useRef<string | undefined>(undefined)
   const waitForExternalIdle = useRef(false)
   useEffect(() => {
-    if (running || startingSitl || managedSitl || externalSession || localUnrealOpen || openingLocalUnreal) return
+    if (benchActive || running || startingSitl || managedSitl || externalSession || localUnrealOpen || openingLocalUnreal) return
     return pollTwinSession(project.id, dismissedSession, waitForExternalIdle, setExternalSession)
-  }, [project.id, running, startingSitl, managedSitl, externalSession, localUnrealOpen, openingLocalUnreal])
+  }, [project.id, benchActive, running, startingSitl, managedSitl, externalSession, localUnrealOpen, openingLocalUnreal])
   const [engineError, setEngineError] = useState<string | null>(null)
   const source = useRef<EngineFlightSource | null>(null)
   const teardown = useRef<(() => void) | null>(null)
@@ -281,7 +283,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   useEffect(() => watchRecordingSize(recordingId, running, setTotalBytes, setRunBytes, setRecordingError), [recordingId, running])
 
   const start = () => {
-    if (!gate.ok || !tuning || running || startReason !== null) return
+    if (benchActive || !gate.ok || !tuning || running || startReason !== null) return
     stopSource()
     setRecordingId(undefined)
     setRecordingError(undefined)
@@ -413,7 +415,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const blockers = gate.ok ? [] : gate.blockers
   const reason = endReason(frame.ended)
   const openUnreal = useEffectEvent(() => externalActions().openLocalUnreal())
-  const showUnreal = localUnrealAvailable && gate.ok && payload.ok && Boolean(aircraftMesh)
+  const showUnreal = !benchActive && localUnrealAvailable && gate.ok && payload.ok && Boolean(aircraftMesh)
     && !startingSitl && !managedSitl && !externalSession
   useEffect(() => {
     if (!showUnreal) return
@@ -449,8 +451,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
       {localUnrealAvailable && <UnrealAssembly doc={doc} geo={geo} onCapture={setAircraftMesh} />}
       <FlightToolbar projectId={project.id} running={running} paused={inputStatus.paused} engineError={engineError}
         ended={reason ? `Run ended: ${reason} at ${frame.timeS.toFixed(3)} s` : null}
-        startDisabled={running}
-        startReason={running ? null : startReason}
+        startDisabled={running || benchActive}
+        startReason={running ? null : benchActive ? 'Stop the firmware bench first.' : startReason}
         onStart={start} onStop={() => { stopSource(); setRunning(false); clearKeys() }}
         onReset={() => {
           stopSource(); setRunning(false); clearKeys(); historyRef.current = []; setHistory([]); setFrame(idle); latest.current = idle; setEngineError(null)
@@ -467,9 +469,17 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
           } },
         }}
         sitl={windowsSitlAvailable ? { starting: startingSitl,
-          reason: startingSitl ? null : sitlBlock({ gateOk: gate.ok, aircraftReady: Boolean(aircraftMesh), running, exporting: exportPending }),
+          reason: benchActive ? 'Stop the firmware bench first.' : startingSitl ? null : sitlBlock({ gateOk: gate.ok, aircraftReady: Boolean(aircraftMesh), running, exporting: exportPending }),
           onStart: () => void externalActions().startSitl() } : undefined}
         recordUnreal={windowsSitlAvailable && worldId ? { checked: recordUnreal, onChange: setRecordUnreal } : undefined} />
+      {benchActive && <div className="flex items-center justify-between border-b border-line px-3 py-2 text-label">
+        <span role="status">Firmware bench · headless SITL</span>
+        <button className="rounded-sm border border-fault px-3 py-1 text-fault" onClick={async () => {
+          const result = await getApi().viewport.stopBench()
+          if (result.ok) setBenchActive(false)
+          else setSitlError(result.error.message)
+        }}>Stop bench</button>
+      </div>}
       {running && <FlightRunStrip pause={{ paused: inputStatus.paused, blocker: inputStatus.blocker, device: device !== null,
         sticks: inputStatus.sticks, onToggle: () => runDeviceControls.current?.pause() }}
         command={mode === 'attitudeHold' ? undefined : { command, height: takeoffHeight, paused: inputStatus.paused !== null,
@@ -496,13 +506,16 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             sensorSources: sources, sensorMountOf: (partId) =>
               // Match the pose relative to the airframe origin used in mass-input.ts.
               new Vector3().setFromMatrixPosition(worldMatrix(doc, geo, partId)).toArray() }}
-          world={{ id: worldId, locked: running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed, onChange: (value) => {
+          world={{ id: worldId, locked: benchActive || running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed, onChange: (value) => {
             const next = isTwinWorldId(value) ? value : undefined
             writePref(worldPref, next ?? null)
             setWorldId(next)
             setFrame(idle)
           } }}
           thrustFactor={saved !== null && gate.ok ? thrustFactorReadout(gate.thrustFit, saved) : undefined}
+          bench={{ active: benchActive, onActive: setBenchActive, blocked: running || startingSitl || exportPending,
+            getModel: () => externalActions().autopilotModel(),
+            model: gate.ok && payload.ok ? { vehicleLoad: payload.payload, twinWorldId: worldId, sensorProfile: autopilotSensors } : undefined }}
           autopilot={{ sensors: autopilotSensors, exportDisabled: !gate.ok || running || exportPending, onExport: () => void externalActions().exportAutopilotModel(),
             onSensorChange: (key, checked) => setAutopilotSensorOverrides((previous) => ({ ...previous, [key]: checked })) }}
           recording={{ enabled: recordRuns, runBytes, totalBytes, graphs: { source: liveTelemetry.source, needsNewFlight: running && !samplesEnabled },

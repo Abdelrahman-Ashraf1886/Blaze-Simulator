@@ -36,13 +36,13 @@ After the final zero response the engine exits. Restart it to begin a new sessio
 - Build your estimator and controller as a host library. Replace sensor reads and clock access with values from `BzImu`. Use the sample timestamp to derive elapsed simulation time. Reset all controller state on the first sample.
 - Call the controller once per sample. Return `BZ_IDLE` with zeros on the first sample. Subsequent replies can return `BZ_VIRTUAL` with four finite values from 0 to 1, or `BZ_IDLE` with zeros. Finish with `BZ_END` and zeros.
 - Commands apply to the following interval. Channel numbers are 1-based. The model's `motorChannels[i]` selects the controller channel for virtual motor i. The firmware owns mixing. Do not send RC sticks or axis demands to this endpoint.
-- The desktop GUI remains unchanged. The test endpoint accepts Alamein P05 models and uses its own headless session. It rejects renderer options, extra sensor streams, disabled IMU, incompatible motor counts and non-loopback TCP addresses.
+- The Autopilot panel can now open and stop this loopback listener. The test endpoint accepts Alamein P05 models and uses its own headless session. It rejects renderer options, extra sensor streams, disabled IMU, incompatible motor counts and non-loopback TCP addresses.
 
 ## Port to ESP32 or a custom board
 
 The [Arduino sketch](BlazeBench/BlazeBench.ino) shares the [C99 header](BlazeBench/blaze_v1.h) and callback with the host. The sketch has only a serial transport. For ESP-IDF or a different MCU, provide a 44-byte receive buffer and separate transmit buffer, initialize `BzSession` to zero, call `bz_reply(&session, true, my_step, request, response)` once per complete frame and transmit only on success. On invalid input discard the session and wait for a new handshake. Ensure any watchdog clears stale state. Keep the test build separate from the real I/O implementation.
 
-**Bench isolation comes first.** Disconnect actuators and propulsion power, remove propellers and exclude physical motor drivers from the test build. Use a dedicated board. Opening a serial port can reset it. The acknowledgement declares a simulation-only build and cannot verify physical isolation. No board is discovered, flashed or provisioned by Blaze. The ESP32 target has not been compiled or tested on silicon.
+**Bench isolation comes first.** Disconnect actuators and propulsion power, remove propellers and exclude physical motor drivers from the test build. Use a dedicated board. Opening a serial port can reset it. The acknowledgement declares a simulation-only build and cannot verify physical isolation. No board is discovered, flashed or provisioned by Blaze. The Arduino sketch was exercised using a host serial stub. The separate ESP-IDF build was cross-compiled. Neither was tested on silicon.
 
 The experimental endpoint accepts an explicitly selected serial device and the `--isolated-bench` flag. It uses 921600 baud, 8N1, waits two seconds for boot and clears buffered data before the handshake. Serial timing is strict. The 4 ms deadline includes the current exchange. The simulation ends on a missed deadline. The Linux PTY test runs only the adapter and sketch logic under host scheduling. It cannot establish physical link throughput, board timing or target compatibility.
 
@@ -66,3 +66,27 @@ The engine permits one outstanding request. After H/R, it advances four 1 ms ste
 ## Other stacks
 
 [Native packet helpers](native_packets.py) exercise an offline Betaflight FDM/normalized motor profile and the INAV MSPv2 IMU / no-fix profile. The caller must supply each target's axis convention. No UDP sender, serial MSP device or upstream firmware is used by these tests. The Betaflight profile assumes virtual GPS disabled. The INAV decoder exposes signed control axes, not four motor outputs. Run the fixtures separately with `python3 -B scripts/alamein/firmware/test_native_packets.py -v`.
+
+## Linux host firmware runs
+
+The [PX4 mission and scorer](../../../documentation/alamein/px4-square.md) run separately from the idle probes. The [native harness](../benchmarks/native_sitl.py) starts two trusted SITL executables in separate temporary directories, in sequence, with no RC or arm command. It feeds each 250 calibrated IMU samples from a new Blaze session. Do this on an isolated development host with the simulator ports free. Upstream binaries may open additional listening sockets.
+
+- Use Betaflight 2025.12.2 TARGET=SITL. Remove the `#define USE_VIRTUAL_GPS` line in `src/platform/SIMULATOR/target/SITL/target.h` for this fixture, rebuild from clean sources and keep the default injected attitude path. Set BF_SITL to the executable. State goes to UDP 9003. Idle motor floats return on 9002. There are no sequence numbers. Initial missing replies are counted explicitly.
+- Use INAV 9.0.1 configured with `cmake -S . -B build -DSITL=ON`, then `cmake --build build --target SITL`. Set INAV_SITL to the resulting host executable. The harness exchanges MSPv2 SIMULATOR on TCP 5760. It checks armed state and idle throttle and keeps the signed axis reply separate from motor commands.
+
+```sh
+python3 -B scripts/alamein/benchmarks/native_sitl.py --betaflight "$BF_SITL" --inav "$INAV_SITL" --out ../native.json
+```
+
+These are disarmed, level transport tests with fixed auxiliary fields. Neither qualifies rate signs in motion, RC input or active mixing. Each Blaze reply stays idle. The earlier offline packet fixtures still run without external binaries.
+
+## ESP-IDF build
+
+The [ESP-IDF project](esp-idf/main/bench.c) uses the same C99 probe as the host. With ESP-IDF 5.4.2 activated, run these build-only commands in that directory.
+
+```sh
+idf.py set-target esp32
+idf.py build
+```
+
+The tested target produced a 182704-byte application image. This dedicated example reserves UART1 for the binary bench link, with TX 17 and RX 16 on the selected ESP32 configuration. It keeps the console separate and provides no physical motor driver. Pin availability varies by module. A different board needs its own transport, resource review, isolation and timing qualification. No hardware has been flashed.

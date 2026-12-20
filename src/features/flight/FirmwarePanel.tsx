@@ -1,0 +1,94 @@
+import { useCallback, useEffect, useState } from 'react'
+import { firmware, planBench, type BenchModel, type BenchStatus, type Profile, type Stack } from '../../../electron/ipc/firmware'
+import { Section } from '@/components/section'
+import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
+import { getApi, unwrap } from '@/services/api'
+
+type Props = {
+  model?: BenchModel
+  getModel: () => BenchModel | undefined
+  blocked: boolean
+  active: boolean
+  onActive: (value: boolean) => void
+}
+
+export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Props) {
+  const [profile, set] = useState<Profile>({ stack: 'px4', mode: 'SITL', board: '', port: '4560' })
+  const [message, report] = useState('')
+  const [busy, wait] = useState(false)
+  const stack = firmware[profile.stack]
+  const hardware = profile.mode === 'HITL'
+  const plan = planBench(profile, model)
+  const show = useCallback((state: BenchStatus) => {
+    onActive(state.running)
+    report(state.message)
+  }, [onActive])
+  useEffect(() => {
+    if (!active || busy) return
+    let live = true
+    const timer = setInterval(() => {
+      void getApi().viewport.benchStatus().then((result) => {
+        if (live) show(unwrap(result))
+      }).catch((error) => { if (live) report(String(error)) })
+    }, 500)
+    return () => { live = false; clearInterval(timer) }
+  }, [active, busy, show])
+  const start = async () => {
+    if (active || blocked || typeof plan === 'string') return
+    const launch = getModel()
+    if (!launch) return
+    wait(true)
+    onActive(true)
+    try {
+      show(unwrap(await getApi().viewport.startBench(profile, JSON.stringify(launch))))
+    } catch (error) {
+      report(String(error))
+      onActive(false)
+    } finally {
+      wait(false)
+    }
+  }
+  const update = (patch: Partial<Profile>) => {
+    set({ ...profile, ...patch })
+    report('')
+  }
+  return <Section title="Firmware bench">
+    <fieldset disabled={active || busy} className="grid grid-cols-[1fr_auto] gap-2">
+      <label className="grid gap-1">Flight stack
+        <Select value={profile.stack} onChange={(e) => {
+          const stack = e.target.value as Stack
+          update({ stack, port: hardware ? '' : firmware[stack].port, board: '' })
+        }}>
+          {Object.entries(firmware).map(([key, item]) => <option key={key} value={key}>{item.name}</option>)}
+        </Select>
+      </label>
+      <label className="grid gap-1">Mode
+        <Select value={profile.mode} onChange={() => update({ mode: hardware ? 'SITL' : 'HITL', port: hardware ? stack.port : '' })}>
+          <option>SITL</option><option>HITL</option>
+        </Select>
+      </label>
+      {hardware && <label className="col-span-2 grid gap-1">Target board
+        <input className="h-7 rounded-sm border border-field-line bg-chrome px-2 text-fg" maxLength={80}
+          placeholder="Board and revision" value={profile.board} onChange={(e) => update({ board: e.target.value })} />
+      </label>}
+      <label className="col-span-2 flex items-center justify-between gap-2">
+        {hardware ? stack.bench : stack.transport + ' · 127.0.0.1'}
+        <input className="num h-7 w-28 rounded-sm border border-field-line bg-chrome px-2 text-fg"
+          aria-label={hardware ? 'Device' : 'Port'} value={profile.port} maxLength={hardware ? 80 : 5}
+          readOnly={!hardware && ['ardupilot', 'betaflight', 'inav'].includes(profile.stack)}
+          onChange={(e) => update({ port: e.target.value })} />
+      </label>
+    </fieldset>
+    <div className="my-2 space-y-1 border-y border-line py-2">
+      <p className="text-fg">{stack.version} · {hardware ? 'Bench pending' : stack.clock}</p>
+      {!hardware && <><p>{stack.input}</p><p>{stack.output}</p></>}
+      {typeof plan === 'string' ? <p className="text-warn">{plan}</p> :
+        <><p className="num text-ok">Motor channels · {plan.motorChannels.join(' / ')}</p>
+          <p>Start the listener, then connect your host build. This runs headless.</p></>}
+    </div>
+    {!active && <Button size="sm" variant="primary" disabled={busy || blocked || typeof plan === 'string'}
+      onClick={() => void start()}>Start listener</Button>}
+    {message && <p role="status" className="mt-2 break-words">{message}</p>}
+  </Section>
+}

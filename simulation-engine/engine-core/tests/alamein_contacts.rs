@@ -11,6 +11,9 @@ use engine_core::{
 use rapier3d_f64::math::{Rotation, Vector};
 use serde::Deserialize;
 
+#[path = "alamein_contacts/impulses.rs"]
+mod impulses;
+
 const IDENTITY: [f64; 4] = [0., 0., 0., 1.];
 const TILE: Surface = Surface {
     friction: 0.65,
@@ -548,5 +551,123 @@ fn engineering_door_and_hall_ranges() {
                 "{place} {count} beams: {actual} vs {expected}"
             );
         }
+    }
+}
+
+// A02.5. Synthetic, rigid decks. Turf changes only friction and restitution,
+// without compliance. The stair's lip runs through two pad centres at release.
+#[test]
+fn landing_on_campus_surfaces() {
+    use rapier3d_f64::{
+        math::Pose,
+        parry::{query, shape::Cuboid},
+    };
+    let v = supported_vehicle(4);
+    let turf = Surface {
+        friction: 0.9,
+        restitution: 0.,
+    };
+    let clearance = 0.1;
+    let weight = v.totals.mass_kg * G;
+    for (name, surface, slope_deg) in [
+        ("tile", TILE, 0_f64),
+        ("turf", turf, 0.),
+        ("ramp", TILE, 5.),
+        ("stair", TILE, 0.),
+    ] {
+        let stair = name == "stair";
+        let angle = slope_deg.to_radians();
+        let rotation = Rotation::from_rotation_y(angle);
+        let half = Vector::new(if stair { 0.15 } else { 1. }, 1., 0.075);
+        let top = Vector::new(if stair { 0.06 } else { 0. }, 0., 0.15);
+        let deck = Pose::from_parts(top - rotation * (Vector::Z * half.z), rotation);
+        let slab = Cuboid::new(half);
+        let env = Environment {
+            ground: Some(TILE),
+            obstacles: vec![Obstacle {
+                id: name.into(),
+                shape: ObstacleShape::Box {
+                    half_extents: half.to_array(),
+                },
+                center: deck.translation.to_array(),
+                quaternion: rotation.to_array(),
+                surface,
+            }],
+            ..Default::default()
+        };
+        // Equal vertical free fall to the first pad corner, including ramp rise.
+        let start = top.z + 0.1 + clearance + 0.109 * angle.tan();
+        let mut sim =
+            Simulation::with_environment(&v, SimConfig::default(), &env, [0., 0., start]).unwrap();
+        let initial = weight * sim.state().com_m[2];
+        let mut detector = LandDetector::new(LandDetectorParams::default()).unwrap();
+        let mut first = None;
+        let mut penetration = 0_f64;
+        let mut peak_tilt = 0_f64;
+        let mut tilt = 0_f64;
+        let mut moving = 0_u32;
+        for tick in 1..=2000 {
+            let before = Vector::from_array(sim.state().linear_velocity_mps);
+            sim.step(&BodyInput::default());
+            let s = sim.state();
+            let [x, y, z, w] = s.quaternion;
+            let attitude = Rotation::from_xyzw(x, y, z, w);
+            tilt = (attitude * Vector::Z).z.clamp(-1., 1.).acos().to_degrees();
+            peak_tilt = peak_tilt.max(tilt);
+            let origin = Vector::from_array(s.position_m);
+            // Query the finite slab at the committed pose, including the
+            // overhang at the stair lip. Allow 0.5 mm proximity at rest.
+            let mut supports = 0;
+            for pad in &v.definition.parts[1..] {
+                let CollisionShape::Box { half_extents } = pad.shape else {
+                    unreachable!()
+                };
+                let shape = Cuboid::new(Vector::from_array(half_extents));
+                let centre = origin + attitude * Vector::from_array(pad.pose.position);
+                let pose = Pose::from_parts(centre, attitude);
+                if let Some(contact) = query::contact(&deck, &slab, &pose, &shape, 0.0005).unwrap()
+                {
+                    supports += 1;
+                    assert!(contact.dist.is_finite());
+                    penetration = penetration.max(-contact.dist);
+                }
+            }
+            let landed = detect_landing(&mut detector, tick, before, &sim);
+            let still = Vector::from_array(s.linear_velocity_mps).length() < 1e-3
+                && Vector::from_array(s.angular_velocity_radps).length() < 1e-3;
+            if landed {
+                first.get_or_insert(s.time_s);
+                moving += u32::from(!still);
+                assert!(supports > 0, "{name} airborne at tick {tick}");
+            }
+            if tick > 1700 {
+                assert!(
+                    landed && still && supports == 4,
+                    "{name} tick {tick} landed={landed} still={still} supports={supports}"
+                );
+            }
+            assert!(
+                weight * s.com_m[2] + sim.kinetic_energy()
+                    <= initial + weight * (2. * G * clearance).sqrt() * 0.001
+            );
+        }
+        let (events, lost) = sim.contacts();
+        println!(
+            "P02_SURFACE,{name},{:.3},{penetration:.8},{peak_tilt:.4},{tilt:.4},{moving}",
+            first.unwrap()
+        );
+        assert_eq!(moving, 0, "{name}: motion after landing");
+        assert_eq!(lost, 0);
+        let expected = format!("obstacle:{name}");
+        assert!(events
+            .iter()
+            .all(|e| e.part_id != "body" && e.with == expected));
+        for pad in &v.definition.parts[1..] {
+            assert!(events
+                .iter()
+                .any(|e| e.part_id == pad.part_id && e.impulse_ns > 0.));
+        }
+        assert!(penetration < (2. * G * clearance).sqrt() * 0.001 + 0.0001);
+        assert!((tilt - slope_deg).abs() < 0.1);
     }
 }

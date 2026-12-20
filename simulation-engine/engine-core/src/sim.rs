@@ -17,7 +17,7 @@
 //!   v ← v + a·dt, then x ← x + v·dt. The analytical tests below state the
 //!   resulting error bounds.
 
-use crate::environment::{BodyStep, ContactEvent, Environment, Placed, StrikeContacts};
+use crate::environment::{BodyStep, ContactEvent, ContactImpulse, Environment, Placed, StrikeContacts};
 use crate::math::STANDARD_GRAVITY;
 use crate::vehicle::{arr, inertia_matrix, recompute_totals, vec, MassTotals, PartBody, Vehicle};
 use rapier3d_f64::math::{Matrix, Vector};
@@ -316,10 +316,28 @@ impl Simulation {
 
     /// Advances one fixed step with `input` held constant over it.
     pub fn step(&mut self, input: &BodyInput) {
-        self.step_with_strikes(input, None);
+        self.step_recording(input, None, None);
+    }
+
+    /// Advance one step and replace `rows` with its solved normal impulses.
+    /// The caller owns history and may reuse the buffer. Ordinary [`Self::step`]
+    /// does not allocate this trace. Read [`Self::state`] after the call for
+    /// the interval end tick, including steps with no impulses.
+    pub fn step_with_contact_impulses(&mut self, input: &BodyInput, rows: &mut Vec<ContactImpulse>) {
+        rows.clear();
+        self.step_recording(input, None, Some(rows));
     }
 
     pub(crate) fn step_with_strikes(&mut self, input: &BodyInput, strikes: Option<&mut StrikeContacts>) {
+        self.step_recording(input, strikes, None);
+    }
+
+    fn step_recording(
+        &mut self,
+        input: &BodyInput,
+        strikes: Option<&mut StrikeContacts>,
+        impulses: Option<&mut Vec<ContactImpulse>>,
+    ) {
         let before = self.env.is_some().then(|| {
             let ke = self.kinetic_energy();
             let rb = &self.world.bodies[self.body];
@@ -336,7 +354,7 @@ impl Simulation {
         if let Some((com_m, linear_velocity_mps, angular_velocity_radps, kinetic_energy_before_j)) = before {
             let kinetic_energy_after_j = self.kinetic_energy();
             if let Some(env) = &mut self.env {
-                env.record_with_strikes(
+                env.record_step(
                     &self.world,
                     self.body,
                     BodyStep {
@@ -348,6 +366,7 @@ impl Simulation {
                     },
                     (self.steps - 1) as f64 * self.config.dt_s,
                     strikes,
+                    impulses,
                 );
             }
         }

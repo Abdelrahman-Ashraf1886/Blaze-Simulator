@@ -496,6 +496,28 @@ impl Object {
     }
 }
 
+/// One positive normal impulse from a solved vehicle/environment contact.
+/// Unlike a [`ContactEvent`], this is one solver point in one physics step.
+/// Speculative impulses can precede geometric contact. Tangential friction
+/// and twist impulses are excluded.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ContactImpulse {
+    pub part_id: String,
+    /// "ground" or "obstacle:<id>".
+    pub with: String,
+    /// Beginning of the integration interval in simulation seconds.
+    pub start_s: f64,
+    /// World solver point (pre-step CoM plus the solver lever arm), m.
+    pub point_m: [f64; 3],
+    /// Unit normal from the environment toward the vehicle, world axes.
+    pub normal_world: [f64; 3],
+    /// Signed separation at contact generation, m. Negative means overlap.
+    pub separation_m: f64,
+    /// Normal impulse on the vehicle along `normal_world`, N·s.
+    pub impulse_ns: f64,
+}
+
 /// One contact between a vehicle part and the environment.
 ///
 /// Impact kinematics and energetics (Goldstein, *Classical Mechanics*, 3rd ed., §5.1):
@@ -842,10 +864,18 @@ impl Placed {
     /// Updates the contact log after a step; `time_s` is the time at its start,
     /// the state the step's narrow phase saw.
     pub fn record(&mut self, world: &PhysicsWorld, vehicle: RigidBodyHandle, motion: BodyStep, time_s: f64) {
-        self.record_with_strikes(world, vehicle, motion, time_s, None);
+        self.record_step(world, vehicle, motion, time_s, None, None);
     }
 
-    pub(crate) fn record_with_strikes(&mut self, world: &PhysicsWorld, vehicle: RigidBodyHandle, motion: BodyStep, time_s: f64, mut strikes: Option<&mut StrikeContacts>) {
+    pub(crate) fn record_step(
+        &mut self,
+        world: &PhysicsWorld,
+        vehicle: RigidBodyHandle,
+        motion: BodyStep,
+        time_s: f64,
+        mut strikes: Option<&mut StrikeContacts>,
+        mut impulses: Option<&mut Vec<ContactImpulse>>,
+    ) {
         let mut active: BTreeMap<(usize, Object), StepSample> = BTreeMap::new();
         for pair in world.narrow_phase.contact_pairs() {
             let (a, b) = (pair.collider1, pair.collider2);
@@ -885,6 +915,19 @@ impl Placed {
                         }
                     }
                     let arm = if dynamic_first { data.solver_dp1 } else { data.solver_dp2 };
+                    if let Some(rows) = &mut impulses {
+                        if imp > 0.0 {
+                            rows.push(ContactImpulse {
+                                part_id: self.part_ids[part_index].clone(),
+                                with: object.label(),
+                                start_s: time_s,
+                                point_m: (motion.com_m + arm).to_array(),
+                                normal_world: normal.to_array(),
+                                separation_m: c.dist,
+                                impulse_ns: imp,
+                            });
+                        }
+                    }
                     let rank = (imp > 0.0, if imp > 0.0 { imp } else { -c.dist });
                     let take = match best {
                         None => true,

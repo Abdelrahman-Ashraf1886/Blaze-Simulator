@@ -1,5 +1,5 @@
 """Offline packet codecs for two pinned SITL candidates. No devices or network.
-Inputs are already in the target adapter's axes. See firmware-support.md.
+The packet encoders expect values in the target's axes. See firmware-support.md.
 """
 from dataclasses import dataclass
 import math
@@ -12,8 +12,42 @@ def _triple(values):
     return values
 
 
+def bf_rates(flu):
+    """SITL negates packet pitch and yaw to form right-roll, nose-up, left-yaw rates."""
+    x, y, z = _triple(flu)
+    return x, y, -z
+
+
+def inav_rates(flu):
+    """INAV consumes internal rate signs directly in the simulator payload."""
+    x, y, z = _triple(flu)
+    return x, -y, z
+
+
+class RcGate:
+    """One virtual session. Only a new instance can resume after an RC timeout."""
+    def __init__(self):
+        self.last_rc = None
+        self.previous = None
+        self.tripped = False
+
+    def apply(self, ms, fresh, motors):
+        if (not isinstance(ms, int) or ms < 0 or
+                self.previous is not None and ms <= self.previous or
+                len(motors) != 4 or not all(0 <= x <= 1 for x in motors)):
+            self.tripped = True
+            raise ValueError("Invalid mixer sample")
+        self.previous = ms
+        # Check age before accepting a new packet. A long pause must still trip.
+        if self.last_rc is not None and ms - self.last_rc >= 100:
+            self.tripped = True
+        if fresh:
+            self.last_rc = ms
+        return (0.,) * 4 if self.tripped or self.last_rc is None else tuple(motors)
+
+
 # Betaflight 2025.12.2. Normal Quad X, USE_VIRTUAL_GPS disabled.
-# Target check still required for double layout, signs and USE_IMU_CALC.
+# Fixed 18-double host layout. The active bench uses injected level attitude.
 def bf_fdm(seconds, gyro_rpy, accel_body, attitude_wxyz, pressure_pa):
     if (not math.isfinite(seconds) or seconds < 0 or not math.isfinite(pressure_pa)
             or pressure_pa <= 0 or len(attitude_wxyz) != 4

@@ -3,9 +3,36 @@ import math
 import struct
 import unittest
 
+from native_packets import RcGate, bf_rates, inav_rates
 from native_packets import AxisReply, bf_fdm, bf_motors, crc8, inav_axes, inav_imu
 
 ZERO = (0., 0., 0.)
+
+
+class Bench(unittest.TestCase):
+    def test_flu_rates(self):
+        self.assertEqual(bf_rates((1, 2, 3)), (1, 2, -3))
+        self.assertEqual(inav_rates((1, 2, 3)), (1, -2, 3))
+
+    def test_timeout_latches(self):
+        gate = RcGate()
+        on, off = (.25,) * 4, (0.,) * 4
+        self.assertEqual(gate.apply(0, False, on), off)
+        self.assertEqual(gate.apply(4, True, on), on)
+        self.assertEqual(gate.apply(103, False, on), on)
+        self.assertEqual(gate.apply(104, False, on), off)
+        self.assertEqual(gate.apply(108, True, on), off)
+        restarted = RcGate()
+        self.assertEqual(restarted.apply(0, True, on), on)
+        self.assertEqual(restarted.apply(105, True, on), off)
+
+    def test_reject_rewind_and_invalid_motors(self):
+        for ms, value in [(0, .5), (4, 1.1), (4, float("nan"))]:
+            gate = RcGate()
+            gate.apply(0, True, (.1,) * 4)
+            with self.assertRaises(ValueError):
+                gate.apply(ms, True, (value,) * 4)
+            self.assertEqual(gate.apply(8, True, (.1,) * 4), (0.,) * 4)
 
 
 class Betaflight(unittest.TestCase):

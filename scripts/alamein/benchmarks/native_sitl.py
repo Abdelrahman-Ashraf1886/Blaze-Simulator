@@ -12,14 +12,14 @@ import time
 from phase6 import FRAME, SOURCE, check, model, modify, process, require, simulator
 
 sys.path.insert(0, str(SOURCE))
-from native_packets import bf_fdm, bf_motors, inav_axes, inav_imu
+from native_packets import bf_fdm, bf_motors, bf_rates, inav_axes, inav_imu, inav_rates
 
 
 def betaflight(link, tick, accel, gyro):
     # BF's virtual gyroscope inverts pitch and yaw in updateState().
     # Level fixture only. FDM acceleration is body FRD. GPS must be compiled out.
     x, y, z = accel
-    link.sendto(bf_fdm(tick / 1000., gyro, (x, -y, -z), (1., 0., 0., 0.), 101325.),
+    link.sendto(bf_fdm(tick / 1000., bf_rates(gyro), (x, -y, -z), (1., 0., 0., 0.), 101325.),
                 ("127.0.0.1", 9003))
     reply, source = link.recvfrom(256)
     require(source[0] == "127.0.0.1", "Unexpected UDP peer")
@@ -38,8 +38,7 @@ def read_msp(stream):
 
 def inav(link, stream, accel, gyro):
     ax, ay, az = accel
-    gx, gy, gz = gyro
-    link.sendall(inav_imu((ax, -ay, az), (gx, -gy, -gz), (21.5, 0., 42.7), 101325.))
+    link.sendall(inav_imu((ax, -ay, az), inav_rates(gyro), (21.5, 0., 42.7), 101325.))
     axes = read_msp(stream)
     require(not axes.armed and axes.throttle == -500, "Expected disarmed INAV")
     # Axis demands cannot be interpreted as post-mixer motor values.

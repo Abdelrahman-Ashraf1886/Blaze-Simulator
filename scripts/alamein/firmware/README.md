@@ -106,6 +106,24 @@ python3 -B scripts/alamein/benchmarks/native_sitl.py --betaflight "$BF_SITL" --i
 
 These are disarmed, level transport tests with fixed auxiliary fields. Neither qualifies rate signs in motion, RC input or active mixing. Each Blaze reply stays idle. The earlier offline packet fixtures still run without external binaries.
 
+## Active Quad X fixture
+
+Run the same two host builds as above, one at a time. Use Linux with local procfs and the benchmark Python dependencies. Both binaries need TCP 5761 at startup, so the harness launches them sequentially. Use a private test environment since the upstream binaries may listen on all interfaces. All harness connections target loopback. The runner checks the child process owns each required listener and verifies the SITL identity and version over MSP. Never point the bench at a serial proxy.
+
+```bash
+python3 -B scripts/alamein/firmware/test_native_packets.py
+python3 -B scripts/alamein/benchmarks/native_mixer.py --betaflight "$BF_SITL" --inav "$INAV_SITL" --out ../mixer
+python3 -B scripts/alamein/benchmarks/plot_native.py ../mixer
+```
+
+To check the [published results](../../../documentation/alamein/firmware-support.md#native-mixer) offline, copy the entire `documentation/alamein/evidence/native-mixer` directory to a scratch folder and pass that folder to `plot_native.py`. This rechecks the recorded directions, disarm and gate data, compares the derived results to the scores and regenerates the figure.
+
+- Betaflight receives level FDM on UDP 9003 and little-endian RC frames (double time, 16 unsigned 16-bit channels) on 9004. It uses TCP 5761 for MSP identification and a temporary AUX1 assignment. The four floats on 9002 are reordered from M2, M3, M4, M1. The protocol lacks a sequence number. A UDP response cannot prove a one-to-one match to the last FDM frame.
+- INAV uses TCP 5760 for MSPv2. Its default SITL profile has no receiver selected and an empty mixer. The runner creates a disposable EEPROM file in its own temporary directory, selects the MSP receiver, stores the four Quad X rows and restarts the child. It verifies readback before the trial. In the motor-only configuration the [servo path](https://github.com/iNavFlight/inav/blob/9.0.1/src/main/flight/servos.c) populating the simulator axis fields does not run. The bench reads the first four post-mixer PWM values from `MSP_MOTOR` and checks the remaining four are zero. PWM normalization is `(pwm - 1000) / 1000`.
+- The fixture uses level attitude, fixed pressure, no position feedback and synthetic measurements. Betaflight negates the pitch and yaw rate fields internally. The packet rates for a body FLU sample are `(x, y, -z)` for Betaflight and `(x, -y, z)` for INAV. In both cases the controller sees positive roll right, pitch up and yaw left. A positive yaw stick requests yaw right. The observation is a local mixer response at fixed attitude. This does not qualify a moving airframe, position hold, hardware timing or native loss recovery.
+- Simulation samples advance at 4 ms. Readout is every fourth tick. The six signed stick pulses use ±90 channel units from center. Six independent rate pulses use ±15 degrees/s. Each lasts 240 ms with starts 600 ms apart from 7.6 s. Columns RR, FR, RL and FL mean rear right, front right, rear left and front left. The three mixer directions are `--++`, `+-+-` and `-++-`. Each projection is the dot product divided by four. The score subtracts the median over the 84 ms before the pulse from the median at 100 to 232 ms, excluding the endpoint. The expected signed change must exceed 0.01 and dominate the two other axes. Positive FLU gyro pulses yield negative roll, positive pitch and positive yaw projections.
+- The normal disarm and the separate RC interruption occur in the same process. After a second virtual activation, RC frames stop over [18.8, 20.0) s while the sensor link continues. The last RC frame is at 18.784 s. The bench latches its virtual output to zero at 18.884 s and requires a new session. The first CSV sample after cutoff is at 18.896 s. The four gate columns show the virtual output. The active flag means nonzero motor commands for Betaflight or the reported armed bit for INAV. Raw readings remain visible even after cutoff. This gate runs only in the test adapter. Host timing varies and the time axis is the injected schedule.
+
 ## ESP-IDF build
 
 The [ESP-IDF project](esp-idf/main/bench.c) uses the same C99 probe as the host. With ESP-IDF 5.4.2 activated, run these build-only commands in that directory.

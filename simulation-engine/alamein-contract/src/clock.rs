@@ -79,6 +79,30 @@ impl Clock {
         Ok(())
     }
 
+    /// Resolve a post-step sensor reading against the session that produced
+    /// the response. Use the ID saved when sending the request, never an ID
+    /// inferred from the clock at arrival. A held value may be read again.
+    pub fn sensor_stamps(
+        &self,
+        session: u64,
+        acquired: u64,
+        delivered: u64,
+    ) -> Result<(Stamp, Stamp), Error> {
+        if session != self.stamp.session {
+            return Err(Error::WrongSession);
+        }
+        if acquired == 0 || acquired > delivered || delivered > self.stamp.tick {
+            return Err(Error::WrongTick);
+        }
+        // Both ticks are bounded by the current, already checked clock.
+        let at = |tick| Stamp {
+            session,
+            tick,
+            time_ns: tick * self.step_ns,
+        };
+        Ok((at(acquired), at(delivered)))
+    }
+
     pub fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
     }

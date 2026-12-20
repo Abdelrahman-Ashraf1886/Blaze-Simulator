@@ -43,6 +43,31 @@ fn isa_pressure_and_inverse_match_the_shared_fixture() {
 }
 
 #[test]
+fn held_timing_comes_from_the_queue_even_if_the_value_repeats_or_expires() {
+    let mut sensors = Sensors::new(1, SensorConfig {
+        barometer: Some(BarometerConfig {
+            period_steps: 3, delay_steps: 2, reference_altitude_m: 0.0, sigma_pa: 0.0, bias_pa: 0.0,
+        }),
+        ..Default::default()
+    }).unwrap();
+    for tick in 0..=12 {
+        let mut sample = state(tick);
+        // Two identical valid readings, a gap outside ISA range, then recovery.
+        if tick == 7 { sample.com_m[2] = ISA_MAX_ALTITUDE_M + 1.0; }
+        sensors.observe(sample, SIM);
+        let expected = match tick {
+            3..=5 => Some(SampleTiming { acquired_step: 1, delivered_step: 3 }),
+            6..=8 => Some(SampleTiming { acquired_step: 4, delivered_step: 6 }),
+            12 => Some(SampleTiming { acquired_step: 10, delivered_step: 12 }),
+            _ => None,
+        };
+        assert_eq!(sensors.timing().barometer, expected);
+        assert_eq!(sensors.barometer().is_some(), expected.is_some());
+        assert_eq!(sensors.timing().gps, None);
+    }
+}
+
+#[test]
 fn spinning_mount_specific_force_uses_the_post_step_pose_and_com() {
     let mut before = state(0);
     let mut after = state(1);

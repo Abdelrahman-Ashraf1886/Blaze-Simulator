@@ -54,6 +54,7 @@ pub struct Sampling {
     every: Option<SampleEverySteps>,
     sensors: Option<Sensors>,
     base_columns: usize,
+    sensor_timing: bool,
     motors: Vec<MotorModel>,
     columns: Vec<String>,
     hover_column: usize,
@@ -89,7 +90,16 @@ impl Sampling {
             axes(&mut columns, "sensor.angularAccelerationFiltered", XYZ);
             names(&mut columns, &["controller.rateSource"]);
         }
-        Some(Self { every, motors, columns, base_columns, hover_column, sensors })
+        Some(Self { every, motors, columns, base_columns, hover_column, sensors, sensor_timing: false })
+    }
+
+    /// Append only on explicit request so historical sampling layouts are stable.
+    pub fn with_sensor_timing(mut self) -> Self {
+        self.sensor_timing = true;
+        for sensor in ["gyro", "accelerometer", "barometer", "gps"] {
+            axes(&mut self.columns, &format!("sensor.{sensor}"), &["acquiredStep", "deliveredStep"]);
+        }
+        self
     }
 
     pub fn channels(&self) -> &[String] {
@@ -256,6 +266,12 @@ impl Sampling {
                 row.extend(used.map_or([MISSING; 3], |f| f.rate_radps));
                 row.extend(used.map_or([MISSING; 3], |f| f.acceleration_radps2));
                 row.push(flag(used.is_some()));
+            }
+            if self.sensor_timing {
+                let times = sensors.timing();
+                for time in [times.gyro, times.accelerometer, times.barometer, times.gps] {
+                    row.extend(time.map_or([MISSING; 2], |t| [t.acquired_step as f64, t.delivered_step as f64]));
+                }
             }
         }
         debug_assert_eq!(row.len(), self.columns.len());

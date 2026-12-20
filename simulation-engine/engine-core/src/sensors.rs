@@ -70,15 +70,33 @@ pub struct GpsSample {
     pub velocity_mps: [f64; 3],
 }
 
+/// Physics ticks of the currently available reading. Both stay fixed while
+/// a slower sensor holds a value, even when the recording rate changes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SampleTiming {
+    pub acquired_step: u64,
+    pub delivered_step: u64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SensorTiming {
+    pub gyro: Option<SampleTiming>,
+    pub accelerometer: Option<SampleTiming>,
+    pub barometer: Option<SampleTiming>,
+    pub gps: Option<SampleTiming>,
+}
+
 struct Delay<T> {
     steps: u64,
     pending: VecDeque<(u64, Option<T>)>,
     held: Option<T>,
+    // Diagnostic metadata only. It never enters feedback or the state hash.
+    timing: Option<SampleTiming>,
 }
 
 impl<T> Delay<T> {
     fn new(steps: u64) -> Self {
-        Self { steps, pending: VecDeque::new(), held: None }
+        Self { steps, pending: VecDeque::new(), held: None, timing: None }
     }
 
     fn advance(&mut self, step: u64, sample: Option<Option<T>>) {
@@ -86,7 +104,9 @@ impl<T> Delay<T> {
             self.pending.push_back((step, sample));
         }
         if self.pending.front().is_some_and(|(taken, _)| step - taken >= self.steps) {
-            self.held = self.pending.pop_front().unwrap().1;
+            let (acquired_step, value) = self.pending.pop_front().unwrap();
+            self.timing = value.as_ref().map(|_| SampleTiming { acquired_step, delivered_step: step });
+            self.held = value;
         }
     }
 
@@ -265,6 +285,16 @@ impl Sensors {
     /// hold until the first delayed sample becomes available.
     pub fn rate_feedback(&self) -> Option<RateFeedback> {
         self.rate_feedback
+    }
+
+    /// No timestamp is reported for disabled, pending or invalid readings.
+    pub fn timing(&self) -> SensorTiming {
+        SensorTiming {
+            gyro: self.gyro.as_ref().and_then(|g| g.delay.timing),
+            accelerometer: self.accelerometer.as_ref().and_then(|(a, _)| a.delay.timing),
+            barometer: self.barometer.as_ref().and_then(|b| b.delay.timing),
+            gps: self.gps.as_ref().and_then(|g| g.delay.timing),
+        }
     }
 
     pub fn gyro(&self) -> Option<ImuSample> {

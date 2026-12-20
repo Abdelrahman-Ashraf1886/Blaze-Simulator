@@ -478,6 +478,8 @@ export const FlightSessionStartParamsSchema = z.strictObject({
   /** Selects FlightLoop for the session, with the initial mode and fixed mixer settings. */
   controller: z.strictObject({ mode: flightMode, ...mixerShape }).optional(),
   sampleEverySteps,
+  /** Append acquisition and delivery ticks for enabled sensor recordings. */
+  includeSensorTiming: z.boolean().optional(),
   sensors: SensorsSchema.nullable().optional(),
 })
 export type FlightSessionStartParams = z.infer<typeof FlightSessionStartParamsSchema>

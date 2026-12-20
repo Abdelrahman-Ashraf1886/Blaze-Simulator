@@ -437,3 +437,71 @@ fn the_same_build_hovers_faster_in_thin_air_as_rho_over_rho_ref_predicts() {
     let thrust = (0..150).map(|_| e.ok(step(100, json!({"altitudeM": 1.0})))).last().unwrap()["diagnostic"]["motors"][0]["thrustN"].as_f64().unwrap();
     assert!((thrust - 9.80665 / 4.0).abs() < 0.01 * thrust, "{thrust} N per motor");
 }
+
+// T01.4. Use the actual host as the source. A simulated display only determines
+// request boundaries, never the physics step or the sensor delivery schedule.
+#[cfg(feature = "autopilot")]
+#[test]
+fn alamein_gps_timing_survives_display_rate_changes_and_rejects_old_sessions() {
+    use alamein_contract::clock::{Clock, Error, DEFAULT_STEP_NS};
+
+    fn fly(e: &mut Engine, clock: &mut Clock, fps: u32) -> (Value, Vec<Value>) {
+        let mut request = start();
+        request["includeSensorTiming"] = json!(true);
+        request["sampleEverySteps"] = json!(1);
+        request["sensors"] = json!({
+            "seed": 721, "gyro": null, "accelerometer": null, "barometer": null,
+            "gps": { "positionSigmaHorizontalM": 0.1, "positionSigmaVerticalM": 0.2,
+                     "velocitySigmaMps": 0.05, "periodSteps": 200, "delaySteps": 70 }
+        });
+        let initial = e.ok(request);
+        let columns = initial["channels"].as_array().unwrap();
+        let index = |name: &str| columns.iter().position(|c| c == name).unwrap();
+        let acquired = index("sensor.gps.acquiredStep");
+        let delivered = index("sensor.gps.deliveredStep");
+        let z = index("sensor.gps.position.z");
+        let mut trace = Vec::new();
+        let mut hash = Value::Null;
+        for frame in 1..=fps {
+            let deadline = (u64::from(frame) * 1000).div_ceil(u64::from(fps));
+            let sent = clock.stamp();
+            let response = e.ok(step(deadline - sent.tick, climb(0.8)));
+            let samples = response["samples"]["rows"].as_array().unwrap();
+            assert_eq!(samples.len() as u64, deadline - sent.tick);
+            for row in samples {
+                let now = clock.advance().unwrap();
+                assert_eq!(row[index("step")].as_f64(), Some(now.tick as f64));
+                let due = clock.due(fps, 1).unwrap();
+                assert_eq!(due, (now.tick == deadline).then_some(u64::from(frame)));
+                if now.tick < 71 {
+                    assert!(row[z].is_null() && row[acquired].is_null() && row[delivered].is_null());
+                    continue;
+                }
+                let first = 1 + (now.tick - 71) / 200 * 200;
+                assert_eq!(row[acquired].as_f64(), Some(first as f64));
+                assert_eq!(row[delivered].as_f64(), Some((first + 70) as f64));
+                let (source, ready) = clock.sensor_stamps(
+                    sent.session, row[acquired].as_f64().unwrap() as u64,
+                    row[delivered].as_f64().unwrap() as u64,
+                ).unwrap();
+                assert_eq!(ready.time_ns - source.time_ns, 70_000_000);
+                assert!(row[z].is_number());
+                trace.push(row[z].clone());
+            }
+            hash = response["stateHash"].clone();
+        }
+        assert!(hash.is_string());
+        assert_eq!(e.ok(json!({"type": "flight.session.end"}))["ended"], true);
+        (hash, trace)
+    }
+
+    let mut e = Engine::loaded();
+    let mut clock = Clock::new(41, DEFAULT_STEP_NS).unwrap();
+    let first = fly(&mut e, &mut clock, 30);
+    clock.reset(42).unwrap();
+    assert_eq!(first, fly(&mut e, &mut clock, 144));
+    assert_eq!(clock.sensor_stamps(41, 801, 871), Err(Error::WrongSession));
+    for (taken, ready) in [(0, 0), (10, 9), (901, 1001)] {
+        assert_eq!(clock.sensor_stamps(42, taken, ready), Err(Error::WrongTick));
+    }
+}

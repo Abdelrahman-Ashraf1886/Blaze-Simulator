@@ -1,0 +1,327 @@
+{
+  "commands": {
+    "bytes": 1720,
+    "name": "requests.ndjson",
+    "sha256": "f1e5ef41fbab33231bdbf479378d0562270699c0aadbc3e2fd6b6b326323f029"
+  },
+  "engine_executed": true,
+  "inputs": {
+    "binary": {
+      "bytes": 6136296,
+      "name": "drone-engine",
+      "sha256": "334cae75e7076ba0959a0bebc8cfe3cfc24561e1c62f2a28a5597418e14c4372"
+    },
+    "environment": {
+      "declared_versions": {},
+      "git": {
+        "branch": "main",
+        "dirty": false,
+        "revision": "9e14b0dcfa5864ea0dfdf2d0585cdc5800c16b96"
+      },
+      "lockfiles_sha256": {
+        "package-lock.json": "3b1dd3c40ec1f0d1d5149fc9ec79ad2bfd3589b817e0bf7a67159b0002e16160",
+        "simulation-engine/Cargo.lock": "36cb64c711fa5d62a3ad78cb96f5890b638320780d69954543d70a2cfcce4611"
+      },
+      "tool_sha256": "427bb9dfb8ead21c01942bd2ab2fd3edd28be4583989c079ccf2cab12c1f067c",
+      "versions": {
+        "ardupilot": null,
+        "blender": "Blender 4.3.2",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "cpu_arch": "x86_64",
+        "node": "v24.24.0",
+        "nvidia_driver": null,
+        "os": "Linux",
+        "os_release": "6.18.64",
+        "px4": null,
+        "python": "3.12.16",
+        "rapier": [
+          [
+            "rapier3d-f64",
+            "0.36.1"
+          ]
+        ],
+        "ros2": null,
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "unreal": null
+      }
+    },
+    "fixture": {
+      "bytes": 6413,
+      "name": "self-check.json",
+      "sha256": "1bcf31772cc6ed7a173a99745302f7af67f9c087b5c6bff6dc8517d4ac278be0"
+    }
+  },
+  "matching_final_state_hash": true,
+  "operation": "capture_pair",
+  "runs": [
+    {
+      "channels": 118,
+      "engine": {
+        "engineVersion": "0.8.0",
+        "protocolVersion": 2,
+        "threads": 9
+      },
+      "first_tick": 0,
+      "last_tick": 20000,
+      "report": {
+        "chargeUsedMah": 14.5727246433523,
+        "checks": [
+          {
+            "check": {
+              "afterS": 19.0,
+              "toleranceM": 0.02,
+              "type": "altitude"
+            },
+            "limits": [
+              0.0,
+              0.02
+            ],
+            "measured": 0.000126326003860257,
+            "passed": true,
+            "samples": 1001
+          },
+          {
+            "check": {
+              "afterS": 19.0,
+              "maxDeg": 0.5729577951308232,
+              "type": "attitude"
+            },
+            "limits": [
+              0.0,
+              0.5729577951308232
+            ],
+            "measured": 0.0,
+            "passed": true,
+            "samples": 1001
+          },
+          {
+            "check": {
+              "afterS": 19.0,
+              "maxDurationS": 0.01,
+              "type": "noSustainedSaturation"
+            },
+            "limits": [
+              0.0,
+              0.01
+            ],
+            "measured": 0.0,
+            "passed": true,
+            "samples": 1001
+          },
+          {
+            "check": {
+              "afterS": 19.0,
+              "max": 0.37331351183077577,
+              "min": 0.36331351183077576,
+              "type": "hoverThrottle"
+            },
+            "limits": [
+              0.36331351183077576,
+              0.37331351183077577
+            ],
+            "measured": 0.368313943837885,
+            "passed": true,
+            "samples": 1001
+          }
+        ],
+        "elapsedS": 20.0,
+        "endReason": "duration",
+        "finalAltitudeErrorM": 7.861320458463934e-05,
+        "finalStateHash": "a9e5e5fc53fd27b9",
+        "firstThrottle": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "maxAttitudeErrorDeg": 0.0,
+        "maxThrottle": [
+          0.531069892472866,
+          0.531069892472866,
+          0.531069892472866,
+          0.531069892472866
+        ],
+        "meanThrottle": [
+          0.3685847689000582,
+          0.3685847689000582,
+          0.3685847689000582,
+          0.3685847689000582
+        ],
+        "name": "balanced_hover",
+        "passed": true,
+        "saturatedFraction": 0.0
+      },
+      "vehicle": {
+        "missingMass": [],
+        "motorCount": 4,
+        "partCount": 1,
+        "propulsion": {
+          "motorCount": 4
+        },
+        "totals": {
+          "com": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertia": [
+            0.01,
+            0.01,
+            0.02,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "massKg": 1.0
+        },
+        "valid": true
+      }
+    },
+    {
+      "channels": 118,
+      "engine": {
+        "engineVersion": "0.8.0",
+        "protocolVersion": 2,
+        "threads": 9
+      },
+      "first_tick": 0,
+      "last_tick": 20000,
+      "report": {
+        "chargeUsedMah": 14.5727246433523,
+        "checks": [
+          {
+            "check": {
+              "afterS": 19.0,
+              "toleranceM": 0.02,
+              "type": "altitude"
+            },
+            "limits": [
+              0.0,
+              0.02
+            ],
+            "measured": 0.000126326003860257,
+            "passed": true,
+            "samples": 1001
+          },
+          {
+            "check": {
+              "afterS": 19.0,
+              "maxDeg": 0.5729577951308232,
+              "type": "attitude"
+            },
+            "limits": [
+              0.0,
+              0.5729577951308232
+            ],
+            "measured": 0.0,
+            "passed": true,
+            "samples": 1001
+          },
+          {
+            "check": {
+              "afterS": 19.0,
+              "maxDurationS": 0.01,
+              "type": "noSustainedSaturation"
+            },
+            "limits": [
+              0.0,
+              0.01
+            ],
+            "measured": 0.0,
+            "passed": true,
+            "samples": 1001
+          },
+          {
+            "check": {
+              "afterS": 19.0,
+              "max": 0.37331351183077577,
+              "min": 0.36331351183077576,
+              "type": "hoverThrottle"
+            },
+            "limits": [
+              0.36331351183077576,
+              0.37331351183077577
+            ],
+            "measured": 0.368313943837885,
+            "passed": true,
+            "samples": 1001
+          }
+        ],
+        "elapsedS": 20.0,
+        "endReason": "duration",
+        "finalAltitudeErrorM": 7.861320458463934e-05,
+        "finalStateHash": "a9e5e5fc53fd27b9",
+        "firstThrottle": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "maxAttitudeErrorDeg": 0.0,
+        "maxThrottle": [
+          0.531069892472866,
+          0.531069892472866,
+          0.531069892472866,
+          0.531069892472866
+        ],
+        "meanThrottle": [
+          0.3685847689000582,
+          0.3685847689000582,
+          0.3685847689000582,
+          0.3685847689000582
+        ],
+        "name": "balanced_hover",
+        "passed": true,
+        "saturatedFraction": 0.0
+      },
+      "vehicle": {
+        "missingMass": [],
+        "motorCount": 4,
+        "partCount": 1,
+        "propulsion": {
+          "motorCount": 4
+        },
+        "totals": {
+          "com": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "inertia": [
+            0.01,
+            0.01,
+            0.02,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "massKg": 1.0
+        },
+        "valid": true
+      }
+    }
+  ],
+  "sample_every_steps": 20,
+  "schema": "blaze.alamein.baseline/1",
+  "source": "local_closed_loop_balanced_hover",
+  "status": "equal",
+  "trace_comparison": {
+    "after": {
+      "bytes": 1005920,
+      "name": "run2.json",
+      "sha256": "a1878329e1f57bad0fc71adc73959511e5c7269c0cc73ad7fc5956eb373c63a7"
+    },
+    "atol": 0.0,
+    "before": {
+      "bytes": 1005920,
+      "name": "run1.json",
+      "sha256": "a1878329e1f57bad0fc71adc73959511e5c7269c0cc73ad7fc5956eb373c63a7"
+    },
+    "first_divergence": null,
+    "matching_sample_prefix": 1001,
+    "samples": [
+      1001,
+      1001
+    ]
+  }
+}

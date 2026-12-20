@@ -1,0 +1,119 @@
+{
+  "schema": "blaze.alamein.command-gap/1",
+  "engine": {
+    "engineVersion": "0.8.0",
+    "protocolVersion": 2,
+    "threads": 9
+  },
+  "vehicle": {
+    "missingMass": [],
+    "motorCount": 4,
+    "partCount": 1,
+    "propulsion": {
+      "motorCount": 4
+    },
+    "totals": {
+      "com": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "inertia": [
+        0.01,
+        0.01,
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "massKg": 1.0
+    },
+    "valid": true
+  },
+  "binary": {
+    "name": "drone-engine",
+    "sha256": "ff7ad6fb9c85467f2b8d150d4f7470383139aa30aa5dbae3fecebeeb8e21cb43",
+    "bytes": 6142736
+  },
+  "fixture": {
+    "name": "self-check.json",
+    "sha256": "1bcf31772cc6ed7a173a99745302f7af67f9c087b5c6bff6dc8517d4ac278be0",
+    "bytes": 6413
+  },
+  "environment": {
+    "git": {
+      "revision": "9e14b0dcfa5864ea0dfdf2d0585cdc5800c16b96",
+      "branch": "main",
+      "dirty": true
+    },
+    "versions": {
+      "python": "3.12.16",
+      "os": "Linux",
+      "os_release": "6.18.64",
+      "cpu_arch": "x86_64",
+      "ros2": null,
+      "px4": null,
+      "ardupilot": null,
+      "unreal": null,
+      "rapier": [
+        [
+          "rapier3d-f64",
+          "0.36.1"
+        ]
+      ],
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "node": "v24.24.0",
+      "blender": "Blender 4.3.2",
+      "nvidia_driver": null
+    },
+    "declared_versions": {},
+    "lockfiles_sha256": {
+      "simulation-engine/Cargo.lock": "36cb64c711fa5d62a3ad78cb96f5890b638320780d69954543d70a2cfcce4611",
+      "package-lock.json": "3b1dd3c40ec1f0d1d5149fc9ec79ad2bfd3589b817e0bf7a67159b0002e16160"
+    },
+    "tool_sha256": "427bb9dfb8ead21c01942bd2ab2fd3edd28be4583989c079ccf2cab12c1f067c"
+  },
+  "runner": {
+    "name": "flight_pair.py",
+    "sha256": "46fe7618417a69213a94b41d80f2d168507d1118aff7f86eb8c36a5bb49cebb8",
+    "bytes": 11083
+  },
+  "firmware": null,
+  "dt_s": 0.001,
+  "seed": 721,
+  "gap_ticks": [
+    13500,
+    14500
+  ],
+  "timeout_ticks": 200,
+  "packet_period_ticks": 20,
+  "batch_steps": [
+    100,
+    33
+  ],
+  "commands": {
+    "name": "requests.ndjson",
+    "sha256": "f69679e6bb620a287e387a5544beef6304619aacc95b37b9ff35d80b0299e23e",
+    "bytes": 230171
+  },
+  "before": {
+    "gps_samples": 138,
+    "barometer_samples": 688,
+    "gap_peak_m": 2.488827218433452,
+    "recovery_height_m": 2.4006848815263786,
+    "final_height_m": 0.019974124443083812,
+    "final_hash": "1ceeedb964193dd3",
+    "samples": 2751
+  },
+  "after": {
+    "gps_samples": 138,
+    "barometer_samples": 688,
+    "gap_peak_m": 1.9469442258638845,
+    "recovery_height_m": 1.8554026476808492,
+    "final_height_m": 0.019974124443083812,
+    "final_hash": "ad7b06a4a4502549",
+    "samples": 2751
+  },
+  "first_changed_input_tick": 13680
+}

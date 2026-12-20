@@ -1,6 +1,6 @@
-# New Alamein · Research checkpoint 01
+# New Alamein · Research checkpoint 02
 
-[الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
+[الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
 ## جرّبها من الصفر
 
@@ -13,22 +13,28 @@
 
 ## Implementation and evidence
 
-Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. The plan is a set of acceptance criteria. The entries below track partial work and leave the phase gates open.
+Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 02 uses a clean rebuild of `9e14b0d` as the pre-change reference. Open gates remain explicit below.
 
 | Phase | Verified in this batch | Outstanding acceptance work |
 | --- | --- | --- |
-| P00 | V8 preflight and deliberate missing-texture failure. Matched 20 s hover across two release builds. Two identical 1,000-step synthetic open-loop motor replays diverge at tick 501 when one throttle changes for one tick. | Record reference vehicle provenance, rest, landing and link-loss scenarios. Rebuild on the supported Windows target. |
-| P01 | Campus-only ENU/FLU to NED/FRD conversion in engine-host. Tests cover the first Engineering stair, rotation, velocity, home override, pause/reset and stale packets. Integer scheduler emitted 1,800 deadlines in 60,000 ticks. | Wire scheduler and independent seeds into live sensor capture. Verify motion in Unreal and both SITL stacks. Confirm vertical datum. |
+| P00 | Clean Linux rebuild and hover match, V8 preflight, motor replay, room flight through rest, command gap and touchdown. [Parameters and reproduction](baseline.md) | Confirm supported Windows build and investigate three trajectory hashes. |
+| P01 | Optional sensor acquisition and delivery ticks, hold and reset behavior, display-rate comparison and clock session guard. | Integrate the guard with an external consumer and test live camera synchronization and SITL. Verify vertical datum. |
 | P02 | Rigid-body integration, spin, synthetic skid and four-pad drops, a 2 cm obstacle, doorway tests and V8 range checks in Rapier. | Check mass and inertia against a measured vehicle, restitution and contact energy, loaded landing gear and rotor contacts. Repeat with calibrated parameters. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
 | P03–08, P10, P12–15 | No completed phase in this batch. | Follow the plan in order. P16 and P17 remain optional. |
 
-### P00 · State comparison
+### P00 · Repeated flight and command gap
 
-![Measured reference and candidate traces](evidence/P00.png)
+![Same simulated gap with last climb retained or a timed switch to Hold](evidence/P00-command-gap.png)
 
-Both autopilot-enabled binaries ran the built-in balanced-hover controller twice. The two builds matched across 1,001 rows and 118 channels using the same input. Final state hash `a9e5e5fc53fd27b9`. The separate open-loop test uses synthetic rotor commands and a free-space self-check quad. Its nominal final state hash was `6a776876a664bead`. Matching results here establish repeatability on this machine.
+The benchmark lost 50 source packets over one second. Peak centre-of-mass height through recovery was 2.489 m with the last climb held and 1.947 m with a 200 ms timeout. Both landed. This tests two harness policies on the same engine. The four 27.5 s flights produced identical traces within each policy across different step batching. [Report](evidence/P00-flight.json) · [Prior hover plot](evidence/P00.png) · [Clean hover](evidence/P00-clean.json). All 1,001 × 118 hover values still matched and the synthetic rotor replay remains in `alamein_replay.rs`.
+
+### P01 · Sensor delivery
+
+![Logging time versus acquisition and delivery ticks](evidence/P01-sensor-timing.png)
+
+Each flight recorded 138 distinct GPS acquisitions and 688 barometer acquisitions. The first GPS fix was taken at 1 ms, delivered at 71 ms and visible in the 100 Hz log at 80 ms. A separate one-second sidecar replay at simulated 30 and 144 Hz display schedules preserved GPS values and final hash. Session rejection was tested at the clock boundary. [Protocol and tests](baseline.md#sensor-timing--t014).
 
 ### P01 · Engineering location
 
@@ -57,13 +63,13 @@ Linux x86-64, Node 24, Rust 1.100.1, Rapier 0.36.1, Blender 4.3.2. The Windows a
 | Check | Result |
 | --- | --- |
 | Production build, TypeScript, ESLint on the changes | Passed |
-| Python preflight and comparison suite with V8 kit | 9 passed |
+| Python preflight and comparison suite with V8 kit | 13 passed |
 | Offline WebGL 2 smoke test | Three views, seven stations, hall and reset coordinates, phone layout passed |
-| Rust workspace including autopilot | 362 passed, 2 failed, 6 ignored |
-| Vitest | 1,235 passed, 2 failed |
+| Rust workspace including autopilot | 364 passed, 2 failed, 6 ignored |
+| Vitest | 1,236 passed, 2 failed |
 | Repository-wide ESLint | 25 existing errors in the original documentation scripts |
 
-The same failures were reproduced before the changes. Rust failed the two vertical 4.7 conformance hashes. Vitest failed the `com_offset` catalogue hash and a third-party notice for `unescaper@0.1.10`. Their causes remain open. Do not replace the reference hashes to make a run pass.
+Both before and after, the two vertical 4.7 Rust hashes and the Vitest `com_offset` hash failed on Linux. The fourth failure is platform-specific. In a disposable checkout, `npm run notices` included Linux `unescaper@0.1.10` and the unchanged notices suite passed 7/7. The checked-in notice file and reference hashes remain unchanged. The 25 documentation lint errors are from checkpoint 01.
 
 ### Reproduce from the repository root
 
@@ -84,7 +90,6 @@ python3 -B scripts/alamein/benchmarks/p02.py
 
 ## Next supervised batch
 
-1. Reproduce the four upstream failures on the reference and current commits under the supported toolchain. Keep evidence for platform differences and review the drift before changing any fixture.
-2. Add reset, touchdown, loss of command, recovery and repeatability tests on the production flight path. Record mass, rotor configuration, density, seed, tick and firmware provenance. Check bounded terminal states.
-3. Connect scheduler events to a real sensor stream, test timestamps under a changed display rate and reject stale frames across a reset. Keep real-world calibration, UE and SITL gates open until measured.
-4. For each phase, save the baseline before editing, publish a matched camera pair or measured plots, test commands, raw data provenance, remaining failures and a link to the verified commit. Keep simulated and real measurements distinct.
+1. Compare Windows and Linux trajectories at the first diverging tick before changing any hash. Keep generated platform notices separate.
+2. Connect a simulated sensor consumer to the session guard, exercise delayed and reordered delivery across resets, then measure P02 contact energy and landing rebound.
+3. Keep closed-loop firmware, measured-airframe, Unreal and real-world validation gates open. Publish matched evidence for each completed phase.

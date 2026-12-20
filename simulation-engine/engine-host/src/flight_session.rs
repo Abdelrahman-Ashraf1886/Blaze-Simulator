@@ -86,6 +86,8 @@ struct StartParams {
     controller: Option<ManualControllerParams>,
     #[serde(default, deserialize_with = "present")]
     sample_every_steps: Option<SampleEverySteps>,
+    #[serde(default)]
+    include_sensor_timing: bool,
     sensors: Option<Value>,
     #[serde(default)]
     damage: Option<DamageConfig>,
@@ -300,7 +302,11 @@ pub fn start(
         SessionController::Legacy(_) => ControllerKind::AttitudeHold,
         SessionController::Manual { .. } => ControllerKind::FlightLoop,
     };
-    let sampling = Sampling::new(p.sample_every_steps, sensors, vehicle, propulsion, kind);
+    if p.include_sensor_timing && (sensors.is_none() || p.sample_every_steps.is_none()) {
+        return bad("includeSensorTiming requires sampleEverySteps and an enabled sensor".into());
+    }
+    let sampling = Sampling::new(p.sample_every_steps, sensors, vehicle, propulsion, kind)
+        .map(|s| if p.include_sensor_timing { s.with_sensor_timing() } else { s });
     let mut session = Session {
         sim, controller, air_density_kg_m3: rho, start_request: line, step_requests: Vec::new(), sampling,
     };

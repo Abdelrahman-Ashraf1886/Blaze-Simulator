@@ -935,6 +935,36 @@ describe('6.5 on the real NDJSON engine', () => {
     expect(replayed).toEqual(one.rows.filter((_, i) => i % 10 === 0))
   }), 30000)
 
+  it('timestamps the held sensor reading independently of the recording grid and resets', async () => withProtocol(async ({ result, request }) => {
+    const record = async (includeSensorTiming: boolean, sampleEverySteps: number) => {
+      const initial = FlightSessionStartResultSchema.parse(await result(start({
+        ...baseStart, environment: free, sensors, sampleEverySteps, includeSensorTiming,
+      })))
+      const done = FlightSessionStepResultSchema.parse(await result(step(12, rates)))
+      return { channels: initial.channels!, rows: [...initial.samples!.rows, ...done.samples!.rows], hash: done.stateHash }
+    }
+    await result(load)
+    const old = await record(false, 1)
+    const timed = await record(true, 1)
+    const sparse = await record(true, 4)
+    expect(timed.hash).toBe(old.hash)
+    expect(sparse.hash).toBe(old.hash)
+    expect(timed.channels.slice(0, -8)).toEqual(old.channels)
+    expect(timed.channels.slice(-8)).toEqual(['gyro', 'accelerometer', 'barometer', 'gps']
+      .flatMap(name => ['acquiredStep', 'deliveredStep'].map(field => `sensor.${name}.${field}`)))
+    expect(timed.rows.map(row => row.slice(0, -8))).toEqual(old.rows)
+    expect(sparse.rows).toEqual(timed.rows.filter((_, tick) => tick % 4 === 0))
+    expect(timed.rows[0]!.slice(-8)).toEqual(Array(8).fill(null))
+    expect(timed.rows[1]!.slice(-8)).toEqual([null, null, 1, 1, 1, 1, null, null])
+    expect(timed.rows[4]!.slice(-8)).toEqual([2, 4, 4, 4, 4, 4, 1, 2])
+    expect(timed.rows[5]!.slice(-8)).toEqual([3, 5, 5, 5, 4, 4, 4, 5])
+    for (const params of [{ sensors }, { sampleEverySteps: 1 }, { sampleEverySteps: 1, sensors: { ...sensors,
+      gyro: null, accelerometer: null, barometer: null, gps: null } }]) {
+      expect(await request(start({ ...baseStart, ...params, includeSensorTiming: true })))
+        .toMatchObject({ ok: false, error: { code: 'INVALID_PARAMS', message: expect.stringContaining('includeSensorTiming') } })
+    }
+  }))
+
   it('records post-step sensors reproducibly across chunks, recording schedules and log replay', async () => withProtocol(async ({ result }) => {
     await result(load)
     const initial = { ...baseStart, environment: free }

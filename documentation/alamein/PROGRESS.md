@@ -162,6 +162,6 @@ python3 -B scripts/alamein/benchmarks/contact_cost.py --out ../contacts
 
 ## Next supervised batch
 
-1. P06 A06.6 · Compare controllers only after the stock reference. Revisit calibrated receiver dynamics.
-2. P06 A06.7–13 · Qualify active native adapters, board builds and isolated links independently.
+1. P06 · Revisit calibrated receiver dynamics. The [external position trials](px4-square.md#offboard-position-comparison) passed on the synthetic reference with 3D RMSE of 0.158 m for PID, 0.138 m for SMC and 0.153 m for ST-SMC. Repeat across multiple seeds before generalizing.
+2. P06 A06.8–11 and A06.13 · Qualify active native adapters, board builds and isolated links independently.
 3. Keep P00 and P01 platform hashes, sensor clients, camera timing and closed-loop tests open. Diagnose off-rate landing behaviour before broadening the profile.

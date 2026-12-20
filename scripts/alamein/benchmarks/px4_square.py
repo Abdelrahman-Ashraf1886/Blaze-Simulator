@@ -1,4 +1,4 @@
-"""PX4 v1.16.0 host SITL only. The controller receives a clock and a fixed NED path."""
+"""PX4 v1.16.0 host SITL only. Stock position reference or optional offboard comparison."""
 import argparse
 import json
 import math
@@ -9,6 +9,7 @@ import tempfile
 import time
 
 from pymavlink import mavutil
+from position_trials import PositionTrial
 from phase6 import BINARY, SOURCE, model, require, process
 
 
@@ -32,7 +33,9 @@ def send(firmware, line):
     firmware.stdin.flush()
 
 
-def run(build, out, mode, loss):
+def run(build, out, mode, loss, law="stock"):
+    trial = None if law == "stock" else PositionTrial(law)
+    require(not trial or (mode == "reference" and not loss), "Use reference sensors on the calm comparison")
     build = build.resolve()
     require((build / "bin/px4").is_file() and (build / "etc").is_dir(), "Expected PX4 SITL build directory")
     out.mkdir(exist_ok=False, parents=True)
@@ -85,8 +88,12 @@ def run(build, out, mode, loss):
                         break
                     if not land:
                         pos, vel = reference(dt)
+                        mask = 0x9c0
+                        if trial:
+                            vel = trial.velocity(dt, pos, vel, [m.x, m.y, m.z, m.vx, m.vy, m.vz])
+                            mask |= 7  # Ignore position. PX4 runs velocity, attitude and rate control.
                         wire.mav.set_position_target_local_ned_send(
-                            m.time_boot_ms, 1, 1, 1, 0x9c0, *pos, *vel, 0., 0., 0., math.pi/2, 0.)
+                            m.time_boot_ms, 1, 1, 1, mask, *pos, *vel, 0., 0., 0., math.pi/2, 0.)
                     if epoch is not None and not switched and dt >= -1.5:
                         send(firmware, "commander mode offboard\ncommander arm")
                         switched = True
@@ -98,7 +105,7 @@ def run(build, out, mode, loss):
                 wire.close()
                 for file in Path(temp).glob("log/*/*.ulg"):
                     file.rename(out / "flight.ulg")
-    (out / "run.json").write_text(json.dumps(dict(epoch=epoch, mode=mode, loss=loss), indent=2)+"\n")
+    (out / "run.json").write_text(json.dumps(dict(epoch=epoch, mode=mode, loss=loss, law=law), indent=2)+"\n")
 
 
 if __name__ == "__main__":
@@ -107,5 +114,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--mode", choices=["calibrated", "ideal", "reference"], default="reference")
     parser.add_argument("--loss", action="store_true")
+    parser.add_argument("--law", choices=["stock", "pid", "smc", "stsmc"], default="stock")
     args = parser.parse_args()
-    run(args.px4, args.out, args.mode, args.loss)
+    run(args.px4, args.out, args.mode, args.loss, args.law)

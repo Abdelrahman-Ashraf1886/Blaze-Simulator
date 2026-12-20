@@ -143,6 +143,10 @@ if __name__ == "__main__":
     for name in ("square", "outage", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()
+    for folder in (args.square, args.outage):
+        # Older stock runs predate the optional Offboard law selector.
+        if json.loads((folder / "run.json").read_text()).get("law", "stock") != "stock":
+            parser.error("Expected stock PX4 runs. Use compare_position.py for external controllers.")
     args.out.mkdir(exist_ok=True, parents=True)
     nominal, data = score(args.square, args.out, False)
     outage, loss = score(args.outage, args.out, True)

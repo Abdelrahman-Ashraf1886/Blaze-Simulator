@@ -1,0 +1,98 @@
+{
+  "pid": {
+    "epochS": 14.0,
+    "ulogSha256": "cab6979efdab01851d78d49cc09e2dd1f440d291132ad67f9936b01d2d900889",
+    "plantSamples": 32232,
+    "acceptedActuators": 32223,
+    "stepMs": 4,
+    "intervalHostMsP50P95P99Max": [
+      1.073,
+      1.158,
+      2.75,
+      58.766
+    ],
+    "landedS": 119.48,
+    "resetTimesS": {
+      "xy": [],
+      "z": [],
+      "heading": [
+        18.48
+      ]
+    },
+    "ulogDropouts": 0,
+    "validFlightHorizontalInnovationRmsM": 0.0736,
+    "hoverAndCornerRmseM": [
+      0.1443,
+      0.12287,
+      0.0591,
+      0.14967,
+      0.16301
+    ],
+    "routeRmseM": 0.1582,
+    "estimatorRelativeRmseM": 0.03391
+  },
+  "smc": {
+    "epochS": 14.024000000000001,
+    "ulogSha256": "65804a064d29071ec445f6533011d674edff5091e31a591f299be7d5de255aac",
+    "plantSamples": 32240,
+    "acceptedActuators": 32231,
+    "stepMs": 4,
+    "intervalHostMsP50P95P99Max": [
+      1.074,
+      1.159,
+      2.052,
+      64.251
+    ],
+    "landedS": 119.816,
+    "resetTimesS": {
+      "xy": [],
+      "z": [],
+      "heading": [
+        18.6
+      ]
+    },
+    "ulogDropouts": 0,
+    "validFlightHorizontalInnovationRmsM": 0.0734,
+    "hoverAndCornerRmseM": [
+      0.10005,
+      0.10334,
+      0.07129,
+      0.11784,
+      0.1183
+    ],
+    "routeRmseM": 0.13785,
+    "estimatorRelativeRmseM": 0.035
+  },
+  "stsmc": {
+    "epochS": 14.0,
+    "ulogSha256": "3930d9cf36353d9b9c4453023802c4d67e10b09af49c2fef922397bbab385a12",
+    "plantSamples": 32228,
+    "acceptedActuators": 32219,
+    "stepMs": 4,
+    "intervalHostMsP50P95P99Max": [
+      1.074,
+      1.22,
+      3.0078,
+      26.132
+    ],
+    "landedS": 119.864,
+    "resetTimesS": {
+      "xy": [],
+      "z": [],
+      "heading": [
+        18.384
+      ]
+    },
+    "ulogDropouts": 0,
+    "validFlightHorizontalInnovationRmsM": 0.0733,
+    "hoverAndCornerRmseM": [
+      0.11097,
+      0.11139,
+      0.12231,
+      0.13843,
+      0.14701
+    ],
+    "routeRmseM": 0.15279,
+    "estimatorRelativeRmseM": 0.03415
+  }
+}

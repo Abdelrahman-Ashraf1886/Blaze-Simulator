@@ -1,5 +1,7 @@
 # Windows and Linux external autopilot simulation
 
+For the optional P06 IMU and four-motor controller prototype see [custom SITL and the isolated serial bench](../../scripts/alamein/firmware/README.md). The [firmware matrix](../alamein/firmware-support.md) separates tested links, offline packet formats and planned integrations.
+
 ## One-click ArduCopter SITL on Windows
 
 Open a flight-ready Quad X project, choose a world and check the simulated sensors. Press **SITL** in the Flight Simulator. Blaze downloads the verified Windows x64 ArduCopter runtime on first use, applies the project's sensor settings and opens the digital twin.

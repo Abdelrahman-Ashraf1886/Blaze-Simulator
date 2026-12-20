@@ -18,6 +18,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 mod px4;
 mod measurements;
+mod custom;
 use engine_core::sensors::p05;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -26,6 +27,8 @@ const UNREAL_DESTINATION: &str = "127.0.0.1:14681";
 const SIMULATION_TIMEOUT: Duration = Duration::from_secs(2);
 const DEFAULT_MODEL: &str = include_str!("../../../scripts/release/fixtures/self-check.json");
 const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.json]
+  custom-sitl    P06 IMU / Quad X TCP listener on loopback, e.g. 127.0.0.1:4570
+  custom-hitl    P06 isolated serial bench at 921600 baud. Requires --isolated-bench.
   sensor-stream  Number of physics ticks, then a P05 Alamein model. Motors idle.
   px4-sitl       TCP simulator listen address, e.g. 127.0.0.1:4560
   px4-hitl       Serial device and baud, e.g. /dev/ttyACM0:921600
@@ -463,9 +466,13 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     let mut profile_applied = false;
     let mut unreal_view = false;
     let mut emit_sensors = false;
+    let mut isolated_bench = false;
     args.retain(|arg| {
         if arg == "--sensor-profile-applied" {
             profile_applied = true;
+            false
+        } else if arg == "--isolated-bench" {
+            isolated_bench = true;
             false
         } else if arg == "--emit-sensors" {
             emit_sensors = true;
@@ -494,12 +501,21 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     } else {
         demo_model()?
     };
+    if isolated_bench != (mode == "custom-hitl") {
+        return Err("--isolated-bench is required exclusively for custom-hitl".into());
+    }
+    if matches!(mode, "custom-sitl" | "custom-hitl") {
+        if unreal_view || emit_sensors || profile_applied {
+            return Err("custom firmware v1 requires a headless session without extra streams".into());
+        }
+        return custom::run(Plant::new(model)?, endpoint, isolated_bench);
+    }
     let has_sensor_profile = model.sensor_profile.is_some();
     let mut model = model;
     let twin_project_id = model.twin_project_id.take();
     let twin_world_id = model.twin_world_id;
     if model.sensor_suite.is_some() && !matches!(mode, "sensor-stream" | "px4-sitl") {
-        return Err("sensorSuite is only available for px4-sitl and sensor-stream".into());
+        return Err("sensorSuite requires px4-sitl, sensor-stream or the custom firmware bridge".into());
     }
     if (emit_sensors || mode == "sensor-stream") && model.sensor_suite.is_none() {
         return Err("measurement output requires sensorSuite".into());

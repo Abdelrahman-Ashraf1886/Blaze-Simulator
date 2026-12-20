@@ -16,6 +16,7 @@
     "test:propulsion": "python3 -B scripts/alamein/benchmarks/phase3.py",
     "test:airflow": "python3 -B scripts/alamein/benchmarks/phase4.py",
     "test:sensors": "python3 -B scripts/alamein/benchmarks/phase5.py",
+    "test:firmware": "python3 -B scripts/alamein/firmware/test_native_packets.py && python3 -B scripts/alamein/benchmarks/phase6.py",
     "engine:test": "cargo test --workspace --locked --features engine-host/autopilot --manifest-path simulation-engine/Cargo.toml",
     "engine:test:app": "node scripts/alamein/build-engine.mjs --test",
     "dev": "npm run engine:build && electron-vite dev",

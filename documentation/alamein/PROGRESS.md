@@ -1,22 +1,23 @@
-# New Alamein · Research checkpoint 11
+# New Alamein · Research checkpoint 12
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
 ## جرّبها من الصفر
 
-1. استخدم نسخة المصدر من `main`. ثبّت متطلبات التطوير في [دليل المشروع](../../README.md) وشغّل `npm ci` في جذر المشروع.
+1. استخدم نسخة المصدر اللي فيها التعديلات المطلوبة. ثبّت متطلبات التطوير في [دليل المشروع](../../README.md) وشغّل `npm ci` في جذر المشروع.
 2. لمعاينة سريعة شغّل `node scripts/alamein/viewer/build.mjs Blaze_Alamein_3D.html`. افتح الملف في متصفح يدعم WebGL 2. اختار **Campus** للحرم و**Engineering** للمبنى و**Cutaway** للدور الأرضي. اضغط على المحطات السبع من البسطة لحد بهو الطيارة. الخط بيوصل نقاط مرجعية، ولسه ما طيّرناش عليه درون ذاتي.
 3. لتجربة المحاكي نفسه شغّل `npm run dev` بعد تثبيت Rust وPython 3.12+. افتح مشروع رباعي جاهز للطيران. من **Flight → Setup → World** اختار **AAST New Alamein**. نقطة البداية التجريبية في الساحة على بُعد 10 متر من أول درج هندسة. جرّب التحويم بالتحكم الداخلي قبل تشغيل أي طيار آلي.
 4. لاختبار المحرك من غير واجهة استخدم `npm run engine:build`. بعد تثبيت Matplotlib شغّل `npm run test:propulsion` لإنتاج قياسات الدفع والبطارية. [الدليل](propulsion.md).
 5. لتجربة P04 فعّل **Local airflow (experimental)** في عالم العلمين. حدّد الرياح وفعّل **Ground effect** عند اختبار الأسطح. [طريقة التجربة والقياسات](airflow.md).
 6. لتجربة الحساسات شغّل `npm run test:sensors` بعد بناء المحرك. [الملفات والتشغيل والنتائج](sensors.md).
-7. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
+7. لتجربة متحكم مستقل شغّل `npm run test:firmware` بوجود مترجم C++11. [مصفوفة الأنظمة](firmware-support.md) · [دليل التوصيل](../../scripts/alamein/firmware/README.md).
+8. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
 
 ## Implementation and evidence
 
-Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 11 builds on [P04 at fb291e4](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/commit/fb291e4bc7cef66b3790f0b386f1286f05cf1bd9). Desktop builds now use the P02 correction at 1 kHz. Dependency pins and stock Cargo baselines are preserved.
+Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 12 builds on [P05 at 2dac245](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/commit/2dac245f33582ea35b94a29e204d6c537e71bd13). Desktop builds now use the P02 correction at 1 kHz. Dependency pins and stock Cargo baselines are preserved.
 
 | Phase | Verified so far | Outstanding acceptance work |
 | --- | --- | --- |
@@ -26,9 +27,10 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P03 | [All five simulated stand criteria](propulsion.md) and [Quad X reference](quad_x.yaml). | Independent torque, timing and thermal calibration in P08. The new propulsion options run on the stand. Existing project defaults are unchanged. |
 | P04 | [Core T04.1–T04.4](airflow.md) in the engine, desktop sidecar and live flight session. | Field off by default. A04.4, A04.5 and T04.5 require additional data. Wind shelter currently covers Engineering only. |
 | P05 | [T05.1–T05.5 at sensor output](sensors.md). Five device profiles, shared events, loopback MAVLink and ROS field mappings. | Opt in through the external model. Validate inside PX4 and ArduPilot, run ROS 2 with TF and simulation clock, fit physical logs. |
+| P06 | [A06.0, custom v1](firmware-support.md). A host C++ probe received P05 IMU measurements and drove four simulated channels. The sketch also ran over a Linux pseudoterminal. | Run the actual stacks and test compatible isolated boards. Upstream packet tests are offline only. The PX4 square and UI are open. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
-| P06–08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
+| P07–08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap
 
@@ -85,6 +87,14 @@ The old build had no Alamein option. The left panel demonstrates the error **if*
 - The V8 loopback receiver decoded a 3D fix outdoors and no fix in the hall. The two GNSS acquisitions at 100 and 200 ms reached the bridge at ticks 180 and 280. Both streams matched the ROS adapter input. [Sidecar evidence](evidence/P05-sidecar.json).
 - The range fault delivered 900 of 1,000 samples with 40 ms delay. A moving probe crossed the door in both directions. Stationary probes measured a mean horizontal error of 2.51 m outdoors and 10.75 m at the door. The hall produced 30 consecutive no-fix reports. No autopilot or live ROS network was running.
 
+### P06 · Independent controller prototype
+
+[![Standalone Quad X response to simulated IMU measurements](evidence/P06-custom.png)](evidence/P06-custom.png)
+
+- The headless controller received 50 samples in 200 ms of simulation. At 8 ms it returned the first nonzero command, applied over the following four 1 ms steps. The measured z specific force separated from the idle trace at 12 ms. Peak difference was 5.0767 m/s². [CSV](evidence/P06-custom.csv) · [Reproduction](../../scripts/alamein/firmware/README.md).
+- The first V8 pseudoterminal trials missed the 4 ms deadline during initial scene setup. The scheduler now computes the first zero-command sample before starting the wall clock. The same 4 ms budget then passed across repeated short PTY runs. This is a software timing check. It cannot establish hardware performance.
+- Version 1 is a local IMU-only prototype. The bench path requires explicit isolation acknowledgement. No firmware was flashed and no physical actuators were connected. The two native packet helpers remain separate from the live adapter.
+
 ### P11 · Engineering study
 
 | Before · V8 | After · lighting and surface study |
@@ -100,11 +110,12 @@ Linux x86-64, Node 24, Python 3.12, Rust 1.100.1, Rapier 0.36.1. The GUI, instal
 | Check | Result |
 | --- | --- |
 | Desktop build, TypeScript and ESLint on changed JS/TS | Passed. A stock rebuild left the isolated app binary intact. Two 20 s hover traces matched all 1,001 samples and the reference hash. |
-| Stock Rust workspace | 417 passed, 2 existing vertical 4.7 hash failures, 9 ignored. |
-| Desktop solver workspace | 415 passed, 4 failed, 9 ignored. P04 had 405 passes and the same 4 failures. The same two hashes plus the single-pass K4 matrix and normal-only spin study. [Diagnosis and independent balance check](rigid-body.md#reading-the-two-test-suites). No existing assertion or golden hash changed. |
+| Stock Rust workspace | 419 passed, 2 existing vertical 4.7 hash failures, 9 ignored. |
+| Desktop solver workspace | 417 passed, 4 failed, 9 ignored. P05 had 415 passes and the same 4 failures. The same two hashes plus the single-pass K4 matrix and normal-only spin study. [Diagnosis and independent balance check](rigid-body.md#reading-the-two-test-suites). No existing assertion or golden hash changed. |
 | P03 | 15 Rust tests, 3 Python tests with workshop cross-checks and the new contact balance passed. Four malformed or incompatible trace inputs rejected. |
 | P04 | Eight Rust tests and two new TypeScript tests passed. Two runs reproduced 730 rows. Eight V8 sidecar probes passed and four malformed fields were refused. |
 | P05 | Ten Rust tests passed on each solver. Two runs matched all 1,108 evidence rows. Eight sidecar runs and two TCP probes passed. Five bad configurations rejected. |
+| P06 | Two new Rust tests passed per solver. Six offline native packet tests, six link failures, two endpoint guards and fresh-session replay passed. The full Rust suites preceded the final timing adjustment. The rebuilt release passed TCP and PTY probes and produced the same P05 sidecar JSON. |
 | Vitest | 1,238 passed with two workers. Existing `com_offset` hash and Linux `unescaper` notice failures persist. Both Alamein session tests passed in isolation. |
 | Carried forward | P02 qualification had 59 passing rows and 12 off-rate rows. V8 kit passed 13 checks and WebGL smoke. Repository-wide ESLint previously reported 25 errors in documentation scripts. |
 
@@ -119,6 +130,9 @@ npm test -- --maxWorkers=2
 npm run test:propulsion -- --out ../quad-run
 npm run test:airflow -- --out ../airflow-run
 npm run test:sensors -- --out ../sensor-run
+npm run test:firmware -- --out ../firmware-run
+# Optional on an unloaded Linux host
+npm run test:firmware -- --out ../firmware-pty --pty
 npm run engine:test:app
 cargo test --manifest-path simulation-engine/Cargo.toml --workspace --features engine-host/autopilot --locked --no-fail-fast
 node scripts/alamein/viewer/build.mjs ../Blaze_Alamein_3D.html
@@ -140,4 +154,5 @@ python3 -B scripts/alamein/benchmarks/contact_cost.py --out ../contacts
 ## Next supervised batch
 
 1. P06 A06.1 · Pin PX4 SITL, Quad X and EKF2 settings. Test the local simulator endpoint separately from QGroundControl. Verify P05 acquisition times, no-fix handling and noise at firmware input before using the estimator for flight.
-2. Keep P00 and P01 platform hashes, sensor clients, camera timing and closed-loop tests open. Diagnose off-rate landing behaviour before broadening the profile.
+2. P06 A06.7–13 · Establish the capability registry. Verify Betaflight and INAV against real simulator builds. Start isolated ESP32 and second-board qualification after build and output checks. Track axis and individual motor paths separately.
+3. Keep P00 and P01 platform hashes, sensor clients, camera timing and closed-loop tests open. Diagnose off-rate landing behaviour before broadening the profile.

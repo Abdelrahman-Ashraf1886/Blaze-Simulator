@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 04
+# New Alamein · Research checkpoint 05
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -13,7 +13,7 @@
 
 ## Implementation and evidence
 
-Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 04 builds on `96efc16`. Release hover JSON and both command-gap CSVs still match byte for byte.
+Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 05 builds on `dbe3f94` and adds a test-only solver experiment. Checkpoint 04 verified the release hover and both command-gap CSVs byte for byte.
 
 | Phase | Verified in this batch | Outstanding acceptance work |
 | --- | --- | --- |
@@ -62,6 +62,12 @@ At 1 kHz the simulated free-fall position error after one second was 1.226 mm. T
 - Four-pad drops from 100 mm onto tile, rigid turf, a 5° ramp and a stair lip all registered landed at 1.145 s with zero moving landed ticks. Peak penetration was 0.05753 mm on the ramp. These are synthetic rigid fixtures.
 - [Four stricter checks](evidence/P02-rebound.csv) remain open in the separate 480 mm drops. Box and skid reached 65.69 and 88.38 mm against 120 mm ±2%. The skid had 194 moving landed ticks, the regression ceiling, while acceptance requires zero. Pads returned 25.75% of incident energy against 25% plus 0.64 percentage points. [K4 diagnosis](../validation/k4-rebound.md).
 
+### P02 · Isolated first-impact experiment
+
+![Rapier and coupled first-impact replay through first apex](evidence/P02-sweep.png)
+
+[Reproduce the comparison](k4-sweep.md) · [63 measurements](evidence/P02-sweep.csv). Nine Rapier controls matched the earlier matrix. At 480 mm and e = 0.5 the coupled replay reached 119.26 mm versus 65.69 mm, with apex tilt 0.144° versus 79.603°. Normal-only iteration exceeded the early energy limit in 5/9 cases. Coupled iteration met it in 9/9, with worst apex error 1.074%. Tests stop after the first apex. No production solver change or phase closure.
+
 ### P11 · Engineering study
 
 | Before · V8 | After · lighting and surface study |
@@ -79,15 +85,15 @@ Linux x86-64, Node 24, Rust 1.100.1, Rapier 0.36.1. Windows and Unreal runtime c
 | Production build, TypeScript, ESLint on the changes | Passed |
 | Python preflight and comparison suite with V8 kit | 13 passed |
 | Offline WebGL 2 smoke test | Three views, seven stations, hall and reset coordinates, phone layout passed |
-| Rust workspace including autopilot | 371 passed, 2 failed, 6 ignored |
-| Vitest | 1,236 passed, 2 failed with two workers. |
+| Rust workspace including autopilot | 373 passed, 2 pre-existing failures, 6 ignored. Both ignored K4 studies passed separately in release mode. |
+| Vitest (checkpoint 04) | 1,236 passed, 2 failed with two workers. |
 | Repository-wide ESLint | 25 existing errors in the original documentation scripts |
 
 Both before and after, the two vertical 4.7 Rust hashes and the Vitest `com_offset` hash failed on Linux. The fourth failure is platform-specific. In a disposable checkout, `npm run notices` included Linux `unescaper@0.1.10` and the unchanged notices suite passed 7/7. The checked-in notice file and reference hashes remain unchanged. The 25 documentation lint errors are from checkpoint 01.
 
 ### Reproduce from the repository root
 
-Use a second checkout at `b7077ef` as `$BASE`. Build both with `npm run engine:build` after installing dependencies. Use a fresh output directory for each run. Use Python 3.10+ and Matplotlib for the plots. The last two commands use only the current checkout with Cargo dependencies cached. Add `--strict` to `queue_rebound.py` to exit 1 on any open rebound check. Run [the kit checks](../../scripts/alamein/baseline/README.md) separately with the extracted V8 kit.
+Use a second checkout at `b7077ef` as `$BASE`. Build both with `npm run engine:build` after installing dependencies. Use a fresh output directory for each run. Use Python 3.10+ and Matplotlib for the plots. The last three commands use only the current checkout with Cargo dependencies cached. Add `--strict` to `queue_rebound.py` to exit 1 on any open rebound check. Run [the kit checks](../../scripts/alamein/baseline/README.md) separately with the extracted V8 kit.
 
 ```sh
 npm run typecheck
@@ -102,10 +108,11 @@ python3 -B scripts/alamein/benchmarks/p00_p01.py ../before ../after
 python3 -B scripts/alamein/benchmarks/p02.py
 python3 -B scripts/alamein/benchmarks/queue_rebound.py --out ../measurements
 python3 -B scripts/alamein/benchmarks/contact_trace.py --out ../contact-study
+python3 -B scripts/alamein/benchmarks/k4_sweep.py --out ../k4
 ```
 
 ## Next supervised batch
 
-1. Compare the K4 reference with a bounded iterative restitution sweep in an isolated experiment. Measure corner velocity errors, energy, tilt and replay cost across clearances before proposing any solver change. Retain the strict checks.
+1. Test the coupled candidate through repeated impacts with consistent contact histories in isolation. Check sliding, asymmetric contact and detector timing, then repeat skid and pad drops against the existing strict gates. Keep production settings unchanged until verified.
 2. Compare Windows and Linux trajectories at the first diverging tick before changing any hash. Keep platform notices separate.
 3. Verify external camera timing, closed-loop simulation and measured-airframe parameters before phase closure.

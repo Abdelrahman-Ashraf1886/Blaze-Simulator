@@ -169,6 +169,7 @@ fn resting_run_time_20_parts() {
 }
 
 mod k4 {
+    mod iterative;
     use super::*;
     use crate::sim::ALLOWED_LINEAR_ERROR_M;
     use rapier3d_f64::prelude::*;

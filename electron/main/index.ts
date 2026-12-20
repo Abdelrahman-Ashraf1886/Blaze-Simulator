@@ -129,7 +129,7 @@ function engineBinaryPath(): string {
   if (launchOptions.engine) return launchOptions.engine
   const exe = process.platform === 'win32' ? 'drone-engine.exe' : 'drone-engine'
   if (app.isPackaged) return join(process.resourcesPath, 'engine', exe)
-  return join(app.getAppPath(), 'simulation-engine', 'target', 'release', exe)
+  return join(app.getAppPath(), 'simulation-engine', 'target', 'app', exe)
 }
 
 function applyContentSecurityPolicy(): void {

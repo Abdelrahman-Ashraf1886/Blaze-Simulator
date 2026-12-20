@@ -154,3 +154,78 @@ fn obstacle_normal_points_toward_vehicle_and_buffer_is_replaced() {
     free.step_with_contact_impulses(&BodyInput::default(), &mut rows);
     assert!(rows.is_empty());
 }
+
+// First-impact balance for both contact laws. On a level box all four
+// contacts share a height. The change in horizontal momentum therefore
+// determines the change in the friction moment about X and Y. Differencing
+// the e=0 twin removes the identical pre-restitution solver substeps.
+#[test]
+fn coupled_balance() {
+    let v = reference_box();
+    let [ix, iy, iz, ..] = v.totals.inertia;
+    let mass = v.totals.mass_kg;
+    for height in [0.12, 0.48, 1.92] {
+        let mut twin = None;
+        for e in [0., 0.2, 0.5, 0.8] {
+            let env = Environment {
+                ground: Some(Surface {
+                    friction: 0.5,
+                    restitution: e,
+                }),
+                ..Default::default()
+            };
+            let mut sim = Simulation::with_environment(
+                &v,
+                SimConfig::default(),
+                &env,
+                [0., 0., 0.02 + height],
+            )
+            .unwrap();
+            let mut rows = Vec::new();
+            for tick in 1..=700 {
+                let before = sim.state();
+                sim.step_with_contact_impulses(&BodyInput::default(), &mut rows);
+                if rows.is_empty() {
+                    assert!(tick < 700, "no impact");
+                    continue;
+                }
+                let after = sim.state();
+                let com = Vector::from_array(before.com_m);
+                let mut angular = Vector::ZERO;
+                let mut centre = Vector::ZERO;
+                let mut normal = 0.;
+                assert_eq!(rows.len(), 4);
+                for row in &rows {
+                    let r = Vector::from_array(row.point_m) - com;
+                    centre += r / 4.;
+                    angular += r.cross(Vector::Z) * row.impulse_ns;
+                    normal += row.impulse_ns;
+                }
+                let velocity = Vector::from_array(after.linear_velocity_mps);
+                let omega = Vector::from_array(after.angular_velocity_radps);
+                let expected =
+                    mass * (velocity.z - before.linear_velocity_mps[2] + G * sim.config().dt_s);
+                assert!((normal - expected).abs() < 1e-9);
+                let lateral = velocity.with_z(0.);
+                assert!(mass * lateral.length() <= 0.5 * normal + 1e-12);
+                if let Some((incoming, base, spin, side)) = twin {
+                    assert_eq!(before, incoming);
+                    let friction = centre.cross((lateral - side) * mass);
+                    let predicted = (angular - base + friction) / Vector::new(ix, iy, iz);
+                    let residual: Vector = omega - spin - predicted;
+                    println!(
+                        "P03_BALANCE,{height},{e},{tick},{},{},{},{}",
+                        velocity.z,
+                        lateral.length(),
+                        omega.length(),
+                        residual.length()
+                    );
+                    assert!(residual.length() < 1e-8, "coupled residual {residual:?}");
+                } else {
+                    twin = Some((before, angular, omega, lateral));
+                }
+                break;
+            }
+        }
+    }
+}

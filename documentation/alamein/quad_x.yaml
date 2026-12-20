@@ -1,0 +1,49 @@
+{
+  "name": "Blaze P00 symmetric Quad X",
+  "provenance": {
+    "classification": "Synthetic simulator benchmark. No measured aircraft or propeller data.",
+    "vehicle": "scripts/release/fixtures/self-check.json vehicleLoad.vehicle. The lumped inertia is specified independently of the collision box.",
+    "motor": "scripts/release/fixtures/self-check.json vehicleLoad.propulsion.motors. One common motor definition for all four part IDs.",
+    "battery": "scripts/release/fixtures/self-check.json vehicleLoad.propulsion.battery. Fixed open-circuit voltage with internal resistance.",
+    "channels": "Vehicle motor order, one-based. Matches src/three/frame-geometry.ts PX4_ROTORS quad-x after negating the right axis.",
+    "command": "Normalized throttle limits in engine-core/src/flight.rs. Ideal duty map.",
+    "speed": "Derived upper bound from rest at the reference voltage, Kv times open-circuit voltage. RPM = rad/s times 60 divided by 2π. Loaded speed is lower.",
+    "payload": "Assumed 250 g, 40 mm uniform cube on top of the body for the second hover test. No payload in the base vehicle."
+  },
+  "frame": "Body X forward, Y left, Z up. Spins viewed from above. Positions in metres from the unloaded mass centre. Inertia [xx, yy, zz, xy, xz, yz] in kg m².",
+  "channels": [
+    {"channel": 1, "partId": "m1", "location": "Front right"},
+    {"channel": 2, "partId": "m2", "location": "Rear left"},
+    {"channel": 3, "partId": "m3", "location": "Front left"},
+    {"channel": 4, "partId": "m4", "location": "Rear right"}
+  ],
+  "command": [0, 1],
+  "omegaRadPerS": [0, 1000],
+  "rpm": [0, 9549.29658551372],
+  "vehicle": {
+    "version": 1,
+    "parts": [{
+      "partId": "body", "massKg": 1, "com": [0, 0, 0],
+      "inertia": [0.01, 0.01, 0.02, 0, 0, 0],
+      "pose": {"position": [0, 0, 0], "quaternion": [0, 0, 0, 1]},
+      "shape": {"type": "box", "halfExtents": [0.05, 0.05, 0.02]}
+    }],
+    "motors": [
+      {"partId": "m1", "position": [0.15, -0.15, 0], "thrustAxis": [0, 0, 1], "spin": "ccw"},
+      {"partId": "m2", "position": [-0.15, 0.15, 0], "thrustAxis": [0, 0, 1], "spin": "ccw"},
+      {"partId": "m3", "position": [0.15, 0.15, 0], "thrustAxis": [0, 0, 1], "spin": "cw"},
+      {"partId": "m4", "position": [-0.15, -0.15, 0], "thrustAxis": [0, 0, 1], "spin": "cw"}
+    ],
+    "totalMassKg": 1,
+    "com": [0, 0, 0],
+    "inertia": [0.01, 0.01, 0.02, 0, 0, 0],
+    "missingMass": []
+  },
+  "motor": {
+    "kvRadPerSV": 100, "resistanceOhm": 0.1, "noLoadCurrentA": 0.5,
+    "thrustCoefNs2": 0.00002, "torqueCoefNms2": 0.0000001,
+    "inertiaKgM2": 0.00002, "referenceDensityKgM3": 1.225
+  },
+  "battery": {"openCircuitVoltageV": 10, "internalResistanceOhm": 0.01, "capacityC": 18720},
+  "payload": {"massKg": 0.25, "com": [0, 0, 0.04], "sideM": 0.04}
+}

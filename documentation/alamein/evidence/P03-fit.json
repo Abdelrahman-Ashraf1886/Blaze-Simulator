@@ -1,0 +1,59 @@
+{
+  "source": "database/seed/components.v1.json",
+  "sha256": "1cc1b896b419d9ae668aa3e3175448e6dde40e2de4de45775605bd34c8ab31b7",
+  "reference": {
+    "url": "https://store.tmotor.com/product/mn3110-motor-navigator-type.html",
+    "retrieved": "2026-11-21",
+    "locator": "Specifications tab, test data table"
+  },
+  "motor": "MN3110 KV470",
+  "voltage_v": 14.8,
+  "thrust": "manufacturer bench",
+  "torque": "inferred from current, ideal ESC and constant I0",
+  "density": "workshop assumes 1.225 kg/m³",
+  "fits": [
+    {
+      "prop": "T-MOTO13*4.4CF",
+      "presets": [
+        "survey-quad-13",
+        "light-quad-13"
+      ],
+      "count": 5,
+      "rpm_range": [
+        3300,
+        5500
+      ],
+      "kT_N_s2": {
+        "k": 2.2944882508051045e-05,
+        "rms_relative": 0.01967263132542113,
+        "max_abs_relative": 0.03649875447091618
+      },
+      "kQ_Nm_s2": {
+        "k": 4.085059393313488e-07,
+        "rms_relative": 0.0689432149279205,
+        "max_abs_relative": 0.10737585966000687
+      }
+    },
+    {
+      "prop": "T-MOTOR15*5CF",
+      "presets": [
+        "endurance-quad-15"
+      ],
+      "count": 5,
+      "rpm_range": [
+        2800,
+        4800
+      ],
+      "kT_N_s2": {
+        "k": 4.867610046467852e-05,
+        "rms_relative": 0.03848286787845048,
+        "max_abs_relative": 0.0722935626688344
+      },
+      "kQ_Nm_s2": {
+        "k": 9.700967233600886e-07,
+        "rms_relative": 0.055829734202090656,
+        "max_abs_relative": 0.11097979154587456
+      }
+    }
+  ]
+}

@@ -14,7 +14,7 @@ The Boda branch provides Windows x64 and Linux x86-64 builds with the external a
 
 ## Develop the app
 
-Use Node.js 22.12+, stable Rust, and Visual Studio C++ build tools. Run commands from the repository root. The packaged app includes its own runtime. [Node.js requirement](package-lock.json#L390) · [Development setup](documentation/ARCHITECTURE.md) · [Command definitions](package.json#L8)
+Use Node.js 22.12+, Python 3.12+, stable Rust, and Visual Studio C++ build tools on Windows. Desktop builds use the [1 kHz contact solver](documentation/alamein/rigid-body.md). Run the [Quad X propulsion experiments](documentation/alamein/propulsion.md) separately. Run commands from the repository root. The packaged app includes its own runtime. [Node.js requirement](package-lock.json#L390) · [Development setup](documentation/ARCHITECTURE.md) · [Command definitions](package.json#L8)
 
 | Command | What it does |
 | --- | --- |

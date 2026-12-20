@@ -77,8 +77,10 @@ def copy_sources(temp):
         raise RuntimeError(f"Missing pinned {CRATE}. Run cargo fetch --locked first.")
     workspace = temp / "simulation-engine"
     shutil.copytree(ENGINE, workspace, ignore=shutil.ignore_patterns("target", ".git"))
-    for fixture in ("src/domain/alamein-colliders.json", "database/reference/physics.v1.json"):
-        (temp / fixture).parent.mkdir(parents=True)
+    for fixture in ("src/domain/alamein-colliders.json", "database/reference/physics.v1.json",
+                    "scripts/release/fixtures/self-check.json", "tests/fixtures/aero-cases.json",
+                    "tests/fixtures/propulsion-cases.json", "documentation/alamein/quad_x.yaml"):
+        (temp / fixture).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / fixture, temp / fixture)
     lock = workspace / "Cargo.lock"
     entry, = (p for p in tomllib.loads(lock.read_text())["package"]

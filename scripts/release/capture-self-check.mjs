@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 // Run once for a reviewed baseline. The release build only reads the saved hashes.
 const root = new URL('../../', import.meta.url)
 const { version } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
-const engine = fileURLToPath(new URL('simulation-engine/target/release/drone-engine.exe', root))
+const engine = fileURLToPath(new URL('simulation-engine/target/app/drone-engine.exe', root))
 
 // Vehicle, propulsion and drag from tests/unit/flight-live.test.ts:50–66.
 const arm = 0.15

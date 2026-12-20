@@ -42,7 +42,7 @@ win:
   asarUnpack:
     - node_modules/better-sqlite3/prebuilds/win32-x64.node
   extraResources:
-    - from: simulation-engine/target/release/drone-engine.exe
+    - from: simulation-engine/target/app/drone-engine.exe
       to: engine/drone-engine.exe
     - from: release/blaze-unreal/Windows/BlazeUnreal/Binaries/Win64
       to: engine
@@ -79,7 +79,7 @@ linux:
   asarUnpack:
     - node_modules/better-sqlite3/prebuilds/linux-x64.node
   extraResources:
-    - from: simulation-engine/target/release/drone-engine
+    - from: simulation-engine/target/app/drone-engine
       to: engine/drone-engine
   target:
     - target: AppImage

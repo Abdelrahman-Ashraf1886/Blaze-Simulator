@@ -2,7 +2,7 @@
 
 [Phase criteria](Blaze_Alamein_Final_Plan.md#p02) · [Results](evidence/rigid-body.csv) · [Experiment source](../../scripts/alamein/benchmarks/phase2.py)
 
-**Scope.** The optional research engine passed the P02 fixtures below on Linux x86-64 with a 1 ms physics step. The default development and packaged engines keep the original Rapier solver and its known multi-point bounce errors. Use the research build for these experiments. The numbers describe simulated rigid contacts. The coefficients, geometry and catalog mass estimates still need independent physical measurements for real-airframe claims.
+**Scope.** New desktop builds now use the 32-pass solver qualified at 1 kHz on Linux x86-64. Existing installations stay unchanged until rebuilt or updated. The catalog masses, geometry and surface coefficients still need independent physical measurements.
 
 ## أول تجربة من الصفر
 
@@ -11,12 +11,12 @@
 ```sh
 npm ci
 cargo fetch --locked --manifest-path simulation-engine/Cargo.toml
-npm run engine:research
+npm run engine:build
 ```
 
 آخر أمر بيبني المحرّك وبيسقط صندوق من ارتفاع ٤٨ سم. استنى لحد ما يظهر مسار الملف ونتيجة الاختبار. القيمة `height_at_469ms_m` هي الارتفاع فوق وضع الراحة بالمتر بعد ٤٦٩ ملّي ثانية. المفروض تلاقيها قريبة من `0.11926` و`repeat_equal` تساوي `true`. لو ظهر خطأ في تحميل Rapier راجع أمر `cargo fetch` واتأكد إنك بتستخدم نفس `CARGO_HOME`.
 
-- لو عندك سطح مكتب، شغّل `npm run dev:research` واختار مشروع Quad X جاهز. استخدم التحكم الداخلي في المحاكي. الأمر بيعيد اختبار المحرك قبل فتح التطبيق. اقفل التطبيق وشغّل `npm run dev` للرجوع للإعداد العادي.
+- لو عندك سطح مكتب شغّل `npm run dev` واختار مشروع Quad X جاهز. استخدم التحكم الداخلي في المحاكي. الأمر بيختبر محرك الهبوط الجديد قبل فتح التطبيق. للتجربة المنفصلة من غير مكوّن الطيار الآلي استخدم `npm run dev:research`.
 - لو عايز تقارن الأرقام من غير واجهة، استخدم الأوامر الجاية. اختار مجلد جديد لكل تجربة. الاختبار بيبني كذا نسخة بالتتابع فممكن يستغرق دقايق. متشغّلش بناءين بحثيين في نفس المجلد في وقت واحد.
 
 ```sh
@@ -24,7 +24,7 @@ python3 -m venv ../blaze-p02-env
 . ../blaze-p02-env/bin/activate
 python3 -m pip install matplotlib==3.10.8
 npm run test:rigid-body -- --out ../rigid-run
-python3 -B scripts/alamein/baseline/capture_pair.py --binary simulation-engine/target/p02/drone-engine --out ../research-hover
+python3 -B scripts/alamein/baseline/capture_pair.py --binary simulation-engine/target/app/drone-engine --out ../research-hover
 ```
 
 افتح `rigid-body.csv` الأول. كلمة `EXCLUDED` معناها إن التجربة خارج نطاق اعتماد الهبوط حتى لو عدّت. بعد كده قارن الصورتين. الإطار الأخضر بيحدد تردد ١٠٠٠ هرتز. عمود الحركة بيحسب الوقت اللي الكاشف أعلن فيه هبوط والجسم لسه بيتحرك.
@@ -33,11 +33,22 @@ python3 -B scripts/alamein/baseline/capture_pair.py --binary simulation-engine/t
 | --- | --- |
 | [![Stock landing sweep](evidence/P02-before.png)](evidence/P02-before.png) | [![Research landing sweep](evidence/P02-after.png)](evidence/P02-after.png) |
 
-## What changes in the research build
+## Which engine runs
 
-[The builder](../../scripts/alamein/benchmarks/research_engine.py) checks the exact locked Rapier 0.36.1 archive, copies the workspace and applies the [last-substep correction](contact-audit.md) in a temporary directory. It sweeps restitution 32 times across a bouncing island with twist friction. Each active contact retains the last substep’s friction budget. The integration step stays at 1 ms. Cargo runs with `--offline --locked`. The repository lockfile and the registry copy stay intact. Only a binary that passes a protocol v2 drop and repeat test replaces `simulation-engine/target/p02/drone-engine`.
+[The desktop builder](../../scripts/alamein/benchmarks/app_engine.py) checks the locked Rapier 0.36.1 archive and applies the [last-substep correction](contact-audit.md) to a temporary workspace. Each bouncing island gets 32 restitution passes with twist friction. Integration stays at 1 ms. A locked Cargo fetch populates the cache, then compilation runs offline. The repository lockfile and registry copy stay intact. The existing desktop feature set is preserved. No external controller is needed.
 
-The development launcher uses the existing `BLAZE_UAV_ENGINE` selection for this process. The build omits the external autopilot feature. The packaged application ignores this environment variable. Desktop launch and Windows are unverified here. The [sidecar results](evidence/P02-sidecar.csv) come from the executable via `vehicle.load` and `sim.run`. The detailed physics fixtures use Rust directly. There is no firmware, live link or hardware in these experiments.
+Electron development and the Windows and Linux packaging recipes read `simulation-engine/target/app/drone-engine` (with `.exe` on Windows). The build replaces it only after a successful repeated protocol v2 drop. Cargo and the existing protocol tests still use `target/release`. The separate copy protects the app if `npm run engine:stock` or raw Cargo rebuilds that path for historical comparisons. Rebuild with `npm run engine:build` before comparing the two paths. The explicit development override `BLAZE_UAV_ENGINE` takes precedence. Packaged apps ignore it.
+
+The [isolated research build](../../scripts/alamein/benchmarks/research_engine.py) uses the same correction without the autopilot feature and writes to `target/p02`. The original [sidecar measurements](evidence/P02-sidecar.csv) were repeated on the Linux desktop binary. Windows, GUI launch and installer execution remain unverified.
+
+### Reading the two test suites
+
+Run `npm run engine:test -- --no-fail-fast` for unmodified Rapier and `npm run engine:test:app` for the desktop solver. Both currently report two vertical 4.7 reference hash failures on Linux. The latter also reports two legacy K4 failures. The original tests remain in place.
+
+- `k4_iterative_matrix` expects the outgoing horizontal velocity of the single-pass solver to equal the inelastic control. At 120 mm with restitution 0.2 the revised solver gives X velocity near zero versus −0.03586 m/s for the control.
+- `k4_normal_impulses_match_momentum_through_rest` infers the change in spin using only normal impulses. The revised sweep also applies tangential impulses. Omitting them produces a 5.9184 rad/s discrepancy in the 480 mm case.
+
+The additional [balance test](../../simulation-engine/engine-core/tests/alamein_contacts/impulses.rs) differences each first impact against its inelastic twin. The horizontal change in momentum gives the friction impulse. Its moment about the mass centre is added to the moments of all four normal impulses. At three heights and three restitution values, the [desktop results](evidence/P03-balance.csv) show an angular-speed residual below 4 × 10⁻¹⁴ rad/s. The P03 runner also requires the correct outgoing vertical velocity and negligible horizontal speed and spin for these level drops.
 
 ## Evidence by acceptance test
 

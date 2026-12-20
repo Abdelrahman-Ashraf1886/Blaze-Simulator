@@ -1,0 +1,3 @@
+case,tick,charge_c,reason,reset_ok
+constant_load,2000,8,Empty,1
+motor_sag,2,0.015376495110221194,UnderVoltage,1

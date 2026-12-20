@@ -1,0 +1,9 @@
+mode,voltage_v,direction,t10_ms,t90_ms,span_ms
+before,8,up,3,45,42
+before,8,down,2,45,43
+after,8,up,15,65,50
+after,8,down,12,57,45
+before,10,up,3,44,41
+before,10,down,2,44,42
+after,10,up,15,64,49
+after,10,down,12,57,45

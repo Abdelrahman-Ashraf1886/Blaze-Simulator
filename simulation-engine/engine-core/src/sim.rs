@@ -211,6 +211,17 @@ impl Simulation {
         self.env.as_ref().and_then(|env| env.height_below(x_m, y_m))
     }
 
+    pub fn airflow(&self) -> Option<crate::airflow::Airflow> {
+        self.env.as_ref()?.airflow
+    }
+
+    /// Available in a world with local airflow enabled. Excludes all vehicle
+    /// parts, including detached debris. Terrain queries remain independent.
+    pub fn rotor_footprint(&self, hub: Vector, radius_m: f64) -> Option<crate::environment::RotorFootprint> {
+        if !hub.is_finite() || !radius_m.is_finite() || radius_m <= 0.0 { return None; }
+        self.env.as_ref()?.footprint(&self.world, hub, radius_m)
+    }
+
     pub(crate) fn initial_ground_contact(&self) -> bool {
         self.env.as_ref().is_some_and(|env| env.initial_ground_contact(&self.world, self.body))
     }

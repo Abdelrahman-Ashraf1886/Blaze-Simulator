@@ -134,7 +134,7 @@ const environmentControls: Record<string, string> = {
 /** Flight and scenarios supply the loaded terrain state. The step-test caller keeps its existing readiness. */
 export function enginePayload(
   doc: AssemblyDocument, geo: FrameGeometry, components: ComponentIndex, assets: AssetBounds,
-  environmentInput?: { terrain?: GridRead; spawnXYM?: [number, number] },
+  environmentInput?: { terrain?: GridRead; spawnXYM?: [number, number]; airflow?: SimEnvironment['airflow'] },
 ): PayloadResult {
   const [startX, startY] = environmentInput?.spawnXYM ?? [0, 0]
   const { mp, motors } = massState(doc, geo, components, assets)
@@ -190,7 +190,9 @@ export function enginePayload(
       // Fixed sea-level ISA reference from the 4.9 baseline (scenarios.spec.ts:104).
       thrustFit: fitBuildThrustCurve(propulsion.motors, definition.battery, airDensityFor(0, null)),
       aero: { cdBody: cd as [number, number, number], areaM2: area },
-      environment: env.environment,
+      environment: environmentInput?.airflow
+        ? { ...env.environment, airflow: environmentInput.airflow }
+        : env.environment,
       ...(sensors?.payload === undefined ? {} : { sensors: sensors.payload }),
       ...(wind.wind === undefined ? {} : { wind: wind.wind }),
       ...(groundEffect.radiiM === undefined ? {} : { groundEffect: groundEffect.radiiM }),

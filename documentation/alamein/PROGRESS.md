@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 09
+# New Alamein · Research checkpoint 10
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -8,13 +8,14 @@
 2. لمعاينة سريعة شغّل `node scripts/alamein/viewer/build.mjs Blaze_Alamein_3D.html`. افتح الملف في متصفح يدعم WebGL 2. اختار **Campus** للحرم و**Engineering** للمبنى و**Cutaway** للدور الأرضي. اضغط على المحطات السبع من البسطة لحد بهو الطيارة. الخط بيوصل نقاط مرجعية، ولسه ما طيّرناش عليه درون ذاتي.
 3. لتجربة المحاكي نفسه شغّل `npm run dev` بعد تثبيت Rust وPython 3.12+. افتح مشروع رباعي جاهز للطيران. من **Flight → Setup → World** اختار **AAST New Alamein**. نقطة البداية التجريبية في الساحة على بُعد 10 متر من أول درج هندسة. جرّب التحويم بالتحكم الداخلي قبل تشغيل أي طيار آلي.
 4. لاختبار المحرك من غير واجهة استخدم `npm run engine:build`. بعد تثبيت Matplotlib شغّل `npm run test:propulsion` لإنتاج قياسات الدفع والبطارية. [الدليل](propulsion.md).
-5. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
+5. لتجربة P04 فعّل **Local airflow (experimental)** في عالم العلمين. حدّد الرياح وفعّل **Ground effect** عند اختبار الأسطح. [طريقة التجربة والقياسات](airflow.md).
+6. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
 
 ## Implementation and evidence
 
-Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 09 builds on `42ff931`. Desktop builds now use the P02 correction at 1 kHz. Dependency pins and stock Cargo baselines are preserved.
+Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 10 builds on `49482bc`. Desktop builds now use the P02 correction at 1 kHz. Dependency pins and stock Cargo baselines are preserved.
 
 | Phase | Verified so far | Outstanding acceptance work |
 | --- | --- | --- |
@@ -22,9 +23,10 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P01 | Acquisition and delivery ticks, per-channel cursor, delayed and reordered sidecar GPS across resets. | Adopt the cursor in external clients. Test camera synchronization, SITL and vertical datum. |
 | P02 | [Default desktop solver at 1 kHz](rigid-body.md). Drop, hover and desktop build verified on Linux. | Off-rate landings, two stock-only test assumptions, measured airframe data, GUI and Windows packaging. |
 | P03 | [All five simulated stand criteria](propulsion.md) and [Quad X reference](quad_x.yaml). | Independent torque, timing and thermal calibration in P08. The new propulsion options run on the stand. Existing project defaults are unchanged. |
+| P04 | [Core T04.1–T04.4](airflow.md) in the engine, desktop sidecar and live flight session. | Field off by default. A04.4, A04.5 and T04.5 require additional data. Wind shelter currently covers Engineering only. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
-| P04–08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
+| P05–08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap
 
@@ -67,6 +69,13 @@ The old build had no Alamein option. The left panel demonstrates the error **if*
 - At 10 V, modeled ESC conditioning extended the 10–90% RPM rise from 41 to 49 ms. With a 250 g payload, level hover required 12.258 N versus 9.807 N. At 501 ms the coupled stand cut channel 3 and its thrust became zero.
 - The runner reproduced 605 propulsion and nine contact records in two passes. Both PNGs matched byte-for-byte across builds. Catalog thrust is manufacturer data. Torque is inferred from current. The repeated P00 quad uses synthetic coefficients.
 
+### P04 · Local wind and rotor clearance
+
+[Before](evidence/P04-before.png) · [After](evidence/P04-after.png) · [Field](wind-field.yaml) · [Surfaces](evidence/P04-surface.csv) · [Sidecar](evidence/P04-sidecar.json)
+
+- A 1.000 m hub over the 0.787 m V8 hall floor measured 0.213 m clearance. Across stairs 319 and 320 each tread covered 16 of 32 samples. The four-rotor gain at 350 rad/s over the hall is a model prediction.
+- With a 6 m/s input, local wind fell from 5.375 to 0.601 m/s on a prescribed 16 m door pass at 4 m/s. The 4,001 samples repeated with seed 42 and changed with seed 43. The previous desktop replies matched when the option was off.
+
 ### P11 · Engineering study
 
 | Before · V8 | After · lighting and surface study |
@@ -82,10 +91,11 @@ Linux x86-64, Node 24, Python 3.12, Rust 1.100.1, Rapier 0.36.1. The GUI, instal
 | Check | Result |
 | --- | --- |
 | Desktop build, TypeScript and ESLint on changed JS/TS | Passed. A stock rebuild left the isolated app binary intact. Two 20 s hover traces matched all 1,001 samples and the reference hash. |
-| Stock Rust workspace | 398 passed, 2 existing vertical 4.7 hash failures, 9 ignored. Added balance test also passed separately in release. |
-| Desktop solver workspace | 397 passed, 4 failed, 9 ignored. The same two hashes plus the single-pass K4 matrix and normal-only spin study. [Diagnosis and independent balance check](rigid-body.md#reading-the-two-test-suites). No existing assertion or golden hash changed. |
+| Stock Rust workspace | 407 passed, 2 existing vertical 4.7 hash failures, 9 ignored. |
+| Desktop solver workspace | 405 passed, 4 failed, 9 ignored. The P03 baseline rerun gave 397 passed and the same 4 failures. The same two hashes plus the single-pass K4 matrix and normal-only spin study. [Diagnosis and independent balance check](rigid-body.md#reading-the-two-test-suites). No existing assertion or golden hash changed. |
 | P03 | 15 Rust tests, 3 Python tests with workshop cross-checks and the new contact balance passed. Four malformed or incompatible trace inputs rejected. |
-| Vitest | 1,236 passed with two workers. Existing `com_offset` hash and Linux `unescaper` notice failures persist. A focused rerun passed 105/105. |
+| P04 | Eight Rust tests and two new TypeScript tests passed. Two runs reproduced 730 rows. Eight V8 sidecar probes passed and four malformed fields were refused. |
+| Vitest | 1,238 passed with two workers. Existing `com_offset` hash and Linux `unescaper` notice failures persist. Both Alamein session tests passed in isolation. |
 | Carried forward | P02 qualification had 59 passing rows and 12 off-rate rows. V8 kit passed 13 checks and WebGL smoke. Repository-wide ESLint previously reported 25 errors in documentation scripts. |
 
 ### Reproduce from the repository root
@@ -97,6 +107,7 @@ npm run typecheck
 npm run build
 npm test -- --maxWorkers=2
 npm run test:propulsion -- --out ../quad-run
+npm run test:airflow -- --out ../airflow-run
 npm run engine:test:app
 cargo test --manifest-path simulation-engine/Cargo.toml --workspace --features engine-host/autopilot --locked --no-fail-fast
 node scripts/alamein/viewer/build.mjs ../Blaze_Alamein_3D.html
@@ -117,5 +128,5 @@ python3 -B scripts/alamein/benchmarks/contact_cost.py --out ../contacts
 
 ## Next supervised batch
 
-1. P04 A04.1 · Verify body-frame relative wind and hub velocity from angular rate with still-air, crosswind and pure yaw controls. Keep P03 electrical and thermal assumptions explicit.
+1. P05 A05.1 · Inventory sensor frames, rates, clocks, ranges and noise. Keep acquisition, delivery and receipt timestamps separate. Start T05.1 with six stationary orientations, constant angular rate and free fall.
 2. Keep P00 and P01 platform hashes, sensor clients, camera timing and closed-loop tests open. Diagnose off-rate landing behaviour before broadening the profile.

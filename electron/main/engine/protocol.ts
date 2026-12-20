@@ -136,6 +136,10 @@ const terrain = z.strictObject({
 /** World Z-up ground plane, terrain or free space, with fixed obstacles.
  * Obstacle dimensions and hull points are local metres. Cylinders use local +Z. */
 export const EnvironmentSchema = z.strictObject({
+  airflow: z.strictObject({
+    profile: z.literal('alamein-v1'),
+    gustSeed: z.int().min(0).max(0xffffffff).optional(),
+  }).optional(),
   ground: z.strictObject(SurfaceSchema).nullable().optional(),
   terrain: terrain.nullable().optional(),
   obstacles: z.array(z.union([

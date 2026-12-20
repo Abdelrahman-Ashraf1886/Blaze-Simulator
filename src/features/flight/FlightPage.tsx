@@ -93,6 +93,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     const saved = readPref<unknown>(worldPref, navigator.userAgent.includes('Windows') ? 'forest' : null)
     return isTwinWorldId(saved) ? saved : undefined
   })
+  const [localAir, setLocalAir] = useState(false)
+  const [gustSeed, setGustSeed] = useState<number>()
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
   const localUnrealAvailable = windowsSitlAvailable
@@ -112,7 +114,12 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const terrainId = simulationDoc.environment?.terrain?.assetId
   const importedTerrain = useTerrainGrid(world?.terrain ? undefined : terrainId)
   const terrain = world?.terrain ?? importedTerrain
-  const payload = useMemo(() => enginePayload(simulationDoc, geo, components, assets, { terrain, spawnXYM: world?.spawnXYM }), [simulationDoc, geo, components, assets, terrain, world])
+  const payload = useMemo(() => enginePayload(simulationDoc, geo, components, assets, {
+    terrain, spawnXYM: world?.spawnXYM,
+    airflow: worldId === 'alamein' && localAir
+      ? { profile: 'alamein-v1', ...(gustSeed !== undefined && { gustSeed }) }
+      : undefined,
+  }), [simulationDoc, geo, components, assets, terrain, world, worldId, localAir, gustSeed])
   const landingWarning = useMemo(() => terrainLandingWarning(payload), [payload])
   const gate = useMemo(() => flightGate(payload, conditions), [payload, conditions])
   const engineBlock = engineState === 'connected' ? null : 'The engine is not connected.'
@@ -489,7 +496,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             sensorSources: sources, sensorMountOf: (partId) =>
               // Match the pose relative to the airframe origin used in mass-input.ts.
               new Vector3().setFromMatrixPosition(worldMatrix(doc, geo, partId)).toArray() }}
-          world={{ id: worldId, locked: running || startingSitl, onChange: (value) => {
+          world={{ id: worldId, locked: running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed, onChange: (value) => {
             const next = isTwinWorldId(value) ? value : undefined
             writePref(worldPref, next ?? null)
             setWorldId(next)

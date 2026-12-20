@@ -158,7 +158,7 @@ fn hover_fixture(enabled: bool, config: SimConfig) -> (Simulation, FlightLoop, f
     g.mpc_use_hte = u8::from(enabled) as f64;
     // Ground surface from environment/tests.rs:115-118. Start at the lower
     // slowdown altitude, above the estimator's in-air gate (hover_thrust.rs:187-191).
-    let env = Environment { ground: Some(Surface { friction: 0.5, restitution: 0.0 }), terrain: None, obstacles: vec![] };
+    let env = Environment { ground: Some(Surface { friction: 0.5, restitution: 0.0 }), obstacles: vec![], ..Environment::default() };
     let sim = Simulation::with_environment(&v, config, &env, [0.0, 0.0, g.mpc_land_alt2]).unwrap();
     let controller = FlightLoop::new(&v, flight, yaw_ratio, Gains::px4_v1_13_3(), g, 0, hover).unwrap();
     (sim, controller, predicted)
@@ -225,7 +225,7 @@ fn ground_fixture(mass: f64) -> (Simulation, FlightLoop, f64) {
     let yaw_ratio = p.yaw_ratio();
     let flight = Flight::new(&v, p, None, None).unwrap();
     // Same surface as the resting contact test, environment/tests.rs:115-118.
-    let env = Environment { ground: Some(Surface { friction: 0.5, restitution: 0.0 }), terrain: None, obstacles: vec![] };
+    let env = Environment { ground: Some(Surface { friction: 0.5, restitution: 0.0 }), obstacles: vec![], ..Environment::default() };
     let sim = Simulation::with_environment(&v, SimConfig::default(), &env, [0.0, 0.0, start]).unwrap();
     let controller = FlightLoop::new(&v, flight, yaw_ratio, Gains::px4_v1_13_3(),
         PositionGains::px4_v1_13_3(), 0, HoverThrustParams::default()).unwrap();

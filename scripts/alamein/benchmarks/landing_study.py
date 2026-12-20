@@ -79,7 +79,8 @@ def copy_sources(temp):
     shutil.copytree(ENGINE, workspace, ignore=shutil.ignore_patterns("target", ".git"))
     for fixture in ("src/domain/alamein-colliders.json", "database/reference/physics.v1.json",
                     "scripts/release/fixtures/self-check.json", "tests/fixtures/aero-cases.json",
-                    "tests/fixtures/propulsion-cases.json", "documentation/alamein/quad_x.yaml"):
+                    "tests/fixtures/propulsion-cases.json", "documentation/alamein/quad_x.yaml",
+                    "documentation/alamein/wind-field.yaml"):
         (temp / fixture).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / fixture, temp / fixture)
     lock = workspace / "Cargo.lock"

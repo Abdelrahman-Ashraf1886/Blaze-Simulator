@@ -1,0 +1,19 @@
+{
+  "profile": "alamein-v1",
+  "layersAglM": [[0, 0.70], [3, 0.85], [10, 1.0], [30, 1.0]],
+  "gustIntervalS": 1.5,
+  "gustFraction": 0.15,
+  "shelters": [
+    {
+      "floor": "alm-B1-346",
+      "centerM": [408.748974, 117.400143],
+      "halfExtentsM": [15.9, 19.125],
+      "yawRad": 1.029744259,
+      "roofM": 25.19,
+      "blendM": 3.0,
+      "insideFraction": 0.12,
+      "leeFraction": 0.55,
+      "leeLengthM": 24.0
+    }
+  ]
+}

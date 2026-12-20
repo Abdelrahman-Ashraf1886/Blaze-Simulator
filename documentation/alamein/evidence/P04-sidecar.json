@@ -1,0 +1,21 @@
+{
+  "before": {
+    "hallAddedThrustN": 0.006128830519074313,
+    "courtyardHash": "bc32ffb0fb604f5d",
+    "courtyardVelocityMps": [
+      -0.04018708859189914,
+      0.01455409617152937,
+      0.3915342264722317
+    ]
+  },
+  "after": {
+    "hallAddedThrustN": 0.13688986232790867,
+    "courtyardHash": "37ad1fde30862982",
+    "courtyardVelocityMps": [
+      -0.032136290307186045,
+      0.011634642686395223,
+      0.3915759692724762
+    ]
+  },
+  "seed43Hash": "275e4b0aeb21100a"
+}

@@ -2,6 +2,7 @@ import { CircleCheck } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
+import { NumberField } from '@/components/number-field'
 import { Checkbox } from '@/components/ui/checkbox'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
@@ -32,7 +33,11 @@ type SidePanelProps = {
   tab: FlightPanelTab
   onTabChange: (tab: FlightPanelTab) => void
   setup: ComponentProps<typeof FlightSetup>
-  world: { id?: TwinWorldId; locked: boolean; onChange: (value: string) => void }
+  world: {
+    id?: TwinWorldId; locked: boolean; onChange: (value: string) => void
+    localAir: boolean; setLocalAir: (value: boolean) => void
+    gustSeed?: number; setGustSeed: (value?: number) => void
+  }
   thrustFactor?: string
   autopilot: {
     sensors: AutopilotSensors
@@ -133,6 +138,22 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
               </Select>
             </div>
             {world.id && <p>{TWIN_WORLDS[world.id].description}</p>}
+            {world.id === 'alamein' && <fieldset disabled={world.locked} className="min-w-0 space-y-1">
+              <Checkbox checked={world.localAir} onChange={(e) => world.setLocalAir(e.currentTarget.checked)}>
+                Local airflow (experimental)
+              </Checkbox>
+              {world.localAir && <>
+                <p>Set Wind for shelter around Engineering. Enable Ground effect for raised surfaces. Applies to this session only.</p>
+                <NumberField<number | undefined> id="flight-local-gust-seed" key={world.gustSeed ?? 'off'}
+                  label="Extra gust seed" placeholder="Off" width={110} initial={String(world.gustSeed ?? '')}
+                  parse={(text) => {
+                    const raw = text.trim()
+                    if (!raw) return { ok: true, value: undefined }
+                    if (!/^\d+$/.test(raw) || Number(raw) > 0xffffffff) return { ok: false, message: 'Enter 0–4294967295 or leave blank.' }
+                    return { ok: true, value: Number(raw) }
+                  }} onCommit={world.setGustSeed} />
+              </>}
+            </fieldset>}
           </div>
           <FlightSetup {...setup} />
           {thrustFactor && <p className="text-label text-fg-muted" data-testid="thrust-factor">{thrustFactor}</p>}

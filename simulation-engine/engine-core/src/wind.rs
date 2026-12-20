@@ -202,6 +202,8 @@ impl Wind {
         Ok(Self { direction: Vector::new(-cos, sin, 0.0), mean, gust, turbulence })
     }
 
+    pub(crate) fn direction(&self) -> Vector { self.direction }
+
     /// Initial gust state at simulation time zero, if a gust is configured.
     pub fn gust_state(&self) -> Option<GustState> {
         self.gust.map(|gust| GustState { time_until_start_s: gust.start_s.max(0.0), distance_m: 0.0 })

@@ -533,6 +533,34 @@ describe('a real engine', () => {
     })
   })
 
+  it('propagates the optional Alamein field through the live session without changing the next flight', async () => {
+    const { doc, geo, components } = catalogueAssembly()
+    const { environment, spawnXYM } = TWIN_WORLDS.alamein
+    const flight = { ...conditions, groundEffect: true, wind: {
+      kind: 'wind', fromDeg: 31, mean: { kind: 'constant', speedMps: 6 }, gust: { kind: 'none' },
+    } } as const
+    const run = async (gustSeed?: number) => {
+      const airflow = gustSeed === undefined ? undefined : { profile: 'alamein-v1' as const, gustSeed }
+      const payload = enginePayload({ ...doc, environment, flight }, geo, components, {}, { spawnXYM, airflow })
+      const gate = flightGate(payload, flight)
+      if (!gate.ok) throw new Error(JSON.stringify(gate.blockers))
+      const start = await flightStart(sup, { ...gate.input, controller: { mode: 'position' } })
+      if (!start.ok) throw new Error(start.error.message)
+      const step = await flightStep(sup, { steps: 1, setpoint: { command: { type: 'takeoff' } } })
+      if (!step.ok) throw new Error(step.error.message)
+      const loads = step.data.diagnostic.loads
+      expect(loads.windInvalid).toBe(false)
+      expect(loads.groundEffectStatus).toHaveLength(4)
+      return Math.hypot(...loads.windComWorldMps)
+    }
+    const local = await run(42)
+    expect(local).toBeGreaterThan(0)
+    expect(local).toBeLessThan(6)
+    expect(await run(42)).toBe(local)
+    expect(await run(43)).not.toBe(local)
+    expect(await run()).toBeCloseTo(6, 10)
+  })
+
   it('starts the catalogue quad grounded on a 45-degree slope and rejects penetration', async () => {
     const { doc, geo, components } = catalogueAssembly()
     doc.environment = { ground: { friction: null, restitution: null }, terrain, obstacles: [] }

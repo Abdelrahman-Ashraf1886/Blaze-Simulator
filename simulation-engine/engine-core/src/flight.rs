@@ -27,6 +27,8 @@
 //! Throttles are given in the order of `VehicleDefinition.motors`.
 //! With optional wind, sample mean, gust and turbulence at the CoM's height above
 //! ground or terrain. Where there is no ground below the sample, use world z.
+//! The opt-in spatial field scales local wind and adds a smooth gust train.
+//! Only rotor gain uses the fixed obstacle surfaces, never wind shear AGL.
 //! Use the start-of-step gust distance for all samples, then advance it with
 //! the CoM speed relative to the mean air (`wind.rs:252-265`).
 //!
@@ -231,13 +233,17 @@ impl WindFlags {
 
     fn sample_with_turbulence(
         &mut self, wind: &Wind, height: f64, gust_distance: Option<f64>,
-        turbulence: Option<(DrydenState, Parameters)>,
+        turbulence: Option<(DrydenState, Parameters)>, factors: (f64, f64),
     ) -> Option<(Vector, Option<Vector>)> {
-        let base = self.sample(wind, height, gust_distance)?;
+        let base = self.sample(wind, height, gust_distance)? * factors.1;
+        if !base.is_finite() {
+            self.invalid = true;
+            return None;
+        }
         let Some((state, parameters)) = turbulence else { return Some((base, None)) };
         self.turbulence_below_range |= parameters.below_range;
         self.turbulence_above_range |= parameters.above_range;
-        let turbulent_velocity = wind.turbulence_velocity(state, parameters);
+        let turbulent_velocity = wind.turbulence_velocity(state, parameters) * factors.0;
         let total = base + turbulent_velocity;
         if !total.is_finite() {
             self.invalid = true;
@@ -517,10 +523,11 @@ impl Flight {
         let [x, y, z] = s.com_m;
         let height = z - sim.height_below(x, y).unwrap_or(0.0);
         let parameters = wind.turbulence_parameters(height);
-        let sample = flags.sample_with_turbulence(wind, height, gust_distance, self.turbulence.zip(parameters))
+        let factors = sim.airflow().map_or((1.0, 1.0), |field| field.factors(vec(s.com_m), height, s.time_s, wind.direction()));
+        let sample = flags.sample_with_turbulence(wind, height, gust_distance, self.turbulence.zip(parameters), factors)
             .unwrap_or((Vector::ZERO, None));
         let airspeed = if self.gust.is_some() || self.turbulence.is_some() {
-            flags.sample(wind, height, None).map(|mean| (vec(s.linear_velocity_mps) - mean).length())
+            flags.sample(wind, height, None).map(|mean| (vec(s.linear_velocity_mps) - mean * factors.0).length())
         } else {
             None
         };
@@ -565,13 +572,16 @@ impl Flight {
                     return thrust;
                 }
                 let hub = vec(s.com_m) + attitude * motor.arm;
-                let Some(ground) = sim.height_below(hub.x, hub.y) else { return thrust };
-                let height = hub.z - ground;
+                let terrain = sim.height_below(hub.x, hub.y);
+                let field = sim.airflow();
+                if terrain.is_none() && field.is_none() { return thrust; }
+                let height = hub.z - terrain.unwrap_or(0.0);
                 let mut air_velocity = vec(s.linear_velocity_mps) + attitude * omega_body.cross(motor.arm);
                 if let Some(wind) = &self.wind {
                     // Hubs share the step's filter state, scaled at each local AGL.
                     let turbulence = turbulence_start.zip(wind.turbulence_parameters(height));
-                    let Some((sample, _)) = wind_flags.sample_with_turbulence(wind, height, gust_distance, turbulence) else {
+                    let factors = field.map_or((1.0, 1.0), |f| f.factors(hub, height, s.time_s, wind.direction()));
+                    let Some((sample, _)) = wind_flags.sample_with_turbulence(wind, height, gust_distance, turbulence, factors) else {
                         ground_status[i] = RotorGroundEffect::InvalidWind;
                         return thrust;
                     };
@@ -582,8 +592,13 @@ impl Flight {
                     horizontal_airspeed_m_s: air_velocity.x.hypot(air_velocity.y),
                     thrust_n: thrust, air_density_kg_m3: rho,
                 };
-                let effect = match ground_effect::thrust_ratio(&input) {
-                    Ok(effect) => effect,
+                let result = match sim.rotor_footprint(hub, input.radius_m) {
+                    Some(disc) => disc.effect(&input),
+                    None => ground_effect::thrust_ratio(&input).map(Some),
+                };
+                let effect = match result {
+                    Ok(Some(effect)) => effect,
+                    Ok(None) => return thrust,
                     Err(error) => {
                         ground_status[i] = RotorGroundEffect::InvalidInput(error);
                         return thrust;

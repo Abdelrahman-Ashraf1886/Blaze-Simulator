@@ -838,3 +838,5 @@ fn ground_effect_skips_inverted_rotors_and_free_space() {
         assert_eq!(f.loads().thrust_body_n, arr(free_air.force_body_n));
     }
 }
+
+mod p04;

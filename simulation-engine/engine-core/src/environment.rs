@@ -47,6 +47,9 @@
 //!   bounce (64.7 mm), and they make a contact step 1.6× to 2.9× slower (a
 //!   120 000-step resting run: 2.7 s and 4.8 s against 1.7 s). Not applied.
 
+mod rotor_surface;
+pub use rotor_surface::RotorFootprint;
+use crate::airflow::Airflow;
 use crate::sim::{ALLOWED_LINEAR_ERROR_M, START_PENETRATION_TOLERANCE_M};
 use rapier3d_f64::math::{Pose, Rotation, Vector};
 
@@ -106,6 +109,7 @@ pub struct Terrain {
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Environment {
+    pub airflow: Option<Airflow>,
     pub ground: Option<Surface>,
     pub terrain: Option<Terrain>,
     pub obstacles: Vec<Obstacle>,
@@ -391,7 +395,14 @@ impl Environment {
         let Value::Object(root) = value else {
             return Err(vec![err("environment", "must be an object with ground or terrain, and obstacles")]);
         };
-        unknown_keys(root, "environment", &["ground", "terrain", "obstacles"], &mut errors);
+        unknown_keys(root, "environment", &["ground", "terrain", "obstacles", "airflow"], &mut errors);
+        let airflow = root.get("airflow").and_then(|v| match serde_json::from_value(v.clone()) {
+            Ok(field) => Some(field),
+            Err(e) => {
+                errors.push(err("environment.airflow", e.to_string()));
+                None
+            }
+        });
         let terrain = match root.get("terrain") {
             None | Some(Value::Null) => None,
             Some(Value::Object(t)) => {
@@ -460,7 +471,7 @@ impl Environment {
             Some(_) => errors.push(err("environment.obstacles", "must be an array")),
         }
         if errors.is_empty() {
-            Ok(Environment { ground, terrain, obstacles })
+            Ok(Environment { ground, terrain, obstacles, airflow })
         } else {
             Err(errors)
         }
@@ -625,6 +636,8 @@ fn new_open_contact(sample: &StepSample, motion: &BodyStep, start_s: f64) -> Ope
 
 /// The environment inserted into a world, and the running contact log.
 pub struct Placed {
+    pub(crate) airflow: Option<Airflow>,
+    rotor_surfaces: Option<rotor_surface::SurfaceIndex>,
     /// Environment colliders in insertion order (a few; looked up linearly).
     /// The ground entry also retains the terrain grid when present.
     objects: Vec<(ColliderHandle, Object, Option<Terrain>)>,
@@ -768,7 +781,10 @@ impl Placed {
             let h = world.colliders.insert_with_parent(with(o.shape.collider(), &o.surface), body, &mut world.bodies);
             objects.push((h, Object::Obstacle(o.id.clone()), None));
         }
+        let rotor_surfaces = env.airflow.map(|_| rotor_surface::index(world, &objects));
         Placed {
+            airflow: env.airflow,
+            rotor_surfaces,
             objects,
             part_ids,
             open: BTreeMap::new(),

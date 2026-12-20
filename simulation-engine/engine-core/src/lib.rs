@@ -11,6 +11,7 @@
 //! contain real, tested models, never as empty stubs.
 
 pub mod aero;
+pub mod airflow;
 pub mod thrust_model;
 pub mod ground_effect;
 pub mod closed_loop;

@@ -682,3 +682,31 @@ fn landing_on_campus_surfaces() {
         assert!((tilt - slope_deg).abs() < 0.1);
     }
 }
+
+#[test]
+fn p04_v8_hall_stair_and_roof() {
+    use engine_core::airflow::{Airflow, Profile};
+    let mut env = campus();
+    env.airflow = Some(Airflow { profile: Profile::AlameinV1, gust_seed: None });
+    let v = vehicle(vec![body()]);
+    let sim = Simulation::with_environment(&v, ZERO_G, &env, [404.33161, 115.38783, 1.0]).unwrap();
+    let query = |x, y, z| sim.rotor_footprint(Vector::new(x, y, z), 0.10).unwrap();
+    for (label, x, y, z, top) in [
+        ("hall", 404.33161, 115.38783, 1.0, 0.787),
+        ("step319", 428.986694, 105.240094, 1.0, 0.23),
+        ("step320", 428.678114, 105.425508, 1.0, 0.37),
+        ("roof415", 416.848836, 111.949938, 26.0, 25.19),
+    ] {
+        assert_eq!(sim.height_below(x, y), Some(0.0));
+        let disc = query(x, y, z);
+        let h = disc.hub_m.unwrap();
+        assert!((h - (z - top)).abs() < 0.005, "{label}: {h}");
+        assert!(disc.disc_m.iter().all(|d| (d.unwrap() - h).abs() < 0.005));
+        println!("P04_SURFACE,{label},{x},{y},{z},{top},{h}");
+    }
+    // Midpoint of adjacent V8 treads, below the aircraft and before step 1.
+    let disc = query(428.832404, 105.332801, 1.0);
+    for expected in [0.63, 0.77] {
+        assert_eq!(disc.disc_m.iter().filter(|d| (d.unwrap() - expected).abs() < 0.005).count(), 16);
+    }
+}

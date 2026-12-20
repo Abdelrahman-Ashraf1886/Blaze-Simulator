@@ -1,8 +1,9 @@
 // ESP32 Arduino bench sketch. Only a serial link to the simulator.
 // No propellers, actuators, ESCs or propulsion power connected.
 #include "probe.h"
+#include "blaze_aux.h"
 
-BzSession session = {};
+BzReceiver receiver = {};
 uint8_t request[BZ_SIZE], response[BZ_SIZE];
 size_t received = 0;
 uint32_t lastByte = 0;
@@ -13,7 +14,7 @@ void setup() {
 
 void loop() {
     if ((uint32_t)(millis() - lastByte) > 100) {
-        session.ready = false;
+        receiver.session.ready = false;
         received = 0;
     }
     while (Serial.available()) {
@@ -24,7 +25,7 @@ void loop() {
         request[received++] = (uint8_t)byteValue;
         if (received == BZ_SIZE) {
             received = 0;
-            if (bz_reply(&session, true, probe, request, response))
+            if (bz_receive(&receiver, true, probe, request, response) == 1)
                 Serial.write(response, BZ_SIZE);
         }
     }

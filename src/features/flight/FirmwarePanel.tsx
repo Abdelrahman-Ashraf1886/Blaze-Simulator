@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { firmware, planBench, type BenchModel, type BenchStatus, type Profile, type Stack } from '../../../electron/ipc/firmware'
 import { Section } from '@/components/section'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { getApi, unwrap } from '@/services/api'
@@ -19,6 +20,7 @@ export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Pr
   const [busy, wait] = useState(false)
   const stack = firmware[profile.stack]
   const hardware = profile.mode === 'HITL'
+  const custom = profile.stack === 'custom' || profile.stack === 'esp32'
   const plan = planBench(profile, model)
   const show = useCallback((state: BenchStatus) => {
     onActive(state.running)
@@ -58,20 +60,29 @@ export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Pr
       <label className="grid gap-1">Flight stack
         <Select value={profile.stack} onChange={(e) => {
           const stack = e.target.value as Stack
-          update({ stack, port: hardware ? '' : firmware[stack].port, board: '' })
+          update({ stack, port: hardware ? '' : firmware[stack].port, board: '', build: '', auxiliary: false })
         }}>
           {Object.entries(firmware).map(([key, item]) => <option key={key} value={key}>{item.name}</option>)}
         </Select>
       </label>
       <label className="grid gap-1">Mode
-        <Select value={profile.mode} onChange={() => update({ mode: hardware ? 'SITL' : 'HITL', port: hardware ? stack.port : '' })}>
+        <Select value={profile.mode} onChange={() => update({ mode: hardware ? 'SITL' : 'HITL', port: hardware ? stack.port : '', auxiliary: false, board: '', build: '' })}>
           <option>SITL</option><option>HITL</option>
         </Select>
       </label>
-      {hardware && <label className="col-span-2 grid gap-1">Target board
+      {(hardware || custom) && <label className="col-span-2 grid gap-1">Target board{!hardware && ' (optional host profile)'}
         <input className="h-7 rounded-sm border border-field-line bg-chrome px-2 text-fg" maxLength={80}
           placeholder="Board and revision" value={profile.board} onChange={(e) => update({ board: e.target.value })} />
       </label>}
+      {!hardware && (custom || profile.stack === 'px4') && <label className="col-span-2 grid gap-1">Firmware build (optional)
+        <input className="h-7 rounded-sm border border-field-line bg-chrome px-2 text-fg" maxLength={80}
+          placeholder="Version or commit" value={profile.build ?? ''} onChange={(e) => update({ build: e.target.value })} />
+      </label>}
+      {custom && !hardware && <div className="col-span-2">
+        <Checkbox checked={profile.auxiliary ?? false} onChange={(e) => update({ auxiliary: e.target.checked })}>
+          Include slow sensors (requires Blaze Aux)
+        </Checkbox>
+      </div>}
       <label className="col-span-2 flex items-center justify-between gap-2">
         {hardware ? stack.bench : stack.transport + ' · 127.0.0.1'}
         <input className="num h-7 w-28 rounded-sm border border-field-line bg-chrome px-2 text-fg"
@@ -82,13 +93,13 @@ export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Pr
     </fieldset>
     <div className="my-2 space-y-1 border-y border-line py-2">
       <p className="text-fg">{stack.version} · {hardware ? 'Bench pending' : stack.clock}</p>
-      {!hardware && <><p>{stack.input}</p><p>{stack.output}</p></>}
+      {!hardware && <><p>{profile.auxiliary ? 'P05 IMU, range and enabled slow sensors' : stack.input}</p><p>{stack.output}</p></>}
       {typeof plan === 'string' ? <p className="text-warn">{plan}</p> :
         <><p className="num text-ok">Motor channels · {plan.motorChannels.join(' / ')}</p>
           <p>Start the listener, then connect your host build. This runs headless.</p></>}
     </div>
     {!active && <Button size="sm" variant="primary" disabled={busy || blocked || typeof plan === 'string'}
       onClick={() => void start()}>Start listener</Button>}
-    {message && <p role="status" className="mt-2 break-words">{message}</p>}
+    {message && (active || (!message.startsWith('Waiting for') && !message.startsWith('Starting local') && !message.startsWith('PX4 simulation connected'))) && <p role="status" className="mt-2 break-words">{message}</p>}
   </Section>
 }

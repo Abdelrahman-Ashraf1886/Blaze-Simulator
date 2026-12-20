@@ -2,6 +2,7 @@
 #include "driver/uart.h"
 #include "esp_timer.h"
 #include "probe.h"
+#include "blaze_aux.h"
 
 void app_main(void) {
     const uart_port_t link = UART_NUM_1;
@@ -18,7 +19,7 @@ void app_main(void) {
     ESP_ERROR_CHECK(uart_set_pin(link, 17, 16, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
     ESP_ERROR_CHECK(uart_set_rx_full_threshold(link, BZ_SIZE));
     ESP_ERROR_CHECK(uart_set_rx_timeout(link, 2));
-    BzSession session = {0};
+    BzReceiver receiver = {0};
     uint8_t rx[BZ_SIZE], tx[BZ_SIZE];
     size_t received = 0;
     int64_t last = 0;
@@ -27,7 +28,7 @@ void app_main(void) {
         int n = uart_read_bytes(link, chunk, BZ_SIZE - received, pdMS_TO_TICKS(100));
         int64_t now = esp_timer_get_time();
         if (n <= 0 || now - last >= 100000) {
-            session.ready = false;
+            receiver.session.ready = false;
             received = 0;
         }
         last = now;
@@ -36,9 +37,9 @@ void app_main(void) {
             rx[received++] = chunk[i];
             if (received < BZ_SIZE) continue;
             received = 0;
-            if (bz_reply(&session, true, probe, rx, tx)
+            if (bz_receive(&receiver, true, probe, rx, tx) == 1
                 && uart_write_bytes(link, tx, BZ_SIZE) != BZ_SIZE) {
-                session.ready = false;
+                receiver.session.ready = false;
             }
         }
     }

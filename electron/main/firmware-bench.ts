@@ -1,13 +1,15 @@
 import { spawn, type ChildProcess } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { planBench, type BenchStatus } from '../ipc/firmware'
+import { benchRecord, planBench, type BenchStatus } from '../ipc/firmware'
 import { MAX_ASSET_BYTES } from '../ipc/contract'
 
 const request = z.strictObject({
   stack: z.enum(['px4', 'esp32', 'custom']), mode: z.literal('SITL'),
+  auxiliary: z.boolean().optional(), build: z.string().max(80).optional(),
   port: z.string().max(5), board: z.string().max(80),
 })
 
@@ -16,7 +18,7 @@ export class FirmwareBench {
   private message = 'Idle'
   private closed = Promise.resolve()
 
-  constructor(private binary: () => string) {}
+  constructor(private binary: () => string, private history?: string) {}
 
   status(): BenchStatus {
     return { running: Boolean(this.child), message: this.message }
@@ -37,7 +39,13 @@ export class FirmwareBench {
     const cleanup = () => rmSync(dir, { recursive: true, force: true, maxRetries: 2 })
     try {
       writeFileSync(file, JSON.stringify({ ...model, motorChannels: plan.motorChannels, sensorSuite: plan.sensorSuite }))
-      const child = spawn(this.binary(), ['--autopilot', plan.adapter, plan.endpoint, file, ...(plan.adapter === 'px4-sitl' ? ['--pace-px4'] : [])],
+      const record = benchRecord(selection, model, plan)
+      const manifest = this.history && join(this.history, randomUUID() + '.json')
+      if (manifest && this.history) {
+        mkdirSync(this.history, { recursive: true })
+        writeFileSync(manifest, JSON.stringify(record, null, 2), { flag: 'wx', mode: 0o600 })
+      }
+      const child = spawn(this.binary(), ['--autopilot', plan.adapter, plan.endpoint, file, ...(plan.adapter === 'px4-sitl' ? ['--pace-px4'] : plan.auxiliary ? ['--aux-sensors'] : [])],
         { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
       this.child = child
       this.message = 'Starting local listener…'
@@ -53,6 +61,12 @@ export class FirmwareBench {
           if (signal || child.killed) this.message = 'Stopped'
           else if (code === 0) this.message = 'Session complete'
           else this.message = log.trim() || this.message
+          if (manifest) {
+            try {
+              writeFileSync(manifest, JSON.stringify({ ...record, state: 'closed', code, signal,
+                ended: new Date().toISOString() }, null, 2))
+            } catch (error) { console.error('Bench record update failed', error) }
+          }
           try { cleanup() } catch (error) { console.error('Bench file cleanup failed', error) }
           resolve()
         })

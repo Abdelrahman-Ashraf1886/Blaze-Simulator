@@ -36,6 +36,7 @@ const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.js
   ardupilot-hitl UDP listen address for Simulation on Hardware JSON firmware
   ardupilot-params MODEL.json  Print the matching ArduPilot parameter file
   Add --sensor-profile-applied to ArduPilot runs after loading the parameter file.
+  Add --aux-sensors for the negotiated custom v1 slow sensor extension.
   Add --pace-px4 to limit PX4 SITL to at most four times real time.
   Add --emit-trace for SITL evaluation on stdout (separate from sensor output).
   Add --emit-sensors to mirror P05 px4-sitl measurements to stdout as NDJSON.
@@ -500,9 +501,13 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     let mut emit_trace = false;
     let mut pace_px4 = false;
     let mut isolated_bench = false;
+    let mut auxiliary = false;
     args.retain(|arg| {
         if arg == "--sensor-profile-applied" {
             profile_applied = true;
+            false
+        } else if arg == "--aux-sensors" {
+            auxiliary = true;
             false
         } else if arg == "--isolated-bench" {
             isolated_bench = true;
@@ -546,8 +551,11 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     if emit_trace && (emit_sensors || !matches!(mode, "px4-sitl" | "ardupilot-sitl")) {
         return Err("--emit-trace requires SITL without --emit-sensors".into());
     }
-    if model.gnss_outage_ms.is_some() && !matches!(mode, "px4-sitl" | "sensor-stream") {
-        return Err("GNSS scenarios require px4-sitl or sensor-stream".into());
+    if auxiliary && !matches!(mode, "custom-sitl" | "custom-hitl") {
+        return Err("--aux-sensors requires a custom adapter".into());
+    }
+    if model.gnss_outage_ms.is_some() && !auxiliary && !matches!(mode, "px4-sitl" | "sensor-stream") {
+        return Err("GNSS scenarios require px4-sitl, sensor-stream or --aux-sensors".into());
     }
     if isolated_bench != (mode == "custom-hitl") {
         return Err("--isolated-bench is required exclusively for custom-hitl".into());
@@ -556,7 +564,7 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
         if unreal_view || emit_sensors || profile_applied {
             return Err("custom firmware v1 requires a headless session without extra streams".into());
         }
-        return custom::run(Plant::new(model)?, endpoint, isolated_bench);
+        return custom::run(Plant::new(model)?, endpoint, isolated_bench, auxiliary);
     }
     let has_sensor_profile = model.sensor_profile.is_some();
     let mut model = model;

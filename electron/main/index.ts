@@ -93,7 +93,7 @@ let mainWindow: BrowserWindow | null = null
 let twinReceiver: ReturnType<typeof startTwinReceiver> | undefined
 let restartRequested = false
 const localUnreal = new LocalUnrealView(join(app.getPath('userData'), 'unreal'))
-const bench = new FirmwareBench(engineBinaryPath)
+const bench = new FirmwareBench(engineBinaryPath, join(app.getPath('userData'), 'firmware-bench'))
 app.on('render-process-gone', () => void bench.stop())
 let launchingSitl = false
 const sitl = new WindowsSitl(join(app.getPath('userData'), 'sitl'), engineBinaryPath)

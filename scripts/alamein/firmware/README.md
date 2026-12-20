@@ -63,6 +63,32 @@ All messages are 44 bytes, little-endian, with no native-struct padding. Floats 
 
 The engine permits one outstanding request. After H/R, it advances four 1 ms steps at zero command to initialize the collision queries. It starts the pacing clock with the first IMU sample. TCP waits for each reply with a two-second response budget. Serial uses a monotonic 250 Hz schedule. Disconnect, invalid flags, out-of-range values, wrong tick/session, CRC errors or an expired response end the simulation. No automatic reconnect or hardware fallback occurs.
 
+## Optional auxiliary sensor batches
+
+The original IMU-only mode is the default. The desktop **Include slow sensors** option and CLI `--aux-sensors` request the extension. Use [blaze_aux.h](BlazeBench/blaze_aux.h) with the C99 or C++ API. The example in [host_aux.c](host_aux.c) observes the readings without commanding thrust. The Arduino and ESP-IDF probes accept either mode. Only enable the additional traffic on a link whose timing has been qualified separately.
+
+- H and R bit 1 select the extension. A legacy receiver rejects it. The simulator checks an exact echo instead of silently changing modes. Frame size, little-endian layout, CRC and motor response are unchanged.
+- One update contains zero or more auxiliary frames, then I. Only I requires a motor reply. The low four bits of I declare exactly which measurements preceded it. A missing, duplicate, future, cross-session or corrupt frame aborts the exchange. Check the return from `bz_receive` and send the output buffer only on 1.
+- The timestamp on an auxiliary frame is acquisition time in milliseconds. The following IMU time is delivery time. Read the receiver inside the callback. A zero timestamp means the instrument has never reported. Compute age from the timestamps. A no-fix event clears the old position, and a dropped event leaves the old timestamp unchanged.
+- The low flag byte is validity. The high byte is the satellite count on G and zero elsewhere. Unused floats are zero. Measurements are simulated P05 outputs. The GNSS coordinates are local ENU relative to the map origin.
+
+| Frame | I mask | Values in order |
+|---|---|---|
+| C | 1 | Body FLU magnetic field, µT, three components |
+| P | 2 | Pressure in Pa, altitude in metres |
+| D | 4 | Distance, lower and upper limits in metres |
+| G | 8 | ENU position in metres and velocity in m/s |
+
+```sh
+python3 -B scripts/alamein/benchmarks/aux_sensors.py
+cc -std=c99 scripts/alamein/firmware/host_aux.c -o ../aux
+simulation-engine/target/app/drone-engine --autopilot custom-sitl 127.0.0.1:4570 ../courtyard.json --aux-sensors
+# Second terminal
+python3 -B scripts/alamein/firmware/connect.py ../aux --port 4570
+```
+
+The Linux C run matched 250 IMUs and 108 auxiliary events against the independent sensor stream over one simulated second, including GNSS loss and recovery. Missing, repeated and corrupt compass packets each caused rejection. The PTY test exercises both sketch modes. It makes no claim about a physical UART.
+
 ## Other stacks
 
 [Native packet helpers](native_packets.py) exercise an offline Betaflight FDM/normalized motor profile and the INAV MSPv2 IMU / no-fix profile. The caller must supply each target's axis convention. No UDP sender, serial MSP device or upstream firmware is used by these tests. The Betaflight profile assumes virtual GPS disabled. The INAV decoder exposes signed control axes, not four motor outputs. Run the fixtures separately with `python3 -B scripts/alamein/firmware/test_native_packets.py -v`.
@@ -89,4 +115,4 @@ idf.py set-target esp32
 idf.py build
 ```
 
-The tested target produced a 182704-byte application image. This dedicated example reserves UART1 for the binary bench link, with TX 17 and RX 16 on the selected ESP32 configuration. It keeps the console separate and provides no physical motor driver. Pin availability varies by module. A different board needs its own transport, resource review, isolation and timing qualification. No hardware has been flashed.
+The tested target produced a 183344-byte application image. This dedicated example reserves UART1 for the binary bench link, with TX 17 and RX 16 on the selected ESP32 configuration. It keeps the console separate and provides no physical motor driver. Pin availability varies by module. A different board needs its own transport, resource review, isolation and timing qualification. No hardware has been flashed.

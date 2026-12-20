@@ -44,7 +44,7 @@ fn frame(kind: u8, session: u64, tick: u32, values: [f32; 6], flags: u16) -> Fra
     buf
 }
 
-fn exchange(link: &mut (impl Read + Write), request: &Frame, deadline: Instant) -> Result<Frame> {
+fn exchange(link: &mut (impl Read + Write), request: &[u8], deadline: Instant) -> Result<Frame> {
     if Instant::now() >= deadline {
         return Err("custom firmware request overdue".into());
     }
@@ -93,9 +93,48 @@ fn command(reply: &Frame, session: u64, tick: u32, channels: &[usize]) -> Result
     }
 }
 
-fn handshake(link: &mut (impl Read + Write), hardware: bool) -> Result<u64> {
+// A negotiated batch carries each slow acquisition immediately before its IMU.
+fn append_auxiliary(plant: &Plant, session: u64, batch: &mut Vec<u8>) -> Result<u16> {
+    let mut mask = 0;
+    for event in &plant.events {
+        let mut values = [0.; 6];
+        let (kind, bit, status) = match event.reading {
+            Reading::Imu { .. } => continue,
+            Reading::Mag { field_ut } => {
+                values[..3].copy_from_slice(&field_ut);
+                (b'C', 1, 1)
+            }
+            Reading::Baro { pressure_pa, altitude_m } => {
+                values[0] = pressure_pa;
+                values[1] = altitude_m;
+                (b'P', 2, 1)
+            }
+            Reading::Range { distance_m, limits_m } => {
+                values[0] = distance_m.unwrap_or(0.);
+                values[1..3].copy_from_slice(&limits_m);
+                (b'D', 4, u16::from(distance_m.is_some()))
+            }
+            Reading::Gnss { satellites, fix } => {
+                if let Some(f) = fix {
+                    values[..3].copy_from_slice(&f.position_enu_m);
+                    values[3..].copy_from_slice(&f.velocity_enu_mps);
+                }
+                (b'G', 8, u16::from(fix.is_some()) | (u16::from(satellites) << 8))
+            }
+        };
+        let values = values.map(|x| x as f32);
+        if mask & bit != 0 || !values.iter().all(|x| x.is_finite()) {
+            return Err("bad auxiliary acquisition".into());
+        }
+        mask |= bit;
+        batch.extend(frame(kind, session, event.sample_ms.try_into()?, values, status));
+    }
+    Ok(mask)
+}
+
+fn handshake(link: &mut (impl Read + Write), hardware: bool, auxiliary: bool) -> Result<u64> {
     let session = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos() as u64;
-    let mode = u16::from(hardware);
+    let mode = u16::from(hardware) | (u16::from(auxiliary) << 1);
     let hello = frame(b'H', session, 0, [0.; 6], mode);
     let ready = exchange(link, &hello, Instant::now() + SOFTWARE_TIMEOUT)?;
     if ready != frame(b'R', session, 0, [0.; 6], mode | ISOLATED) {
@@ -109,6 +148,7 @@ fn drive(
     mut link: impl Read + Write,
     hardware: bool,
     session: u64,
+    auxiliary: bool,
 ) -> Result<()> {
     // Prime Rapier's query structures at zero command. Start the wall clock
     // with the first measurement. No board command advances this initial step.
@@ -116,6 +156,7 @@ fn drive(
     let mut tick = STEP_MS;
     let mut start = Instant::now();
     let mut worst = Duration::ZERO;
+    let mut batch = Vec::with_capacity(5 * 44);
     loop {
         let deadline = if hardware {
             start + PERIOD
@@ -141,7 +182,10 @@ fn drive(
             return Err("invalid IMU sample".into());
         }
         let now = Instant::now();
-        let reply = exchange(&mut link, &frame(b'I', session, tick, values, 0), deadline)?;
+        batch.clear();
+        let mask = if auxiliary { append_auxiliary(&plant, session, &mut batch)? } else { 0 };
+        batch.extend(frame(b'I', session, tick, values, mask));
+        let reply = exchange(&mut link, &batch, deadline)?;
         worst = worst.max(now.elapsed());
         let Some(duties) = command(&reply, session, tick, &plant.channels)? else {
             eprintln!("Custom simulation stopped at {tick} ms, maximum round trip {worst:?}");
@@ -161,7 +205,7 @@ fn drive(
     }
 }
 
-pub(super) fn run(plant: Plant, endpoint: &str, hardware: bool) -> Result<()> {
+pub(super) fn run(plant: Plant, endpoint: &str, hardware: bool, auxiliary: bool) -> Result<()> {
     if plant.suite.is_none() || !plant.sensors.imu || plant.channels.len() != 4 {
         return Err("custom v1 needs sensorSuite, IMU and four virtual motors".into());
     }
@@ -174,9 +218,9 @@ pub(super) fn run(plant: Plant, endpoint: &str, hardware: bool) -> Result<()> {
         // Give boards that reset on open time to boot before sending HELLO.
         sleep(Duration::from_secs(2));
         port.clear(serialport::ClearBuffer::All)?;
-        let session = handshake(&mut port, true)?;
+        let session = handshake(&mut port, true, auxiliary)?;
         port.set_timeout(PERIOD)?;
-        drive(plant, port, true, session)
+        drive(plant, port, true, session, auxiliary)
     } else {
         let address: SocketAddr = endpoint.parse()?;
         if !address.ip().is_loopback() {
@@ -188,8 +232,8 @@ pub(super) fn run(plant: Plant, endpoint: &str, hardware: bool) -> Result<()> {
         link.set_nodelay(true)?;
         link.set_read_timeout(Some(SOFTWARE_TIMEOUT))?;
         link.set_write_timeout(Some(SOFTWARE_TIMEOUT))?;
-        let session = handshake(&mut link, false)?;
-        drive(plant, link, false, session)
+        let session = handshake(&mut link, false, auxiliary)?;
+        drive(plant, link, false, session, auxiliary)
     }
 }
 

@@ -15,7 +15,7 @@ export const firmware = {
 } as const
 
 export type Stack = keyof typeof firmware
-export type Profile = { stack: Stack; mode: 'SITL' | 'HITL'; board: string; port: string }
+export type Profile = { stack: Stack; mode: 'SITL' | 'HITL'; board: string; port: string; auxiliary?: boolean; build?: string }
 export type BenchStatus = { running: boolean; message: string }
 export type Motor = { position: readonly number[]; spin: string }
 export type BenchModel = {
@@ -47,6 +47,7 @@ export function planBench(profile: Profile, model?: BenchModel) {
   if (stack === 'ardupilot') return 'Use Start SITL on the Windows flight toolbar. Its runtime manages the JSON port.'
   if (mode !== 'SITL' || !['px4', 'esp32', 'custom'].includes(stack)) return 'Unsupported controller.'
   if (!/^[1-9]\d{3,4}$/.test(port) || +port < 1024 || +port > 65535) return 'Enter a TCP port from 1024 to 65535.'
+  if (profile.auxiliary && stack === 'px4') return 'PX4 uses the MAVLink sensor suite.'
   if (!model) return 'Resolve flight setup warnings first.'
   if (model.twinWorldId !== 'alamein') return 'Select Alamein under Setup to use P05 sensors.'
   const sensors = model.sensorProfile
@@ -56,6 +57,26 @@ export function planBench(profile: Profile, model?: BenchModel) {
   }
   const motorChannels = quadChannels(model.vehicleLoad.vehicle.motors)
   if (!motorChannels) return 'Quad X required. Front right and rear left spin CCW. The other two spin CW.'
-  return { adapter: stack === 'px4' ? 'px4-sitl' : 'custom-sitl', endpoint: '127.0.0.1:' + port,
+  const auxiliary = Boolean(profile.auxiliary)
+  return { auxiliary, adapter: stack === 'px4' ? 'px4-sitl' : 'custom-sitl', endpoint: '127.0.0.1:' + port,
     motorChannels, sensorSuite: { mode: stack === 'px4' ? 'reference' : 'calibrated', seed: 42 } }
+}
+
+
+export function benchRecord(profile: Profile, model: BenchModel, plan: Exclude<ReturnType<typeof planBench>, string>) {
+  const spec = firmware[profile.stack]
+  const px4 = profile.stack === 'px4'
+  const full = px4 || plan.auxiliary
+  const requested = model.sensorProfile
+  return {
+    created: new Date().toISOString(), stack: profile.stack, mode: profile.mode,
+    target: profile.board.trim() || 'Host', declaredBuild: profile.build?.trim() || null,
+    referenceVersion: spec.version, endpoint: plan.endpoint, transport: spec.transport,
+    adapter: plan.adapter, control: 'External firmware', mixing: 'External firmware',
+    sensors: { imu: true, compass: full && requested.compass, pressure: full && requested.barometer,
+      range: full, gnss: full && requested.compass && requested.gps && requested.positionEstimator },
+    frames: px4 ? 'FRD and geodetic' : 'FLU and local ENU', simulation: 'Blaze',
+    noise: plan.sensorSuite, clock: 'Blaze 1 ms physics, 4 ms IMU', motorChannels: plan.motorChannels,
+    output: 'Virtual only', state: 'requested',
+  }
 }

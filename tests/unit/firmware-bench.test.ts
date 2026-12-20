@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { createServer } from 'node:net'
 import { expect, it, vi } from 'vitest'
 import { FirmwareBench } from '../../electron/main/firmware-bench'
-import { planBench, quadChannels, type Profile } from '../../electron/ipc/firmware'
+import { benchRecord, planBench, quadChannels, type Profile } from '../../electron/ipc/firmware'
 
 const model = JSON.parse(readFileSync('scripts/release/fixtures/self-check.json', 'utf8'))
 const motors = model.vehicleLoad.vehicle.motors
@@ -62,4 +62,15 @@ it.runIf(existsSync(exe))('starts both real listeners exclusively and releases t
       expect((await bench.stop()).running).toBe(false)
     }
   }
+})
+
+it('records slow sensor capabilities, controller ownership and build independently of board', () => {
+  const target: Profile = { ...profile, stack: 'custom', build: 'bench-02', board: 'ESP32', auxiliary: true }
+  const plan = planBench(target, input)
+  if (typeof plan === 'string') throw Error(plan)
+  expect(benchRecord(target, input, plan)).toMatchObject({
+    stack: 'custom', target: 'ESP32', declaredBuild: 'bench-02', mixing: 'External firmware',
+    sensors: { imu: true, pressure: true, range: true, compass: true, gnss: true },
+  })
+  expect(typeof planBench({ ...profile, auxiliary: true }, input)).toBe('string')
 })

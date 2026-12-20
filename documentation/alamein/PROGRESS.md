@@ -21,7 +21,7 @@
 
 PX4 v1.16.0 flew the reference square at 0.153 m route RMSE and landed in a separate outage run. Betaflight and INAV exchanged 250 disarmed replies each. The Alamein Autopilot panel can start and stop a local PX4 or custom listener. The ESP-IDF 5.4.2 probe built for ESP32. Physical boards, custom sensor extensions, active rate qualification and alternate controllers remain open.
 
-The 20 focused IPC and firmware tests passed, including real exclusive listener startup and port reuse. Type checking, changed-file lint, Electron renderer build, Linux PTY and the PX4 fault harness passed. The full Vitest run had 1,242 passes and two existing failures in notices and the historical catalogue. The stock Rust suite had 420 passes, two existing vertical conformance failures and nine ignored. See the earlier checkpoint for the historical baseline.
+The 21 focused IPC and firmware tests passed, including real exclusive listener startup and port reuse. Type checking, changed-file lint, Electron renderer build, both Linux PTY modes and the PX4 fault harness passed. The first Vitest run had 1,242 passes and two existing failures. Regenerating platform notices locally with `npm run notices` removed the Linux notice mismatch (1,243 passes in that run). The checked-in Windows notices were preserved. The historical com_offset catalogue comparison and two Rust vertical conformance tests remain red. The stock Rust run had 420 passes and nine ignored. The auxiliary update also passed all 12 targeted Rust autopilot tests.
 
 ## Implementation and evidence
 
@@ -35,10 +35,11 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P03 | [All five simulated stand criteria](propulsion.md) and [Quad X reference](quad_x.yaml). | Independent torque, timing and thermal calibration in P08. The new propulsion options run on the stand. Existing project defaults are unchanged. |
 | P04 | [Core T04.1–T04.4](airflow.md) in the engine, desktop sidecar and live flight session. | Field off by default. A04.4, A04.5 and T04.5 require additional data. Wind shelter currently covers Engineering only. |
 | P05 | [T05.1–T05.5 at sensor output](sensors.md). Five device profiles, shared events, loopback MAVLink and ROS field mappings. | Opt in through the external model. Validate inside PX4 and ArduPilot, run ROS 2 with TF and simulation clock, fit physical logs. |
-| P06 | [A06.0, custom v1](firmware-support.md). A host C++ probe received P05 IMU measurements and drove four simulated channels. The sketch also ran over a Linux pseudoterminal. | Run the actual stacks and test compatible isolated boards. Upstream packet tests are offline only. The PX4 square and UI are open. |
+| P06 | [PX4 reference](px4-square.md), [bench and auxiliary sensors](firmware-support.md), native host builds and ESP-IDF compilation. | Physical HITL, active native control, independent firmware qualification. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
-| P07–08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
+| P07 | [Shared JSON preflight](firmware-support.md#arducopter-json) and DataFlash from a disarmed 4.7.3 instance. | Mission, frame checks and fault scenarios. |
+| P08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap
 

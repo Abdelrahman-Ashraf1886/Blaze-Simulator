@@ -58,9 +58,9 @@ def process(cmd, **opts):
 
 
 @contextmanager
-def simulator(path):
+def simulator(path, *extra):
     with tempfile.TemporaryFile() as log:
-        with process([BINARY, "--autopilot", "custom-sitl", "127.0.0.1:0", path], stderr=log) as child:
+        with process([BINARY, "--autopilot", "custom-sitl", "127.0.0.1:0", path, *extra], stderr=log) as child:
             deadline = time.monotonic() + 8
             while True:
                 log.seek(0)
@@ -123,7 +123,7 @@ def transfer(path, client, fault=None):
     return rows
 
 
-def serial_test(path, work):
+def serial_test(path, work, *extra):
     """Use only a new PTY pair. Do not discover or open any physical serial port."""
     import pty
     import tty
@@ -134,7 +134,7 @@ def serial_test(path, work):
         tty.setraw(slave)
         with process([stub], stdin=master, stdout=master) as client:
             proc = subprocess.run([BINARY, "--autopilot", "custom-hitl", os.ttyname(slave), path,
-                                   "--isolated-bench"], capture_output=True, text=True, timeout=10)
+                                   "--isolated-bench", *extra], capture_output=True, text=True, timeout=10)
             require(proc.returncode == 0 and "stopped at 200 ms" in proc.stderr, proc.stderr)
             require(client.wait(timeout=1) == 0, "Unexpected sketch exit")
             print("Linux PTY only.", proc.stderr.strip())
@@ -190,6 +190,7 @@ def main():
             require(proc.returncode != 0 and error in proc.stderr, "Unexpected endpoint acceptance")
         if args.pty:
             serial_test(path, work)
+            serial_test(path, work, "--aux-sensors")
         for fault in ("ready", "stale", "session", "crc", "disconnect", "partial"):
             transfer(path, controller, fault)
         rows = transfer(path, controller)

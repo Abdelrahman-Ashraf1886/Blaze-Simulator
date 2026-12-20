@@ -1,0 +1,5 @@
+surface,landed_s,penetration_m,peak_tilt_deg,final_tilt_deg,moving_landed_ticks
+tile,1.145,2.128e-05,0.2784,0.0,0
+turf,1.145,3.771e-05,0.9447,0.0,0
+ramp,1.145,5.753e-05,5.2507,5.0009,0
+stair,1.145,1.398e-05,0.2946,0.0,0

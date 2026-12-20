@@ -75,11 +75,11 @@ PROBE = """
 """
 
 
-def instrument(temp, variant):
+def instrument(temp, variant, passes=32):
     if variant == "stock":
         workspace = copy_sources(temp)
     else:
-        workspace = prepare(temp, 32, substep=variant == "substep")
+        workspace = prepare(temp, passes, substep=variant == "substep")
     source = temp / CRATE / "src/dynamics/solver/contact_constraint/contact_with_twist_friction.rs"
     gate = "            let delta = (patch.impulse[i] - old[i]).select(active, zero);"
     site = "        for i in 0..2 {\n" + gate
@@ -151,7 +151,7 @@ def budgets(log, variant):
     return summaries
 
 
-def mixed(log, variant):
+def mixed(log, variant, passes=32):
     records = []
     masks = []
     for line in log.splitlines():
@@ -167,7 +167,7 @@ def mixed(log, variant):
                 raise ValueError("Mixed-contact controls failed")
             lane = ""
             if variant != "stock":
-                if len(masks) != 32 or len({m[0] for m in masks}) != 1:
+                if len(masks) != passes or len({m[0] for m in masks}) != 1:
                     raise ValueError("Missing mixed-batch evidence")
                 lane = masks[0][0].bit_length() - 1
             records.append(dict(variant=variant, scenario=scenario, slot=int(slot), lane=lane,

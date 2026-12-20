@@ -12,9 +12,6 @@ import tarfile
 import tempfile
 import tomllib
 
-from landing_plot import plot
-from queue_rebound import IMPACT, audit
-
 ROOT = Path(__file__).resolve().parents[3]
 ENGINE = ROOT / "simulation-engine"
 CRATE = "rapier3d-f64-0.36.1"
@@ -98,7 +95,7 @@ def copy_sources(temp):
 
 
 def prepare(temp, passes, *, substep=False):
-    if passes not in (32, 64):
+    if passes not in (4, 8, 12, 16, 24, 32, 64):
         raise ValueError("Unsupported sweep count")
     workspace = copy_sources(temp)
     solver = temp / CRATE / "src/dynamics/solver"
@@ -168,6 +165,8 @@ def rows(log, tag, columns):
 
 
 def parse(log):
+    from queue_rebound import IMPACT, audit
+
     frames = list(rows(log, "P02_MOTION", FRAME))
     cases = list(rows(log, "P02_LAND", SUMMARY))
     control = list(rows(log, "P02_ZERO", ["tick", "state_hash"]))
@@ -233,6 +232,8 @@ def compare(stock, candidate):
 
 
 def save(out, frames, cases, passes):
+    from landing_plot import plot
+
     out.mkdir(parents=True, exist_ok=True)
     summary = [dict(r, passes=passes if r["variant"] == "candidate" else 1) for r in cases]
     for name, measurements in (("motion.csv", frames), ("P02-landings.csv", summary)):

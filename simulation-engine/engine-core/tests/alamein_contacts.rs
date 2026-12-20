@@ -15,10 +15,14 @@ use serde::Deserialize;
 mod continuous;
 #[path = "alamein_contacts/impulses.rs"]
 mod impulses;
+#[path = "alamein_contacts/loaded.rs"]
+mod loaded;
 #[path = "alamein_contacts/mixed.rs"]
 mod mixed;
 #[path = "alamein_contacts/pad_order.rs"]
 mod pad_order;
+#[path = "alamein_contacts/rate.rs"]
+mod rate;
 
 const IDENTITY: [f64; 4] = [0., 0., 0., 1.];
 const TILE: Surface = Surface {
@@ -99,8 +103,9 @@ fn detect_landing(
     let [x, y, z, w] = state.quaternion;
     let inv = Rotation::from_xyzw(x, y, z, w).inverse();
     let velocity = Vector::from_array(state.linear_velocity_mps);
-    let specific_force = inv * ((velocity - before) * 1000. + Vector::Z * G);
-    let now_us = tick * 1000;
+    let dt = sim.config().dt_s;
+    let specific_force = inv * ((velocity - before) * dt.recip() + Vector::Z * G);
+    let now_us = (tick as f64 * dt * 1e6).round() as u64;
     detector
         .step(LandDetectorInput {
             now_us,

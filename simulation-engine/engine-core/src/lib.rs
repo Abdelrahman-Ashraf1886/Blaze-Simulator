@@ -21,6 +21,7 @@ pub mod flight_loop;
 pub mod flight_modes;
 pub mod math;
 pub mod propulsion;
+pub mod rotor_contact;
 pub mod takeoff;
 pub mod land_detector;
 pub mod auto_modes;

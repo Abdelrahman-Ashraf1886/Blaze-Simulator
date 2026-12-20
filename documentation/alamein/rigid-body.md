@@ -1,0 +1,63 @@
+# P02 · Rigid bodies and landings at 1 kHz
+
+[Phase criteria](Blaze_Alamein_Final_Plan.md#p02) · [Results](evidence/rigid-body.csv) · [Experiment source](../../scripts/alamein/benchmarks/phase2.py)
+
+**Scope.** The optional research engine passed the P02 fixtures below on Linux x86-64 with a 1 ms physics step. The default development and packaged engines keep the original Rapier solver and its known multi-point bounce errors. Use the research build for these experiments. The numbers describe simulated rigid contacts. The coefficients, geometry and catalog mass estimates still need independent physical measurements for real-airframe claims.
+
+## أول تجربة من الصفر
+
+من جذر المشروع استخدم Node 24 وأدوات بناء Rust وPython 3.12 أو أحدث. وقت أول تثبيت هتحتاج إنترنت عشان تنزل الاعتماديات. بعد كده البناء البحثي بيشتغل من النسخ المحلية.
+
+```sh
+npm ci
+cargo fetch --locked --manifest-path simulation-engine/Cargo.toml
+npm run engine:research
+```
+
+آخر أمر بيبني المحرّك وبيسقط صندوق من ارتفاع ٤٨ سم. استنى لحد ما يظهر مسار الملف ونتيجة الاختبار. القيمة `height_at_469ms_m` هي الارتفاع فوق وضع الراحة بالمتر بعد ٤٦٩ ملّي ثانية. المفروض تلاقيها قريبة من `0.11926` و`repeat_equal` تساوي `true`. لو ظهر خطأ في تحميل Rapier راجع أمر `cargo fetch` واتأكد إنك بتستخدم نفس `CARGO_HOME`.
+
+- لو عندك سطح مكتب، شغّل `npm run dev:research` واختار مشروع Quad X جاهز. استخدم التحكم الداخلي في المحاكي. الأمر بيعيد اختبار المحرك قبل فتح التطبيق. اقفل التطبيق وشغّل `npm run dev` للرجوع للإعداد العادي.
+- لو عايز تقارن الأرقام من غير واجهة، استخدم الأوامر الجاية. اختار مجلد جديد لكل تجربة. الاختبار بيبني كذا نسخة بالتتابع فممكن يستغرق دقايق. متشغّلش بناءين بحثيين في نفس المجلد في وقت واحد.
+
+```sh
+python3 -m venv ../blaze-p02-env
+. ../blaze-p02-env/bin/activate
+python3 -m pip install matplotlib==3.10.8
+npm run test:rigid-body -- --out ../rigid-run
+python3 -B scripts/alamein/baseline/capture_pair.py --binary simulation-engine/target/p02/drone-engine --out ../research-hover
+```
+
+افتح `rigid-body.csv` الأول. كلمة `EXCLUDED` معناها إن التجربة خارج نطاق اعتماد الهبوط حتى لو عدّت. بعد كده قارن الصورتين. الإطار الأخضر بيحدد تردد ١٠٠٠ هرتز. عمود الحركة بيحسب الوقت اللي الكاشف أعلن فيه هبوط والجسم لسه بيتحرك.
+
+| Before · stock | After · research |
+| --- | --- |
+| [![Stock landing sweep](evidence/P02-before.png)](evidence/P02-before.png) | [![Research landing sweep](evidence/P02-after.png)](evidence/P02-after.png) |
+
+## What changes in the research build
+
+[The builder](../../scripts/alamein/benchmarks/research_engine.py) checks the exact locked Rapier 0.36.1 archive, copies the workspace and applies the [last-substep correction](contact-audit.md) in a temporary directory. It sweeps restitution 32 times across a bouncing island with twist friction. Each active contact retains the last substep’s friction budget. The integration step stays at 1 ms. Cargo runs with `--offline --locked`. The repository lockfile and the registry copy stay intact. Only a binary that passes a protocol v2 drop and repeat test replaces `simulation-engine/target/p02/drone-engine`.
+
+The development launcher uses the existing `BLAZE_UAV_ENGINE` selection for this process. The build omits the external autopilot feature. The packaged application ignores this environment variable. Desktop launch and Windows are unverified here. The [sidecar results](evidence/P02-sidecar.csv) come from the executable via `vehicle.load` and `sim.run`. The detailed physics fixtures use Rust directly. There is no firmware, live link or hardware in these experiments.
+
+## Evidence by acceptance test
+
+| Task | Observed result with the 1 ms step | Evidence |
+| --- | --- | --- |
+| A02.1 | The workshop generated 27, 25 and 26 parts for the survey, endurance and light Quad X presets. Recomputing their tensors in Rust and reconstructing them from Rapier gave relative errors below 3 × 10⁻¹⁵. Invalid masses, unphysical tensors and overflows are rejected. | [Body-frame mass, centre and inertia](evidence/P02-inertia.csv) |
+| A02.2, T02.1 | A force applied away from the centre adds one moment. The next coast step had angular velocity error below 3 × 10⁻¹⁸ rad/s. After 1 s the free-fall position error was 1.226 mm and the constant-force error was 0.468 mm. | [Checks](evidence/rigid-body.csv) |
+| T02.2–3 | The 10 s torque-free run had 0.0234% peak relative momentum drift. Position error halved at each doubling of rate. Timing measures the simulation loop on this host and varies between runs. | [Values](evidence/P02-linear.csv) · [Error and time](evidence/P02-convergence.png) |
+| A02.3, A02.5, T02.4 | Tile, turf, 5° ramp and stair edge all settled with and without a 280 g offset payload. Loaded mass was 1.40 kg with a 12 mm X and −6 mm Y shift. All four feet carried load. Maximum loaded penetration was 0.054 mm rounded up. | [Unloaded](evidence/P02-floors.csv) · [Loaded](evidence/P02-loaded.csv) · [First supporting impulses](evidence/P02-gear.csv) |
+| A02.4, T02.5 | A 410 mm span cleared the 600 mm gap at 1, 5 and 10 m/s. Offsetting the centre by 140 mm hit the jamb with the rotor alone at each speed. The 2 mm wall, isolated frame bar and ground all produced the expected contact types. | [Cases](evidence/P02-rotor.csv) · [111 impulse records](evidence/P02-hits.csv) |
+
+Surface inputs are synthetic. Tile, stair and ramp use friction 0.65 and restitution 0.05. Turf uses 0.9 and 0. The rotor fixture uses 0.5 and 0. Rigid swept disks are 4 mm thick. The [contact role map](../../simulation-engine/engine-core/src/rotor_contact.rs) uses explicit collider IDs. A foot on ground is a support candidate. The detector separately checks motion. Finite decks use their own obstacle IDs and supporting normals. The disk test covers first contact, excluding blade phase, subsequent damage and debris. Enabling CCD and assigning roles are explicit Rust API calls in the fixture. Ordinary workshop vehicles do not automatically get new colliders.
+
+The [CCD control](evidence/P02-ccd.csv) deliberately uses 250 Hz at 10 m/s. With zero CCD substeps the disks tunneled through the ledges. With one substep the centre stopped at 0.7665 m on the first tick, 10 mm higher. In the event log `separation_m` is the signed solver gap, which can be positive for a predictive contact. `peak_penetration_m` in the case summary comes from an independent geometry query after steps through impact.
+
+## Which landings qualify
+
+The [matched sweep](evidence/P02-rates.csv) has seven solver configurations, four rates and four drops per rate. Every pair uses identical incoming state hashes for that case and rate. The [clean engine](evidence/P02-research-drops.csv) must reproduce the instrumented 1 kHz drop summaries. The zero-restitution trajectory and pre-impact traces are checked against stock. The extra sliding drop is a friction control.
+
+- The box, skid and four pads fall 480 mm with friction and restitution both 0.5. The reference rebound is 120 mm with a 2% tolerance. Their measured heights were 119.26, 119.25 and 119.24 mm. Peak penetration across the four primary drops was 0.107 mm rounded up.
+- Upright rebound energy is limited to 25% of incident energy plus one tick of impact travel divided by release height. The 5° case permits redistribution into rotation up to the incident energy with the same allowance. It reached 9.06° and drifted 59.4 mm. The upright height criterion applies only to the three level releases.
+- Each run lasts 2.5 s. A landing requires support and both linear and angular speed below 0.001 in SI units whenever the flag is set. The final 500 ms must stay supported, still and flagged. All 24 upright pad orders passed. Their largest drift was 4.50 mm. The [pass sweep](evidence/P02-passes.csv) shows why 32 was chosen. The 12, 16 and 24 pass variants also passed at 1 kHz but drifted at least 36.54 mm in their worst order. The [earlier CPU study](evidence/P02-cost.csv) measured a cost of about 1.92 times stock for this workload.
+- At 250 Hz all three upright rebounds fell short. At 500 Hz the four cases passed this sample. At 2000 Hz the pitched drop reached 102.52° and failed to settle upright. All three other rates remain outside the landing profile. Keep these cases as regression targets before expanding support or considering the research solver for the default application.

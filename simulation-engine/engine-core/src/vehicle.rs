@@ -261,6 +261,12 @@ fn check_finite(errors: &mut Vec<VehicleError>, path: &str, values: &[f64]) -> b
     ok
 }
 
+fn check_mass(errors: &mut Vec<VehicleError>, path: &str, mass: f64) {
+    if check_finite(errors, path, &[mass]) && positive(errors, path, &[mass]) && !mass.recip().is_finite() {
+        errors.push(VehicleError::new(path, "inverse mass must be finite"));
+    }
+}
+
 fn check_unit(errors: &mut Vec<VehicleError>, path: &str, values: &[f64]) {
     if !check_finite(errors, path, values) {
         return;
@@ -281,9 +287,18 @@ fn check_inertia(errors: &mut Vec<VehicleError>, path: &str, i: Inertia6) {
     if !check_finite(errors, path, &i) {
         return;
     }
-    let (ev, _) = principal_axes(&inertia_matrix(i));
+    // Both the Jacobi stopping rule and the tensor cross-check square
+    // entries. If that sum overflows or underflows, a nonphysical tensor
+    // could appear diagonal and an incorrect reconstruction could pass.
+    let matrix = inertia_matrix(i);
+    let norm = frobenius(&matrix);
+    if !norm.is_finite() || norm < f64::MIN_POSITIVE.sqrt() {
+        errors.push(VehicleError::new(path, "inertia outside the representable squared-norm range"));
+        return;
+    }
+    let (ev, _) = principal_axes(&matrix);
     let [a, b, c] = [ev.x, ev.y, ev.z];
-    if a <= 0.0 || b <= 0.0 || c <= 0.0 {
+    if [a, b, c].iter().any(|v| !v.is_finite() || *v <= 0.0 || !v.recip().is_finite()) {
         errors.push(VehicleError::new(
             path,
             format!("must be positive definite (principal moments {a}, {b}, {c} kg·m²)"),
@@ -485,9 +500,7 @@ impl Vehicle {
                     format!("\"{}\" appears more than once", p.part_id),
                 ));
             }
-            if check_finite(&mut errors, &format!("{path}.massKg"), &[p.mass_kg]) {
-                positive(&mut errors, &format!("{path}.massKg"), &[p.mass_kg]);
-            }
+            check_mass(&mut errors, &format!("{path}.massKg"), p.mass_kg);
             check_finite(&mut errors, &format!("{path}.com"), &p.com);
             check_inertia(&mut errors, &format!("{path}.inertia"), p.inertia);
             check_finite(&mut errors, &format!("{path}.pose.position"), &p.pose.position);
@@ -519,15 +532,20 @@ impl Vehicle {
             check_unit(&mut errors, &format!("{path}.thrustAxis"), &m.thrust_axis);
         }
 
-        let totals_finite = check_finite(&mut errors, "totalMassKg", &[def.total_mass_kg])
-            & check_finite(&mut errors, "com", &def.com);
+        check_mass(&mut errors, "totalMassKg", def.total_mass_kg);
+        check_finite(&mut errors, "com", &def.com);
         check_inertia(&mut errors, "inertia", def.inertia);
 
         if !errors.is_empty() {
             return Err(errors);
         }
         let totals = recompute_totals(&def.parts);
-        if totals_finite {
+        // Finite components can overflow their sum, first moments or
+        // parallel-axis shifts. Validate the results before comparing them.
+        check_mass(&mut errors, "totalMassKg", totals.mass_kg);
+        check_finite(&mut errors, "com", &totals.com);
+        check_inertia(&mut errors, "inertia", totals.inertia);
+        if errors.is_empty() {
             compare_totals(&mut errors, &def, &totals, TOTALS_REL_TOL);
         }
         if !errors.is_empty() {

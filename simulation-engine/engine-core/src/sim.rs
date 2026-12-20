@@ -59,6 +59,15 @@ pub struct BodyInput {
     pub torque_body_nm: Vector,
 }
 
+impl BodyInput {
+    /// Accumulate a force and its moment once, in body axes. The lever arm
+    /// points from the current mass centre to the point of application (m).
+    pub fn add_force_at_offset(&mut self, force_n: Vector, offset_from_com_m: Vector) {
+        self.force_body_n += force_n;
+        self.torque_body_nm += offset_from_com_m.cross(force_n);
+    }
+}
+
 /// At most this many parts come off the vehicle in one flight (collision-damage plan, global constraints).
 pub const MAX_DETACHED_BODIES: usize = 16;
 
@@ -219,6 +228,13 @@ impl Simulation {
     pub(crate) fn apply_body_angular_impulse(&mut self, impulse_body_nms: Vector) {
         let rb = &mut self.world.bodies[self.body];
         rb.apply_torque_impulse(*rb.rotation() * impulse_body_nms, true);
+    }
+
+    /// Opt in to Rapier's continuous collision detection for the vehicle.
+    /// This covers the colliders still attached to the rigid body. Detached
+    /// debris and the discrete blade phase model have their own behaviour.
+    pub fn enable_ccd(&mut self) {
+        self.world.bodies[self.body].enable_ccd(true);
     }
 
     pub fn config(&self) -> SimConfig {

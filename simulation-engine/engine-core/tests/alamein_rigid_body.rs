@@ -146,3 +146,29 @@ fn alamein_spin_and_coast() {
     println!("P02_SPIN,tumble_10s,{hz},max_relative_momentum_drift,{peak:.12e}");
     assert!(peak < 0.01, "peak angular momentum drift {peak}");
 }
+
+// A02.2. Two parallel 1 N loads at +20 cm and -10 cm produce 2 N and
+// +0.1 Nm about Z. The second step must clear *both* accumulated loads.
+#[test]
+fn offset_forces_are_reduced_once_and_cleared() {
+    let v = block();
+    let mut sim = simulation(&v, 1000, 0.);
+    let mut input = BodyInput::default();
+    input.add_force_at_offset(Vector::Y, Vector::X * 0.2);
+    input.add_force_at_offset(Vector::Y, -Vector::X * 0.1);
+    assert_eq!(input.force_body_n, Vector::Y * 2.);
+    assert_eq!(input.torque_body_nm, Vector::Z * 0.1);
+    sim.step(&input);
+    let state = sim.state();
+    let linear = Vector::from_array(state.linear_velocity_mps);
+    let angular = Vector::from_array(state.angular_velocity_radps);
+    let dv = (linear - Vector::Y * (2. * 0.001 / MASS)).length();
+    let dw = (angular - Vector::Z * (0.1 * 0.001 / INERTIA[2])).length();
+    assert!(dv < 1e-12 && dw < 1e-12);
+    sim.step(&BodyInput::default());
+    let coast = sim.state();
+    let residual_v = (Vector::from_array(coast.linear_velocity_mps) - linear).length();
+    let residual_w = (Vector::from_array(coast.angular_velocity_radps) - angular).length();
+    assert!(residual_v < 1e-12 && residual_w < 1e-12);
+    println!("P02_OFFSET,{dv},{dw},{residual_v},{residual_w}");
+}

@@ -1,0 +1,72 @@
+test,case,hz,metric,value,unit,criterion,result
+A02.1,survey-quad-13,,relative_inertia_error,1.5735781711755309e-15,ratio,at most 1e-9,PASS
+A02.1,endurance-quad-15,,relative_inertia_error,2.591049425261024e-15,ratio,at most 1e-9,PASS
+A02.1,light-quad-13,,relative_inertia_error,1.6919587476704088e-15,ratio,at most 1e-9,PASS
+A02.2,offset_force,1000,dv_mps,0,m/s,below 1e-12,PASS
+A02.2,offset_force,1000,dw_radps,1.3010426069826053e-18,rad/s,below 1e-12,PASS
+A02.2,offset_force,1000,coast_dv_mps,0,m/s,below 1e-12,PASS
+A02.2,offset_force,1000,coast_dw_radps,2.6020852139652106e-18,rad/s,below 1e-12,PASS
+T02.1,free_fall,1000,position_error_m,0.00122583125022,m,below 0.01,PASS
+T02.1,free_fall,1000,velocity_error_mps,8.686384944667e-13,m/s,below 0.01,PASS
+T02.1,force_xyz,1000,position_error_m,0.0004677071733311,m,below 0.01,PASS
+T02.1,force_xyz,1000,velocity_error_mps,2.031679014251e-13,m/s,below 0.01,PASS
+T02.2,axis_0,1000,relative_omega_error,8.088437327321e-14,ratio,below 0.01,PASS
+T02.2,axis_1,1000,relative_omega_error,2.565077779811e-13,ratio,below 0.01,PASS
+T02.2,axis_2,1000,relative_omega_error,2.700386210937e-13,ratio,below 0.01,PASS
+T02.2,tumble_10s,1000,max_relative_momentum_drift,0.0002341263979992,ratio,below 0.01,PASS
+T02.3,free_fall,,worst_error_ratio_after_doubling_hz,0.5000000002914757,ratio,below 1,PASS
+T02.3,force_xyz,,worst_error_ratio_after_doubling_hz,0.5000000001296752,ratio,below 1,PASS
+sensitivity,box,250,failed_checks,apex,,outside 1 kHz profile,EXCLUDED
+sensitivity,skid,250,failed_checks,apex,,outside 1 kHz profile,EXCLUDED
+sensitivity,pads,250,failed_checks,apex,,outside 1 kHz profile,EXCLUDED
+sensitivity,tilt,250,failed_checks,none,,outside 1 kHz profile,EXCLUDED
+sensitivity,box,500,failed_checks,none,,outside 1 kHz profile,EXCLUDED
+sensitivity,skid,500,failed_checks,none,,outside 1 kHz profile,EXCLUDED
+sensitivity,pads,500,failed_checks,none,,outside 1 kHz profile,EXCLUDED
+sensitivity,tilt,500,failed_checks,none,,outside 1 kHz profile,EXCLUDED
+T02.4,box,1000,failed_checks,none,,none,PASS
+T02.4,box,1000,first_rebound,0.11926401511655452,m,0.120 +/- 2%,PASS
+T02.4,box,1000,peak_energy_ratio,0.24906354473538114,ratio,at most 0.256392264,PASS
+T02.4,box,1000,peak_penetration,0.0001064764204868722,m,at most 0.003168287,PASS
+T02.4,skid,1000,failed_checks,none,,none,PASS
+T02.4,skid,1000,first_rebound,0.11924776201703785,m,0.120 +/- 2%,PASS
+T02.4,skid,1000,peak_energy_ratio,0.24902965711293792,ratio,at most 0.256392264,PASS
+T02.4,skid,1000,peak_penetration,8.345875740806835e-05,m,at most 0.003168287,PASS
+T02.4,pads,1000,failed_checks,none,,none,PASS
+T02.4,pads,1000,first_rebound,0.11924001023205649,m,0.120 +/- 2%,PASS
+T02.4,pads,1000,peak_energy_ratio,0.2490134946799444,ratio,at most 0.256392264,PASS
+T02.4,pads,1000,peak_penetration,2.9995244948066713e-05,m,at most 0.003168287,PASS
+T02.4,tilt,1000,failed_checks,none,,none,PASS
+T02.4,tilt,1000,peak_energy_ratio,0.4848778536852481,ratio,at most 1.006392264,PASS
+T02.4,tilt,1000,peak_penetration,7.616007564368449e-05,m,at most 0.003168287,PASS
+sensitivity,box,2000,failed_checks,none,,outside 1 kHz profile,EXCLUDED
+sensitivity,skid,2000,failed_checks,none,,outside 1 kHz profile,EXCLUDED
+sensitivity,pads,2000,failed_checks,none,,outside 1 kHz profile,EXCLUDED
+sensitivity,tilt,2000,failed_checks,tip|settling,,outside 1 kHz profile,EXCLUDED
+T02.4,pad_orders,1000,passed,24,orders,24/24,PASS
+T02.4,unloaded_tile,1000,invalid_landed_ticks,0,ticks,zero,PASS
+T02.4,unloaded_turf,1000,invalid_landed_ticks,0,ticks,zero,PASS
+T02.4,unloaded_ramp,1000,invalid_landed_ticks,0,ticks,zero,PASS
+T02.4,unloaded_stair,1000,invalid_landed_ticks,0,ticks,zero,PASS
+T02.4,loaded_tile,1000,invalid_landed_ticks,0,ticks,zero,PASS
+T02.4,loaded_turf,1000,invalid_landed_ticks,0,ticks,zero,PASS
+T02.4,loaded_ramp,1000,invalid_landed_ticks,0,ticks,zero,PASS
+T02.4,loaded_stair,1000,invalid_landed_ticks,0,ticks,zero,PASS
+T02.4,sidecar,1000,height_at_469ms,0.11926401511655453,m,0.120 +/- 2% and repeat equal,PASS
+T02.5,clear_1mps,1000,events,0,events,zero,PASS
+T02.5,wall_1mps,1000,events,2,events,positive,PASS
+T02.5,body_1mps,1000,events,1,events,positive,PASS
+T02.5,rotor_1mps,1000,events,1,events,positive,PASS
+T02.5,gear_1mps,1000,events,4,events,positive,PASS
+T02.5,clear_5mps,1000,events,0,events,zero,PASS
+T02.5,wall_5mps,1000,events,2,events,positive,PASS
+T02.5,body_5mps,1000,events,1,events,positive,PASS
+T02.5,rotor_5mps,1000,events,1,events,positive,PASS
+T02.5,gear_5mps,1000,events,2,events,positive,PASS
+T02.5,clear_10mps,1000,events,0,events,zero,PASS
+T02.5,wall_10mps,1000,events,1,events,positive,PASS
+T02.5,body_10mps,1000,events,1,events,positive,PASS
+T02.5,rotor_10mps,1000,events,1,events,positive,PASS
+T02.5,gear_10mps,1000,events,1,events,positive,PASS
+T02.5,sweep_10mps,1000,events,1,events,positive,PASS
+A02.4,thin_ledge,250,ccd_stop_z,0.7665,m,0.7665 +/- 1e-6,PASS

@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 07
+# New Alamein · Research checkpoint 08
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -7,19 +7,20 @@
 1. استخدم نسخة المصدر من `main`. ثبّت متطلبات التطوير في [دليل المشروع](../../README.md) وشغّل `npm ci` في جذر المشروع.
 2. لمعاينة سريعة شغّل `node scripts/alamein/viewer/build.mjs Blaze_Alamein_3D.html`. افتح الملف في متصفح يدعم WebGL 2. اختار **Campus** للحرم و**Engineering** للمبنى و**Cutaway** للدور الأرضي. اضغط على المحطات السبع من البسطة لحد بهو الطيارة. الخط بيوصل نقاط مرجعية، ولسه ما طيّرناش عليه درون ذاتي.
 3. لتجربة المحاكي نفسه شغّل `npm run dev` بعد تثبيت Rust. افتح مشروع رباعي جاهز للطيران. من **Flight → Setup → World** اختار **AAST New Alamein**. نقطة البداية التجريبية في الساحة على بُعد 10 متر من أول درج هندسة. جرّب التحويم بالتحكم الداخلي قبل تشغيل أي طيار آلي.
-4. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
+4. لتجربة محرك الهبوط البحثي شغّل `cargo fetch --locked --manifest-path simulation-engine/Cargo.toml` ثم `npm run engine:research` مع Python 3.12+. [التشغيل وقراءة النتائج](rigid-body.md).
+5. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
 
 ## Implementation and evidence
 
-Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 07 builds on `bdd1a64`. The simulator and its locked dependencies are unchanged.
+Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Checkpoint 08 builds on `327f2c5`. The checked-in dependency pins and default contact solver remain unchanged.
 
 | Phase | Verified so far | Outstanding acceptance work |
 | --- | --- | --- |
 | P00 | Clean Linux rebuild and hover match, V8 preflight, motor replay, room flight through rest, command gap and touchdown. [Parameters and reproduction](baseline.md) | Confirm supported Windows build and investigate three trajectory hashes. |
 | P01 | Acquisition and delivery ticks, per-channel cursor, delayed and reordered sidecar GPS across resets. | Adopt the cursor in external clients. Test camera synchronization, SITL and vertical datum. |
-| P02 | Integration, spin, per-point impulses, four rigid landing surfaces, skid and four-pad drops, thin wall, doorway and V8 rays. | Production K4 rebound, drift, pitched impacts, measured inertia, loaded gear, rotor contacts and consolidated `rigid-body.csv`. |
+| P02 | **Passed for the 1 kHz research profile on Linux.** [Run and inspect A02.1–5 and T02.1–5](rigid-body.md). | Stock K4, off-rate landing failures, measured airframe data, Windows and desktop launch remain outside this qualification. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
 | P03–08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
@@ -46,21 +47,17 @@ In separate one-second host tests at 30 and 144 Hz batching, each run kept 5 fix
 
 The old build had no Alamein option. The left panel demonstrates the error **if** campus ENU were interpreted as the legacy world frame. First stair ENU (429.1924, 105.1165, 0) becomes NED (105.1165, 429.1924, 0) in metres. The ground launch point (437.76407, 99.96612) uses an estimated façade normal. The V8 origin (30.828385, 28.880146) is approximate. Zero altitude is a placeholder. Set a consistent origin in the selected flight stack before interpreting global positions.
 
-### P02 · Controlled configuration comparisons
+### P02 · Rigid bodies and landing
 
-![Free-fall integration and landing results](evidence/P02.png)
+| Before · stock | After · research |
+| --- | --- |
+| [![Stock landing measurements](evidence/P02-before.png)](evidence/P02-before.png) | [![Research landing measurements](evidence/P02-after.png)](evidence/P02-after.png) |
 
-At 1 kHz the simulated free-fall position error after one second was 1.226 mm. The rate sweep changes the integration step within one build. In the atrium at local Z = 1.79 m, the closest of 720 horizontal beams was 2.612 m away. An extra left beam pitched down 4° hit the wing proxy at 0.898 m. Include this height in the future 3D sensor tests. A horizontal-only scan can miss the wing. These are measurements of simplified simulation geometry.
+[Acceptance report](evidence/rigid-body.csv) · [Rate and pass sweep](evidence/P02-rates.csv) · [Cost and error](evidence/P02-convergence.png) · [Friction and pad order audit](contact-audit.md) · [Earlier controls](landings.md)
 
-### P02 · Rebound remains open
-
-![Stock and two isolated 32-pass solvers across 24 pad orders and five friction tests](evidence/P02-contact-audit.png)
-
-[Reproduce the audit](contact-audit.md) · [Pad orders](evidence/P02-orders.csv) · [Friction](evidence/P02-friction.csv) · [Mixed contacts](evidence/P02-mixed.csv) · [CPU](evidence/P02-cost.csv) · [Previous comparison](landings.md) · [First apex](k4-sweep.md) · [Surfaces](contact-trace.md)
-
-- **Stock** still fails [four K4 checks](evidence/P02-rebound.csv). Changing only the order of the pad shapes caused tilt ≥90° in 18/24 drops and missed landing detection in two. Pre-impact hashes and mass properties matched.
-- **Experiments** use 32 restitution passes. The full-step correction exceeded the stored friction bound 99 times and the net bound seven times in five drops. The revised last-substep correction had zero violations across 26,225 checks. All 24 orders met the landing gates. Median drift fell from 1.48 to 0.75 mm, with a 4.50 mm maximum. The 5° pitched case reached 9.06° versus 5.72° previously.
-- **Cost and scope** on Linux were 2.383 CPU s per 60,000 steps versus 1.240 stock, including the harness. All builds passed 480 neighbour comparisons each. Both experiments exercised all four SIMD lanes. No solver rollout or phase closure.
+- The 32-pass last-substep solver passed all four reference landings and 24/24 pad orders. Box rebound went from 65.69 to 119.26 mm against a 120 mm target. Upright pad drift was at most 4.50 mm. The pitched drop peaked at 9.06° and drifted 59.40 mm. Earlier CPU cost was 1.92× stock.
+- Loaded and unloaded gear settled on four synthetic surfaces. The rigid rotor envelope detected the offset doorway strike at 1, 5 and 10 m/s and cleared the centred doorway. [Point impulses](evidence/P02-hits.csv) · [CCD control](evidence/P02-ccd.csv).
+- Outside 1 kHz, three upright drops missed the height bound at 250 Hz and the pitched drop overturned at 2000 Hz. The standard engine retains its [stock K4 findings](evidence/P02-rebound.csv). Keep the 4° downward Engineering beam from the [geometry study](evidence/P02.png) for P05. It hit the wing at 0.898 m where the horizontal scan missed it.
 
 ### P11 · Engineering study
 
@@ -76,12 +73,13 @@ Linux x86-64, Node 24, Rust 1.100.1, Rapier 0.36.1. Windows and Unreal runtime c
 
 | Check | Result |
 | --- | --- |
-| Production build, TypeScript, ESLint on the changes | Passed |
+| Production build (checkpoint 02), current TypeScript and ESLint on new JS | Passed |
 | Python preflight and comparison suite with V8 kit | 13 passed |
 | Offline WebGL 2 smoke test | Three views, seven stations, hall and reset coordinates, phone layout passed |
-| Rust workspace including autopilot | 376 passed, 2 pre-existing failures, 7 ignored. All 10 default contact tests passed. The opt-in order test ran separately in release mode. |
-| Contact audit | Two identical plots and four identical numerical CSVs. Seven invalid inputs rejected. Six timed runs per build reproduced all 24 order rows. |
-| Vitest (checkpoint 04) | 1,236 passed, 2 failed with two workers. |
+| Rust workspace including autopilot | 383 passed, 2 pre-existing failures, 9 ignored on the default engine. The three opt-in P02 tests ran separately in release mode. |
+| P02 qualification | 59 passed rows and 12 off-rate rows disclosed. All 112 sweep cases reproduced. The comparison pair matched byte-for-byte. Seven corrupted inputs were rejected. |
+| Research executable | Repeated drop and hover matched. The app self-checks for balanced hover, sensor log and roll step matched all three references on both engines. |
+| Vitest (checkpoint 08) | 1,236 passed, 2 failed with two workers. |
 | Repository-wide ESLint | 25 existing errors in the original documentation scripts |
 
 Both before and after, the two vertical 4.7 Rust hashes and the Vitest `com_offset` hash failed on Linux. The fourth failure is platform-specific. In a disposable checkout, `npm run notices` included Linux `unescaper@0.1.10` and the unchanged notices suite passed 7/7. The checked-in notice file and reference hashes remain unchanged. The 25 documentation lint errors are from checkpoint 01.
@@ -106,12 +104,12 @@ python3 -B scripts/alamein/benchmarks/contact_trace.py --out ../contact-study
 python3 -B scripts/alamein/benchmarks/k4_sweep.py --out ../k4
 python3 -B scripts/alamein/benchmarks/landing_study.py --out ../landings --strict
 python3 -B scripts/alamein/benchmarks/contact_audit.py --out ../contacts
+npm run test:rigid-body -- --out ../rigid-run
 # Optional on Unix
 python3 -B scripts/alamein/benchmarks/contact_cost.py --out ../contacts
 ```
 
 ## Next supervised batch
 
-1. Sweep lower pass counts and timesteps on the revised solver. Check all order, friction, detector and energy gates. Investigate the 5° tilt transient and residual drift before considering production changes.
-2. Compare Windows and Linux trajectories at the first diverging tick before changing any hash. Keep platform notices separate.
-3. Verify external camera timing, closed-loop simulation and measured-airframe parameters before phase closure.
+1. P03 A03.1 · Export one reference Quad X in SI with rotor arms, axes, spin signs, channel order, command and RPM limits, payload and value sources. Verify against the workshop and engine before fitting motor curves.
+2. Keep P00 and P01 cross-platform hashes, sensor clients, camera timing and closed-loop tests open. Expand contact support only after investigating off-rate failures.

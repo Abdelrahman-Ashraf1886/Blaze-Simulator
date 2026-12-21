@@ -7,6 +7,7 @@
  * error instead of Electron's stringified exception.
  */
 
+import type { BoardImport } from './board'
 import type { Component, ComponentCategory, ComponentInput, SpecValue } from './component-fields'
 import type { ControllerParam, ParamError, TuningOverrides } from '../../src/domain/controller-params'
 import type { SensorSettings } from '../../src/domain/sensors'
@@ -908,6 +909,9 @@ export const Channels = {
   assetsList: 'assets:list',
   /** Shows the open-file dialog in main, then validates and stores the chosen file. */
   assetsImport: 'assets:import',
+  assetsImportBoard: 'assets:import-board',
+  assetsReadBoard: 'assets:read-board',
+  assetsSaveBoard: 'assets:save-board',
   terrainImport: 'terrain:import',
   terrainRead: 'terrain:read',
   terrainList: 'terrain:list',
@@ -1020,6 +1024,9 @@ export interface DesktopApi {
     list(): Promise<IpcResult<AssetInfo[]>>
     /** Resolves to null when the user cancels the file dialog. */
     import(): Promise<IpcResult<AssetInfo | null>>
+    importBoard(): Promise<IpcResult<BoardImport | null>>
+    readBoard(id: string): Promise<IpcResult<BoardImport | null>>
+    saveBoard(id: string): Promise<IpcResult<boolean>>
   }
   terrain: {
     /** Resolves to null when the user cancels the file dialog. */

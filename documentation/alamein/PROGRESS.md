@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 14
+# New Alamein · Research checkpoint 17
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -14,6 +14,29 @@
 8. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
+
+## Checkpoint 17 · P09 collision manifest
+
+[Reproduce the manifest and compare a flight model](../../scripts/alamein/unreal/README.md#check-the-collision-revision-before-import)
+
+The V8 preview has 307 shared shapes across 1,240 placements. Nine tests passed, including a comparison with every obstacle from the TypeScript physics exporter and a rejected 3 cm roof displacement. Eight selected app tests passed, including real Rapier contact on Engineering roof 415. The baseline suite passed 12 checks and skipped the authoring-kit test. No Unreal Editor or V8 authoring kit was available for this verification.
+
+| V8 digest | SHA-256 |
+| --- | --- |
+| Collision placements | `3f7ab87f048ac81613b63c109b7d676cb1db639a3a623105a305bafef233773e` |
+| Preview world | `c92a0d1b8696bd0652d71eea7c6ef279de206b809066b6edb104a6623b550263` |
+
+## Checkpoint 16 · Board design and power distribution
+
+[Import, 3D assembly, operating points and limits](board-power.md)
+
+Blaze opened the 40 × 20 mm example and the 68.58 × 53.34 mm Altium QA board in Electron. The first delivered a calculated 15.8522 V at 10 A from a 16 V feed. The second retained 152 silkscreen texts and disclosed missing geometry and rule errors. Assessment stopped before assigning any efficiency to that board. Four Blender tests, ten importer tests and 114 targeted application tests passed. Two Electron cases used native KiCad and Blender, scripted file selections and a simulated single-instance lock in a disposable build because this Linux environment denies the lock socket. Installed builds and physical measurements remain open.
+
+## Checkpoint 15 · Sim-to-real comparison
+
+[Flight data, stand measurements and reproduction](sim-to-real.md) · [P07 rerun](arducopter-square.md#independent-rerun--21-december-2026)
+
+All six P07 cases passed again on Linux. GPS-loss touchdown drift remained 10.10 m. For P08, the speed-only diagnostic missed one or both limits on ten of thirteen held-out flights. The two raw sessions and the separate manufacturer sweep identify gaps in the available hardware data. Real-flight accuracy for the complete model remains open.
 
 ## Checkpoint 14 · ArduCopter SITL
 
@@ -45,9 +68,10 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P05 | [T05.1–T05.5 at sensor output](sensors.md). Five device profiles, shared events, loopback MAVLink and ROS field mappings. | Opt in through the external model. Validate inside PX4 and ArduPilot, run ROS 2 with TF and simulation clock, fit physical logs. |
 | P06 | [PX4 reference](px4-square.md), [bench and auxiliary sensors](firmware-support.md), native host builds and ESP-IDF compilation. | Physical HITL, active native control, independent firmware qualification. |
 | P07 | [ArduCopter GPS and external navigation](arducopter-square.md), faults, timeout and restart on Linux. | Investigate GPS-loss landing drift. Additional operating systems and physical boards remain unverified. |
-| P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
+| P08 | [Flight split, clock audit, paired metrics, replay and sensitivity](sim-to-real.md). [PCB imports, Blender assembly and DC checks](board-power.md). | Matched aircraft and board measurements for T08.1–5 and T08.8. Complex copper and switching remain outside the DC model. |
+| P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415. [Offline manifest, migration table and flight export checks](../../scripts/alamein/unreal/README.md). | Register the authored meshes, migrate runtime IDs and negotiate versions on reconnect. Import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
-| P08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
+| P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap
 

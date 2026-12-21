@@ -6,6 +6,19 @@
 
 ![Ground track, three-dimensional tracking error and altitude for GPS and simulated Vicon](evidence/P07/square.png)
 
+## Independent rerun · 21 December 2026
+
+On Linux x86-64 at `b26d797`, Rust 1.100.1, Python 3.12.16, pymavlink 2.4.50 and the pinned ArduCopter binary, the 50 host tests and five offline acceptance tests passed. A clean [idle session](evidence/P07/recheck-idle.json) verified the frame counter, four channels, 27 heartbeats and 500 Hz exchange. The rebuilt desktop engine then completed all six runs in the reproduction instructions in one attempt each.
+
+| Rerun | Observation |
+| --- | --- |
+| GPS / external | Route RMSE 0.14269 / 0.15059 m. Largest of ten hold errors 0.15139 m. |
+| GPS loss | LAND after 7.740 s. Touchdown offset 10.0955 m. The drift reproduced. |
+| Compass | Peak X innovation 153 mG. Unhealthy at 68.525 s, healthy at 79.125 s. |
+| JSON loss / cold start | Engine stopped after 2.059 s. All 3,094 new samples were idle. |
+
+[Full-rate scores and build digests](evidence/P07/recheck.json) retain the second run separately. The logs, plots and sampled traces below belong to the original run. No hardware qualification or GPS-loss landing accuracy claim follows from either run.
+
 ## Flight records
 
 | EKF3 horizontal source | 3D route RMSE | Largest hold RMSE | EKF3 position RMSE relative to Blaze | Offset at rest | Evidence |

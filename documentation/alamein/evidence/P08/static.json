@@ -1,0 +1,149 @@
+{
+  "test": "T08.2 static thrust",
+  "status": "diagnostic only",
+  "source": "database/seed/components.v1.json",
+  "thrust_table_sha256": "4ee7a22f7b565f92ff7a207fc2f24895b900764e73df874126a6d98972cc17d5",
+  "reference": {
+    "url": "https://store.tmotor.com/product/mn3110-motor-navigator-type.html",
+    "retrieved": "2026-11-21",
+    "locator": "Specifications tab, test data table"
+  },
+  "motor_id": "848ce891-d434-50bd-93b7-ee012c0129f8",
+  "motor": "T-Motor MN3110 KV700",
+  "prop": "T-MOTOR12*4CF",
+  "model": "Thrust [N] = kT * (measured RPM * 2*pi/60)^2. Errors are predicted minus measured.",
+  "n_per_gf": 0.00980665,
+  "kT_N_s2": 2.1718555239463888e-05,
+  "fit": {
+    "voltage_v": 11.1,
+    "throttle_pct": [
+      50,
+      100
+    ],
+    "rpm_range": [
+      3600,
+      6100
+    ],
+    "rmse_n": 0.13056,
+    "max_abs_error_pct": 3.62443,
+    "points": [
+      {
+        "throttle_pct": 50,
+        "rpm": 3600,
+        "current_a": 2.1,
+        "rpm_domain": "fit speed",
+        "measured_n": 3.138128,
+        "predicted_n": 3.086691,
+        "error_n": -0.051437,
+        "error_pct": -1.6391
+      },
+      {
+        "throttle_pct": 65,
+        "rpm": 4500,
+        "current_a": 3.7,
+        "rpm_domain": "fit speed",
+        "measured_n": 4.903325,
+        "predicted_n": 4.822955,
+        "error_n": -0.08037,
+        "error_pct": -1.6391
+      },
+      {
+        "throttle_pct": 75,
+        "rpm": 5000,
+        "current_a": 5.3,
+        "rpm_domain": "fit speed",
+        "measured_n": 6.17819,
+        "predicted_n": 5.954265,
+        "error_n": -0.223924,
+        "error_pct": -3.62443
+      },
+      {
+        "throttle_pct": 85,
+        "rpm": 5700,
+        "current_a": 7.2,
+        "rpm_domain": "fit speed",
+        "measured_n": 7.649187,
+        "predicted_n": 7.738163,
+        "error_n": 0.088976,
+        "error_pct": 1.16321
+      },
+      {
+        "throttle_pct": 100,
+        "rpm": 6100,
+        "current_a": 8.9,
+        "rpm_domain": "fit speed",
+        "measured_n": 8.727918,
+        "predicted_n": 8.862328,
+        "error_n": 0.13441,
+        "error_pct": 1.54
+      }
+    ]
+  },
+  "transfer": {
+    "voltage_v": 14.8,
+    "throttle_pct": [
+      50,
+      100
+    ],
+    "rpm_range": [
+      4800,
+      7600
+    ],
+    "rmse_n": 0.942695,
+    "max_abs_error_pct": 33.22959,
+    "points": [
+      {
+        "throttle_pct": 50,
+        "rpm": 4800,
+        "current_a": 3.2,
+        "rpm_domain": "interpolation",
+        "measured_n": 4.118793,
+        "predicted_n": 5.487451,
+        "error_n": 1.368658,
+        "error_pct": 33.22959
+      },
+      {
+        "throttle_pct": 65,
+        "rpm": 5700,
+        "current_a": 6.2,
+        "rpm_domain": "fit speed",
+        "measured_n": 7.747254,
+        "predicted_n": 7.738163,
+        "error_n": -0.00909,
+        "error_pct": -0.11734
+      },
+      {
+        "throttle_pct": 75,
+        "rpm": 6500,
+        "current_a": 8.5,
+        "rpm_domain": "extrapolation",
+        "measured_n": 9.120185,
+        "predicted_n": 10.062708,
+        "error_n": 0.942524,
+        "error_pct": 10.33448
+      },
+      {
+        "throttle_pct": 85,
+        "rpm": 7200,
+        "current_a": 11.6,
+        "rpm_domain": "extrapolation",
+        "measured_n": 11.669913,
+        "predicted_n": 12.346764,
+        "error_n": 0.676851,
+        "error_pct": 5.79996
+      },
+      {
+        "throttle_pct": 100,
+        "rpm": 7600,
+        "current_a": 14,
+        "rpm_domain": "extrapolation",
+        "measured_n": 12.650578,
+        "predicted_n": 13.756734,
+        "error_n": 1.106156,
+        "error_pct": 8.74392
+      }
+    ]
+  },
+  "saturation": "100% is the last sampled command. Physical saturation is unknown.",
+  "limitations": "One manufacturer table without session IDs, uncertainty or rise times. Voltage separation alone cannot establish independent flight or bench validation."
+}

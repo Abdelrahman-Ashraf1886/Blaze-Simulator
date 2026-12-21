@@ -1,0 +1,140 @@
+{
+  "source": "https://download.ifi.uzh.ch/rpg/NeuroBEM/raw_data.zip",
+  "reference_decoder": "1ceaf145fdbb279e44936747210e4f94a716730f",
+  "common_bfl_header": {
+    "Firmware revision": "Betaflight 4.2.0 (4064a2fb5) RADIX",
+    "motorOutput": "158,2047",
+    "motor_pwm_protocol": "7",
+    "currentSensor": "0,200",
+    "debug_mode": "45",
+    "P interval": "3",
+    "rollPID": "40,80,20",
+    "pitchPID": "40,80,20",
+    "yawPID": "30,60,0"
+  },
+  "scope": "Two physical sessions only. Unverified sensor calibration, battery and payload. Clock ratios include transport latency. No T08 acceptance.",
+  "clock": "First and last positive thrust markers. Integrals use the full BFL clock.",
+  "windows": "All complete consecutive 1 s windows per stable run. Vicon speed <0.25 m/s, angular speed <0.20 rad/s, tilt <=10 deg and z >0.8 m.",
+  "command": "Mean of four (DShot code - 158)/1889, unclipped, then equal window means. Physical ESC duty is unknown.",
+  "sessions": [
+    {
+      "flight": "2021-02-03-13-43-38",
+      "sha256": {
+        "BFL": "1780f266c227f724cc3b0ce1a45484982bfe343153d0db33adea01414bafe6e6",
+        "bag": "e17c3778e55d5c759623663a40305d5dfc7faf96096a969d0a47bab7b78240db"
+      },
+      "clock": {
+        "command_bag_s": [
+          2.504859026,
+          57.915955395
+        ],
+        "setpoint_bfl_s": [
+          3.507822,
+          59.177833
+        ],
+        "bfl_offset_s": 0.991258736,
+        "bfl_per_vicon_s": 1.004672613,
+        "apparent_drift_ppm": 4672.613392736,
+        "max_bfl_gap_ms": 1.556,
+        "max_vicon_gap_ms": 4.03603,
+        "angular_speed_correlation": 0.993473405
+      },
+      "whole_bfl": {
+        "samples": 62077,
+        "duration_s": 59.271969,
+        "motor_code": [
+          157.0,
+          812.0
+        ],
+        "voltage_V": [
+          15.0,
+          16.73
+        ],
+        "current_A": [
+          0.0,
+          38.9
+        ],
+        "charge_mAh": 146.04425416,
+        "energy_Wh": 2.350864832
+      },
+      "near_hover": {
+        "windows": 14,
+        "start_vicon_s": [
+          4.132374443,
+          5.68475951,
+          6.68475951,
+          7.68475951,
+          8.68475951,
+          9.68475951,
+          10.68475951,
+          11.68475951,
+          17.916956061,
+          18.916956061,
+          19.916956061,
+          51.305858321,
+          52.305858321,
+          53.305858321
+        ],
+        "mean_command": 0.239204893,
+        "mean_voltage_V": 16.195744733,
+        "mean_current_A": 9.182962168,
+        "max_command_change_for_50ms_shift": 0.001415191
+      }
+    },
+    {
+      "flight": "2021-02-23-17-27-24",
+      "sha256": {
+        "BFL": "7773fbbb9eef3dc344f9262496e295529e03251e18d37550981b620ebf0d4b89",
+        "bag": "e26d3b68d2530dabe6bdc980f0d9021e43beec7d3fde378757402c0ddc7ebb37"
+      },
+      "clock": {
+        "command_bag_s": [
+          1.06135389,
+          38.109388913
+        ],
+        "setpoint_bfl_s": [
+          1.884104,
+          39.117092
+        ],
+        "bfl_offset_s": 0.817451568,
+        "bfl_per_vicon_s": 1.004992248,
+        "apparent_drift_ppm": 4992.247952831,
+        "max_bfl_gap_ms": 1.563,
+        "max_vicon_gap_ms": 4.575408,
+        "angular_speed_correlation": 0.96308801
+      },
+      "whole_bfl": {
+        "samples": 40956,
+        "duration_s": 39.214076,
+        "motor_code": [
+          157.0,
+          2047.0
+        ],
+        "voltage_V": [
+          13.45,
+          16.72
+        ],
+        "current_A": [
+          0.05,
+          76.05
+        ],
+        "charge_mAh": 236.535512326,
+        "energy_Wh": 3.499149377
+      },
+      "near_hover": {
+        "windows": 5,
+        "start_vicon_s": [
+          2.305073639,
+          3.305073639,
+          7.689956171,
+          8.689956171,
+          9.689956171
+        ],
+        "mean_command": 0.227570453,
+        "mean_voltage_V": 16.262929888,
+        "mean_current_A": 8.179617408,
+        "max_command_change_for_50ms_shift": 0.002001787
+      }
+    }
+  ]
+}

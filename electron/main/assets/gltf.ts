@@ -45,7 +45,7 @@ export interface Gltf {
   asset?: { version?: unknown }
   scene?: number
   scenes?: { nodes?: number[] }[]
-  nodes?: { mesh?: number; children?: number[]; matrix?: number[]; translation?: number[]; rotation?: number[]; scale?: number[] }[]
+  nodes?: { mesh?: number; children?: number[]; matrix?: number[]; translation?: number[]; rotation?: number[]; scale?: number[]; extras?: { blazeBoardSha256?: unknown } }[]
   meshes?: { primitives?: { attributes?: Record<string, number>; indices?: number; mode?: number }[] }[]
   accessors?: {
     count?: number

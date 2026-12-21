@@ -1,0 +1,56 @@
+{
+  "scope": "Three separate synthetic single-axis rate steps, Blaze internal controller.",
+  "engine_sha256": "1949ffb61128a21f620461f5be1642360e6f657c8ad5087d54ce5812833104ed",
+  "gains_sha256": "b24074041e920bf61ae91e52095131762c0d6bfdc69486926089b100e59c7e47",
+  "step_radps": 0.17453292519943295,
+  "step_at_s": 0.2,
+  "duration_s": 1.2,
+  "inertia_scale": 1.05,
+  "axes": {
+    "roll": {
+      "rmse_radps": 0.00034959843338661323,
+      "nrmse": 0.001931489850942958,
+      "step": {
+        "target_radps": 0.17681832433478964,
+        "reference": {
+          "overshoot": 0.023645960090865836,
+          "settling_s": 0.46847887609913896
+        },
+        "simulation": {
+          "overshoot": 0.02432659235886181,
+          "settling_s": 0.4834482091988389
+        }
+      }
+    },
+    "pitch": {
+      "rmse_radps": 0.0003495984333866031,
+      "nrmse": 0.0019314898509429012,
+      "step": {
+        "target_radps": 0.17681832433478994,
+        "reference": {
+          "overshoot": 0.023645960090864726,
+          "settling_s": 0.46847887609909966
+        },
+        "simulation": {
+          "overshoot": 0.024326592358860255,
+          "settling_s": 0.4834482091988026
+        }
+      }
+    },
+    "yaw": {
+      "rmse_radps": 0.0016963443275623028,
+      "nrmse": 0.01001790328181163,
+      "step": {
+        "target_radps": 0.16668219444791624,
+        "reference": {
+          "overshoot": 0.015892997838962586,
+          "settling_s": 1.0699352163109714
+        },
+        "simulation": {
+          "overshoot": 0.009810607380631886,
+          "settling_s": 1.0940580711805001
+        }
+      }
+    }
+  }
+}

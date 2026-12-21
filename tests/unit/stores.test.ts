@@ -43,7 +43,7 @@ function fakeApi(overrides: Partial<DesktopApi['projects']> = {}): DesktopApi {
       save: vi.fn(),
       saveSync: vi.fn(),
     },
-    assets: { list: vi.fn(), import: vi.fn() },
+    assets: { list: vi.fn(), import: vi.fn(), importBoard: vi.fn(), readBoard: vi.fn(), saveBoard: vi.fn() },
     terrain: { list: vi.fn(), import: vi.fn(), read: vi.fn() },
     viewport: { startBench: vi.fn(), stopBench: vi.fn(), benchStatus: vi.fn(), localUnrealStatus: vi.fn(), closeLocalUnreal: vi.fn(), openUnreal: vi.fn(), startSitl: vi.fn(), stopSitl: vi.fn(), sitlStatus: vi.fn(), savePng: vi.fn(), twinFrame: vi.fn(), saveAutopilotModel: vi.fn() },
     engine: { dropTest: vi.fn(), flightStart: vi.fn(), flightStep: vi.fn(), flightEnd: vi.fn(), scenarioRun: vi.fn(), stepTest: vi.fn() },

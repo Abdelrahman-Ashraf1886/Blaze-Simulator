@@ -15,4 +15,8 @@
 
 ![Project schematic and checks in Electrical Designer](../screenshots/guide/electrical.png)
 
+## PCB and power distribution
+
+Choose **PCB → Import board…** in Electrical Designer to review an Altium, KiCad or EAGLE layout. Inspect the 3D assembly, individual nets and silkscreen, select the positive and return pads and enter a load. The [board guide](../alamein/board-power.md) covers local setup, attaching STEP models, mounting hardware and comparing DC predictions with measurements. Use the board designer’s original fabrication checks before manufacture.
+
 Next, [review Engineering Analysis](analysis.md).

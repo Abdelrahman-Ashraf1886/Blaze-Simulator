@@ -1,0 +1,82 @@
+{
+  "scope": "Synthetic P00 Quad X, free space from rest, P03 ESC. No field validation.",
+  "vehicle_load_sha256": "ed77006e1ec9f05dc4cb528d66472d0f6ce1f9a2604599825c27948825293636",
+  "air_density_kg_m3": 1.225,
+  "nominal_delay_ms": 3,
+  "ticks": 1000,
+  "tick_ms": 1,
+  "ranking": "Mean of low/high 3D position RMSE from nominal over all ticks. Local to these inputs and ranges.",
+  "top_three": [
+    "mass_scale",
+    "thrust_coefficient_scale",
+    "inertia_scale"
+  ],
+  "results": [
+    {
+      "parameter": "mass_scale",
+      "mean_position_rmse_m": 0.1003318041,
+      "cases": [
+        {
+          "value": 0.95,
+          "position_rmse_m": 0.1053754342,
+          "body_rate_rmse_radps": 0.0
+        },
+        {
+          "value": 1.05,
+          "position_rmse_m": 0.095288174,
+          "body_rate_rmse_radps": 0.0
+        }
+      ]
+    },
+    {
+      "parameter": "thrust_coefficient_scale",
+      "mean_position_rmse_m": 0.0999309975,
+      "cases": [
+        {
+          "value": 0.95,
+          "position_rmse_m": 0.099911776,
+          "body_rate_rmse_radps": 0.0175615424
+        },
+        {
+          "value": 1.05,
+          "position_rmse_m": 0.099950219,
+          "body_rate_rmse_radps": 0.0175615424
+        }
+      ]
+    },
+    {
+      "parameter": "inertia_scale",
+      "mean_position_rmse_m": 0.0052632128,
+      "cases": [
+        {
+          "value": 0.95,
+          "position_rmse_m": 0.0055258795,
+          "body_rate_rmse_radps": 0.0185223641
+        },
+        {
+          "value": 1.05,
+          "position_rmse_m": 0.0050005462,
+          "body_rate_rmse_radps": 0.0167583294
+        }
+      ]
+    },
+    {
+      "parameter": "esc_delay_ms",
+      "mean_position_rmse_m": 0.0047949487,
+      "cases": [
+        {
+          "value": 2,
+          "position_rmse_m": 0.0047873159,
+          "body_rate_rmse_radps": 0.006539961
+        },
+        {
+          "value": 4,
+          "position_rmse_m": 0.0048025815,
+          "body_rate_rmse_radps": 0.0065399609
+        }
+      ]
+    }
+  ],
+  "commands_sha256": "4e5a95f71d21110f84a3a293b86fa4b43c6b2248a254f82d1b3d926c0a03f75a",
+  "nominal_repeated_exactly": true
+}

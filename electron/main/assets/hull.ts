@@ -167,10 +167,33 @@ export function readVec3(json: Gltf, buffers: Uint8Array[], accessor: number, re
   return out
 }
 
-/** Preflight the accessors the renderer can load, then compute the default scene's hull. */
-export function inspectModel(bytes: Uint8Array, filename: string) {
+// Dense Blender PCB exports retain their copper and legends. Check the float32
+// positions in place before relying on the transformed bounds for collisions.
+// No large point cloud is allocated or passed to QuickHull.
+function verifyBoardBounds(json: Gltf, buffers: Uint8Array[], index: number) {
+  const { acc, count, dense, base, step } = accessorData(json, buffers, index)
+  if (!dense || acc.componentType !== 5126 || acc.normalized || acc.sparse || !acc.min || !acc.max) {
+    throw new HullError('invalid board position layout')
+  }
+  for (let k = 0; k < 3; k++) {
+    const lo = Math.fround(acc.min[k]!), hi = Math.fround(acc.max[k]!)
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) throw new HullError('invalid board position bounds')
+    for (let i = 0; i < count; i++) {
+      const v = dense.data.getFloat32(base + i * step + k * 4, true)
+      if (!(lo <= v && v <= hi)) throw new HullError('board vertex outside the declared bounds')
+    }
+  }
+}
+
+/** Only the local Blender job can supply the expected metadata digest through main. */
+export function inspectModel(bytes: Uint8Array, filename: string, boardSha256?: string) {
   try {
     const { facts, json } = inspectGltfDocument(bytes, filename)
+    const board = boardSha256 !== undefined
+    if (board && (facts.format !== 'glb' || !/^[a-f0-9]{64}$/.test(boardSha256) ||
+        !json.nodes?.some((node) => node.extras?.blazeBoardSha256 === boardSha256))) {
+      throw new HullError('the Blender model does not match the board revision')
+    }
     const buffers = buffersOf(json, bytes, facts.format)
     let viewBytes = 0
     for (let i = 0; i < (json.bufferViews?.length ?? 0); i++) {
@@ -191,8 +214,12 @@ export function inspectModel(bytes: Uint8Array, filename: string) {
         const acc = json.accessors?.[position]
         if (acc?.type !== 'VEC3' || !natural(acc.count) || !COMPONENT[acc.componentType ?? -1]) throw new HullError('invalid POSITION accessor layout')
         vertices += acc.count
-        if (vertices > MAX_INPUT_VERTICES) throw new HullError('the model exceeds the input vertex budget')
+        if (vertices > (board ? 1_000_000 : MAX_INPUT_VERTICES)) throw new HullError('the model exceeds the input vertex budget')
+        if (board) verifyBoardBounds(json, buffers, position)
       }
+    }
+    if (vertices > MAX_INPUT_VERTICES) {
+      return { facts, hull: { points: null, reason: 'Dense PCB. Collisions use the assembly bounding box.' } }
     }
     return { facts, hull: hullOf(() => positionsOf(json, buffers), facts.bounds) }
   } catch (error) {

@@ -100,6 +100,9 @@ describe('IPC handlers', () => {
       Channels.recordingVerifyProgress,
       Channels.assemblySaveSync,
       Channels.assetsImport,
+      Channels.assetsImportBoard,
+      Channels.assetsReadBoard,
+      Channels.assetsSaveBoard,
       Channels.terrainImport,
       Channels.viewportSavePng,
       // Bound in main with the local Unreal viewer and SITL manager.

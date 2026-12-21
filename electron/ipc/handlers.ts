@@ -54,7 +54,7 @@ const engineJobs = new Set<string>([
   Channels.engineDropTest, Channels.engineFlightStart, Channels.engineFlightStep,
   Channels.engineScenarioRun, Channels.engineStepTest,
 ])
-const assetImports = new Set<string>([Channels.assetsImport, Channels.terrainImport, Channels.componentsImportPack])
+const assetImports = new Set<string>([Channels.assetsImport, Channels.assetsImportBoard, Channels.assetsSaveBoard, Channels.terrainImport, Channels.componentsImportPack])
 
 export function ipcPayloadWithinBudget(value: unknown, budget: number): boolean {
   const active = new WeakSet<object>()

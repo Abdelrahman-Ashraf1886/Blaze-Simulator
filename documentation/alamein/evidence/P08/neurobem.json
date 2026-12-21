@@ -1,0 +1,160 @@
+{
+  "scope": "Measured rotor speeds to body-z specific force only. No T08 field acceptance.",
+  "source": "https://download.ifi.uzh.ch/rpg/NeuroBEM/",
+  "processed_data_zip_sha256": "a3e2e83d156b48a95c346c4fd9b3ded0b62781331dc613f1cb9ab285be2b36a8",
+  "testset_txt_sha256": "d59cd589105cf4cd3fcfe0a34a0b4824d6ae2560db13d34b9a7acd169deeb367",
+  "model": "FLU acc z [m/s²] = kT_over_mass * sum(omega [rad/s] squared), pooled OLS through zero",
+  "diagnostic_limits": {
+    "g0_m_s2": 9.80665,
+    "max_rmse_g": 0.1,
+    "max_abs_bias_g": 0.05,
+    "bias": "prediction minus reference"
+  },
+  "calibration": {
+    "dates": [
+      "2021-02-03",
+      "2021-02-05"
+    ],
+    "flights": 37,
+    "segments": 106,
+    "samples": 576359,
+    "max_gap_ms": 2.5,
+    "rpm": [
+      2598.3739084692847,
+      25417.45047178857
+    ],
+    "specific_force_z_m_s2": [
+      -4.034492149844173,
+      48.40673335031927
+    ],
+    "check_segment": "2021-02-03-13-43-38_seg_1",
+    "specific_force_check_rmse_m_s2": 0.03368132727157994,
+    "kT_over_mass": 1.9460172569698e-06
+  },
+  "evaluation": {
+    "dates": [
+      "2021-02-18",
+      "2021-02-23"
+    ],
+    "flights": 13,
+    "samples": 215829,
+    "max_gap_ms": 2.5,
+    "rpm": [
+      2708.9262550795584,
+      26241.120319567795
+    ],
+    "specific_force_z_m_s2": [
+      0.2341047066249059,
+      46.7015907133481
+    ],
+    "within_limits": 3,
+    "rmse_g": {
+      "mean": 0.20517594963909638,
+      "ci95": [
+        0.13474127061650212,
+        0.28167501823898833
+      ]
+    },
+    "bias_g": {
+      "mean": -0.06410655850539385,
+      "ci95": [
+        -0.099710443134361,
+        -0.03460679533508072
+      ]
+    },
+    "uncertainty": "Flight means, 10000 percentile bootstrap draws, seed 8. Conditional on fit and two dates, excludes instrument uncertainty.",
+    "per_flight": [
+      {
+        "segment": "2021-02-18-13-44-23_seg_2",
+        "samples": 16797,
+        "rmse_g": 0.1083652943947071,
+        "bias_g": -0.017442097719494676,
+        "within_diagnostic_limits": false
+      },
+      {
+        "segment": "2021-02-18-16-53-35_seg_2",
+        "samples": 15996,
+        "rmse_g": 0.3056047295725827,
+        "bias_g": -0.009946955983715916,
+        "within_diagnostic_limits": false
+      },
+      {
+        "segment": "2021-02-18-17-03-20_seg_2",
+        "samples": 14306,
+        "rmse_g": 0.04440595497929347,
+        "bias_g": -0.014396869506321595,
+        "within_diagnostic_limits": true
+      },
+      {
+        "segment": "2021-02-18-17-19-08_seg_2",
+        "samples": 12724,
+        "rmse_g": 0.16391466376180341,
+        "bias_g": -0.034535851175615806,
+        "within_diagnostic_limits": false
+      },
+      {
+        "segment": "2021-02-18-17-26-00_seg_1",
+        "samples": 10452,
+        "rmse_g": 0.24064574060626237,
+        "bias_g": -0.030467340765109808,
+        "within_diagnostic_limits": false
+      },
+      {
+        "segment": "2021-02-18-18-08-45_seg_1",
+        "samples": 15626,
+        "rmse_g": 0.1504040070452288,
+        "bias_g": -0.07876672804583837,
+        "within_diagnostic_limits": false
+      },
+      {
+        "segment": "2021-02-23-10-48-03_seg_2",
+        "samples": 11749,
+        "rmse_g": 0.03714397099249696,
+        "bias_g": -0.035315321708346975,
+        "within_diagnostic_limits": true
+      },
+      {
+        "segment": "2021-02-23-11-41-38_seg_3",
+        "samples": 11431,
+        "rmse_g": 0.0715648441333055,
+        "bias_g": -0.030290884803850913,
+        "within_diagnostic_limits": true
+      },
+      {
+        "segment": "2021-02-23-14-21-48_seg_3",
+        "samples": 14784,
+        "rmse_g": 0.30999406298986937,
+        "bias_g": -0.06386254992506055,
+        "within_diagnostic_limits": false
+      },
+      {
+        "segment": "2021-02-23-17-27-24_seg_2",
+        "samples": 9400,
+        "rmse_g": 0.5304069123594125,
+        "bias_g": -0.11821085513513077,
+        "within_diagnostic_limits": false
+      },
+      {
+        "segment": "2021-02-23-19-45-06_seg_2",
+        "samples": 23390,
+        "rmse_g": 0.24969784860217958,
+        "bias_g": -0.1605712054674233,
+        "within_diagnostic_limits": false
+      },
+      {
+        "segment": "2021-02-23-22-26-25_seg_2",
+        "samples": 42265,
+        "rmse_g": 0.10898763992207348,
+        "bias_g": -0.028704954414413255,
+        "within_diagnostic_limits": false
+      },
+      {
+        "segment": "2021-02-23-22-54-17_seg_1",
+        "samples": 16909,
+        "rmse_g": 0.34615167594903784,
+        "bias_g": -0.21087364591979818,
+        "within_diagnostic_limits": false
+      }
+    ]
+  }
+}

@@ -99,6 +99,9 @@ const api: DesktopApiWithRecordings = {
   assets: {
     list: () => ipcRenderer.invoke('assets:list'),
     import: () => ipcRenderer.invoke('assets:import'),
+    importBoard: () => ipcRenderer.invoke('assets:import-board'),
+    readBoard: (id) => ipcRenderer.invoke('assets:read-board', id),
+    saveBoard: (id) => ipcRenderer.invoke('assets:save-board', id),
   },
   terrain: {
     import: (input) => ipcRenderer.invoke('terrain:import', input),

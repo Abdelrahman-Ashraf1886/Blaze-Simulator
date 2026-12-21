@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 14
+# New Alamein · Research checkpoint 15
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -14,6 +14,12 @@
 8. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
+
+## Checkpoint 15 · Sim-to-real comparison
+
+[Flight data, stand measurements and reproduction](sim-to-real.md) · [P07 rerun](arducopter-square.md#independent-rerun--21-december-2026)
+
+All six P07 cases passed again on Linux. GPS-loss touchdown drift remained 10.10 m. For P08, the speed-only diagnostic missed one or both limits on ten of thirteen held-out flights. The two raw sessions and the separate manufacturer sweep identify gaps in the available hardware data. Real-flight accuracy for the complete model remains open.
 
 ## Checkpoint 14 · ArduCopter SITL
 
@@ -45,9 +51,10 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P05 | [T05.1–T05.5 at sensor output](sensors.md). Five device profiles, shared events, loopback MAVLink and ROS field mappings. | Opt in through the external model. Validate inside PX4 and ArduPilot, run ROS 2 with TF and simulation clock, fit physical logs. |
 | P06 | [PX4 reference](px4-square.md), [bench and auxiliary sensors](firmware-support.md), native host builds and ESP-IDF compilation. | Physical HITL, active native control, independent firmware qualification. |
 | P07 | [ArduCopter GPS and external navigation](arducopter-square.md), faults, timeout and restart on Linux. | Investigate GPS-loss landing drift. Additional operating systems and physical boards remain unverified. |
+| P08 | [Independent flight split, clock audit, paired metrics, open and closed loop controls, sensitivity](sim-to-real.md). | Matched aircraft measurements and T08.1–5. The simplified flight diagnostic missed its limits. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
-| P08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
+| P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap
 

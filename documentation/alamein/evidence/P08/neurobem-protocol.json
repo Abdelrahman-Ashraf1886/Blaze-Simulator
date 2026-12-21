@@ -1,0 +1,10 @@
+{
+    "version": 1,
+    "source": "https://download.ifi.uzh.ch/rpg/NeuroBEM/",
+    "testset_sha256": "d59cd589105cf4cd3fcfe0a34a0b4824d6ae2560db13d34b9a7acd169deeb367",
+    "fit": "All 106 segments of all 37 flights on 2021-02-03 and 2021-02-05. OLS through zero over all samples: FLU acc z = (kT / m) sum(mot_1..4 squared), omega in rad/s. No filtering, time fitting, clipping or parameter updates.",
+    "check": "Before evaluating any holdout, verify calibration acc z is positive specific force at hover: first calibration segment RMS difference from d(vz)/dt + (wx*vy - wy*vx) + 9.81*(1-2(qx^2+qy^2)) under 0.2 m/s², central differences interior only. Paper eq.1.",
+    "holdout": "Exactly 13 author-listed testset.txt segments of 13 distinct flights on Feb 18 and 23. Exclude siblings and all other days' data besides calibration. No row drops.",
+    "limits": "Each holdout segment must meet both RMSE / 9.80665 <= 0.10 and |mean(predicted - reference)| / 9.80665 <= 0.05 as provisional diagnostics only. T08.1-T08.5 cannot be accepted from this model.",
+    "uncertainty": "Equal flight means of RMSE/g and signed bias/g, 95% percentile CI over 10000 equal-size flight-level bootstrap draws with seed 8. Conditional on two collection dates and fitted parameters, not a field-accuracy or metrology guarantee."
+}

@@ -1,0 +1,25 @@
+{
+  "build": "ArduCopter V4.7.3 (d9c5097c)",
+  "origin": [
+    30.828385,
+    28.880146,
+    0.01
+  ],
+  "yawDeg": 91.36,
+  "gpsFix": 6,
+  "ekfFaultBits": 0,
+  "firmwareSha256": "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e",
+  "dataFlashSha256": "2568bd4e7a84e40cf73093a099aa597da6f804dcbfb511b29f806cf97ff31db3",
+  "idleMs": 26043,
+  "jsonPort": 9002,
+  "mavlinkPort": 14565,
+  "heartbeats": 27,
+  "steadyRateHz": 500,
+  "protocolTests": [
+    "duplicate reply",
+    "four PWM channels",
+    "late frame",
+    "reset",
+    "fresh clock"
+  ]
+}

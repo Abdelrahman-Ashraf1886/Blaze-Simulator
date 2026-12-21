@@ -126,7 +126,8 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
   return { autopilotModel, exportAutopilotModel, startSitl, openLocalUnreal }
 }
 
-export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error: string | undefined) => void, onPreview: (preview: string | undefined) => void) {
+export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error: string | undefined) => void, onPreview: (preview: string | undefined) => void,
+  onUnverified: (unverified: boolean) => void) {
   let active = true
   let timer: ReturnType<typeof setTimeout>
   const poll = () => {
@@ -135,6 +136,7 @@ export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error
       const status = unwrap(result)
       onOpen(status.open)
       onError(status.error)
+      onUnverified(status.open && status.world === 'unverified')
       if (status.preview || !status.open) onPreview(status.preview)
     }).catch((error) => { if (active) onError(String(error)) }).finally(() => {
       if (active) timer = setTimeout(poll, 70)

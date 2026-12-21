@@ -62,6 +62,7 @@ type SidePanelProps = {
     startingSitl: boolean
     sitlError?: string
     localUnrealError?: string
+    unrealUnverified?: boolean
     recordingError?: string
     exportError?: string
     tuningError: string | null
@@ -96,6 +97,7 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
         {alerts.startingSitl && <p role="status">Starting ArduCopter. The first launch downloads the Windows runtime.</p>}
         {alerts.sitlError && <p role="alert" className="whitespace-pre-wrap text-fault">{alerts.sitlError}</p>}
         {alerts.localUnrealError && <p role="alert" className="text-fault">{alerts.localUnrealError}</p>}
+        {alerts.unrealUnverified && <p role="status" className="text-fg-subtle">Unreal is showing an authored level. Its surfaces are not checked against the collision model.</p>}
         {alerts.recordingError && <p role="alert" className="text-fault">Recording stopped: {alerts.recordingError}</p>}
         {alerts.exportError && <p role="alert" className="text-fault">{alerts.exportError}</p>}
         {alerts.tuningError ? <p role="alert" className="text-fault">Saved tuning: {alerts.tuningError}{' '}

@@ -154,6 +154,7 @@ void ABlazeRenderGameMode::BeginPlay()
         return;
     }
 
+    bControlRequired = FBlazeControlClient::IsRequested(FCommandLine::Get());
     Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
     Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     ShapeMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
@@ -202,6 +203,8 @@ void ABlazeRenderGameMode::BeginPlay()
             UE_LOG(LogBlazeRenderer, Error, TEXT("The cooked level %s could not be loaded."), AuthoredMap);
             return;
         }
+        // The package on disk. The loaded copy itself has a generated instance name.
+        LoadedLevel = Level->PackageNameToLoad.ToString();
         UE_LOG(LogBlazeRenderer, Display, TEXT("Loaded authored level %s."), AuthoredMap);
     }
     Scene = GetWorld()->SpawnActor<AActor>();
@@ -290,6 +293,71 @@ void ABlazeRenderGameMode::BeginPlay()
     {
         UE_LOG(LogBlazeRenderer, Display, TEXT("Waiting for the Blaze project %s on 127.0.0.1:%u."), *ProjectId, Port);
     }
+    if (bControlRequired) StartControl(*Model);
+}
+
+void ABlazeRenderGameMode::StartControl(const FJsonObject& Model)
+{
+    uint16 ControlPort = 0;
+    BlazeControl::FViewerConfig Config;
+    if (!FBlazeControlClient::ParseCommandLine(FCommandLine::Get(), ControlPort, Config.Token)) return;
+    Config.ProjectId = TCHAR_TO_UTF8(*ProjectId);
+    Config.WorldId = TCHAR_TO_UTF8(*WorldId);
+    Config.Level = TCHAR_TO_UTF8(*LoadedLevel);
+    Config.bPlacementMeasured = bPlacementMeasured;
+    Config.PlacementErrorCm = MaxPlacementErrorCm;
+    FBlazeControlClient::DescribeColliders(Model, Config);
+    Control = MakeUnique<FBlazeControlClient>(ControlPort, MoveTemp(Config));
+}
+
+void ABlazeRenderGameMode::PollControl()
+{
+    Control->Poll(FPlatformTime::Seconds(),
+        [this](const FString& Session)
+        {
+            SessionId = Session;
+            LastStep = -1;
+            LastCaptureTime = -1.0;
+            LastLidar = nullptr;
+        },
+        [this](const BlazeControl::FInbound& Snapshot)
+        {
+            const std::array<double, 4>& Q = Snapshot.Quaternion;
+            FQuat Rotation(-Q[0], Q[1], -Q[2], Q[3]);
+            Rotation.Normalize();
+            LastStep = Snapshot.Step;
+            Aircraft->SetActorLocationAndRotation(
+                ToUnrealPosition(FVector(Snapshot.PositionM[0], Snapshot.PositionM[1], Snapshot.PositionM[2])), Rotation);
+        });
+}
+
+// Reads the pose back from the registered component, so that a wrong reflection, scale or parent shows up.
+void ABlazeRenderGameMode::MeasurePlacement(const UStaticMeshComponent* Component, bool bCylinder,
+    const FJsonObject& Obstacle, FVector CenterM, FVector HalfM)
+{
+    double Q[4];
+    if (!bControlRequired || !Numbers(Obstacle, TEXT("quaternion"), MakeArrayView(Q))) return;
+    BlazeControl::FPlacement Expected;
+    Expected.bCylinder = bCylinder;
+    Expected.Center = {CenterM.X, CenterM.Y, CenterM.Z};
+    Expected.Quaternion = {Q[0], Q[1], Q[2], Q[3]};
+    Expected.Half = {HalfM.X, HalfM.Y, HalfM.Z};
+
+    const FTransform& Placed = Component->GetComponentTransform();
+    const FBox Local = Component->GetStaticMesh()->GetBoundingBox();
+    const FVector Center = Placed.TransformPosition(Local.GetCenter());
+    const FVector Half = Local.GetExtent() * Placed.GetScale3D();
+    const FQuat Rotation = Placed.GetRotation();
+    const double ErrorCm = BlazeControl::PlacementErrorCm(Expected, BlazeControl::PlacementFromUnreal(bCylinder,
+        {Center.X, Center.Y, Center.Z}, {Rotation.X, Rotation.Y, Rotation.Z, Rotation.W}, {Half.X, Half.Y, Half.Z}));
+    if (ErrorCm > BlazeControl::MaxPlacementErrorCm && MaxPlacementErrorCm <= BlazeControl::MaxPlacementErrorCm)
+    {
+        FString Id;
+        Obstacle.TryGetStringField(TEXT("id"), Id);
+        UE_LOG(LogBlazeRenderer, Error, TEXT("Obstacle %s is %.3f cm away from the model."), *Id, ErrorCm);
+    }
+    MaxPlacementErrorCm = FMath::Max(MaxPlacementErrorCm, ErrorCm);
+    bPlacementMeasured = true;
 }
 
 bool ABlazeRenderGameMode::CreateTerrain(const FJsonObject& Terrain, FLinearColor Color)
@@ -518,7 +586,10 @@ bool ABlazeRenderGameMode::LoadWorld(const TSharedPtr<FJsonObject>& Model)
             else if (Rock && Id.StartsWith(TEXT("boulder-")))
                 AddMesh(Scene, Rock, ToUnrealPosition(Center), Rotation, Half * 200.0, Color);
             else
-                AddBox(Scene, ToUnrealPosition(Center), Rotation, Half * 200.0, Color);
+            {
+                const auto* Box = AddBox(Scene, ToUnrealPosition(Center), Rotation, Half * 200.0, Color);
+                MeasurePlacement(Box, false, *Obstacle, Center, Half);
+            }
         }
         else if (Shape == TEXT("cylinder"))
         {
@@ -536,8 +607,12 @@ bool ABlazeRenderGameMode::LoadWorld(const TSharedPtr<FJsonObject>& Model)
                         Color * (0.61 + Layer * 0.11));
                 }
             }
-            else AddMesh(Scene, Cylinder, ToUnrealPosition(Center), Rotation,
-                FVector(Radius * 200, Radius * 200, HeightMetres * 100), Color);
+            else
+            {
+                const auto* Column = AddMesh(Scene, Cylinder, ToUnrealPosition(Center), Rotation,
+                    FVector(Radius * 200, Radius * 200, HeightMetres * 100), Color);
+                MeasurePlacement(Column, true, *Obstacle, Center, FVector(Radius, Radius, HeightMetres / 2));
+            }
         }
         else if (Shape != TEXT("hull") || !DrawHull(*Obstacle, ToUnrealPosition(Center), Rotation, Color))
             return false;
@@ -782,6 +857,10 @@ bool ABlazeRenderGameMode::CreateAircraft(const TSharedPtr<FJsonObject>& Model)
         }
     }
 
+    // Rust owns the motion. The visible vehicle only follows received poses.
+    Aircraft->ForEachComponent<UPrimitiveComponent>(false,
+        [](UPrimitiveComponent* Component) { Component->SetSimulatePhysics(false); });
+
     const double Aspect = static_cast<double>(Width) / Height;
     CameraFov = static_cast<float>(FMath::RadiansToDegrees(2 * FMath::Atan(Aspect * FMath::Tan(FMath::DegreesToRadians(VerticalFov * 0.5)))));
     const FTransform Mount(CameraRotation, ToUnrealPosition(CameraPosition));
@@ -859,6 +938,7 @@ UStaticMeshComponent* ABlazeRenderGameMode::AddMesh(AActor* ParentActor, UStatic
 void ABlazeRenderGameMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (Control) PollControl();
     if (Receiver) ReceivePose();
     if (Aircraft && ChaseCamera && OnboardCamera)
     {
@@ -920,7 +1000,12 @@ void ABlazeRenderGameMode::ReceivePose()
         if (!State || !State->TryGetNumberField(TEXT("steps"), Step) || !(Step >= 0 && Step < 9007199254740992.0)
             || !State->TryGetNumberField(TEXT("timeS"), Time) || !FMath::IsFinite(Time) || Time < 0.0
             || !VectorField(*State, TEXT("positionM"), Position) || !RotationField(*State, Rotation)) continue;
-        if (Session != SessionId)
+        if (bControlRequired)
+        {
+            // Only ready and reset change the session here.
+            if (!Control || !Control->AcceptPose(Session, static_cast<int64>(Step))) continue;
+        }
+        else if (Session != SessionId)
         {
             if (!SessionId.IsEmpty() && Session.Compare(SessionId) < 0) continue;
             SessionId = Session;
@@ -1021,6 +1106,7 @@ void ABlazeRenderGameMode::SaveCapture(double SimTime, int64 Step)
 
 void ABlazeRenderGameMode::EndPlay(const EEndPlayReason::Type Reason)
 {
+    Control.Reset();
     if (Receiver)
     {
         ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)->DestroySocket(Receiver);

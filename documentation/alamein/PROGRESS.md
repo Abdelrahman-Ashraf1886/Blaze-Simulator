@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 17
+# New Alamein · Research checkpoint 18
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -14,6 +14,20 @@
 8. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
+
+## Checkpoint 18 · P09 renderer handshake and stable IDs
+
+[Control protocol 2](../../unreal-renderer/PROTOCOL.md) · [Stable entity IDs](../../scripts/alamein/unreal/README.md#stable-runtime-ids)
+
+The desktop and the local Unreal viewer now agree on a protocol version, project, session and collision revision before any pose is sent. A reconnecting viewer repeats the check and receives the full latest state first. The Alamein export uses the 64-character entity IDs from the manifest. Contact lists still show the V8 names. Both V8 digests below are unchanged.
+
+| Check on Windows x64 | Result |
+| --- | --- |
+| Vitest | 1,293 passed, including loopback handshake, refusal, timeout and reconnect cases and Rapier contact on Engineering roof 415 by its new ID |
+| Manifest | 11 Python tests passed, including legacy and entity IDs in a flight model |
+| Viewer protocol core | 13 C++ groups passed under MSVC 14.44 with `/W4 /WX`. Digest text and SHA-1 match the desktop on a shared vector |
+
+The Unreal code around that core was **not compiled or run**. This machine has no Unreal Engine and no V8 authoring kit. The desktop was tested against a scripted viewer. The SITL viewer still uses UDP version 1 without verification. T09.1 to T09.4 remain open.
 
 ## Checkpoint 17 · P09 collision manifest
 
@@ -69,7 +83,7 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P06 | [PX4 reference](px4-square.md), [bench and auxiliary sensors](firmware-support.md), native host builds and ESP-IDF compilation. | Physical HITL, active native control, independent firmware qualification. |
 | P07 | [ArduCopter GPS and external navigation](arducopter-square.md), faults, timeout and restart on Linux. | Investigate GPS-loss landing drift. Additional operating systems and physical boards remain unverified. |
 | P08 | [Flight split, clock audit, paired metrics, replay and sensitivity](sim-to-real.md). [PCB imports, Blender assembly and DC checks](board-power.md). | Matched aircraft and board measurements for T08.1–5 and T08.8. Complex copper and switching remain outside the DC model. |
-| P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415. [Offline manifest, migration table and flight export checks](../../scripts/alamein/unreal/README.md). | Register the authored meshes, migrate runtime IDs and negotiate versions on reconnect. Import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. |
+| P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415. [Offline manifest, migration table and flight export checks](../../scripts/alamein/unreal/README.md). Stable runtime IDs. [Version and world negotiation](../../unreal-renderer/PROTOCOL.md) tested outside Unreal. | Compile the viewer client in Unreal 5.6 and run it against the desktop. Extend the handshake to SITL. Register the authored meshes. Import, cook and launch the level. Measure seven camera registrations and latency. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
 | P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
 

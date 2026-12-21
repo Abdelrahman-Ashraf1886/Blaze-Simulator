@@ -1055,7 +1055,7 @@ export interface DesktopApi {
     stopBench(): Promise<IpcResult<import('./firmware').BenchStatus>>
     benchStatus(): Promise<IpcResult<import('./firmware').BenchStatus>>
     startSitl(json: string): Promise<IpcResult<null>>
-    localUnrealStatus(): Promise<IpcResult<{ open: boolean; error?: string; preview?: string }>>
+    localUnrealStatus(): Promise<IpcResult<{ open: boolean; error?: string; world?: 'checking' | 'verified' | 'unverified' | 'refused'; preview?: string }>>
     closeLocalUnreal(): Promise<IpcResult<null>>
     openUnreal(capture: boolean, model?: string): Promise<IpcResult<boolean>>
     stopSitl(): Promise<IpcResult<null>>

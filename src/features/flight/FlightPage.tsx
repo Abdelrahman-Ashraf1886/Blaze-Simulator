@@ -68,6 +68,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const [autopilotSensorOverrides, setAutopilotSensorOverrides] = useState<Partial<AutopilotSensors>>({})
   const [localUnrealOpen, setLocalUnrealOpen] = useState(false)
   const [localUnrealError, setLocalUnrealError] = useState<string>()
+  const [unrealUnverified, setUnrealUnverified] = useState(false)
   const [openingLocalUnreal, setOpeningLocalUnreal] = useState(false)
   const ownsLocalUnreal = useRef(false)
   const transitionUnreal = useRef(Promise.resolve())
@@ -76,7 +77,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const [recordUnreal, setRecordUnreal] = useState(false)
   useEffect(() => {
     if (!localUnrealOpen) return
-    return pollLocalUnreal(setLocalUnrealOpen, setLocalUnrealError, setUnrealPreview)
+    return pollLocalUnreal(setLocalUnrealOpen, setLocalUnrealError, setUnrealPreview, setUnrealUnverified)
   }, [localUnrealOpen])
   const [benchActive, setBenchActive] = useState(false)
   useEffect(() => () => { void getApi().viewport.stopBench() }, [project.id])
@@ -522,7 +523,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             onChange: (enabled) => { writeRecordRuns(enabled); setRecordRuns(enabled) } }}
           debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode), partNames }}
           partNames={partNames}
-          alerts={{ engineBlock, landingWarning, startingSitl, sitlError, localUnrealError, recordingError, exportError, tuningError, runSensorMode,
+          alerts={{ engineBlock, landingWarning, startingSitl, sitlError, localUnrealError, unrealUnverified: localUnrealOpen && unrealUnverified, recordingError, exportError, tuningError, runSensorMode,
             loadingTuning: tuning === null, unsupported: tuning?.unsupported,
             onRetryTuning: () => { setTuningError(null); setTuningAttempt(tuningAttempt + 1) } }} />
       </div>

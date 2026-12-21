@@ -136,13 +136,17 @@ def verify_flight(document, model):
     if not isinstance(obstacles, list) or len(obstacles) != len(ids):
         raise ValueError("flight obstacle count mismatch")
     lookup = {e["entity_id"]: e for e in document["entities"]}
+    legacy_names = {entity_id: legacy for legacy, entity_id in ids.items()}
     seen = set()
     for obstacle in obstacles:
-        name = obstacle.get("id") if isinstance(obstacle, dict) else None
-        if not isinstance(name, str) or name not in ids or name in seen:
-            raise ValueError(f"unknown or repeated flight obstacle {name!r}")
-        seen.add(name)
-        entity = lookup[ids[name]]
+        raw = obstacle.get("id") if isinstance(obstacle, dict) else None
+        entity_id = (ids.get(raw) or (raw if raw in lookup else None)) if isinstance(raw, str) else None
+        if entity_id is None or entity_id in seen:
+            label = legacy_names[entity_id] if entity_id is not None else raw
+            raise ValueError(f"unknown or repeated flight obstacle {label!r}")
+        seen.add(entity_id)
+        name = legacy_names[entity_id]
+        entity = lookup[entity_id]
         shape = document["collision_assets"][entity["asset_id"]]
         if obstacle.get("type") != shape["type"]:
             raise ValueError(f"{name} shape mismatch")
@@ -169,7 +173,7 @@ def verify_flight(document, model):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("create", "check"))
+    parser.add_argument("action", choices=("create", "check", "ids"))
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--colliders", type=Path, default=SOURCE)
     parser.add_argument("--flight-model", type=Path, help="Check the obstacles in a Blaze Alamein flight export")
@@ -177,7 +181,8 @@ def main():
     if args.flight_model and args.action != "check":
         parser.error("--flight-model requires check")
     try:
-        document = manifest(load(args.colliders))
+        rows = load(args.colliders)
+        document = manifest(rows)
         entities = document["entities"]
         boxes = sum(document["collision_assets"][e["asset_id"]]["type"] == "box" for e in entities)
         if (len(entities), boxes) != (1240, 1075):
@@ -185,6 +190,10 @@ def main():
         if args.action == "create":
             with args.manifest.open("x", encoding="ascii", newline="\n") as stream:
                 stream.write(canonical(document) + "\n")
+        elif args.action == "ids":
+            entity_ids = [document["legacy_to_entity"][row["id"]] for row in rows]
+            with args.manifest.open("x", encoding="ascii", newline="\n") as stream:
+                stream.write(json.dumps(entity_ids, indent=0) + "\n")
         else:
             verify(document, load(args.manifest))
             if args.flight_model:

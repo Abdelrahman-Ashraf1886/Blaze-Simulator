@@ -19,11 +19,23 @@ This is an offline P09 check. The tool compares the world ID, flat-ground presen
 | `asset_id` | Shared local primitive geometry. There are 307 unique shapes. |
 | `collider_id` | Shape plus centre pivot and yaw. Moving or resizing a proxy changes this ID. |
 | `entity_id` | World and collider identity. This is a collision proxy ID pending authored mesh registration. |
-| `legacy_to_entity` | Translation from the current generated names. Existing projects and Rapier still use the original names. |
+| `legacy_to_entity` | Translation from the generated V8 names. The app exports entity IDs. `check` accepts models with either form. |
 | `colliders_hash` | Digest of the ordered collider identities, independent of source order or legacy renumbering. |
 | `world_hash` | Also includes the classifications, zones, coordinate mapping, origin, revisions and shared shapes. The migration table is checked separately. |
 
-The manifest records local east, north and up in metres. Unreal uses centimetres with a single Y reflection and reversed yaw. The geographic origin is estimated. Survey altitude, authored asset hash and material revision are unknown and left null. Do not use this manifest as proof that a cooked package matches an authored scene. Runtime negotiation and the final asset registry remain open.
+The manifest records local east, north and up in metres. Unreal uses centimetres with a single Y reflection and reversed yaw. The geographic origin is estimated. Survey altitude, authored asset hash and material revision are unknown and left null. Do not use this manifest as proof that a cooked package matches an authored scene. The final asset registry remains open.
+
+## Stable runtime IDs
+
+`src/domain/alamein-entity-ids.json` lists the entity ID of each row in `alamein-colliders.json`. The app uses it as the obstacle ID in flight models and Rapier contacts, and keeps the V8 name for display. Moving or resizing a collider changes its ID. After changing the collider file, delete the list and generate it again. A test fails if the two differ.
+
+```sh
+python3 -B scripts/alamein/unreal/world_manifest.py ids src/domain/alamein-entity-ids.json
+```
+
+## Check the viewer protocol without Unreal
+
+[PROTOCOL.md](../../../unreal-renderer/PROTOCOL.md) describes the handshake. Its decisions live in `BlazeControlCore.h`, which uses only the C++ standard library. The unittest command above compiles and tests it if a C++ compiler is installed. The Unreal socket and JSON code in `BlazeControlClient.cpp` needs a real Unreal 5.6 build.
 
 ## Launch the viewer
 

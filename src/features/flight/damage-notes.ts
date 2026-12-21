@@ -15,6 +15,7 @@ import type {
   ValueSource,
 } from '../../../electron/ipc/contract'
 import { CFRP_MATRIX_CRACKING_ONSET_FRACTION, PART_DETACH_HOLDING_RATIO } from '../../domain/damage-materials'
+import { contactLabel } from '../../domain/contact-label'
 import { STANDARD_GRAVITY } from '../../domain/mass'
 
 export const VALUE_SOURCE_LABELS: Record<ValueSource, string> = {
@@ -244,7 +245,7 @@ export function impactReportRows(
       : `${fmt(contact.normalSpeedMps)} m/s`
     return {
       part: names.get(contact.partId) ?? contact.partId,
-      partner: contact.with,
+      partner: contactLabel(contact.with),
       time,
       speed,
       impulse: `${fmt(contact.impulseNs)} N·s`,
@@ -360,7 +361,7 @@ export function damageReportRows(
     return {
       time: `${fmt(event.timeS)} s`,
       part: names.get(event.partId) ?? event.partId,
-      partner: event.with || '—',
+      partner: event.with ? contactLabel(event.with) : '—',
       note: damageNote(event, names),
       load,
       limit,

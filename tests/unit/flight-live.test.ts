@@ -1386,7 +1386,7 @@ describe('6.5 on the real NDJSON engine', () => {
     await result(load)
     const exported = simEnvironment(TWIN_WORLDS.alamein.environment)
     if (!exported.ok) throw new Error(JSON.stringify(exported.missing))
-    const roof = exported.environment.obstacles.find(o => o.id === 'alm-B1_Interior-415')
+    const roof = exported.environment.obstacles.find(o => o.id === TWIN_WORLDS.alamein.environment.obstacles.find(({ name }) => name === 'alm-B1_Interior-415')?.id)
     if (roof?.type !== 'box') throw new Error('Missing Engineering roof')
     const [x, y, z] = roof.center
     const run = SimRunResultSchema.parse(await result({

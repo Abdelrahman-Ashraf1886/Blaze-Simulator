@@ -45,7 +45,8 @@ class WorldManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             manifest = Path(temp) / "manifest.json"
             model = Path(temp) / "flight.json"
-            manifest.write_text(wm.canonical(wm.manifest(wm.load(wm.SOURCE))))
+            doc = wm.manifest(wm.load(wm.SOURCE))
+            manifest.write_text(wm.canonical(doc))
 
             def check():
                 model.write_text(json.dumps({"twinWorldId": "alamein", "flightStart": {"environment": environment}}))
@@ -55,7 +56,8 @@ class WorldManifestTests(unittest.TestCase):
             success = check()
             self.assertEqual(success.returncode, 0, success.stderr)
             self.assertIn("Verified 1240 flight obstacles", success.stdout)
-            roof = next(o for o in environment["obstacles"] if o["id"] == "alm-B1_Interior-415")
+            roof_id = doc["legacy_to_entity"]["alm-B1_Interior-415"]
+            roof = next(o for o in environment["obstacles"] if o["id"] == roof_id)
             roof["center"][2] += .03
             mismatch = check()
             self.assertNotEqual(mismatch.returncode, 0)
@@ -83,6 +85,28 @@ class WorldManifestTests(unittest.TestCase):
         for delta in ({"height": 2}, {"radius": .31}, {"radius": [.3]}):
             with self.subTest(delta=delta), self.assertRaises(ValueError):
                 check([box, {**post, **delta}])
+
+    def test_flight_accepts_legacy_or_entity_ids_and_rejects_mixed_duplicates(self):
+        doc = wm.manifest([BOX, POST])
+        box_entity = doc["legacy_to_entity"][BOX["id"]]
+        post_entity = doc["legacy_to_entity"][POST["id"]]
+        box = {"type": "box", "id": BOX["id"], "center": BOX["center"], "halfExtents": [2, .5, 1],
+               "quaternion": [0, 0, -math.sin(.25), -math.cos(.25)]}
+        post = {"type": "cylinder", "id": POST["id"], "center": POST["center"], "height": 4,
+                "radius": .3, "quaternion": [0, 0, 0, 1]}
+
+        def check(items):
+            wm.verify_flight(doc, {"twinWorldId": "alamein", "flightStart": {
+                "environment": {"ground": {"friction": .65}, "obstacles": items}}})
+
+        check([box, post])
+        check([{**box, "id": box_entity}, {**post, "id": post_entity}])
+        with self.assertRaisesRegex(ValueError, f"^{BOX['id']} center mismatch$"):
+            check([{**box, "id": box_entity, "center": [2, 3.03, 1]}, {**post, "id": post_entity}])
+        with self.assertRaisesRegex(ValueError, "unknown or repeated flight obstacle"):
+            check([box, {**box, "id": box_entity}])
+        with self.assertRaisesRegex(ValueError, "unknown or repeated flight obstacle"):
+            check([{**box, "id": box_entity}, box])
 
     def test_order_and_generation_ids_do_not_identify_entities(self):
         before = wm.manifest([BOX, POST])
@@ -183,6 +207,25 @@ class WorldManifestTests(unittest.TestCase):
             self.assertNotEqual(mismatch.returncode, 0)
             self.assertIn(source.name, mismatch.stderr)
             self.assertIn("colliders_hash mismatch", mismatch.stderr)
+
+    def test_cli_ids_writes_committed_entity_ids_in_source_order(self):
+        rows = wm.load(wm.SOURCE)
+        expected = [wm.manifest(rows)["legacy_to_entity"][row["id"]] for row in rows]
+        committed = ROOT / "src/domain/alamein-entity-ids.json"
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "ids.json"
+            result = subprocess.run([sys.executable, "-B", wm.__file__, "ids", target],
+                                    text=True, capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(target.read_bytes(), (json.dumps(expected, indent=0) + "\n").encode("ascii"))
+            self.assertEqual(json.loads(target.read_text(encoding="ascii")), expected)
+            self.assertEqual(json.loads(target.read_text(encoding="ascii")), wm.load(committed))
+            overwrite = subprocess.run([sys.executable, "-B", wm.__file__, "ids", target],
+                                       text=True, capture_output=True, timeout=15)
+            self.assertNotEqual(overwrite.returncode, 0)
+            bad_flag = subprocess.run([sys.executable, "-B", wm.__file__, "ids", Path(folder) / "other.json",
+                                       "--flight-model", target], text=True, capture_output=True, timeout=15)
+            self.assertNotEqual(bad_flag.returncode, 0)
 
 
 if __name__ == "__main__":

@@ -4,11 +4,15 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import type { FlightStepResult } from '../ipc/contract'
+import { colliderDigest, RendererControl, type ColliderObstacle, type RendererTimings, type WorldState } from './renderer-control'
 
 let sessionSequence = BigInt(Date.now()) * 1000n
 
-export function unrealViewerArgs(modelPath: string, capturePath?: string, previewPath?: string): string[] {
+export function unrealViewerArgs(
+  modelPath: string, capturePath?: string, previewPath?: string, control?: { port: number; token: string },
+): string[] {
   const args = [`-BlazeModel=${modelPath}`, '-windowed']
+  if (control) args.push(`-BlazeControl=127.0.0.1:${control.port}`, `-BlazeControlToken=${control.token}`)
   if (capturePath) args.push('-BlazeCapture', `-BlazeOutput=${capturePath}`)
   args.push(...(previewPath ? ['-ForceRes', '-ResX=960', '-ResY=540', '-ini:Engine:[SystemSettings]:r.Streaming.PoolSize=512'] : ['-ResX=1280', '-ResY=720']))
   if (previewPath) args.push('-RenderOffscreen', '-nosplash', `-BlazePreview=${previewPath}`)
@@ -21,6 +25,8 @@ interface LocalView {
   worldId: string
   child?: ChildProcess
   previewPath?: string
+  control?: RendererControl
+  world: WorldState
 }
 
 export class LocalUnrealView {
@@ -30,21 +36,32 @@ export class LocalUnrealView {
   private sessionId = ''
   private socket?: ReturnType<typeof createSocket>
 
-  private readonly directory: string
+  private worldError?: string
+  private latest?: FlightStepResult['diagnostic']['state']
 
-  constructor(directory: string) {
+  private readonly directory: string
+  private readonly timings?: Partial<RendererTimings>
+
+  constructor(directory: string, timings?: Partial<RendererTimings>) {
     this.directory = directory
+    this.timings = timings
   }
 
   async open(executable: string, model: string, capture: boolean) {
     if (this.view) throw new Error('The local Unreal viewer is already opening or open.')
-    const { twinProjectId, twinWorldId } = JSON.parse(model)
+    const { twinProjectId, twinWorldId, flightStart } = JSON.parse(model)
     if (typeof twinProjectId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(twinProjectId)
         || !['warehouse', 'forest', 'city-street', 'alamein', 'project'].includes(twinWorldId)) {
       throw new Error('The Unreal preview needs a valid simulation world.')
     }
+    const obstacles: ColliderObstacle[] = flightStart?.environment?.obstacles ?? []
+    const manifest = {
+      worldId: twinWorldId as string, frame: 'map_enu' as const, units: 'm' as const,
+      obstacleCount: obstacles.length, collidersDigest: colliderDigest(obstacles),
+    }
     this.error = undefined
-    const view: LocalView = { projectId: twinProjectId, worldId: twinWorldId, abort: new AbortController() }
+    this.worldError = undefined
+    const view: LocalView = { projectId: twinProjectId, worldId: twinWorldId, abort: new AbortController(), world: 'checking' }
     this.view = view
     let workingDir: string | undefined
     try {
@@ -57,14 +74,29 @@ export class LocalUnrealView {
       socket.on('error', (error) => { if (this.view === view) this.error = error.message })
       this.socket = socket
       this.reset()
+      const control = new RendererControl({
+        projectId: view.projectId, manifest, sessionId: this.sessionId, timings: this.timings,
+        onWorld: (world, error) => {
+          if (this.view !== view) return
+          view.world = world
+          this.worldError = error
+        },
+      })
+      view.control = control
+      // A paused flight sends no step, so a new viewer starts from the last one.
+      if (this.latest) control.publish(this.latest)
+      view.abort.signal.addEventListener('abort', () => void control.close())
+      const endpoint = await control.start()
+      view.abort.signal.throwIfAborted()
       const capturePath = capture ? join(this.directory, 'captures') : undefined
       view.previewPath = join(workingDir, 'preview.jpg')
-      const child = spawn(executable, unrealViewerArgs(modelPath, capturePath, view.previewPath), {
+      const child = spawn(executable, unrealViewerArgs(modelPath, capturePath, view.previewPath, endpoint), {
         cwd: dirname(executable), signal: view.abort.signal, stdio: 'ignore',
       })
       view.child = child
       const directoryToRemove = workingDir
       child.once('close', (code) => {
+        void control.close()
         if (this.view === view) {
           if (code && !view.abort.signal.aborted) this.error = `The Unreal viewer stopped (exit ${code}).`
           this.view = undefined
@@ -78,7 +110,12 @@ export class LocalUnrealView {
         child.once('error', reject)
       })
     } catch (error) {
-      if (this.view === view && !view.child) this.view = undefined
+      void view.control?.close()
+      if (this.view === view && !view.child) {
+        this.view = undefined
+        this.socket?.close()
+        this.socket = undefined
+      }
       if (workingDir && !view.child) await rm(workingDir, { recursive: true, force: true })
       throw error
     }
@@ -86,7 +123,9 @@ export class LocalUnrealView {
 
   preview() { return readUnrealPreview(this.view?.previewPath) }
 
-  status() { return { open: Boolean(this.view?.child), error: this.error } }
+  status() {
+    return { open: Boolean(this.view?.child), error: this.error ?? this.worldError, world: this.view?.world }
+  }
 
   async stop() {
     const view = this.view
@@ -99,15 +138,23 @@ export class LocalUnrealView {
   reset() {
     this.sessionId = (++sessionSequence).toString().padStart(20, '0')
     this.lastSent = -Infinity
+    this.view?.control?.reset(this.sessionId)
   }
 
+  /** The flight is over: a viewer opened later must not show its last pose. */
+  flightEnded() { this.latest = undefined }
+
   publish(diagnostic: FlightStepResult['diagnostic']) {
-    if (!this.view?.child || !this.socket || this.view.abort.signal.aborted) return
+    this.latest = diagnostic.state
+    const view = this.view
+    if (!view?.control || view.abort.signal.aborted) return
+    view.control.publish(diagnostic.state)
+    if (!view.child || !this.socket || !view.control.accepted) return
     const now = performance.now()
     if (now - this.lastSent < 33) return
     this.lastSent = now
     const packet = JSON.stringify({
-      version: 1, projectId: this.view.projectId, worldId: this.view.worldId,
+      version: 1, projectId: view.projectId, worldId: view.worldId,
       sessionId: this.sessionId, diagnostic: { state: diagnostic.state },
     })
     this.socket.send(packet, 14681, '127.0.0.1', (error) => {

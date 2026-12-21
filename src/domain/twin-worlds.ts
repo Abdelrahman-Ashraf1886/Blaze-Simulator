@@ -1,6 +1,7 @@
 import type { EnvironmentDoc, ObstacleDoc } from '../../electron/ipc/contract'
 
 import alameinSource from './alamein-colliders.json'
+import alameinEntityIds from './alamein-entity-ids.json'
 import pineForestSource from './pine-forest-terrain.json'
 import carlaColliders from './carla-town10-colliders.json'
 import carlaTerrainSource from './carla-town10-terrain.json'
@@ -100,19 +101,24 @@ const streets: TwinWorld = {
   environment: { ...city.environment, terrain: { ...surface, assetId: carlaTerrain.id } },
 }
 
+if (alameinEntityIds.length !== alameinSource.length) {
+  throw new Error('Alamein entity ID count does not match collider count')
+}
 // Read the exported geometry in Blaze metres, preserving the yaw of every box.
-const alameinProps: Prop[] = alameinSource.map((row) => {
+const alameinProps: Prop[] = alameinSource.map((row, index) => {
+  const id = alameinEntityIds[index]!
   const [x, y, z] = row.center
   if (row.type === 'cylinder' && row.radius !== undefined && row.height !== undefined) {
-    return cylinder(row.id, 'post', x!, y!, z! - row.height / 2, row.radius, row.height, '#7a8083')
+    const prop = cylinder(id, 'post', x!, y!, z! - row.height / 2, row.radius, row.height, '#7a8083')
+    return { ...prop, obstacle: { ...prop.obstacle, name: row.id } }
   }
   if (row.type !== 'box' || !row.size || row.yaw === undefined) {
     throw new Error('Invalid Alamein obstacle ' + row.id)
   }
   const [w, d, h] = row.size
   const kind: Kind = row.kind === 'vehicle' ? 'vehicle' : 'wall'
-  const prop = box(row.id, kind, x!, y!, z! - h! / 2, [w!, d!, h!], kind === 'vehicle' ? '#256481' : row.zone.startsWith('B1') ? '#eee7d8' : '#b0a999')
-  return { ...prop, obstacle: { ...prop.obstacle, yaw: row.yaw } }
+  const prop = box(id, kind, x!, y!, z! - h! / 2, [w!, d!, h!], kind === 'vehicle' ? '#256481' : row.zone.startsWith('B1') ? '#eee7d8' : '#b0a999')
+  return { ...prop, obstacle: { ...prop.obstacle, name: row.id, yaw: row.yaw } }
 })
 const alamein = world('AAST New Alamein', 'Campus collision preview with Engineering atrium',
   '#bfae94', '#aabecb', alameinProps, [])

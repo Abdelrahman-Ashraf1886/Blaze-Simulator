@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "BlazeControlClient.h"
 #include "BlazeRenderGameMode.generated.h"
 
 class ACameraActor;
@@ -36,6 +37,9 @@ private:
     bool CreateAircraft(const TSharedPtr<FJsonObject>& Model);
     void CreateCaptures(const FTransform& CameraMount, float HorizontalFov);
     void ReceivePose();
+    void StartControl(const FJsonObject& Model);
+    void PollControl();
+    void MeasurePlacement(const UStaticMeshComponent* Component, bool bCylinder, const FJsonObject& Obstacle, FVector CenterM, FVector HalfM);
     void UpdatePreview(ACameraActor* Camera);
     void SaveCapture(double SimTime, int64 Step);
     void AddBoxInstances(const TArray<FTransform>& Instances, FLinearColor Color);
@@ -59,6 +63,12 @@ private:
     FString PreviewPath;
     double NextPreviewTime = 0;
     FSocket* Receiver = nullptr;
+    // Null in legacy mode, and also when control was requested with unusable arguments.
+    TUniquePtr<FBlazeControlClient> Control;
+    FString LoadedLevel;
+    double MaxPlacementErrorCm = 0;
+    bool bPlacementMeasured = false;
+    bool bControlRequired = false;
     FString ProjectId;
     FString WorldId;
     FString SessionId;

@@ -53,10 +53,10 @@ it('keeps the rotated Engineering stairs and round posts in the Alamein flight e
   const { obstacles } = environment
   expect(obstacles.filter(o => o.type === 'box')).toHaveLength(1075)
   expect(obstacles.filter(o => o.type === 'cylinder')).toHaveLength(165)
-  expect(obstacles.find(o => o.id === 'alm-B1-319')).toMatchObject({
+  expect(obstacles.find(o => o.name === 'alm-B1-319')).toMatchObject({
     type: 'box', center: [428.986694, 105.240094, 0.115], size: [10, 0.36, 0.23], yaw: 1.029744259,
   })
-  expect(obstacles.some(o => o.id.startsWith('alm-B1_Interior-'))).toBe(true)
+  expect(obstacles.some(o => o.name.startsWith('alm-B1_Interior-'))).toBe(true)
 })
 
 it('round-trips local airflow and refuses unknown fields or invalid gust seeds', async () => {

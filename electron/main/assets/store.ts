@@ -59,11 +59,11 @@ export function importAssetFile(path: string, dir: string, repos: Repositories):
 }
 
 /** As `importAssetFile`, with the hull computed on a worker thread so main's event loop stays free. */
-export async function importAssetFileAsync(path: string, dir: string, repos: Repositories): Promise<IpcResult<AssetInfo>> {
+export async function importAssetFileAsync(path: string, dir: string, repos: Repositories, boardSha256?: string): Promise<IpcResult<AssetInfo>> {
   try {
     const filename = basename(path)
     const bytes = await readBoundedFile(path, MAX_ASSET_BYTES).catch((error: unknown) => { throw modelReadError(error, filename) })
-    const inspected = await inspectModelAsync(bytes, filename)
+    const inspected = await inspectModelAsync(bytes, filename, boardSha256)
     const data = inspected.bytes
     return { ok: true, data: storeModel(Buffer.from(data.buffer, data.byteOffset, data.byteLength), filename, dir, repos, inspected.model) }
   } catch (e) {
@@ -130,7 +130,7 @@ export async function backfillHullsAsync(dir: string, repos: Repositories): Prom
 /** Deletes stored files whose asset no longer exists (after `repos.assets.collectGarbage`). */
 export function removeAssetFiles(dir: string, ids: readonly string[]): void {
   for (const id of ids) {
-    for (const ext of ['glb', 'gltf', 'asc']) {
+    for (const ext of ['glb', 'gltf', 'asc', 'blend', 'board.json']) {
       try {
         unlinkSync(join(dir, `${id}.${ext}`))
       } catch {

@@ -24,6 +24,9 @@ files:
   - &excludeSqliteBuild '!node_modules/better-sqlite3/{deps,build}/**'
   - &excludeSqliteGyp '!node_modules/better-sqlite3/binding.gyp'
 extraResources:
+  - from: scripts/alamein/boards
+    to: boards
+    filter: [import_board.py, blender_board.py, board_mcp.py]
   - from: build/notices/THIRD-PARTY-NOTICES.txt
     to: notices/THIRD-PARTY-NOTICES.txt
   - from: scripts/release/fixtures/self-check.json

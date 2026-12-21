@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 15
+# New Alamein · Research checkpoint 16
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -14,6 +14,12 @@
 8. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
+
+## Checkpoint 16 · Board design and power distribution
+
+[Import, 3D assembly, operating points and limits](board-power.md)
+
+Blaze opened the 40 × 20 mm example and the 68.58 × 53.34 mm Altium QA board in Electron. The first delivered a calculated 15.8522 V at 10 A from a 16 V feed. The second retained 152 silkscreen texts and disclosed missing geometry and rule errors. Assessment stopped before assigning any efficiency to that board. Four Blender tests, ten importer tests and 114 targeted application tests passed. Two Electron cases used native KiCad and Blender, scripted file selections and a simulated single-instance lock in a disposable build because this Linux environment denies the lock socket. Installed builds and physical measurements remain open.
 
 ## Checkpoint 15 · Sim-to-real comparison
 
@@ -51,7 +57,7 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P05 | [T05.1–T05.5 at sensor output](sensors.md). Five device profiles, shared events, loopback MAVLink and ROS field mappings. | Opt in through the external model. Validate inside PX4 and ArduPilot, run ROS 2 with TF and simulation clock, fit physical logs. |
 | P06 | [PX4 reference](px4-square.md), [bench and auxiliary sensors](firmware-support.md), native host builds and ESP-IDF compilation. | Physical HITL, active native control, independent firmware qualification. |
 | P07 | [ArduCopter GPS and external navigation](arducopter-square.md), faults, timeout and restart on Linux. | Investigate GPS-loss landing drift. Additional operating systems and physical boards remain unverified. |
-| P08 | [Independent flight split, clock audit, paired metrics, open and closed loop controls, sensitivity](sim-to-real.md). | Matched aircraft measurements and T08.1–5. The simplified flight diagnostic missed its limits. |
+| P08 | [Flight split, clock audit, paired metrics, replay and sensitivity](sim-to-real.md). [PCB imports, Blender assembly and DC checks](board-power.md). | Matched aircraft and board measurements for T08.1–5 and T08.8. Complex copper and switching remain outside the DC model. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
 | P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |

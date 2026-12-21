@@ -22,7 +22,7 @@ type WireError = { name: string; message: string; stack?: string }
 
 type HullWork =
   | { kind: 'hull'; format: Format; bounds: Bounds3 }
-  | { kind: 'model'; filename: string }
+  | { kind: 'model'; filename: string; boardSha256?: string }
 
 export type HullRequest = HullWork & { id: number; bytes: Uint8Array }
 type ModelInspection = { facts: GltfFacts; hull: ModelHull }
@@ -69,7 +69,7 @@ function transferable(bytes: Uint8Array): { payload: Uint8Array; transfer: Array
 export interface HullPool {
   /** Same result (and same thrown error) as `modelHull`. `bytes` is detached when it is the sole view of its ArrayBuffer. */
   run(bytes: Uint8Array, format: Format, bounds: Bounds3, signal?: AbortSignal): Promise<ModelHull>
-  inspect(bytes: Uint8Array, filename: string, signal?: AbortSignal): Promise<{ model: ModelInspection; bytes: Uint8Array }>
+  inspect(bytes: Uint8Array, filename: string, signal?: AbortSignal, boardSha256?: string): Promise<{ model: ModelInspection; bytes: Uint8Array }>
   /** Ends the workers, rejecting jobs still running; a later `run` starts new ones. */
   close(): void
 }
@@ -173,8 +173,8 @@ export function createHullPool(spawn: () => Worker | Promise<Worker>, opts: { ma
       if (!('hull' in result)) throw new Error('Unexpected hull worker result.')
       return result.hull
     },
-    async inspect(bytes, filename, signal) {
-      const result = await submit(bytes, { kind: 'model', filename }, signal)
+    async inspect(bytes, filename, signal, boardSha256) {
+      const result = await submit(bytes, { kind: 'model', filename, boardSha256 }, signal)
       if (!('model' in result)) throw new Error('Unexpected model inspection result.')
       return result
     },
@@ -206,8 +206,8 @@ export function modelHullAsync(bytes: Uint8Array, format: Format, bounds: Bounds
   return appPool().run(bytes, format, bounds, signal)
 }
 
-export function inspectModelAsync(bytes: Uint8Array, filename: string) {
-  return appPool().inspect(bytes, filename)
+export function inspectModelAsync(bytes: Uint8Array, filename: string, boardSha256?: string) {
+  return appPool().inspect(bytes, filename, undefined, boardSha256)
 }
 
 /** Ends the app's hull workers (call on quit). They are unref'd and idle out anyway. */

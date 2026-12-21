@@ -17,6 +17,7 @@ import { RecordingStore } from './telemetry/store'
 import { printCurrentReportPdf } from './telemetry/report-pdf'
 import { SessionRecorder } from './telemetry/session-recorder'
 import { backfillHullsAsync, importAssetFileAsync, removeAssetFiles, resolveAssetUrl } from './assets/store'
+import { importBoard, readBlend, readBoard } from './assets/board-store'
 import { shutdownHullWorkers } from './assets/hull-async'
 import { safeFileName, savePngSchema, writeConfirmedFile } from './screenshot'
 import { MAX_PACK_BYTES, PackError, buildPack, importPack } from './components/pack'
@@ -446,6 +447,36 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     const picked = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options))
     if (picked.canceled || !picked.filePaths[0]) return { ok: true, data: null }
     return importAssetFileAsync(picked.filePaths[0], assetsDir, repos)
+  })
+  handle(Channels.assetsImportBoard, async (event) => {
+    if (readOnly) return readOnlyError
+    const win = BrowserWindow.fromWebContents(event.sender)
+    const options = {
+      title: 'Import a PCB, PDB or power module',
+      properties: ['openFile' as const],
+      filters: [{ name: 'Board design', extensions: ['kicad_pcb', 'PcbDoc', 'pcbdoc', 'brd'] }],
+    }
+    const picked = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options))
+    if (picked.canceled || !picked.filePaths[0]) return { ok: true, data: null }
+    const scripts = app.isPackaged ? join(process.resourcesPath, 'boards') : join(app.getAppPath(), 'scripts/alamein/boards')
+    return importBoard(picked.filePaths[0], scripts, assetsDir, repos)
+  })
+  handle(Channels.assetsReadBoard, (_event, id) => readBoard(assetsDir, repos, id))
+  handle(Channels.assetsSaveBoard, async (event, id): Promise<IpcResult<boolean>> => {
+    try {
+      const { bytes, name } = await readBlend(assetsDir, id)
+      const win = BrowserWindow.fromWebContents(event.sender)
+      const options = {
+        title: 'Save Blender board', defaultPath: join(app.getPath('documents'), name + '.blend'),
+        filters: [{ name: 'Blender project', extensions: ['blend'] }],
+      }
+      const picked = await (win ? dialog.showSaveDialog(win, options) : dialog.showSaveDialog(options))
+      if (picked.canceled || !picked.filePath) return { ok: true, data: false }
+      await writeConfirmedFile(picked.filePath, '.blend', (path) => writeFile(path, bytes))
+      return { ok: true, data: true }
+    } catch {
+      return { ok: false, error: { code: 'VALIDATION', message: 'Cannot save this board. Check the destination or import the design again.' } }
+    }
   })
   handle(Channels.terrainImport, (event, payload: unknown) => readOnly ? readOnlyError : importTerrain(payload, async () => {
     const win = BrowserWindow.fromWebContents(event.sender)

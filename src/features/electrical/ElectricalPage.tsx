@@ -37,6 +37,7 @@ import { SaveIndicator } from '../workshop/save-indicator'
 import { wireRoutes } from '../workshop/wire-routes'
 import { wiringParts } from '../workshop/wiring-input'
 import { CalculationsPanel } from './CalculationsPanel'
+import { BoardPanel } from './BoardPanel'
 import { KIND_COLOR, wireColor } from './wire-colors'
 import { addWire, applyAutoWire, movePort, placeNode, removeWire, updateWire } from './wiring-ops'
 import { useDocumentTitle } from '@/lib/use-document-title'
@@ -178,6 +179,7 @@ function Designer({ project }: { project: Project }) {
           </Button>
         </ToolbarGroup>
         <ToolbarGroup>
+          {doc && geo && <BoardPanel projectId={project.id} doc={doc} geo={geo} parts={parts} />}
           <Button size="sm" title="Calculations" data-testid="toggle-calculations" aria-pressed={showCalc} onClick={() => setShowCalc((v) => !v)} className={cn(showCalc && 'border-accent text-accent')}>
             <Calculator /> <span className="sr-only @min-[460px]:not-sr-only">Calculations</span>
           </Button>

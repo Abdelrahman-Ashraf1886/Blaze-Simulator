@@ -18,7 +18,7 @@ parentPort?.on('message', (req: HullRequest) => {
         reply = { id: req.id, hull: modelHull(req.bytes, req.format, req.bounds) }
         break
       case 'model':
-        reply = { id: req.id, model: inspectModel(req.bytes, req.filename), bytes: req.bytes }
+        reply = { id: req.id, model: inspectModel(req.bytes, req.filename, req.boardSha256), bytes: req.bytes }
         transfer.push(req.bytes.buffer as ArrayBuffer)
         break
     }

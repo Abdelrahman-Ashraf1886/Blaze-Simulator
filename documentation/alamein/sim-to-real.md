@@ -6,6 +6,8 @@
 
 ## Acceptance ledger
 
+The [P08 PCB and power distribution extension](board-power.md) adds a separate design review. T08.6 and T08.7 have digital checks. T08.8 still requires measured voltage, current and loss on the same physical board. Include the actual copper stack and calibrated uncertainty in each independent session.
+
 | ID | Evidence obtained | What still prevents a field verdict |
 | --- | --- | --- |
 | T08.1 · hover ≤5% | 19 near-hover windows in two measured sessions. The comparison tool integrates normalized command over a fixed interval. | No Blaze counterpart at matched weight, voltage, controller and ESC mapping. |

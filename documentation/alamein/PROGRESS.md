@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 13
+# New Alamein · Research checkpoint 14
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -15,11 +15,19 @@
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
 
+## Checkpoint 14 · ArduCopter SITL
+
+[Flight report](arducopter-square.md) · [Measurements](evidence/P07/metrics.json) · [Support matrix](firmware-support.md#arducopter-json)
+
+P07 passed for ArduCopter 4.7.3 on Linux x86-64. The GPS square recorded 0.14127 m route RMSE. The GPS-disabled run using simulated Vicon recorded 0.14365 m. The largest hold RMSE across both runs was 0.151 m. A separate loss of GPS triggered automatic LAND with 10.10 m drift before contact. The compass interruption registered an error and recovery. Stalled JSON stopped the engine after 2.021 s and a fresh session started with zero motor output.
+
+The engine-host suite passed all 50 tests. The P07 audit verified the compressed DataFlash logs and rejection cases. The P06 PX4 link, native packet, position-law and auxiliary sensor checks also passed on the rebuilt engine. Historical workspace-wide failures below remain outside this result.
+
 ## Checkpoint 13 · Multi-stack SITL
 
 [PX4 square, EKF2 and GNSS loss](px4-square.md) · [Native firmware responses](evidence/P06-native.json) · [Bench and board guide](firmware-support.md)
 
-PX4 v1.16.0 flew the reference square at 0.153 m route RMSE and landed in a separate outage run. Betaflight and INAV exchanged 250 disarmed replies each and passed [12 signed mixer checks per stack](firmware-support.md#native-mixer). The bench gate cut virtual commands after 100 ms of missing RC. Raw INAV outputs were still nonzero at the end. The Alamein Autopilot panel can start and stop a local PX4 or custom listener. The ESP-IDF 5.4.2 probe built for ESP32. The auxiliary stream, external position controllers and ArduCopter JSON link have separate results. Physical boards, closed-loop rate qualification and the ArduCopter mission remain open.
+PX4 v1.16.0 flew the reference square at 0.153 m route RMSE and landed in a separate outage run. Betaflight and INAV exchanged 250 disarmed replies each and passed [12 signed mixer checks per stack](firmware-support.md#native-mixer). The bench gate cut virtual commands after 100 ms of missing RC. Raw INAV outputs were still nonzero at the end. The Alamein Autopilot panel can start and stop a local PX4 or custom listener. The ESP-IDF 5.4.2 probe built for ESP32. The auxiliary stream, external position controllers and ArduCopter JSON link have separate results. Physical boards and closed-loop rate qualification remain open. Checkpoint 14 covers the ArduCopter mission.
 
 The 21 focused IPC and firmware tests passed, including real exclusive listener startup and port reuse. Type checking, changed-file lint, Electron renderer build, both Linux PTY modes and the PX4 fault harness passed. The first Vitest run had 1,242 passes and two existing failures. Regenerating platform notices locally with `npm run notices` removed the Linux notice mismatch (1,243 passes in that run). The checked-in Windows notices were preserved. The historical com_offset catalogue comparison and two Rust vertical conformance tests remain red. The stock Rust run had 420 passes and nine ignored. The auxiliary update also passed all 12 targeted Rust autopilot tests.
 
@@ -36,9 +44,9 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P04 | [Core T04.1–T04.4](airflow.md) in the engine, desktop sidecar and live flight session. | Field off by default. A04.4, A04.5 and T04.5 require additional data. Wind shelter currently covers Engineering only. |
 | P05 | [T05.1–T05.5 at sensor output](sensors.md). Five device profiles, shared events, loopback MAVLink and ROS field mappings. | Opt in through the external model. Validate inside PX4 and ArduPilot, run ROS 2 with TF and simulation clock, fit physical logs. |
 | P06 | [PX4 reference](px4-square.md), [bench and auxiliary sensors](firmware-support.md), native host builds and ESP-IDF compilation. | Physical HITL, active native control, independent firmware qualification. |
+| P07 | [ArduCopter GPS and external navigation](arducopter-square.md), faults, timeout and restart on Linux. | Investigate GPS-loss landing drift. Additional operating systems and physical boards remain unverified. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415 from the TypeScript export. Unreal source accepts the optional level and has a collision fallback. | Build, import, cook and launch Unreal 5.6. Measure seven camera registrations and latency. The authored assets are separate. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
-| P07 | [Shared JSON preflight](firmware-support.md#arducopter-json) and DataFlash from a disarmed 4.7.3 instance. | Mission, frame checks and fault scenarios. |
 | P08, P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap
@@ -160,8 +168,9 @@ npm run test:rigid-body -- --out ../rigid-run
 python3 -B scripts/alamein/benchmarks/contact_cost.py --out ../contacts
 ```
 
-## Next supervised batch
+## Remaining checks
 
 1. P06 · Revisit calibrated receiver dynamics. The [external position trials](px4-square.md#offboard-position-comparison) passed on the synthetic reference with 3D RMSE of 0.158 m for PID, 0.138 m for SMC and 0.153 m for ST-SMC. Repeat across multiple seeds before generalizing.
 2. P06 A06.8–11 and A06.13 · Qualify active native adapters, board builds and isolated links independently.
-3. Keep P00 and P01 platform hashes, sensor clients, camera timing and closed-loop tests open. Diagnose off-rate landing behaviour before broadening the profile.
+3. P07 follow-up · Isolate the source of horizontal drift in GPS-denied LAND before relying on landing precision.
+4. Keep P00 and P01 platform hashes, sensor clients, camera timing and closed-loop tests open. Diagnose off-rate landing behaviour before broadening the profile.

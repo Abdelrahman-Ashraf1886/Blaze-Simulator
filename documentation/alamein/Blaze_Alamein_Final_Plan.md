@@ -25,7 +25,7 @@
 | [P04](#p04) | الهواء والرياح وتأثير الأسطح | P02 وP03 | ديناميكا الطيران |
 | [P05](#p05) | حساسات القصور والملاحة والمدى | P01 وP02 | الحساسات |
 | [P06](#p06) | واجهات SITL وHITL متعددة مع أول مهمة مرجعية على PX4 | P03 وP04 الأساسية وP05 | برامج الطيران |
-| [P07](#p07) | نفس المهمة على ArduPilot | P05 وبروتوكول الاختبار في P06 | برامج الطيران |
+| [P07](#p07) | ArduCopter SITL on the shared square · complete on Linux | P05 and the P06 protocol | Flight software |
 | [P08](#p08) | مقارنة النموذج بقياسات مستقلة | P03–P06 وبيانات مرجعية | التحكم والتحقق |
 | [P09](#p09) | ربط Unreal واستيراد العينة V9 | P01 وP02 | Unreal وأدوات الأصول |
 | [P10](#p10) | كاميرات وLiDAR وROS 2 متزامنة | P05 وP09 | الرؤية والروبوتات |
@@ -366,30 +366,30 @@ flowchart TD
 [العودة إلى جدول المراحل](#phases)
 
 <a id="p07"></a>
-### P07 — دعم ArduPilot SITL بنفس معيار القياس
+### P07 — ArduPilot SITL on the P06 reference
 
-**الهدف** نغيّر الفيرموير ونحافظ على النموذج والعالم والمدخلات البيئية.
+**Complete for Linux x86-64 SITL with ArduCopter 4.7.3.** The [flight report, plots and logs](arducopter-square.md) cover the two square flights, the three independent fault cases and a cold restart. The GPS outage triggered LAND but the vehicle drifted 10.10 m before contact. Treat that as a limitation of the tested scenario.
 
-[اختبار الجسر المشترك وسجل DataFlash](firmware-support.md#arducopter-json) يغطي A07.1 وT07.1 أثناء اختبارات P06. تظل مهمة P07 وتقييم الملاحة مفتوحين.
+#### Implementation
 
-#### المهام
+- [x] `A07.1` Verify JSON frame numbers, the exchange rate, duplicate replies and four PWM channels. Keep the GCS endpoint separate. [Bridge checks](firmware-support.md#arducopter-json)
+- [x] `A07.2` Align the Alamein origin, height and heading. Verify the generated sensor profile against the active EKF3 sources in DataFlash.
+- [x] `A07.3` Record firmware-generated measurements and prevent duplicate noise. Keep ground truth out of the pilot. Run an independent external-navigation square with GPS disabled.
+- [x] `A07.4` Reuse the P06 vehicle, calm environment, square and route-relative GPS fault timing. Save the simulator traces and DataFlash logs. Each firmware uses its own flight commands.
 
-- [x] `A07.1` راجع مسار ArduCopter JSON الموجود ومعدل الإطار ورقمه وإعادة إرسال الرد على الإطار المكرر. طابق ترتيب PWM والمدى وتكوين المحركات. افصل Mission Planner أو MAVProxy عن قناة JSON.
-- [ ] `A07.2` ثبّت أصل العالم في إعداد ArduPilot، وطابقه مع أصل Blaze وارتفاعه واتجاهه. افحص ملف الحساسات المولّد وما يدعمه الإصدار من مصادر EKF3.
-- [ ] `A07.3` سجّل أي قياسات يولدها الفيرموير داخليًا. لا تمرّر ضوضاء مزدوجة أو حالة JSON المثالية كمصدر مستقل للملاحة. اختبر External Navigation في تجربة منفصلة حسب دعم الإصدار.
-- [ ] `A07.4` نزّل نفس تعريف المربع والرياح والعطل من P06. خزّن DataFlash وقياسات المحاكي دون فرض تطابق الأوامر بين متحكمين مختلفين.
+#### Acceptance
 
-#### الاختبارات
-
-| المعرّف | التنفيذ | شرط النجاح |
+| ID | Check | Recorded result |
 |---|---|---|
-| T07.1 | أرسل إطارًا صحيحًا مرتين ثم إطارًا متأخرًا ثم أعد ضبط العدّاد | لا تتقدم الفيزياء مرتين للإطار المكرر، ويُكتشف بدء جلسة جديدة دون خلط حالتين |
-| T07.2 | حرّك المركبة افتراضيًا إلى علامات الشرق والشمال ثم شغّل المربع | تطابق الاتجاهات وموضع البداية ومعدل التبادل المعلن، وتكتمل المهمة ضمن حدود T06.2 للحالة المكافئة |
-| T07.3 | اختبر فقد GPS واضطراب البوصلة وقطع JSON كلًا على حدة | يُرى العطل في السجل الصحيح ويُنفذ سلوك الحماية المعرّف لكل حالة. أي عطل لا يصل عبر المسار يُسجل كفجوة دعم |
+| T07.1 | Duplicate, late and reset counters, port reuse and fresh state | Duplicate replies did not advance physics. Late and reset counters ended the session. A fresh connection started idle. |
+| T07.2 | North and east markers, the same 3 m climb, 20 s hover, 10 m square and landing | Markers agreed within 1 mm. GPS and simulated Vicon flights passed all five hold windows below 0.50 m RMSE. |
+| T07.3 | Separate GPS, compass and JSON interruptions | GPS loss triggered the EKF failsafe. Compass error and recovery were logged. The JSON deadline expired in 2.021 s and restart retained no thrust. |
 
-**التسليم وشرط الإغلاق** مصفوفة `firmware-support.md` لكل إصدار ونظام تشغيل وحساس، مع مهمة ناجحة ودليل توقف وإعادة اتصال. يبقى دعم PX4 متاحًا إذا تأخر هذا المسار.
+The [support matrix](firmware-support.md#arducopter-json) scopes these results to the tested OS and binary. Physical boards, other builds and live sensor handover require separate qualification. PX4 remains independently available.
 
-[العودة إلى جدول المراحل](#phases)
+[Back to the phase table](#phases)
+
+---
 
 <a id="p08"></a>
 ### P08 — المعايرة والتحقق من الانتقال إلى الواقع

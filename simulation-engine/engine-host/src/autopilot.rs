@@ -706,8 +706,21 @@ fn ardupilot_timestamp_after(previous_s: f64, steps: usize) -> f64 {
     }
 }
 
-fn ardupilot(mut plant: Plant, socket: UdpSocket) -> Result<()> {
-    socket.set_read_timeout(Some(SIMULATION_TIMEOUT))?;
+fn ardupilot(plant: Plant, socket: UdpSocket) -> Result<()> {
+    ardupilot_with_timeout(plant, socket, SIMULATION_TIMEOUT)
+}
+
+fn ardupilot_with_timeout(mut plant: Plant, socket: UdpSocket, timeout: Duration) -> Result<()> {
+    let mut deadline: Option<Instant> = None;
+    let expired = || {
+        std::io::Error::new(
+            ErrorKind::TimedOut,
+            format!(
+                "ArduPilot JSON timed out after {} ms without a new frame. Restart the virtual vehicle.",
+                timeout.as_millis()
+            ),
+        )
+    };
     eprintln!("Waiting for ArduPilot JSON at {}", socket.local_addr()?);
     let mut bytes = [0; 1024];
     let mut peer = None;
@@ -716,15 +729,24 @@ fn ardupilot(mut plant: Plant, socket: UdpSocket) -> Result<()> {
     let mut residual = 0.0;
     let mut wire_timestamp_s = 0.0;
     loop {
+        // Wait for the first pilot. Once connected, only a fresh valid frame
+        // renews the deadline, even when retries or malformed packets arrive.
+        if let Some(end) = deadline {
+            let remaining = end.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Err(expired().into());
+            }
+            socket.set_read_timeout(Some(remaining))?;
+        }
         let (len, from) = match socket.recv_from(&mut bytes) {
-            Err(error)
-                if matches!(error.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut)
-                    && peer.is_none() =>
-            {
-                continue
+            Err(error) if matches!(error.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => {
+                continue;
             }
             result => result?,
         };
+        if deadline.is_some_and(|end| Instant::now() >= end) {
+            return Err(expired().into());
+        }
         if peer.is_some_and(|address| address != from) {
             continue;
         }
@@ -747,6 +769,7 @@ fn ardupilot(mut plant: Plant, socket: UdpSocket) -> Result<()> {
             }
         }
         last_count = Some(frame.count);
+        deadline = Some(Instant::now() + timeout);
         let [min, max] = plant.pwm_range;
         let throttle: Vec<_> = plant
             .channels
@@ -947,6 +970,35 @@ mod tests {
         }
         assert_eq!(firmware_us, 60_000_000);
         assert!((wire_s - 60.0).abs() < 1e-8);
+    }
+
+    #[test]
+    fn ardupilot_retries_and_bad_packets_cannot_extend_a_stalled_session() {
+        let plant = Plant::new(demo_model().unwrap()).unwrap();
+        let server = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let client = UdpSocket::bind("127.0.0.1:0").unwrap();
+        client.set_read_timeout(Some(SIMULATION_TIMEOUT)).unwrap();
+        client.connect(server.local_addr().unwrap()).unwrap();
+        let worker = thread::spawn(move || {
+            ardupilot_with_timeout(plant, server, Duration::from_millis(120))
+                .unwrap_err()
+                .to_string()
+        });
+        let mut request = [0_u8; 40];
+        request[0..2].copy_from_slice(&18458_u16.to_le_bytes());
+        request[2..4].copy_from_slice(&500_u16.to_le_bytes());
+        client.send(&request).unwrap();
+        client.recv(&mut [0_u8; 1024]).unwrap();
+        let start = Instant::now();
+        while !worker.is_finished() && start.elapsed() < Duration::from_millis(600) {
+            // A connected UDP socket may report ICMP refusal during teardown.
+            let _ = client.send(&request);
+            let _ = client.send(b"partial");
+            thread::sleep(Duration::from_millis(5));
+        }
+        let stopped_during_retries = worker.is_finished();
+        assert!(worker.join().unwrap().contains("timed out after 120 ms"));
+        assert!(stopped_during_retries);
     }
 
     #[test]

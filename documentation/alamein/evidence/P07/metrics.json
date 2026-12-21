@@ -1,0 +1,155 @@
+{
+  "markersNed": {
+    "east": [
+      -5.783069481761377e-26,
+      10.000000049118261,
+      -0.019999253913539895
+    ],
+    "north": [
+      10.0,
+      4.911826000421906e-08,
+      -0.019999253913539895
+    ]
+  },
+  "firmwareSha256": "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e",
+  "steadyJsonHz": 500,
+  "engineSha256": "d04127e68b7303441f5b08b3b29771d1f81f14e1c85897e9dbb3363a29ee7ff0",
+  "square": {
+    "origin": [
+      30.828385,
+      28.880146,
+      0.01
+    ],
+    "initialHeadingDeg": 90.88,
+    "armedS": 47.065,
+    "disarmedS": 154.385,
+    "landModeS": 146.033,
+    "landReason": 2,
+    "dataFlashDrops": 0,
+    "minVoltageV": 9.93,
+    "gpsSamples": 779,
+    "visionPositions": 0,
+    "visionVelocities": 0,
+    "routeRmseM": 0.14127,
+    "hoverAndCornerRmseM": [
+      0.09405,
+      0.14958,
+      0.11133,
+      0.11344,
+      0.13689
+    ],
+    "estimateRmseM": 0.03947,
+    "restOffsetM": 0.0475,
+    "touchdownS": 152.671,
+    "touchdownOffsetM": 0.0463,
+    "dataFlashSha256": "e3e823cf3de63fc3a1bec85b04c9188cff3082241c83f9d55fe90e24f2e22d3d",
+    "samples": 82598
+  },
+  "gps": {
+    "origin": [
+      30.828385,
+      28.880146,
+      0.01
+    ],
+    "initialHeadingDeg": 90.88,
+    "armedS": 47.021,
+    "disarmedS": 81.713,
+    "landModeS": 69.025,
+    "landReason": 6,
+    "dataFlashDrops": 0,
+    "minVoltageV": 9.958,
+    "gpsSamples": 509,
+    "visionPositions": 0,
+    "visionVelocities": 0,
+    "noFixS": 61.285,
+    "fixRestoredS": 79.285,
+    "lossToLandS": 7.74,
+    "restOffsetM": 10.2891,
+    "preFixHorizontalErrorM": 3.4841,
+    "maxHorizontalErrorDuringLossM": 8.0504,
+    "touchdownS": 79.651,
+    "touchdownOffsetM": 10.1039,
+    "dataFlashSha256": "90b4dd05f70f4e22a1c7da1baf2ac54c554948fb945bc7959e274e326f60d5bb",
+    "samples": 55598
+  },
+  "compass": {
+    "origin": [
+      30.828385,
+      28.880146,
+      0.01
+    ],
+    "initialHeadingDeg": 90.88,
+    "armedS": 47.013,
+    "disarmedS": 100.441,
+    "landModeS": 92.017,
+    "landReason": 2,
+    "dataFlashDrops": 0,
+    "minVoltageV": 9.956,
+    "gpsSamples": 509,
+    "visionPositions": 0,
+    "visionVelocities": 0,
+    "compassUnhealthyS": 68.525,
+    "compassHealthyS": 79.125,
+    "peakAbsInnovationX": 151,
+    "restOffsetM": 9.9563,
+    "touchdownS": 98.729,
+    "touchdownOffsetM": 9.9564,
+    "dataFlashSha256": "9268cd3c0064d798882d5878cdceafc312b931cad1a77a77fcb7b7c24441b595",
+    "samples": 55588
+  },
+  "external": {
+    "origin": [
+      30.828385,
+      28.880146,
+      0.0
+    ],
+    "initialHeadingDeg": 91.31,
+    "armedS": 47.021,
+    "disarmedS": 153.869,
+    "landModeS": 146.021,
+    "landReason": 2,
+    "dataFlashDrops": 0,
+    "minVoltageV": 9.933,
+    "gpsSamples": 0,
+    "visionPositions": 4118,
+    "visionVelocities": 4118,
+    "routeAiding": {
+      "VISP": {
+        "samples": 2427,
+        "maxGapMs": 124
+      },
+      "VISV": {
+        "samples": 2427,
+        "maxGapMs": 124
+      }
+    },
+    "routeRmseM": 0.14365,
+    "hoverAndCornerRmseM": [
+      0.151,
+      0.11862,
+      0.12658,
+      0.11649,
+      0.12624
+    ],
+    "estimateRmseM": 0.04637,
+    "restOffsetM": 0.0129,
+    "touchdownS": 152.157,
+    "touchdownOffsetM": 0.0118,
+    "dataFlashSha256": "cccf83dce226f749b9db190a57061e999334936235100a654979335edaa670d4",
+    "samples": 82596
+  },
+  "disconnect": {
+    "firstS": 0.001,
+    "lastS": 61.023,
+    "samples": 30594,
+    "maxMotor": 0.408,
+    "timeoutWallS": 2.021
+  },
+  "restart": {
+    "firstS": 0.001,
+    "lastS": 6.027,
+    "samples": 3096,
+    "maxMotor": 0.0,
+    "timeoutWallS": null
+  }
+}

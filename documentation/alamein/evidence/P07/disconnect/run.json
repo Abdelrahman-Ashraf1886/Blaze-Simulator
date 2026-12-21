@@ -1,0 +1,9 @@
+{
+  "stoppedAtS": 61.013,
+  "engineExit": 1,
+  "wallTimeoutS": 2.021,
+  "case": "disconnect",
+  "epoch": 50.0,
+  "firmwareSha256": "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e",
+  "engineSha256": "d04127e68b7303441f5b08b3b29771d1f81f14e1c85897e9dbb3363a29ee7ff0"
+}

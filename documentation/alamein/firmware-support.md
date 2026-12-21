@@ -25,7 +25,7 @@ flowchart TD
 | النظام | SITL على الحاسوب | HITL على لوحة فعلية | أول دليل مطلوب قبل اعتماد الدعم |
 |---|---|---|---|
 | PX4 | [مربع فعلي في SITL وفقد GPS](px4-square.md) على Linux، إصدار 1.16.0 مع EKF2 | جسر Serial موجود لبناء يدعم محاكيًا خارجيًا. لا يمرّر P05 حاليًا | تمت [المقارنة الخارجية](px4-square.md#offboard-position-comparison). يبقى انجراف ملف GNSS المعاير |
-| ArduPilot | [تجربة Linux على ArduCopter 4.7.3](#arducopter-json) بمعدل 500 Hz في وضع الخمول | يتطلب بناء Simulation on Hardware مع واجهة فيزياء خارجية متوافقة | تتبّع مصادر الضوضاء وإجراء المربع وفقد الإشارة في P07 |
+| ArduPilot | [ArduCopter 4.7.3 on Linux](#arducopter-json) passed the GPS and simulated Vicon squares, fault tests and cold restart | Physical Simulation on Hardware requires an isolated board and compatible firmware. Untested. | Investigate the 10.10 m drift before contact in the GPS-loss run. |
 | Betaflight | تشغيل `2025.12.2` على Linux. نجح الخمول ثم [اختبار الخرج بعد المزج](#native-mixer) عبر UDP | مخطّط. نتحقق من وجود واجهة حقن حساسات ومخارج افتراضية في الهدف، أو نجهّز بناء اختبار مخصّص | اختبار حلقة المعدلات على مركبة متحركة وتوقيت الرابط |
 | INAV | تشغيل `9.0.1` على Linux. نجح الخمول ثم [اختبار المحركات الأربعة](#native-mixer) عبر MSPv2 | مخطّط على لوحة يتوافر في بنائها `USE_SIMULATOR` وتدعم تبادل `MSP_SIMULATOR` | فحص سلوك استعادة RC في حلقة مغلقة وتحديد سبب بقاء الخرج الخام نشطًا |
 | ESP32 | نجح تشغيل مثال C++ على الحاسوب وترجمة مثال ESP-IDF 5.4.2 لمعالج ESP32 | سكتش Arduino وواجهة Serial تجريبيان. اختبار Linux بمنفذ افتراضي فقط. لم يُبنَ السكتش بأدوات Espressif ولم يُشغّل على شريحة | بناء Arduino IDE للهدف المحدد، إعادة تمرير سجل IMU، فحص المهل وعزل المخارج على اللوحة |
@@ -54,17 +54,17 @@ flowchart TD
 <a id="arducopter-json"></a>
 ## ArduCopter JSON
 
-جرّبنا [ArduCopter SITL على Linux](https://firmware.ardupilot.org/Copter/stable-4.7.3/SITL_x86_64_linux_gnu/) من البناء `d9c5097c`. يستقبل Blaze حزم PWM على UDP 9002. يتلقى المسجّل نبضات MAVLink على 14565. مصدر القياسات هنا هو نموذج ArduPilot الداخلي المبني على حالة JSON. حذف الاختبار `sensorSuite` من نموذج Blaze لمنع إضافة ضوضاء P05 مرتين.
+[Flight evidence and reproduction steps](arducopter-square.md) · [P07 measurements](evidence/P07/metrics.json) · [P07 idle checks](evidence/P07/idle/summary.json) · [Idle DataFlash](evidence/P07/idle/idle.BIN.xz)
 
-- في اختبار مستقل أرسلنا نفس رقم الإطار بمدخلات مختلفة. أعاد الجسر نفس الرد دون خطوة جديدة. طابقنا القنوات الأربع على المجال 1000–2000 واختبرنا وصول إطار قديم وإعادة ضبط العداد والبدء من جديد.
-- في التشغيل الفعلي بقيت القنوات الأربع عند 1000. سجّلنا 27 نبضة خلال 26.039 ثانية محاكاة. آخر ألف فاصل زمني كانت كل منها 2 ms. معدل حلقة الطيران المضبوط 250 Hz. أظهر DataFlash أصلًا أفقيًا مطابقًا للعلمين وارتفاعًا 0.01 m واتجاهًا نهائيًا 91.36° مقابل 90° عند البداية. بقي سجل أعطال EKF3 الأخير عند صفر.
-- يخص هذا القياس الرابط في وضع عدم التسليح. لم تتضمن التجربة مهمة المربع أو عطل GPS أو تأهيل العتاد. يحفظ المسجّل ما تم تفريغه إلى DataFlash قبل إنهاء عملية SITL.
+| Tested configuration | Observed support | Remaining limits |
+|---|---|---|
+| Linux x86-64, ArduCopter 4.7.3, `d9c5097c` | Four PWM channels, JSON over UDP 9002 at 500 Hz after startup, scheduler at 250 Hz. The launcher uses a separate MAVLink TCP connection on 5761. | Bench runner only. No new desktop launch control. |
+| EKF3 with GPS, one IMU, barometer and compass | Completed the reference square and landed. All five steady intervals passed. The compass fault and recovery were visible in DataFlash. | GPS loss triggered LAND with 10.10 m horizontal drift before ground contact. |
+| EKF3 with simulated Vicon, GPS disabled | ODOMETRY supplied 2,427 paired position and velocity records over 96 s. Route RMSE was 0.14365 m. | Separate run. No physical motion capture or mid-flight source switch. |
+| Transport faults | Duplicate frames replay the last response. Late or reset counters terminate the session. Only new valid frames extend the timeout. A cold restart returned idle. | No hot resume. Restart the simulator and firmware together. |
+| Windows, other builds and physical HITL | Outside this Linux flight qualification. | Validate each build, host and isolated board separately. |
 
-[النتائج والبصمات](evidence/arducopter/summary.json) · [المعاملات](evidence/arducopter/defaults.parm) · [النموذج](evidence/arducopter/model.json) · [DataFlash مضغوط](evidence/arducopter/idle.BIN.xz) · [الاختبار](../../scripts/alamein/benchmarks/arducopter_link.py)
-
-```sh
-python3 -B scripts/alamein/benchmarks/arducopter_link.py --copter "$ARDUCOPTER_SITL" --out ../copter-idle
-```
+The disarmed link test uses UDP 14565 for MAVLink. The P07 rerun captured 27 heartbeats over 26.035 simulated seconds with idle PWM. Its [configuration](evidence/arducopter/defaults.parm) and [model](evidence/arducopter/model.json) document that test only. The P07 flight profiles and raw logs are linked in the report. Run one JSON client at a time. Betaflight also uses UDP 9002.
 
 <a id="native-mixer"></a>
 ## اختبارات Quad X على Betaflight وINAV

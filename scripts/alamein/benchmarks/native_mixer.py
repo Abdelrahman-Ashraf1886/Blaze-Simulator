@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 from native_sitl import bf_fdm, bf_motors, inav_axes, inav_imu, process, require
+from phase6 import owned
 from native_packets import RcGate, bf_rates, crc8, inav_rates
 
 HOST = "127.0.0.1"
@@ -19,23 +20,6 @@ HOST = "127.0.0.1"
 QUAD = ((-1, 1, -1), (-1, -1, 1), (1, 1, 1), (1, -1, -1))
 AXES = ("roll", "pitch", "yaw")
 MIX = [struct.pack("<4H", 3000, *(2000 + 1000*x for x in row)) for row in QUAD]
-
-
-def owned(child, protocol, port):
-    """Do not send a bench command to an existing listener or a detached proxy."""
-    require(child.poll() is None, "Firmware exited")
-    root = Path("/proc") / str(child.pid)
-    fds = {p.readlink().as_posix() for p in (root / "fd").iterdir() if p.is_symlink()}
-    found = []
-    for suffix in ("", "6"):
-        table = root / "net" / (protocol + suffix)
-        if not table.exists():
-            continue
-        for row in table.read_text().splitlines()[1:]:
-            fields = row.split()
-            if int(fields[1].split(":")[1], 16) == port and fields[3] == ("0A" if protocol == "tcp" else "07"):
-                found.append("socket:[" + fields[9] + "]")
-    require(len(found) == 1 and found[0] in fds, f"Expected a private SITL listener on {port}")
 
 
 class MSP:

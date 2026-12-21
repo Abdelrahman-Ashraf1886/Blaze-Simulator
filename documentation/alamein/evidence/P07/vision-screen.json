@@ -1,0 +1,50 @@
+[
+  {
+    "rateHz": 30,
+    "mask": 3,
+    "routeAiding": {
+      "VISP": {
+        "samples": 1725,
+        "maxGapMs": 124
+      },
+      "VISV": {
+        "samples": 815,
+        "maxGapMs": 236
+      }
+    },
+    "coveragePassed": false,
+    "dataFlashSha256": "79c2e69da7231caff7ab129221a599cf467d1c7f666dce5e7fe885ce0bbbe6ff"
+  },
+  {
+    "rateHz": 50,
+    "mask": 3,
+    "routeAiding": {
+      "VISP": {
+        "samples": 1864,
+        "maxGapMs": 124
+      },
+      "VISV": {
+        "samples": 794,
+        "maxGapMs": 236
+      }
+    },
+    "coveragePassed": false,
+    "dataFlashSha256": "5fd6b62eeed85eb50e0dbfb492e886424da70de155bb0464c342042639d2d77f"
+  },
+  {
+    "rateHz": 50,
+    "mask": 16,
+    "routeAiding": {
+      "VISP": {
+        "samples": 2427,
+        "maxGapMs": 124
+      },
+      "VISV": {
+        "samples": 2427,
+        "maxGapMs": 124
+      }
+    },
+    "coveragePassed": true,
+    "dataFlashSha256": "cccf83dce226f749b9db190a57061e999334936235100a654979335edaa670d4"
+  }
+]

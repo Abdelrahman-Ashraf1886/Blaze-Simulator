@@ -1,0 +1,26 @@
+{
+  "events": [
+    [
+      3.933,
+      "EKF3 IMU0 initialised"
+    ],
+    [
+      3.933,
+      "AHRS: EKF3 active"
+    ],
+    [
+      5.273,
+      "EKF3 IMU0 tilt alignment complete"
+    ],
+    [
+      5.353,
+      "EKF3 IMU0 MAG0 initial yaw alignment complete"
+    ]
+  ],
+  "changes": [],
+  "requestedLand": false,
+  "case": "restart",
+  "epoch": 50.0,
+  "firmwareSha256": "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e",
+  "engineSha256": "d04127e68b7303441f5b08b3b29771d1f81f14e1c85897e9dbb3363a29ee7ff0"
+}

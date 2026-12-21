@@ -43,6 +43,23 @@ def modify(packet, index, value):
     return body + struct.pack("<H", binascii.crc_hqx(body, 0xffff))
 
 
+def owned(child, protocol, port):
+    """Do not send a bench command to an existing listener or a detached proxy."""
+    require(child.poll() is None, "Firmware exited")
+    root = Path("/proc") / str(child.pid)
+    fds = {p.readlink().as_posix() for p in (root / "fd").iterdir() if p.is_symlink()}
+    found = []
+    for suffix in ("", "6"):
+        table = root / "net" / (protocol + suffix)
+        if not table.exists():
+            continue
+        for row in table.read_text().splitlines()[1:]:
+            fields = row.split()
+            if int(fields[1].split(":")[1], 16) == port and fields[3] == ("0A" if protocol == "tcp" else "07"):
+                found.append("socket:[" + fields[9] + "]")
+    require(len(found) == 1 and found[0] in fds, f"Expected a private SITL listener on {port}")
+
+
 @contextmanager
 def process(cmd, **opts):
     child = subprocess.Popen(cmd, **opts)

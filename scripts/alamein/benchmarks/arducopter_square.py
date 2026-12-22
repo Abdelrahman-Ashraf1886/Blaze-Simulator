@@ -21,6 +21,10 @@ from px4_square import reference
 FIRMWARE = "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e"
 EPOCH = 50.
 CASES = ("square", "gps", "compass", "external", "disconnect", "restart")
+# Separate electrical fault trial. Preserve the six P07 acceptance cases.
+LOW_PACK = "undervoltage"
+LOW_PACK_R = .25
+LOW_PACK_PARAMETERS = dict(BATT_LOW_VOLT=9.6, BATT_LOW_TIMER=10, BATT_FS_LOW_ACT=1)
 # Route-relative seconds. The PX4 route started at boot 14 s with GPS events at 22/25/43 s.
 FAULTS = {
     "gps": [(8, "SIM_GPS1_ACC", 2), (9, "SIM_GPS1_NUMSATS", 7), (10, "SIM_GPS1_NUMSATS", 5),
@@ -31,14 +35,22 @@ FAULTS = {
 }
 
 
-def profile(folder, external):
+def profile(folder, external, low_pack=False):
     path = prepare(folder)
     parm = folder / "defaults.parm"
     params = dict(line.split(",", 1) for line in parm.read_text().splitlines()
                   if line and not line.startswith("#"))
     # The simulated pack starts at 10 V. Keep preflight checks active.
     # The virtual airframe has one IMU. Reset the unused second sensor's calibration.
-    params.update(BATT_LOW_VOLT=9, INS_ACC_ID=2753028)
+    data = json.loads(path.read_text())
+    battery = data["vehicleLoad"]["propulsion"]["battery"]
+    params.update(BATT_LOW_VOLT=9, BATT_CAPACITY=round(battery["capacityC"] / 3.6), INS_ACC_ID=2753028)
+    if low_pack:
+        # Test-only sag at load with a healthy open circuit. No artificial
+        # battery messages, forced arming, or command to land from the pilot.
+        params.update(LOW_PACK_PARAMETERS)
+        battery["internalResistanceOhm"] = LOW_PACK_R
+        path.write_text(json.dumps(data, indent=2) + "\n")
     for axis in "XYZ":
         params["INS_ACC2SCAL_" + axis] = 1
         params["INS_ACC2OFFS_" + axis] = 0
@@ -48,7 +60,6 @@ def profile(folder, external):
         for bank in range(1, 4):
             for field in ("POSXY", "VELXY", "VELZ"):
                 params[f"EK3_SRC{bank}_{field}"] = 6
-        data = json.loads(path.read_text())
         data["sensorProfile"]["gps"] = False
         path.write_text(json.dumps(data, indent=2) + "\n")
     parm.write_text("".join(f"{key},{value}\n" for key, value in params.items()))
@@ -145,14 +156,14 @@ def drive(link, child, engine, case):
             if dt >= at and (at, key) not in sent:
                 link.mav.param_set_send(1, 1, key.encode(), value, 9)
                 sent.add((at, key))
-        # GPS loss must trigger the firmware response without a pilot LAND command.
-        end = 42 if case in FAULTS else 96
+        # GPS and battery faults must trigger LAND without a pilot request.
+        end = 27 if case == LOW_PACK else 42 if case in FAULTS else 96
         if 1.4 <= dt < end and t-last >= .019 and active:
             pos, vel = reference(dt)
             link.mav.set_position_target_local_ned_send(msg.time_boot_ms, 1, 1, 1, 0x9c0,
                                                        *pos, *vel, 0., 0., 0., math.pi/2, 0.)
             last = t
-        if dt >= end and case != "gps" and "land" not in sent:
+        if dt >= end and case not in ("gps", LOW_PACK) and "land" not in sent:
             command(176, 1, 9)
             sent.add("land")
         if dt >= end + 19:
@@ -167,7 +178,7 @@ def drive(link, child, engine, case):
 def flight(exe, folder, case):
     folder.mkdir(parents=True, exist_ok=False)
     external = case == "external"
-    path = profile(folder, external)
+    path = profile(folder, external, case == LOW_PACK)
     args = [exe, "--model", "JSON:127.0.0.1", "--home", ",".join(map(str, HOME)), "--speedup", "6",
             "--rate", "500", "--defaults", folder / "defaults.parm", "--serial0", "none",
             "--serial1", "tcp:5761:nowait", "--serial2", "none"]
@@ -206,7 +217,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--copter", type=Path, required=True)
     parser.add_argument("--runs", type=Path, required=True)
-    parser.add_argument("--case", choices=CASES)
+    parser.add_argument("--case", choices=(*CASES, LOW_PACK))
     options = parser.parse_args()
     source = options.copter.resolve(strict=True)
     require(hashlib.sha256(source.read_bytes()).hexdigest() == FIRMWARE, "Expected the P06 Linux SITL binary")

@@ -19,6 +19,24 @@ On Linux x86-64 at `b26d797`, Rust 1.100.1, Python 3.12.16, pymavlink 2.4.50 and
 
 [Full-rate scores and build digests](evidence/P07/recheck.json) retain the second run separately. The logs, plots and sampled traces below belong to the original run. No hardware qualification or GPS-loss landing accuracy claim follows from either run.
 
+## Battery and failsafe audit · 22 December 2026
+
+The earlier logs used ArduCopter's 3,300 mAh default with a 5,200 mAh simulated pack. The square runner now derives `BATT_CAPACITY` from the model's coulombs divided by 3.6. The [new audit](evidence/P07/electrical.json) confirms 5,200 mAh in DataFlash for all three trials. Earlier records remain available above.
+
+The [electrical replay](../../scripts/alamein/benchmarks/arducopter_electrical.py) replays every recorded PWM command through the exact same engine build. It requires matching timestamps and identical positions and velocities before comparing electrical data. Each healthy BAT sample is compared to the JSON value from one 2 ms interval earlier. The fixed delay applies to all signals and flights. Across 186,268 frames and 1,685 battery observations, maximum voltage and current differences were each below 0.5 µV and 0.5 µA respectively.
+
+| Run | 500 Hz energy | Firmware energy | Difference | Minimum JSON voltage |
+| --- | ---: | ---: | ---: | ---: |
+| Square | 0.72480 Wh | 0.72525 Wh | +0.063% | 9.868 V |
+| GPS loss | 0.21091 Wh | 0.21117 Wh | +0.121% | 9.930 V |
+| Undervoltage | 0.14961 Wh | 0.14799 Wh | −1.086% | 8.778 V |
+
+Each integral covers the BAT samples bracketing arming and disarming. The audit compares the firmware's accumulated mAh and Wh to right-endpoint integration of the same samples at 10 Hz, with a relative error limit of 0.1%. All six comparisons were within 0.009%. The 500 Hz column includes rapid transients and signed current during spin-down. This checks the simulated load line and firmware accounting. Real pack discharge curves, recharge acceptance and sensor calibration still need bench data.
+
+For the separate undervoltage trial the synthetic pack resistance increases from 10 to 250 mΩ at the same 10 V open circuit. The first BAT sample below 9.6 V occurred at 50.325 s. After 10.100 s of sustained low voltage, ArduCopter logged a battery failsafe and entered LAND with reason 4. The pilot sent no LAND command. Touchdown occurred at 71.085 s and disarming at 72.801 s. The 10 s timer, threshold and simulated fault apply only to this trial.
+
+The new GPS-loss flight still touched down 10.085 m from launch. At LAND entry the offset was 1.096 m. At the first restored fix the vehicle was moving horizontally at 1.418 m/s and had only 0.366 s before touchdown. Between those events the mean true tilt was 0.662° and the EKF3 mean tilt was 0.009°. Integrating the horizontal thrust direction under a weight-balance assumption, plus entry velocity, leaves a 0.144 m displacement residual. The approximation omits drag and vertical acceleration.
+
 ## Flight records
 
 | EKF3 horizontal source | 3D route RMSE | Largest hold RMSE | EKF3 position RMSE relative to Blaze | Offset at rest | Evidence |
@@ -116,16 +134,21 @@ chmod +x ../arducopter
 bench=scripts/alamein/benchmarks
 python3 -B "$bench/arducopter_link.py" --copter ../arducopter --out ../p07-idle
 python3 -B "$bench/arducopter_square.py" --copter ../arducopter --runs ../p07-runs
+python3 -B "$bench/arducopter_square.py" --copter ../arducopter --runs ../p07-runs --case undervoltage
 python3 -B "$bench/arducopter_score.py" --runs ../p07-runs --out ../p07-results
+python3 -B "$bench/arducopter_electrical.py" --runs ../p07-runs --out ../p07-results/electrical.json
 python3 -B "$bench/plot_arducopter.py" ../p07-results
 ```
 
-The runner verifies the executable digest before launch. Its six independent cases are `square`, `gps`, `compass`, `external`, `disconnect` and `restart`. Run an isolated case with `--case` and a fresh destination. Preserve the full local run folders for scoring. Each summary includes the engine and firmware digests. Scores and timing can vary between runs.
+The runner verifies the executable digest before launch. Its six baseline cases are `square`, `gps`, `compass`, `external`, `disconnect` and `restart`. Run the additional `undervoltage` case under the same root. Each case needs its own fresh subdirectory. Preserve the full local runs and the exact engine binary until the electrical audit finishes. The published 10 Hz traces alone cannot reconstruct the 500 Hz PWM inputs. Scores and timing can vary between runs.
+
+The electrical audit uses `square`, `gps` and `undervoltage` by default. Pass `--case` to replay a single case. Use `--legacy-capacity` only with original 3,300 mAh firmware logs and their matching engine. The report flags the capacity mismatch and excludes the later undervoltage trial.
 
 The offline audit reads the four published logs, checks their decompressed SHA-256 values, verifies the source and flight events, and tests rejection of corrupted traces. The plotter uses the published CSV samples and metrics. For a clean working tree, copy the evidence directory before plotting.
 
 ```sh
 python3 -B scripts/alamein/benchmarks/test_arducopter_score.py -v
+python3 -B scripts/alamein/benchmarks/test_arducopter_electrical.py -v
 cp -R documentation/alamein/evidence/P07 ../p07-charts
 python3 -B scripts/alamein/benchmarks/plot_arducopter.py ../p07-charts
 cargo test --manifest-path simulation-engine/Cargo.toml --locked -p engine-host --features autopilot

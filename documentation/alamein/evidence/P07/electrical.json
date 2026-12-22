@@ -1,0 +1,178 @@
+{
+  "square": {
+    "firmwareSha256": "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e",
+    "engineSha256": "4a12e181f28f968753d4b8a6c67365600ac1454fa4ba87550b34bd690041d299",
+    "dataFlashSha256": "413331a12991ce859e47f7ed132b8c4fd76a0adbc4634f132c122028bf8b7580",
+    "traceSha256": "bc8404c3cacd6d83266c452ba924d6339125cc80cc8adb2a1c99ff3b4cecadd5",
+    "matchedFrames": 82592,
+    "landModeS": 146.021,
+    "landReason": 2,
+    "touchdownS": 152.657,
+    "disarmedS": 154.369,
+    "internalResistanceOhm": 0.01,
+    "blazeCapacityMah": 5200.0,
+    "firmwareCapacityMah": 5200.0,
+    "capacityMatched": true,
+    "batSamples": 1076,
+    "jsonLagMs": 2,
+    "integrationWindowS": [
+      46.923,
+      154.423
+    ],
+    "maxAbsVoltageErrorV": 4.76e-07,
+    "maxAbsCurrentErrorA": 3.56e-07,
+    "minJsonV": 9.86803,
+    "maxJsonV": 10.07579,
+    "minJsonA": -7.57912,
+    "maxJsonA": 13.19704,
+    "chargeMah": {
+      "json500Hz": 72.6650092,
+      "json10Hz": 72.7042173,
+      "firmware": 72.710022,
+      "firmwareVs500HzPct": 0.06195,
+      "firmwareVs10HzPct": 0.00798
+    },
+    "energyWh": {
+      "json500Hz": 0.7247975,
+      "json10Hz": 0.7251959,
+      "firmware": 0.7252541,
+      "firmwareVs500HzPct": 0.06299,
+      "firmwareVs10HzPct": 0.00803
+    }
+  },
+  "gps": {
+    "firmwareSha256": "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e",
+    "engineSha256": "4a12e181f28f968753d4b8a6c67365600ac1454fa4ba87550b34bd690041d299",
+    "dataFlashSha256": "5fffe31dd9e16da6b29b1d54c2fa2933c2a4b79206bbe5b41cd9d0af32b54011",
+    "traceSha256": "78812fcdc225c55ee63f5ad73f50e1de3b341540b8ce3437149d3a664d6e6d77",
+    "matchedFrames": 55588,
+    "landModeS": 69.025,
+    "landReason": 6,
+    "touchdownS": 79.651,
+    "disarmedS": 81.713,
+    "internalResistanceOhm": 0.01,
+    "blazeCapacityMah": 5200.0,
+    "firmwareCapacityMah": 5200.0,
+    "capacityMatched": true,
+    "batSamples": 349,
+    "jsonLagMs": 2,
+    "integrationWindowS": [
+      46.923,
+      81.723
+    ],
+    "maxAbsVoltageErrorV": 4.76e-07,
+    "maxAbsCurrentErrorA": 3.53e-07,
+    "minJsonV": 9.93022,
+    "maxJsonV": 10.06948,
+    "minJsonA": -6.94837,
+    "maxJsonA": 6.97842,
+    "chargeMah": {
+      "json500Hz": 21.1450127,
+      "json10Hz": 21.1684625,
+      "firmware": 21.1701508,
+      "firmwareVs500HzPct": 0.11888,
+      "firmwareVs10HzPct": 0.00798
+    },
+    "energyWh": {
+      "json500Hz": 0.2109128,
+      "json10Hz": 0.2111505,
+      "firmware": 0.2111674,
+      "firmwareVs500HzPct": 0.12067,
+      "firmwareVs10HzPct": 0.00799
+    },
+    "drift": {
+      "events": {
+        "noFix": {
+          "bootS": 61.285,
+          "offsetM": 0.03553,
+          "speedMps": 0.01024
+        },
+        "land": {
+          "bootS": 69.025,
+          "offsetM": 1.09597,
+          "speedMps": 0.29683
+        },
+        "firstGoodFix": {
+          "bootS": 79.285,
+          "offsetM": 9.5585,
+          "speedMps": 1.41765
+        },
+        "touchdown": {
+          "bootS": 79.651,
+          "offsetM": 10.08489,
+          "speedMps": 1.22591
+        },
+        "aidingStopped": {
+          "bootS": 76.105,
+          "offsetM": 5.6667,
+          "speedMps": 1.03326
+        }
+      },
+      "goodFixToContactS": 0.366,
+      "meanTrueTiltDeg": 0.66164,
+      "meanXkfTiltDeg": 0.00931,
+      "measuredNE_m": [
+        6.25675,
+        5.69833
+      ],
+      "initialVelocityNE_m": [
+        2.24488,
+        2.05804
+      ],
+      "tiltEstimateNE_m": [
+        4.1214,
+        3.73377
+      ],
+      "residualNE_m": [
+        -0.10953,
+        -0.09348
+      ]
+    }
+  },
+  "undervoltage": {
+    "firmwareSha256": "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e",
+    "engineSha256": "4a12e181f28f968753d4b8a6c67365600ac1454fa4ba87550b34bd690041d299",
+    "dataFlashSha256": "7e6495b685c59e5168b57ab337792fbeaa9c0dfec9211687a488f4d037069b28",
+    "traceSha256": "947a3cba157da8dcfc53f3d6837bd9b9088f7a7d8dbf1ddd53982178ab3ab419",
+    "matchedFrames": 48088,
+    "landModeS": 60.425,
+    "landReason": 4,
+    "touchdownS": 71.085,
+    "disarmedS": 72.801,
+    "internalResistanceOhm": 0.25,
+    "blazeCapacityMah": 5200.0,
+    "firmwareCapacityMah": 5200.0,
+    "capacityMatched": true,
+    "batSamples": 260,
+    "jsonLagMs": 2,
+    "integrationWindowS": [
+      46.923,
+      72.823
+    ],
+    "maxAbsVoltageErrorV": 4.72e-07,
+    "maxAbsCurrentErrorA": 3.18e-07,
+    "minJsonV": 8.7783,
+    "maxJsonV": 11.40667,
+    "minJsonA": -5.62668,
+    "maxJsonA": 4.88681,
+    "chargeMah": {
+      "json500Hz": 16.0464279,
+      "json10Hz": 15.8899376,
+      "firmware": 15.8912058,
+      "firmwareVs500HzPct": -0.96733,
+      "firmwareVs10HzPct": 0.00798
+    },
+    "energyWh": {
+      "json500Hz": 0.1496135,
+      "json10Hz": 0.1479773,
+      "firmware": 0.1479892,
+      "firmwareVs500HzPct": -1.08563,
+      "firmwareVs10HzPct": 0.00803
+    },
+    "firstLowBatS": 50.325,
+    "lowToLandS": 10.1,
+    "lowVoltageV": 9.6,
+    "timerS": 10,
+    "requestedLand": false
+  }
+}

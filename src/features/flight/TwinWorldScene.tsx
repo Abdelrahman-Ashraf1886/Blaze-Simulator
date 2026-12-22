@@ -4,10 +4,16 @@ import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { moverPose, type SimMover } from '@/domain/movers'
 
 import { TerrainMesh } from '../workshop/environment/EnvironmentMeshes'
+import { AlameinActor, AlameinScene } from './AlameinScene'
 
 /** Movers at the displayed frame's simulation time, so pause and reset stay in step. */
 export function MovingActors({ movers, timeS }: { movers: SimMover[]; timeS: number }) {
   return movers.map((mover) => {
+    if ((mover.type === 'box' && mover.id === 'moving-bus' && mover.halfExtents[0] === 5.975 &&
+      mover.halfExtents[1] === 1.25 && mover.halfExtents[2] === 1.455) ||
+      (mover.type === 'cylinder' && /^walker-[12]$/.test(mover.id) && mover.radius === 0.25 && mover.height === 1.8)) {
+      return <AlameinActor key={mover.id} mover={mover} timeS={timeS} />
+    }
     const { positionM, yawRad } = moverPose(mover, timeS * 1000)
     return <group key={mover.id} position={positionM} rotation-z={yawRad}>
       {mover.type === 'box' ? <mesh>
@@ -33,7 +39,7 @@ export const TwinWorldScene = memo(function TwinWorldScene({ worldId, movers }: 
       <meshStandardMaterial color={mark.color} roughness={0.9} depthWrite={false}
         polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-4} />
     </mesh>)}
-    {world.props.map(({ obstacle, kind, center, color, size }) => {
+    {worldId === 'alamein' ? <AlameinScene movers={movers} /> : world.props.map(({ obstacle, kind, center, color, size }) => {
       if (movers?.some((mover) => mover.replaces?.includes(obstacle.id))) return null
       const [width, depth, height] = size
       const round = obstacle.type === 'cylinder'
@@ -69,7 +75,7 @@ export const TwinWorldScene = memo(function TwinWorldScene({ worldId, movers }: 
             <boxGeometry args={[width * 0.96, 0.03, 0.16]} />
             <meshStandardMaterial color="#d69a49" />
           </mesh>))}
-        {kind === 'post' && worldId !== 'city-street' && worldId !== 'alamein' && <mesh position-z={height / 2 - 0.14}>
+        {kind === 'post' && worldId !== 'city-street' && <mesh position-z={height / 2 - 0.14}>
           <sphereGeometry args={[width * 0.47, 10, 8]} />
           <meshStandardMaterial color="#f0e7c6" emissive="#715b30" />
         </mesh>}

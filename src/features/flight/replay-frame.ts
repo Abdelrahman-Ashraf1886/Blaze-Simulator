@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from 'three'
 import type { RecordingHeader, RecordingSeries } from '../../../electron/ipc/contract'
 import { EnvironmentSchema, VehicleDefinitionSchema, type Environment, type VehicleDefinition } from '../../../electron/main/engine/protocol'
+import { TWIN_WORLDS } from '../../domain/twin-worlds'
 import { idleFrame } from './EngineFlightSource'
 import type { FlightFrame, Quat, Vec3 } from './frame'
 
@@ -20,6 +21,26 @@ export function recordedBuild(header: RecordingHeader) {
 /** Recorded obstacles minus those a mover takes the place of; FlightViewport draws the movers. */
 export const replayObstacles = ({ obstacles, movers }: Environment) =>
   obstacles.filter(({ id }) => !movers?.some((mover) => mover.replaces?.includes(id)))
+
+const near = (a: readonly number[], b: readonly number[]) => a.every((v, i) => Math.abs(v - b[i]!) < 1e-6)
+
+/** IDs of the Alamein obstacles, or undefined unless the recording holds every one of them unchanged. */
+export function recordedAlamein({ obstacles, ground }: Environment): ReadonlySet<string> | undefined {
+  const { props } = TWIN_WORLDS.alamein
+  if (!ground || obstacles.length < props.length) return
+  const recorded = new Map(obstacles.map((obstacle) => [obstacle.id, obstacle]))
+  const same = props.every(({ obstacle, center, size }) => {
+    const found = recorded.get(obstacle.id)
+    const yaw = obstacle.yaw ?? 0
+    if (!found || found.type === 'hull' || !near(found.center, center)) return false
+    if (found.type === 'cylinder') return near([2 * found.radius, found.height], [size[0], size[2]])
+    // A quaternion and its negative are the same turn.
+    const [x, y, z, w] = found.quaternion
+    const turn = Math.abs(z * Math.sin(yaw / 2) + w * Math.cos(yaw / 2))
+    return near(found.halfExtents.map((v) => 2 * v), size) && near([x, y, turn], [0, 0, 1])
+  })
+  return same ? new Set(props.map(({ obstacle }) => obstacle.id)) : undefined
+}
 
 // Same integer-step clock used by electron/main/telemetry/reader.ts.
 export function replayTimeAt(header: RecordingHeader, index: number): number {

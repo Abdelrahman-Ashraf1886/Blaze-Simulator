@@ -3,7 +3,8 @@ import { BufferAttribute, BufferGeometry, Vector3 } from 'three'
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js'
 import type { Environment, VehicleDefinition } from '../../../electron/main/engine/protocol'
 import { materials } from '@/three/materials'
-import { replayObstacles } from '../flight/replay-frame'
+import { recordedAlamein, replayObstacles } from '../flight/replay-frame'
+import { TwinWorldScene } from '../flight/TwinWorldScene'
 import { EnvironmentMeshes, ReferenceGrid } from '../workshop/environment/EnvironmentMeshes'
 import { terrainMeshData } from '../workshop/environment/terrain-mesh'
 
@@ -47,12 +48,14 @@ export function ReplayModel({ vehicle }: { vehicle: VehicleDefinition }) {
 }
 
 export function ReplayEnvironment({ environment }: { environment?: Environment }) {
+  const campus = useMemo(() => environment && recordedAlamein(environment), [environment])
   if (!environment) return <ReferenceGrid />
   return <>
     {!environment.ground && !environment.terrain && <ReferenceGrid />}
-    {environment.ground && <EnvironmentMeshes />}
+    {campus ? <TwinWorldScene worldId="alamein" movers={environment.movers} />
+      : environment.ground && <EnvironmentMeshes />}
     {environment.terrain && <ReplayTerrain terrain={environment.terrain} />}
-    {replayObstacles(environment).map((obstacle) => {
+    {replayObstacles(environment).filter(({ id }) => !campus?.has(id)).map((obstacle) => {
       const shape: Shape = obstacle.type === 'hull' ? { type: 'hull', points: obstacle.points }
         : obstacle.type === 'cylinder' ? { type: 'cylinder', radius: obstacle.radius, halfHeight: obstacle.height / 2 }
           : { type: 'box', halfExtents: obstacle.halfExtents }

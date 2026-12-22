@@ -15,9 +15,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "navigation"))
 import clearance
 import guard
+import motion
 import planner
 import study
-from occupancy import VoxelMap
+from occupancy import ReplayMap, VoxelMap
 from weather import degrade
 import library
 
@@ -121,8 +122,12 @@ def observe(raw, applied, pos, ms, movers, events, evidence):
                     return
 
 
-def replay(case, read, evaluate, evidence=None):
-    grid = VoxelMap()
+def replay(case, read, evaluate, evidence=None, *, predict=False):
+    tracker = motion.Tracker() if predict else None
+    backwards = []
+    next_attempt = clear_ticks = 0
+    motion_stops = 0
+    grid = ReplayMap(case["start"], case["goal"])
     nav = planner.Planner(grid, z_bounds=(1.2, 2.6))
     start, goal = np.array(case["start"]), np.array(case["goal"])
     for p in np.linspace(start, goal, 1+math.ceil(math.dist(start,goal)/.05)):
@@ -136,7 +141,8 @@ def replay(case, read, evaluate, evidence=None):
         pos = traj.position(elapsed)
         raw = read(pos, ms)
         data, stats = degrade(raw, case["weather"], case["seed"], ms//100)
-        grid.integrate({"lidar": data}, study.falling_pose(pos, raw["start_us"]), carve_range=3)
+        hits = grid.integrate({"lidar": data}, study.falling_pose(pos, data["start_us"]), carve_range=3)
+        tracks = tracker.update(hits, ms / 1000) if tracker else []
         current = grid.occupied()
         new = current - occupied
         end = ms+100
@@ -149,6 +155,14 @@ def replay(case, read, evaluate, evidence=None):
         # Execute the previously committed interval while the sweep is acquired.
         previous, offset = traj, elapsed
         elapsed += .1
+        if predict and mode == "go":
+            leg_start = 0.
+            backwards = []
+            for a, b in zip(forward, forward[1:]):
+                if leg_start > elapsed:
+                    break
+                backwards.insert(0, a)
+                leg_start += planner.profile([a, b], nav.limits).duration
         if action == guard.LAND and mode != "land":
             traj, elapsed = planner.braking(traj, elapsed, nav.limits), 0
             mode = "land"
@@ -164,6 +178,22 @@ def replay(case, read, evaluate, evidence=None):
                     traj, elapsed, mode = plan.trajectory, 0, "go"
                 else:
                     mode = "brake"
+            elif mode == "go" and motion.conflict(tracks, now, nav, traj, elapsed):
+                traj, elapsed, mode = planner.braking(traj, elapsed, nav.limits), 0, "brake"
+                clear_ticks = 0
+                reason = "predicted conflict"
+                changed = True
+                motion_stops += 1
+                events.setdefault("predictionBrake", end)
+            elif mode == "retreat":
+                # New occupancy can invalidate the previously checked reverse path.
+                stop = planner.braking(traj, elapsed, nav.limits)
+                ahead = motion.clearance(tracks, now, nav, traj, elapsed, motion.STOP_LOOKAHEAD)
+                if ((new and nav.touched(traj, elapsed, new)) or
+                        (ahead <= 0 and motion.clearance(tracks, now, nav, stop,
+                                                        minimum=motion.STOP_LOOKAHEAD) > ahead)):
+                    traj, elapsed, mode = stop, 0, "brake"
+                    reason = "retreat obstructed"
             elif new:
                 # Skip distant hits outside the swept waypoint bounding box.
                 nearby = [k for k in new if all(low[j] <= k[j] <= high[j] for j in range(3))]
@@ -175,7 +205,7 @@ def replay(case, read, evaluate, evidence=None):
             if mode in ("land","brake"):
                 events.setdefault("decision", end)
         if elapsed >= traj.duration:
-            if mode == "brake":
+            if mode in ("brake", "retreat"):
                 events.setdefault("stop", end)
                 mode = "hold"
             elif mode == "land":
@@ -184,41 +214,76 @@ def replay(case, read, evaluate, evidence=None):
                     outcome = "protective-land"
             elif mode == "go":
                 outcome = "replanned-and-completed" if changed else "completed"
-        if mode == "hold" and valid and changed:
-            plan = nav.plan(traj.end, goal)
-            reason = plan.reason
-            if plan.ok:
-                traj, elapsed, mode = plan.trajectory, 0, "go"
+        if mode == "hold" and valid and changed and action == guard.PROCEED:
+            escape = motion.retreat(nav, tracks, now, traj.end, backwards) if end < motion.WAIT_MS else None
+            if escape is not None:
+                traj, elapsed, mode = escape, 0, "retreat"
+                backwards = []
+                events.setdefault("retreat", end)
+                reason = "threatened at rest"
+            elif not predict or (end < motion.WAIT_MS and end >= next_attempt):
+                # Screen the direct route before spending time on a map search.
+                direct = planner.profile([traj.end, goal], nav.limits)
+                if motion.clearance(tracks, now, nav, direct, minimum=motion.STOP_LOOKAHEAD) <= 0:
+                    clear_ticks = 0
+                else:
+                    clear_ticks += 1
+                if predict and clear_ticks < 3:
+                    reason = "waiting for crossing"
+                else:
+                    plan = nav.plan(traj.end, goal)
+                    next_attempt = end + 500
+                    reason = plan.reason
+                    if plan.ok and motion.clearance(tracks, now, nav, plan.trajectory,
+                                                    minimum=motion.STOP_LOOKAHEAD) > 0:
+                        traj, elapsed, mode = plan.trajectory, 0, "go"
+                        if predict:
+                            events.setdefault("resume", end)
+                    elif plan.ok:
+                        reason = "waiting for crossing"
         if mode == "go" and elapsed == 0:
+            if predict:
+                # All trajectory legs start and finish at rest. Only include
+                # waypoints behind the current leg when braking starts.
+                forward = plan.waypoints
+                backwards = []
             pad = max(nav.radius, nav.half) + grid.voxel
             low = grid.key(np.min(plan.waypoints, axis=0)-pad)
             high = grid.key(np.max(plan.waypoints, axis=0)+pad)
         log.append(dict(ms=end, pose=previous.position(offset+.1).tolist(), mode=mode,
                         guard=action, reason=reason, weather=stats, new=len(new),
                         cleared=len(occupied-current), occupied=len(current)))
+        if predict:
+            log[-1]["tracks"] = [dict(time=t.time, center=t.center.tolist(), velocity=t.velocity.tolist(),
+                                      error=t.uncertainty, radius=t.radius) for t in tracks]
         occupied = current
         check = evaluate(lambda t: previous.position(offset+t), ms, raw, data, pos)
         if evidence and "firstHitM" in evidence:
-            log[-1]["firstHitScore"] = grid.cells.get(grid.key(evidence["firstHitM"]))
+            log[-1]["firstHitScore"] = grid.score(grid.key(evidence["firstHitM"]))
         log[-1]["clearance"] = check
         checks.append(check)
         if check["sampled_m"] <= 0:
             outcome = "collision"
-        if outcome or (mode == "hold" and end >= 7000):
+        if outcome or (mode == "hold" and end >= motion.WAIT_MS):
+            if predict and not outcome:
+                events["waitTimeout"] = end
             break
     if evidence and "firstHitM" in evidence:
-        evidence["finalScore"] = grid.cells.get(grid.key(evidence["firstHitM"]))
+        evidence["finalScore"] = grid.score(grid.key(evidence["firstHitM"]))
     if not outcome and mode != "hold":
         raise RuntimeError("unfinished trajectory")
-    return dict(id=case["id"], outcome=outcome or "safe-stop", events=events, log=log,
-                nearest=min(checks, key=lambda x:x["lower_bound_m"]))
+    result = dict(id=case["id"], outcome=outcome or "safe-stop", events=events, log=log,
+                  nearest=min(checks, key=lambda x:x["lower_bound_m"]))
+    if predict:
+        result["predictionStops"] = motion_stops
+    return result
 
 
 def digest(result):
     return hashlib.sha256(json.dumps(result, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
-def run(case, engine, out):
+def run(case, engine, out, predict=False, cache=None):
     colliders = clearance.load()
     movers = case["movers"]
     removed = {i for m in movers for i in m["replaces"]}
@@ -239,8 +304,14 @@ def run(case, engine, out):
 
     with tempfile.TemporaryDirectory(dir=out) as folder:
         def read(pos, ms):
-            return scan(engine, model, Path(folder)/"model.json", movers, pos, ms)
-        result = replay(case, read, evaluate, evidence)
+            key = (ms, *pos)
+            if cache is not None and key in cache:
+                return cache[key]
+            data = scan(engine, model, Path(folder)/"model.json", movers, pos, ms)
+            if cache is not None:
+                cache[key] = data
+            return data
+        result = replay(case, read, evaluate, evidence, predict=predict)
         if case["id"] == "bus":
             # Independent end-of-path probe across the original parking bay.
             center, yaw = pose(movers[0], 0)
@@ -254,20 +325,76 @@ def run(case, engine, out):
     result["events"] = dict(sorted((events | result["events"]).items(), key=lambda p:p[1]))
     result["evidence"] = evidence
     result["case"] = case
+    if predict:
+        result["methodSha256"] = method_hash()
     (out/(case["id"]+".json")).write_text(json.dumps(result, indent=1), encoding="utf8")
     print(case["id"], result["outcome"], result["events"], result["nearest"], flush=True)
     return digest(result)
+
+
+def method_hash():
+    """Bind parameters, model constants and the control code, independent of checkout EOL."""
+    files = [Path(module.__file__) for module in (motion, planner, guard, study,
+                                                  sys.modules["occupancy"], sys.modules["weather"])]
+    files.append(Path(__file__))
+    return digest({p.name: p.read_text(encoding="utf8") for p in files})
+
+
+def compare(engine, out, mode="both", held_out=True):
+    out.mkdir(parents=True, exist_ok=True)
+    cases = library.load(clearance.load())
+    base_count = len(cases)
+    if held_out:
+        extra = json.loads((HERE/"held_out.json").read_text(encoding="utf8"))
+        cases = library.validate(dict(schema="blaze.scenarios/1", scenarios=cases + extra),
+                                 clearance.load())
+    modes = ("off", "on") if mode == "both" else (mode,)
+    folders = {m: out/m if len(modes) > 1 else out for m in modes}
+    for folder in folders.values():
+        folder.mkdir(exist_ok=True)
+    method = method_hash()
+    (out/"method.sha256").write_text(method + "\n", encoding="ascii")
+
+    def pair(case):
+        # Share only exact raw queries within this case. Each policy builds its
+        # own degraded scan, map, guard, command history and independent score.
+        cache = {}
+        return {m: run(case, engine, folders[m], m == "on", cache) for m in modes}
+
+    with ThreadPoolExecutor(3) as pool:
+        results = list(pool.map(pair, cases))
+    if method_hash() != method:
+        raise RuntimeError("method changed during replay")
+    hashes = {}
+    for m in modes:
+        hashes[m] = {c["id"]: h[m] for c, h in zip(cases, results)}
+        (folders[m]/"hashes.json").write_text(json.dumps(hashes[m], indent=2), encoding="utf8")
+    if mode == "both":
+        (out/"hashes.json").write_text(json.dumps(hashes, indent=2), encoding="utf8")
+        table = ["| Case | Set | Off | On | Prediction brakes | On contact |",
+                 "|---|---|---|---|---:|---|"]
+        for i, case in enumerate(cases):
+            name = case["id"]
+            old, new = [json.loads((folders[m]/(name+".json")).read_text(encoding="utf8"))
+                        for m in modes]
+            group = "original" if i < base_count else "held out"
+            contact = ""
+            if new["outcome"] == "collision":
+                # The previous command executes during the acquisition interval.
+                moving = new["log"][-2]["mode"] if len(new["log"]) > 1 else "initial"
+                contact = f'{new["nearest"]["collider"]} during {moving}'
+            table.append(f'| {name} | {group} | {old["outcome"]} | {new["outcome"]} | '
+                         f'{new["predictionStops"]} | {contact} |')
+        (out/"comparison.md").write_text("\n".join(table) + "\n", encoding="utf8")
+    print(digest(hashes), flush=True)
+    return hashes
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--motion", choices=("off", "on", "both"), default="both")
+    parser.add_argument("--original-only", action="store_true")
     args = parser.parse_args()
-    args.out.mkdir(parents=True, exist_ok=True)
-    cases = library.load(clearance.load())
-    with ThreadPoolExecutor(3) as pool:
-        hashes = list(pool.map(lambda c: run(c,args.engine,args.out), cases))
-    print(digest(hashes))
-    (args.out/"hashes.json").write_text(json.dumps(dict(zip(
-        [c["id"] for c in cases], hashes)), indent=2), encoding="utf8")
+    compare(args.engine, args.out, args.motion, not args.original_only)

@@ -92,6 +92,17 @@ class Scenarios(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"missing matching single"):
                 library.validate(data,self.world)
 
+    def test_held_out_library(self):
+        extra = json.loads((run.HERE/"held_out.json").read_text(encoding="utf8"))
+        self.assertGreaterEqual(len(extra), 6)
+        both = dict(self.data, scenarios=self.data["scenarios"] + extra)
+        library.validate(both, self.world)
+        self.assertTrue(any(len(c["movers"]) > 1 for c in extra))
+        self.assertEqual({m["type"] for c in extra for m in c["movers"]}, {"box", "cylinder"})
+        paths = [m["path"] for c in extra for m in c["movers"]]
+        self.assertTrue(any(a["positionM"] != b["positionM"] == c["positionM"] != d["positionM"]
+                            for p in paths for a, b, c, d in zip(p, p[1:], p[2:], p[3:])))
+
     def test_between_samples(self):
         # Endpoints clear, midpoint separates centres by 0.4 versus combined radius 0.5.
         j = run.judge(None,[walker()],lambda t:[0,.4,1],0)
@@ -131,3 +142,35 @@ class Scenarios(unittest.TestCase):
             row.pop("clearance")
         self.assertEqual(a["log"],b["log"])
         self.assertEqual(a["outcome"],"completed")
+
+    def test_predictive_timeout_and_land_priority(self):
+        case = dict(id="wait", start=[0,0,1.79], goal=[0,2,1.79], seed=42,
+                    weather="clear", gnssOutageMs=None)
+
+        def read(pos, ms):
+            # A surface oscillates near the route, outside the occupancy envelope.
+            x = 1.05 if ms % 200 else 1.15
+            az = [i * .025 for i in range(-5, 6)]
+            return dict(sweep(), status="H"*len(az), column_offset_us=[0]*len(az),
+                        azimuths_rad=az, ranges_m=[x / math.cos(a) for a in az])
+
+        def trial(distance):
+            return run.replay(case, read, lambda *args: dict(sampled_m=distance, lower_bound_m=distance),
+                              predict=True)
+
+        first = trial(1.)
+        self.assertEqual(first["outcome"], "safe-stop")
+        self.assertEqual(first["events"]["waitTimeout"], run.motion.WAIT_MS)
+        self.assertLess(first["events"]["predictionBrake"], first["events"]["stop"])
+        self.assertEqual(run.digest(first), run.digest(trial(1.)))
+        case["movers"] = [walker()]
+        case["expected"] = "collision"
+        other = trial(2.)
+        for row in first["log"] + other["log"]:
+            row.pop("clearance")
+        self.assertEqual(first["log"], other["log"])
+        case["gnssOutageMs"] = [1000, 1500]
+        landed = trial(1.)
+        self.assertEqual(landed["outcome"], "protective-land")
+        self.assertTrue(all(row["mode"] == "land" for row in landed["log"] if row["ms"] >= 1000))
+        self.assertEqual(trial(-.1)["outcome"], "collision")

@@ -1,0 +1,389 @@
+[
+  {
+    "id": "oblique",
+    "description": "Slow diagonal crossing",
+    "seed": 42,
+    "class": "single-factor",
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "movers": [
+      {
+        "id": "oblique",
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              251.2234645,
+              276.98251,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 7600,
+            "positionM": [
+              255.8617355,
+              275.7705107,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "expected": "safe-stop"
+  },
+  {
+    "id": "runner",
+    "description": "Fast crossing from the opposite side after 1.3 s",
+    "seed": 42,
+    "class": "single-factor",
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "movers": [
+      {
+        "id": "runner",
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              255.2867326,
+              275.0077056,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 1300,
+            "positionM": [
+              255.2867326,
+              275.0077056,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 4200,
+            "positionM": [
+              251.0008961,
+              277.582896,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "expected": "replanned-and-completed"
+  },
+  {
+    "id": "cart",
+    "description": "Delayed yawed box crosses obliquely",
+    "seed": 42,
+    "class": "single-factor",
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "movers": [
+      {
+        "id": "cart",
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "type": "box",
+        "halfExtents": [
+          0.46,
+          0.32,
+          0.96
+        ],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              251.1473154,
+              278.6032201,
+              1.25
+            ],
+            "yawRad": -0.35
+          },
+          {
+            "timeMs": 750,
+            "positionM": [
+              251.1473154,
+              278.6032201,
+              1.25
+            ],
+            "yawRad": -0.35
+          },
+          {
+            "timeMs": 5350,
+            "positionM": [
+              255.2698106,
+              275.3678634,
+              1.25
+            ],
+            "yawRad": -0.35
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "expected": "safe-stop"
+  },
+  {
+    "id": "pause",
+    "description": "Crossing stops for 1.7 s then restarts",
+    "seed": 42,
+    "class": "single-factor",
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "movers": [
+      {
+        "id": "pause",
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              251.3525929,
+              277.7798969,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 2200,
+            "positionM": [
+              252.9383524,
+              276.8270765,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 3900,
+            "positionM": [
+              252.9383524,
+              276.8270765,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 7100,
+            "positionM": [
+              255.3812792,
+              275.359218,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "expected": "safe-stop"
+  },
+  {
+    "id": "pair",
+    "description": "Opposing crossings at different speeds",
+    "seed": 42,
+    "class": "combined",
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "movers": [
+      {
+        "id": "oblique",
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              251.2234645,
+              276.98251,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 7600,
+            "positionM": [
+              255.8617355,
+              275.7705107,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      },
+      {
+        "id": "runner",
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              255.2867326,
+              275.0077056,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 1300,
+            "positionM": [
+              255.2867326,
+              275.0077056,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 4200,
+            "positionM": [
+              251.0008961,
+              277.582896,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "expected": "safe-stop"
+  },
+  {
+    "id": "incoming",
+    "description": "Box approaches along the route and passes the start",
+    "seed": 42,
+    "class": "single-factor",
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "movers": [
+      {
+        "id": "incoming",
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "type": "box",
+        "halfExtents": [
+          0.46,
+          0.32,
+          0.96
+        ],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              255.452287,
+              279.1664424,
+              1.25
+            ],
+            "yawRad": 1.0297442586766545
+          },
+          {
+            "timeMs": 5300,
+            "positionM": [
+              252.5680738,
+              274.3663055,
+              1.25
+            ],
+            "yawRad": 1.0297442586766545
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "expected": "collision"
+  }
+]

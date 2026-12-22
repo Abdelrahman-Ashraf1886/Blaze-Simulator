@@ -9,6 +9,7 @@ declared pose. There is no VIO, ROS or flight controller here, and nothing has f
 | --- | --- |
 | `occupancy.py` | 0.10 m voxel map: unknown, free, occupied. `H` frees up to the hit, `N` frees to range, `U` and `C` add nothing |
 | `planner.py` | A* for a cylinder envelope with margins, then a jerk-limited path that ends at rest and is rechecked. Unknown is blocked. Braking and replan |
+| `motion.py` | Offline A12.7 surface tracking, time-aligned conflict checks and known-free retreat |
 | `guard.py` | Returns `proceed`, `slow`, `stop-hold` or `land-without-position` with a reason. A bad position never gives `stop-hold` |
 | `clearance.py` | Separate judge on the true colliders, with a proven lower bound between samples |
 | `study.py` | Records engine scans and writes `report.json` and `report.csv` |
@@ -67,6 +68,43 @@ clearance. A negative number means the drone would enter the wing.
 - The door here is the plan's door, about 2 m wide. Narrow gaps (0.7 m refused, 1.4 m passed) are unit tests only.
 - The path stops at every corner. It is not time-optimal.
 - Margins do not grow while flying, and the envelope is kept level in the judge.
-- Unit tests use synthetic maps. No VIO, SLAM, moving obstacles or live command link (A12.1 to A12.3, A12.7).
+- The station study uses static maps. No VIO, SLAM or live command link (A12.1 to A12.3).
 - The judge checks colliders only, not the ground plane.
 - The guard is not wired to any autopilot, and the planner does not call it.
+
+## A12.7 offline motion prediction
+
+The [scenario loop](scenarios.md) runs the guard and tracker. Mapping returns the unrounded
+hit coordinates, origins and times from the degraded scan. The tracker sees only those arrays
+and the sweep start time. The map still integrates every usable beam. For replay, a dense
+local array caches the same occupancy scores and sampled ray cells, with distant hits kept
+in a dictionary. A lost beam adds no free evidence.
+
+The tracker removes ground below 0.12 m and selects the nearest-to-horizontal surviving
+hit in each column within 9 m and 0.60 m vertically of the sensor. It splits the map-plane
+points at gaps over 0.26 m, joins the azimuth seam and requires three columns. A surface
+observation uses the mean acquisition time of its supporting columns. Associations use
+predicted centre distance and change in visible radius, with a 5 m/s association gate.
+Unmatched tracks coast for up to 0.4 s.
+
+Motion requires a median nearest-point displacement in both directions, above a threshold
+set by sampling density. This rejects many newly exposed or partly hidden stationary faces.
+For small patches the velocity comes from bounding-box centres over up to three sweep
+intervals. For patches over 0.65 m in radius only displacement normal to the fitted line
+is used. The last interval is also checked for a sudden start. The speed error allowance
+includes range sampling, changing width and the elapsed time between observations.
+
+For a prediction age of t seconds the observed radius grows by 0.18 m for unseen extent,
+plus speed error times t and 0.5 × 0.24 × t² metres. The conflict test adds the existing
+planning radius and accounts for travel between 50 ms samples. It checks the remaining
+timed trajectory and the braking path after one more committed sweep, including at least
+2.5 s of lookahead. From rest, a threatened drone can reverse over already travelled
+waypoints only if the full envelope passes the current map check and the minimum
+predicted clearance improves. A retreat can still have negative predicted clearance.
+New occupancy and predicted threats are checked again during retreat.
+
+These are engineering allowances for level motion, without calibrated confidence or a
+guarantee. Sparse or merged returns, motion along a long face, sudden path changes,
+objects outside the height band and occlusion can defeat the estimator. A hidden side
+can extend beyond the allowance. The rapid starts and stops in the library can exceed
+the assumed acceleration. No track substitutes for the voxel check.

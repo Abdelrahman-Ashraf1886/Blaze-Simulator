@@ -49,50 +49,55 @@ class VoxelMap:
 
         H frees the ray up to the hit voxel and occupies it. N frees to the maximum range.
         U and C say nothing. Free space beyond carve_range is left unknown.
+        Return hit column indices, offsets in us, sensor origins and unnudged map points.
         """
         d = row["lidar"]
         el = np.asarray(d["elevations_rad"], float)
         channels = len(el)
         mount = np.asarray(d["mount"]["position_m"], float)
         mount_r = rotation(d["mount"]["sensor_to_flu_xyzw"])
-        lo, hi = d["limits_m"]
-        status = d["status"]
-        origins, rays, lengths, hit = [], [], [], set()
-        for col, (az, offset) in enumerate(zip(d["azimuths_rad"], d["column_offset_us"], strict=True)):
+        azimuths = d["azimuths_rad"]
+        offsets = np.asarray(d["column_offset_us"])
+        origins, matrices = [], []
+        for offset in offsets.tolist():
             position, q = pose(d["start_us"] + offset)
             body = rotation(q)
-            origin = np.asarray(position, float) + body @ mount
-            dirs = np.stack([np.cos(el) * math.cos(az), np.cos(el) * math.sin(az), np.sin(el)], 1)
-            dirs = dirs @ (body @ mount_r).T
-            for ch in range(channels):
-                beam = col * channels + ch
-                st = status[beam]
-                if st == "H":
-                    end = d["ranges_m"][beam]
-                    # Nudge past the surface so a hit on a voxel face lands in the solid's voxel.
-                    cell = self.key(origin + dirs[ch] * (end + 1e-6))
-                    hit.add(cell)
-                elif st == "N":
-                    end = hi
-                else:
-                    continue
-                origins.append(origin)
-                rays.append(dirs[ch])
-                lengths.append(min(end, carve_range))
+            origins.append(np.asarray(position, float) + body @ mount)
+            matrices.append((body @ mount_r).T)
+        # Batch by column, retaining each beam's original time and declared pose.
+        horizontal = np.cos(el)
+        dirs = np.stack([np.array(list(map(math.cos, azimuths)))[:, None] * horizontal,
+                         np.array(list(map(math.sin, azimuths)))[:, None] * horizontal,
+                         np.broadcast_to(np.sin(el), (len(azimuths), channels))], axis=2)
+        rays = (dirs @ matrices).reshape(-1, 3)
+        status = np.frombuffer(d["status"].encode("ascii"), dtype="S1")
+        measured = status == b"H"
+        beams = np.flatnonzero(measured)
+        columns = beams // channels
+        origins = np.asarray(origins)
+        ranges = np.asarray(d["ranges_m"], float)
+        points = origins[columns] + rays[beams] * ranges[beams, None]
+        nudged = origins[columns] + rays[beams] * (ranges[beams, None] + 1e-6)
+        hit = np.floor(nudged / self.voxel).astype(int)
+
+        lengths = np.where(measured, ranges, np.where(status == b"N", d["limits_m"][1], 0.))
+        self._carve(origins, rays, channels, np.minimum(lengths, carve_range), hit)
+        return columns, offsets[columns], origins[columns], points
+
+    def _carve(self, origins, rays, channels, lengths, hit):
         cells = set()
-        if lengths:
-            # Samples only mark voxels the ray really crosses; a clipped corner stays unknown.
+        if np.any(lengths):
             step = self.voxel / 2
-            counts = np.ceil(np.array(lengths) / step).astype(np.int64)
+            counts = np.ceil(lengths / step).astype(np.int64)
             beam_of = np.repeat(np.arange(len(counts)), counts)
             t = (np.arange(counts.sum()) - np.repeat(np.cumsum(counts) - counts, counts)) * step
-            points = np.array(origins)[beam_of] + t[:, None] * np.array(rays)[beam_of]
+            points = origins[beam_of // channels] + t[:, None] * rays[beam_of]
             idx = np.floor(points / self.voxel).astype(np.int64)
             low = idx.min(0)
             span = idx.max(0) - low + 1
             packed = np.unique(np.ravel_multi_index((idx - low).T, span))
             cells = set(map(tuple, (np.stack(np.unravel_index(packed, span), 1) + low).tolist()))
-        self.update(cells, hit)
+        self.update(cells, set(map(tuple, hit.tolist())))
 
     def distance_to_occupied(self, point, limit=10.0):
         """Distance to the nearest occupied voxel box, or limit if there is none closer."""
@@ -118,3 +123,80 @@ class VoxelMap:
             if tuple(keys[i].tolist()) not in self.cells:
                 return float(dist[i])
         return limit
+
+
+class ReplayMap(VoxelMap):
+    """Same scores in a dense local block for repeated short-range carving.
+
+    Keep distant hits sparse. Materialize the planner's dictionary only on demand.
+    """
+    UNKNOWN = LOW - 1
+
+    def __init__(self, start, goal):
+        self.voxel = .1
+        self.low = np.array(self.key(np.minimum(start, goal))) - 42
+        shape = np.array(self.key(np.maximum(start, goal))) + 43 - self.low
+        self.values = np.full(tuple(shape), self.UNKNOWN, np.int8)
+        self.far = {}
+        self.beam_cache = None
+        self.snapshot = None
+
+    def declare_free(self, keys):
+        self.snapshot = None
+        idx = tuple((np.array(keys) - self.low).T)
+        self.values[idx] = np.where(self.values[idx] == self.UNKNOWN, 0, self.values[idx])
+
+    def _carve(self, origins, rays, channels, lengths, hit):
+        self.snapshot = None
+        inside = hit - self.low
+        local = np.all((inside >= 0) & (inside < self.values.shape), axis=1)
+        h = tuple(inside[local].T)
+        hit_scores = np.minimum(HIGH, np.maximum(0, self.values[h]) + HIT)
+        step = self.voxel / 2
+        counts = np.ceil(lengths / step).astype(int)
+        n = int(counts.max(initial=0))
+        if n:
+            # Positions along each beam are identical while stopped. Dropouts
+            # and moving surfaces only change the number of usable samples.
+            if (self.beam_cache is None or self.beam_cache[2].shape[1] < n
+                    or not np.array_equal(origins, self.beam_cache[0])
+                    or not np.array_equal(rays, self.beam_cache[1])):
+                t = np.arange(n) * step
+                packed = np.zeros((len(rays), n), dtype=np.int32)
+                for axis, size in enumerate(self.values.shape):
+                    base = origins[:, axis].repeat(channels)
+                    coords = base[:, None] + rays[:, axis, None] * t
+                    keys = np.floor(coords / self.voxel).astype(np.int32) - self.low[axis]
+                    if keys.min() < 0 or keys.max() >= size:
+                        raise ValueError("carve outside local replay block")
+                    packed *= size
+                    packed += keys
+                self.beam_cache = origins, rays, packed
+            packed = self.beam_cache[2]
+            seen = np.zeros(self.values.size, bool)
+            seen[packed[np.arange(packed.shape[1]) < counts[:, None]]] = True
+            flat = self.values.reshape(-1)
+            old = flat[seen]
+            flat[seen] = np.maximum(LOW, np.where(old == self.UNKNOWN, 0, old) + MISS)
+        self.values[h] = hit_scores
+        for k in set(map(tuple, hit[~local].tolist())):
+            self.far[k] = min(HIGH, self.far.get(k, 0) + HIT)
+
+    def occupied(self):
+        return set(self.far).union(map(tuple, (np.argwhere(self.values > 0) + self.low).tolist()))
+
+    def score(self, key):
+        index = np.subtract(key, self.low)
+        if np.any(index < 0) or np.any(index >= self.values.shape):
+            return self.far.get(key)
+        value = int(self.values[tuple(index)])
+        return None if value == self.UNKNOWN else value
+
+    @property
+    def cells(self):
+        if self.snapshot is None:
+            self.snapshot = self.far.copy()
+            idx = np.nonzero(self.values != self.UNKNOWN)
+            keys = (np.stack(idx, 1) + self.low).tolist()
+            self.snapshot.update(zip(map(tuple, keys), self.values[idx].tolist()))
+        return self.snapshot

@@ -199,10 +199,12 @@ class Planner:
         pad = np.array([nr + 1, nr + 1, nz + 1])
         blocked = np.full(tuple(shape + 2 * pad), self.unknown_blocked)
         low = origin - pad
-        for key, score in self.map.cells.items():
-            i = tuple(np.subtract(key, low))
-            if all(0 <= x < s for x, s in zip(i, blocked.shape)):
-                blocked[i] = score > 0
+        cells = self.map.cells
+        if cells:
+            indices = np.asarray(list(cells)) - low
+            inside = np.all((indices >= 0) & (indices < blocked.shape), axis=1)
+            scores = np.fromiter(cells.values(), dtype=int)
+            blocked[tuple(indices[inside].T)] = scores[inside] > 0
         tall = np.zeros_like(blocked)
         for d in range(-nz, nz + 1):
             if abs(d) * v - v / 2 < half:

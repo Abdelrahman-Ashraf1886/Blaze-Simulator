@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 21
+# New Alamein · Research checkpoint 22
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -14,6 +14,16 @@
 8. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
+
+## Checkpoint 22 · Predicting moving obstacles
+
+A tracker estimates mover speed from LiDAR returns only. The drone can then brake early, wait, continue or back up along its checked path. Six extra cases were written after the method was frozen. On the engine, collisions in the 16 cases fell from 9 to 3. There were no false stops in 228 static and weather sweeps. Repeat runs gave identical hashes.
+
+**T14.2 and T14.5 still fail.** The reversing bus, a sudden runner and a box moving along the route still hit the drone, twice after it had stopped. One paused crossing now ends in a safe stop where the older method finished.
+
+![Smallest gap with and without prediction](evidence/P14-prediction-gaps.png)
+
+![Drone progress for a steady walker and a sudden runner](evidence/P14-prediction-timeline.png)
 
 ## Checkpoint 21 · Moving obstacles, scenarios and headless speed
 
@@ -131,7 +141,7 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P10 | [Scanning LiDAR](lidar.md) without a renderer, PointCloud2 conversion, `/clock` and the LiDAR transform. Ideal stereo calibration and pair check. | Render stereo, depth and labels in Unreal. Run the bridge on a live ROS 2 graph with rosbag2. Add camera noise, moving targets and the 1,800-pair test. |
 | P12 | [Offline occupancy map, planner, command guard and clearance judge](navigation.md) on recorded LiDAR with declared poses. | Estimate pose with VIO and SLAM, connect ROS 2 and the autopilot, then run T12.1 to T12.7 in flight. |
 | P13 | [Building register](../../scripts/alamein/world/register.json) with 28 IDs, and a check that every V8 collider zone is registered once. | Get the V8 kit and site files. Confirm building uses, heights and photos. S4 and Y have no collision shape. |
-| P14 | [Timed moving obstacles](movers.md) in the engine and a [repeatable scenario library](scenarios.md). | Predict mover motion so T14.2 and T14.5 can pass. Show the same IDs in Unreal, then test lighting, images and vehicle response. |
+| P14 | [Timed moving obstacles](movers.md) in the engine, a [repeatable scenario library](scenarios.md) and LiDAR motion prediction. | Move out of the way when stopping is not enough, so T14.2 and T14.5 can pass. Show the same IDs in Unreal, then test lighting, images and vehicle response. |
 | P15 | [Headless speed and memory](release-matrix.md) on one Windows PC. | Measure viewer frame rate, stereo, a 10 min run, Linux and a clean install. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap

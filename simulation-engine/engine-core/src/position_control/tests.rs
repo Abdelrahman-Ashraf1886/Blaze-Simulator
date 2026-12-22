@@ -473,10 +473,29 @@ fn quad() -> Vec<MotorBody> {
     })
     .collect()
 }
-/// Every collective command from the explicit-attitude path must reproduce the
-/// original 4.7 trace. The full position path agrees within 1e-12 per step.
-fn vertical_conformance(thr_min: f64, reference_hash: u64,
-    profile: impl Fn(f64) -> (f64, f64, f64, f64)) -> [bool; 2] {
+/// Frozen 4.7 controller.rs:723-747 (c49e1eb), reduced to the level, symmetric
+/// quad used below. The D gain is zero and the projection cosine is one.
+/// Its allocator only limits collective at full thrust, where the integrator
+/// already blocks upward error. Keep the original Z-up equations and gains
+/// independent of PositionControl's NED implementation and current defaults.
+fn collective_47(
+    integral: &mut f64,
+    thr_min: f64,
+    (z, v, target, feed): (f64, f64, f64, f64),
+) -> f64 {
+    const GRAVITY: f64 = 9.80665;
+    let error = (target - z + feed).clamp(-1.0, 3.0) - v;
+    let raw = 0.5 * (1.0 + (4.0 * error + *integral) / GRAVITY);
+    if !(raw >= 1.0 && error > 0.0 || raw <= thr_min && error < 0.0) {
+        *integral = (*integral + 2.0 * error * 0.001).clamp(-GRAVITY, GRAVITY);
+    }
+    raw.clamp(thr_min, 1.0)
+}
+
+/// Native sin/cos may differ by an ulp across math libraries. Feed exactly
+/// the same samples into 4.7 and both current paths. Require bit equality at
+/// every explicit command and 1e-12 agreement on the full position path.
+fn vertical_conformance(thr_min: f64, profile: impl Fn(f64) -> (f64, f64, f64, f64)) -> [bool; 2] {
     let mut g = Gains::px4_v1_13_3();
     g.mpc_thr_min = thr_min;
     assert_eq!(g.mpc_z_vel_d_acc, 0.0);
@@ -485,7 +504,7 @@ fn vertical_conformance(thr_min: f64, reference_hash: u64,
     gains.mpc_thr_min = thr_min;
     let mut new = PositionControl::new(gains).unwrap();
     let mut limited = [false; 2]; // [upper limit reached, lower limit reached]
-    let mut digest = 0xcbf29ce484222325u64;
+    let mut reference_integral = 0.0;
     for k in 0..10000 {
         let t = k as f64 * 0.001;
         let (z, v, target, feed) = profile(t);
@@ -521,20 +540,22 @@ fn vertical_conformance(thr_min: f64, reference_hash: u64,
                 0.001,
             )
             .unwrap();
-        for byte in a.to_le_bytes() {
-            digest = (digest ^ u64::from(byte)).wrapping_mul(0x100000001b3);
-        }
+        let expected = collective_47(&mut reference_integral, thr_min, (z, v, target, feed));
+        assert_eq!(
+            a.to_bits(),
+            expected.to_bits(),
+            "tick {k}: {a} vs 4.7 {expected}"
+        );
         near(a, b.collective_thrust);
         limited[0] |= b.collective_thrust >= gains.mpc_thr_max - 1e-12;
         limited[1] |= b.collective_thrust <= gains.mpc_thr_min + 1e-12;
     }
-    assert_eq!(digest, reference_hash); // FNV-1a, sim.rs:257-269.
     limited
 }
 #[test]
 fn vertical_conformance_to_47_over_ten_second_profile() {
     // A slow altitude profile with feed-forward, clear of both thrust limits.
-    let limits = vertical_conformance(0.12, 0x9f37fd442fb60666, |t| {
+    let limits = vertical_conformance(0.12, |t| {
         let target = if t < 2.0 {
             0.0
         } else if t < 6.0 {
@@ -557,7 +578,7 @@ fn vertical_conformance_to_47_through_both_thrust_limits() {
     // demand reaches MPC_THR_MAX, downward demand reaches MPC_THR_MIN (raised to
     // 0.4 so that the 1 m/s descent limit demands less than it), exercising both
     // vertical anti-windup branches (PositionControl.cpp:151-155) against 4.7's.
-    let limits = vertical_conformance(0.4, 0xf7c17f05df0ef4fa, |t| {
+    let limits = vertical_conformance(0.4, |t| {
         let target = if t < 3.0 {
             100.0
         } else if t < 6.0 {

@@ -43,10 +43,11 @@ The [isolated research build](../../scripts/alamein/benchmarks/research_engine.p
 
 ### Reading the two test suites
 
-Run `npm run engine:test -- --no-fail-fast` for unmodified Rapier and `npm run engine:test:app` for the desktop solver. Both currently report two vertical 4.7 reference hash failures on Linux. The latter also reports two legacy K4 failures. The original tests remain in place.
+Run `npm run engine:test -- --no-fail-fast` for unmodified Rapier and `npm run engine:test:app` for the desktop solver. The two K4 diagnostics and both vertical controller profiles now pass on Linux x86-64 with each solver.
 
-- `k4_iterative_matrix` expects the outgoing horizontal velocity of the single-pass solver to equal the inelastic control. At 120 mm with restitution 0.2 the revised solver gives X velocity near zero versus −0.03586 m/s for the control.
-- `k4_normal_impulses_match_momentum_through_rest` infers the change in spin using only normal impulses. The revised sweep also applies tangential impulses. Omitting them produces a 5.9184 rad/s discrepancy in the 480 mm case.
+- `k4_iterative_matrix` checks velocity, spin and individual corner impulses against an independent replay of the configured solver. The desktop test script identifies its 32 coupled passes at compile time. Stock retains single-pass checks, including unchanged horizontal velocity. The sweep still compares each 32-pass apex to the isolated one-pass result.
+- `k4_normal_impulses_match_momentum_through_rest` checks vertical impulse through rest. At first impact it also includes the moment of the friction impulse at the patch centre. The change in horizontal momentum relative to the inelastic twin gives that impulse. It vanishes for stock. Omitting this term in the desktop solver previously gave a 5.9184 rad/s discrepancy in the 480 mm case.
+- The vertical profiles feed identical samples into both current paths and a frozen scalar version of the [4.7 controller](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/c49e1eb/simulation-engine/engine-core/src/controller.rs#L723-L747). All 10,000 explicit commands per profile must match the reference bits. The full position path has a 1e-12 absolute limit. This removes the dependence of a precomputed trace hash on host trigonometric rounding.
 
 The additional [balance test](../../simulation-engine/engine-core/tests/alamein_contacts/impulses.rs) differences each first impact against its inelastic twin. The horizontal change in momentum gives the friction impulse. Its moment about the mass centre is added to the moments of all four normal impulses. At three heights and three restitution values, the [desktop results](evidence/P03-balance.csv) show an angular-speed residual below 4 × 10⁻¹⁴ rad/s. The P03 runner also requires the correct outgoing vertical velocity and negligible horizontal speed and spin for these level drops.
 

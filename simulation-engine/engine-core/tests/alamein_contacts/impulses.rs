@@ -68,9 +68,11 @@ fn k4_normal_impulses_match_momentum_through_rest() {
                 first_hit = Some(tick);
                 assert_eq!(rows.len(), 4);
                 let mut angular = Vector::ZERO;
+                let mut centre = Vector::ZERO;
                 let mut corners = [false; 4];
                 for row in &rows {
                     let arm = Vector::from_array(row.point_m) - Vector::from_array(before.com_m);
+                    centre += arm / 4.;
                     angular += arm.cross(Vector::from_array(row.normal_world)) * row.impulse_ns;
                     let [x, y, _] = row.point_m;
                     assert!((x.abs() - 0.05).abs() < 1e-9 && (y.abs() - 0.05).abs() < 1e-9);
@@ -79,16 +81,19 @@ fn k4_normal_impulses_match_momentum_through_rest() {
                 assert!(corners.into_iter().all(|seen| seen));
                 // Difference the two otherwise identical impacts to isolate
                 // the final restitution sweep. The level box starts with
-                // diagonal world inertia. Friction is absent from that sweep.
+                // diagonal world inertia. Stock has no final tangential
+                // impulse. The coupled solver applies it at the patch centre.
+                let lateral = Vector::from_array(after.linear_velocity_mps).with_z(0.);
                 let omega = Vector::from_array(after.angular_velocity_radps);
-                if let Some((incoming, base_angular, base_omega)) = control {
+                if let Some((incoming, base_angular, base_omega, base_lateral)) = control {
                     assert_eq!(before, incoming);
                     let [ix, iy, iz, ..] = v.totals.inertia;
-                    let predicted = (angular - base_angular) / Vector::new(ix, iy, iz);
+                    let friction = centre.cross((lateral - base_lateral) * v.totals.mass_kg);
+                    let predicted = (angular - base_angular + friction) / Vector::new(ix, iy, iz);
                     let residual: Vector = omega - base_omega - predicted;
                     assert!(residual.length() < 1e-8, "spin residual {residual:?}");
                 } else {
-                    control = Some((before, angular, omega));
+                    control = Some((before, angular, omega, lateral));
                 }
             }
             let [x, y, z, w] = after.quaternion;

@@ -34,7 +34,7 @@ Motor command thrust transform	For desired normalized thrust t, invert t=fu²+(1
 Body-rate PID, feed-forward and anti-windup	τ=Kp(ωsp−ω)+I−Kdω̇+Kffωsp. Saturation gates integrator growth.
 Reduced-quaternion attitude and yaw weighting	Align the thrust axes first, weight the residual yaw, then map the canonical quaternion error’s imaginary part to a rate demand.
 Position P, velocity PID, thrust vector and limits	vsp=vff+Kp,pos(psp−p). Velocity PID plus acceleration feed-forward yields a thrust vector limited by tilt and thrust constraints.
-Legacy vertical conformance	Compare the vertical response and state hash to the legacy controller fixture.
+Legacy vertical conformance	Compare explicit collective bit for bit against the frozen 4.7 equations and the full position response within 1e-12 on the same inputs.
 Manual stick shaping and trajectory smoothing	Apply deadband and expo to the stick, map to tilt or velocity, and integrate a jerk-limited trajectory under velocity and acceleration constraints.
 Integrated hover, payload and trim scenarios	Compare steady thrust and moment balance (ΣT=mg and Σr×T=0) with hover, loaded and offset-CoM scenarios.
 Takeoff state machine and signed climb ramp	Run the takeoff state machine and ramp the signed climb limit from its initial value to the commanded climb speed.

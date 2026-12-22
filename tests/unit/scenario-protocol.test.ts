@@ -511,12 +511,16 @@ function recordAcceptance(line: string) {
 
 // Recorded 2026-12-10, when the frame's mass began to follow its drawn outline (frame-mass.ts).
 // The Phase 5.9 values in DEVLOG.md used plain boxes.
+// Rebuilding 85b0ad0 on Linux x64 reproduces the current release's ten complete
+// reports byte for byte. Three offset hashes differ from the Windows build.
+// Pick a single reference per target before running the engine.
+const linuxX64 = process.platform === 'linux' && process.arch === 'x64'
 const legacyHashes: Record<string, readonly [string, string]> = {
   balanced_hover: ['1951fcad4d42e65a', '60681f50eab2b770'],
   payload: ['8c0abd2d8fa4ed44', 'c3fd6a6c9de35501'],
   overweight_payload: ['a01f14f1df4a6202', 'f2fce3488c83b744'],
-  com_offset: ['9a9ddfd8a4c23938', '5cb67aa1f8a0e9a6'],
-  com_offset_beyond_authority: ['f749d393723ef594', '0c929d0f635fe553'],
+  com_offset: linuxX64 ? ['3ec6aecb6d558a28', 'f0a82905916cb3b3'] : ['9a9ddfd8a4c23938', '5cb67aa1f8a0e9a6'],
+  com_offset_beyond_authority: [linuxX64 ? '0dcf8e48f5dffe18' : 'f749d393723ef594', '0c929d0f635fe553'],
 }
 
 describe('a real engine', () => {
@@ -977,6 +981,19 @@ describe('a real engine', () => {
       expect(runs[0]?.passed, info.name).toBe(true)
       expect(runs[1]?.passed, info.name).toBe(true)
       expect(runs.map(({ finalStateHash }) => finalStateHash), info.name).toEqual(legacyHashes[info.name])
+      for (const run of runs) {
+        if (info.name === 'com_offset') {
+          // The positive X pair must pick up the extra load without losing altitude.
+          expect(run.meanThrottle[0]! - run.meanThrottle[1]!).toBeGreaterThan(0.01)
+          expect(run.meanThrottle[2]! - run.meanThrottle[3]!).toBeGreaterThan(0.01)
+          expect(Math.abs(run.finalAltitudeErrorM ?? Infinity)).toBeLessThan(0.02)
+          expect(run.saturatedFraction).toBe(0)
+        } else if (info.name === 'com_offset_beyond_authority') {
+          expect(run.saturatedFraction).toBeGreaterThan(0.9)
+          expect(run.maxAttitudeErrorDeg).toBeGreaterThan(30)
+          expect(run.finalAltitudeErrorM).toBeLessThan(0)
+        }
+      }
       expect(runs.every(({ flight }) => flight === undefined), info.name).toBe(true)
       recordAcceptance(`LEGACY ${info.name} ${createHash('sha256').update(JSON.stringify(runs)).digest('hex')}`)
       if (process.env.BLAZE_SCENARIO_BASELINES) {

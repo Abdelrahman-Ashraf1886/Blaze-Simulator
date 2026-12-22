@@ -11,8 +11,8 @@ import tempfile
 from research_engine import ENGINE, EXE, PASSES, ROOT, prepare, smoke
 
 
-def run(*args):
-    subprocess.run(["cargo", *args], cwd=ROOT, check=True)
+def run(*args, env=None):
+    subprocess.run(["cargo", *args], cwd=ROOT, check=True, env=env)
 
 
 def main():
@@ -32,9 +32,10 @@ def main():
     with tempfile.TemporaryDirectory(prefix="blaze-app-") as folder:
         workspace = prepare(Path(folder), PASSES, substep=True)
         if args.test:
-            # Include stock-specific diagnostics and report every failure.
+            # Select the independent K4 reference for this exact solver.
             run("test", "--workspace", "--offline", "--locked", "--features", "engine-host/autopilot",
-                "--manifest-path", workspace / "Cargo.toml", "--target-dir", target, "--no-fail-fast")
+                "--manifest-path", workspace / "Cargo.toml", "--target-dir", target, "--no-fail-fast",
+                env={**os.environ, "BLAZE_K4_COUPLED_PASSES": str(PASSES)})
             return
         # Keep the real release build available to the existing protocol tests.
         run("build", "--release", "--offline", "--locked", "--features", "engine-host/autopilot",

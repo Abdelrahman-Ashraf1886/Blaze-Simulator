@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from 'three'
 import type { RecordingHeader, RecordingSeries } from '../../../electron/ipc/contract'
-import { EnvironmentSchema, VehicleDefinitionSchema, type VehicleDefinition } from '../../../electron/main/engine/protocol'
+import { EnvironmentSchema, VehicleDefinitionSchema, type Environment, type VehicleDefinition } from '../../../electron/main/engine/protocol'
 import { idleFrame } from './EngineFlightSource'
 import type { FlightFrame, Quat, Vec3 } from './frame'
 
@@ -16,6 +16,10 @@ export function recordedBuild(header: RecordingHeader) {
   const environment = EnvironmentSchema.safeParse(header.kind === 'flight' ? start?.environment : start?.config?.environment)
   return { vehicle, environment: environment.success ? environment.data : undefined }
 }
+
+/** Recorded obstacles minus those a mover takes the place of; FlightViewport draws the movers. */
+export const replayObstacles = ({ obstacles, movers }: Environment) =>
+  obstacles.filter(({ id }) => !movers?.some((mover) => mover.replaces?.includes(id)))
 
 // Same integer-step clock used by electron/main/telemetry/reader.ts.
 export function replayTimeAt(header: RecordingHeader, index: number): number {

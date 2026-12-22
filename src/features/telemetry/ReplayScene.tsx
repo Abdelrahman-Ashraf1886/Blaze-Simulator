@@ -3,6 +3,7 @@ import { BufferAttribute, BufferGeometry, Vector3 } from 'three'
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js'
 import type { Environment, VehicleDefinition } from '../../../electron/main/engine/protocol'
 import { materials } from '@/three/materials'
+import { replayObstacles } from '../flight/replay-frame'
 import { EnvironmentMeshes, ReferenceGrid } from '../workshop/environment/EnvironmentMeshes'
 import { terrainMeshData } from '../workshop/environment/terrain-mesh'
 
@@ -51,7 +52,7 @@ export function ReplayEnvironment({ environment }: { environment?: Environment }
     {!environment.ground && !environment.terrain && <ReferenceGrid />}
     {environment.ground && <EnvironmentMeshes />}
     {environment.terrain && <ReplayTerrain terrain={environment.terrain} />}
-    {environment.obstacles.map((obstacle) => {
+    {replayObstacles(environment).map((obstacle) => {
       const shape: Shape = obstacle.type === 'hull' ? { type: 'hull', points: obstacle.points }
         : obstacle.type === 'cylinder' ? { type: 'cylinder', radius: obstacle.radius, halfHeight: obstacle.height / 2 }
           : { type: 'box', halfExtents: obstacle.halfExtents }

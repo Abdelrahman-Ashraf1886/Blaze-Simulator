@@ -90,7 +90,7 @@ export function ReplayPanel({ id, header, count, api, cursor }: {
       )}
     </div>
     {scene && frame && <div className="h-80 overflow-hidden rounded-md border border-line">
-      <FlightViewport frame={frame} replay={scene} running={playing} />
+      <FlightViewport frame={frame} replay={scene} movers={build?.environment?.movers} running={playing} />
     </div>}
     {!scene ? <p className="text-warn">The recorded vehicle build is unavailable.</p>
       : !hasPose || !count ? <p className="text-fg-muted">This run has no recorded 3D pose samples.</p>

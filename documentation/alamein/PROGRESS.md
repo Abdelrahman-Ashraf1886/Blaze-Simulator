@@ -17,7 +17,7 @@
 
 ## Checkpoint 23 · Moving bus in the app, GPS drift and a ten-minute run
 
-The Flight page can now show [a moving bus and two walkers](movers.md#flight-page) in the Alamein world. They act on the drone through the engine. Recording replay does not draw them yet.
+The Flight page can now show [a moving bus and two walkers](movers.md#flight-page) in the Alamein world. They act on the drone through the engine. Recording replay shows them too.
 
 ![The bus and walkers at about 5 s and 9 s of one flight](evidence/P14-flight-movers.png)
 
@@ -155,7 +155,7 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P10 | [Scanning LiDAR](lidar.md) without a renderer, PointCloud2 conversion, `/clock` and the LiDAR transform. Ideal stereo calibration and pair check. | Render stereo, depth and labels in Unreal. Run the bridge on a live ROS 2 graph with rosbag2. Add camera noise, moving targets and the 1,800-pair test. |
 | P12 | [Offline occupancy map, planner, command guard and clearance judge](navigation.md) on recorded LiDAR with declared poses. | Estimate pose with VIO and SLAM, connect ROS 2 and the autopilot, then run T12.1 to T12.7 in flight. |
 | P13 | [Building register](../../scripts/alamein/world/register.json) with 28 IDs, and a check that every V8 collider zone is registered once. | Get the V8 kit and site files. Confirm building uses, heights and photos. S4 and Y have no collision shape. |
-| P14 | [Timed moving obstacles](movers.md) in the engine and on the Flight page, a [repeatable scenario library](scenarios.md) and LiDAR motion prediction. | Move out of the way when stopping is not enough, so T14.2 and T14.5 can pass. Draw movers in recording replay. Show the same IDs in Unreal, then test lighting, images and vehicle response. |
+| P14 | [Timed moving obstacles](movers.md) in the engine, on the Flight page and in recording replay, a [repeatable scenario library](scenarios.md) and LiDAR motion prediction. | Move out of the way when stopping is not enough, so T14.2 and T14.5 can pass. Show the same IDs in Unreal, then test lighting, images and vehicle response. |
 | P15 | [Headless speed and memory](release-matrix.md) on one Windows PC, including ten simulated minutes. | Measure viewer frame rate, stereo, a paced 10 min run with cameras, Linux and a clean install. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap

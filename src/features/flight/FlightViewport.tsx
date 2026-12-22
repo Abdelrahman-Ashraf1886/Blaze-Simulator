@@ -393,7 +393,9 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
   const cameras = useMemo(() => doc?.parts.filter((part) => part.kind === 'camera') ?? [], [doc])
   const part = cameras.find((entry) => entry.id === partId)
   const mount = useMemo(() => part && doc && geo && cameraMount(doc, geo, part), [doc, geo, part])
-  const showOverview = Boolean(world && overview)
+  // The close replay camera would miss most movers.
+  const canOverview = Boolean(world || movers?.length)
+  const showOverview = canOverview && overview
   const activeMode = showOverview || (mode === 'FPV' && !mount) ? 'Follow' : mode
   const settings = isExterior(activeMode) ? prefs[activeMode] : starting
   const pointerMode = activeMode === 'Orbit' || activeMode === 'Fixed' ? activeMode : null
@@ -491,7 +493,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
             {liveOverlay?.status}
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            {world && <Button className="pointer-events-auto" size="sm" aria-pressed={showOverview}
+            {canOverview && <Button className="pointer-events-auto" size="sm" aria-pressed={showOverview}
               onClick={() => setOverview((current) => !current)}>World overview</Button>}
             {liveOverlay?.help}
           </div>

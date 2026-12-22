@@ -58,9 +58,11 @@ This API is for evaluation. Sensor and viewer packets carry no extra fields.
 
 In the AAST New Alamein world, **Setup → Moving bus and people** adds one bus and two walkers. It is off by default. The preset is in `src/domain/movers.ts`. The app draws each mover at the simulation time of the displayed frame, so pause and reset stay in step.
 
-Open **World overview** to see them all. The switch applies to flights on the built-in engine. SITL flights leave the movers out, and local Unreal stays closed while the switch is on. Recording replay does not draw them yet and shows the bus parked, so a hit on a moving bus looks like a hit on nothing in a replay.
+Open **World overview** to see them all. The switch applies to flights on the built-in engine. SITL flights leave the movers out, and local Unreal stays closed while the switch is on. Recording replay reads the movers from the recording, so it shows what that flight used. **World overview** is available there for recordings with movers.
 
 ![The bus and walkers at about 5 s and 9 s of one flight](evidence/P14-flight-movers.png)
+
+![A replay of a recorded flight at 5 s and 9 s](evidence/P14-replay-movers.png)
 
 ## Checks
 

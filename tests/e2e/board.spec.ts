@@ -63,6 +63,18 @@ test('imports a physical-scale board, measures its DC circuit and mounts it', as
     await control('input').fill('24')
     await control('efficiency').fill('90')
     await expect(control('results')).toContainText('89.169% overall')
+    await page.getByText('Contact loss and board heating', { exact: true }).click()
+    for (const [name, value] of Object.entries({ contactMohm: 1, thermalKPerW: 10, capacityJPerK: 2, durationS: 20, limitC: 80 })) {
+      await control(name).fill(String(value))
+    }
+    await expect(control('heating')).toContainText('Contacts 0.4 W')
+    await page.getByText('Buck ripple, load step and conducted noise', { exact: true }).click()
+    await expect(control('inputV')).toBeDisabled()
+    for (const [name, value] of Object.entries({ frequencyKhz: 400, inductanceUh: 10, capacitanceUf: 100, esrMohm: 10,
+      stepA: 1, windowUs: 10, peakLimitA: 20, transferMohm: 5 })) {
+      await control(name).fill(String(value))
+    }
+    await expect(control('buck')).toContainText('minimum feed 15.887 V')
     await control('save').click()
     await expect.poll(() => statSync(saved, { throwIfNoEntry: false })?.size ?? 0).toBeGreaterThan(1024)
     await control('place').click()
@@ -80,6 +92,53 @@ test('imports a physical-scale board, measures its DC circuit and mounts it', as
     await page.getByLabel('Top footprint').selectOption({ label: 'J2 · ESC' })
     await control('attach').click()
     await expect(page.getByText(/GPS 1 attached to .* at J2/)).toBeVisible()
+  } finally {
+    await app.close()
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5 })
+  }
+})
+
+test('solves a multilayer KiCad board with plated vias and a meshed return plane', async () => {
+  test.skip(process.env.BLAZE_TEST_CAD !== '1', 'Requires KiCad 10 with pcbnew and Blender')
+  test.setTimeout(300_000)
+  const dir = mkdtempSync(join(tmpdir(), 'blaze-multilayer-'))
+  const { app, page } = await launchApp(dir)
+  try {
+    const pcb = join(root, 'scripts/alamein/boards/multilayer.kicad_pcb')
+    await app.evaluate(({ dialog }, file) => {
+      dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [file] })) as typeof dialog.showOpenDialog
+    }, pcb)
+    await createProject(page, 'Power module')
+    await page.getByTestId('nav-/electrical').click()
+    const control = (name: string) => page.getByTestId('board-' + name)
+    await control('open').click()
+    await control('import').click()
+    await expect(control('ready').or(control('error'))).toBeVisible({ timeout: 240_000 })
+    await expect(control('route-length')).toContainText('2 vias · 1 fill')
+    await page.getByLabel('Copper layer').selectOption('B.Cu')
+    await control('net').fill('VBAT')
+    await expect(control('route-length')).toContainText('8 mm')
+    await control('net').clear()
+    await page.getByLabel('Copper layer').selectOption('')
+    await control('voltage').fill('16')
+    await control('stack').check()
+    await control('pitch').fill('0.125')
+    await control('positive').selectOption('J1.1')
+    await control('return').selectOption('J1.2')
+    await control('load-positive-0').selectOption('J2.1')
+    await control('load-return-0').selectOption('J2.2')
+    await control('current-0').fill('10')
+    await control('solve').click()
+    await expect(control('ready')).toContainText('Enter positive barrel plating')
+    await control('plating').fill('25')
+    await control('solve').click()
+    await expect(control('mesh')).toContainText('0.0625 mm refined grid', { timeout: 30_000 })
+    await expect(control('results')).toContainText('1.0525 W')
+    await expect(control('results')).toContainText('99.342%')
+    await expect(control('results').locator('tbody tr')).toHaveCount(200)
+    await page.screenshot({ path: test.info().outputPath('multilayer.png') })
+    await control('current-0').fill('12')
+    await expect(control('results')).toHaveCount(0)
   } finally {
     await app.close()
     rmSync(dir, { recursive: true, force: true, maxRetries: 5 })

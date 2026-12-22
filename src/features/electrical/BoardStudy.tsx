@@ -1,18 +1,20 @@
 import { Plus, Trash2 } from 'lucide-react'
-import { lazy, memo, Suspense, useMemo, useState } from 'react'
+import { lazy, memo, Suspense, useEffect, useMemo, useState } from 'react'
 import type { BoardDesign, BoardImport } from '../../../electron/ipc/board'
 import type { Wire } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
-import { calculateBoardPower, type BoardPowerResult } from '@/domain/board-power'
+import { calculateBoardPower, type BoardPowerCase, type BoardPowerResult, type BoardSegmentPower } from '@/domain/board-power'
 import { calculate, DEFAULT_LOAD_CASE } from '@/domain/electrical'
 import type { WiringPart } from '@/domain/wiring'
+import { BoardDynamics } from './BoardDynamics'
 
 const Preview = lazy(() => import('./BoardPreview').then((module) => ({ default: module.BoardPreview })))
 const emptyLoad = () => ({ positivePad: '', returnPad: '', current: '', esc: '' })
 export const emptyStudy = () => ({
   voltage: '', copper: '', temp: '20', positivePad: '', returnPad: '', loads: [emptyLoad()],
   converter: false, input: '', efficiency: '',
+  stack: false, plating: '', pitch: '0.5', terminalLayer: 'F.Cu' as 'F.Cu' | 'B.Cu',
 })
 type Study = ReturnType<typeof emptyStudy>
 type Load = Study['loads'][number]
@@ -20,6 +22,7 @@ type Estimate = Extract<BoardPowerResult, { ok: true }>
 
 const numeric = (s: string) => s.trim() === '' ? NaN : Number(s.replace(',', '.'))
 const fmt = (n: number, digits = 2) => n.toLocaleString('en-US', { maximumFractionDigits: digits, useGrouping: false })
+const counted = (n: number, label: string) => n + ' ' + label + (n === 1 ? '' : 's')
 const field = 'num h-7 w-full min-w-0 rounded-sm border border-field-line bg-chrome px-2 text-fg focus:border-accent disabled:text-fg-muted'
 
 function NumberInput({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (value: string) => void }) {
@@ -56,40 +59,64 @@ function Pad({ id, label, value, pads, onChange }: {
 
 /** Top projection in board millimetres. Pads are markers and the frame shows extents, not milling geometry. */
 const Routes = memo(function Routes({ board, positive, ground, peak }: {
-  board: BoardDesign; positive?: string; ground?: string; peak?: number
+  board: BoardDesign; positive?: string; ground?: string; peak?: BoardSegmentPower
 }) {
   const { widthMm: w, heightMm: h } = board
   const unit = Math.max(w / 330, h / 154)
   const [net, setNet] = useState('')
   const [layer, setLayer] = useState('')
-  const layers = useMemo(() => [...new Set(board.tracks.map((t) => t.layer))].sort(), [board])
-  const nets = useMemo(() => [...new Set(board.tracks.map((t) => t.net).filter(Boolean))].sort(), [board])
+  const layers = useMemo(() => board.layers?.map(l => l.name) ?? [...new Set(board.tracks.map(t => t.layer))].sort(), [board])
+  const nets = useMemo(() => [...new Set([...board.tracks, ...board.pads, ...(board.vias ?? []), ...(board.pours ?? [])]
+    .map(t => t.net).filter(Boolean))].sort(), [board])
   const focus = nets.includes(net) ? net : ''
-  const matches = board.tracks.filter((t) => t.net === focus && (!layer || layer === t.layer))
   const color = (net: string) => net && net === positive ? 'var(--color-accent)' : net && net === ground ? 'var(--color-setpoint)' : 'var(--color-fg-subtle)'
-  const detailed = board.tracks.length + board.pads.length <= 4000
+  const detailed = board.tracks.length + board.pads.length + (board.vias?.length ?? 0) + (board.pours?.length ?? 0) <= 4000
   const shown = (net: string) => focus ? net === focus : detailed || net === positive || net === ground
+  const tracks = board.tracks.filter(t => shown(t.net) && (!layer || layer === t.layer))
+  const pads = board.pads.filter(p => shown(p.net) && (!layer || p.layers.includes(layer) || p.layers.includes('*.Cu')))
+  const pours = board.pours?.filter(p => shown(p.net) && (!layer || layer === p.layer)) ?? []
+  const vias = board.vias?.filter(v => shown(v.net) && (!layer || v.layers.includes(layer))) ?? []
+  const peakTrack = peak && board.tracks[peak.trackId]
+  const peakVisible = peak && shown(peak.net) && (!layer || peakTrack?.layer === layer || peak.layer?.split(' → ').includes(layer))
+  // Guard the DOM even for a single net containing tens of thousands of
+  // objects. Never display a partial route that could look like an open net.
+  const crowded = tracks.length + pads.length + vias.length + pours.length > 4000
   return (
     <div>
       <svg className="h-44 w-full rounded-sm bg-chrome" role="img" aria-label="Copper tracks and reference labels, top projection"
         viewBox={`${-w / 2 - unit * 10} ${-h / 2 - unit * 10} ${w + unit * 20} ${h + unit * 20}`}>
         <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#153832" stroke="#41736a" strokeWidth={unit} />
-        {board.tracks.map((t, i) => shown(t.net) && (!layer || layer === t.layer) && (
+        {!crowded && pours.map((p, i) => (
+          <path key={i} fill={color(p.net)} fillOpacity=".45" fillRule="evenodd"
+            d={[p.outer, ...p.holes].map(r => 'M' + r.map(([x, y]) => x + ',' + -y).join('L') + 'Z').join('')}>
+            <title>{p.net} · {p.layer} · filled copper</title>
+          </path>
+        ))}
+        {!crowded && tracks.map((t, i) => (
           <line key={i} x1={t.x1} y1={-t.y1} x2={t.x2} y2={-t.y2} strokeLinecap="round" strokeWidth={Math.max(unit, t.widthMm)}
-            stroke={peak === i ? 'var(--color-warn)' : color(t.net)}>
+            stroke={peakTrack === t ? 'var(--color-warn)' : color(t.net)}>
             <title>{t.net} · {t.layer} · {fmt(t.lengthMm, 3)} × {fmt(t.widthMm, 3)} mm</title>
           </line>
         ))}
-        {board.pads.map((p) => shown(p.net) && (!layer || p.layers.includes(layer)) && (
+        {!crowded && vias.map((v, i) => (
+          <circle key={i} cx={v.x} cy={-v.y} r={(v.diameterMm + v.drillMm) / 4}
+            fill="var(--color-bg)" stroke={color(v.net)} strokeWidth={(v.diameterMm - v.drillMm) / 2}>
+            <title>{v.net} · via · {v.drillMm} mm drill</title>
+          </circle>
+        ))}
+        {!crowded && pads.map(p => (
           <circle key={p.id} cx={p.x} cy={-p.y} r={unit * 4} strokeWidth={unit * 1.8} stroke="#efbe68" fill="var(--color-bg)">
             <title>{p.id} · {p.net} · {p.layers.join(', ')}</title>
           </circle>
         ))}
+        {!crowded && peakVisible && peak.trackId < 0 && peak.xMm !== undefined && peak.yMm !== undefined &&
+          <circle cx={peak.xMm} cy={-peak.yMm} r={unit * 7} fill="none" stroke="var(--color-warn)" strokeWidth={2 * unit} />}
         {board.components.length <= 80 && board.components.map((c, i) => (
           <text key={i} x={c.x} y={-c.y - unit * 8} textAnchor="middle" fill="white" stroke="#111b1f" strokeWidth={unit * 3}
             paintOrder="stroke" fontFamily="var(--font-mono)" fontSize={unit * 12}><title>{c.ref}</title>{c.ref.length > 10 ? c.ref.slice(0, 9) + '…' : c.ref}</text>
         ))}
       </svg>
+      {crowded && <p className="text-caption text-warn">More than 4,000 items. Narrow the layer or net to draw the copper. Calculations use the full layout.</p>}
       <div className="mt-1 grid grid-cols-2 gap-2">
         <Select aria-label="Copper layer" value={layer} onChange={(e) => setLayer(e.target.value)}>
           <option value="">All copper layers</option>
@@ -102,9 +129,10 @@ const Routes = memo(function Routes({ board, positive, ground, peak }: {
         </datalist>
       </div>
       <p className="mt-1 text-caption text-fg-subtle" data-testid="board-route-length">
-        {focus ? `${matches.length} straight segments · ${fmt(matches.reduce((total, t) => total + t.lengthMm, 0), 3)} mm`
+        {focus ? `${counted(tracks.length, 'straight segment')} · ${fmt(tracks.reduce((total, t) => total + t.lengthMm, 0), 3)} mm`
           : net ? 'Select an exact net name to isolate its tracks.' : detailed ? 'Board extents' : 'Select a net to see its tracks.'}
-        {' · '}<span className="text-accent">Feed +</span> · <span className="text-setpoint">Return</span>{peak !== undefined && <> · <span className="text-warn">Peak density</span></>}
+        {(detailed || focus) && <>{' · '}{counted(vias.length, 'via')} · {counted(pours.length, 'fill')}</>}
+        {' · '}<span className="text-accent">Feed +</span> · <span className="text-setpoint">Return</span>{!crowded && peakVisible && <> · <span className="text-warn">Peak density</span></>}
       </p>
     </div>
   )
@@ -138,7 +166,9 @@ function Bench({ result, feed }: { result: Estimate; feed: number }) {
 
 function Results({ result, board, study }: { result: Estimate; board: BoardDesign; study: Study }) {
   const peak = result.bottleneck
-  const track = board.tracks[peak.trackId]!
+  const layer = (s: BoardSegmentPower) => s.layer ?? board.tracks[s.trackId]?.layer
+  const rows = useMemo(() => result.segments.length > 200
+    ? result.segments.toSorted((a, b) => b.lossW - a.lossW).slice(0, 200) : result.segments, [result])
   return (
     <div className="space-y-2 border-t border-line pt-2" data-testid="board-results" data-selectable>
       <div className="grid grid-cols-3 gap-2">
@@ -155,18 +185,23 @@ function Results({ result, board, study }: { result: Estimate; board: BoardDesig
         </p>
       ))}
       {result.converter && <p>With power unit · {fmt(result.converter.overallEfficiencyPct, 3)}% overall · {fmt(result.converter.inputCurrentA, 3)} A input · {fmt(result.converter.lossW, 3)} W converter loss</p>}
-      <p className="text-warn">Peak density · {peak.net} · {track.layer} · {fmt(track.widthMm, 3)} mm wide · {fmt(peak.densityAmm2)} A/mm²</p>
+      {result.mesh && <p data-testid="board-mesh" className="text-caption text-fg-muted">Meshed rails · {fmt(result.mesh.pitchMm, 4)} mm refined grid · {result.mesh.nodes} nodes · {result.mesh.edges} links · worst terminal drop change {fmt(100 * result.mesh.relativeChange)}%. Refinement checks terminal drops only. Local density can be sensitive to grid spacing.</p>}
+      <p className="text-warn">Peak density · {peak.net} · {layer(peak)} · {peak.kind ?? 'track'}
+        {peak.xMm !== undefined && peak.yMm !== undefined && <> at ({fmt(peak.xMm, 3)}, {fmt(peak.yMm, 3)}) mm</>}
+        {peak.trackId >= 0 && <> · {fmt(board.tracks[peak.trackId]!.widthMm, 3)} mm wide</>} · {fmt(peak.densityAmm2)} A/mm²</p>
       {!study.loads.some((load) => load.esc)
         ? <Bench result={result} feed={numeric(study.voltage)} key={JSON.stringify(study)} />
         : <p className="text-caption text-fg-muted">Switch from ESC ratings to measured amps for a bench comparison.</p>}
       <details>
-        <summary className="cursor-pointer text-accent">Trace results ({result.segments.length})</summary>
+        <summary className="cursor-pointer text-accent">Copper elements ({result.segments.length})</summary>
+        {rows.length < result.segments.length && <p className="text-caption text-fg-muted">Showing the 200 highest losses. Totals include all elements.</p>}
         <div className="mt-2 max-h-40 overflow-auto">
           <table className="num w-full text-right">
             <thead className="sticky top-0 bg-raised text-fg-muted"><tr><th className="text-left">Layer · net</th><th>mm</th><th>mΩ</th><th>A</th><th>A/mm²</th><th>mV</th><th>mW</th></tr></thead>
             <tbody>
-              {result.segments.map((s) => <tr key={s.trackId} className="border-t border-line">
-                <td className="text-left">{board.tracks[s.trackId]!.layer} · {s.net}</td>
+              {rows.map((s, id) => <tr key={id} className="border-t border-line">
+                <td className="text-left">{layer(s)} · {s.net} · {s.kind ?? 'track'}
+                  {s.xMm !== undefined && s.yMm !== undefined && <span className="block text-fg-muted">{fmt(s.xMm, 3)}, {fmt(s.yMm, 3)} mm</span>}</td>
                 <td>{fmt(s.lengthMm)}</td><td>{fmt(s.resistanceMohm, 3)}</td><td>{fmt(s.currentA)}</td><td>{fmt(s.densityAmm2)}</td>
                 <td>{fmt(s.dropV * 1000, 3)}</td><td>{fmt(s.lossW * 1000, 3)}</td>
               </tr>)}
@@ -174,6 +209,7 @@ function Results({ result, board, study }: { result: Estimate; board: BoardDesig
           </table>
         </div>
       </details>
+      <BoardDynamics result={result} feedV={numeric(study.voltage)} tempC={numeric(study.temp)} />
     </div>
   )
 }
@@ -187,24 +223,56 @@ export function BoardStudy({ source, study, onChange, parts, wires }: {
   const terms = search.trim().toLowerCase()
   const markings = useMemo(() => board.silkscreen.filter((s) => s.text.toLowerCase().includes(terms)), [board, terms])
   const blocked = board.unsupportedNets.includes('*')
-  const set = (patch: Partial<Study>) => onChange({ ...study, ...patch })
-  const update = (i: number, patch: Partial<Load>) => set({ loads: study.loads.map((row, j) => i === j ? { ...row, ...patch } : row) })
   const escs = useMemo(() => calculate(parts, wires, DEFAULT_LOAD_CASE).escs.filter((e) => e.current.value !== null && e.current.value > 0), [parts, wires])
   const pads = useMemo(() => board.pads.filter((p) => p.net), [board])
   const positive = pads.find((p) => p.id === study.positivePad)?.net
   const ground = pads.find((p) => p.id === study.returnPad)?.net
-  const result = useMemo(() => {
+  const load = useMemo<BoardPowerCase | null>(() => {
     if (blocked || !study.positivePad || !study.returnPad || study.loads.some((l) => !l.positivePad || !l.returnPad)) return null
-    return calculateBoardPower(board, {
+    return {
       voltageV: numeric(study.voltage), copperUm: numeric(study.copper), tempC: numeric(study.temp),
+      sheetPitchMm: numeric(study.pitch), platingUm: numeric(study.plating), terminalLayer: study.terminalLayer, useStackCopper: study.stack,
       positivePad: study.positivePad, returnPad: study.returnPad,
       loads: study.loads.map((l) => ({
         positivePad: l.positivePad, returnPad: l.returnPad,
         currentA: l.esc ? escs.find((e) => e.partId === l.esc)?.current.value ?? NaN : numeric(l.current),
       })),
       converter: study.converter ? { inputVoltageV: numeric(study.input), efficiencyPct: numeric(study.efficiency) } : undefined,
-    })
-  }, [study, board, escs, blocked])
+    }
+  }, [study, escs, blocked])
+  const manual = !!board.pours?.some(p => p.net === positive || p.net === ground)
+    || board.tracks.length + board.pads.length + (board.vias?.length ?? 0) > 1000
+  // Keep the answer tied to the selected board and values (including any
+  // derived ESC ratings). Hide it on the first edit and cancel stale solves.
+  type Job = { board: BoardDesign; load: BoardPowerCase; key: string }
+  const key = JSON.stringify(load)
+  const [request, setRequest] = useState<Job | null>(null)
+  const [answer, setAnswer] = useState<{ job: Job; result: BoardPowerResult } | null>(null)
+  const set = (patch: Partial<Study>) => {
+    setRequest(null)
+    setAnswer(null)
+    onChange({ ...study, ...patch })
+  }
+  const update = (i: number, patch: Partial<Load>) => set({ loads: study.loads.map((row, j) => i === j ? { ...row, ...patch } : row) })
+  const job = manual && request?.key === key && request.board === board ? request : null
+  const pending = !!job && answer?.job !== job
+  useEffect(() => {
+    if (!job || !pending) return
+    const fail = () => setAnswer({ job, result: { ok: false, problem: 'The copper solver could not run. Check the application build.' } })
+    let worker: Worker | undefined
+    try {
+      worker = new Worker(new URL('./board-worker.ts', import.meta.url), { type: 'module' })
+      worker.onmessage = ({ data }: MessageEvent<BoardPowerResult>) => setAnswer({ job, result: data })
+      worker.onerror = fail
+      worker.postMessage({ board: job.board, load: job.load })
+    } catch {
+      fail()
+    }
+    return () => worker?.terminate()
+  }, [job, pending])
+  const automatic = useMemo(() => !manual && load ? calculateBoardPower(board, load) : null, [manual, board, load])
+  const result = job && answer?.job === job ? answer.result : automatic
+  const drilled = !!board.vias?.length || board.pads.some(p => !!p.drillMm)
   const warnings = [...board.warnings, ...source.asset.warnings]
   const missing = board.components.filter((c) => !c.hasModel).length
 
@@ -218,7 +286,7 @@ export function BoardStudy({ source, study, onChange, parts, wires }: {
           </div>
           {preview
             ? <div className="relative h-[220px]"><Suspense fallback="Loading 3D model…"><Preview asset={source.asset} /></Suspense></div>
-            : <Routes board={board} positive={positive} ground={ground} peak={result?.ok ? result.bottleneck.trackId : undefined} />}
+            : <Routes board={board} positive={positive} ground={ground} peak={result?.ok ? result.bottleneck : undefined} />}
         </div>
         <div className="min-w-0">
           <h3 className="truncate font-semibold" title={board.name}>{board.name}</h3>
@@ -246,7 +314,7 @@ export function BoardStudy({ source, study, onChange, parts, wires }: {
         </div>
       </div>
       {warnings.length > 0 && <details className="text-warn">
-        <summary className="cursor-pointer">Import warnings ({warnings.length}) · {warnings[0]?.slice(0, 80)}</summary>
+        <summary className="cursor-pointer">Import warnings ({warnings.length}) · {warnings[0]!.length > 80 ? warnings[0]!.slice(0, 79) + '…' : warnings[0]}</summary>
         <ul className="max-h-28 list-disc overflow-auto break-words pl-4" data-selectable>{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
       </details>}
       {blocked && <p role="alert" data-testid="board-blocked" className="text-warn">DC estimate unavailable. Resolve the reported design-rule or connectivity issues and import again.</p>}
@@ -255,9 +323,25 @@ export function BoardStudy({ source, study, onChange, parts, wires }: {
           <h3 className="font-semibold">DC distribution</h3>
           <div className="grid grid-cols-3 gap-2">
             <NumberInput id="voltage" label="Feed voltage (V)" value={study.voltage} onChange={(voltage) => set({ voltage })} />
-            <NumberInput id="copper" label="Copper thickness (µm)" value={study.copper} onChange={(copper) => set({ copper })} />
+            {study.stack ? <p className="text-caption text-fg-muted">Copper thickness from CAD</p>
+              : <NumberInput id="copper" label="Copper thickness (µm)" value={study.copper} onChange={(copper) => set({ copper })} />}
             <NumberInput id="temp" label="Copper temperature (°C)" value={study.temp} onChange={(temp) => set({ temp })} />
           </div>
+          {board.layers?.every(l => l.copperUm) && <label className="flex items-start gap-2 text-fg-muted">
+            <input type="checkbox" data-testid="board-stack" checked={study.stack} onChange={e => set({ stack: e.target.checked })} />
+            Use imported foil · {board.layers.map(l => l.name + ' ' + l.copperUm + ' µm').join(' · ')}
+          </label>}
+          {board.layers && (drilled || !!board.pours?.length) && <div className="grid grid-cols-3 gap-2">
+            {drilled && <NumberInput id="plating" label="Barrel plating (µm)" value={study.plating} onChange={plating => set({ plating })} />}
+            {board.pads.some(p => !!p.drillMm) && <label className="min-w-0 space-y-1 text-fg-muted">
+              <span className="block">Through-hole contacts</span>
+              <Select className="w-full" data-testid="board-terminal" value={study.terminalLayer}
+                onChange={e => set({ terminalLayer: e.target.value === 'B.Cu' ? 'B.Cu' : 'F.Cu' })}>
+                <option value="F.Cu">Front</option><option value="B.Cu">Back</option>
+              </Select>
+            </label>}
+            {!!board.pours?.length && <NumberInput id="pitch" label="Coarse grid (mm)" value={study.pitch} onChange={pitch => set({ pitch })} />}
+          </div>}
           <div className="grid grid-cols-2 gap-2">
             <Pad id="positive" label="Feed +" value={study.positivePad} pads={pads} onChange={(positivePad) => set({ positivePad })} />
             <Pad id="return" label="Feed return" value={study.returnPad} pads={pads} onChange={(returnPad) => set({ returnPad })} />
@@ -293,11 +377,14 @@ export function BoardStudy({ source, study, onChange, parts, wires }: {
           ))}
           <p className="text-caption text-fg-subtle">Use supply current in amps. Wired ESCs with known motor ratings provide their summed motor maxima, excluding ESC losses.</p>
         </div>
-        {result?.ok ? <Results board={board} result={result} study={study} /> : <p className={result ? 'text-warn' : 'text-fg-muted'} role="status">
-          {result?.problem ?? 'Select both feed and load pad pairs to check the current path.'}
+        {manual && load && <Button size="sm" data-testid="board-solve" onClick={() => setRequest(pending ? null : { board, load, key })}>
+          {pending ? 'Cancel calculation' : 'Solve copper network'}
+        </Button>}
+        {result?.ok ? <Results key={key} board={board} result={result} study={study} /> : <p className={result ? 'text-warn' : 'text-fg-muted'} role="status">
+          {result?.problem ?? (pending ? 'Solving copper network…' : load && manual ? 'Run the solver to evaluate this case.' : 'Select both feed and load pad pairs to check the current path.')}
         </p>}
       </>}
-      <p className="text-caption leading-relaxed text-fg-subtle">DC estimates use trace centerlines, uniform copper and ideal contacts. Planes and vias need separate analysis. Verify fabrication rules, heating, switching behavior and current ratings before manufacture.</p>
+      <p className="text-caption leading-relaxed text-fg-subtle">DC estimates use trace centerlines, saved fills, ideal pad contacts and fixed copper temperature. Check fabrication rules, heating, switching behavior and current ratings independently before manufacture.</p>
     </>
   )
 }

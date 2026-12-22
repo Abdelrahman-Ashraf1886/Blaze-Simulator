@@ -1,11 +1,13 @@
 /**
- * DC centerline estimate for two separately routed copper trees. The source
- * is the voltage at the board pads. Loads draw fixed DC current there and
- * back. No pad/contact, plated barrel, pour, switching or self-heating model.
+ * Feed voltage is specified at the board pads. Loads draw fixed DC current.
+ * Imported stackups support plated barrels and meshed copper sheets.
+ * No connector resistance, switching or self-heating in this operating point.
  * Current density identifies a geometric bottleneck, never a current rating.
  */
 import type { BoardDesign } from '../../electron/ipc/board'
 import { copperResistivity } from './electrical'
+import { solveBoardNetwork } from './board-network'
+import { requireCase, Unsupported } from './board-network-solver'
 
 type Track = BoardDesign['tracks'][number]
 type Pad = BoardDesign['pads'][number]
@@ -17,13 +19,22 @@ export interface BoardPowerCase extends Terminals {
   voltageV: number
   copperUm: number
   tempC: number
+  platingUm?: number
+  sheetPitchMm?: number
+  terminalLayer?: 'F.Cu' | 'B.Cu'
+  useStackCopper?: boolean
   loads: readonly BoardLoad[]
   /** Optional upstream converter. Its regulated output is voltageV. */
   converter?: { inputVoltageV: number; efficiencyPct: number }
 }
 
 export interface BoardSegmentPower {
-  trackId: number // index in board.tracks
+  trackId: number // index in board.tracks, −1 for barrel and sheet elements
+  kind?: 'track' | 'via' | 'pad' | 'sheet'
+  layer?: string
+  widthMm?: number
+  xMm?: number
+  yMm?: number
   net: string
   rail: Rail
   lengthMm: number
@@ -46,13 +57,10 @@ export type BoardPowerResult =
       loads: (BoardLoad & { positiveDropV: number; returnDropV: number; voltageV: number; powerW: number })[]
       segments: BoardSegmentPower[]
       bottleneck: BoardSegmentPower
+      mesh?: { pitchMm: number; nodes: number; edges: number; relativeChange: number }
       converter: null | { inputCurrentA: number; inputPowerW: number; lossW: number; overallEfficiencyPct: number }
     }
 
-class Unsupported extends Error {}
-function requireCase(condition: boolean, reason: string): asserts condition {
-  if (!condition) throw new Unsupported(reason)
-}
 const positive = (n: number) => Number.isFinite(n) && n > 0
 // The KiCad coordinate grid is 1 nm. Do not bridge gaps using pad radius.
 const vertex = (x: number, y: number) => `${Math.round(x * 1e6)},${Math.round(y * 1e6)}`
@@ -121,7 +129,9 @@ function checkCopper(board: BoardDesign, selected: Set<string>) {
 }
 
 function solve(board: BoardDesign, load: BoardPowerCase): BoardPowerResult {
-  requireCase(positive(load.voltageV) && positive(load.copperUm), 'Enter positive feed voltage and copper thickness.')
+  requireCase(positive(load.voltageV) && (load.useStackCopper
+    ? !!board.layers?.length && board.layers.every(l => positive(l.copperUm ?? 0))
+    : positive(load.copperUm)), 'Enter positive feed voltage and copper thickness for all layers.')
   requireCase(Number.isFinite(load.tempC) && load.tempC >= -50 && load.tempC <= 150, 'Enter copper temperature from −50 to 150 °C.')
   requireCase(load.loads.length > 0 && load.loads.every((l) => positive(l.currentA)), 'Enter a positive DC current for each load.')
   const currentA = load.loads.reduce((sum, l) => sum + l.currentA, 0)
@@ -142,7 +152,7 @@ function solve(board: BoardDesign, load: BoardPowerCase): BoardPowerResult {
   requireCase(!board.unsupportedNets.includes('*'), 'DC estimation disabled for this board. Check the import warnings.')
   for (const net of nets) {
     requireCase(!board.unsupportedNets.includes(net),
-      `${net} contains unsupported copper such as a plane, via or arc. Its resistance is unknown.`)
+      `${net} contains unsupported copper. Check the import warnings.`)
   }
 
   // A malformed third-party trace could conceal a short in the bounds sweep.
@@ -155,8 +165,25 @@ function solve(board: BoardDesign, load: BoardPowerCase): BoardPowerResult {
 
   const segments: BoardSegmentPower[] = []
   const rho = copperResistivity(load.tempC)
+  let mesh: { pitchMm: number; nodes: number; edges: number; relativeChange: number } | undefined
   function route(rail: Rail, source: Pad) {
     const net = source.net
+    if (board.layers || board.pours?.some((p) => p.net === net) || board.vias?.some((v) => v.net === net)) {
+      const sinks = load.loads.map((l) => pad(rail === 'positive' ? l.positivePad : l.returnPad))
+      const result = solveBoardNetwork({ board, load, rail, source, sinks, rho })
+      for (const segment of result.segments) segments.push(segment)
+      if (result.mesh) {
+        mesh = {
+          pitchMm: result.mesh.pitchMm,
+          nodes: (mesh?.nodes ?? 0) + result.mesh.nodes,
+          edges: (mesh?.edges ?? 0) + result.mesh.edges,
+          relativeChange: Math.max(mesh?.relativeChange ?? 0, result.mesh.relativeChange),
+        }
+      }
+      return result.drops
+    }
+    // Earlier saved boards have no stackup. Only explicit single-layer trees
+    // can be estimated from these metadata.
     const layer = board.tracks.find((t) => t.net === net)?.layer
     requireCase(!!layer && onLayer(source, layer), `No track layer matches source pad ${source.id} on ${net}.`)
     type Edge = { trackId: number; to: string }
@@ -246,7 +273,8 @@ function solve(board: BoardDesign, load: BoardPowerCase): BoardPowerResult {
   }
   segments.sort((a, b) => a.trackId - b.trackId)
   const bottleneck = segments.reduce((a, b) => b.densityAmm2 > a.densityAmm2 ? b : a)
-  return { ok: true, currentA, copperLossW, boardInputW, deliveredW, efficiencyPct, segments, loads, bottleneck, converter }
+  return { ok: true, currentA, copperLossW, boardInputW, deliveredW, efficiencyPct, segments, loads, bottleneck, converter,
+    ...(mesh && { mesh }) }
 }
 
 export function calculateBoardPower(board: BoardDesign, load: BoardPowerCase): BoardPowerResult {

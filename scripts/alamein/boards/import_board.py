@@ -28,7 +28,109 @@ def write_json(path, data):
     path.write_bytes(raw)
 
 
-def extract(board, name):
+def layer_stack(board, thickness, normalized):
+    """Read normalized KiCad 10 stackup. Its Python binding exposes layer indices only."""
+    names = [board.GetStandardLayerName(l) for l in board.GetEnabledLayers().CuStack()]
+    if not board.GetDesignSettings().m_HasStackup:
+        if names == ["F.Cu", "B.Cu"]:
+            return [dict(name="F.Cu", zMm=0), dict(name="B.Cu", zMm=thickness)]
+        return []
+    # SaveBoard writes each stackup layer in its own block. Limit to the header.
+    with (normalized or Path(board.GetFileName())).open("rb") as f:
+        header = f.read(MIB).decode("utf-8", errors="ignore")
+    block = re.search(r"(?ms)^\t\t\(stackup\r?\n(.*?)^\t\t\)\r?$", header)
+    if not block:
+        return []
+    depth, layers = 0, []
+    for name, fields in re.findall(r'(?ms)^\t\t\t\(layer "([^"]+)"(.*?)^\t\t\t\)', block[1], re.MULTILINE):
+        # Include mask and all prepreg sublayers. Measure between copper midplanes.
+        size = sum(float(v) for v in re.findall(r"\(thickness ([0-9.]+)", fields))
+        if name in names:
+            if not 0 < size <= 5:
+                return []
+            layers.append(dict(name=name, zMm=round(depth + size / 2, 9), copperUm=round(size * 1000, 6)))
+        depth += size
+    if [layer["name"] for layer in layers] != names or abs(depth - thickness) > .0001:
+        return []
+    return layers
+
+
+def via_geometry(via, board, xy):
+    """Require an ordinary circular through hole with a consistent pad stack."""
+    copper = list(board.GetEnabledLayers().CuStack())
+    drill = via.GetDrillValue()
+    diameter = via.GetWidth(copper[0])
+    if (via.IsBlindVia() or via.IsBuriedVia() or via.IsMicroVia() or not 0 < drill < diameter
+            or via.GetPrimaryDrillShape() != pcb.PAD_DRILL_SHAPE_CIRCLE
+            or via.GetSecondaryDrillSize() is not None or via.GetTertiaryDrillSize() is not None
+            or via.GetTopBackdrillLayer() != -1 or via.GetBottomBackdrillLayer() != -1
+            or any(not via.FlashLayer(l) or via.GetWidth(l) != diameter for l in copper)):
+        return None
+    position = via.GetPosition()
+    for track in board.GetConnectivity().GetConnectedTracks(via):
+        if track.GetClass() != "PCB_TRACK" or position not in (track.GetStart(), track.GetEnd()):
+            return None
+    x, y = xy(position)
+    return dict(net=via.GetNetname(), x=x, y=y, diameterMm=pcb.ToMM(diameter), drillMm=pcb.ToMM(drill),
+                layers=[board.GetStandardLayerName(l) for l in copper])
+
+
+def zone_pours(board, xy, exclude):
+    """Use saved fills. An outline alone does not encode clearances, thermals or islands."""
+    zones = [z for z in board.Zones() if not z.GetIsRuleArea() and z.GetLayerSet().CuStack()]
+    if not zones:
+        return []
+    # Same-net plated drills can lie inside a saved fill. Cut the physical bores
+    # as well as holes already present in the fill, retaining all thermal spokes.
+    drilled = {}
+    for item in (*board.GetPads(), *board.GetTracks()):
+        if item.GetClass() == "PCB_VIA" or (item.GetClass() == "PAD" and item.HasHole()):
+            holes = drilled.setdefault(item.GetNetname(), pcb.SHAPE_POLY_SET())
+            item.GetEffectiveHoleShape().TransformToPolygon(holes, 5000, pcb.ERROR_OUTSIDE)
+    pours, budget = [], 100000
+
+    def ring(chain):
+        return [xy(chain.CPoint(i)) for i in range(chain.PointCount())]
+
+    for z in zones:
+        net = z.GetNetname()
+        if not net or not z.IsFilled():
+            exclude(z)
+            continue
+        for layer in z.GetLayerSet().CuStack():
+            if not board.IsLayerEnabled(layer) or not z.HasFilledPolysForLayer(layer):
+                exclude(z)
+                continue
+            polygons = pcb.SHAPE_POLY_SET(z.GetFilledPolysList(layer))
+            if not 0 < polygons.FullPointCount() <= budget:
+                exclude(z)
+                continue
+            # KiCad file storage can link each hole to the boundary by a pair of
+            # coincident edges. Restore hole rings on a copy, leaving CAD untouched.
+            before = polygons.Area()
+            polygons.Unfracture()
+            if abs(polygons.Area() - before) > max(1e8, 1e-6 * before):
+                exclude(z)
+                continue
+            if net in drilled:
+                polygons.BooleanSubtract(drilled[net])
+            count = polygons.FullPointCount()
+            if (not 0 < count <= budget or polygons.OutlineCount() + len(pours) > 10000
+                    or polygons.HasTouchingHoles()):
+                exclude(z)
+                continue
+            budget -= count
+            for i in range(polygons.OutlineCount()):
+                outer = ring(polygons.Outline(i))
+                holes = [ring(polygons.Hole(i, j)) for j in range(polygons.HoleCount(i))]
+                if len(outer) < 3 or len(holes) > 10000 or any(len(h) < 3 for h in holes):
+                    exclude(z)
+                    continue
+                pours.append(dict(net=net, layer=board.GetStandardLayerName(layer), outer=outer, holes=holes))
+    return pours
+
+
+def extract(board, name, normalized=None):
     outline = pcb.SHAPE_POLY_SET()
     if not board.GetBoardPolygonOutlines(outline, False):
         raise ValueError("A closed Edge.Cuts board outline is required")
@@ -42,7 +144,8 @@ def extract(board, name):
     def xy(point):
         return (pcb.ToMM(point.x - center.x), pcb.ToMM(center.y - point.y))
 
-    components, pads, tracks, labels = [], [], [], []
+    components, pads, tracks, labels, vias = [], [], [], [], []
+    layers = layer_stack(board, thickness, normalized)
     unsupported, ids = set(), {}
     refs = Counter(fp.GetReference() for fp in board.GetFootprints())
     warnings = []
@@ -68,9 +171,7 @@ def extract(board, name):
 
     for item in board.GetDrawings():
         graphic(item)
-    for zone in board.Zones():
-        if not zone.GetIsRuleArea() and zone.GetLayerSet().CuStack():
-            exclude(zone)
+    pours = zone_pours(board, xy, exclude)
 
     # LoadBoard builds an index from actual copper shapes. A pad body can
     # connect tracks whose centre lines never meet, bypassing the graph.
@@ -110,9 +211,27 @@ def extract(board, name):
             for other in connectivity.GetConnectedPads(pad):
                 unsupported.update((net, other.GetNetname()))
             x, y = xy(pad.GetPosition())
-            pads.append(dict(id=unique, net=net, x=x, y=y, layers=[board.GetStandardLayerName(l) for l in copper]))
+            drill = pad.GetDrillSize()
+            sizes = [pad.GetSize(l) for l in copper]
+            contact = min(min(size.x, size.y) for size in sizes)
+            entry = dict(id=unique, net=net, x=x, y=y, layers=[board.GetStandardLayerName(l) for l in copper])
+            if (drill.x != drill.y or not 0 <= drill.x < contact or pad.GetTopBackdrillLayer() != -1
+                    or pad.GetBottomBackdrillLayer() != -1 or pad.GetSecondaryDrillSize().x
+                    or pad.GetTertiaryDrillSize().x or any(not pad.FlashLayer(l) or pad.GetShape(l) in
+                    (pcb.PAD_SHAPE_TRAPEZOID, pcb.PAD_SHAPE_CHAMFERED_RECT) for l in copper)):
+                unsupported.add(net)
+            else:
+                entry.update(contactMm=pcb.ToMM(contact), drillMm=pcb.ToMM(drill.x))
+            pads.append(entry)
 
     for t in board.GetTracks():
+        if t.GetClass() == "PCB_VIA":
+            via = via_geometry(t, board, xy) if layers else None
+            if via is None or len(vias) >= 20000:
+                exclude(t)
+            else:
+                vias.append(via)
+            continue
         if t.GetClass() != "PCB_TRACK" or not pcb.IsCopperLayer(t.GetLayer()):
             exclude(t)
             continue
@@ -135,6 +254,13 @@ def extract(board, name):
         raise ValueError("Board exceeds the footprint, pad, track, label or net limit")
     data = dict(name=name, widthMm=width, heightMm=height, thicknessMm=thickness, warnings=warnings,
                 components=components, pads=pads, tracks=tracks, unsupportedNets=sorted(unsupported - {""}))
+    data.update(vias=vias, pours=pours)
+    if layers:
+        data["layers"] = layers
+        if vias and "copperUm" not in layers[0]:
+            warnings.append("No specified stackup. Barrel length uses the nominal two-layer board thickness.")
+    else:
+        warnings.append("Copper depths unavailable. Multilayer barrel estimates disabled.")
     return data, labels, (pcb.ToMM(center.x), pcb.ToMM(center.y))
 
 
@@ -321,13 +447,13 @@ def convert(path, out):
         if board is None:
             raise ValueError("KiCad could not reload the PCB. Resolve undefined layers or conversion errors in the PCB Editor.")
         report["modelIssues"] = stage_models(board, source, work)
-        data, report["silkscreen"], origin = extract(board, source.stem)
+        if not pcb.SaveBoard(str(work / "clean.kicad_pcb"), board, True):
+            raise ValueError("Cannot prepare normalized PCB")
+        data, report["silkscreen"], origin = extract(board, source.stem, work / "clean.kicad_pcb")
         data["sourceSha256"] = report["sha256"]
         data["silkscreen"] = report["silkscreen"]
         report["originMm"] = origin
         warnings.extend(data["warnings"])
-        if not pcb.SaveBoard(str(work / "clean.kicad_pcb"), board, True):
-            raise ValueError("Cannot prepare normalized PCB")
         warnings += report["modelIssues"][:8]
         run_cli(work, "drc", "--format", "json", "--output", "drc.json", "clean.kicad_pcb")
         drc = json.loads(read_limited(work / "drc.json", 30 * MIB))

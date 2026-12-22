@@ -1,4 +1,4 @@
-//! Downward queries over only the fixed environment. Available before tick 1.
+//! Downward queries over fixed surfaces and movers. Available before tick 1.
 //! The horizontal disc approximates a level wake, like the existing thrust law.
 use super::{Object, Placed, Terrain};
 use crate::ground_effect::{self, GroundEffect, InvalidInput, RotorInput};
@@ -86,8 +86,7 @@ impl Placed {
         let index = self.rotor_surfaces.as_ref()?;
         let clearance = |p: Vector| {
             let mut nearest = self
-                .height_below(p.x, p.y)
-                .filter(|&z| z <= p.z)
+                .height_with_movers(world, p.x, p.y, p.z)
                 .map(|z| p.z - z);
             let range = nearest.unwrap_or(f64::MAX);
             let ray = Ray::new(p, -Vector::Z);

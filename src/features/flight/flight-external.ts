@@ -146,6 +146,23 @@ export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error
   return () => { active = false; clearTimeout(timer) }
 }
 
+export function pollSitlUnreal(onUnverified: (unverified: boolean) => void) {
+  let active = true
+  let timer: ReturnType<typeof setTimeout>
+  const poll = async () => {
+    try {
+      const status = unwrap(await getApi().viewport.sitlStatus())
+      if (active) onUnverified(status.unrealOpen && status.world === 'unverified')
+    } catch {
+      // The SITL view reports status failures itself.
+      if (active) onUnverified(false)
+    }
+    if (active) timer = setTimeout(() => void poll(), 500)
+  }
+  void poll()
+  return () => { active = false; clearTimeout(timer) }
+}
+
 export function pollTwinSession(projectId: string, dismissedSession: RefObject<string | undefined>,
   waitForExternalIdle: RefObject<boolean>, onSession: (session: string) => void) {
   let active = true

@@ -27,10 +27,10 @@ import { partNameMap } from './damage-notes'
 import { damageForFlight, EngineFlightSource, idleFrame } from './EngineFlightSource'
 import { FlightProject, type FlightBuild } from './FlightProject'
 import { FlightToolbar, FlightRunStrip } from './FlightToolbar'
-import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type FlightPanelTab } from './FlightSidePanel'
+import { FlightSidePanel, isFlightPanelTab, UnrealUnverifiedNote, type AutopilotSensors, type FlightPanelTab } from './FlightSidePanel'
 import { UnrealAssembly } from './UnrealAssembly'
 import { FlightView } from './FlightView'
-import { flightExternalActions, pollLocalUnreal, pollTwinSession } from './flight-external'
+import { flightExternalActions, pollLocalUnreal, pollSitlUnreal, pollTwinSession } from './flight-external'
 import { DigitalTwin } from './DigitalTwin'
 import type { AutoCommand, FlightFrame, FlightMode, Px4Sticks } from './frame'
 import { flightCommandActions, flightPause, flightPauseAction, inputBlocker, selectFlightCommand, type InputBlocker, type PauseReason } from './flight-controls'
@@ -70,6 +70,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const [localUnrealError, setLocalUnrealError] = useState<string>()
   const [unrealUnverified, setUnrealUnverified] = useState(false)
   const [openingLocalUnreal, setOpeningLocalUnreal] = useState(false)
+  const [sitlUnverified, setSitlUnverified] = useState(false)
   const ownsLocalUnreal = useRef(false)
   const transitionUnreal = useRef(Promise.resolve())
   const [aircraftMesh, setAircraftMesh] = useState<string>()
@@ -85,6 +86,9 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const [startingSitl, setStartingSitl] = useState(false)
   const [sitlError, setSitlError] = useState<string>()
   const ownsSitl = useRef(false)
+  useEffect(() => {
+    if (managedSitl) return pollSitlUnreal(setSitlUnverified)
+  }, [managedSitl])
   useEffect(() => () => {
     if (ownsSitl.current) void getApi().viewport.stopSitl()
     ownsSitl.current = false
@@ -436,16 +440,21 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   }, [project.id, showUnreal, worldId, aircraftMesh])
 
   if (managedSitl || externalSession) {
-    return <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} recordUnreal={recordUnreal} onBack={async () => {
-      if (ownsSitl.current) {
-        waitForExternalIdle.current = true
-        await getApi().viewport.stopSitl()
-      }
-      ownsSitl.current = false
-      setManagedSitl(false)
-      dismissedSession.current = externalSession
-      setExternalSession(undefined)
-    }} />
+    return <div className="flex h-full min-h-0 flex-col">
+      {managedSitl && sitlUnverified && <div className="px-3 py-2 text-[12.5px]"><UnrealUnverifiedNote /></div>}
+      <div className="min-h-0 flex-1">
+        <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} recordUnreal={recordUnreal} onBack={async () => {
+          if (ownsSitl.current) {
+            waitForExternalIdle.current = true
+            await getApi().viewport.stopSitl()
+          }
+          ownsSitl.current = false
+          setManagedSitl(false)
+          dismissedSession.current = externalSession
+          setExternalSession(undefined)
+        }} />
+      </div>
+    </div>
   }
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="flight-test">

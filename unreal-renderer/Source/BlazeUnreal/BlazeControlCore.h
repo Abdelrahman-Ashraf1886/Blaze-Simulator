@@ -61,9 +61,34 @@ inline bool ValidToken(const std::string& Token)
     return Token.size() == 32 && Token.find_first_not_of("0123456789abcdef") == std::string::npos;
 }
 
+// 1 to 24 digits, and for a SITL bridge a dash and its process ID of 1 to 12 digits.
 inline bool ValidSessionId(const std::string& Session)
 {
-    return !Session.empty() && Session.size() <= 40 && Session.find_first_not_of("0123456789") == std::string::npos;
+    const auto Digits = [](const std::string& Text, std::size_t Max)
+    {
+        return !Text.empty() && Text.size() <= Max && Text.find_first_not_of("0123456789") == std::string::npos;
+    };
+    const std::size_t Dash = Session.find('-');
+    if (Dash == std::string::npos) return Digits(Session, 24);
+    return Digits(Session.substr(0, Dash), 24) && Digits(Session.substr(Dash + 1), 12);
+}
+
+// Whether Next started after Current. Both must be valid. Local IDs order by text of equal length. SITL IDs order by
+// the number before the dash, so another process ID alone is a different session but not a newer one.
+inline bool NewerSessionId(const std::string& Next, const std::string& Current)
+{
+    const std::size_t NextDash = Next.find('-');
+    const std::size_t CurrentDash = Current.find('-');
+    if ((NextDash == std::string::npos) != (CurrentDash == std::string::npos)) return false;
+    if (NextDash == std::string::npos) return Next.size() == Current.size() && Next > Current;
+    const auto Number = [](const std::string& Text, std::size_t End)
+    {
+        const std::size_t Start = Text.find_first_not_of('0');
+        return Start < End ? Text.substr(Start, End - Start) : std::string();
+    };
+    const std::string Left = Number(Next, NextDash);
+    const std::string Right = Number(Current, CurrentDash);
+    return Left.size() != Right.size() ? Left.size() > Right.size() : Left > Right;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -499,7 +524,7 @@ public:
         case EInbound::Reset:
             // Also taken before the world check, in case a flight restarts during the handshake.
             if (State == EViewerState::AwaitReady || !ValidSessionId(Message.SessionId)) break;
-            if (Message.SessionId.size() != SessionId.size() || Message.SessionId <= SessionId)
+            if (!NewerSessionId(Message.SessionId, SessionId))
             {
                 Fail("stale-session", "reset does not advance sessionId", Now);
                 return EEffect::None;
@@ -569,7 +594,7 @@ private:
             return EEffect::None;
         }
         // The same session continues when only the connection was lost.
-        if (!SessionId.empty() && (Message.SessionId.size() != SessionId.size() || Message.SessionId < SessionId))
+        if (!SessionId.empty() && Message.SessionId != SessionId && !NewerSessionId(Message.SessionId, SessionId))
         {
             Fail("stale-session", "ready has an older sessionId", Now);
             return EEffect::None;

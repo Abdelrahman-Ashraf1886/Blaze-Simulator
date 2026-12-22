@@ -28,7 +28,12 @@ Sequence for every connection, including a reconnection:
 | 5 | desktop to viewer | `{"type":"snapshot","sessionId":"...","state":{...}}` with the full latest `diagnostic.state`, or no message if no flight has started |
 
 - Afterwards the desktop sends `{"type":"reset","sessionId":"<new digits>","reason":"flight-start"}` when a flight
-  restarts, then a snapshot. `sessionId` is numeric text of equal length and always increases.
+  restarts, then a snapshot. `sessionId` matches
+  `^\d{1,24}(-\d{1,12})?$` and every new one is newer than the last. A local flight uses digits of equal length, ordered
+  as text. A SITL bridge uses `<start in microseconds>-<process ID>` for its whole life: these are ordered by the number
+  before the dash, and another process ID with the same number is a different session, not a newer one.
+- In a SITL session the bridge sends the UDP poses itself, without waiting for the handshake, so only the viewer's gate
+  applies. The desktop takes `sessionId` and the snapshot state from the frames the bridge also sends to it.
 - Both sides send `{"type":"heartbeat"}` every 1 s. Five seconds without any message closes the connection.
 - `{"type":"error","code":"...","reason":"..."}` precedes a deliberate close.
   Codes: `unsupported-version`, `bad-token`, `bad-message`, `world-mismatch`, `stale-session`, `timeout`.

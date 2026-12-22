@@ -175,6 +175,15 @@ impl LandDetector {
         }
     }
 
+    /// A moving support invalidates the stationary-contact timers between callbacks.
+    pub(crate) fn clear_support(&mut self, now_us: u64) -> LandState {
+        self.ground_contact.update(false, now_us, 0);
+        self.maybe_landed.update(false, now_us, 0);
+        self.landed.update(false, now_us, 0);
+        self.landed_time_us = 0;
+        self.state()
+    }
+
     /// LandDetector.cpp:136-147. Each check can see the preceding levels
     /// updated in the same tick. A failed predicate clears its level immediately.
     pub fn step(&mut self, input: LandDetectorInput) -> LandState {

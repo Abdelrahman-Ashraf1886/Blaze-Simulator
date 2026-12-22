@@ -416,6 +416,7 @@ fn isa_altitude(pressure: f64) -> Option<f64> {
     })
 }
 
+pub mod lidar;
 pub mod p05;
 
 #[cfg(test)]

@@ -1,0 +1,16 @@
+{
+  "schema": "blaze.stereo-rig/1",
+  "rig_id": "ideal-640",
+  "width": 640,
+  "height": 360,
+  "horizontal_fov_deg": 90,
+  "baseline_m": 0.12,
+  "shutter": "global",
+  "exposure_ms": 0,
+  "distortion_model": "plumb_bob",
+  "distortion": [0, 0, 0, 0, 0],
+  "left_mount": {
+    "position_m": [0.1, 0.06, 0.0],
+    "camera_to_flu_xyzw": [-0.5, 0.5, -0.5, 0.5]
+  }
+}

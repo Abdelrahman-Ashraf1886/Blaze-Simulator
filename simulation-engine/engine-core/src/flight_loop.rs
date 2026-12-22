@@ -125,9 +125,8 @@ impl HoverSampling {
                 timestamp_us: self.sample_time_us,
                 armed: true,
                 landed,
-                // Over the ground plane or terrain. With no ground below (free space) PX4's
-                // dist_bottom gate has nothing to close it, so the vehicle is in the air.
-                distance_above_ground_m: sim.height_below(end.com_m[0], end.com_m[1])
+                // Without support below the vehicle, PX4's dist_bottom gate stays open.
+                distance_above_ground_m: sim.support_height_below(end.com_m[0], end.com_m[1], end.com_m[2])
                     .map_or(f64::INFINITY, |ground| end.com_m[2] - ground),
                 // EKF2.cpp:938-941 publishes the world velocity derivative.
                 vertical_acceleration_up_m_s2: (vz - start_vz) / elapsed,
@@ -484,7 +483,7 @@ impl FlightLoop {
         // LandDetector.cpp:69-78 uses a local-position callback with a 50 ms
         // backup. Our local-position samples arrive every 10 ms (EKF2_PREDICT_US),
         // so the backup never expires while the plant is running.
-        let land_state = if advanced && end.steps.is_multiple_of(steps_per_sample) {
+        let mut land_state = if advanced && end.steps.is_multiple_of(steps_per_sample) {
             let [vx, vy, vz] = end.linear_velocity_mps;
             let [x, y, z, w] = unit_attitude(end.quaternion);
             let specific_force = Vector::new(
@@ -514,6 +513,10 @@ impl FlightLoop {
         } else {
             land
         };
+        // Low relative motion on a moving roof cannot establish fixed support.
+        if sim.on_moving_obstacle() && !sim.touching_ground() {
+            land_state = self.detector.clear_support(next_us);
+        }
         // Fuse using the just-published landed flag. A resulting hover
         // estimate becomes available to the detector on its next callback.
         if advanced {

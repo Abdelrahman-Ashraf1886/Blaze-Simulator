@@ -14,7 +14,7 @@ Warehouse concrete, City streets asphalt, and Forest soil are tiled materials wi
 - [Asphalt Track](https://polyhaven.com/a/asphalt_track)
 - [Forest Ground 04](https://polyhaven.com/a/forest_ground_04)
 
-The app checks that the viewer loaded the same collision model before it sends poses, and repeats the check after a reconnection. See [PROTOCOL.md](PROTOCOL.md). Rebuild the packaged renderer together with the app, since an older renderer receives no poses. A viewer launched by hand or by SITL still works without this check.
+The app checks that the viewer loaded the same collision model before it sends poses, and repeats the check after a reconnection. See [PROTOCOL.md](PROTOCOL.md). Rebuild the packaged renderer together with the app, since an older renderer receives no poses. A SITL session's viewer gets the same check, and itself ignores the bridge's poses until it passes. A viewer launched by hand still works without this check.
 
 ## Edit the authored Warehouse
 The packaged Warehouse streams /Game/Blaze/Worlds/WarehouseHangar from the simulator's entry map. The 120 by 90 metre level contains the racks, cartons, closed walls, roof and distributed lighting and can be edited in Unreal Editor. Collidable cube actors carry the BlazeCollider tag. Their actor labels are the stable obstacle IDs. Their world transforms are exported from centimetres with Unreal's reflected Y axis into the simulator's metre-based Z-up coordinates. Shelves, uprights and cartons have separate collision boxes. Ground contact uses the existing Rapier plane.

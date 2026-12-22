@@ -572,15 +572,22 @@ impl Flight {
                     return thrust;
                 }
                 let hub = vec(s.com_m) + attitude * motor.arm;
-                let terrain = sim.height_below(hub.x, hub.y);
-                let field = sim.airflow();
-                if terrain.is_none() && field.is_none() { return thrust; }
-                let height = hub.z - terrain.unwrap_or(0.0);
+                let radius_m = self.rotor_radii[i];
+                let footprint = sim.rotor_footprint(hub, radius_m);
+                let hub_height_m = match &footprint {
+                    // Disc integration replaces this height at every covered sample.
+                    Some(disc) => disc.hub_m.unwrap_or(0.0),
+                    None => {
+                        let Some(top) = sim.support_height_below(hub.x, hub.y, hub.z) else { return thrust };
+                        hub.z - top
+                    }
+                };
                 let mut air_velocity = vec(s.linear_velocity_mps) + attitude * omega_body.cross(motor.arm);
                 if let Some(wind) = &self.wind {
-                    // Hubs share the step's filter state, scaled at each local AGL.
+                    // Wind follows terrain even when a mover is closer to the rotor.
+                    let height = hub.z - sim.height_below(hub.x, hub.y).unwrap_or(0.0);
                     let turbulence = turbulence_start.zip(wind.turbulence_parameters(height));
-                    let factors = field.map_or((1.0, 1.0), |f| f.factors(hub, height, s.time_s, wind.direction()));
+                    let factors = sim.airflow().map_or((1.0, 1.0), |f| f.factors(hub, height, s.time_s, wind.direction()));
                     let Some((sample, _)) = wind_flags.sample_with_turbulence(wind, height, gust_distance, turbulence, factors) else {
                         ground_status[i] = RotorGroundEffect::InvalidWind;
                         return thrust;
@@ -588,11 +595,11 @@ impl Flight {
                     air_velocity -= sample;
                 }
                 let input = RotorInput {
-                    hub_height_m: height, radius_m: self.rotor_radii[i],
+                    hub_height_m, radius_m,
                     horizontal_airspeed_m_s: air_velocity.x.hypot(air_velocity.y),
                     thrust_n: thrust, air_density_kg_m3: rho,
                 };
-                let result = match sim.rotor_footprint(hub, input.radius_m) {
+                let result = match footprint {
                     Some(disc) => disc.effect(&input),
                     None => ground_effect::thrust_ratio(&input).map(Some),
                 };
@@ -747,7 +754,8 @@ impl Flight {
         let mut braking = Vec::new();
         let mut coefficients_changed = false;
         let [x, y, z, w] = start.quaternion;
-        let com_velocity_body = Rotation::from_xyzw(x, y, z, w).inverse() * vec(start.linear_velocity_mps);
+        let world_to_body = Rotation::from_xyzw(x, y, z, w).inverse();
+        let com_velocity_body = world_to_body * vec(start.linear_velocity_mps);
         // Evaluate parts in vehicle order at the end of their free sweep.
         for prop in &mut damage.propellers {
             if contacts.is_empty() { break; }
@@ -759,7 +767,7 @@ impl Flight {
             let angle0 = damage.rotor_angles[i];
             let sweep = RotorSweep {
                 angle0, angle1: angle0 + 0.5 * (w0 + w1) * dt, omega0: w0, omega1: w1,
-                axis: motor.axis, spin: motor.spin, hub: motor.arm, com_velocity_body,
+                axis: motor.axis, spin: motor.spin, hub: motor.arm, world_to_body, com_velocity_body,
                 angular_velocity_body: vec(start.angular_velocity_body_radps),
             };
             let prior_fraction = prop.thrust_fraction;

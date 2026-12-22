@@ -1,0 +1,373 @@
+{
+  "schema": "blaze.building-register/1",
+  "world": "alamein",
+  "revision": "v8",
+  "buildings": [
+    {
+      "id": "B1",
+      "use": "Engineering",
+      "zones": ["B1", "B1_Interior", "Engineering_Exhibits"],
+      "interior": "route",
+      "state": "built",
+      "confidence": "user-described",
+      "sources": [
+        "https://www.google.com/maps/@30.82933313551962,28.88463194727794,20z/data=!3m1!1e3",
+        "Engineering_route.csv",
+        "Engineering_V8.html"
+      ],
+      "last_reviewed": null,
+      "note": "Exact boundary with LOG, use of unphotographed rooms, and field-measured floor and tower heights are not confirmed."
+    },
+    {
+      "id": "LOG",
+      "use": "Logistics wing",
+      "zones": ["LOG"],
+      "interior": "none",
+      "state": "built",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Exact boundary with B1, interior rooms, and field-measured dimensions are not confirmed."
+    },
+    {
+      "id": "A1",
+      "use": "Medicine and Dentistry complex",
+      "zones": ["A1"],
+      "interior": "claimed-connected",
+      "state": "built",
+      "confidence": "user-described",
+      "sources": [
+        "https://www.youtube.com/watch?v=eL9BQqDeSRY&t=42s",
+        "https://www.youtube.com/watch?v=eL9BQqDeSRY&t=47s",
+        "Portal_route.csv"
+      ],
+      "last_reviewed": null,
+      "note": "Individual wing assignment, internal connections, sign text, and the placement of the fourth connected building are not confirmed."
+    },
+    {
+      "id": "A2",
+      "use": "Medicine and Dentistry complex",
+      "zones": ["A2"],
+      "interior": "claimed-connected",
+      "state": "built",
+      "confidence": "user-described",
+      "sources": [
+        "https://www.youtube.com/watch?v=eL9BQqDeSRY&t=42s",
+        "https://www.youtube.com/watch?v=eL9BQqDeSRY&t=47s",
+        "Portal_route.csv"
+      ],
+      "last_reviewed": null,
+      "note": "Exact mapping to the four connected buildings, readable sign text, and interior rooms beyond the passage and courtyard are not confirmed."
+    },
+    {
+      "id": "A4",
+      "use": "Medicine and Dentistry complex",
+      "zones": ["A4"],
+      "interior": "claimed-connected",
+      "state": "built",
+      "confidence": "user-described",
+      "sources": [
+        "https://www.youtube.com/watch?v=eL9BQqDeSRY&t=42s",
+        "https://www.youtube.com/watch?v=eL9BQqDeSRY&t=47s",
+        "Portal_route.csv"
+      ],
+      "last_reviewed": null,
+      "note": "Individual wing assignment, internal connections, sign text, and the placement of the fourth connected building are not confirmed."
+    },
+    {
+      "id": "F",
+      "use": "Fenced five-a-side pitch",
+      "zones": ["F"],
+      "interior": "none",
+      "state": "built",
+      "confidence": "user-described",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Exact mesh fence dimensions and surrounding turf layout are not confirmed, and the user corrected that no swimming pool exists."
+    },
+    {
+      "id": "AI",
+      "use": "Artificial Intelligence",
+      "zones": ["AI"],
+      "interior": "none",
+      "state": "built",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Exact facade geometry, height, and interior layout are not confirmed."
+    },
+    {
+      "id": "M",
+      "use": "Mosque and minaret",
+      "zones": ["M"],
+      "interior": "none",
+      "state": "built",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Exact facade details, minaret height, and day and night appearance are not confirmed against reference photos."
+    },
+    {
+      "id": "G",
+      "use": "Campus entrance gate",
+      "zones": ["G"],
+      "interior": "none",
+      "state": "built",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Exact gate geometry, canopy height, and roadway clearances are not confirmed."
+    },
+    {
+      "id": "W1",
+      "use": null,
+      "zones": ["W1"],
+      "interior": "none",
+      "state": "unconfirmed",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Building use, exact position, height, and facade are not confirmed in the plan."
+    },
+    {
+      "id": "W2",
+      "use": null,
+      "zones": ["W2"],
+      "interior": "none",
+      "state": "unconfirmed",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Building use, exact position, height, and facade are not confirmed in the plan."
+    },
+    {
+      "id": "D1",
+      "use": null,
+      "zones": ["D1"],
+      "interior": "none",
+      "state": "unconfirmed",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Building use, exact position, height, and facade are not confirmed in the plan."
+    },
+    {
+      "id": "D2",
+      "use": null,
+      "zones": ["D2"],
+      "interior": "none",
+      "state": "unconfirmed",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Building use, exact position, height, and facade are not confirmed in the plan."
+    },
+    {
+      "id": "D3",
+      "use": null,
+      "zones": ["D3"],
+      "interior": "none",
+      "state": "unconfirmed",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Building use, exact position, height, and facade are not confirmed in the plan."
+    },
+    {
+      "id": "D4",
+      "use": null,
+      "zones": ["D4"],
+      "interior": "none",
+      "state": "unconfirmed",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Building use, exact position, height, and facade are not confirmed in the plan."
+    },
+    {
+      "id": "H",
+      "use": null,
+      "zones": ["H"],
+      "interior": "none",
+      "state": "unconfirmed",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Building use, exact shape, height, and facade are not confirmed in the plan."
+    },
+    {
+      "id": "S1",
+      "use": null,
+      "zones": ["S1"],
+      "interior": "none",
+      "state": "unconfirmed",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Building use, exact position, height, and facade are not confirmed in the plan."
+    },
+    {
+      "id": "S2",
+      "use": null,
+      "zones": ["S2"],
+      "interior": "none",
+      "state": "unconfirmed",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Building use, exact position, height, and facade are not confirmed in the plan."
+    },
+    {
+      "id": "S3",
+      "use": null,
+      "zones": ["S3"],
+      "interior": "none",
+      "state": "unconfirmed",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Building use, exact position, height, and facade are not confirmed in the plan."
+    },
+    {
+      "id": "N1",
+      "use": null,
+      "zones": ["N1"],
+      "interior": "none",
+      "state": "construction",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Intended use, current construction stage, and final dimensions are not stated in the plan."
+    },
+    {
+      "id": "N2",
+      "use": null,
+      "zones": ["N2"],
+      "interior": "none",
+      "state": "construction",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Intended use, current construction stage, and final dimensions are not stated in the plan."
+    },
+    {
+      "id": "S4",
+      "use": null,
+      "zones": [],
+      "interior": "none",
+      "state": "construction",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "No collision shape exists in V8 colliders, and its intended use, footprint, and construction stage are not confirmed."
+    },
+    {
+      "id": "E1",
+      "use": null,
+      "zones": ["E1"],
+      "interior": "none",
+      "state": "construction",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Intended use, current construction stage, and final dimensions are not stated in the plan."
+    },
+    {
+      "id": "E2",
+      "use": null,
+      "zones": ["E2"],
+      "interior": "none",
+      "state": "construction",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Intended use, current construction stage, and final dimensions are not stated in the plan."
+    },
+    {
+      "id": "E3",
+      "use": null,
+      "zones": ["E3"],
+      "interior": "none",
+      "state": "construction",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Intended use, current construction stage, and final dimensions are not stated in the plan."
+    },
+    {
+      "id": "E4",
+      "use": null,
+      "zones": ["E4"],
+      "interior": "none",
+      "state": "construction",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Intended use, current construction stage, and final dimensions are not stated in the plan."
+    },
+    {
+      "id": "E5",
+      "use": null,
+      "zones": ["E5"],
+      "interior": "none",
+      "state": "construction",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "Intended use, current construction stage, and final dimensions are not stated in the plan."
+    },
+    {
+      "id": "Y",
+      "use": null,
+      "zones": [],
+      "interior": "none",
+      "state": "construction",
+      "confidence": "v8-assumption",
+      "sources": [],
+      "last_reviewed": null,
+      "note": "No collision shape exists in V8 colliders, and its intended use, footprint, and construction stage are not confirmed."
+    }
+  ],
+  "areas": [
+    {
+      "zone": "Site",
+      "kind": "site",
+      "note": "Perimeter walls, site blocks, and posts are V8 geometry whose exact field positions and heights are not confirmed."
+    },
+    {
+      "zone": "Site details",
+      "kind": "site",
+      "note": "Small site structures and roadside barriers are V8 assumptions whose real uses and positions are not confirmed."
+    },
+    {
+      "zone": "Medical_1",
+      "kind": "unconfirmed-structure",
+      "note": "Its relation to A1, A2, A4 and to the user's four connected buildings is not confirmed."
+    },
+    {
+      "zone": "Medical_2",
+      "kind": "unconfirmed-structure",
+      "note": "Its relation to A1, A2, A4 and to the user's four connected buildings is not confirmed."
+    },
+    {
+      "zone": "Medical_3",
+      "kind": "unconfirmed-structure",
+      "note": "Its relation to A1, A2, A4 and to the user's four connected buildings is not confirmed."
+    },
+    {
+      "zone": "Medical_4",
+      "kind": "unconfirmed-structure",
+      "note": "Its relation to A1, A2, A4 and to the user's four connected buildings is not confirmed."
+    },
+    {
+      "zone": "Coach_park",
+      "kind": "transport",
+      "note": "Static V8 bus parking positions are placeholders and do not represent real schedules or confirmed layouts."
+    },
+    {
+      "zone": "Boarding",
+      "kind": "transport",
+      "note": "Static V8 boarding buses and posts are placeholders and do not represent real schedules or confirmed stop geometry."
+    }
+  ]
+}

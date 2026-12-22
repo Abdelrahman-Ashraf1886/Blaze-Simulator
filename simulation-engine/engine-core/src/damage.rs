@@ -21,7 +21,7 @@
 
 use crate::environment::{ContactEvent, Object, StepContact, StrikeContacts};
 use crate::vehicle::vec;
-use rapier3d_f64::math::Vector;
+use rapier3d_f64::math::{Rotation, Vector};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 use std::f64::consts::TAU;
@@ -660,6 +660,7 @@ pub(crate) struct RotorSweep {
     pub(crate) axis: Vector,
     pub(crate) spin: f64,
     pub(crate) hub: Vector,
+    pub(crate) world_to_body: Rotation,
     pub(crate) com_velocity_body: Vector,
     pub(crate) angular_velocity_body: Vector,
 }
@@ -754,7 +755,11 @@ impl TrackedPropeller {
             let omega = ((1.0 - fraction) * sweep.omega0.powi(2) + fraction * sweep.omega1.powi(2)).max(0.0).sqrt();
             let velocity = sweep.com_velocity_body + sweep.angular_velocity_body.cross(contact.arm_body)
                 + (sweep.axis * (sweep.spin * omega)).cross(radial.normalize_or_zero() * r);
-            let speed = velocity.length();
+            let speed = if contact.surface_velocity_world == Vector::ZERO {
+                velocity.length()
+            } else {
+                (velocity - sweep.world_to_body * contact.surface_velocity_world).length()
+            };
             let stations = stations_up_to(&self.config.stations, outer);
             let Some((failure, force_n, limit_n)) = blade_failure_detailed(&stations, r, speed, self.config.density_kg_m3.value,
                 self.config.modulus_pa.value, self.config.strength_pa.value) else { continue };

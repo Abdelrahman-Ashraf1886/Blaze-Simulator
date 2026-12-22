@@ -1059,7 +1059,7 @@ export interface DesktopApi {
     closeLocalUnreal(): Promise<IpcResult<null>>
     openUnreal(capture: boolean, model?: string): Promise<IpcResult<boolean>>
     stopSitl(): Promise<IpcResult<null>>
-    sitlStatus(): Promise<IpcResult<{ running: boolean; error?: string; unrealOpen: boolean; viewerError?: string; preview?: string }>>
+    sitlStatus(): Promise<IpcResult<{ running: boolean; error?: string; unrealOpen: boolean; viewerError?: string; world?: 'checking' | 'verified' | 'unverified' | 'refused'; preview?: string }>>
     twinFrame(projectId: string): Promise<IpcResult<TwinFrame | null>>
     saveAutopilotModel(json: string): Promise<IpcResult<{ path: string } | null>>
     /** PNG bytes and a proposed file name; resolves to null when the user cancels. */

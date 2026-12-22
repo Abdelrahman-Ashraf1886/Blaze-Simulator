@@ -19,17 +19,19 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 mod px4;
 mod measurements;
 mod custom;
-use engine_core::sensors::p05;
+use engine_core::sensors::{lidar, p05};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const TWIN_DESTINATION: &str = "127.0.0.1:14680";
 const UNREAL_DESTINATION: &str = "127.0.0.1:14681";
 const SIMULATION_TIMEOUT: Duration = Duration::from_secs(2);
 const DEFAULT_MODEL: &str = include_str!("../../../scripts/release/fixtures/self-check.json");
+const LIDAR_MODE: &str = "lidar is only available in sensor-stream";
 const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.json]
   custom-sitl    P06 IMU / Quad X TCP listener on loopback, e.g. 127.0.0.1:4570
   custom-hitl    P06 isolated serial bench at 921600 baud. Requires --isolated-bench.
   sensor-stream  Number of physics ticks, then a P05 Alamein model. Motors idle.
+                 Add lidar to the model for one extra line per completed scan.
   px4-sitl       TCP simulator listen address, e.g. 127.0.0.1:4560
   px4-hitl       Serial device and baud, e.g. /dev/ttyACM0:921600
   ardupilot-sitl UDP listen address, e.g. 127.0.0.1:9002
@@ -54,6 +56,8 @@ struct Model {
     sensor_profile: Option<SensorProfile>,
     #[serde(default, deserialize_with = "sensor_suite")]
     sensor_suite: Option<p05::Config>,
+    #[serde(default, deserialize_with = "lidar_config")]
+    lidar: Option<lidar::Config>,
     gnss_outage_ms: Option<[u64; 3]>,
     twin_project_id: Option<String>,
     twin_world_id: Option<TwinWorldId>,
@@ -64,6 +68,10 @@ struct Model {
 // Only omission selects the legacy truth path. An explicit null is a bad profile.
 fn sensor_suite<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<Option<p05::Config>, D::Error> {
     p05::Config::deserialize(d).map(Some)
+}
+
+fn lidar_config<'de, D: serde::Deserializer<'de>>(d: D) -> std::result::Result<Option<lidar::Config>, D::Error> {
+    lidar::Config::deserialize(d).map(Some)
 }
 
 #[derive(Clone, Copy, Deserialize, serde::Serialize)]
@@ -165,6 +173,8 @@ struct Plant {
     sensors: SensorProfile,
     suite: Option<p05::Suite>,
     events: Vec<p05::Event>,
+    lidar: Option<lidar::Scanner>,
+    scans: Vec<lidar::Scan>,
     emit_sensors: bool,
     emit_trace: bool,
     pace_px4: bool,
@@ -228,6 +238,9 @@ impl Plant {
         if model.sensor_suite.is_some() && (!map_is_enu || sim.config().dt_s != DEFAULT_DT_S) {
             return Err("sensorSuite requires the 1 kHz Alamein ENU plant".into());
         }
+        if model.lidar.is_some() && model.sensor_suite.is_none() {
+            return Err("lidar requires sensorSuite".into());
+        }
         let mut suite = model.sensor_suite.map(|c| p05::Suite::new(c, home.altitude_m));
         if let Some(schedule) = model.gnss_outage_ms {
             suite.as_mut().ok_or("gnssOutageMs needs sensorSuite")?.set_gnss_outage(schedule)?;
@@ -237,6 +250,8 @@ impl Plant {
             emit_trace: false,
             pace_px4: false,
             events: Vec::new(),
+            lidar: model.lidar.map(lidar::Scanner::new),
+            scans: Vec::new(),
             emit_sensors: false,
             started: Instant::now(),
             sim,
@@ -254,11 +269,15 @@ impl Plant {
     fn advance(&mut self, throttle: &[f64], steps: usize) -> Result<Sample> {
         let before = self.sim.state();
         self.events.clear();
+        self.scans.clear();
         for _ in 0..steps {
             let prior = self.suite.as_ref().map(|_| self.sim.state());
             self.flight.step(&mut self.sim, throttle);
             if let (Some(suite), Some(prior)) = (&mut self.suite, prior) {
                 suite.tick(prior, &self.sim, self.flight.battery().current_a);
+                if let Some(lidar) = &mut self.lidar {
+                    self.scans.extend(lidar.tick(&prior, &self.sim.state(), &self.sim));
+                }
             }
         }
         if let Some(reason) = self.flight.ended() {
@@ -268,7 +287,7 @@ impl Plant {
         if let Some(suite) = &mut self.suite {
             suite.drain(after.steps, &mut self.events);
             self.events.retain(|event| self.sensors.enabled(event.reading));
-            if self.emit_sensors && !self.events.is_empty() {
+            if self.emit_sensors && !(self.events.is_empty() && self.scans.is_empty()) {
                 self.write_measurements(std::io::stdout().lock(), after.steps)?;
             }
         }
@@ -488,6 +507,9 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
             if model.sensor_suite.is_some() {
                 return Err("sensorSuite is not available on ArduPilot JSON".into());
             }
+            if model.lidar.is_some() {
+                return Err(LIDAR_MODE.into());
+            }
             print!(
                 "{}",
                 model.sensor_profile.unwrap_or_default().ardupilot_params()
@@ -556,6 +578,9 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     }
     if model.gnss_outage_ms.is_some() && !auxiliary && !matches!(mode, "px4-sitl" | "sensor-stream") {
         return Err("GNSS scenarios require px4-sitl, sensor-stream or --aux-sensors".into());
+    }
+    if model.lidar.is_some() && mode != "sensor-stream" {
+        return Err(LIDAR_MODE.into());
     }
     if isolated_bench != (mode == "custom-hitl") {
         return Err("--isolated-bench is required exclusively for custom-hitl".into());
@@ -831,6 +856,76 @@ mod tests {
         let h = std::f64::consts::FRAC_1_SQRT_2;
         assert_eq!(sample.quaternion, [h, 0., 0., h]);
         assert_eq!(sample.accel, [0., 0., -plant.sim.config().gravity_mps2]);
+    }
+
+    fn lidar_json(lidar: Value) -> Value {
+        let fixture: Value = serde_json::from_str(DEFAULT_MODEL).unwrap();
+        let mut load = fixture["vehicleLoad"].clone();
+        load.as_object_mut().unwrap().remove("type");
+        json!({
+            "vehicleLoad": load, "flightStart": demo_model().unwrap().flight_start,
+            "motorChannels": [1, 2, 3, 4], "twinWorldId": "alamein",
+            "sensorSuite": {"mode": "ideal", "seed": 42}, "lidar": lidar
+        })
+    }
+
+    #[test]
+    fn lidar_model_field_is_strict_and_only_streams() {
+        let parse = |v| serde_json::from_value::<Model>(v);
+        for bad in [json!(null), json!({}), json!({"profile": "scan-32"}), json!({"profile": "scan-16", "rate": 1})] {
+            assert!(parse(lidar_json(bad.clone())).is_err(), "{bad}");
+        }
+        let good = lidar_json(json!({"profile": "scan-16"}));
+        let mut bare = good.clone();
+        bare.as_object_mut().unwrap().remove("sensorSuite");
+        let error = Plant::new(parse(bare.clone()).unwrap()).err().unwrap();
+        assert_eq!(error.to_string(), "lidar requires sensorSuite");
+        // Every other mode refuses before it opens a socket or a port.
+        let path = std::env::temp_dir().join(format!("blaze-lidar-{}.json", std::process::id()));
+        let attempt = |model: &Value, args: &[&str]| {
+            fs::write(&path, model.to_string()).unwrap();
+            let args = args.iter().map(OsString::from).chain([path.clone().into_os_string()]);
+            run(args).unwrap_err().to_string()
+        };
+        for mode in ["px4-sitl", "px4-hitl", "ardupilot-sitl", "ardupilot-hitl", "custom-sitl"] {
+            assert_eq!(attempt(&good, &[mode, "none"]), LIDAR_MODE, "{mode}");
+        }
+        assert_eq!(attempt(&good, &["--emit-sensors", "px4-sitl", "none"]), LIDAR_MODE);
+        assert_eq!(attempt(&bare, &["ardupilot-params"]), LIDAR_MODE);
+        fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn lidar_lines_follow_the_events_and_leave_them_unchanged() {
+        let stream = |lidar: bool| {
+            let mut value = lidar_json(json!({"profile": "reference-36"}));
+            if !lidar {
+                value.as_object_mut().unwrap().remove("lidar");
+            }
+            let mut plant = Plant::new(serde_json::from_value(value).unwrap()).unwrap();
+            let (mut events, mut scans) = (Vec::new(), Vec::new());
+            for tick in 1..=250 {
+                plant.advance(&[0.; 4], 1).unwrap();
+                let mut out = Vec::new();
+                plant.write_measurements(&mut out, tick).unwrap();
+                for line in std::str::from_utf8(&out).unwrap().lines() {
+                    let mut row: Value = serde_json::from_str(line).unwrap();
+                    if row.get("lidar").is_some() {
+                        assert_eq!(row.as_object().unwrap().len(), 1);
+                        assert!(line.starts_with(r#"{"lidar":{"version":1,"scan":"#));
+                        scans.push((tick, row["lidar"]["start_us"].as_u64().unwrap()));
+                    } else {
+                        row.as_object_mut().unwrap().remove("host_receipt_us").unwrap();
+                        events.push(row.to_string());
+                    }
+                }
+            }
+            (events, scans)
+        };
+        let (events, scans) = stream(true);
+        assert_eq!(scans, [(1, 0), (101, 100_000), (201, 200_000)]);
+        assert!(events.len() > 60); // The 250 Hz IMU alone gives 62.
+        assert_eq!(stream(false), (events, vec![]));
     }
 
     #[test]

@@ -139,6 +139,14 @@ export interface RendererControlOptions {
   timings?: Partial<RendererTimings>
 }
 
+/** The `worldManifest` of a flight model, as written to the viewer's model file. */
+export function worldManifest(
+  worldId: string, model: { flightStart?: { environment?: { obstacles?: ColliderObstacle[] } } },
+): WorldManifest {
+  const obstacles = model.flightStart?.environment?.obstacles ?? []
+  return { worldId, frame: 'map_enu', units: 'm', obstacleCount: obstacles.length, collidersDigest: colliderDigest(obstacles) }
+}
+
 export class RendererControl {
   private readonly options: RendererControlOptions
   private readonly timings: RendererTimings

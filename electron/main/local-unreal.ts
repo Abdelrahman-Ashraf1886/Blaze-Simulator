@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import type { FlightStepResult } from '../ipc/contract'
-import { colliderDigest, RendererControl, type ColliderObstacle, type RendererTimings, type WorldState } from './renderer-control'
+import { RendererControl, worldManifest, type RendererTimings, type WorldState } from './renderer-control'
 
 let sessionSequence = BigInt(Date.now()) * 1000n
 
@@ -49,16 +49,13 @@ export class LocalUnrealView {
 
   async open(executable: string, model: string, capture: boolean) {
     if (this.view) throw new Error('The local Unreal viewer is already opening or open.')
-    const { twinProjectId, twinWorldId, flightStart } = JSON.parse(model)
+    const parsed = JSON.parse(model)
+    const { twinProjectId, twinWorldId } = parsed
     if (typeof twinProjectId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(twinProjectId)
         || !['warehouse', 'forest', 'city-street', 'alamein', 'project'].includes(twinWorldId)) {
       throw new Error('The Unreal preview needs a valid simulation world.')
     }
-    const obstacles: ColliderObstacle[] = flightStart?.environment?.obstacles ?? []
-    const manifest = {
-      worldId: twinWorldId as string, frame: 'map_enu' as const, units: 'm' as const,
-      obstacleCount: obstacles.length, collidersDigest: colliderDigest(obstacles),
-    }
+    const manifest = worldManifest(twinWorldId, parsed)
     this.error = undefined
     this.worldError = undefined
     const view: LocalView = { projectId: twinProjectId, worldId: twinWorldId, abort: new AbortController(), world: 'checking' }

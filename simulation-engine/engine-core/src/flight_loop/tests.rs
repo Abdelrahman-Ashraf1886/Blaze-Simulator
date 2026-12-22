@@ -1,4 +1,5 @@
 use super::*;
+mod movers;
 use crate::flight_modes::Sticks;
 // Quad, motor and battery from closed_loop/tests.rs:12-46. The helpers there
 // are private. Keep the fixture within the milestone's file fence.

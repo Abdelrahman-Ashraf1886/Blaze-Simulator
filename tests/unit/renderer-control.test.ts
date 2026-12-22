@@ -4,20 +4,29 @@ import { connect, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { startTwinReceiver } from '../../electron/main/engine/digital-twin'
 import { LocalUnrealView } from '../../electron/main/local-unreal'
+import { WindowsSitl } from '../../electron/main/windows-sitl'
 import {
   colliderDigest, lineReader, MAX_LINE_BYTES, MAX_QUEUED, Outbox, RendererControl,
   type ColliderObstacle, type RendererTimings, type WorldState,
 } from '../../electron/main/renderer-control'
-import type { FlightStepResult } from '../../electron/ipc/contract'
+import type { FlightStepResult, TwinFrame } from '../../electron/ipc/contract'
 import alameinColliders from '../../src/domain/alamein-colliders.json'
 
-const fake = vi.hoisted(() => ({ args: [] as string[], packets: [] as string[], spawnFails: false, closedSockets: 0 }))
+const fake = vi.hoisted(() => ({
+  args: [] as string[], packets: [] as string[], spawnFails: false, closedSockets: 0, spawns: 0,
+  child: undefined as undefined | { emit: (event: string, code: number | null) => void },
+  receive: undefined as undefined | ((bytes: Buffer, sender: { address: string }) => void),
+}))
 
 vi.mock('node:child_process', () => ({
+  execFile: () => {},
   spawn: (_executable: string, args: string[], options: { signal: AbortSignal }) => {
     const child = new EventEmitter()
     fake.args = args
+    fake.spawns += 1
+    fake.child = child
     options.signal.addEventListener('abort', () => setImmediate(() => child.emit('close', null)))
     setImmediate(() => {
       if (!fake.spawnFails) return child.emit('spawn')
@@ -30,7 +39,10 @@ vi.mock('node:child_process', () => ({
 
 vi.mock('node:dgram', () => ({
   createSocket: () => ({
-    on: () => {},
+    on: (event: string, listener: (bytes: Buffer, sender: { address: string }) => void) => {
+      if (event === 'message') fake.receive = listener
+    },
+    bind: () => {},
     send: (packet: string) => { fake.packets.push(packet) },
     close: () => { fake.closedSockets += 1 },
   }),
@@ -41,6 +53,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
   fake.packets = []
   fake.spawnFails = false
+  fake.spawns = 0
 })
 
 const manifest = { worldId: 'alamein', frame: 'map_enu' as const, units: 'm' as const, obstacleCount: 2, collidersDigest: 'a'.repeat(40) }
@@ -434,4 +447,148 @@ it('starts a viewer opened during a pause from the last state, and not from an e
     }
     await view.stop()
   }
+})
+
+describe('SITL viewer', () => {
+  const sitlModel = {
+    twinProjectId: 'p1', twinWorldId: 'alamein',
+    flightStart: { environment: { obstacles: [{ center: [0, 0, 0], quaternion: [0, 0, 0, 1], halfExtents: [1, 1, 1] }] } },
+  }
+  const digest = colliderDigest(sitlModel.flightStart.environment.obstacles)
+  const first = '1700000000000000-42'
+  const frame = (sessionId: string, steps: number) =>
+    ({ mode: 'ardupilot-sitl', sessionId, diagnostic: { state: { steps } } }) as unknown as TwinFrame
+  const option = (name: string) => fake.args.find((arg) => arg.startsWith(`-${name}=`))!.split('=')[1]!
+  const port = () => Number(option('BlazeControl').split(':')[1])
+  const accept = () => joined(port(), option('BlazeControlToken'), { obstacleCount: 1, collidersDigest: digest })
+
+  function sitl(initial?: TwinFrame, timings: Partial<RendererTimings> & { frameMs?: number } = {}) {
+    let latest = initial
+    const listeners = new Set<(next: TwinFrame) => void>()
+    const simulator = new WindowsSitl(tmpdir(), () => 'engine', (projectId, listener) => {
+      expect(projectId).toBe('p1')
+      listeners.add(listener)
+      if (latest) listener(latest)
+      return () => { listeners.delete(listener) }
+    }, timings)
+    // A running session without the firmware download and the two real processes.
+    const session = {
+      abort: new AbortController(), children: [], ready: true,
+      modelPath: join(tmpdir(), 'model.json'), worldId: 'alamein', model: sitlModel,
+    }
+    Object.assign(simulator, { session })
+    cleanups.push(() => simulator.stop())
+    const send = (next: TwinFrame) => {
+      latest = next
+      for (const listener of listeners) listener(next)
+    }
+    return { simulator, listeners, send }
+  }
+
+  it('passes the check with the bridge session and reconnects with the latest state', async () => {
+    const { simulator, send } = sitl(frame(first, 1))
+    await simulator.openUnrealViewer('viewer.exe', false)
+    expect(simulator.status()).toMatchObject({ unrealOpen: true, world: 'checking' })
+    const client = await accept()
+    await client.until(3)
+    expect(client.messages[0]).toMatchObject({ type: 'ready', sessionId: first, projectId: 'p1' })
+    expect(client.messages[2]).toMatchObject({ type: 'snapshot', sessionId: first, state: { steps: 1 } })
+    await vi.waitFor(() => expect(simulator.status().world).toBe('verified'))
+    send(frame(first, 9))
+    send(frame('1600000000000000-7', 50))
+    client.destroy()
+    await vi.waitFor(() => expect(simulator.status().world).toBe('checking'))
+    const again = await accept()
+    await again.until(3)
+    expect(again.messages[2]).toMatchObject({ sessionId: first, state: { steps: 9 } })
+    send(frame('1800000000000000-8', 2))
+    await again.until(5)
+    expect(again.messages[3]).toMatchObject({ type: 'reset', sessionId: '1800000000000000-8' })
+    expect(again.messages[4]).toMatchObject({ type: 'snapshot', state: { steps: 2 } })
+  })
+
+  it('reports a mismatched world and a missing handshake', async () => {
+    const mismatch = sitl(frame(first, 1))
+    await mismatch.simulator.openUnrealViewer('viewer.exe', false)
+    const client = await joined(port(), option('BlazeControlToken'), { obstacleCount: 0, collidersDigest: digest })
+    await client.closed()
+    expect(mismatch.simulator.status()).toMatchObject({ world: 'refused', viewerError: expect.stringContaining('obstacleCount') })
+
+    const old = sitl(frame(first, 1), { connectMs: 20 })
+    await old.simulator.openUnrealViewer('viewer.exe', false)
+    await vi.waitFor(() => expect(old.simulator.status().viewerError).toContain('does not support world verification'))
+  })
+
+  it('waits for the first frame, and fails without one or when stopped', async () => {
+    const late = sitl()
+    const opening = late.simulator.openUnrealViewer('viewer.exe', false)
+    const twice = late.simulator.openUnrealViewer('viewer.exe', false)
+    late.send(frame(first, 3))
+    await Promise.all([opening, twice])
+    expect(fake.spawns).toBe(1)
+
+    const silent = sitl(undefined, { frameMs: 20 })
+    await expect(silent.simulator.openUnrealViewer('viewer.exe', false)).rejects.toThrow('No flight state arrived')
+    expect(silent.listeners.size).toBe(0)
+
+    const stopped = sitl()
+    const pending = stopped.simulator.openUnrealViewer('viewer.exe', false)
+    await stopped.simulator.stop()
+    await expect(pending).rejects.toThrow()
+    expect(stopped.listeners.size).toBe(0)
+    expect(fake.spawns).toBe(1)
+  })
+
+  it('closes the control channel on viewer close, stop and spawn failure', async () => {
+    const closing = sitl(frame(first, 1))
+    await closing.simulator.openUnrealViewer('viewer.exe', false)
+    const closedPort = port()
+    fake.child!.emit('close', 0)
+    await vi.waitFor(async () => expect(await viewerRefused(closedPort)).toBe('ECONNREFUSED'))
+    expect(closing.listeners.size).toBe(0)
+    expect(closing.simulator.status().unrealOpen).toBe(false)
+
+    await closing.simulator.openUnrealViewer('viewer.exe', false)
+    const stoppedPort = port()
+    await closing.simulator.stop()
+    expect(await viewerRefused(stoppedPort)).toBe('ECONNREFUSED')
+    expect(closing.listeners.size).toBe(0)
+
+    fake.spawnFails = true
+    const failing = sitl(frame(first, 1))
+    await expect(failing.simulator.openUnrealViewer('viewer.exe', false)).rejects.toThrow('spawn failed')
+    expect(await viewerRefused(port())).toBe('ECONNREFUSED')
+    expect(failing.listeners.size).toBe(0)
+  })
+})
+
+const v3 = (x: number, y: number, z: number): [number, number, number] => [x, y, z]
+const diagnosticFixture = (steps: number) => ({
+  state: { steps, timeS: 0.016, positionM: [0.1, 0.2, 0.3], quaternion: [0, 0, 0.1, 0.995], comM: [0.11, 0.21, 0.31], linearVelocityMps: [1, 2, 3], angularVelocityRadps: [0, 0, 1], angularVelocityBodyRadps: [0.1, 0.2, 0.3] },
+  motors: [
+    { partId: 'm1', throttle: 0.5, rpm: 3820, thrustN: 3, dragTorqueNm: 0.03 },
+    { partId: 'm2', throttle: 0.6, rpm: 3915, thrustN: 3.1, dragTorqueNm: 0.031 },
+  ],
+  battery: { voltageV: 15.2, currentA: 9, chargeUsedC: 0.144, stateOfCharge: 0.99 },
+  loads: {
+    thrustBodyN: v3(0, 0, 6.1), dragBodyN: v3(-0.1, 0, 0), armTorqueNm: v3(0.01, 0.02, 0), dragReactionTorqueNm: v3(0, 0, 0.03),
+    spinUpReactionTorqueNm: v3(0, 0, -0.004), rotorGyroTorqueNm: v3(0.001, 0, 0), totalTorqueNm: v3(0.011, 0.02, 0.026),
+    windComWorldMps: v3(0, 0, 0), groundEffectAddedThrustN: 0, groundEffectStatus: [], windAboveRange: false, windInvalid: false,
+  },
+  airDensityKgM3: 1.2,
+  control: { torqueDemand: [0.1, 0.2, 0.3], rateIntegral: [0, 0.1, 0], collectiveThrust: 0.5, saturation: { positive: [true, false, false, false], negative: [false, false, false, true] } },
+})
+
+it('gives a twin watcher the fresh frame and each newer one until it leaves', () => {
+  const receiver = startTwinReceiver()
+  const seen: number[] = []
+  const state = (steps: number) => ({ version: 1, projectId: 'p1', mode: 'ardupilot-sitl', sessionId: '5-1', diagnostic: diagnosticFixture(steps) })
+  const send = (steps: number) => fake.receive!(Buffer.from(JSON.stringify(state(steps))), { address: '127.0.0.1' })
+  send(1)
+  const unwatch = receiver.watch('p1', (next) => seen.push(next.diagnostic.state.steps))
+  send(2)
+  send(2)
+  unwatch()
+  send(3)
+  expect(seen).toEqual([1, 2])
 })

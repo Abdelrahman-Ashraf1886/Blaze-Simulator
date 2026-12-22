@@ -290,6 +290,37 @@ void TestRefusals()
     }
 }
 
+void TestSitlSessions()
+{
+    using BlazeControl::NewerSessionId;
+    using BlazeControl::ValidSessionId;
+    const std::string Flight = "1700000000000000-42";
+    const std::string SameStart = "1700000000000000-43";
+    const std::string Later = "1700000000000001-7";
+    CHECK(ValidSessionId(Flight) && ValidSessionId(S1) && ValidSessionId("123456789012345678901234-123456789012"));
+    for (const char* Bad : {"", "-1", "1-", "1-2-3", "a-1", "1234567890123456789012345", "1-1234567890123"})
+    {
+        CHECK(!ValidSessionId(Bad));
+    }
+    CHECK(NewerSessionId(Later, Flight) && !NewerSessionId(Flight, Later));
+    CHECK(NewerSessionId("10-1", "9-999") && !NewerSessionId("010-1", "10-2"));
+    CHECK(!NewerSessionId(SameStart, Flight) && !NewerSessionId(Flight, SameStart));
+    CHECK(!NewerSessionId(Later, S1) && !NewerSessionId(S2, Flight));
+
+    FViewerSession Session(Config());
+    Activate(Session, 0, Flight);
+    CHECK(Session.GetState() == EViewerState::Active && Session.AcceptPose(Flight, 5));
+    CHECK(!Session.AcceptPose(SameStart, 6));
+    CHECK(Session.Receive(Of(EInbound::Reset, Later), 0) == EEffect::SessionChanged && Session.AcceptPose(Later, 0));
+    CHECK(Session.Receive(Of(EInbound::Reset, Flight), 0) == EEffect::None && ClosesWith(Session, "stale-session"));
+
+    FViewerSession Other(Config());
+    Activate(Other, 0, Flight);
+    Other.OnDisconnected(1);
+    Connect(Other, 3);
+    CHECK(Other.Receive(Ready(SameStart), 3) == EEffect::None && ClosesWith(Other, "stale-session"));
+}
+
 void TestMessageOrder()
 {
     const auto After = [](int Steps, const FInbound& Message, const std::string& Code)
@@ -313,7 +344,9 @@ void TestMessageOrder()
     CHECK(After(2, FInbound(), "bad-message"));
     CHECK(After(2, Of(EInbound::Reset, S1), "stale-session"));
     CHECK(After(2, Of(EInbound::Reset, "9"), "stale-session"));
+    CHECK(After(2, Of(EInbound::Reset, "99999999999999999999-1"), "stale-session"));
     CHECK(After(2, Of(EInbound::Snapshot, S2), "stale-session"));
+    TestSitlSessions();
 }
 
 void TestResetAndSnapshots()

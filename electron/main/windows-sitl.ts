@@ -3,7 +3,10 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createConnection } from 'node:net'
 import { dirname, join } from 'node:path'
+import type { TwinFrame } from '../ipc/contract'
+import type { TwinFrameSource } from './engine/digital-twin'
 import { readUnrealPreview, unrealViewerArgs } from './local-unreal'
+import { RendererControl, worldManifest, type RendererTimings, type WorldState } from './renderer-control'
 import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 
@@ -64,7 +67,11 @@ interface Session {
   ready: boolean
   modelPath?: string
   worldId?: string
+  model?: Parameters<typeof worldManifest>[1] & { twinProjectId?: unknown }
   viewer?: ChildProcess
+  opening?: Promise<void>
+  world?: WorldState
+  worldError?: string
   previewPath?: string
   viewerError?: string
   error?: string
@@ -73,7 +80,10 @@ interface Session {
 export class WindowsSitl {
   private session?: Session
 
-  constructor(private readonly root: string, private readonly engine: () => string) {}
+  constructor(
+    private readonly root: string, private readonly engine: () => string, private readonly frames: TwinFrameSource,
+    private readonly timings: Partial<RendererTimings> & { frameMs?: number } = {},
+  ) {}
 
   async start(json: string) {
     if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('One-click ArduCopter SITL requires Windows x64.')
@@ -95,6 +105,7 @@ export class WindowsSitl {
       const modelData = JSON.parse(json)
       session.modelPath = model
       session.worldId = modelData.twinWorldId
+      session.model = modelData
       const capacityC: unknown = modelData.vehicleLoad?.propulsion?.battery?.capacityC
       // Match ArduPilot's Copter SITL calibration defaults for the sensors
       // present in this profile. Secondary IMUs are deliberately absent.
@@ -163,21 +174,88 @@ export class WindowsSitl {
     if (!session?.ready || session.abort.signal.aborted || !session.modelPath || !session.worldId) {
       throw new Error('Start SITL in Warehouse, Forest, or City streets first.')
     }
+    if (session.opening) return session.opening
     if (session.viewer) return
+    session.opening = this.launchViewer(session, executable, capture).finally(() => { session.opening = undefined })
+    return session.opening
+  }
+
+  private async launchViewer(session: Session, executable: string, capture: boolean) {
+    const modelPath = session.modelPath!
+    const model = session.model!
+    const projectId = model.twinProjectId
+    if (typeof projectId !== 'string') throw new Error('The SITL model has no project, so Unreal cannot follow it.')
+    const manifest = worldManifest(session.worldId!, model)
+    const { signal } = session.abort
     session.viewerError = undefined
-    session.previewPath = join(dirname(session.modelPath), 'preview.jpg')
-    const args = unrealViewerArgs(session.modelPath, capture ? join(this.root, 'captures') : undefined, session.previewPath)
-    await new Promise<void>((resolve, reject) => {
-      const viewer = spawn(executable, args, { cwd: dirname(executable), stdio: 'ignore', signal: session.abort.signal })
-      session.viewer = viewer
-      session.children.push(viewer)
-      viewer.once('spawn', resolve)
-      viewer.once('error', reject)
-      viewer.once('exit', (code) => {
-        if (code && !session.abort.signal.aborted) session.viewerError = `The Unreal viewer stopped (exit ${code}).`
-      })
-      viewer.once('close', () => { session.viewer = undefined })
+    session.world = undefined
+    session.worldError = undefined
+
+    // The bridge sends the poses itself. The desktop only needs its session ID and latest state.
+    let frame: TwinFrame | undefined
+    let control: RendererControl | undefined
+    let closed = false
+    const arrived = new AbortController()
+    const startedAt = (sessionId: string) => BigInt(sessionId.split('-')[0]!)
+    const unwatch = this.frames(projectId, (next) => {
+      if (next.mode !== 'ardupilot-sitl') return
+      if (frame && next.sessionId !== frame.sessionId) {
+        if (startedAt(next.sessionId) <= startedAt(frame.sessionId)) return
+        control?.reset(next.sessionId)
+      }
+      frame = next
+      control?.publish(next.diagnostic.state)
+      arrived.abort()
     })
+    const close = () => {
+      closed = true
+      unwatch()
+      signal.removeEventListener('abort', close)
+      void control?.close()
+    }
+    signal.addEventListener('abort', close)
+    try {
+      if (!frame) {
+        await delay(this.timings.frameMs ?? 5_000, undefined, { signal: AbortSignal.any([signal, arrived.signal]) })
+          .catch(() => {})
+      }
+      signal.throwIfAborted()
+      if (!frame) {
+        throw new Error('No flight state arrived from the SITL bridge. Check that UDP port 14680 is free, then open Unreal again.')
+      }
+      control = new RendererControl({
+        projectId, manifest, sessionId: frame.sessionId, timings: this.timings,
+        onWorld: (world, error) => {
+          if (closed) return
+          session.world = world
+          session.worldError = error
+        },
+      })
+      control.publish(frame.diagnostic.state)
+      const endpoint = await control.start()
+      signal.throwIfAborted()
+      session.world ??= 'checking'
+      session.previewPath = join(dirname(modelPath), 'preview.jpg')
+      const args = unrealViewerArgs(modelPath, capture ? join(this.root, 'captures') : undefined, session.previewPath, endpoint)
+      await new Promise<void>((resolve, reject) => {
+        const viewer = spawn(executable, args, { cwd: dirname(executable), stdio: 'ignore', signal })
+        session.viewer = viewer
+        session.children.push(viewer)
+        viewer.once('spawn', resolve)
+        viewer.once('error', reject)
+        viewer.once('exit', (code) => {
+          if (code && !signal.aborted) session.viewerError = `The Unreal viewer stopped (exit ${code}).`
+        })
+        viewer.once('close', () => {
+          close()
+          session.viewer = undefined
+          session.world = undefined
+        })
+      })
+    } catch (error) {
+      close()
+      throw error
+    }
   }
 
   preview() { return readUnrealPreview(this.session?.previewPath, 3_000) }
@@ -187,7 +265,8 @@ export class WindowsSitl {
       running: this.session?.ready === true && !this.session.abort.signal.aborted,
       error: this.session?.error,
       unrealOpen: this.session?.viewer !== undefined,
-      viewerError: this.session?.viewerError,
+      viewerError: this.session?.viewerError ?? this.session?.worldError,
+      world: this.session?.world,
     }
   }
 

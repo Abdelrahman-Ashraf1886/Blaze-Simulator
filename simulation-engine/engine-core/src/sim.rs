@@ -17,11 +17,12 @@
 //!   v ← v + a·dt, then x ← x + v·dt. The analytical tests below state the
 //!   resulting error bounds.
 
-use crate::environment::{BodyStep, ContactEvent, ContactImpulse, Environment, Placed, StrikeContacts};
+use crate::environment::{BodyStep, ContactEvent, ContactImpulse, Environment, MoverState, Placed, StrikeContacts};
 use crate::math::STANDARD_GRAVITY;
 use crate::vehicle::{arr, inertia_matrix, recompute_totals, vec, MassTotals, PartBody, Vehicle};
 use rapier3d_f64::math::{Matrix, Vector};
-use rapier3d_f64::prelude::{Group, InteractionGroups, InteractionTestMode, PhysicsWorld, QueryFilter, Ray, RigidBodyBuilder, RigidBodyHandle};
+use rapier3d_f64::parry::query::RayIntersection;
+use rapier3d_f64::prelude::{ColliderHandle, Group, InteractionGroups, InteractionTestMode, PhysicsWorld, QueryFilter, Ray, RigidBodyBuilder, RigidBodyHandle};
 use serde::Serialize;
 
 /// Default fixed step, s (plan: rapier at 1 ms, controller at 1 kHz).
@@ -211,6 +212,27 @@ impl Simulation {
         self.env.as_ref().and_then(|env| env.height_below(x_m, y_m))
     }
 
+    /// Highest ground, terrain or mover top at or below this world point, in metres.
+    /// A point under the ground with nothing below it still gets the ground height.
+    pub fn support_height_below(&self, x_m: f64, y_m: f64, z_m: f64) -> Option<f64> {
+        let env = self.env.as_ref()?;
+        env.height_with_movers(&self.world, x_m, y_m, z_m).or_else(|| env.height_below(x_m, y_m))
+    }
+
+    fn step_ms(&self, step: u64) -> f64 {
+        step as f64 * (self.config.dt_s * 1000.)
+    }
+
+    /// Evaluation only. Scene order, world axes, current physics step.
+    pub fn mover_states(&self) -> impl Iterator<Item = MoverState<'_>> {
+        let ms = self.step_ms(self.steps);
+        self.env.iter().flat_map(|env| &env.movers).map(move |m| m.mover.sample(ms))
+    }
+
+    pub(crate) fn on_moving_obstacle(&self) -> bool {
+        self.env.as_ref().is_some_and(|env| env.moving_contact(&self.world))
+    }
+
     pub fn airflow(&self) -> Option<crate::airflow::Airflow> {
         self.env.as_ref()?.airflow
     }
@@ -376,6 +398,12 @@ impl Simulation {
         rb.reset_torques(false);
         rb.add_force(r * input.force_body_n, true);
         rb.add_torque(r * input.torque_body_nm, true);
+        if let Some(env) = &self.env {
+            let ms = self.step_ms(self.steps + 1);
+            for m in &env.movers {
+                self.world.bodies[m.body].set_next_kinematic_position(m.mover.sample(ms).pose());
+            }
+        }
         self.world.step();
         self.steps += 1;
         if let Some((com_m, linear_velocity_mps, angular_velocity_radps, kinetic_energy_before_j)) = before {
@@ -415,33 +443,74 @@ impl Simulation {
         }
     }
 
+    // Rapier indexes the start of the step. Query each kinematic shape once at
+    // the requested instant, including columns between two physics ticks.
+    fn timed_ray(&self, ray: &Ray, max: f64, filter: QueryFilter, ms: f64) -> Option<(ColliderHandle, RayIntersection)> {
+        let mut best = self.world.cast_ray_and_get_normal(ray, max, true, filter);
+        let Some(env) = &self.env else { return best };
+        if env.movers.is_empty() { return best; }
+        if self.steps == 0 {
+            // The broad phase is empty until the first physics step.
+            for (h, c) in self.world.colliders.iter() {
+                if filter.test(&self.world.bodies, h, c) {
+                    let limit = best.as_ref().map_or(max, |(_, hit)| hit.time_of_impact);
+                    if let Some(hit) = c.shape().cast_ray_and_get_normal(c.position(), ray, limit, true) {
+                        best = Some((h, hit));
+                    }
+                }
+            }
+        }
+        for m in &env.movers {
+            let c = &self.world.colliders[m.collider];
+            let pose = m.mover.sample(ms).pose() * *c.position_wrt_parent().unwrap();
+            let limit = best.as_ref().map_or(max, |(_, hit)| hit.time_of_impact);
+            if let Some(hit) = c.shape().cast_ray_and_get_normal(&pose, ray, limit, true) {
+                best = Some((m.collider, hit));
+            }
+        }
+        best
+    }
+
+    fn range_at(&self, ray: &Ray, max: f64, ms: f64) -> Option<(ColliderHandle, f64)> {
+        if self.env.as_ref().is_none_or(|env| env.movers.is_empty()) {
+            return self.world.cast_ray(ray, max, true, QueryFilter::default().exclude_rigid_body(self.body));
+        }
+        let filter = QueryFilter::exclude_kinematic().exclude_rigid_body(self.body);
+        self.timed_ray(ray, max, filter, ms).map(|(h, hit)| (h, hit.time_of_impact))
+    }
+
     /// Ideal range from the vehicle origin along a body-frame unit direction.
     /// Intersects authoritative world colliders and excludes the vehicle itself.
     pub fn external_range_m(&self, direction_body: [f64; 3], max_range_m: f64) -> Option<f64> {
         let body = &self.world.bodies[self.body];
         let [x, y, z] = direction_body;
         let ray = Ray::new(body.translation(), body.rotation() * Vector::new(x, y, z));
-        self.world
-            .cast_ray(&ray, max_range_m, true, QueryFilter::default().exclude_rigid_body(self.body))
+        self.range_at(&ray, max_range_m, self.step_ms(self.steps))
             .map(|(_, distance)| distance)
     }
 
-    /// First fixed surface along a mounted beam. Explicit material tags
+    /// First fixed or kinematic surface along a mounted beam. Explicit material tags
     /// suppress a return at that surface, including anything behind it.
     pub(crate) fn mounted_range_m(
         &self, mount: Vector, direction: Vector, max_m: f64, min_cosine: f64,
     ) -> Option<f64> {
         let body = &self.world.bodies[self.body];
         let ray = Ray::new(body.translation() + body.rotation() * mount, body.rotation() * direction);
-        let (handle, hit) = self.world.cast_ray_and_get_normal(
-            &ray, max_m, true, QueryFilter::only_fixed(),
-        )?;
+        let (handle, hit) = self.timed_ray(&ray, max_m, QueryFilter::only_fixed(), self.step_ms(self.steps))?;
         if let Some(id) = self.env.as_ref()?.obstacle_id(handle) {
             if id.starts_with("glass:") || id.starts_with("mesh:") {
                 return None;
             }
         }
         (-hit.normal.dot(ray.dir) >= min_cosine).then_some(hit.time_of_impact)
+    }
+
+    /// First surface along a world ray, other than the vehicle itself, and
+    /// whether it returns a beam (`glass:` and `mesh:` obstacles do not).
+    pub(crate) fn surface_along(&self, origin: Vector, direction: Vector, max_m: f64, time_us: u64) -> Option<(f64, bool)> {
+        let (handle, distance) = self.range_at(&Ray::new(origin, direction), max_m, time_us as f64 / 1000.)?;
+        let id = self.env.as_ref().and_then(|env| env.obstacle_id(handle));
+        Some((distance, !id.is_some_and(|id| id.starts_with("glass:") || id.starts_with("mesh:"))))
     }
 
     /// Angular momentum about the CoM in the world frame:

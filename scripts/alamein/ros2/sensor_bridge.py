@@ -1,7 +1,9 @@
 """Publish the sidecar's P05 measurement stream on ROS 2. No truth inputs."""
 import argparse
+import array
 import json
 import math
+import struct
 import sys
 import time
 
@@ -50,33 +52,155 @@ def messages(row, geoid_m=None):
         raise ValueError(f"Unexpected sensor {kind}")
 
 
+_LIDAR_STATUS = frozenset("HNUC")
+_POINT_STRUCT = struct.Struct("<fffIHBx")
+_POINT_FIELDS = (
+    ("x", 0, 7),
+    ("y", 4, 7),
+    ("z", 8, 7),
+    ("t", 12, 6),
+    ("ring", 16, 4),
+    ("status", 18, 2),
+)
+
+
+def lidar_messages(row):
+    """Build PointCloud2 field dictionaries from a lidar stream row."""
+    d = row["lidar"]
+    if type(d.get("version")) is not int or d["version"] != 1:
+        raise ValueError(f"Unsupported lidar version {d.get('version')}")
+    elevations = d["elevations_rad"]
+    azimuths = d["azimuths_rad"]
+    offsets = d["column_offset_us"]
+    ranges = d["ranges_m"]
+    status = d["status"]
+    channels = len(elevations)
+    columns = len(azimuths)
+    expected = channels * columns
+    if len(ranges) != expected or len(status) != expected:
+        raise ValueError(f"Expected {expected} beams, got {len(ranges)} ranges and {len(status)} status")
+    if len(offsets) != columns:
+        raise ValueError(f"Expected {columns} column offsets, got {len(offsets)}")
+    if not isinstance(status, str) or any(ch not in _LIDAR_STATUS for ch in status):
+        raise ValueError("Invalid lidar status")
+    lo, hi = d["limits_m"]
+    for r, st in zip(ranges, status, strict=True):
+        if st == "H":
+            if (isinstance(r, bool) or not isinstance(r, (int, float))
+                    or not math.isfinite(r) or not (lo <= r <= hi)):
+                raise ValueError(f"Invalid lidar hit range {r} for limits [{lo}, {hi}]")
+        elif r is not None:
+            raise ValueError(f"Non-hit status {st} must have None range, got {r}")
+
+    sec, us = divmod(d["start_us"], 1_000_000)
+    cos_az = [math.cos(az) for az in azimuths]
+    sin_az = [math.sin(az) for az in azimuths]
+    t_ns = [o * 1000 for o in offsets]
+    pack = _POINT_STRUCT.pack
+    chunks = []
+    for ch, el in enumerate(elevations):
+        cos_el = math.cos(el)
+        sin_el = math.sin(el)
+        for col in range(columns):
+            beam = col * channels + ch
+            st = status[beam]
+            if st == "H":
+                r = ranges[beam]
+                x = r * cos_el * cos_az[col]
+                y = r * cos_el * sin_az[col]
+                z = r * sin_el
+            else:
+                x = y = z = math.nan
+            chunks.append(pack(x, y, z, t_ns[col], ch, ord(st)))
+
+    yield "points", dict(
+        header=dict(stamp=dict(sec=sec, nanosec=us * 1000), frame_id=d["frame"]),
+        height=channels,
+        width=columns,
+        fields=[dict(name=name, offset=offset, datatype=datatype, count=1)
+                for name, offset, datatype in _POINT_FIELDS],
+        is_bigendian=False,
+        point_step=20,
+        row_step=20 * columns,
+        data=b"".join(chunks),
+        is_dense=all(st == "H" for st in status),
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--geoid-m", type=float, help="Ellipsoid height minus AMSL at the origin")
     parser.add_argument("--receipt-log", type=argparse.FileType("x"), help="Write a new subscriber timing file")
+    parser.add_argument("--clock", action="store_true", help="Publish simulation time on /clock")
+    parser.add_argument("--tf", action="store_true", help="Publish static base_link to lidar_link transform")
     args = parser.parse_args()
     import rclpy
     from rclpy.qos import qos_profile_sensor_data
-    from sensor_msgs.msg import Imu, MagneticField, FluidPressure, NavSatFix, Range
-    from geometry_msgs.msg import Vector3Stamped
+    from sensor_msgs.msg import Imu, MagneticField, FluidPressure, NavSatFix, Range, PointCloud2
+    from geometry_msgs.msg import TransformStamped, Vector3Stamped
     from rosidl_runtime_py.set_message import set_message_fields
 
     types = dict(imu=Imu, mag=MagneticField, pressure=FluidPressure, range=Range,
-                 fix=NavSatFix, velocity=Vector3Stamped)
+                 fix=NavSatFix, velocity=Vector3Stamped, points=PointCloud2)
     rclpy.init(args=[])
     node = rclpy.create_node("blaze_sensor_bridge")
     try:
         pubs = {key: node.create_publisher(cls, f"blaze/{key}", qos_profile_sensor_data)
                 for key, cls in types.items()}
+        clock_pub = None
+        last_clock_us = None
+        if args.clock:
+            from rosgraph_msgs.msg import Clock
+            clock_pub = node.create_publisher(Clock, "/clock", 10)
+        tf_broadcaster = None
+        tf_sent = False
+        if args.tf:
+            from tf2_ros import StaticTransformBroadcaster
+            tf_broadcaster = StaticTransformBroadcaster(node)
         for line in sys.stdin:
             receipt = time.monotonic_ns()
             row = json.loads(line)
-            if args.receipt_log:
+            is_lidar = "lidar" in row
+            if args.receipt_log and not is_lidar:
                 print(json.dumps(dict(id=row["event"]["id"], bridge_monotonic_ns=receipt)),
                       file=args.receipt_log)
-            for key, fields in messages(row, args.geoid_m):
+            items = list(lidar_messages(row) if is_lidar else messages(row, args.geoid_m))
+            if tf_broadcaster is not None and is_lidar and not tf_sent:
+                d = row["lidar"]
+                mount = d["mount"]
+                tx, ty, tz = mount["position_m"]
+                qx, qy, qz, qw = mount["sensor_to_flu_xyzw"]
+                sec, us = divmod(d["start_us"], 1_000_000)
+                tf_msg = TransformStamped()
+                tf_msg.header.stamp.sec = sec
+                tf_msg.header.stamp.nanosec = us * 1000
+                tf_msg.header.frame_id = "base_link"
+                tf_msg.child_frame_id = d["frame"]
+                tf_msg.transform.translation.x = float(tx)
+                tf_msg.transform.translation.y = float(ty)
+                tf_msg.transform.translation.z = float(tz)
+                tf_msg.transform.rotation.x = float(qx)
+                tf_msg.transform.rotation.y = float(qy)
+                tf_msg.transform.rotation.z = float(qz)
+                tf_msg.transform.rotation.w = float(qw)
+                tf_broadcaster.sendTransform(tf_msg)
+                tf_sent = True
+            if clock_pub is not None:
+                sample_us = (row["lidar"]["start_us"] + row["lidar"]["period_us"]
+                             if is_lidar else row["event"]["sample_ms"] * 1000)
+                if last_clock_us is None or sample_us > last_clock_us:
+                    last_clock_us = sample_us
+                    sec, us = divmod(sample_us, 1_000_000)
+                    clock_msg = Clock()
+                    clock_msg.clock.sec = sec
+                    clock_msg.clock.nanosec = us * 1000
+                    clock_pub.publish(clock_msg)
+            for key, fields in items:
                 msg = types[key]()
+                data = fields.pop("data", None)
                 set_message_fields(msg, fields)
+                if data is not None:
+                    msg.data = array.array("B", data)
                 pubs[key].publish(msg)
             rclpy.spin_once(node, timeout_sec=0.)
     finally:

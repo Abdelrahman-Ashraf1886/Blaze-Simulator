@@ -43,6 +43,11 @@ impl Plant {
             serde_json::to_writer(&mut out, &obj)?;
             writeln!(out)?;
         }
+        for scan in &self.scans {
+            // Straight to the writer. A scan is too large for an intermediate Value.
+            serde_json::to_writer(&mut out, &std::collections::BTreeMap::from([("lidar", scan)]))?;
+            writeln!(out)?;
+        }
         out.flush()?;
         Ok(())
     }

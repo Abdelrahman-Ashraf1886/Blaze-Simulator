@@ -19,9 +19,13 @@ const packet = z.strictObject({
   lidar: z.unknown().optional(),
 })
 
+/** Calls the listener with the project's fresh frame, if any, and each later one. Returns the unsubscribe. */
+export type TwinFrameSource = (projectId: string, listener: (frame: TwinFrame) => void) => () => void
+
 export function startTwinReceiver() {
   const socket = createSocket('udp4')
   const frames = new Map<string, { at: number; started: bigint; frame: TwinFrame }>()
+  const watchers = new Set<{ projectId: string; listener: (frame: TwinFrame) => void }>()
   let failed = false
   socket.on('error', () => {
     failed = true
@@ -39,17 +43,27 @@ export function startTwinReceiver() {
       if (previous && (previous.started > started
         || (previous.frame.sessionId === sessionId && previous.frame.diagnostic.state.steps >= diagnostic.state.steps))) return
       frames.delete(id)
-      frames.set(id, { at: performance.now(), started, frame: { mode, sessionId, worldId, diagnostic } })
+      const frame = { mode, sessionId, worldId, diagnostic }
+      frames.set(id, { at: performance.now(), started, frame })
       if (frames.size > maxProjects) {
         const oldest = frames.keys().next()
         if (!oldest.done) frames.delete(oldest.value)
       }
+      for (const watcher of watchers) if (watcher.projectId === id) watcher.listener(frame)
     } catch {
       // Ignore malformed telemetry and keep receiving.
     }
   })
   socket.bind(port, '127.0.0.1', () => socket.unref())
+  const watch: TwinFrameSource = (id, listener) => {
+    const watcher = { projectId: id, listener }
+    watchers.add(watcher)
+    const stored = frames.get(id)
+    if (stored && performance.now() - stored.at <= freshnessMs) listener(stored.frame)
+    return () => { watchers.delete(watcher) }
+  }
   return {
+    watch,
     read(input: unknown): IpcResult<TwinFrame | null> {
       const parsed = projectId.safeParse(input)
       if (!parsed.success) return { ok: false, error: { code: 'VALIDATION', message: 'Invalid project ID.' } }

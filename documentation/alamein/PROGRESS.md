@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 18
+# New Alamein · Research checkpoint 21
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -15,6 +15,49 @@
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
 
+## Checkpoint 21 · Moving obstacles, scenarios and headless speed
+
+[Timed movers](movers.md) act on contacts, rotor loads, range and LiDAR in the engine. The desktop suite has 444 passes, 9 ignored and the two known K4 failures.
+
+![LiDAR hits on a bus as it leaves its parking place](evidence/P14-moving-bus.png)
+
+The [scenario library](scenarios.md) replays ten cases with exact poses. **T14.2 and T14.5 fail.** Four mover cases end in a collision. The LiDAR sees every mover early, but the planner does not predict motion and brakes only when a mover touches the remaining path.
+
+![Times from first LiDAR hit to braking and contact](evidence/P14-reaction-times.png)
+
+The [headless benchmark](release-matrix.md) runs at 3.15 times real time with the 16-channel LiDAR and 35 times without LiDAR. Motors are idle and no viewer is included.
+
+![Headless engine speed and memory](evidence/P15-headless-speed.png)
+
+## Checkpoint 20 · Offline navigation and building register
+
+The [P12 tools](navigation.md) build a 0.10 m voxel map from recorded scans, plan with unknown space blocked and judge clearance on the true colliders. With `scan-16` surveys declared on both sides of the Engineering wing, the path goes over it with 0.316 m judged clearance. With scans on one side only, the crossing is refused because the goal was never seen. The single-ring profile certifies no path. Poses are declared, nothing flew, and the guard is not connected to an autopilot.
+
+The [P13 register](../../scripts/alamein/world/register.json) lists 28 buildings and accounts for all 36 collider zones. 19 buildings have no stated use, none has a review date, and `S4` and `Y` have no collision shape. The link between `Medical_1` to `Medical_4` and the medical complex is unconfirmed.
+
+22 navigation tests and 6 register tests pass.
+
+![Planned path over the Engineering wing](evidence/P12-wing-path.png)
+
+![Building register on the campus model](evidence/P13-register-map.png)
+
+## Checkpoint 19 · P10 scanning LiDAR and stereo calibration
+
+[LiDAR format, results and ROS 2 use](lidar.md) · [Stereo rig](../../scripts/alamein/vision/rig-640.json) · [Control protocol 2](../../unreal-renderer/PROTOCOL.md)
+
+![One LiDAR scan over the Engineering hall](evidence/P10-lidar-plan.png)
+
+Rapier now produces a 16-channel scan on the simulation clock without a viewer. Each column uses the pose at its own time, and a beam without a return is kept apart from free space. The ROS 2 bridge converts scans to `PointCloud2` and can publish `/clock` and the LiDAR transform. An ideal 640 × 360 stereo rig with a 12 cm baseline has calibration, depth conversion and a check that both images share a step, session and calibration. The viewer opened for ArduCopter SITL now performs the P09 version and world check.
+
+| Check on Windows x64 | Result |
+| --- | --- |
+| Vitest | 1,298 passed |
+| Desktop engine | 6 new LiDAR tests and 2 new host tests passed, including all seven V8 stations. Two K4 tests failed with [the documented values](rigid-body.md) of the revised solver |
+| ROS 2 conversion and stereo calibration | 5 and 7 Python tests passed. A real engine scan of the hall was decoded and plotted |
+| Manifest and viewer protocol core | 14 Python tests passed, including the SITL session cases under MSVC |
+
+No ROS 2 graph, Unreal build or live SITL viewer was run. Stereo has only been checked mathematically, without rendered images. T10.1 to T10.6 remain open as end-to-end tests.
+
 ## Checkpoint 18 · P09 renderer handshake and stable IDs
 
 [Control protocol 2](../../unreal-renderer/PROTOCOL.md) · [Stable entity IDs](../../scripts/alamein/unreal/README.md#stable-runtime-ids)
@@ -27,7 +70,7 @@ The desktop and the local Unreal viewer now agree on a protocol version, project
 | Manifest | 11 Python tests passed, including legacy and entity IDs in a flight model |
 | Viewer protocol core | 13 C++ groups passed under MSVC 14.44 with `/W4 /WX`. Digest text and SHA-1 match the desktop on a shared vector |
 
-The Unreal code around that core was **not compiled or run**. This machine has no Unreal Engine and no V8 authoring kit. The desktop was tested against a scripted viewer. The SITL viewer still uses UDP version 1 without verification. T09.1 to T09.4 remain open.
+The Unreal code around that core was **not compiled or run**. This machine has no Unreal Engine and no V8 authoring kit. The desktop was tested against a scripted viewer. At this checkpoint the SITL viewer still used UDP version 1 without verification. T09.1 to T09.4 remain open.
 
 ## Checkpoint 17 · P09 collision manifest
 
@@ -83,9 +126,13 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P06 | [PX4 reference](px4-square.md), [bench and auxiliary sensors](firmware-support.md), native host builds and ESP-IDF compilation. | Physical HITL, active native control, independent firmware qualification. |
 | P07 | [ArduCopter GPS and external navigation](arducopter-square.md), faults, timeout and restart on Linux. | Investigate GPS-loss landing drift. Additional operating systems and physical boards remain unverified. |
 | P08 | [Flight split, clock audit, paired metrics, replay and sensitivity](sim-to-real.md). [PCB imports, Blender assembly and DC checks](board-power.md). | Matched aircraft and board measurements for T08.1–5 and T08.8. Complex copper and switching remain outside the DC model. |
-| P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415. [Offline manifest, migration table and flight export checks](../../scripts/alamein/unreal/README.md). Stable runtime IDs. [Version and world negotiation](../../unreal-renderer/PROTOCOL.md) tested outside Unreal. | Compile the viewer client in Unreal 5.6 and run it against the desktop. Extend the handshake to SITL. Register the authored meshes. Import, cook and launch the level. Measure seven camera registrations and latency. |
+| P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415. [Offline manifest, migration table and flight export checks](../../scripts/alamein/unreal/README.md). Stable runtime IDs. [Version and world negotiation](../../unreal-renderer/PROTOCOL.md) tested outside Unreal. | Compile the viewer client in Unreal 5.6 and run it against the desktop and SITL. Register the authored meshes. Import, cook and launch the level. Measure seven camera registrations and latency. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
-| P10, P12–15 | No completed phase yet. | Follow the plan in order. P16 and P17 remain optional. |
+| P10 | [Scanning LiDAR](lidar.md) without a renderer, PointCloud2 conversion, `/clock` and the LiDAR transform. Ideal stereo calibration and pair check. | Render stereo, depth and labels in Unreal. Run the bridge on a live ROS 2 graph with rosbag2. Add camera noise, moving targets and the 1,800-pair test. |
+| P12 | [Offline occupancy map, planner, command guard and clearance judge](navigation.md) on recorded LiDAR with declared poses. | Estimate pose with VIO and SLAM, connect ROS 2 and the autopilot, then run T12.1 to T12.7 in flight. |
+| P13 | [Building register](../../scripts/alamein/world/register.json) with 28 IDs, and a check that every V8 collider zone is registered once. | Get the V8 kit and site files. Confirm building uses, heights and photos. S4 and Y have no collision shape. |
+| P14 | [Timed moving obstacles](movers.md) in the engine and a [repeatable scenario library](scenarios.md). | Predict mover motion so T14.2 and T14.5 can pass. Show the same IDs in Unreal, then test lighting, images and vehicle response. |
+| P15 | [Headless speed and memory](release-matrix.md) on one Windows PC. | Measure viewer frame rate, stereo, a 10 min run, Linux and a clean install. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap
 

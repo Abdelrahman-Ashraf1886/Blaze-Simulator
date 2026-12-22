@@ -37,6 +37,76 @@ fn probe(env: &Environment, pos: Vector, wind: Wind, velocity: Vector, yaw_rate:
     f.loads().clone()
 }
 
+fn passing_platform(top: f64, airflow: Option<Airflow>) -> Environment {
+    let mut env = Environment::from_json(&json!({
+        "ground": {"friction": 0.5, "restitution": 0}, "obstacles": [],
+        "movers": [{"id": "platform", "type": "box", "halfExtents": [1, 1, 0.125],
+            "friction": 0.5, "restitution": 0, "loop": false, "path": [
+                {"timeMs": 0, "positionM": [0, 0, top - 0.125], "yawRad": 0},
+                {"timeMs": 200, "positionM": [2, 0, top - 0.125], "yawRad": 0}
+            ]}]
+    })).unwrap();
+    env.airflow = airflow;
+    env
+}
+
+#[test]
+fn mover_overhead_leaves_hover_loads_unchanged() {
+    for airflow in [None, Some(FIELD)] {
+        let clear = Environment { airflow, ..ground_plane() };
+        let overhead = passing_platform(3., airflow);
+        let hover = |env| probe(env, Vector::Z * 2., shear_wind(), Vector::ZERO, 0.);
+        assert_eq!(hover(&overhead), hover(&clear), "airflow {airflow:?}");
+        assert_eq!(overhead.height_below(0., 0.), Some(0.));
+    }
+}
+
+#[test]
+fn mover_top_adds_ground_effect_at_ground_relative_wind_speed() {
+    for airflow in [None, Some(FIELD)] {
+        let clear = Environment { airflow, ..ground_plane() };
+        let platform = passing_platform(1.875, airflow);
+        let hover = |env| probe(env, Vector::Z * 2., shear_wind(), Vector::ZERO, 0.);
+        let baseline = hover(&clear);
+        let loads = hover(&platform);
+        let expected = ground_effect::thrust_ratio(&RotorInput {
+            hub_height_m: 0.125, radius_m: RADIUS,
+            horizontal_airspeed_m_s: vec(baseline.wind_com_world_mps).length(),
+            thrust_n: THRUST, air_density_kg_m3: WIND_RHO,
+        }).unwrap();
+        assert!(loads.ground_effect_added_thrust_n > baseline.ground_effect_added_thrust_n);
+        close(loads.ground_effect_added_thrust_n, 4. * THRUST * (expected.ratio - 1.), 1e-12, "platform");
+    }
+}
+
+#[test]
+fn mover_passing_below_preserves_wind_and_turbulence() {
+    let trace = |env: Environment| {
+        let v = quad(1.);
+        let mut sim = Simulation::with_environment(&v, SimConfig::default(), &env, [0., 0., 2.]).unwrap();
+        let mut flight = Flight::new(&v, propulsion(&v), None, Some(WIND_RHO)).unwrap();
+        flight.set_wind(Wind::from_json(&json!({
+            "fromDeg": 0, "mean": {"kind": "shear", "speedAt20FtMps": 4,
+                "roughness": {"kind": "categoryC"}},
+            "gust": null, "turbulence": {"kind": "dryden", "seed": 7}
+        })).unwrap());
+        let mut samples = Vec::new();
+        for _ in 0..200 {
+            let handle = sim.vehicle_body();
+            sim.world_mut().bodies[handle].set_translation(Vector::Z * 2., true);
+            sim.set_velocity(Vector::ZERO, Vector::ZERO);
+            flight.step(&mut sim, &[0.; 4]);
+            samples.push(flight.loads().wind_com_world_mps);
+        }
+        samples
+    };
+    let baseline = trace(Environment { airflow: Some(FIELD), ..ground_plane() });
+    let passing = trace(passing_platform(1.5, Some(FIELD)));
+    for (a, b) in baseline.iter().zip(&passing) {
+        assert_eq!(a, b);
+    }
+}
+
 #[test]
 fn t041_relative_velocity_and_sign() {
     let env = Environment {

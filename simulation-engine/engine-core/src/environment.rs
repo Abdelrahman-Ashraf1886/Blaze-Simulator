@@ -1,4 +1,4 @@
-//! The world around the vehicle: ground and fixed obstacles.
+//! The world around the vehicle: ground, fixed obstacles and timed movers.
 //!
 //! - **Ground**: either the solid plane z = 0 (world frame, +Z up) or an
 //!   imported heightfield surface. Both may be absent.
@@ -48,6 +48,8 @@
 //!   120 000-step resting run: 2.7 s and 4.8 s against 1.7 s). Not applied.
 
 mod rotor_surface;
+mod movers;
+pub use movers::{Mover, MoverState};
 pub use rotor_surface::RotorFootprint;
 use crate::airflow::Airflow;
 use crate::sim::{ALLOWED_LINEAR_ERROR_M, START_PENETRATION_TOLERANCE_M};
@@ -113,6 +115,7 @@ pub struct Environment {
     pub ground: Option<Surface>,
     pub terrain: Option<Terrain>,
     pub obstacles: Vec<Obstacle>,
+    pub movers: Vec<Mover>,
 }
 
 /// One reason an environment was refused; `path` points into the JSON.
@@ -331,6 +334,10 @@ fn convex_hull(points: &[[f64; 3]]) -> Option<SharedShape> {
 
 impl ObstacleShape {
     fn from_json(obj: &Map<String, Value>, path: &str, errors: &mut Vec<EnvironmentError>) -> Option<Self> {
+        Self::parse(obj, path, &["center", "quaternion"], errors)
+    }
+
+    fn parse(obj: &Map<String, Value>, path: &str, extra: &[&str], errors: &mut Vec<EnvironmentError>) -> Option<Self> {
         // Existing obstacle JSON supplied halfExtents without a type. The tag
         // and shape names follow the vehicle's CollisionShape (vehicle.rs:56–65).
         let kind = match obj.get("type") {
@@ -347,7 +354,8 @@ impl ObstacleShape {
             }
         };
         for key in obj.keys() {
-            if !["type", "id", "center", "quaternion", "friction", "restitution"].contains(&key.as_str())
+            if !["type", "id", "friction", "restitution"].contains(&key.as_str())
+                && !extra.contains(&key.as_str())
                 && !fields.contains(&key.as_str())
             {
                 errors.push(err(format!("{path}.{key}"), "unknown field"));
@@ -395,7 +403,7 @@ impl Environment {
         let Value::Object(root) = value else {
             return Err(vec![err("environment", "must be an object with ground or terrain, and obstacles")]);
         };
-        unknown_keys(root, "environment", &["ground", "terrain", "obstacles", "airflow"], &mut errors);
+        unknown_keys(root, "environment", &["ground", "terrain", "obstacles", "airflow", "movers"], &mut errors);
         let airflow = root.get("airflow").and_then(|v| match serde_json::from_value(v.clone()) {
             Ok(field) => Some(field),
             Err(e) => {
@@ -470,8 +478,9 @@ impl Environment {
             None => errors.push(err("environment.obstacles", "not set: give a list (it may be empty)")),
             Some(_) => errors.push(err("environment.obstacles", "must be an array")),
         }
+        let movers = movers::parse(root.get("movers"), &mut obstacles, &mut errors);
         if errors.is_empty() {
-            Ok(Environment { ground, terrain, obstacles, airflow })
+            Ok(Environment { ground, terrain, obstacles, airflow, movers })
         } else {
             Err(errors)
         }
@@ -533,7 +542,7 @@ pub struct ContactImpulse {
 ///
 /// Impact kinematics and energetics (Goldstein, *Classical Mechanics*, 3rd ed., §5.1):
 /// - contact-point velocity on the rigid body: `v_P = v_CoM + ω × (r_P − r_CoM)`,
-///   taken at first contact against the fixed environment object;
+///   taken at first contact, relative to the surface velocity there;
 /// - `normal_speed_mps = max(0, −v_P · n)` and `tangential_speed_mps = |v_P − (v_P · n) n|`,
 ///   with `n` (`normal_world`) the outward unit normal from the environment toward the part;
 /// - `impulse_ns` sums rapier's solved normal contact impulses over the event;
@@ -581,6 +590,7 @@ struct StepSample {
     touching: bool,
     impulse_ns: f64,
     rank: (bool, f64),
+    surface_velocity: Vector,
     arm: Vector,
     normal: Vector,
 }
@@ -593,6 +603,7 @@ pub(crate) struct StepContact {
     pub(crate) friction: f64,
     pub(crate) impulse_ns: f64,
     pub(crate) arm_body: Vector,
+    pub(crate) surface_velocity_world: Vector,
 }
 
 #[derive(Debug, Clone)]
@@ -619,7 +630,7 @@ fn better_contact(candidate: (bool, f64), current: (bool, f64)) -> bool {
 
 fn new_open_contact(sample: &StepSample, motion: &BodyStep, start_s: f64) -> OpenContact {
     let point = motion.com_m + sample.arm;
-    let velocity = motion.linear_velocity_mps + motion.angular_velocity_radps.cross(sample.arm);
+    let velocity = motion.linear_velocity_mps + motion.angular_velocity_radps.cross(sample.arm) - sample.surface_velocity;
     let vn = velocity.dot(sample.normal);
     let normal_speed_mps = clean_zero((-vn).max(0.0));
     let tangential_speed_mps = clean_zero((velocity - sample.normal * vn).length());
@@ -636,6 +647,7 @@ fn new_open_contact(sample: &StepSample, motion: &BodyStep, start_s: f64) -> Ope
 
 /// The environment inserted into a world, and the running contact log.
 pub struct Placed {
+    pub(crate) movers: Vec<movers::PlacedMover>,
     pub(crate) airflow: Option<Airflow>,
     rotor_surfaces: Option<rotor_surface::SurfaceIndex>,
     /// Environment colliders in insertion order (a few; looked up linearly).
@@ -751,7 +763,7 @@ impl Placed {
         })
     }
 
-    /// Adds the ground and obstacles as fixed bodies, and sets the vehicle's
+    /// Adds fixed and kinematic bodies, and sets the vehicle's
     /// colliders to friction and restitution 0 (see the module docs).
     pub fn insert(env: &Environment, world: &mut PhysicsWorld, vehicle: RigidBodyHandle, part_ids: Vec<String>) -> Placed {
         let handles: Vec<ColliderHandle> = world.bodies[vehicle].colliders().to_vec();
@@ -789,7 +801,16 @@ impl Placed {
             objects.push((h, Object::Obstacle(o.id.clone()), None));
         }
         let rotor_surfaces = env.airflow.map(|_| rotor_surface::index(world, &objects));
+        let mut movers = Vec::new();
+        for mover in &env.movers {
+            let pose = mover.sample(0.).pose();
+            let body = world.bodies.insert(RigidBodyBuilder::kinematic_position_based().pose(pose));
+            let collider = world.colliders.insert_with_parent(with(mover.shape.collider(), &mover.surface), body, &mut world.bodies);
+            objects.push((collider, Object::Obstacle(mover.id.clone()), None));
+            movers.push(movers::PlacedMover { mover: mover.clone(), body, collider });
+        }
         Placed {
+            movers,
             airflow: env.airflow,
             rotor_surfaces,
             objects,
@@ -807,6 +828,22 @@ impl Placed {
             Some((_, Object::Ground, terrain)) => ground_height(true, terrain.as_ref(), x_m, y_m),
             _ => None,
         }
+    }
+
+    pub(crate) fn height_with_movers(&self, world: &PhysicsWorld, x: f64, y: f64, ceiling: f64) -> Option<f64> {
+        let ground = self.height_below(x, y).filter(|&z| z <= ceiling);
+        self.movers.iter()
+            .filter_map(|m| m.mover.top_at(*world.bodies[m.body].position(), x, y))
+            .filter(|&z| z <= ceiling)
+            .fold(ground, |z, top| Some(z.map_or(top, |h| h.max(top))))
+    }
+
+    pub(crate) fn moving_contact(&self, world: &PhysicsWorld) -> bool {
+        self.movers.iter().any(|m| {
+            let body = &world.bodies[m.body];
+            (body.linvel() != Vector::ZERO || body.angvel() != Vector::ZERO)
+                && self.open.keys().any(|(_, object)| matches!(object, Object::Obstacle(id) if id == &m.mover.id))
+        })
     }
 
     /// Ground support at the vehicle's current pose, before the contact log has a sample.
@@ -918,6 +955,14 @@ impl Placed {
                 .manifolds()
                 .iter()
                 .any(|m| m.points.iter().any(|p| p.dist <= ALLOWED_LINEAR_ERROR_M));
+            // Both the body log and individual blade strikes use the pre-step contact point.
+            let mover = self.movers.iter().find(|m| m.collider == a || m.collider == b).map(|m| {
+                let center = Vector::from_array(m.mover.sample(time_s * 1000.).position_m);
+                (&world.bodies[m.body], center)
+            });
+            let velocity_at = |arm: Vector| mover.map_or(Vector::ZERO, |(body, center)| {
+                body.linvel() + body.angvel().cross(motion.com_m + arm - center)
+            });
             let mut step_impulse = 0.0_f64;
             let mut best: Option<(bool, f64, Vector, Vector)> = None;
             for m in pair.solver_manifolds() {
@@ -928,16 +973,17 @@ impl Placed {
                     let data = &m.points[id].data;
                     let imp = data.impulse.max(0.0);
                     step_impulse += imp;
+                    let arm = if dynamic_first { data.solver_dp1 } else { data.solver_dp2 };
                     if let Some(points) = &mut tracked {
                         if imp > 0.0 || m.points[id].dist <= ALLOWED_LINEAR_ERROR_M {
                             // Rapier solver anchors on a dynamic body are in its CoM-centred local frame.
                             points.points.push(StepContact {
                                 part_index, object: object.clone(), friction: m.data.friction, impulse_ns: imp,
                                 arm_body: if dynamic_first { c.anchor1 } else { c.anchor2 },
+                                surface_velocity_world: velocity_at(arm),
                             });
                         }
                     }
-                    let arm = if dynamic_first { data.solver_dp1 } else { data.solver_dp2 };
                     if let Some(rows) = &mut impulses {
                         if imp > 0.0 {
                             rows.push(ContactImpulse {
@@ -974,6 +1020,7 @@ impl Placed {
                     (Vector::ZERO, normal)
                 }
             };
+            let surface_velocity = velocity_at(arm);
             active
                 .entry((part_index, object.clone()))
                 .and_modify(|s| {
@@ -983,9 +1030,10 @@ impl Placed {
                         s.rank = rank;
                         s.arm = arm;
                         s.normal = normal;
+                        s.surface_velocity = surface_velocity;
                     }
                 })
-                .or_insert(StepSample { touching, impulse_ns: step_impulse, rank, arm, normal });
+                .or_insert(StepSample { touching, impulse_ns: step_impulse, rank, arm, normal, surface_velocity });
         }
         let ended: Vec<(usize, Object)> = self
             .open

@@ -536,7 +536,7 @@ fn obstacle_shape_validation_reports_paths() {
 #[test]
 fn open_ground_contact_survives_a_full_event_log() {
     let mut placed = Placed {
-        airflow: None, rotor_surfaces: None,
+        airflow: None, rotor_surfaces: None, movers: Vec::new(),
         objects: Vec::new(), part_ids: vec!["brick".into()], open: BTreeMap::new(),
         pending: BTreeMap::new(), last_kinetic_energy_j: 0.0,
         events: Vec::new(), dropped: 0,

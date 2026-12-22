@@ -231,9 +231,10 @@ fn exact_tip_strike_counts_passes_and_includes_mass_to_tip() {
     let mut damage = DamageState::new(weak_prop_damage_config(0), &["prop-1".into()], 1).unwrap();
     let prop = &mut damage.propellers[0];
     let contact = StepContact { part_index: 0, object: crate::environment::Object::Ground,
-        friction: 0.5, impulse_ns: 0.06, arm_body: Vector::Y * 0.15 };
+        friction: 0.5, impulse_ns: 0.06, arm_body: Vector::Y * 0.15, surface_velocity_world: Vector::ZERO };
     let sweep = RotorSweep { angle0: 0.0, angle1: 3.0 * PI, omega0: 450.0, omega1: 450.0,
-        axis: Vector::Z, spin: 1.0, hub: Vector::ZERO, com_velocity_body: Vector::ZERO, angular_velocity_body: Vector::ZERO };
+        axis: Vector::Z, spin: 1.0, hub: Vector::ZERO, world_to_body: Rotation::IDENTITY,
+        com_velocity_body: Vector::ZERO, angular_velocity_body: Vector::ZERO };
     let mut events = Vec::new();
     let (struck, impulse) = prop.strikes(sweep, &[contact], 0.0, &mut events);
     assert!(struck);
@@ -427,6 +428,48 @@ fn damage_on_without_contact_keeps_hash() {
         (f.hash_words(), s.state_hash_with(&f.hash_words()))
     };
     assert_eq!(run_prop_hover(true), run_prop_hover(false));
+}
+
+#[test]
+fn mover_strike_uses_relative_blade_velocity() {
+    let strike = |speed: Option<f64>| {
+        let (vehicle, propulsion) = single_prop_vehicle();
+        let mut scene = json!({"ground": null, "obstacles": []});
+        let mut pole = json!({"id": "pole", "type": "box", "halfExtents": [0.01, 0.05, 0.01],
+            "friction": 0.6, "restitution": 0});
+        // Roll the vehicle 90 degrees, so the pole approaches along world -Y (body +Z).
+        let start = [0.10, 0.054, 0.02];
+        if let Some(v) = speed {
+            pole["loop"] = json!(false);
+            pole["path"] = json!([
+                {"timeMs": 0, "positionM": start, "yawRad": 0},
+                {"timeMs": 1000, "positionM": [start[0], start[1] - v, start[2]], "yawRad": 0}
+            ]);
+            scene["movers"] = json!([pole]);
+        } else {
+            pole["center"] = json!(start);
+            pole["quaternion"] = json!([0, 0, 0, 1]);
+            scene["obstacles"] = json!([pole]);
+        }
+        let env = Environment::from_json(&scene).unwrap();
+        let config = SimConfig { gravity_mps2: 0., ..SimConfig::default() };
+        let mut sim = Simulation::with_environment(&vehicle, config, &env, [0.; 3]).unwrap();
+        let body = sim.vehicle_body();
+        sim.world_mut().bodies[body].set_rotation(rapier3d_f64::math::Rotation::from_rotation_x(FRAC_PI_2), true);
+        let mut flight = Flight::new(&vehicle, propulsion, None, None).unwrap();
+        flight.set_damage(weak_prop_damage_config(0)).unwrap();
+        flight.set_rotor_speeds(&[500.]).unwrap();
+        flight.step(&mut sim, &[0.5]);
+        flight.damage_events()[0].clone()
+    };
+    let fixed = strike(None);
+    assert_eq!(strike(Some(0.)), fixed);
+    let approaching = strike(Some(3.));
+    let tangent = approaching.detail["tipSpeedMps"] * approaching.detail["contactRM"] / 0.15;
+    // The pole velocity is perpendicular to the blade tangent.
+    let expected = tangent.hypot(3.);
+    let measured = approaching.detail["strikeSpeedMps"];
+    assert!((measured - expected).abs() < 1e-10, "measured {measured}, expected {expected}");
 }
 
 #[test]

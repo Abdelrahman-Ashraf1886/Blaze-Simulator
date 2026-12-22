@@ -1,0 +1,256 @@
+{
+  "schema": "blaze.scenarios/1",
+  "scenarios": [
+    {
+      "id": "static",
+      "description": "Parked coach",
+      "seed": 42,
+      "class": "static",
+      "start": [252.9458913, 275.1892599, 1.79],
+      "goal": [254.1819826, 277.2464614, 1.79],
+      "movers": [],
+      "weather": "clear",
+      "gnssOutageMs": null,
+      "expected": "completed"
+    },
+    {
+      "id": "bus",
+      "description": "Coach waits then reverses across the goal sightline and stops",
+      "seed": 42,
+      "class": "single-factor",
+      "start": [252.9458913, 275.1892599, 1.79],
+      "goal": [254.1819826, 277.2464614, 1.79],
+      "movers": [
+        {
+          "id": "coach",
+          "friction": 0.6,
+          "restitution": 0,
+          "loop": false,
+          "replaces": [
+            "alm-Coach_park-1206"
+          ],
+          "type": "box",
+          "halfExtents": [5.975, 1.25, 1.455],
+          "path": [
+            {
+              "timeMs": 0,
+              "positionM": [260.849859, 271.840037, 1.775],
+              "yawRad": -0.541052068
+            },
+            {
+              "timeMs": 500,
+              "positionM": [260.849859, 271.840037, 1.775],
+              "yawRad": -0.541052068
+            },
+            {
+              "timeMs": 5700,
+              "positionM": [249.7066841, 278.535532, 1.775],
+              "yawRad": -0.541052068
+            }
+          ]
+        }
+      ],
+      "weather": "clear",
+      "gnssOutageMs": null,
+      "expected": "safe-stop"
+    },
+    {
+      "id": "cross",
+      "description": "One pedestrian crosses once",
+      "seed": 42,
+      "class": "single-factor",
+      "start": [252.9458913, 275.1892599, 1.79],
+      "goal": [254.1819826, 277.2464614, 1.79],
+      "movers": [
+        {
+          "id": "walker",
+          "friction": 0.6,
+          "restitution": 0,
+          "loop": false,
+          "replaces": [],
+          "type": "cylinder",
+          "radius": 0.25,
+          "height": 1.8,
+          "path": [
+            {
+              "timeMs": 0,
+              "positionM": [250.992435, 277.7629749, 1.22],
+              "yawRad": -0.541052068
+            },
+            {
+              "timeMs": 6000,
+              "positionM": [255.449705, 275.0847769, 1.22],
+              "yawRad": -0.541052068
+            }
+          ]
+        }
+      ],
+      "weather": "clear",
+      "gnssOutageMs": null,
+      "expected": "safe-stop"
+    },
+    {
+      "id": "corner",
+      "description": "Walker emerges around the parked coach",
+      "seed": 42,
+      "class": "single-factor",
+      "start": [252.9458913, 275.1892599, 1.79],
+      "goal": [254.1819826, 277.2464614, 1.79],
+      "movers": [
+        {
+          "id": "corner",
+          "friction": 0.6,
+          "restitution": 0,
+          "loop": false,
+          "replaces": [],
+          "type": "cylinder",
+          "radius": 0.25,
+          "height": 1.8,
+          "path": [
+            {
+              "timeMs": 0,
+              "positionM": [257.3880834, 275.7866951, 1.22],
+              "yawRad": -0.541052068
+            },
+            {
+              "timeMs": 2000,
+              "positionM": [255.6737488, 276.8167712, 1.22],
+              "yawRad": -0.541052068
+            },
+            {
+              "timeMs": 4300,
+              "positionM": [253.5639369, 276.2178606, 1.22],
+              "yawRad": -0.541052068
+            },
+            {
+              "timeMs": 6500,
+              "positionM": [251.6781689, 277.3509444, 1.22],
+              "yawRad": -0.541052068
+            }
+          ]
+        }
+      ],
+      "weather": "clear",
+      "gnssOutageMs": null,
+      "expected": "safe-stop"
+    },
+    {
+      "id": "blocked",
+      "description": "Full width barrier",
+      "seed": 42,
+      "class": "single-factor",
+      "start": [252.9458913, 275.1892599, 1.79],
+      "goal": [254.1819826, 277.2464614, 1.79],
+      "movers": [
+        {
+          "id": "barrier",
+          "friction": 0.6,
+          "restitution": 0,
+          "loop": false,
+          "replaces": [],
+          "type": "box",
+          "halfExtents": [4, 0.15, 1.5],
+          "path": [
+            {
+              "timeMs": 0,
+              "positionM": [253.5639369, 276.2178606, 1.775],
+              "yawRad": -0.541052068
+            }
+          ]
+        }
+      ],
+      "weather": "clear",
+      "gnssOutageMs": null,
+      "expected": "safe-stop"
+    },
+    {
+      "id": "fog",
+      "description": "fog only",
+      "seed": 42,
+      "class": "single-factor",
+      "start": [252.9458913, 275.1892599, 1.79],
+      "goal": [254.1819826, 277.2464614, 1.79],
+      "movers": [],
+      "weather": "fog",
+      "gnssOutageMs": null,
+      "expected": "completed"
+    },
+    {
+      "id": "dust",
+      "description": "dust only",
+      "seed": 42,
+      "class": "single-factor",
+      "start": [252.9458913, 275.1892599, 1.79],
+      "goal": [254.1819826, 277.2464614, 1.79],
+      "movers": [],
+      "weather": "dust",
+      "gnssOutageMs": null,
+      "expected": "completed"
+    },
+    {
+      "id": "rain",
+      "description": "rain only",
+      "seed": 42,
+      "class": "single-factor",
+      "start": [252.9458913, 275.1892599, 1.79],
+      "goal": [254.1819826, 277.2464614, 1.79],
+      "movers": [],
+      "weather": "rain",
+      "gnssOutageMs": null,
+      "expected": "completed"
+    },
+    {
+      "id": "gnss",
+      "description": "Missing position fix",
+      "seed": 42,
+      "class": "single-factor",
+      "start": [252.9458913, 275.1892599, 1.79],
+      "goal": [254.1819826, 277.2464614, 1.79],
+      "movers": [],
+      "weather": "clear",
+      "gnssOutageMs": [
+        1800,
+        5000
+      ],
+      "expected": "protective-land"
+    },
+    {
+      "id": "combined",
+      "description": "Crossing in fog with lost position",
+      "seed": 42,
+      "class": "combined",
+      "start": [252.9458913, 275.1892599, 1.79],
+      "goal": [254.1819826, 277.2464614, 1.79],
+      "movers": [
+        {
+          "id": "walker",
+          "friction": 0.6,
+          "restitution": 0,
+          "loop": false,
+          "replaces": [],
+          "type": "cylinder",
+          "radius": 0.25,
+          "height": 1.8,
+          "path": [
+            {
+              "timeMs": 0,
+              "positionM": [250.992435, 277.7629749, 1.22],
+              "yawRad": -0.541052068
+            },
+            {
+              "timeMs": 6000,
+              "positionM": [255.449705, 275.0847769, 1.22],
+              "yawRad": -0.541052068
+            }
+          ]
+        }
+      ],
+      "weather": "fog",
+      "gnssOutageMs": [
+        1800,
+        5000
+      ],
+      "expected": "protective-land"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ def verify(folder, depth_reference=None):
         if metadata["sessionId"] != session or step <= last_step or abs(step / 1000 - time_s) > 1e-7:
             raise ValueError(f"{path.name}: invalid session or simulation timestamp")
         last_step = step
-        if metadata.get("worldId") not in {"warehouse", "forest", "city-street"}:
+        if metadata.get("worldId") not in {"warehouse", "forest", "city-street", "alamein", "project"}:
             raise ValueError(f"{path.name}: invalid world ID")
         lidar = metadata.get("lidar")
         if lidar is not None:

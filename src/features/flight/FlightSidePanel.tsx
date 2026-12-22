@@ -18,6 +18,8 @@ import { SensorNotice } from './sensors/SensorSection'
 
 const panelTabs = { setup: 'Setup', autopilot: 'Autopilot', recording: 'Recording', debug: 'Debug' } as const
 export type FlightPanelTab = keyof typeof panelTabs
+export const UnrealUnverifiedNote = () =>
+  <p role="status" className="text-fg-subtle">Unreal is showing an authored level. Its surfaces are not checked against the collision model.</p>
 export const isFlightPanelTab = (value: unknown): value is FlightPanelTab => typeof value === 'string' && Object.hasOwn(panelTabs, value)
 
 const autopilotSensorLabels = {
@@ -97,7 +99,7 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
         {alerts.startingSitl && <p role="status">Starting ArduCopter. The first launch downloads the Windows runtime.</p>}
         {alerts.sitlError && <p role="alert" className="whitespace-pre-wrap text-fault">{alerts.sitlError}</p>}
         {alerts.localUnrealError && <p role="alert" className="text-fault">{alerts.localUnrealError}</p>}
-        {alerts.unrealUnverified && <p role="status" className="text-fg-subtle">Unreal is showing an authored level. Its surfaces are not checked against the collision model.</p>}
+        {alerts.unrealUnverified && <UnrealUnverifiedNote />}
         {alerts.recordingError && <p role="alert" className="text-fault">Recording stopped: {alerts.recordingError}</p>}
         {alerts.exportError && <p role="alert" className="text-fault">{alerts.exportError}</p>}
         {alerts.tuningError ? <p role="alert" className="text-fault">Saved tuning: {alerts.tuningError}{' '}

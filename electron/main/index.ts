@@ -97,7 +97,8 @@ const localUnreal = new LocalUnrealView(join(app.getPath('userData'), 'unreal'))
 const bench = new FirmwareBench(engineBinaryPath, join(app.getPath('userData'), 'firmware-bench'))
 app.on('render-process-gone', () => void bench.stop())
 let launchingSitl = false
-const sitl = new WindowsSitl(join(app.getPath('userData'), 'sitl'), engineBinaryPath)
+const sitl = new WindowsSitl(join(app.getPath('userData'), 'sitl'), engineBinaryPath,
+  (projectId, listener) => (twinReceiver ??= startTwinReceiver()).watch(projectId, listener))
 
 if (autopilotArg >= 0) {
   const simulation = spawn(engineBinaryPath(), process.argv.slice(autopilotArg), { stdio: 'inherit' })

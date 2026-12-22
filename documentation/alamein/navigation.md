@@ -10,6 +10,7 @@ declared pose. There is no VIO, ROS or flight controller here, and nothing has f
 | `occupancy.py` | 0.10 m voxel map: unknown, free, occupied. `H` frees up to the hit, `N` frees to range, `U` and `C` add nothing |
 | `planner.py` | A* for a cylinder envelope with margins, then a jerk-limited path that ends at rest and is rechecked. Unknown is blocked. Braking and replan |
 | `motion.py` | Offline A12.7 surface tracking, time-aligned conflict checks and known-free retreat |
+| `evade.py` | Sensor-based escape candidates and rolling clearance checks |
 | `guard.py` | Returns `proceed`, `slow`, `stop-hold` or `land-without-position` with a reason. A bad position never gives `stop-hold` |
 | `clearance.py` | Separate judge on the true colliders, with a proven lower bound between samples |
 | `study.py` | Records engine scans and writes `report.json` and `report.csv` |
@@ -108,3 +109,60 @@ guarantee. Sparse or merged returns, motion along a long face, sudden path chang
 objects outside the height band and occlusion can defeat the estimator. A hidden side
 can extend beyond the allowance. The rapid starts and stops in the library can exceed
 the assumed acceleration. No track substitutes for the voxel check.
+
+## Evasion in declared-pose replay
+
+The optional `evade` policy uses the same tracker and voxel scores. At the end of a
+sweep it starts from the position, velocity and acceleration already committed.
+A rolling 2.5 s check screens the route and the stop available after one more sweep.
+If braking alone is threatened, it compares the brake with left and right shifts,
+vertical changes and reversals. It also checks for danger while stopped or braking.
+The direction reference is the horizontal start-to-goal vector.
+
+Velocity transitions ramp acceleration up and down with constant jerk. Once the
+current acceleration has unwound, each transition follows a straight segment in
+velocity space between two speeds within the limit. This bounds the vector speed
+even in a turn. The final transition ends at zero velocity and acceleration.
+The planner checks the swept cylinder with its full tilt, latency, position and
+sampling allowances. The 1.2 to 2.6 m centre bounds also apply at vertical extrema.
+The existing declared route tube remains a prior. Outside it every needed voxel
+must have been carved free by the sensor. An unknown or occupied voxel rejects a move.
+
+The score is the minimum predicted gap over all tracks and a common horizon covering
+the longest option and at least 2.5 s. Early arrivals stay at their endpoints.
+While vertical intervals overlap, the score uses horizontal separation. Vertical
+clearance counts only beyond a visible edge padded by a beam spacing, the unseen
+allowance, the planning half-height and intersample travel. An edge clipped by the
+scan stays unbounded. This assumes level obstacle motion. Occlusion and missing
+beams can still give misleading heights.
+
+A conservative conflict can brake the drone. A displacement additionally requires
+the estimated surface to enter the inflated stopping footprint within 4.5 s under
+constant velocity. For distant conflicts at least three distinct track observations
+must support entry. The estimate is checked against the mean of up to five recent
+velocities for distant or uncertain conflicts. The controller can act earlier if
+entry is within one shift (1.5 s) or a descent and shift (3 s for traffic travelling
+along the route). These time budgets are heuristics. An erroneous urgent track can
+still trigger a move.
+
+For an approaching track aligned with the route, the drone can descend inside
+checked space to observe the exit. It moves forward for a threat from behind.
+The next scan must support the full swept escape before it starts. The controller
+remembers the intended side and evaluates longer straight and diagonal exits.
+A positive conservative score has priority. With a side selected and no certified
+escape, the fallback ranks the minimum time-aligned constant-velocity gap, capped
+at zero, plus 5% of the conservative score. Reversing sides costs 0.25 m in that
+ranking. This keeps distant uncertainty from dominating the choice. The log always
+reports the full conservative gap, including when every forecast fails.
+
+If new returns enter the current envelope and the brake also fails the map check,
+the drone can continue its already checked exit when no additional new voxel
+outside the current footprint intersects it. The log records this exception.
+It does not authorize a new move through a blocked cell. If no candidate passes
+the map check the controller requests braking with `mapped=false`. Position loss
+always takes priority and latches protective landing.
+
+Restart requires three clear scans acquired at rest, a map-checked plan and a
+clear rolling forecast. The same 7 s deadline applies to moves and restarts.
+These checks provide neither a future free-space guarantee nor a proof that
+the finite candidate list contains every possible escape.

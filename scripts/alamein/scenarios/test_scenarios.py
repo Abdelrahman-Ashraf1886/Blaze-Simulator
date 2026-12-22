@@ -174,3 +174,38 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(landed["outcome"], "protective-land")
         self.assertTrue(all(row["mode"] == "land" for row in landed["log"] if row["ms"] >= 1000))
         self.assertEqual(trial(-.1)["outcome"], "collision")
+
+    def test_evade_static_weather_and_position_priority(self):
+        case = dict(id="test", start=[0,0,1.79], goal=[0,.3,1.79], seed=42,
+                    weather="clear", gnssOutageMs=None)
+        def trial(distance, moving):
+            def read(pos, ms):
+                # A wall perpendicular to x. Sweep headings are fixed in the map.
+                x = max(.9, 1.7 - (.001*ms if moving else 0.))
+                angles = [i*.025 for i in range(-6, 7)]
+                return dict(sweep(), status="H"*len(angles), column_offset_us=[0]*len(angles),
+                            azimuths_rad=angles, ranges_m=[x/math.cos(a) for a in angles])
+            return run.replay(case, read, lambda *args: dict(sampled_m=distance, lower_bound_m=distance),
+                              policy="evade")
+
+        for weather in ("clear", "fog", "dust", "rain"):
+            case["weather"] = weather
+            result = trial(1., False)
+            self.assertEqual(result["outcome"], "completed")
+            self.assertFalse(any("choice" in row for row in result["log"]))
+        case.update(weather="clear", gnssOutageMs=[300, 500])
+        first = trial(1., True)
+        self.assertEqual(first["events"]["evasion"], 200)
+        self.assertEqual(first["outcome"], "protective-land")
+        self.assertTrue(all(row["mode"] == "land" and "choice" not in row
+                            for row in first["log"] if row["ms"] >= 300))
+        case.update(movers=[walker()], expected="collision", id="irrelevant")
+        second = trial(2., True)
+        for row in first["log"] + second["log"]:
+            row.pop("clearance")
+        self.assertEqual(first["log"], second["log"])
+        case["gnssOutageMs"] = [200, 500]
+        lost = trial(1., True)
+        self.assertTrue(lost["log"][1]["tracks"])
+        self.assertNotIn("evasion", lost["events"])
+        self.assertTrue(all(row["mode"] == "land" for row in lost["log"][1:]))

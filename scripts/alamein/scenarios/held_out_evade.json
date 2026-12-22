@@ -1,0 +1,686 @@
+[
+  {
+    "id": "overtake",
+    "seed": 42,
+    "description": "Person walks up from behind along the route",
+    "class": "single-factor",
+    "movers": [
+      {
+        "id": "overtake",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              251.357919,
+              272.64351,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 6500,
+            "positionM": [
+              254.636871,
+              277.906443,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "safe-stop"
+  },
+  {
+    "id": "headon",
+    "seed": 42,
+    "description": "Slow person walks towards the drone, slightly to one side",
+    "class": "single-factor",
+    "movers": [
+      {
+        "id": "headon",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              255.057916,
+              279.286741,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 9000,
+            "positionM": [
+              252.001901,
+              274.006517,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "safe-stop"
+  },
+  {
+    "id": "parallel",
+    "seed": 42,
+    "description": "Person walks alongside and never enters the route",
+    "class": "single-factor",
+    "movers": [
+      {
+        "id": "parallel",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              250.887583,
+              274.676066,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 6000,
+            "positionM": [
+              253.720293,
+              279.390486,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "completed"
+  },
+  {
+    "id": "lowcart",
+    "seed": 42,
+    "description": "Low cart passes well under the drone",
+    "class": "single-factor",
+    "movers": [
+      {
+        "id": "lowcart",
+        "type": "box",
+        "halfExtents": [
+          0.5,
+          0.35,
+          0.3
+        ],
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              251.849602,
+              277.247937,
+              0.62
+            ],
+            "yawRad": 1.029744
+          },
+          {
+            "timeMs": 4000,
+            "positionM": [
+              255.278272,
+              275.187785,
+              0.62
+            ],
+            "yawRad": 1.029744
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "completed"
+  },
+  {
+    "id": "blocker",
+    "seed": 42,
+    "description": "Person walks onto the route and stays",
+    "class": "single-factor",
+    "movers": [
+      {
+        "id": "blocker",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              251.884184,
+              277.693811,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 3000,
+            "positionM": [
+              253.666945,
+              276.389294,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "safe-stop"
+  },
+  {
+    "id": "followfirst",
+    "seed": 42,
+    "description": "First of the two crossings alone",
+    "class": "single-factor",
+    "movers": [
+      {
+        "id": "first",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              252.106753,
+              277.093425,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 4000,
+            "positionM": [
+              255.278272,
+              275.187785,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "replanned-and-completed"
+  },
+  {
+    "id": "followsecond",
+    "seed": 42,
+    "description": "Second of the two crossings alone",
+    "class": "single-factor",
+    "movers": [
+      {
+        "id": "second",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              251.95261,
+              277.41937,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 2200,
+            "positionM": [
+              251.95261,
+              277.41937,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 6200,
+            "positionM": [
+              255.381279,
+              275.359218,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "replanned-and-completed"
+  },
+  {
+    "id": "follow",
+    "seed": 42,
+    "description": "Two people cross one after the other",
+    "class": "combined",
+    "movers": [
+      {
+        "id": "first",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              252.106753,
+              277.093425,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 4000,
+            "positionM": [
+              255.278272,
+              275.187785,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      },
+      {
+        "id": "second",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              251.95261,
+              277.41937,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 2200,
+            "positionM": [
+              251.95261,
+              277.41937,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 6200,
+            "positionM": [
+              255.381279,
+              275.359218,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "replanned-and-completed"
+  },
+  {
+    "id": "turning",
+    "seed": 42,
+    "description": "Cart turns towards the drone while crossing",
+    "class": "single-factor",
+    "movers": [
+      {
+        "id": "turning",
+        "type": "box",
+        "halfExtents": [
+          0.6,
+          0.35,
+          0.95
+        ],
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              252.381931,
+              278.328041,
+              1.25
+            ],
+            "yawRad": -0.540256
+          },
+          {
+            "timeMs": 2500,
+            "positionM": [
+              253.547384,
+              277.161114,
+              1.25
+            ],
+            "yawRad": -0.870256
+          },
+          {
+            "timeMs": 5000,
+            "positionM": [
+              253.872222,
+              275.565971,
+              1.25
+            ],
+            "yawRad": -1.570256
+          },
+          {
+            "timeMs": 7500,
+            "positionM": [
+              253.133509,
+              273.559904,
+              1.25
+            ],
+            "yawRad": -1.970256
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "safe-stop"
+  },
+  {
+    "id": "jogger",
+    "seed": 42,
+    "description": "Fast crossing, already moving when first seen",
+    "class": "single-factor",
+    "movers": [
+      {
+        "id": "jogger",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              252.278924,
+              278.156608,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 2600,
+            "positionM": [
+              255.054965,
+              274.62198,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "safe-stop"
+  },
+  {
+    "id": "stroll",
+    "seed": 42,
+    "description": "Ordinary diagonal crossing",
+    "class": "single-factor",
+    "movers": [
+      {
+        "id": "stroll",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              252.004114,
+              277.505087,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 5000,
+            "positionM": [
+              255.226768,
+              275.102068,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "clear",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "replanned-and-completed"
+  },
+  {
+    "id": "strollfog",
+    "seed": 42,
+    "description": "The same crossing in fog",
+    "class": "combined",
+    "movers": [
+      {
+        "id": "stroll",
+        "type": "cylinder",
+        "radius": 0.24,
+        "height": 1.9,
+        "friction": 0.6,
+        "restitution": 0,
+        "loop": false,
+        "replaces": [],
+        "path": [
+          {
+            "timeMs": 0,
+            "positionM": [
+              252.004114,
+              277.505087,
+              1.25
+            ],
+            "yawRad": 0.0
+          },
+          {
+            "timeMs": 5000,
+            "positionM": [
+              255.226768,
+              275.102068,
+              1.25
+            ],
+            "yawRad": 0.0
+          }
+        ]
+      }
+    ],
+    "weather": "fog",
+    "gnssOutageMs": null,
+    "start": [
+      252.9458913,
+      275.1892599,
+      1.79
+    ],
+    "goal": [
+      254.1819826,
+      277.2464614,
+      1.79
+    ],
+    "expected": "replanned-and-completed"
+  }
+]

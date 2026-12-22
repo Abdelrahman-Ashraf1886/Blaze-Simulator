@@ -40,6 +40,7 @@ type SidePanelProps = {
     id?: TwinWorldId; locked: boolean; onChange: (value: string) => void
     localAir: boolean; setLocalAir: (value: boolean) => void
     gustSeed?: number; setGustSeed: (value?: number) => void
+    movingActors: boolean; setMovingActors: (value: boolean) => void
   }
   thrustFactor?: string
   bench: ComponentProps<typeof FirmwarePanel>
@@ -145,6 +146,10 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
             </div>
             {world.id && <p>{TWIN_WORLDS[world.id].description}</p>}
             {world.id === 'alamein' && <fieldset disabled={world.locked} className="min-w-0 space-y-1">
+              <Checkbox checked={world.movingActors} onChange={(e) => world.setMovingActors(e.currentTarget.checked)}>
+                Moving bus and people
+              </Checkbox>
+              {world.movingActors && <p>Open World overview to see them all. Built-in 3D view only, so local Unreal stays closed. SITL flights leave them out.</p>}
               <Checkbox checked={world.localAir} onChange={(e) => world.setLocalAir(e.currentTarget.checked)}>
                 Local airflow (experimental)
               </Checkbox>

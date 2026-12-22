@@ -9,7 +9,7 @@ import type { FlightFrame, FlightMode } from './frame'
 import { mapPx4Sticks, mapSticks } from './sticks'
 import { useDocumentTitle } from '@/lib/use-document-title'
 
-type FlightViewProps = Pick<ComponentProps<typeof FlightViewport>, 'projectId' | 'worldId'> & {
+type FlightViewProps = Pick<ComponentProps<typeof FlightViewport>, 'projectId' | 'worldId' | 'movers'> & {
   doc: AssemblyDocument
   geo: FrameGeometry
   projectName: string
@@ -40,7 +40,7 @@ function StickPreview({ mode, pressed, heldHeading }: Pick<FlightViewProps, 'mod
   </div>
 }
 
-export function FlightView({ doc, geo, projectId, projectName, worldId, frame, idle, running, device, mode, pressed, heldHeading,
+export function FlightView({ doc, geo, projectId, projectName, worldId, movers, frame, idle, running, device, mode, pressed, heldHeading,
   unrealOpen, unrealPreview, region, onBlur, onKeyDown, onKeyUp }: FlightViewProps) {
   useDocumentTitle(`${projectName} · Flight Simulator`)
   const status = <FlightModeStatus frame={frame} />
@@ -72,7 +72,7 @@ export function FlightView({ doc, geo, projectId, projectName, worldId, frame, i
         {help}
       </div>
       {sticks}
-    </> : <FlightViewport doc={doc} geo={geo} projectId={projectId} worldId={worldId}
+    </> : <FlightViewport doc={doc} geo={geo} projectId={projectId} worldId={worldId} movers={movers}
       frame={!running && frame.timeS === 0 ? idle : frame} running={running} liveOverlay={{ title, status, help, sticks }} />}
   </div>
 }

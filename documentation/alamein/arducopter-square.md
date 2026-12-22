@@ -72,6 +72,23 @@ The runner degrades reported accuracy at boot time 58 s and reduces satellite co
 
 The horizontal difference between the estimated and simulated positions peaked at 8.05 m during loss. GPS returned at 79.285 s, shortly before inferred contact at 79.651 s. The vehicle was 10.1039 m from launch at contact and 10.2891 m away after settling. The scorer identifies contact by the fall in downward speed through 0.20 m/s within 3 mm of resting height. Using a 3 cm altitude crossing alone gave an earlier, smaller offset. The fault test establishes a protective mode change. It provides no guarantee of obstacle clearance or landing accuracy.
 
+#### Where the drift comes from
+
+![Tilt error and distance from the hover point after GPS loss](evidence/P07/gps/drift-cause.png)
+
+The likely source is a gyro drift that ArduPilot SITL adds by default, `SIM_DRIFT_SPEED=0.05` degrees per second per minute. The logged gyro on the ground rises at 0.0505. The estimator lags behind this drift. Its tilt error was 0.27 degrees when GPS was lost and 0.76 degrees at 79 s. The controller levels the estimated attitude, so the real vehicle stays slightly tilted and speeds up sideways.
+
+| Moment | Time | Distance from the hover point |
+|---|---:|---:|
+| GPS lost | 61.3 s | 0.04 m |
+| Landing mode starts | 69.0 s | 1.10 m |
+| Descent starts | 73.5 s | 3.38 m |
+| Just before contact | 78.9 s | 9.04 m |
+
+About 88% of the drift builds up after landing mode starts. It includes a wait of about 4.5 s before the descent. A second source of horizontal velocity, such as optical flow or VIO, would limit it. An earlier failsafe or a shorter descent would reduce it. This is a log analysis. Confirm the cause by repeating the flight with `SIM_DRIFT_SPEED=0`.
+
+Repeat with `python scripts/alamein/benchmarks/gps_drift.py`.
+
 [GPS trace](evidence/P07/gps/trace.csv) · [DataFlash](evidence/P07/gps/flight.BIN.xz) · [Parameter acknowledgements and events](evidence/P07/gps/run.json)
 
 ### Compass disturbance

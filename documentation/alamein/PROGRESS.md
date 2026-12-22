@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 22
+# New Alamein · Research checkpoint 23
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -14,6 +14,20 @@
 8. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
+
+## Checkpoint 23 · Moving bus in the app, GPS drift and a ten-minute run
+
+The Flight page can now show [a moving bus and two walkers](movers.md#flight-page) in the Alamein world. They act on the drone through the engine. Recording replay does not draw them yet.
+
+![The bus and walkers at about 5 s and 9 s of one flight](evidence/P14-flight-movers.png)
+
+The P07 logs point to a likely cause for the [GPS-loss landing drift](arducopter-square.md#where-the-drift-comes-from), a gyro drift that SITL adds by default. A repeat flight with that setting at zero is still needed.
+
+![Tilt error and distance from the hover point after GPS loss](evidence/P07/gps/drift-cause.png)
+
+The headless engine completed [ten simulated minutes](release-matrix.md#ten-simulated-minutes) with the 16-channel LiDAR and no memory growth. T15.2 also needs real-time pacing and cameras, so it stays open.
+
+![Memory and speed over ten simulated minutes](evidence/P15-ten-minutes.png)
 
 ## Checkpoint 22 · Predicting moving obstacles
 
@@ -134,15 +148,15 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P04 | [Core T04.1–T04.4](airflow.md) in the engine, desktop sidecar and live flight session. | Field off by default. A04.4, A04.5 and T04.5 require additional data. Wind shelter currently covers Engineering only. |
 | P05 | [T05.1–T05.5 at sensor output](sensors.md). Five device profiles, shared events, loopback MAVLink and ROS field mappings. | Opt in through the external model. Validate inside PX4 and ArduPilot, run ROS 2 with TF and simulation clock, fit physical logs. |
 | P06 | [PX4 reference](px4-square.md), [bench and auxiliary sensors](firmware-support.md), native host builds and ESP-IDF compilation. | Physical HITL, active native control, independent firmware qualification. |
-| P07 | [ArduCopter GPS and external navigation](arducopter-square.md), faults, timeout and restart on Linux. | Investigate GPS-loss landing drift. Additional operating systems and physical boards remain unverified. |
+| P07 | [ArduCopter GPS and external navigation](arducopter-square.md), faults, timeout and restart on Linux. | Confirm the likely cause of the GPS-loss landing drift with `SIM_DRIFT_SPEED=0`. Additional operating systems and physical boards remain unverified. |
 | P08 | [Flight split, clock audit, paired metrics, replay and sensitivity](sim-to-real.md). [PCB imports, Blender assembly and DC checks](board-power.md). | Matched aircraft and board measurements for T08.1–5 and T08.8. Complex copper and switching remain outside the DC model. |
 | P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415. [Offline manifest, migration table and flight export checks](../../scripts/alamein/unreal/README.md). Stable runtime IDs. [Version and world negotiation](../../unreal-renderer/PROTOCOL.md) tested outside Unreal. | Compile the viewer client in Unreal 5.6 and run it against the desktop and SITL. Register the authored meshes. Import, cook and launch the level. Measure seven camera registrations and latency. |
 | P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
 | P10 | [Scanning LiDAR](lidar.md) without a renderer, PointCloud2 conversion, `/clock` and the LiDAR transform. Ideal stereo calibration and pair check. | Render stereo, depth and labels in Unreal. Run the bridge on a live ROS 2 graph with rosbag2. Add camera noise, moving targets and the 1,800-pair test. |
 | P12 | [Offline occupancy map, planner, command guard and clearance judge](navigation.md) on recorded LiDAR with declared poses. | Estimate pose with VIO and SLAM, connect ROS 2 and the autopilot, then run T12.1 to T12.7 in flight. |
 | P13 | [Building register](../../scripts/alamein/world/register.json) with 28 IDs, and a check that every V8 collider zone is registered once. | Get the V8 kit and site files. Confirm building uses, heights and photos. S4 and Y have no collision shape. |
-| P14 | [Timed moving obstacles](movers.md) in the engine, a [repeatable scenario library](scenarios.md) and LiDAR motion prediction. | Move out of the way when stopping is not enough, so T14.2 and T14.5 can pass. Show the same IDs in Unreal, then test lighting, images and vehicle response. |
-| P15 | [Headless speed and memory](release-matrix.md) on one Windows PC. | Measure viewer frame rate, stereo, a 10 min run, Linux and a clean install. P16 and P17 remain optional. |
+| P14 | [Timed moving obstacles](movers.md) in the engine and on the Flight page, a [repeatable scenario library](scenarios.md) and LiDAR motion prediction. | Move out of the way when stopping is not enough, so T14.2 and T14.5 can pass. Draw movers in recording replay. Show the same IDs in Unreal, then test lighting, images and vehicle response. |
+| P15 | [Headless speed and memory](release-matrix.md) on one Windows PC, including ten simulated minutes. | Measure viewer frame rate, stereo, a paced 10 min run with cameras, Linux and a clean install. P16 and P17 remain optional. |
 
 ### P00 · Repeated flight and command gap
 
@@ -267,5 +281,5 @@ python3 -B scripts/alamein/benchmarks/contact_cost.py --out ../contacts
 
 1. P06 · Revisit calibrated receiver dynamics. The [external position trials](px4-square.md#offboard-position-comparison) passed on the synthetic reference with 3D RMSE of 0.158 m for PID, 0.138 m for SMC and 0.153 m for ST-SMC. Repeat across multiple seeds before generalizing.
 2. P06 A06.8–11 and A06.13 · Qualify active native adapters, board builds and isolated links independently.
-3. P07 follow-up · Isolate the source of horizontal drift in GPS-denied LAND before relying on landing precision.
+3. P07 follow-up · Repeat GPS-denied LAND with `SIM_DRIFT_SPEED=0` to confirm the source of horizontal drift before relying on landing precision.
 4. Keep P00 and P01 platform hashes, sensor clients, camera timing and closed-loop tests open. Diagnose off-rate landing behaviour before broadening the profile.

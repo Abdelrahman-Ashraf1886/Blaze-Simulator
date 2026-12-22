@@ -54,6 +54,14 @@ The fixed rotor index still handles static obstacles separately.
 in scene order at the current step. At a waypoint, velocity follows the outgoing segment.
 This API is for evaluation. Sensor and viewer packets carry no extra fields.
 
+## Flight page
+
+In the AAST New Alamein world, **Setup → Moving bus and people** adds one bus and two walkers. It is off by default. The preset is in `src/domain/movers.ts`. The app draws each mover at the simulation time of the displayed frame, so pause and reset stay in step.
+
+Open **World overview** to see them all. The switch applies to flights on the built-in engine. SITL flights leave the movers out, and local Unreal stays closed while the switch is on. Recording replay does not draw them yet and shows the bus parked, so a hit on a moving bus looks like a hit on nothing in a replay.
+
+![The bus and walkers at about 5 s and 9 s of one flight](evidence/P14-flight-movers.png)
+
 ## Checks
 
 Fifteen mover tests cover validation, paths, replacement, rotor loads, wind,

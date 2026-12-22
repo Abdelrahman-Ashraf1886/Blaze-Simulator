@@ -7,6 +7,7 @@ import { thrustFactorReadout } from '@/domain/thrust-curve'
 import { readFlightDeviceButtons, readInputCalibration, readPref, readRecordRuns, writeFlightDeviceButtons, writePref, writeRecordRuns } from '@/lib/prefs'
 import { runChecks } from '@/domain/checks'
 import { lowestPoint } from '@/domain/collisions'
+import { flightMovers, withMovers } from '@/domain/movers'
 import { terrainHeightAt } from '@/domain/terrain'
 import { isTwinWorldId, TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { getApi } from '@/services/api'
@@ -102,6 +103,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   })
   const [localAir, setLocalAir] = useState(false)
   const [gustSeed, setGustSeed] = useState<number>()
+  const [movingActors, setMovingActors] = useState(false)
+  const movers = flightMovers(worldId, movingActors)
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
   const localUnrealAvailable = windowsSitlAvailable
@@ -298,7 +301,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     liveTelemetry.reset()
     const damage = damageForFlight(doc, geo, components, assets)
     const next = new EngineFlightSource(getApi().engine, {
-      ...gate.input, ...tuning.session,
+      ...withMovers(gate.input, movers), ...tuning.session,
       ...(damage === undefined ? {} : { damage }),
       ...(recordRuns ? { recording: { projectId: project.id, title: 'Flight Simulator' } } : {}),
     }, {
@@ -421,7 +424,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const reason = endReason(frame.ended)
   const openUnreal = useEffectEvent(() => externalActions().openLocalUnreal())
   const showUnreal = !benchActive && localUnrealAvailable && gate.ok && payload.ok && Boolean(aircraftMesh)
-    && !startingSitl && !managedSitl && !externalSession
+    && !startingSitl && !managedSitl && !externalSession && !movers
   useEffect(() => {
     if (!showUnreal) return
     let active = true
@@ -496,7 +499,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
           onHeight: (height) => { liveTakeoffHeight.current = height; setTakeoffHeight(height) },
           onCommand: (next) => runDeviceControls.current?.command(next) }} />}
       <div className="flex min-h-0 flex-1 flex-col overflow-auto @min-[800px]:flex-row">
-        <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} frame={frame} idle={idle}
+        <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} movers={movers} frame={frame} idle={idle}
           running={running} mode={mode} device={device !== null} pressed={pressed} heldHeading={heldHeading}
           unrealOpen={localUnrealOpen || openingLocalUnreal} unrealPreview={unrealPreview} region={sticksRegion} onBlur={clearKeys}
           onKeyDown={(event) => {
@@ -516,7 +519,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             sensorSources: sources, sensorMountOf: (partId) =>
               // Match the pose relative to the airframe origin used in mass-input.ts.
               new Vector3().setFromMatrixPosition(worldMatrix(doc, geo, partId)).toArray() }}
-          world={{ id: worldId, locked: benchActive || running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed, onChange: (value) => {
+          world={{ id: worldId, locked: benchActive || running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed,
+            movingActors, setMovingActors: (value) => { setMovingActors(value); setFrame(idle) }, onChange: (value) => {
             const next = isTwinWorldId(value) ? value : undefined
             writePref(worldPref, next ?? null)
             setWorldId(next)

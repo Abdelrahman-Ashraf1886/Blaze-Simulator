@@ -133,7 +133,16 @@ const terrain = z.strictObject({
   }
 })
 
-/** World Z-up ground plane, terrain or free space, with fixed obstacles.
+/** Timed movers (engine-core `environment/movers.rs`); the engine checks paths, speed and ids. */
+const mover = {
+  id: z.string().min(1),
+  ...SurfaceSchema,
+  replaces: z.array(z.string()).optional(),
+  loop: z.boolean(),
+  path: z.array(z.strictObject({ timeMs: num.int().min(0), positionM: vec3, yawRad: num })).min(1).max(1024),
+}
+
+/** World Z-up ground plane, terrain or free space, with fixed obstacles and timed movers.
  * Obstacle dimensions and hull points are local metres. Cylinders use local +Z. */
 export const EnvironmentSchema = z.strictObject({
   airflow: z.strictObject({
@@ -147,6 +156,10 @@ export const EnvironmentSchema = z.strictObject({
     z.strictObject({ ...obstacle, type: z.literal('cylinder'), radius: positive, height: positive }),
     z.strictObject({ ...obstacle, type: z.literal('hull'), points: z.array(vec3).min(4) }),
   ])),
+  movers: z.array(z.union([
+    z.strictObject({ ...mover, type: z.literal('box'), halfExtents: z.tuple([positive, positive, positive]) }),
+    z.strictObject({ ...mover, type: z.literal('cylinder'), radius: positive, height: positive }),
+  ])).max(64).optional(),
 }).superRefine(({ ground, terrain, obstacles }, ctx) => {
   if (terrain != null && ground != null) {
     ctx.addIssue({ code: 'custom', path: ['terrain'], message: 'cannot be supplied with a ground plane' })

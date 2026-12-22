@@ -12,7 +12,8 @@ import { mountFrames, shapeExtent, subtreeIds, worldMatrix, type AssetBounds } f
 import { useAssets } from '../workshop/asset-store'
 import { EnvironmentMeshes } from '../workshop/environment/EnvironmentMeshes'
 import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
-import { TwinWorldScene } from './TwinWorldScene'
+import { MovingActors, TwinWorldScene } from './TwinWorldScene'
+import type { SimMover } from '@/domain/movers'
 import { useComponentIndex } from '../workshop/component-index'
 import { linkedComponent, type ComponentIndex } from '../workshop/links'
 import { catalogModelFor, catalogScaleX } from '@/three/catalog'
@@ -357,7 +358,7 @@ function WindArrow({ frame, lengthM, labels }: { frame: FlightFrame; lengthM: nu
   </group>
 }
 
-type ViewportProps = { frame: FlightFrame; running?: boolean; twinTrail?: Vec3[]; worldId?: TwinWorldId } & (
+type ViewportProps = { frame: FlightFrame; running?: boolean; twinTrail?: Vec3[]; worldId?: TwinWorldId; movers?: SimMover[] } & (
   | { doc: AssemblyDocument; geo: FrameGeometry; projectId?: string; replay?: never; liveOverlay?: LiveOverlay }
   | { doc?: never; geo?: never; projectId?: never; replay: { model: ReactNode; environment: ReactNode; follow: CameraSettings }; liveOverlay?: never }
 )
@@ -365,7 +366,7 @@ type ViewportProps = { frame: FlightFrame; running?: boolean; twinTrail?: Vec3[]
 type LiveOverlay = { title: ReactNode; status: ReactNode; help: ReactNode; sticks: ReactNode }
 export const propellerBlurHint = `Propeller motion blur: translucent discs at ≥${ROTOR_BLUR_THRESHOLD_RADPS.toFixed(1)} rad/s (900 rpm), or sooner at the display’s blade-sampling limit.`
 
-export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail, worldId, liveOverlay }: ViewportProps) {
+export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail, worldId, movers, liveOverlay }: ViewportProps) {
   const pose = frameToPose(frame)
   const damageState = useMemo(() => viewportDamageState(frame.damage, frame.detached), [frame.damage, frame.detached])
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
@@ -445,7 +446,8 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
           </>}
           <CameraRig frame={frame} mode={activeMode} running={running} follow={showOverview ? worldOverview : follow} exterior={settings}
             drag={pointerMode ? drag[pointerMode] ?? initialDrag : initialDrag} mount={mount} />
-          {replay ? replay.environment : worldId ? <TwinWorldScene worldId={worldId} /> : <EnvironmentMeshes environment={doc?.environment} />}
+          {replay ? replay.environment : worldId ? <TwinWorldScene worldId={worldId} movers={movers} /> : <EnvironmentMeshes environment={doc?.environment} />}
+          {movers && <MovingActors movers={movers} timeS={frame.timeS} />}
           {twinTrail && twinTrail.length > 1 && <Line points={twinTrail} color="#65c9ff" lineWidth={1.5} />}
           <group position={pose.position} quaternion={pose.quaternion}>
             {!world && activeMode !== 'FPV' && <Line points={frontPoints} color="#e0605a" lineWidth={2} />}

@@ -15,11 +15,17 @@ Motors are idle throughout all runs; this benchmark is not a flight.
 | scan16 | 3.230 | 47.5 | 3.15x | 3598 | 100 | 12805.7 | 38.97 | 11.3 |
 | empty | 0.244 | 24.9 | 46.18x | 3598 | 0 | 791.3 | n/a | 7.1 |
 
+## Ten simulated minutes
+
+One continuous run of the 16-channel case covered 600 s and 6,000 scans. Working memory stayed between 10.61 and 11.21 MiB and private memory ended at 5.18 MiB, so there was no growth. The run averaged 2.60 times real time while other jobs used the PC. It ran as fast as it could, so it is not the paced T15.2 test with cameras.
+
+![Memory and speed over ten simulated minutes](evidence/P15-ten-minutes.png)
+
 ## Not measured here
 
 - viewer frame rate
 - stereo images
-- 10-minute real-time run
+- paced 10-minute run with cameras (T15.2)
 - Linux
 - clean install
 

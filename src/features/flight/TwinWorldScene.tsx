@@ -1,9 +1,27 @@
 import { memo } from 'react'
 import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 
+import { moverPose, type SimMover } from '@/domain/movers'
+
 import { TerrainMesh } from '../workshop/environment/EnvironmentMeshes'
 
-export const TwinWorldScene = memo(function TwinWorldScene({ worldId }: { worldId: TwinWorldId }) {
+/** Movers at the displayed frame's simulation time, so pause and reset stay in step. */
+export function MovingActors({ movers, timeS }: { movers: SimMover[]; timeS: number }) {
+  return movers.map((mover) => {
+    const { positionM, yawRad } = moverPose(mover, timeS * 1000)
+    return <group key={mover.id} position={positionM} rotation-z={yawRad}>
+      {mover.type === 'box' ? <mesh>
+        <boxGeometry args={[mover.halfExtents[0] * 2, mover.halfExtents[1] * 2, mover.halfExtents[2] * 2]} />
+        <meshStandardMaterial color="#256481" roughness={0.85} />
+      </mesh> : <mesh rotation-x={Math.PI / 2}>
+        <cylinderGeometry args={[mover.radius, mover.radius, mover.height, 16]} />
+        <meshStandardMaterial color="#6f7479" roughness={0.85} />
+      </mesh>}
+    </group>
+  })
+}
+
+export const TwinWorldScene = memo(function TwinWorldScene({ worldId, movers }: { worldId: TwinWorldId; movers?: SimMover[] }) {
   const world = TWIN_WORLDS[worldId]
   return <>
     {world.terrain ? <TerrainMesh grid={world.terrain.grid} color={world.groundColor} /> : <mesh position-z={-0.004}>
@@ -16,6 +34,7 @@ export const TwinWorldScene = memo(function TwinWorldScene({ worldId }: { worldI
         polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-4} />
     </mesh>)}
     {world.props.map(({ obstacle, kind, center, color, size }) => {
+      if (movers?.some((mover) => mover.replaces?.includes(obstacle.id))) return null
       const [width, depth, height] = size
       const round = obstacle.type === 'cylinder'
       return <group key={obstacle.id} position={center} rotation-z={obstacle.yaw ?? 0}>

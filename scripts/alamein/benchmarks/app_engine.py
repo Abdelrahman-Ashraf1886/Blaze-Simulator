@@ -24,7 +24,11 @@ def main():
     # Populate the local cache on a clean checkout. Respect Cargo offline mode.
     host = subprocess.check_output(["rustc", "-vV"], text=True, cwd=ROOT)
     triple, = [s.removeprefix("host: ") for s in host.splitlines() if s.startswith("host: ")]
-    run("fetch", "--locked", "--target", triple, "--manifest-path", ENGINE / "Cargo.toml")
+    # Both desktop releases share one inventory. Fetch their locked sources,
+    # without installing cross-compilers, for the offline notice checks.
+    targets = dict.fromkeys((triple, "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"))
+    run("fetch", "--locked", *(arg for t in targets for arg in ("--target", t)),
+        "--manifest-path", ENGINE / "Cargo.toml")
     with tempfile.TemporaryDirectory(prefix="blaze-app-") as folder:
         workspace = prepare(Path(folder), PASSES, substep=True)
         if args.test:

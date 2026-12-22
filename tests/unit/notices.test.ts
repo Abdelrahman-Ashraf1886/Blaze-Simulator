@@ -85,6 +85,10 @@ describe('third-party notices', () => {
     const notice = read(thirdPartyNoticesPath(false, '', root))
     const { entries, issues, otherSources } = await collectNotices()
     expect(issues).toEqual([])
+    // One tracked file must cover the serial runtime on both shipped targets.
+    for (const name of ['unescaper', 'nix', 'windows-sys', 'windows_x86_64_msvc']) {
+      expect(entries).toContainEqual(expect.objectContaining({ name, kind: 'crate' }))
+    }
     expect(notice).not.toContain('DRAFT')
     for (const entry of entries) expect(notice).toContain(`${entry.name}@${entry.version} [${entry.kind}]`)
     expect(notice).toBe(renderNotices(entries, issues, otherSources))

@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import type { FlightStepResult } from '../ipc/contract'
-import { RendererControl, worldManifest, type RendererTimings, type WorldState } from './renderer-control'
+import { RendererControl, requiredLevel, viewerExitMessage, worldManifest, type RendererTimings, type WorldState } from './renderer-control'
 
 let sessionSequence = BigInt(Date.now()) * 1000n
 
@@ -72,7 +72,7 @@ export class LocalUnrealView {
       this.socket = socket
       this.reset()
       const control = new RendererControl({
-        projectId: view.projectId, manifest, sessionId: this.sessionId, timings: this.timings,
+        projectId: view.projectId, manifest, requiredLevel: requiredLevel(twinWorldId, parsed), sessionId: this.sessionId, timings: this.timings,
         onWorld: (world, error) => {
           if (this.view !== view) return
           view.world = world
@@ -87,7 +87,9 @@ export class LocalUnrealView {
       view.abort.signal.throwIfAborted()
       const capturePath = capture ? join(this.directory, 'captures') : undefined
       view.previewPath = join(workingDir, 'preview.jpg')
-      const child = spawn(executable, unrealViewerArgs(modelPath, capturePath, view.previewPath, endpoint), {
+      const args = unrealViewerArgs(modelPath, capturePath, view.previewPath, endpoint)
+      if (twinWorldId === 'alamein' && parsed.visualization?.campusView === 'onboard') args.push('-BlazeOnboard')
+      const child = spawn(executable, args, {
         cwd: dirname(executable), signal: view.abort.signal, stdio: 'ignore',
       })
       view.child = child
@@ -95,7 +97,7 @@ export class LocalUnrealView {
       child.once('close', (code) => {
         void control.close()
         if (this.view === view) {
-          if (code && !view.abort.signal.aborted) this.error = `The Unreal viewer stopped (exit ${code}).`
+          if (code && !view.abort.signal.aborted) this.error = viewerExitMessage(code, view.worldId)
           this.view = undefined
           this.socket = undefined
           socket.close()
@@ -118,7 +120,7 @@ export class LocalUnrealView {
     }
   }
 
-  preview() { return readUnrealPreview(this.view?.previewPath) }
+  preview() { return readUnrealPreview(this.view?.control?.accepted ? this.view.previewPath : undefined) }
 
   status() {
     return { open: Boolean(this.view?.child), error: this.error ?? this.worldError, world: this.view?.world }

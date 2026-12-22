@@ -28,7 +28,7 @@ import { partNameMap } from './damage-notes'
 import { damageForFlight, EngineFlightSource, idleFrame } from './EngineFlightSource'
 import { FlightProject, type FlightBuild } from './FlightProject'
 import { FlightToolbar, FlightRunStrip } from './FlightToolbar'
-import { FlightSidePanel, isFlightPanelTab, UnrealUnverifiedNote, type AutopilotSensors, type FlightPanelTab } from './FlightSidePanel'
+import { FlightSidePanel, isFlightPanelTab, UnrealUnverifiedNote, type AutopilotSensors, type CampusView, type FlightPanelTab } from './FlightSidePanel'
 import { UnrealAssembly } from './UnrealAssembly'
 import { FlightView } from './FlightView'
 import { flightExternalActions, pollLocalUnreal, pollSitlUnreal, pollTwinSession } from './flight-external'
@@ -104,6 +104,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const [localAir, setLocalAir] = useState(false)
   const [gustSeed, setGustSeed] = useState<number>()
   const [movingActors, setMovingActors] = useState(false)
+  const [campusView, setCampusView] = useState<CampusView>('follow')
   const movers = flightMovers(worldId, movingActors)
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
@@ -416,7 +417,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     'Instability': instabilityIndicator(history),
   }
   const externalActions = () => flightExternalActions({
-    projectId: project.id, doc, geo, components, assets, payload, gate, worldId, aircraftMesh, autopilotSensors, exporting: exportPending, startingSitl,
+    projectId: project.id, doc, geo, components, assets, payload, gate, worldId, movers, campusView, aircraftMesh, autopilotSensors, exporting: exportPending, startingSitl,
     ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
     setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError,
   })
@@ -424,7 +425,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const reason = endReason(frame.ended)
   const openUnreal = useEffectEvent(() => externalActions().openLocalUnreal())
   const showUnreal = !benchActive && localUnrealAvailable && gate.ok && payload.ok && Boolean(aircraftMesh)
-    && !startingSitl && !managedSitl && !externalSession && !movers
+    && !startingSitl && !managedSitl && !externalSession && !(worldId === 'alamein' && campusView === 'preview')
   useEffect(() => {
     if (!showUnreal) return
     let active = true
@@ -440,7 +441,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
         setUnrealPreview(undefined)
       }).catch(console.error)
     }
-  }, [project.id, showUnreal, worldId, aircraftMesh])
+  }, [project.id, showUnreal, worldId, aircraftMesh, movers, campusView])
 
   if (managedSitl || externalSession) {
     return <div className="flex h-full min-h-0 flex-col">
@@ -501,7 +502,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
       <div className="flex min-h-0 flex-1 flex-col overflow-auto @min-[800px]:flex-row">
         <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} movers={movers} frame={frame} idle={idle}
           running={running} mode={mode} device={device !== null} pressed={pressed} heldHeading={heldHeading}
-          unrealOpen={localUnrealOpen || openingLocalUnreal} unrealPreview={unrealPreview} region={sticksRegion} onBlur={clearKeys}
+          unrealOpen={showUnreal && !localUnrealError && (localUnrealOpen || openingLocalUnreal)} unrealPreview={unrealPreview} region={sticksRegion} onBlur={clearKeys}
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget || !running || device || inputStatus.paused || !STICK_KEYS.includes(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
             event.preventDefault(); keys.current.add(event.code); setPressed(new Set(keys.current))
@@ -520,12 +521,16 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
               // Match the pose relative to the airframe origin used in mass-input.ts.
               new Vector3().setFromMatrixPosition(worldMatrix(doc, geo, partId)).toArray() }}
           world={{ id: worldId, locked: benchActive || running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed,
-            movingActors, setMovingActors: (value) => { setMovingActors(value); setFrame(idle) }, onChange: (value) => {
-            const next = isTwinWorldId(value) ? value : undefined
-            writePref(worldPref, next ?? null)
-            setWorldId(next)
-            setFrame(idle)
-          } }}
+            campusView: localUnrealAvailable ? campusView : undefined,
+            setCampusView: (value) => { setLocalUnrealError(undefined); setCampusView(value) },
+            movingActors, setMovingActors: (value) => { setMovingActors(value); setFrame(idle) },
+            onChange: (value) => {
+              const next = isTwinWorldId(value) ? value : undefined
+              setLocalUnrealError(undefined)
+              writePref(worldPref, next ?? null)
+              setWorldId(next)
+              setFrame(idle)
+            } }}
           thrustFactor={saved !== null && gate.ok ? thrustFactorReadout(gate.thrustFit, saved) : undefined}
           bench={{ active: benchActive, onActive: setBenchActive, blocked: running || startingSitl || exportPending,
             getModel: () => externalActions().autopilotModel(),

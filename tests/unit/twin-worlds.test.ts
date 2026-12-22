@@ -74,3 +74,10 @@ it('round-trips local airflow and refuses unknown fields or invalid gust seeds',
     expect(EnvironmentSchema.safeParse({ ...scene, airflow }).success).toBe(false)
   }
 })
+
+it('binds the cooked Alamein revision to desktop collision geometry', async () => {
+  const { colliderDigest } = await import('../../electron/main/renderer-control')
+  const result = simEnvironment(TWIN_WORLDS.alamein.environment)
+  if (!result.ok) throw new Error('Alamein export incomplete')
+  expect(colliderDigest(result.environment.obstacles)).toBe('86f8e44877dce6b95539d81c4654383f62e06be6')
+})

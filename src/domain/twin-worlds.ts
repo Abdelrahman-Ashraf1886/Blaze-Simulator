@@ -120,7 +120,7 @@ const alameinProps: Prop[] = alameinSource.map((row, index) => {
   const prop = box(id, kind, x!, y!, z! - h! / 2, [w!, d!, h!], kind === 'vehicle' ? '#256481' : row.zone.startsWith('B1') ? '#eee7d8' : '#b0a999')
   return { ...prop, obstacle: { ...prop.obstacle, name: row.id, yaw: row.yaw } }
 })
-const alamein = world('AAST New Alamein', 'Campus collision preview with Engineering atrium',
+const alamein = world('AAST New Alamein', 'Engineering atrium and surrounding campus · V8 flight geometry',
   '#bfae94', '#aabecb', alameinProps, [])
 // 10 m outward from the first Engineering step along the V8 façade normal.
 alamein.spawnXYM = [437.76407, 99.96612]

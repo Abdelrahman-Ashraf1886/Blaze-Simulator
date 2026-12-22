@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import type { TwinFrame } from '../ipc/contract'
 import type { TwinFrameSource } from './engine/digital-twin'
 import { readUnrealPreview, unrealViewerArgs } from './local-unreal'
-import { RendererControl, worldManifest, type RendererTimings, type WorldState } from './renderer-control'
+import { RendererControl, requiredLevel, viewerExitMessage, worldManifest, type RendererTimings, type WorldState } from './renderer-control'
 import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 
@@ -67,7 +67,7 @@ interface Session {
   ready: boolean
   modelPath?: string
   worldId?: string
-  model?: Parameters<typeof worldManifest>[1] & { twinProjectId?: unknown }
+  model?: Parameters<typeof worldManifest>[1] & Parameters<typeof requiredLevel>[1] & { twinProjectId?: unknown }
   viewer?: ChildProcess
   opening?: Promise<void>
   world?: WorldState
@@ -172,7 +172,7 @@ export class WindowsSitl {
   async openUnrealViewer(executable: string, capture: boolean) {
     const session = this.session
     if (!session?.ready || session.abort.signal.aborted || !session.modelPath || !session.worldId) {
-      throw new Error('Start SITL in Warehouse, Forest, or City streets first.')
+      throw new Error('Start SITL in Warehouse, Forest, City streets or AAST New Alamein first.')
     }
     if (session.opening) return session.opening
     if (session.viewer) return
@@ -224,7 +224,7 @@ export class WindowsSitl {
         throw new Error('No flight state arrived from the SITL bridge. Check that UDP port 14680 is free, then open Unreal again.')
       }
       control = new RendererControl({
-        projectId, manifest, sessionId: frame.sessionId, timings: this.timings,
+        projectId, manifest, requiredLevel: requiredLevel(session.worldId!, model), sessionId: frame.sessionId, timings: this.timings,
         onWorld: (world, error) => {
           if (closed) return
           session.world = world
@@ -244,7 +244,7 @@ export class WindowsSitl {
         viewer.once('spawn', resolve)
         viewer.once('error', reject)
         viewer.once('exit', (code) => {
-          if (code && !signal.aborted) session.viewerError = `The Unreal viewer stopped (exit ${code}).`
+          if (code && !signal.aborted) session.viewerError = viewerExitMessage(code, session.worldId)
         })
         viewer.once('close', () => {
           close()
@@ -258,7 +258,10 @@ export class WindowsSitl {
     }
   }
 
-  preview() { return readUnrealPreview(this.session?.previewPath, 3_000) }
+  preview() {
+    const session = this.session
+    return readUnrealPreview(session?.world === 'verified' || session?.world === 'unverified' ? session.previewPath : undefined, 3_000)
+  }
 
   status() {
     return {

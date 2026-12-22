@@ -89,6 +89,12 @@ async function viewer(port: number) {
 
 const hello = (token: string, protocolVersions = [2]) =>
   ({ type: 'hello', protocolVersions, token, capabilities: ['pose-udp-v1', 'collision-check'] })
+const campusHello = (token: string) => ({
+  ...hello(token), capabilities: [...hello(token).capabilities, 'alamein-v8'],
+})
+const campusStatus = {
+  geometry: 'authored', level: '/Game/Blaze/Worlds/Alamein', obstacleCount: 1, maxPlacementErrorCm: null,
+}
 const status = (over: object = {}) => ({
   type: 'worldStatus', accepted: true, worldId: 'alamein', geometry: 'collision', level: null, obstacleCount: 2,
   collidersDigest: manifest.collidersDigest, maxPlacementErrorCm: 0.01, reason: null, ...over,
@@ -346,6 +352,62 @@ describe('LocalUnrealView', () => {
     return view
   }
 
+  const campusModel = JSON.stringify({ ...JSON.parse(model), visualization: { authoredWorld: true } })
+  it('selects the mounted camera only for an explicit onboard campus request', async () => {
+    const view = await local()
+    await view.open('viewer.exe', campusModel, false)
+    expect(fake.args).not.toContain('-BlazeOnboard')
+    await view.stop()
+    const onboard = JSON.parse(campusModel)
+    onboard.visualization.campusView = 'onboard'
+    await view.open('viewer.exe', JSON.stringify(onboard), false)
+    expect(fake.args).toContain('-BlazeOnboard')
+  })
+
+  it.each([
+    { geometry: 'collision', level: null },
+    { geometry: 'authored', level: '/Game/Blaze/Worlds/PineForest' },
+    { geometry: 'authored', level: null },
+  ])('withholds poses when the Alamein request gets $geometry / $level', async (over) => {
+    const view = await local()
+    await view.open('viewer.exe', campusModel, false)
+    view.publish(diagnostic(1))
+    const client = await viewer(Number(option('BlazeControl').split(':')[1]))
+    client.send(campusHello(option('BlazeControlToken')))
+    await client.until(2)
+    client.send(status({ ...campusStatus, collidersDigest: client.messages[1]!.collidersDigest, ...over }))
+    await client.closed()
+    expect(view.status().error).toContain('expected authored level')
+    expect(types(client.messages)).not.toContain('snapshot')
+    view.publish(diagnostic(2))
+    expect(fake.packets).toEqual([])
+  })
+
+  it('requires a campus-capable viewer and reports a missing cook', async () => {
+    const view = await local()
+    await view.open('viewer.exe', campusModel, false)
+    const client = await viewer(Number(option('BlazeControl').split(':')[1]))
+    client.send(hello(option('BlazeControlToken')))
+    await client.closed()
+    expect(view.status().error).toContain('Alamein campus check')
+    expect(types(client.messages)).not.toContain('ready')
+    fake.child!.emit('close', 42)
+    expect(view.status().error).toContain('Rebuild the level')
+  })
+
+  it('streams the matching authored campus while keeping the surface warning', async () => {
+    const view = await local()
+    await view.open('viewer.exe', campusModel, false)
+    view.publish(diagnostic(5))
+    const client = await viewer(Number(option('BlazeControl').split(':')[1]))
+    client.send(campusHello(option('BlazeControlToken')))
+    await client.until(2)
+    client.send(status({ ...campusStatus, collidersDigest: client.messages[1]!.collidersDigest }))
+    await client.until(3)
+    expect(client.messages[2]).toMatchObject({ type: 'snapshot', state: { step: 5 } })
+    expect(view.status()).toMatchObject({ world: 'unverified', error: undefined })
+  })
+
   it('sends poses only after an accepted world, with the TCP session ID', async () => {
     const view = await local()
     await view.open('viewer.exe', model, false)
@@ -462,7 +524,7 @@ describe('SITL viewer', () => {
   const port = () => Number(option('BlazeControl').split(':')[1])
   const accept = () => joined(port(), option('BlazeControlToken'), { obstacleCount: 1, collidersDigest: digest })
 
-  function sitl(initial?: TwinFrame, timings: Partial<RendererTimings> & { frameMs?: number } = {}) {
+  function sitl(initial?: TwinFrame, timings: Partial<RendererTimings> & { frameMs?: number } = {}, authored = false) {
     let latest = initial
     const listeners = new Set<(next: TwinFrame) => void>()
     const simulator = new WindowsSitl(tmpdir(), () => 'engine', (projectId, listener) => {
@@ -474,7 +536,8 @@ describe('SITL viewer', () => {
     // A running session without the firmware download and the two real processes.
     const session = {
       abort: new AbortController(), children: [], ready: true,
-      modelPath: join(tmpdir(), 'model.json'), worldId: 'alamein', model: sitlModel,
+      modelPath: join(tmpdir(), 'model.json'), worldId: 'alamein',
+      model: authored ? { ...sitlModel, visualization: { authoredWorld: true } } : sitlModel,
     }
     Object.assign(simulator, { session })
     cleanups.push(() => simulator.stop())
@@ -484,6 +547,18 @@ describe('SITL viewer', () => {
     }
     return { simulator, listeners, send }
   }
+
+  it('also enforces the authored level with the managed SITL bridge', async () => {
+    const { simulator } = sitl(frame(first, 1), {}, true)
+    await simulator.openUnrealViewer('viewer.exe', false)
+    const client = await viewer(port())
+    client.send(campusHello(option('BlazeControlToken')))
+    await client.until(2)
+    client.send(status({ obstacleCount: 1, collidersDigest: digest }))
+    await client.closed()
+    expect(simulator.status().viewerError).toContain('expected authored level')
+    expect(types(client.messages)).not.toContain('snapshot')
+  })
 
   it('passes the check with the bridge session and reconnects with the latest state', async () => {
     const { simulator, send } = sitl(frame(first, 1))

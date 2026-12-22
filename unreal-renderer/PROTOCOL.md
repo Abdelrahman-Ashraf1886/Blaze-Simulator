@@ -21,10 +21,10 @@ Sequence for every connection, including a reconnection:
 
 | # | Direction | Message |
 | --- | --- | --- |
-| 1 | viewer to desktop | `{"type":"hello","protocolVersions":[2],"token":"...","capabilities":["pose-udp-v1","collision-check"]}` |
+| 1 | viewer to desktop | `{"type":"hello","protocolVersions":[2],"token":"...","capabilities":["pose-udp-v1","collision-check","alamein-v8"]}` |
 | 2 | desktop to viewer | `{"type":"ready","protocolVersion":2,"sessionId":"<digits>","projectId":"..."}` |
 | 3 | desktop to viewer | `{"type":"worldManifest","worldId":"alamein","frame":"map_enu","units":"m","obstacleCount":1240,"collidersDigest":"<40 hex>"}` |
-| 4 | viewer to desktop | `{"type":"worldStatus","accepted":true,"worldId":"alamein","geometry":"collision","level":null,"obstacleCount":1240,"collidersDigest":"<40 hex>","maxPlacementErrorCm":0.01,"reason":null}` |
+| 4 | viewer to desktop | `{"type":"worldStatus","accepted":true,"worldId":"alamein","geometry":"authored","level":"/Game/Blaze/Worlds/Alamein","obstacleCount":1240,"collidersDigest":"<40 hex>","maxPlacementErrorCm":null,"reason":null}` |
 | 5 | desktop to viewer | `{"type":"snapshot","sessionId":"...","state":{...}}` with the full latest `diagnostic.state`, or no message if no flight has started |
 
 - Afterwards the desktop sends `{"type":"reset","sessionId":"<new digits>","reason":"flight-start"}` when a flight
@@ -46,7 +46,7 @@ Sequence for every connection, including a reconnection:
 - A wrong `projectId` in `ready` is a `world-mismatch`. A `ready` or `reset` with an older session is `stale-session`.
 - `reset` may arrive any time after `ready`. A snapshot older than the displayed step is ignored without an error.
 - A replaced connection closes without an error message.
-- A viewer whose model or level fails to load never connects. The desktop reports a missing handshake after 30 s.
+- A viewer whose model or level fails to load never connects. The desktop reports a missing handshake after 30 s. A missing or incompatible Alamein level requests exit code 42 and the desktop reports the rebuild required.
 - The token only stops accidental connections from other local programs. Unreal may log its command line.
 - A snapshot applies even if its step equals the last displayed step. A snapshot for another session is `stale-session`.
 
@@ -66,6 +66,21 @@ hulls and terrain are not measured. When nothing was measured the value is `null
 
 The desktop makes the same comparison on the values in `worldStatus`. It treats a status it disagrees with, or a
 placement error above 2, as `world-mismatch` even if `accepted` is true.
+
+For the authored Alamein preset the desktop also requires the `alamein-v8` hello capability,
+`geometry: "authored"` and the exact level `/Game/Blaze/Worlds/Alamein`. Both desktop launchers
+withhold previews until the handshake completes. The viewer checks that exactly one actor
+in the streamed level has a `BlazeCampusV8_<collidersDigest>` tag matching the flight's
+1,240 obstacles and that the coach actor tagged `BlazeCoach1237` exists exactly once.
+This checks source revision. The detailed surfaces still have the unverified status above.
+The check runs on level load even when launching without a control endpoint.
+
+For local moving flights the viewer reads the three preset paths from
+`flightStart.environment.movers`. It animates the coach actor in place, after checking
+its starting pivot and heading against the path, and spawns two walkers. Positions are
+sampled from the existing `timeS` in TCP snapshots and accepted UDP poses. No wall clock
+drives motion. Reset restores time zero. The collider digest remains the static source
+revision and does not attest to dynamic paths.
 
 ## Collider digest
 

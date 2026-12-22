@@ -210,7 +210,8 @@ class WorldManifestTests(unittest.TestCase):
 
     def test_cli_ids_writes_committed_entity_ids_in_source_order(self):
         rows = wm.load(wm.SOURCE)
-        expected = [wm.manifest(rows)["legacy_to_entity"][row["id"]] for row in rows]
+        lookup = wm.manifest(rows)["legacy_to_entity"]
+        expected = [lookup[row["id"]] for row in rows]
         committed = ROOT / "src/domain/alamein-entity-ids.json"
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "ids.json"

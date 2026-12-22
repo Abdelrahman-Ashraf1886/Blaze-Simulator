@@ -370,6 +370,8 @@ flowchart TD
 
 **Complete for Linux x86-64 SITL with ArduCopter 4.7.3.** The [flight report, plots and logs](arducopter-square.md) cover the two square flights, the three independent fault cases and a cold restart. The GPS outage triggered LAND but the vehicle drifted 10.10 m before contact. Treat that as a limitation of the tested scenario.
 
+The [battery replay](arducopter-square.md) adds a seventh case. LAND started 10.1 seconds after the sustained low reading. The new GPS-loss run touched down 10.085 m from launch. Physical testing is pending.
+
 #### Implementation
 
 - [x] `A07.1` Verify JSON frame numbers, the exchange rate, duplicate replies and four PWM channels. Keep the GCS endpoint separate. [Bridge checks](firmware-support.md#arducopter-json)
@@ -408,7 +410,7 @@ The [support matrix](firmware-support.md#arducopter-json) scopes these results t
 - [x] `A08.6` أجرِ تجارب حساسية للكتلة والقصور ومعاملات الدفع وتأخر ESC. حدّد أكثر ثلاثة معاملات تأثيرًا قبل إضافة نموذج أعقد.
 - [x] `A08.7` استورد تصميم PCB أو PDB أو وحدة القدرة من Altium وKiCad وEAGLE. اعرض المسارات والطبقات وأسماء الشبكات وكتابة الوجهين وأخطاء التحويل. [دليل الاستخدام والحدود](board-power.md)
 - [x] `A08.8` أنشئ نموذجًا في Blender عبر MCP عند الاستيراد، مع دعم ملفات STEP الخاصة بالمكونات. وضّح الأجزاء المفقودة، واسمح بتركيب اللوحة على الطائرة وتثبيت العتاد فوقها.
-- [ ] `A08.9` احسب هبوط الجهد وفقد النحاس والكفاءة في مسارات التغذية والعودة وقارنها بلوحة مصنعة من المراجعة نفسها. الحساب الحالي للشبكات الشجرية المستقيمة. قياسات المنصة ومسارات المساحات النحاسية والـvias ما زالت مفتوحة.
+- [ ] `A08.9` احسب هبوط الجهد وفقد النحاس والكفاءة في مسارات التغذية والعودة وقارنها بلوحة مصنعة من المراجعة نفسها. يشمل [الحساب الحالي](board-power.md) التوصيلات المتوازية والطبقات والثقوب المطلية والمساحات النحاسية المحفوظة، مع تقدير حراري وتموج خرج وحدة القدرة. نحتاج قياس لوحة فعلية ومقارنة النتائج تحت حمل مستقل.
 
 #### الاختبارات
 
@@ -434,7 +436,7 @@ The [support matrix](firmware-support.md#arducopter-json) scopes these results t
 
 **الهدف** نفس المجسم موجود في الصورة وفي الفيزياء وبنفس المقياس، ويظل المحاكي قابلًا للتشغيل من غير العارض.
 
-**حالة التنفيذ · 21 ديسمبر 2026** بدأ العمل على `A09.2` بإنشاء [بيان التصادم وجدول الترحيل](../../scripts/alamein/unreal/README.md#check-the-collision-revision-before-import) لـ 1240 موضعًا و307 أشكال فريدة في V8. تطابقت المواضع والأبعاد والدوران مع تصدير الفيزياء. رُفض تغيير ارتفاع سقف هندسة بمقدار 3 سم في ملف اختبار. الفحص خارج العارض. في 22 ديسمبر استُخدمت المعرّفات الثابتة وقت التشغيل، وأضيفت [قناة تحكم بإصدار متفاوض عليه](../../unreal-renderer/PROTOCOL.md) لبند `A09.4` و`A09.5` في العارض المحلي. نجحت اختباراتها خارج Unreal، ولم يُترجم كود Unreal أو يُشغّل بعد، وتشمل الآن عارض SITL. ما زال استيراد المجسمات المرئية وقياس التطابق داخل Unreal وتجربة النسخة المعبأة مطلوبًا.
+**حالة التنفيذ · 21 ديسمبر 2026** بدأ العمل على `A09.2` بإنشاء [بيان التصادم وجدول الترحيل](../../scripts/alamein/unreal/README.md#check-the-collision-revision-before-import) لـ 1240 موضعًا و307 أشكال فريدة في V8. تطابقت المواضع والأبعاد والدوران مع تصدير الفيزياء. رُفض تغيير ارتفاع سقف هندسة بمقدار 3 سم في ملف اختبار. الفحص خارج العارض. في 22 ديسمبر استُخدمت المعرّفات الثابتة وقت التشغيل، وأضيفت [قناة تحكم بإصدار متفاوض عليه](../../unreal-renderer/PROTOCOL.md) لبند `A09.4` و`A09.5` في العارض المحلي. نجحت اختباراتها خارج Unreal، ولم يُترجم كود Unreal أو يُشغّل بعد، وتشمل الآن عارض SITL. أضفنا [توليد مجسمات Blender وباني خريطة Unreal](unreal-campus.md) واختيار كاميرا المتابعة أو الكاميرا المثبّتة. تم التحقق من ملفات FBX خارج المحرر. ما زال البناء والتغليف وقياس التطابق داخل Unreal مطلوبًا.
 
 #### المهام
 
@@ -517,6 +519,8 @@ The [support matrix](firmware-support.md#arducopter-json) scopes these results t
 ### P11 — مبنى هندسة من الواجهة إلى بهو الطائرة · V10–V11
 
 **الهدف** جعل هندسة أول مبنى له مطابقة بصرية من سبع زوايا ومسار متصل صالح لاختبار الملاحة.
+
+**حالة التنفيذ · 22 ديسمبر 2026** استُخدمت تسع صور للواجهة والاستقبال ومعرض المشاريع وبهو الطائرة لإنتاج [سبع لقطات مراجعة في Blender](unreal-campus.md). لا تتوفر قياسات مساحية أو لقطات Unreal مطابقة حتى الآن.
 
 #### المهام
 
@@ -614,6 +618,8 @@ The [support matrix](firmware-support.md#arducopter-json) scopes these results t
 ### P13 — الحرم المتصل ومجمع طب وأسنان والطرق · V12
 
 **الهدف** الانتقال من هندسة إلى باقي الحرم داخل خريطة واحدة مع توثيق المباني غير المؤكدة وحالة الإنشاءات.
+
+**حالة التنفيذ · 22 ديسمبر 2026** يغطي [نموذج الحرم](unreal-campus.md) مناطق V8 ويستخدم صورًا مرجعية من جولة الأكاديمية. الطرق والبوابة والواجهات خارج هندسة تقريبية. تبقى مداخل المباني والوصلات الداخلية وحالة الإنشاءات بحاجة إلى تحقق.
 
 #### المهام
 

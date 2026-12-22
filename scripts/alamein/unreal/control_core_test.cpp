@@ -3,6 +3,7 @@
 //   control_core_test digest     reads colliders from standard input and prints the digest text
 
 #include "BlazeControlCore.h"
+#include "BlazeCampusPath.h"
 
 #include <iostream>
 
@@ -537,6 +538,35 @@ void TestPlacement()
     CHECK(PlacementErrorCm(Unit, Unit) > MaxPlacementErrorCm);
 }
 
+void TestCampusMotion()
+{
+    using namespace BlazeCampus;
+    FPath Bus{{0, {10, 4, 1.775}, 1.03}, {3000, {10, 4, 1.775}, 1.03},
+        {11000, {35, 4, 1.775}, 1.03}, {14000, {35, 4, 1.775}, 1.03}, {22000, {10, 4, 1.775}, 1.03}};
+    CHECK(ValidLoop(Bus));
+    CHECK(Sample(Bus, 2, false).PositionM[0] == 10);
+    CHECK(Sample(Bus, 7, false).PositionM[0] == 22.5);
+    CHECK(Sample(Bus, 12, false).PositionM[0] == 35);
+    CHECK(Sample(Bus, 18, false).PositionM[0] == 22.5);
+    CHECK(Sample(Bus, 22, false).PositionM[0] == 10);
+    CHECK(Sample(Bus, 29, false).PositionM[0] == 22.5);
+    CHECK(Sample(Bus, 0, false).PositionM[0] == 10);
+    const FPath Turn{{0, {0, 0, 1}, 3.10}, {1000, {0, 2, 1}, -3.10}, {2000, {0, 0, 1}, 3.10}};
+    const double Pi = std::acos(-1.0);
+    CHECK(std::abs(Sample(Turn, 0.5, false).YawRad - Pi) < 1e-9);
+    CHECK(std::abs(Sample(Turn, 1.5, false).YawRad + Pi) < 1e-9);
+    CHECK(std::abs(Sample(Turn, 0.5, true).YawRad - Pi / 2) < 1e-9);
+    CHECK(std::abs(Sample(Turn, 1, true).YawRad + Pi / 2) < 1e-9);
+    Bus[2].TimeMs = Bus[1].TimeMs;
+    CHECK(!ValidLoop(Bus));
+    Bus[2].TimeMs = 11000;
+    Bus[0].PositionM[0] += 1;
+    CHECK(!ValidLoop(Bus));
+    Bus[0].PositionM[0] -= 1;
+    Bus[1].PositionM[1] = std::numeric_limits<double>::quiet_NaN();
+    CHECK(!ValidLoop(Bus));
+}
+
 void TestDigestText()
 {
     std::string Text = "x";
@@ -603,6 +633,7 @@ int main(int Count, char** Arguments)
         {"handshake", TestHandshake}, {"refusals", TestRefusals}, {"message order", TestMessageOrder},
         {"reset and snapshots", TestResetAndSnapshots}, {"reconnect", TestReconnect}, {"timeouts", TestTimeouts},
         {"overflow", TestOverflow}, {"placement", TestPlacement}, {"digest text", TestDigestText},
+        {"campus motion", TestCampusMotion},
     };
     for (const auto& Test : Tests)
     {

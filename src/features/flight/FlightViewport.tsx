@@ -489,6 +489,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           <div className={liveOverlay ? 'min-w-0 rounded-sm bg-chrome/90 px-1.5 py-0.5' : 'min-w-0'}>
             {liveOverlay?.title}
+            {worldId === 'alamein' && <p className="w-fit rounded-sm bg-chrome/90 px-1.5 py-0.5 text-caption text-fg">Alamein · Lightweight preview</p>}
             <p className="text-label text-warn">{replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'} · {showOverview ? 'Overview' : activeMode} camera · Amber sphere: CoM</p>
             {liveOverlay?.status}
           </div>

@@ -1,4 +1,4 @@
-# New Alamein · Research checkpoint 25
+# New Alamein · Research checkpoint 26
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
 
@@ -11,9 +11,19 @@
 5. لتجربة P04 فعّل **Local airflow (experimental)** في عالم العلمين. حدّد الرياح وفعّل **Ground effect** عند اختبار الأسطح. [طريقة التجربة والقياسات](airflow.md).
 6. لتجربة الحساسات شغّل `npm run test:sensors` بعد بناء المحرك. [الملفات والتشغيل والنتائج](sensors.md).
 7. لتجربة متحكم مستقل شغّل `npm run test:firmware` بوجود مترجم C++11. [مصفوفة الأنظمة](firmware-support.md) · [دليل التوصيل](../../scripts/alamein/firmware/README.md).
-8. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
+8. على ويندوز، اتبع [خطوات بناء خريطة Unreal](../../unreal-renderer/README.md#build-the-aast-new-alamein-campus) وشغّل **Unreal · Follow** أو **Unreal · Onboard**. للمراجعة السريعة من غير نسخة Unreal اختار **Lightweight preview**. لسه محتاجين نجرب الخريطة بعد تجهيزها في المحرر.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
+
+## Checkpoint 26 · A separate Unreal scene for New Alamein
+
+[Scene, sources, measurements and remaining checks](unreal-campus.md) · [UE build](../../unreal-renderer/README.md#build-the-aast-new-alamein-campus) · [PCB study](board-power.md) · [ArduCopter](arducopter-square.md)
+
+Blender generated 63 visual mesh groups from the registered V8 layout and nine new Engineering reference photos. Reopening every FBX checked the unit conversion, material slots and route sightlines. The new editor commandlet builds the level requested by the Windows viewer. We still need a UE 5.6 build, cook, GPU captures and surface registration. The older Three.js view remains available for preview and replay.
+
+![Engineering in Blender, from the entrance to the aircraft hall](evidence/P11-engineering.jpg)
+
+On Linux the stock and desktop engine suites each passed 446 tests with nine ignored diagnostics. The two K4 failures below refer to earlier checkpoints. Corrected conformance tests compare each solver with its own independent formulation. All 1,333 Vitest tests, the TypeScript checks, ESLint and the production build passed. Seven live ArduCopter SITL trials included battery-triggered LAND. Three Electron board tests ran under a virtual display with the single-instance lock result simulated in the test bundle. No production lock change was needed.
 
 ## Checkpoint 25 · A recognisable campus
 
@@ -172,13 +182,13 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P04 | [Core T04.1–T04.4](airflow.md) in the engine, desktop sidecar and live flight session. | Field off by default. A04.4, A04.5 and T04.5 require additional data. Wind shelter currently covers Engineering only. |
 | P05 | [T05.1–T05.5 at sensor output](sensors.md). Five device profiles, shared events, loopback MAVLink and ROS field mappings. | Opt in through the external model. Validate inside PX4 and ArduPilot, run ROS 2 with TF and simulation clock, fit physical logs. |
 | P06 | [PX4 reference](px4-square.md), [bench and auxiliary sensors](firmware-support.md), native host builds and ESP-IDF compilation. | Physical HITL, active native control, independent firmware qualification. |
-| P07 | [ArduCopter GPS and external navigation](arducopter-square.md), faults, timeout and restart on Linux. | Confirm the likely cause of the GPS-loss landing drift with `SIM_DRIFT_SPEED=0`. Additional operating systems and physical boards remain unverified. |
-| P08 | [Flight split, clock audit, paired metrics, replay and sensitivity](sim-to-real.md). [PCB imports, Blender assembly and DC checks](board-power.md). | Matched aircraft and board measurements for T08.1–5 and T08.8. Complex copper and switching remain outside the DC model. |
-| P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415. [Offline manifest, migration table and flight export checks](../../scripts/alamein/unreal/README.md). Stable runtime IDs. [Version and world negotiation](../../unreal-renderer/PROTOCOL.md) tested outside Unreal. | Compile the viewer client in Unreal 5.6 and run it against the desktop and SITL. Register the authored meshes. Import, cook and launch the level. Measure seven camera registrations and latency. |
-| P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
+| P07 | [Seven ArduCopter 4.7.3 cases](arducopter-square.md), battery LAND, matched capacity and BAT replay on Linux. | GPS-loss touchdown drifted 10.085 m. Confirm gyro drift in a controlled run and check real hardware. |
+| P08 | [Flight metrics](sim-to-real.md), [PCB imports, Blender, multilayer DC, thermal and switching estimates](board-power.md). | Same-board bench data, aircraft hold-out trials, live board load feedback and EMI validation. |
+| P09 | [UE level generator and Windows routing](unreal-campus.md), source guard, 1,240 registered anchors, motion and protocol checks. | Compile, cook and launch the viewer. Verify desktop and SITL, depth alignment and latency on the GPU. |
+| P11 | [Engineering model and seven Blender views](unreal-campus.md) from nine photographs. All 63 campus FBXs reopened. | Survey the geometry. Capture and compare the same seven views in Unreal. Refine glass, stairs and exhibit contacts. |
 | P10 | [Scanning LiDAR](lidar.md) without a renderer, PointCloud2 conversion, `/clock` and the LiDAR transform. Ideal stereo calibration and pair check. | Render stereo, depth and labels in Unreal. Run the bridge on a live ROS 2 graph with rosbag2. Add camera noise, moving targets and the 1,800-pair test. |
 | P12 | [Offline occupancy map, planner, command guard and clearance judge](navigation.md) on recorded LiDAR with declared poses. | Estimate pose with VIO and SLAM, connect ROS 2 and the autopilot, then run T12.1 to T12.7 in flight. |
-| P13 | [Building register](../../scripts/alamein/world/register.json) with 28 IDs, a check that every V8 collider zone is registered once, and an estimated campus look in the app. | Get the V8 kit and site files. Confirm building uses, heights and photos. S4 and Y have no collision shape. |
+| P13 | [28-entry register](../../scripts/alamein/world/register.json), [campus exteriors, roads, planting, gate, transport and pitch](unreal-campus.md). | Confirm dimensions, roads, current construction status and medical wing connections. Profile streaming on target hardware. |
 | P14 | [Timed moving obstacles](movers.md) in the engine, on the Flight page and in recording replay, a [repeatable scenario library](scenarios.md), LiDAR motion prediction and evasive moves. | Fix the head-on case on the reversed route and widen the closest escapes. Detect sudden movers sooner, so T14.2 and T14.5 can pass. Show the same IDs in Unreal, then test lighting, images and vehicle response. |
 | P15 | [Headless speed and memory](release-matrix.md) on one Windows PC, including ten simulated minutes. | Measure viewer frame rate, stereo, a paced 10 min run with cameras, Linux and a clean install. P16 and P17 remain optional. |
 

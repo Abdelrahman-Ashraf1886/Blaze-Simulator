@@ -18,6 +18,7 @@ import { SensorNotice } from './sensors/SensorSection'
 
 const panelTabs = { setup: 'Setup', autopilot: 'Autopilot', recording: 'Recording', debug: 'Debug' } as const
 export type FlightPanelTab = keyof typeof panelTabs
+export type CampusView = 'follow' | 'onboard' | 'preview'
 export const UnrealUnverifiedNote = () =>
   <p role="status" className="text-fg-subtle">Unreal is showing an authored level. Its surfaces are not checked against the collision model.</p>
 export const isFlightPanelTab = (value: unknown): value is FlightPanelTab => typeof value === 'string' && Object.hasOwn(panelTabs, value)
@@ -41,6 +42,7 @@ type SidePanelProps = {
     localAir: boolean; setLocalAir: (value: boolean) => void
     gustSeed?: number; setGustSeed: (value?: number) => void
     movingActors: boolean; setMovingActors: (value: boolean) => void
+    campusView?: CampusView; setCampusView: (value: CampusView) => void
   }
   thrustFactor?: string
   bench: ComponentProps<typeof FirmwarePanel>
@@ -146,10 +148,20 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
             </div>
             {world.id && <p>{TWIN_WORLDS[world.id].description}</p>}
             {world.id === 'alamein' && <fieldset disabled={world.locked} className="min-w-0 space-y-1">
+              {world.campusView === undefined
+                ? <p>The embedded Unreal campus requires the Windows viewer. This device uses the lightweight preview.</p>
+                : <div className="flex items-center gap-2">
+                  <label htmlFor="campus-renderer">Local view</label>
+                  <Select id="campus-renderer" value={world.campusView} onChange={(event) => world.setCampusView(event.target.value as CampusView)}>
+                    <option value="follow">Unreal · Follow</option>
+                    <option value="onboard">Unreal · Onboard</option>
+                    <option value="preview">Lightweight preview</option>
+                  </Select>
+                </div>}
               <Checkbox checked={world.movingActors} onChange={(e) => world.setMovingActors(e.currentTarget.checked)}>
                 Moving bus and people
               </Checkbox>
-              {world.movingActors && <p>Open World overview to see them all. Built-in 3D view only, so local Unreal stays closed. SITL flights leave them out.</p>}
+              {world.movingActors && <p>The coach and walkers follow local flight time. SITL and exported models keep the campus static.</p>}
               <Checkbox checked={world.localAir} onChange={(e) => world.setLocalAir(e.currentTarget.checked)}>
                 Local airflow (experimental)
               </Checkbox>

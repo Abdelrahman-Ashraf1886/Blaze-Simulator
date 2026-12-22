@@ -66,6 +66,7 @@ export function FlightView({ doc, geo, projectId, projectName, worldId, movers, 
       <div className="relative flex items-start justify-between gap-2 p-3">
         <div>
           {title}
+          {worldId === 'alamein' && unrealPreview && <p className="w-fit rounded-sm bg-chrome/90 px-1.5 py-0.5 text-caption text-fg">Alamein · Unreal Engine</p>}
           {!unrealPreview && <p role="status" className="text-title text-fg-muted">Loading Unreal world...</p>}
           {status}
         </div>

@@ -44,7 +44,7 @@ async function capture() {
     }
     const browser = await chromium.launch({ headless: true });
     try {
-        for (const [index, s] of segments.entries()) {
+        for (const s of segments) {
             console.log(`${s.id}: ${s.duration.toFixed(2)} seconds`);
             if (s.kind === 'slide') {
                 const path = join(out, s.id + '.html');

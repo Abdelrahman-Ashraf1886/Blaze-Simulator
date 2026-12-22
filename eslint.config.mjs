@@ -39,6 +39,15 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
+    files: ['documentation/guide/**/*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    // Only the guide capture script also evaluates Playwright page functions.
+    files: ['documentation/guide/video/capture.mjs'],
+    languageOptions: { globals: { document: 'readonly' } },
+  },
+  {
     // Build scripts run in Node but evaluate small snippets inside an Electron page.
     files: ['scripts/**/*.{mjs,cjs}'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },

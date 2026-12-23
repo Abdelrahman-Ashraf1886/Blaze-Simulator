@@ -1,4 +1,4 @@
-//! Coupled ESC taps on a passive, fixed-temperature distribution board.
+//! Coupled ESC taps on a passive distribution board at one copper temperature.
 //! Z maps signed ESC input currents (A) to combined rail drops (V).
 //! Motor order here is propulsion order, regardless of vehicle order.
 use super::{Propulsion, Supply};
@@ -55,7 +55,9 @@ impl Propulsion {
     // Rm Im + D (Rpack 11' + Z) D Im = D Voc - back_emf.
     // Solve for winding currents, so zero duty never requires division by
     // zero. Signed supply currents D Im also cover regenerative braking.
-    pub(super) fn coupled(&self, z: &[Vec<f64>], w: &[f64], duty: &[f64]) -> Supply {
+    /// `copper` multiplies all of Z: every entry is a sum of copper segment
+    /// resistances, so one board temperature scales them alike.
+    pub(super) fn coupled(&self, z: &[Vec<f64>], w: &[f64], duty: &[f64], copper: f64) -> Supply {
         let n = z.len();
         let pack = self.battery;
         let mut a = [[0.; MAX]; MAX];
@@ -64,7 +66,7 @@ impl Propulsion {
         for (i, m) in self.motors.iter().enumerate() {
             im[i] = d(i) * pack.open_circuit_voltage_v - w.get(i).copied().unwrap_or(0.) / m.kv;
             for j in 0..=i {
-                a[i][j] = d(i) * (pack.internal_resistance_ohm + z[i][j]) * d(j);
+                a[i][j] = d(i) * (pack.internal_resistance_ohm + z[i][j] * copper) * d(j);
             }
             a[i][i] += m.r;
         }
@@ -98,7 +100,7 @@ impl Propulsion {
         let mut ports = [0.; MAX];
         let mut loss = 0.;
         for (i, row) in z.iter().enumerate() {
-            let drop_v: f64 = row.iter().zip(im).map(|(r, amps)| r * amps).sum();
+            let drop_v: f64 = row.iter().zip(im).map(|(r, amps)| r * copper * amps).sum();
             ports[i] = pack_v - drop_v;
             loss += drop_v * im[i];
         }

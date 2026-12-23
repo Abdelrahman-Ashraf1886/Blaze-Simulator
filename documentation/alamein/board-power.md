@@ -25,7 +25,13 @@ For two to eight distinct taps, Blaze halves one load at a time and divides each
 
 At every Runge–Kutta stage, the [engine](../../simulation-engine/engine-core/src/propulsion/ports.rs) solves for the winding currents using the actual effective duties and shaft speeds. The ideal ESC supply currents I are signed. The drop vector is Z I and heat is Iᵀ Z I. The minimum ESC input voltage appears on the bus gauge. Each recorded winding current uses its own input voltage. Hover, maximum thrust and the thrust curve use the corresponding coupled equilibrium. The built-in centre-of-mass offset trim check still requires a common bus and refuses separate taps.
 
-The converter, transient contact and thermal calculations remain separate studies. A selected feed does not establish that the component ratings or the board are adequate. See the [external converter and physical-board comparisons](board-bench.md).
+#### Copper heating in flight
+
+Add `boardThermal` beside `boardResistanceOhm` or `boardPortsOhm` in the engine's propulsion definition to let the copper warm up during the flight. It takes `solvedTempC`, `ambientC`, `thermalResistanceKPerW` and `heatCapacityJPerK`. The [model](../../simulation-engine/engine-core/src/propulsion/thermal.rs) keeps one temperature for the whole board, multiplies the entire resistance matrix by the copper factor and integrates C dT/dt = P − (T − T_amb)/R_th exactly over each step. The battery reading then reports temperature, copper heat, rejected heat and whether the present current has no thermal equilibrium. Without the option three recorded flights keep their exact hashes. [Tests](../../simulation-engine/engine-core/tests/alamein_board_thermal.rs) compare with the closed-form solution including resistance feedback.
+
+On the quad PDB fixture a 60 s sprint at 85% raised the copper from 25 °C to 83.3 °C and its loss from 3.32 W to 4.09 W (+23%). The lowest ESC input fell by a further 49 mV. The heat balance closed to 4 × 10⁻¹² J of 248 J. See the [data](evidence/P08-board-heat.csv), the [summary](evidence/P08-board-heat.json) and the [runner](../../scripts/alamein/benchmarks/p08_board_heat.py). The 25 K/W thermal resistance is an assumption for still air and dominates the result. One node averages over the laminate, so a narrow track runs hotter. There is no app control yet, and no board was measured.
+
+The converter and transient contact calculations remain separate studies. A selected feed does not establish that the component ratings or the board are adequate. See the [external converter and physical-board comparisons](board-bench.md).
 
 ### Four-output KiCad check
 

@@ -844,3 +844,44 @@ fn alamein_requests_from_a_previous_session_are_refused() {
     assert_eq!(e.ok(step(1, climb(0.0)))["stepsRun"], 1);
     assert_eq!(e.ok(end)["ended"], true);
 }
+
+/// P03 in flight. The motor model must receive exactly the conditioned command, once.
+#[test]
+fn esc_conditioning_delays_slews_and_idles_the_live_session_once() {
+    let fly = |esc: Option<Value>| {
+        let mut e = Engine::loaded();
+        let mut request = start();
+        if let Some(esc) = esc {
+            request["esc"] = esc;
+        }
+        e.ok(request);
+        let mut rows = Vec::new();
+        for _ in 0..60 {
+            let r = e.ok(step(1, climb(1.0)));
+            let motor = &r["diagnostic"]["motors"][0];
+            rows.push((motor["throttle"].as_f64().unwrap(), motor["rpm"].as_f64().unwrap()));
+        }
+        let hash = e.ok(step(1, climb(1.0)))["stateHash"].clone();
+        (rows, hash)
+    };
+    let (plain, plain_hash) = fly(None);
+    // No delay, no idle and limits above any step of the command change nothing physical.
+    let (open, _) = fly(Some(json!({"delayTicks": 0, "idle": 0.0, "risePerS": 1e6, "fallPerS": 1e6})));
+    assert_eq!(plain, open);
+    let (slow, hash) = fly(Some(json!({"delayTicks": 3, "idle": 0.06, "risePerS": 20.0, "fallPerS": 35.0})));
+    assert_ne!(plain_hash, hash);
+    // The queue starts at idle for exactly three ticks, then rises by 0.02 per tick.
+    assert_eq!(slow[..3].iter().map(|r| r.0).collect::<Vec<_>>(), [0.06; 3]);
+    assert!((slow[3].0 - 0.08).abs() < 1e-12, "{}", slow[3].0);
+    assert!(slow.windows(2).all(|w| w[1].0 - w[0].0 <= 0.02 + 1e-12 && w[0].0 - w[1].0 <= 0.035 + 1e-12));
+    assert!(slow[20].1 < plain[20].1, "the rotor lags with the command");
+    // Repeatable, including the pending commands.
+    assert_eq!(hash, fly(Some(json!({"delayTicks": 3, "idle": 0.06, "risePerS": 20.0, "fallPerS": 35.0}))).1);
+    let mut e = Engine::loaded();
+    for bad in [json!(null), json!({"delayTicks": 3}), json!({"delayTicks": 0, "idle": 1.0, "risePerS": 1.0, "fallPerS": 1.0}),
+                json!({"delayTicks": 0, "idle": 0.0, "risePerS": 0.0, "fallPerS": 1.0})] {
+        let mut request = start();
+        request["esc"] = bad;
+        assert_eq!(e.call(request)["error"]["code"], "INVALID_PARAMS");
+    }
+}

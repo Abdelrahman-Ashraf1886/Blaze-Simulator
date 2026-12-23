@@ -186,6 +186,7 @@ fn single_prop_vehicle() -> (Vehicle, Propulsion) {
         PropulsionDefinition {
             board_resistance_ohm: None,
             board_ports_ohm: None,
+            board_thermal: None,
             version: 1,
             motors: vec![MotorPropulsion {
                 part_id: "m1".into(),
@@ -391,6 +392,7 @@ fn damage_on_without_contact_keeps_hash() {
         PropulsionDefinition {
             board_resistance_ohm: None,
             board_ports_ohm: None,
+            board_thermal: None,
             version: 1,
             motors,
             battery: BatteryParams { open_circuit_voltage_v: 10.0, internal_resistance_ohm: 0.01, capacity_c: 18_720.0 },

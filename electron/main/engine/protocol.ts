@@ -68,6 +68,11 @@ export type VehicleDefinition = z.infer<typeof VehicleDefinitionSchema>
 // (`propulsionDefinition`), validated again by engine-core/src/propulsion.rs.
 
 const positive = num.refine((v) => v > 0, 'must be positive')
+const boardTempC = num.refine((v) => v >= -50 && v <= 150, 'must be -50 to 150 °C')
+/** Present only with `boardThermal`: copper temperature, heat made and rejected since the start, runaway condition now. */
+const BoardHeatFields = {
+  boardTempC: num.optional(), boardLossJ: num.optional(), boardRejectedJ: num.optional(), boardThermalRunaway: z.boolean().optional(),
+}
 export const PropulsionDefinitionSchema = z.strictObject({
   version: z.literal(1),
   motors: z.array(
@@ -87,8 +92,13 @@ export const PropulsionDefinitionSchema = z.strictObject({
   ),
   boardResistanceOhm: positive.optional(),
   boardPortsOhm: z.array(z.array(num).max(8)).max(8).optional(),
+  /** Opt-in copper heating of the board feed (engine-core/src/propulsion/thermal.rs). Absent = fixed temperature. */
+  boardThermal: z.strictObject({
+    solvedTempC: boardTempC, ambientC: boardTempC, thermalResistanceKPerW: positive, heatCapacityJPerK: positive,
+  }).optional(),
   battery: z.strictObject({ openCircuitVoltageV: positive, internalResistanceOhm: positive, capacityC: positive }),
-}).refine(p => !p.boardPortsOhm || (p.boardResistanceOhm === undefined && validPorts(p.boardPortsOhm, p.motors.length)),
+}).refine(p => !p.boardThermal || p.boardResistanceOhm !== undefined || p.boardPortsOhm !== undefined,
+  'Board heating needs a board feed').refine(p => !p.boardPortsOhm || (p.boardResistanceOhm === undefined && validPorts(p.boardPortsOhm, p.motors.length)),
   'Require a single feed and one passive board port per motor')
 export type PropulsionDefinition = z.infer<typeof PropulsionDefinitionSchema>
 
@@ -389,7 +399,7 @@ export const SimRunResultSchema = z.strictObject({
     .array(z.strictObject({ partId: z.string(), throttle: num, rpm: num, thrustN: num, dragTorqueNm: num }))
     .optional(),
   /** With propulsion: the pack at the end of the run (V = V_oc − R_int·I). */
-  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num, busVoltageV: num.optional(), boardLossW: num.optional() }).optional(),
+  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num, busVoltageV: num.optional(), boardLossW: num.optional(), ...BoardHeatFields }).optional(),
   /** With the controller (4.7): steps with a saturated demand, rate integrators, last collective. */
   controller: z
     .strictObject({ saturatedSteps: z.number().int().nonnegative(), rateIntegral: vec3, collectiveThrust: num })
@@ -486,6 +496,10 @@ const sessionId = z.int().nonnegative().optional()
 
 export const FlightSessionStartParamsSchema = z.strictObject({
   sessionId,
+  /** Opt-in ESC delay (1 ms ticks), armed idle and slew limits (per second), engine-core/src/esc.rs. Absent = commands reach the motor model at once. */
+  esc: z.strictObject({
+    delayTicks: z.int().min(0).max(4096), idle: num.refine((v) => v >= 0 && v < 1, 'must be in [0, 1)'), risePerS: positive, fallPerS: positive,
+  }).optional(),
   environment: EnvironmentSchema,
   ...flightEnvironmentShape,
   damage: damageConfigSchema.nullable().optional(),
@@ -554,7 +568,7 @@ export const FlightDiagnosticSchema = z.strictObject({
   state: SimStateSchema,
   /** Vehicle motor order. Speed in rpm; `dragTorqueNm` is the air's drag torque k_Q ω² the motor holds. */
   motors: z.array(z.strictObject({ partId: z.string(), throttle: num, rpm: num, thrustN: num, dragTorqueNm: num })),
-  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num, busVoltageV: num.optional(), boardLossW: num.optional() }),
+  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num, busVoltageV: num.optional(), boardLossW: num.optional(), ...BoardHeatFields }),
   /** What acted on the body over the last step, body axes, by source; zero before the first step. */
   loads: z.strictObject({
     thrustBodyN: vec3,

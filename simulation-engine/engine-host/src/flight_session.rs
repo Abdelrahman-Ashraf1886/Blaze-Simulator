@@ -16,6 +16,7 @@ use engine_core::aero::BodyDrag;
 use engine_core::auto_modes::ReturnParams;
 use engine_core::closed_loop::{ClosedLoop, ControlDiagnostic};
 use engine_core::damage::DamageConfig;
+use engine_core::esc::EscConfig;
 use engine_core::flight::{BatteryReading, Cutoff, EndReason, Flight, MotorReading, RotorGroundEffect, StepLoads};
 use engine_core::flight_loop::FlightLoop;
 use engine_core::flight_modes::FlightCommand;
@@ -93,6 +94,9 @@ struct StartParams {
     sensors: Option<Value>,
     #[serde(default)]
     damage: Option<DamageConfig>,
+    /// Opt-in ESC delay, slew and idle. An external autopilot owns its own idle, so it is refused there.
+    #[serde(default, deserialize_with = "present")]
+    esc: Option<EscConfig>,
     #[serde(default, deserialize_with = "present")]
     session_id: Option<u64>,
 }
@@ -403,6 +407,11 @@ fn build_plant(
     if let Err(e) = flight.set_cutoff(cutoff) {
         return bad(format!("cutoff: {e}"));
     }
+    if let Some(esc) = p.esc {
+        if let Err(e) = flight.set_esc(esc, DEFAULT_DT_S) {
+            return bad(format!("esc: {e}"));
+        }
+    }
     if let Some(damage) = &p.damage {
         if let Err(e) = flight.set_damage(damage.clone()) {
             return bad(format!("damage: {e}"));
@@ -419,7 +428,7 @@ pub(crate) fn external_plant(
     aero: Option<BodyDrag>,
 ) -> Result<(Simulation, Flight, f64), String> {
     let params: StartParams = serde_json::from_value(params).map_err(|error| error.to_string())?;
-    if params.controller.is_some() || params.gains.is_some() || params.session_id.is_some()
+    if params.controller.is_some() || params.gains.is_some() || params.session_id.is_some() || params.esc.is_some()
         || params.sample_every_steps.is_some() || params.sensors.is_some() {
         return Err("external simulation accepts physics settings only".into());
     }

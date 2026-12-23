@@ -1,0 +1,22 @@
+{
+  "boardThermal": {
+    "solvedTempC": 20.0,
+    "ambientC": 25.0,
+    "thermalResistanceKPerW": 25.0,
+    "heatCapacityJPerK": 2.6203
+  },
+  "railSectionOhm": 0.003940886699507389,
+  "assumption": "thermalResistanceKPerW",
+  "peakTempC": 83.321,
+  "runaway": false,
+  "lossJ": 248.35254291826112,
+  "storedJ": 71.04214204958639,
+  "rejectedJ": 177.31040086867884,
+  "residualJ": -4.121147867408581e-12,
+  "sprintEnd": {
+    "fixedLossW": 3.3173088373400823,
+    "heatedLossW": 4.091784916608481,
+    "fixedEscV": 9.579551641886356,
+    "heatedEscV": 9.530526202998999
+  }
+}

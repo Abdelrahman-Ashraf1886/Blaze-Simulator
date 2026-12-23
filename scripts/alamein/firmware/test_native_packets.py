@@ -11,8 +11,8 @@ ZERO = (0., 0., 0.)
 
 class Bench(unittest.TestCase):
     def test_flu_rates(self):
-        self.assertEqual(bf_rates((1, 2, 3)), (1, 2, -3))
-        self.assertEqual(inav_rates((1, 2, 3)), (1, -2, 3))
+        self.assertEqual(bf_rates((1, 2, 3)), (1, -2, -3))
+        self.assertEqual(inav_rates((1, 2, 3)), (1, 2, 3))
 
     def test_timeout_latches(self):
         gate = RcGate()

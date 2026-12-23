@@ -1,0 +1,7 @@
+if(NOT CMAKE_BUILD_EARLY_EXPANSION AND NOT EXISTS "${BLAZE_BENCH_DIR}/BlazeBench.ino")
+    message(FATAL_ERROR "pass -D BLAZE_BENCH_DIR=/absolute/path/to/scripts/alamein/firmware/BlazeBench")
+endif()
+idf_component_register(SRCS "sketch.cpp" PRIV_REQUIRES arduino esp_timer esp_netif)
+if(NOT CMAKE_BUILD_EARLY_EXPANSION)
+    target_include_directories(${COMPONENT_LIB} PRIVATE "${BLAZE_BENCH_DIR}")
+endif()

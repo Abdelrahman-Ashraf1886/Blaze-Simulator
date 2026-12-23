@@ -170,7 +170,9 @@ def characterize(rows):
             value = statistics.median(projected(r, axis) for r in section(a + 25, a + 58))
             delta.append(round(value - base, 5))
         key = ("stick" if i < 6 else "gyro") + "-" + AXES[i // 2 % 3] + ("+" if i % 2 == 0 else "-")
-        direction = (1 if i % 2 == 0 else -1) * (-1 if i in (6, 7) else 1)
+        # Negative feedback: positive FLU roll (right) and pitch (nose down) rates must be opposed.
+        # Positive FLU yaw is opposed by raising the counter-clockwise rotors, which is +yaw here.
+        direction = (1 if i % 2 == 0 else -1) * (-1 if i in (6, 7, 8, 9) else 1)
         axis = i // 2 % 3
         require(direction * delta[axis] > .01, f"Wrong sign or weak response for {key} {delta}")
         require(max(range(3), key=lambda j: abs(delta[j])) == axis, f"Swapped axis for {key} {delta}")

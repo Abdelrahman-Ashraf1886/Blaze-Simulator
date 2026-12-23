@@ -1,0 +1,70 @@
+diff --git a/src/main/fc/fc_msp.c b/src/main/fc/fc_msp.c
+index 455d5f2..1a268da 100644
+--- a/src/main/fc/fc_msp.c
++++ b/src/main/fc/fc_msp.c
+@@ -4185,6 +4185,10 @@ bool mspFCProcessInOutCommand(uint16_t cmdMSP, sbuf_t *dst, sbuf_t *src, mspResu
+         }
+ 
+         simulatorData.flags = sbufReadU8(src);
++#ifdef SITL_BUILD
++        extern void blazeSimulatorFrame(void); // Blaze bench lockstep clock, target/SITL/target.c
++        blazeSimulatorFrame();
++#endif
+ 
+         if (!SIMULATOR_HAS_OPTION(HITL_ENABLE)) {
+ 
+diff --git a/src/main/target/SITL/target.c b/src/main/target/SITL/target.c
+index bb34f2c..2551073 100644
+--- a/src/main/target/SITL/target.c
++++ b/src/main/target/SITL/target.c
+@@ -361,11 +361,48 @@ void unlockMainPID(void)
+ }
+ 
+ // Replacements for system functions
+-timeUs_t micros(void) {
++static uint64_t blazeHostUs(void) {
+     struct timespec now;
+     clock_gettime(CLOCK_MONOTONIC, &now);
+ 
+-    return (now.tv_sec - start_time.tv_sec) * 1000000 + (now.tv_nsec - start_time.tv_nsec) / 1000;
++    return (now.tv_sec - start_time.tv_sec) * 1000000LL + (now.tv_nsec - start_time.tv_nsec) / 1000;
++}
++
++// Blaze bench lockstep clock. One MSP_SIMULATOR frame is 4 ms of simulated time. FC time is the
++// time of the newest frame plus at most 4 ms of host time, then creeps at 1/10 host speed so a
++// delay() still returns. Before the first frame it is the host clock.
++#define BLAZE_STEP_US 4000
++static volatile uint64_t blazeSimUs, blazeHostAtFrame;
++static volatile bool blazeLocked;
++
++timeUs_t micros(void);
++
++void blazeSimulatorFrame(void) {
++    const uint64_t host = blazeHostUs();
++    // Time crept past the simulator stays spent. Count the next interval from there.
++    const uint64_t now = micros();
++    const uint64_t next = blazeSimUs + BLAZE_STEP_US;
++    blazeSimUs = blazeLocked && next > now ? next : now;
++    blazeHostAtFrame = host;
++    blazeLocked = true;
++}
++
++timeUs_t micros(void) {
++    static uint64_t out;
++    if (!blazeLocked) {
++        out = blazeHostUs();
++        return out;
++    }
++    // Another thread may publish a newer frame between the two reads. Never wrap.
++    const uint64_t arrived = blazeHostAtFrame;
++    const uint64_t nowUs = blazeHostUs();
++    const uint64_t host = nowUs > arrived ? nowUs - arrived : 0;
++    const uint64_t target = blazeSimUs + (host < BLAZE_STEP_US ? host
++        : BLAZE_STEP_US + (host - BLAZE_STEP_US) / 10);
++    if (target > out) {
++        out = target;
++    }
++    return out;
+ }
+ 
+ uint64_t microsISR(void)

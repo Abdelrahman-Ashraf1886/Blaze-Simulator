@@ -1,0 +1,46 @@
+{
+  "stock": {
+    "storedHex": {
+      "throttle_idle": "00000041",
+      "failsafe_throttle": "e803",
+      "failsafe_procedure": "00",
+      "failsafe_stick_threshold": "3200"
+    },
+    "rawMinAtEnd": 0.081,
+    "rawMaxAtEnd": 0.081,
+    "armedAtEnd": true
+  },
+  "throttle_idle 4 %": {
+    "storedHex": {
+      "throttle_idle": "00008040",
+      "failsafe_throttle": "e803",
+      "failsafe_procedure": "00",
+      "failsafe_stick_threshold": "3200"
+    },
+    "rawMinAtEnd": 0.041,
+    "rawMaxAtEnd": 0.041,
+    "armedAtEnd": true
+  },
+  "failsafe_throttle 1300": {
+    "storedHex": {
+      "throttle_idle": "00000041",
+      "failsafe_throttle": "1405",
+      "failsafe_procedure": "00",
+      "failsafe_stick_threshold": "3200"
+    },
+    "rawMinAtEnd": 0.081,
+    "rawMaxAtEnd": 0.081,
+    "armedAtEnd": true
+  },
+  "failsafe_stick_threshold 0": {
+    "storedHex": {
+      "throttle_idle": "00000041",
+      "failsafe_throttle": "e803",
+      "failsafe_procedure": "00",
+      "failsafe_stick_threshold": "0000"
+    },
+    "rawMinAtEnd": 0.0,
+    "rawMaxAtEnd": 0.0,
+    "armedAtEnd": false
+  }
+}

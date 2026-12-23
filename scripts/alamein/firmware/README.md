@@ -138,12 +138,14 @@ git apply /path/to/repo/scripts/alamein/firmware/inav-9.0.1-sitl.patch
 cmake -S . -B build -DSITL=ON && cmake --build build --target SITL
 # in this repository
 npm run engine:build
-python3 -B scripts/alamein/benchmarks/native_flight.py --betaflight "$BF_SITL" --inav "$INAV_SITL" --seeds 42 7 1234 --out ../flight
+python3 -B scripts/alamein/benchmarks/native_flight.py --betaflight "$BF_SITL" --inav "$INAV_SITL" --seeds 42 7 1234 555 9001 --out ../flight
 python3 -B scripts/alamein/benchmarks/native_flight.py --betaflight "$BF_SITL" --inav "$INAV_SITL" --wrong-pitch --out ../wrong  # must fail
 python3 -B scripts/alamein/benchmarks/native_failsafe.py --inav "$INAV_STOCK_SITL" --out ../flight  # unpatched INAV
 python3 -B scripts/alamein/benchmarks/test_native_flight.py
 python3 -B scripts/alamein/benchmarks/native_flight_plot.py  # redraws from the committed CSVs
 ```
+
+[native_ringing.py](../benchmarks/native_ringing.py) reproduces why INAV rang at the default loop time, one setting per run. Apply `inav-9.0.1-loop-log.patch` on top of the SITL patch in a separate INAV copy to also get the loop time and filter step from inside the firmware.
 
 Run one bench at a time. They share ports. Results and limits are in [firmware-support.md](../../../documentation/alamein/firmware-support.md#closed-loop).
 

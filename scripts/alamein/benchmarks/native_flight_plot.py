@@ -11,7 +11,7 @@ from p02 import BLUE, INK, MUTED, plt
 EVIDENCE = Path(__file__).resolve().parents[3] / "documentation/alamein/evidence"
 STACKS = (("betaflight", "Betaflight 2025.12.2"), ("inav", "INAV 9.0.1"))
 AXES = (("x", "Roll"), ("y", "Pitch"), ("z", "Yaw"))
-END_S, LIMIT = 17.6, 240  # the scripted disarm; same axes on both pictures
+START_S, END_S, LIMIT = 9.5, 17.7, 145  # the doublets and the disarm; same axes on both pictures
 # native_mixer.demand: six 240 ms stick pulses, 600 ms apart, from tick 1900 of 4 ms
 STAND_PULSES = [((1900 + 150 * i) * .004, (1900 + 150 * i + 60) * .004, i // 2) for i in range(6)]
 
@@ -27,9 +27,9 @@ def grid(title, subtitle):
     for row, (_, label) in enumerate(AXES):
         axes[row][0].set_ylabel(f"{label} rate (deg/s)", fontsize=12)
         for axis in axes[row]:
-            axis.set_xlim(0, END_S)
+            axis.set_xlim(START_S, END_S)
             axis.set_ylim(-LIMIT, LIMIT)
-            axis.set_yticks([-200, -100, 0, 100, 200])
+            axis.set_yticks([-100, -50, 0, 50, 100])
             axis.grid(alpha=.25, linewidth=.6)
             axis.spines[["top", "right"]].set_visible(False)
     return fig, axes
@@ -37,14 +37,15 @@ def grid(title, subtitle):
 
 def before():
     fig, axes = grid("Before: on the fixed stand the drone never turned",
-                     "Firmware motor outputs were recorded, but no vehicle moved, so body rate is 0 by construction.")
+                     "No vehicle moved, so body rate is 0 by construction. The stand sent its commands at 7.6 to 10.8 s; "
+                     "only the yaw ones fall in this window.")
     for row in range(3):
         for column in range(2):
             axis = axes[row][column]
             for start, stop, which in STAND_PULSES:
                 if which == row:
                     axis.axvspan(start, stop, color=MUTED, alpha=.3, linewidth=0, label="Stick command sent")
-            axis.plot([0, END_S], [0, 0], color=BLUE, linewidth=2, label="Vehicle body rate")
+            axis.plot([START_S, END_S], [0, 0], color=BLUE, linewidth=2, label="Vehicle body rate")
     handles, labels = axes[0][0].get_legend_handles_labels()
     unique = dict(zip(labels, handles))
     fig.legend(unique.values(), unique.keys(), loc="upper right", bbox_to_anchor=(.985, .895),
@@ -53,9 +54,9 @@ def before():
 
 
 def after():
-    fig, axes = grid("After: both firmwares now turn the simulated drone; INAV rings on roll and pitch",
+    fig, axes = grid("After: both firmwares turn the simulated drone at the commanded rate",
                      "Closed loop: Blaze physics and IMU, firmware rate loop and mixer. Software in the loop, "
-                     "no hardware. Seed 7; disarmed at 17.6 s.")
+                     "no hardware. Seed 7, not used for tuning; disarmed at 17.6 s.")
     for column, (name, _) in enumerate(STACKS):
         with (EVIDENCE / f"native-flight/{name}-seed7.csv").open() as source:
             rows = list(csv.DictReader(source))

@@ -10,52 +10,66 @@
           "roll+": {
             "setpointDps": 99.97,
             "meanDps": [
-              0.0,
-              0.0,
-              -0.0
+              54.59,
+              -109.19,
+              -45.03
             ],
-            "ratio": 0.0
+            "ratio": 0.5461
           },
           "roll-": {
             "setpointDps": -99.97,
             "meanDps": [
-              0.0,
-              0.0,
-              0.0
+              7.26,
+              17.41,
+              -1.1
             ],
-            "ratio": -0.0
+            "ratio": -0.0726
           },
           "roll doublet": {
-            "crossPeakDps": 51.01,
-            "settledPeakDps": 0.0
+            "crossPeakDps": 281.25,
+            "settledPeakDps": 0.0,
+            "peakDps": 329.99,
+            "peakOverSetpoint": 3.3009,
+            "overshootsPerEdge": [
+              1,
+              1,
+              0
+            ]
           },
           "pitch+": {
             "setpointDps": 99.97,
             "meanDps": [
               0.0,
               -0.0,
-              0.0
+              -0.0
             ],
             "ratio": -0.0
           },
           "pitch-": {
             "setpointDps": -99.97,
             "meanDps": [
-              0.0,
               -0.0,
-              0.0
+              0.0,
+              -0.0
             ],
-            "ratio": 0.0
+            "ratio": -0.0
           },
           "pitch doublet": {
             "crossPeakDps": 0.0,
-            "settledPeakDps": 0.0
+            "settledPeakDps": 0.0,
+            "peakDps": 0.0,
+            "peakOverSetpoint": 0.0,
+            "overshootsPerEdge": [
+              0,
+              0,
+              0
+            ]
           },
           "yaw+": {
             "setpointDps": -60.3,
             "meanDps": [
-              -0.0,
-              -0.0,
+              0.0,
+              0.0,
               0.0
             ],
             "ratio": -0.0
@@ -63,15 +77,22 @@
           "yaw-": {
             "setpointDps": 60.3,
             "meanDps": [
-              0.0,
               -0.0,
+              0.0,
               0.0
             ],
             "ratio": 0.0
           },
           "yaw doublet": {
             "crossPeakDps": 0.0,
-            "settledPeakDps": 0.0
+            "settledPeakDps": 0.0,
+            "peakDps": 0.0,
+            "peakOverSetpoint": 0.0,
+            "overshootsPerEdge": [
+              0,
+              0,
+              0
+            ]
           }
         },
         "checks": {
@@ -81,18 +102,24 @@
           "roll- tracking": false,
           "roll cross axis": false,
           "roll settles": true,
+          "roll peak": false,
+          "roll ringing": true,
           "pitch+ sign and dominant axis": false,
           "pitch+ tracking": false,
-          "pitch- sign and dominant axis": true,
+          "pitch- sign and dominant axis": false,
           "pitch- tracking": false,
           "pitch cross axis": true,
           "pitch settles": true,
+          "pitch peak": true,
+          "pitch ringing": true,
           "yaw+ sign and dominant axis": false,
           "yaw+ tracking": false,
           "yaw- sign and dominant axis": false,
           "yaw- tracking": false,
           "yaw cross axis": true,
           "yaw settles": true,
+          "yaw peak": true,
+          "yaw ringing": true,
           "zero motors after disarm": true,
           "motors driven while armed": false,
           "airborne through the doublets": false
@@ -100,24 +127,24 @@
         "passed": false,
         "timing": {
           "exchangeUs": {
-            "p50": 3725.1,
-            "p95": 4095.3,
-            "p99": 4994.0,
-            "max": 8499.9,
+            "p50": 3644.3,
+            "p95": 3797.1,
+            "p99": 4261.0,
+            "max": 8057.0,
             "count": 4650
           },
           "stepPeriodUs": {
-            "p50": 4000.8,
-            "p95": 4687.9,
-            "p99": 6080.0,
-            "max": 8861.7,
+            "p50": 3999.8,
+            "p95": 4226.9,
+            "p99": 4712.4,
+            "max": 8550.8,
             "count": 4649
           },
-          "wallOverSimulated": 1.0163,
-          "scheduleSlipS": 0.302
+          "wallOverSimulated": 1.0029,
+          "scheduleSlipS": 0.054
         },
         "peakAttitudeEstimateErrorDeg": null,
-        "maxAltitudeM": 0.25,
+        "maxAltitudeM": 0.27,
         "setpointDps": [
           99.97,
           99.97,
@@ -163,89 +190,116 @@
           "roll+": {
             "setpointDps": 99.98,
             "meanDps": [
-              102.7,
-              -5270.62,
-              3.16
+              108.27,
+              -10278.03,
+              1.54
             ],
-            "ratio": 1.0273
+            "ratio": 1.083
           },
           "roll-": {
             "setpointDps": -99.98,
             "meanDps": [
-              -30.09,
-              -12702.77,
-              0.13
+              -112.67,
+              -17655.54,
+              -0.6
             ],
-            "ratio": 0.301
+            "ratio": 1.127
           },
           "roll doublet": {
-            "crossPeakDps": 14064.88,
-            "settledPeakDps": 32408.78
+            "crossPeakDps": 19106.98,
+            "settledPeakDps": 35485.12,
+            "peakDps": 10110.41,
+            "peakOverSetpoint": 101.128,
+            "overshootsPerEdge": [
+              1,
+              1,
+              3
+            ]
           },
           "pitch+": {
             "setpointDps": 99.98,
             "meanDps": [
-              23231.11,
-              10455.16,
-              -21.63
+              17275.9,
+              -32440.79,
+              9.85
             ],
-            "ratio": 104.5763
+            "ratio": -324.4846
           },
           "pitch-": {
             "setpointDps": -99.98,
             "meanDps": [
-              2386.74,
-              16717.55,
-              386.15
+              20064.67,
+              -32708.94,
+              9.09
             ],
-            "ratio": -167.215
+            "ratio": 327.1667
           },
           "pitch doublet": {
-            "crossPeakDps": 27254.7,
-            "settledPeakDps": 15883.92
+            "crossPeakDps": 20553.22,
+            "settledPeakDps": 21846.73,
+            "peakDps": 32715.02,
+            "peakOverSetpoint": 327.2276,
+            "overshootsPerEdge": [
+              0,
+              1,
+              0
+            ]
           },
           "yaw+": {
             "setpointDps": -60.17,
             "meanDps": [
-              -3292.22,
-              -1892.3,
-              -140.19
+              13087.55,
+              -2713.35,
+              -13.89
             ],
-            "ratio": 2.33
+            "ratio": 0.2309
           },
           "yaw-": {
             "setpointDps": 60.17,
             "meanDps": [
-              -2188.85,
-              -3839.5,
-              40.23
+              9383.83,
+              589.5,
+              96.37
             ],
-            "ratio": 0.6686
+            "ratio": 1.6017
           },
           "yaw doublet": {
-            "crossPeakDps": 5802.58,
-            "settledPeakDps": 3516.36
+            "crossPeakDps": 16925.81,
+            "settledPeakDps": 5769.85,
+            "peakDps": 200.34,
+            "peakOverSetpoint": 3.3296,
+            "overshootsPerEdge": [
+              0,
+              1,
+              1
+            ]
           }
         },
         "checks": {
           "roll+ sign and dominant axis": false,
           "roll+ tracking": true,
           "roll- sign and dominant axis": false,
-          "roll- tracking": false,
+          "roll- tracking": true,
           "roll cross axis": false,
           "roll settles": false,
+          "roll peak": false,
+          "roll ringing": false,
           "pitch+ sign and dominant axis": false,
           "pitch+ tracking": false,
-          "pitch- sign and dominant axis": false,
+          "pitch- sign and dominant axis": true,
           "pitch- tracking": false,
           "pitch cross axis": false,
           "pitch settles": false,
+          "pitch peak": false,
+          "pitch ringing": true,
           "yaw+ sign and dominant axis": false,
           "yaw+ tracking": false,
           "yaw- sign and dominant axis": false,
           "yaw- tracking": false,
           "yaw cross axis": false,
           "yaw settles": false,
+          "yaw peak": false,
+          "yaw ringing": true,
           "zero motors after disarm": true,
           "motors driven while armed": true,
           "airborne through the doublets": false
@@ -253,24 +307,24 @@
         "passed": false,
         "timing": {
           "exchangeUs": {
-            "p50": 3847.9,
-            "p95": 6271.1,
-            "p99": 8781.1,
-            "max": 14724.7,
+            "p50": 3764.9,
+            "p95": 6175.9,
+            "p99": 6587.6,
+            "max": 10857.4,
             "count": 4650
           },
           "stepPeriodUs": {
-            "p50": 4016.3,
-            "p95": 7613.3,
-            "p99": 9450.9,
-            "max": 15264.6,
+            "p50": 4010.0,
+            "p95": 6403.3,
+            "p99": 6893.5,
+            "max": 11166.6,
             "count": 4649
           },
-          "wallOverSimulated": 1.127,
-          "scheduleSlipS": 2.369
+          "wallOverSimulated": 1.0674,
+          "scheduleSlipS": 1.253
         },
-        "peakAttitudeEstimateErrorDeg": 350.75,
-        "maxAltitudeM": 9.5,
+        "peakAttitudeEstimateErrorDeg": 359.48,
+        "maxAltitudeM": 23.29,
         "setpointDps": [
           99.98,
           99.98,
@@ -282,8 +336,9 @@
           182
         ],
         "firmwareSettings": {
-          "mc_p_roll": 30,
-          "mc_p_pitch": 30,
+          "looptime": 4000,
+          "mc_p_roll": 22,
+          "mc_p_pitch": 22,
           "mc_p_yaw": 200,
           "mc_i_yaw": 130
         },

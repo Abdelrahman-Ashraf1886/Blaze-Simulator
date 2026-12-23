@@ -35,10 +35,9 @@ class Scorer(unittest.TestCase):
     def test_recorded_flights_pass_and_wrong_ones_fail(self):
         for name in ("betaflight", "inav"):
             table, rows, rate = recorded(name)
-            # The ringing limits are newer than these recordings and are tested on their own below.
-            ringing = {f"{axis} {kind}" for axis in flight.AXES for kind in ("peak", "ringing")}
-            self.assertEqual([k for k, ok in flight.score(table, rows, rate)["checks"].items()
-                              if not ok and k not in ringing], [], name)
+            self.assertTrue(flight.score(table, rows, rate)["passed"], name)
+            for seed in (7, 1234, 555, 9001):
+                self.assertTrue(flight.score(*recorded(name, seed))["passed"], (name, seed))
 
             def failed(table=table, rows=rows):
                 return [k for k, ok in flight.score(table, rows, rate)["checks"].items() if not ok]

@@ -185,6 +185,7 @@ export class EngineFlightSource implements FlightSource {
   private generation = 0
   private owner: object | undefined
   private sessionOpen = false
+  private sessionId: number | undefined
   private cancelFrame: (() => void) | null = null
   private clockResetAt: number | null = null
   private contacts = new Map<string, EngineContact>()
@@ -236,13 +237,13 @@ export class EngineFlightSource implements FlightSource {
     this.clockResetAt = null
     if (this.sessionOpen) {
       this.sessionOpen = false
-      if (engineOwners.get(this.api) === this.owner) this.endSession()
+      if (engineOwners.get(this.api) === this.owner) this.endSession(this.sessionId)
     }
   }
 
-  private endSession() {
+  private endSession(sessionId: number | undefined) {
     const owner = this.owner
-    void Promise.resolve(this.api.flightEnd()).then((result) => {
+    void Promise.resolve(this.api.flightEnd(sessionId)).then((result) => {
       if (result.ok && engineOwners.get(this.api) === owner) this.reportRecording(result.data)
     }).catch(() => {})
   }
@@ -253,7 +254,10 @@ export class EngineFlightSource implements FlightSource {
 
   private fail(generation: number, message: string) {
     if (generation !== this.generation) return
+    // Another flight has replaced this one: stop quietly and leave that flight's session alone.
+    if (message.startsWith('STALE_SESSION:')) this.sessionOpen = false
     this.stop()
+    if (message.startsWith('STALE_SESSION:')) return
     for (const listener of this.errorListeners) listener(message)
   }
 
@@ -274,11 +278,13 @@ export class EngineFlightSource implements FlightSource {
         : this.input)
       if (generation !== this.generation) {
         // Stopped while the engine was starting: do not leave its session behind.
-        if (started.ok && engineOwners.get(this.api) === owner) this.endSession()
+        if (started.ok && engineOwners.get(this.api) === owner) this.endSession(started.data.sessionId)
         return
       }
       if (!started.ok) return this.fail(generation, started.error.message)
       this.sessionOpen = true
+      this.sessionId = started.data.sessionId
+      const session = started.data.sessionId === undefined ? {} : { sessionId: started.data.sessionId }
       this.reportRecording(started.data)
       const channels = started.data.channels
       let forwarding = false
@@ -319,9 +325,10 @@ export class EngineFlightSource implements FlightSource {
               const command = toEngineSetpoint(input)
               const showingLive = live?.isOpen()
               if (!showingLive) forwarding = false
+              const send = (step: FlightStepInput) => this.api.flightStep({ ...step, ...session, ...(showingLive ? { live: true } : {}) })
               const result = await (flightTiming
-                ? flightTiming.step(showingLive ? { flightStep: (step) => this.api.flightStep({ ...step, live: true }) } : this.api, due.steps, command)
-                : this.api.flightStep({ steps: due.steps, setpoint: command, ...(showingLive ? { live: true } : {}) }))
+                ? flightTiming.step({ flightStep: send }, due.steps, command)
+                : send({ steps: due.steps, setpoint: command }))
               if (generation !== this.generation) return
               if (!result.ok) return this.fail(generation, result.error.message)
               this.reportRecording(result.data)

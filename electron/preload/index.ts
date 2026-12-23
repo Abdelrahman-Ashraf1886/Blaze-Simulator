@@ -112,7 +112,7 @@ const api: DesktopApiWithRecordings = {
     dropTest: (input) => ipcRenderer.invoke('engine:dropTest', input),
     flightStart: (input) => ipcRenderer.invoke('engine:flightStart', input),
     flightStep: (input) => ipcRenderer.invoke('engine:flightStep', input),
-    flightEnd: () => ipcRenderer.invoke('engine:flightEnd'),
+    flightEnd: (sessionId) => ipcRenderer.invoke('engine:flightEnd', sessionId),
     scenarioRun: (input) => ipcRenderer.invoke('engine:scenarioRun', input),
     stepTest: (input) => ipcRenderer.invoke('engine:stepTest', input),
   },

@@ -151,6 +151,10 @@ export class EngineSupervisor extends EventEmitter<{ status: [EngineStatus] }> {
   private child: ChildProcessWithoutNullStreams | null = null
   private pending = new Map<number, Pending>()
   private nextId = 1
+  // Never reset: ids keep increasing when the engine process is replaced.
+  private nextSessionId = 1
+  /** The id of the last flight start written to the engine. */
+  private flightSessionId: number | undefined
   private healthTimer: NodeJS.Timeout | null = null
   private restartTimer: NodeJS.Timeout | null = null
   private consecutiveFailures = 0
@@ -249,20 +253,39 @@ export class EngineSupervisor extends EventEmitter<{ status: [EngineStatus] }> {
     return SimRunResultSchema.parse(result)
   }
 
-  /** Live flight (4.8 part B): replaces any session; the loaded vehicle must carry propulsion. */
-  async startFlightSession(params: FlightSessionStartParams, capture?: CaptureRequestLine): Promise<FlightSessionStartResult> {
-    const checked = FlightSessionStartParamsSchema.parse(params)
-    return FlightSessionStartResultSchema.parse(await this.request({ type: 'flight.session.start', ...checked }, undefined, capture))
+  /** The id of the flight the engine was last asked to start. */
+  get sessionId(): number | undefined {
+    return this.flightSessionId
   }
 
-  /** Advances the session by `steps` 1 ms steps with the setpoint held (at most 100 steps, well inside the timeout). */
+  /**
+   * Live flight (4.8 part B): replaces any session; the loaded vehicle must carry propulsion.
+   * The id is always a new one, so recorded start parameters can be flown again.
+   */
+  async startFlightSession(params: FlightSessionStartParams, capture?: CaptureRequestLine): Promise<FlightSessionStartResult & { sessionId?: number }> {
+    const sessionId = this.nextSessionId++
+    const checked = FlightSessionStartParamsSchema.parse({ ...params, sessionId })
+    const result = await this.request({ type: 'flight.session.start', ...checked }, undefined, (line) => {
+      this.flightSessionId = sessionId
+      capture?.(line)
+    })
+    return { ...FlightSessionStartResultSchema.parse(result), sessionId }
+  }
+
+  /**
+   * Advances the session by `steps` 1 ms steps with the setpoint held (at most 100 steps, well inside the timeout).
+   * `params.sessionId` names the caller's flight (default: the current one). A request of another flight is
+   * sent for the engine to refuse, and is never captured into the current flight's recording.
+   */
   async stepFlightSession(params: FlightSessionStepParams, capture?: CaptureRequestLine): Promise<FlightSessionStepResult> {
-    const checked = FlightSessionStepParamsSchema.parse(params)
-    return FlightSessionStepResultSchema.parse(await this.request({ type: 'flight.session.step', ...checked }, undefined, capture))
+    const sessionId = params.sessionId ?? this.flightSessionId
+    const checked = FlightSessionStepParamsSchema.parse({ ...params, sessionId })
+    return FlightSessionStepResultSchema.parse(await this.request({ type: 'flight.session.step', ...checked }, undefined,
+      sessionId === this.flightSessionId ? capture : undefined))
   }
 
-  async endFlightSession(): Promise<FlightSessionEndResult> {
-    return FlightSessionEndResultSchema.parse(await this.request({ type: 'flight.session.end' }))
+  async endFlightSession(sessionId = this.flightSessionId): Promise<FlightSessionEndResult> {
+    return FlightSessionEndResultSchema.parse(await this.request({ type: 'flight.session.end', sessionId }))
   }
 
   /**

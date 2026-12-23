@@ -123,7 +123,9 @@ No path takes a sensor sample at t = 0. A held reading keeps its original acquis
 - **Initial state.** `flight.session.start` returns the step-0 state. Nothing moves until a step request, so motors are idle. PX4 SITL sends 4 ms priming batches with zero motor output until the first actuator message. PX4 HITL runs on wall time and zeroes outputs after 100 ms without one.
 - **Pause and single step.** The desktop session is caller-stepped: not stepping is pause and `steps: 1` advances exactly one tick. This does not apply to external autopilots, where a silent peer times out after 2 s once connected.
 - **New session.** A start rebuilds the plant, battery, controller and sensors. A refused start leaves no session. An engine error or non-finite load drops it.
-- **Identity (opt-in).** `sessionId` on `flight.session.start` must be greater than any id the process has seen. Every `step` and `end` of that session must then repeat it. A mismatch returns `STALE_SESSION` and changes nothing, including a delayed `start`. A client that sends no id keeps the old behaviour, and its requests carry no protection. The desktop app does not send one yet, and `log` needs none.
+- **Identity (opt-in).** `sessionId` on `flight.session.start` must be greater than any id the process has seen. Every `step` and `end` of that session must then repeat it. A mismatch returns `STALE_SESSION` and changes nothing, including a delayed `start`. A client that sends no id keeps the old behaviour, and its requests carry no protection. `log` needs none.
+- **Desktop ids.** `EngineSupervisor` gives every start a new id and keeps counting across engine restarts. The start result carries it to `EngineFlightSource`, which repeats it on step and end. A late request of a replaced flight is refused, is not written to the new recording and does not fail it. The id is part of the recorded request lines and not of the state hash. Verification starts a fresh engine, so it sends them unchanged. Recordings without an id still verify.
+- **Replaying by hand.** A process that has seen an id refuses the same recorded start line again. Replay on a fresh process, or go through the supervisor, which assigns a new id.
 - **Restarting a client.** A new client on a running engine must pick an id above the earlier ones. Replaying a saved log that contains ids needs a fresh engine process.
 - **External links.** One adapter process is one session. The custom protocol carries a session number and rejects other sessions. ArduPilot's frame counter going backwards ends the run.
 
@@ -145,7 +147,7 @@ The engine flies one vehicle, so there is no per-entity seeding in the runtime. 
 | T01.1 | `alamein-contract/tests/p01.rs` `t01_1_*` |
 | T01.2 | `t01_2_engineering_stair_frame`, `alamein_stair_reaches_the_autopilot_in_ned_without_rotating_the_twin` |
 | T01.3 | `engine-host/tests/flight_session.rs` `alamein_t01_3_*` |
-| T01.4, A01.5 | same file: `alamein_t01_4_*`, `alamein_pause_is_not_stepping_*`, `alamein_requests_from_a_previous_session_are_refused` |
+| T01.4, A01.5 | same file: `alamein_t01_4_*`, `alamein_pause_is_not_stepping_*`, `alamein_requests_from_a_previous_session_are_refused`; desktop: `tests/unit/flight-live.test.ts` `flight session identity` |
 | A01.2 | `a01_2_*` in `autopilot/px4/measurements.rs`, `DatumTests` in `ros2/test_sensor_bridge.py` |
 
 ```sh
@@ -154,4 +156,4 @@ cargo test --locked --manifest-path simulation-engine/alamein-contract/Cargo.tom
 python3 -B -m unittest discover -s scripts/alamein/ros2
 ```
 
-Still open: an external client that sends `sessionId` and owns a `SensorCursor`, captures scheduled by the running system, a surveyed height, and live SITL or ROS 2 checks of this datum.
+Still open: an external client that owns a `SensorCursor`, captures scheduled by the running system, a surveyed height, and live SITL or ROS 2 checks of this datum.

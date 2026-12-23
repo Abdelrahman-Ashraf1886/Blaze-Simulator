@@ -13,7 +13,7 @@ The [P08 PCB and power distribution extension](board-power.md) adds a separate d
 | T08.1 · hover ≤5% | 19 near-hover windows in two measured sessions. The comparison tool integrates normalized command over a fixed interval. | No Blaze counterpart at matched weight, voltage, controller and ESC mapping. |
 | T08.2 · rise ≤10% | Ten manufacturer thrust points and a tested 10–90% interpolator. | No independent stand sessions, saturation boundary or measured transient on the chosen aircraft. |
 | T08.3 · each rate NRMSE ≤10% | Six simulated rate steps and a scorer for overshoot, settling and yaw drift. | Need real and simulated responses with the same setpoints, controller build and gains. |
-| T08.4 · charge ≤10% | Two raw current and voltage records integrated on their own clocks. Paired scoring retains voltage curves. | Current calibration and pack state unknown. No matched simulated discharge. |
+| T08.4 · charge ≤10% | [13 of 13 complete evaluation logs](external-power.md) met the charge target with the Rust electrical replay. Mean absolute error 2.976%. | Current calibration and pack state unknown. A different aircraft needs a new comparison. |
 | T08.5 · mission limit fixed in advance | Independent Vicon data exists. The tool distinguishes an EKF comparison and reports peak times. | Need an unseen payload or wind condition, calibrated external reference, surveyed sensor offset, initial state, matched simulation and uncertainty across repeated flights. |
 
 ## Measured aircraft and independent split

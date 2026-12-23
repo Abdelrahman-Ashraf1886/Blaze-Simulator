@@ -21,7 +21,9 @@ from px4_square import reference
 FIRMWARE = "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e"
 EPOCH = 50.
 CASES = ("square", "gps", "compass", "external", "disconnect", "restart")
-# Separate electrical fault trial. Preserve the six P07 acceptance cases.
+# Keep the separate electrical fault and disarmed warmup out of the six acceptance cases.
+WARMUP = "stationary-imu"
+WARMUP_SECONDS = 230
 LOW_PACK = "undervoltage"
 LOW_PACK_R = .25
 LOW_PACK_PARAMETERS = dict(BATT_LOW_VOLT=9.6, BATT_LOW_TIMER=10, BATT_FS_LOW_ACT=1)
@@ -124,9 +126,11 @@ def drive(link, child, engine, case):
         if t > beat + .5:
             link.mav.heartbeat_send(6, 8, 0, 0, 4)
             beat = t
-        if case == "restart":
-            require(not active, "Restart unexpectedly armed")
-            if t > 6:
+        if case in ("restart", WARMUP):
+            require(not active, f"{case} unexpectedly armed")
+            # Stopping the process can leave a partial final DataFlash block.
+            # Log beyond the fixed 230 s window. Never fit the extra samples.
+            if t > (WARMUP_SECONDS + 3 if case == WARMUP else 6):
                 break
             continue
         if case == "external" and t > 12 and "origin" not in sent:
@@ -175,16 +179,21 @@ def drive(link, child, engine, case):
     return dict(events=events, changes=changes, requestedLand="land" in sent)
 
 
-def flight(exe, folder, case, *, zero_gyro_drift=False):
+def flight(exe, folder, case, *, zero_gyro_drift=False, gyro_fit=None, speedup=6):
     require(not zero_gyro_drift or case == "gps", "The zero-drift control is GPS-only")
     folder.mkdir(parents=True, exist_ok=False)
     external = case == "external"
     path = profile(folder, external, case == LOW_PACK)
+    if gyro_fit is not None:
+        require(case in ("gps", "square") and not zero_gyro_drift, "Unexpected gyro fit case")
+        with (folder / "defaults.parm").open("a") as parm:
+            for name, value in gyro_fit.items():
+                parm.write(f"{name},{value}\n")
     if zero_gyro_drift:
         # Diagnostic counterfactual only. Keep the acceptance profile untouched.
         with (folder / "defaults.parm").open("a") as parm:
             parm.write("SIM_DRIFT_SPEED,0\n")
-    args = [exe, "--model", "JSON:127.0.0.1", "--home", ",".join(map(str, HOME)), "--speedup", "6",
+    args = [exe, "--model", "JSON:127.0.0.1", "--home", ",".join(map(str, HOME)), "--speedup", str(speedup),
             "--rate", "500", "--defaults", folder / "defaults.parm", "--serial0", "none",
             "--serial1", "tcp:5761:nowait", "--serial2", "none"]
     if external:
@@ -213,6 +222,8 @@ def flight(exe, folder, case, *, zero_gyro_drift=False):
     if case == "disconnect":
         require("ArduPilot JSON timed out after 2000 ms" in (folder / "blaze.log").read_text(),
                 "Unexpected engine exit during loss test")
+    if gyro_fit is not None:
+        stats["gyroProfile"] = gyro_fit
     stats.update(case=case, epoch=EPOCH, firmwareSha256=FIRMWARE,
                  engineSha256=hashlib.sha256(BINARY.read_bytes()).hexdigest())
     (folder / "run.json").write_text(json.dumps(stats, indent=2) + "\n")
@@ -223,12 +234,18 @@ if __name__ == "__main__":
     parser.add_argument("--copter", type=Path, required=True)
     parser.add_argument("--runs", type=Path, required=True)
     parser.add_argument("--case", choices=(*CASES, LOW_PACK))
+    parser.add_argument("--imu-warmup", type=Path, help="P07 cold-start diagnostic only. Feed a disarmed run.")
     options = parser.parse_args()
+    fit = None
+    if options.imu_warmup:
+        from arducopter_thermal import calibration
+        require(options.case in ("gps", "square"), "--imu-warmup requires --case gps or --case square")
+        fit, _, _ = calibration(options.imu_warmup.resolve())
     source = options.copter.resolve(strict=True)
     require(hashlib.sha256(source.read_bytes()).hexdigest() == FIRMWARE, "Expected the P06 Linux SITL binary")
     root = options.runs.resolve()
     root.mkdir(exist_ok=True, parents=True)
     markers(root)
     for scenario in ([options.case] if options.case else CASES):
-        flight(source, root / scenario, scenario)
+        flight(source, root / scenario, scenario, gyro_fit=fit, speedup=4 if fit else 6)
         print(scenario, "captured", flush=True)

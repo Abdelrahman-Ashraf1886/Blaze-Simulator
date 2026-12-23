@@ -1,0 +1,35 @@
+{
+  "origin": [
+    30.828385,
+    28.880146,
+    0.01
+  ],
+  "initialHeadingDeg": 90.83,
+  "armedS": 47.013,
+  "disarmedS": 154.377,
+  "landModeS": 146.021,
+  "landReason": 2,
+  "dataFlashDrops": 0,
+  "minVoltageV": 9.93,
+  "gpsSamples": 779,
+  "visionPositions": 0,
+  "visionVelocities": 0,
+  "routeRmseM": 0.13588,
+  "hoverAndCornerRmseM": [
+    0.08494,
+    0.14399,
+    0.09966,
+    0.10349,
+    0.13065
+  ],
+  "estimateRmseM": 0.03417,
+  "restOffsetM": 0.0093,
+  "touchdownS": 152.659,
+  "touchdownOffsetM": 0.0094,
+  "dataFlashSha256": "6a160ad324b8b30767099e5e4ad6f0361864238acd413dd247ecf96235fa697d",
+  "samples": 82594,
+  "firmwareSha256": "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e",
+  "engineSha256": "7eb0abe9e92743c73c2279d16a9b3c2c4c460d931b161438c80f642954ac8e56",
+  "warmupDataFlashSha256": "f9c801c98ffdf4b19c39e6ff80188831f866b0d12fc105b98b439dceba30ff26",
+  "traceSha256": "8e517a350677f4ad7e4d5d703046ee88510f9fb3a793ebbd5eecc1d0e914ae7b"
+}

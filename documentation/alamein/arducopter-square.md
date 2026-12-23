@@ -1,5 +1,8 @@
 # P07 · ArduCopter on the Blaze Quad X
 
+**GPS-loss follow-up.** The [opt-in cold-start study](gps-cold-start.md) preserves the 18 s outage and default simulated gyro drift. It compares a frozen stationary calibration with matched control flights. The baseline below remains the default profile.
+
+
 **Linux SITL passed the P07 checks on ArduCopter 4.7.3.** Both navigation sources completed the 96 s square. The largest hold RMSE was 0.151 m against a 0.50 m limit. In a separate GPS outage, the vehicle entered LAND automatically and drifted 10.10 m from launch before touching down. That result warrants a separate investigation before relying on landing accuracy without GPS.
 
 [Full-rate scores and build hashes](evidence/P07/metrics.json) · [Flight runner](../../scripts/alamein/benchmarks/arducopter_square.py) · [Scoring code](../../scripts/alamein/benchmarks/arducopter_score.py) · [Offline checks](../../scripts/alamein/benchmarks/test_arducopter_score.py)

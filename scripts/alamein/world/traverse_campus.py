@@ -110,13 +110,13 @@ class Session:
         check(reply["id"] == self.seq and reply["ok"], f"Engine rejected {self.seq} {reply.get('error')}")
         return reply["result"]
 
-    def start(self, environment, position):
+    def start(self, environment, position, *, sample_every=SAMPLE):
         result = self.request(
             dict(
                 type="flight.session.start",
                 environment=environment,
                 startPositionM=position,
-                sampleEverySteps=SAMPLE,
+                sampleEverySteps=sample_every,
                 airDensityKgM3=1.225,
                 cutoff=dict(type="chargeMah", value=1000),
             )

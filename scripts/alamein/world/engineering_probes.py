@@ -14,7 +14,7 @@ import tempfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from campus_mesh import ANGLE, geometry_hash, digest, load_revision, local, pose
-from traverse_campus import FIXTURE, Session, DEFAULT_ENGINE, build_models, scene, check
+from traverse_campus import BATCH, FIXTURE, Session, DEFAULT_ENGINE, build_models, scene, check
 from verify_campus import DEFAULT, check as verify
 
 LIMIT = 0.02
@@ -254,49 +254,92 @@ def contacts(engine, env, ids, probes, data):
     return out
 
 
-def wing_stress(engine, env, ids, probes, data, wing):
-    """Keep the faster, failed stop observable independently of the slow flight."""
+def wing_stress(engine, env, ids, probes, data, wing, *, abort=True, speed=1.5, travel=None):
+    """Keep the original input until impact. Check every 1 ms physics sample."""
     key = "wingLeadingEdge"
     origin, azimuth, length, expected = probes[key]
     start = pose(origin)
+    length = length if travel is None else travel
     goal = pose(tuple(p + length * d for p, d in zip(origin, direction(azimuth))))
     along = [(a - b) / length for a, b in zip(goal, start)]
     edge = data[key]["physicalM"]
     top = wing["center"][2] + wing["size"][2] / 2
     trace = []
     first_crossing = None
-    reports = 0
+    observed = None
+    first_hit = None
+    maximum = 0.0
+    reports = {}
     with subprocess.Popen([engine], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
         session = Session(process)
         session.request(json.loads(FIXTURE.read_text())["vehicleLoad"])
-        initial = session.start(env, start)
+        initial = session.start(env, start, sample_every=1)
         indices = [initial["channels"].index("state.com." + axis) for axis in "xyz"]
+        velocities = [initial["channels"].index("state.velocity." + axis) for axis in "xyz"]
         while session.tick < 12000:
-            check(not session.step(start, 1.5)["contacts"], "Contact during stress hover")
+            check(not session.step(start, speed)["contacts"], "Contact during stress hover")
         check(math.dist(session.state["comM"], start) < 0.01, "Unsettled wing stress probe")
         for _ in range(45):
-            result = session.step(goal, 1.5)
+            # Cancel this leg at the first reported obstacle load and return
+            # to its clear hover point. Never edit the rigid body or its speed.
+            target = start if abort and observed is not None else goal
+            result = session.step(target, speed)
             for c in result["contacts"]:
                 check(c["with"] == "obstacle:" + ids[expected], "Unexpected stress obstacle")
-                reports += 1
-            for row in result["samples"]["rows"]:
+                reports[c["partId"], c["startS"]] = c
+                if observed is None and c["impulseNs"] > 0:
+                    observed, first_hit = session.tick, c
+            rows = result["samples"]["rows"]
+            check(
+                len(rows) == BATCH
+                and result["samples"]["steps"] == list(range(session.tick - BATCH + 1, session.tick + 1)),
+                "Missing high-speed flight samples",
+            )
+            for row in rows:
                 progress = sum((row[i] - s) * d for i, s, d in zip(indices, start, along))
+                maximum = max(maximum, progress)
                 z = row[indices[2]]
                 if progress > edge + 0.002:
                     check(z > top, "Centre entered wing solid in stress test")
                     if first_crossing is None:
                         first_crossing = round(z, 6)
             trace.append([session.tick, round(progress, 6), round(z, 6)])
+        closing = sum(row[i] * d for i, d in zip(velocities, along))
         session.end()
     return dict(
-        approachSpeedLimitMps=1.5,
-        contactReports=reports,
+        approachSpeedLimitMps=speed,
+        targetDistanceM=length,
+        abortOnImpact=abort,
+        observedByMs=observed,
+        firstImpact=first_hit,
+        contactReports=len(reports),
         edgeM=edge,
         wingTopM=round(top, 6),
         firstCrossingHeightM=first_crossing,
-        stopConfirmed=bool(reports and first_crossing is None),
+        maxProgressM=round(maximum, 6),
+        finalClosingSpeedMps=round(closing, 6),
+        stopConfirmed=observed is not None and session.tick - observed >= 150 and first_crossing is None and closing <= 0,
         traceMsProgressMHeightM=trace,
     )
+
+
+def wing_trials(engine, env, ids, probes, data, wing):
+    args = engine, env, ids, probes, data, wing
+    control = wing_stress(*args, abort=False)
+    guarded = wing_stress(*args)
+    # A speed *limit* of 1.5 m/s does not ensure a 1.5 m/s impact.
+    # Move the goal farther through the same plane for a measured fast hit.
+    fast = wing_stress(*args, speed=2.0, travel=4.0)
+    tick = guarded["observedByMs"]
+    check(tick is not None and guarded["firstImpact"] == control["firstImpact"], "Missing or altered impact")
+    n = (tick - 12000) // BATCH
+    check(
+        guarded["traceMsProgressMHeightM"][:n] == control["traceMsProgressMHeightM"][:n],
+        "Braking started before a reported impact",
+    )
+    check(guarded["stopConfirmed"] and fast["stopConfirmed"], "Wing stop failed")
+    check(fast["firstImpact"]["normalSpeedMps"] >= 1.5, "Stress impact too slow")
+    return dict(wingStress=guarded, wingUnassisted=control, wingFast=fast)
 
 
 def run(engine, folder):
@@ -309,7 +352,7 @@ def run(engine, folder):
     size = dimensions(data)
     failures = [k for k, v in {**data, **size}.items() if v["status"] not in ("within", "open")]
     return dict(
-        schema="blaze.alamein.engineering-probes/1",
+        schema="blaze.alamein.engineering-probes/2",
         scope="Blender FBX versus desktop sidecar",
         unrealChecked=False,
         surveyChecked=False,
@@ -322,7 +365,7 @@ def run(engine, folder):
         hoverMs=12000,
         approachSpeedLimitMps=APPROACH_LIMIT,
         contacts=contacts(engine, env, ids, probes, data),
-        wingStress=wing_stress(engine, env, ids, probes, data, rows[448]),
+        **wing_trials(engine, env, ids, probes, data, rows[448]),
         failedComparisons=failures,
     )
 

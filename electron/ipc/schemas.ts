@@ -562,6 +562,7 @@ export const damageConfigSchema = z.strictObject({
 
 export const contactEventSchema = z
   .strictObject({
+    impulseOnly: z.literal(true).optional(),
     partId: z.string().min(1),
     with: z.string().min(1),
     startS: finite.nonnegative(),
@@ -574,6 +575,9 @@ export const contactEventSchema = z
     normalWorld: vec3,
   })
   .superRefine((c, ctx) => {
+    if (c.impulseOnly && (!c.with.startsWith('obstacle:') || c.endS === null || c.endS <= c.startS || c.impulseNs <= 0)) {
+      ctx.addIssue({ code: 'custom', path: ['impulseOnly'], message: 'An obstacle impulse requires a positive load and a closed interval' })
+    }
     if (c.endS !== null && c.endS < c.startS) {
       ctx.addIssue({ code: 'custom', path: ['endS'], message: 'Contact end time cannot precede start time' })
     }

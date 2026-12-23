@@ -1,4 +1,4 @@
-"""Audit a recorded probe run without claiming a new engine or renderer run."""
+"""Audit the stored surface report and replay the wing trials with a built engine."""
 
 import json
 import math
@@ -7,7 +7,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from engineering_probes import LIMIT, compare, dimensions, direction, load_revision, rays
+from engineering_probes import DEFAULT_ENGINE, scene, wing_trials, LIMIT, compare, dimensions, direction, load_revision, rays
 from campus_mesh import ROOT, ANGLE, geometry_hash
 
 
@@ -67,10 +67,32 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(stress["edgeM"], self.report["rays"]["wingLeadingEdge"]["physicalM"])
         self.assertEqual(stress["wingTopM"], self.report["dimensions"]["wingUpperSurfaceHeight"]["physicalM"])
         self.assertEqual([t for t, _, _ in stress["traceMsProgressMHeightM"]], list(range(12050, 14300, 50)))
-        z = stress["firstCrossingHeightM"]
-        if z is not None:
-            self.assertGreater(z, stress["wingTopM"])
-        self.assertEqual(stress["stopConfirmed"], bool(stress["contactReports"] and z is None))
+        self.assertTrue(stress["firstImpact"]["impulseOnly"])
+        self.assertGreater(stress["firstImpact"]["impulseNs"], 1)
+        fast = self.report["wingFast"]
+        self.assertGreaterEqual(fast["firstImpact"]["normalSpeedMps"], 1.5)
+        for case in (fast, stress):
+            self.assertTrue(case["abortOnImpact"])
+            self.assertTrue(case["stopConfirmed"])
+            self.assertIsNone(case["firstCrossingHeightM"])
+            self.assertLessEqual(case["maxProgressM"], case["edgeM"] + 0.002)
+            self.assertLessEqual(case["finalClosingSpeedMps"], 0)
+            self.assertGreaterEqual(case["traceMsProgressMHeightM"][-1][0] - case["observedByMs"], 150)
+        control = self.report["wingUnassisted"]
+        self.assertFalse(control["abortOnImpact"])
+        self.assertFalse(control["stopConfirmed"])
+        self.assertGreater(control["firstCrossingHeightM"], control["wingTopM"])
+        self.assertEqual(stress["firstImpact"], control["firstImpact"])
+
+    @unittest.skipUnless(DEFAULT_ENGINE.is_file(), "Build the desktop sidecar for live wing tests")
+    def test_replay_unassisted_and_both_aborts(self):
+        rows, ids = load_revision()
+        environment = scene([dict(row, id=i) for row, i in zip(rows, ids, strict=True)])
+        runs = wing_trials(DEFAULT_ENGINE, environment, ids, self.probes, self.report["rays"], rows[448])
+        for key, run in runs.items():
+            self.assertEqual(run["firstImpact"]["with"], "obstacle:" + ids[448])
+            self.assertEqual(run["stopConfirmed"], self.report[key]["stopConfirmed"])
+            self.assertAlmostEqual(run["maxProgressM"], self.report[key]["maxProgressM"], delta=0.001)
 
     def test_contact_ids_and_continued_observation(self):
         attempts = self.report["contacts"]

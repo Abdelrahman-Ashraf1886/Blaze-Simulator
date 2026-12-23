@@ -114,7 +114,7 @@ export function toFlightFrame(
       },
     } : null,
     ended: endReason,
-    contacts: contacts.map((c) => ({ part: c.partId, object: c.with, startS: c.startS, endS: c.endS })),
+    contacts: contacts.map((c) => ({ part: c.partId, object: c.with, startS: c.startS, endS: c.endS, ...(c.impulseOnly ? { impulseOnly: true as const } : {}) })),
     ...(damage?.length ? { damage: [...damage] } : {}),
     ...(damageDropped ? { damageDropped } : {}),
     ...(detached?.length ? { detached: [...detached] } : {}),

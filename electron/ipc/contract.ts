@@ -656,6 +656,8 @@ export interface DamageConfig {
 }
 
 export interface ContactEvent {
+  /** Resolved impulse without a sampled geometric contact. Always closed. */
+  impulseOnly?: true
   partId: string
   with: string
   startS: number

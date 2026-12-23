@@ -43,7 +43,7 @@ export interface FlightFrame {
     requestedMode: FlightStepInput['setpoint']['mode']
   }) | null
   ended: 'voltageCutoff' | 'chargeCutoff' | null
-  contacts: { part: string; object: string; startS: number; endS: number | null }[]
+  contacts: { impulseOnly?: true; part: string; object: string; startS: number; endS: number | null }[]
   damage?: DamageEvent[]
   damageDropped?: number
   detached?: DetachedPose[]

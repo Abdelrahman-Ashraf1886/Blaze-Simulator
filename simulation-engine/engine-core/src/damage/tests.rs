@@ -969,7 +969,7 @@ fn tip_load_includes_motor_and_propeller_mass() {
     let ids = ["arm".into(), "motor".into(), "prop-1".into()];
     let mut damage = DamageState::new(config, &ids, 1).unwrap();
     damage.bind_structure(&ids, &[140.0 / 33.0, 2.5, 0.5], &["motor"]);
-    let mut hit = ContactEvent { part_id: "prop-1".into(), with: "ground".into(), start_s: 0.0, end_s: None,
+    let mut hit = ContactEvent { impulse_only: false, part_id: "prop-1".into(), with: "ground".into(), start_s: 0.0, end_s: None,
         normal_speed_mps: 1.5, tangential_speed_mps: 0.0, impulse_ns: 0.0, energy_lost_j: 0.0,
         point_m: [1.0, 0.15, 0.0], normal_world: [0.0, 0.0, 1.0] };
     let mut events = Vec::new();

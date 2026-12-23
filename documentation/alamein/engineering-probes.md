@@ -1,6 +1,6 @@
 # Engineering surface and contact tests
 
-The [probe report](evidence/engineering-probes.json) compares the staged Blender FBXs with the desktop physics engine. It records 17 rays, five derived measurements and seven short flights. Its `failedComparisons` array contains every measured exception to the 20 mm limit, including disagreements about whether a surface is present. A width or height may flag the same defect as an individual ray.
+The [probe report](evidence/engineering-probes.json) compares the staged Blender FBXs with the desktop physics engine. It records 17 rays, five derived measurements, seven slow challenges and three instrumented wing approaches. Its `failedComparisons` array contains every measured exception to the 20 mm limit, including disagreements about whether a surface is present. A width or height may flag the same defect as an individual ray.
 
 ## Registered result · 23 December 2026
 
@@ -14,7 +14,21 @@ The [initial export](evidence/engineering-probes-before.json) had eight failed c
 | Wing upper surface | 1.515 | 1.515 | 0 |
 | Clear column gap | 4.54328 | 4.5452 | 1.92 |
 
-The seven settled flight checks passed at a commanded **0.8 m/s limit**. In the additional **1.5 m/s** trial the vehicle slowed and climbed over the leading edge. No contact event was recorded. When the sampled centre crossed the hit plane plus the 2 mm tolerance its height was 1.613625 m, above the 1.515 m top. This is a **failed stop**. The trajectory does not establish whether the entire vehicle cleared the wing. The report keeps the faster flight separately in `wingStress` with a 50 ms trace. The crossing check uses 10 ms samples. The slower checks cannot qualify a faster approach.
+### Fast wing impact and response
+
+The seven settled flight checks passed at a commanded **0.8 m/s limit**. The original 1.5 m/s approach still provides a negative control. With a continuing command through the wing, the vehicle exchanges momentum, pitches up and crosses the edge at 1.613625 m above the apron. The old event log missed this impact. A positive solver impulse briefly slowed the centre even though the next geometric sample remained outside the 0.10 mm contact tolerance.
+
+The engine now records an obstacle impulse that ends without a geometric contact as a closed `impulseOnly` interval. The inspector and reports distinguish it from contact. The solver, aircraft dimensions, wing geometry and ground touchdown definition are unchanged. A speculative pair without a positive impulse creates no event. A pair that reaches the contact tolerance still produces the usual single event. The separate interval becomes available on the first subsequent step without the impulse. A run cut off before that step may still have a pending interval.
+
+The P11 simulation controller now cancels the blocked leg and commands a return to the verified starting hover at the first reported obstacle load. This response uses the original approach trajectory and controller until the impact. It does not set the vehicle's velocity or move the collider. The unassisted control produces the same first impact and the same pre-response path. No automatic flight commands were added to manual piloting or ArduPilot.
+
+| Trial | Speed limit | Measured normal speed | First impulse | Max centre advance | Outcome |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Continuing command | 1.5 m/s | 1.105 m/s | 1.062 N·s | 1.440717 m | Crosses above wing |
+| Abort on load | 1.5 m/s | 1.105 m/s | 1.062 N·s | 1.277948 m | Retreats |
+| Longer target beyond the same face | 2.0 m/s | 1.892 m/s | 1.809 N·s | 1.283301 m | Retreats |
+
+All three trials start at the same 1.46 m height, 1.335437 m from the leading edge. The faster trial increases target distance from 2 to 4 m without changing the start. It must reach at least 1.5 m/s normal speed at impact. The test checks every 1 ms physics sample for the full 2.25 s approach, keeps a 50 ms trace and requires at least 150 ms after detection, no centre crossing beyond the 2 mm allowance and nonpositive final closing speed. This is a centre-of-mass check on the self-check body's 100 × 100 × 40 mm box. It does not assess rotor strikes, a full airframe envelope, or physical vehicle recovery.
 
 ## V8 regression and change in the hall
 
@@ -35,7 +49,7 @@ blender -b --factory-startup --python-exit-code 1 -P scripts/alamein/world/engin
 python3 -B scripts/alamein/world/test_engineering_probes.py -v
 ```
 
-By default, a geometry failure writes the report and fails the Blender process. Append `--report-only` to collect out-of-tolerance measurements. Invalid inputs, failed slow contact tests and sensor errors remain fatal. The stress diagnostic also fails if the centre enters the wing solid. Use `--stage PATH` and `--engine PATH` for other build locations. Python unit tests check the stored report's arithmetic, coverage and scope. They do not execute Blender or certify agreement.
+By default, a geometry failure writes the report and fails the Blender process. Append `--report-only` to collect out-of-tolerance measurements. Invalid inputs, failed slow challenges, failed guarded stops and sensor errors remain fatal. The unassisted control is recorded separately. Use `--stage PATH` and `--engine PATH` for other build locations. Python unit tests check the report and rerun all three fast approaches when the desktop binary is available. Blender is required to generate new surface measurements.
 
 ## Measurements
 

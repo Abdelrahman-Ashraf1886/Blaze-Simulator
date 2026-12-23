@@ -153,7 +153,7 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
         summary={<span className="num">{frame.contacts.length}</span>}>
         <ul className="border-t border-line">
           {frame.contacts.length === 0 && <li className="py-2 text-fg-subtle">No contacts.</li>}
-          {frame.contacts.map((contact, i) => <li key={i} className="break-words border-b border-line/60 py-2">{contact.part} → {contactLabel(contact.object)}<div className="num">{value(contact.startS, 's')} s → {contact.endS === null ? 'active' : `${value(contact.endS, 's')} s`}</div></li>)}
+          {frame.contacts.map((contact, i) => <li key={i} className="break-words border-b border-line/60 py-2">{contact.part} → {contactLabel(contact.object)}{contact.impulseOnly && ' · Solver impulse only'}<div className="num">{value(contact.startS, 's')} s → {contact.endS === null ? 'active' : `${value(contact.endS, 's')} s`}</div></li>)}
         </ul>
       </Section>
       {damage && damage.length > 0 && (

@@ -32,6 +32,10 @@
 //! - A contact event runs from the first state found touching to the first
 //!   found apart; each is timed at that state (the start of the step whose
 //!   narrow phase saw it), so within one step after the true instant.
+//! - An obstacle can exchange momentum and separate before the next
+//!   narrow phase ever sees touching. Emit that impulse interval separately
+//!   as `impulseOnly` on separation. It never indicates geometric support.
+//!   Do not alter ground/terrain landing timing or count prediction-only pairs.
 //! - At most [`MAX_CONTACT_EVENTS`] events are kept per run; later ones are
 //!   counted as dropped.
 //!
@@ -550,6 +554,10 @@ pub struct ContactImpulse {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ContactEvent {
+    /// A resolved obstacle impulse with no geometric contact sample.
+    /// Always closed and only reported once the pair separates.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub impulse_only: bool,
     pub part_id: String,
     /// "ground" or "obstacle:<id>".
     pub with: String,
@@ -1046,7 +1054,10 @@ impl Placed {
             let energy_lost_j = clean_zero(contact.kinetic_energy_start_j - motion.kinetic_energy_before_j);
             self.push(&key, contact, Some(time_s), energy_lost_j);
         }
-        self.pending.retain(|k, _| active.contains_key(k));
+        // A fast glancing hit may reverse the normal velocity within a
+        // single step, before the next geometric sample. A pending pair
+        // that actually touches is still folded into its ordinary event.
+        self.finish_impulses(&active, time_s, motion.kinetic_energy_before_j);
         for (key, sample) in &active {
             if sample.touching {
                 if let Some(open) = self.open.get_mut(key) {
@@ -1068,16 +1079,34 @@ impl Placed {
         self.last_kinetic_energy_j = motion.kinetic_energy_after_j;
     }
 
+    fn finish_impulses(&mut self, active: &BTreeMap<(usize, Object), StepSample>, time_s: f64, energy_j: f64) {
+        let expired: Vec<_> = self.pending.keys().filter(|key| !active.contains_key(*key)).cloned().collect();
+        for key in expired {
+            let contact = self.pending.remove(&key).expect("listed above");
+            if matches!(key.1, Object::Obstacle(_)) && contact.impulse_ns > 0.0 {
+                let lost = clean_zero(contact.kinetic_energy_start_j - energy_j);
+                let mut event = self.build_event(key.0, &key.1, contact, Some(time_s), lost);
+                event.impulse_only = true;
+                self.store_event(event);
+            }
+        }
+    }
+
     fn push(&mut self, (part, object): &(usize, Object), contact: OpenContact, end_s: Option<f64>, energy_lost_j: f64) {
+        self.store_event(self.build_event(*part, object, contact, end_s, energy_lost_j));
+    }
+
+    fn store_event(&mut self, event: ContactEvent) {
         if self.events.len() >= MAX_CONTACT_EVENTS {
             self.dropped += 1;
-            return;
+        } else {
+            self.events.push(event);
         }
-        self.events.push(self.build_event(*part, object, contact, end_s, energy_lost_j));
     }
 
     fn build_event(&self, part: usize, object: &Object, contact: OpenContact, end_s: Option<f64>, energy_lost_j: f64) -> ContactEvent {
         ContactEvent {
+            impulse_only: false,
             part_id: self.part_ids[part].clone(),
             with: object.label(),
             start_s: contact.start_s,

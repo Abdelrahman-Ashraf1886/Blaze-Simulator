@@ -34,7 +34,7 @@ def plot(path, run, title, note):
     ax.grid(color="#e4e3df", linewidth=0.8)
     ax.spines[["top", "right"]].set_visible(False)
     ax.set_title(title, fontsize=19, loc="left", pad=16)
-    ax.text(0.5, 0.25, note, transform=ax.transAxes, ha="center", fontsize=15,
+    ax.text(0.65, 0.5, note, transform=ax.transAxes, ha="center", fontsize=15,
             bbox=dict(facecolor="#fcfcfb", edgecolor="#c9c8c4", pad=10))
     return fig, ax, plt
 
@@ -54,8 +54,8 @@ def main():
                  + ("Every sample equals the tag build." if same else "SAMPLES DIFFER FROM THE TAG BUILD."),
     }
     titles = {
-        "before": "Before: the reference hover repeats exactly at tag before-p00-p08",
-        "after": "After: the hover trace is unchanged, sample for sample" if same
+        "before": "Before: the reference balanced_hover run repeats exactly at tag before-p00-p08",
+        "after": "After: the balanced_hover trace is unchanged, sample for sample" if same
                  else "After: the hover trace changed",
     }
     low = min(before["z"] + after["z"])

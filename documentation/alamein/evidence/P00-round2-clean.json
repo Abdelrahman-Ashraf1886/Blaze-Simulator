@@ -1,0 +1,76 @@
+{
+  "task": "T00.1 and T00.3 repeated from a fresh clone (stock cargo release build, autopilot feature)",
+  "revision": "4ec7b03e3d858e9e83440d7b2e7bf10bc3080bdb",
+  "clean_status_before_and_after": true,
+  "build_seconds": 300,
+  "engine_sha256": "5460cc73bcb9d93a99fdaabbc719016d8e85dc49adefd6c4e49d3e2b9ce245b0",
+  "hover": {
+    "status": "equal",
+    "final_state_hashes": [
+      "a9e5e5fc53fd27b9",
+      "a9e5e5fc53fd27b9"
+    ],
+    "fixture_expected": "a9e5e5fc53fd27b9",
+    "trace": {
+      "after": {
+        "bytes": 1005920,
+        "name": "run2.json",
+        "sha256": "a1878329e1f57bad0fc71adc73959511e5c7269c0cc73ad7fc5956eb373c63a7"
+      },
+      "atol": 0.0,
+      "before": {
+        "bytes": 1005920,
+        "name": "run1.json",
+        "sha256": "a1878329e1f57bad0fc71adc73959511e5c7269c0cc73ad7fc5956eb373c63a7"
+      },
+      "first_divergence": null,
+      "matching_sample_prefix": 1001,
+      "samples": [
+        1001,
+        1001
+      ]
+    }
+  },
+  "command_gap": {
+    "before": {
+      "final_hash": "1ceeedb964193dd3",
+      "gap_peak_m": 2.488827218433452,
+      "final_height_m": 0.019974124443083812,
+      "samples": 2751
+    },
+    "after": {
+      "final_hash": "ad7b06a4a4502549",
+      "gap_peak_m": 1.9469442258638845,
+      "final_height_m": 0.019974124443083812,
+      "samples": 2751
+    }
+  },
+  "command_gap_at_tag_before_p00_p08": {
+    "before": {
+      "final_hash": "1ceeedb964193dd3",
+      "gap_peak_m": 2.488827218433452,
+      "final_height_m": 0.019974124443083812,
+      "samples": 2751
+    },
+    "after": {
+      "final_hash": "ad7b06a4a4502549",
+      "gap_peak_m": 1.9469442258638845,
+      "final_height_m": 0.019974124443083812,
+      "samples": 2751
+    }
+  },
+  "committed_P00_flight": {
+    "before": {
+      "final_hash": "1ceeedb964193dd3",
+      "gap_peak_m": 2.488827218433452,
+      "final_height_m": 0.019974124443083812,
+      "samples": 2751
+    },
+    "after": {
+      "final_hash": "ad7b06a4a4502549",
+      "gap_peak_m": 1.9469442258638845,
+      "final_height_m": 0.019974124443083812,
+      "samples": 2751
+    }
+  }
+}

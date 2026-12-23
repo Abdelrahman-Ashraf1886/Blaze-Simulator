@@ -4,7 +4,7 @@ import { Vector3 } from 'three'
 import type { FlightSensorsDoc } from '../../../electron/ipc/contract'
 import type { TuningOverrides } from '@/domain/controller-params'
 import { thrustFactorReadout } from '@/domain/thrust-curve'
-import { readFlightDeviceButtons, readInputCalibration, readPref, readRecordRuns, writeFlightDeviceButtons, writePref, writeRecordRuns } from '@/lib/prefs'
+import { readDetailedPhysics, readFlightDeviceButtons, readInputCalibration, readPref, readRecordRuns, writeDetailedPhysics, writeFlightDeviceButtons, writePref, writeRecordRuns } from '@/lib/prefs'
 import { runChecks } from '@/domain/checks'
 import { lowestPoint } from '@/domain/collisions'
 import { flightMovers, withMovers } from '@/domain/movers'
@@ -101,9 +101,10 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     const saved = readPref<unknown>(worldPref, navigator.userAgent.includes('Windows') ? 'forest' : null)
     return isTwinWorldId(saved) ? saved : undefined
   })
-  const [localAir, setLocalAir] = useState(false)
+  const [localAir, setLocalAir] = useState(true)
   const [gustSeed, setGustSeed] = useState<number>()
-  const [campusShelter, setCampusShelter] = useState(false)
+  const [campusShelter, setCampusShelter] = useState(true)
+  const [detailed, setDetailed] = useState(readDetailedPhysics)
   const [movingActors, setMovingActors] = useState(false)
   const [campusView, setCampusView] = useState<CampusView>('follow')
   const movers = flightMovers(worldId, movingActors)
@@ -131,7 +132,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     airflow: worldId === 'alamein' && localAir
       ? { profile: campusShelter ? 'alamein-v2' : 'alamein-v1', ...(gustSeed !== undefined && { gustSeed }) }
       : undefined,
-  }), [simulationDoc, geo, components, assets, terrain, world, worldId, localAir, gustSeed, campusShelter])
+  }, detailed), [simulationDoc, geo, components, assets, terrain, world, worldId, localAir, gustSeed, campusShelter, detailed])
   const landingWarning = useMemo(() => terrainLandingWarning(payload), [payload])
   const gate = useMemo(() => flightGate(payload, conditions), [payload, conditions])
   const engineBlock = engineState === 'connected' ? null : 'The engine is not connected.'
@@ -532,6 +533,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
               setWorldId(next)
               setFrame(idle)
             } }}
+          detailed={{ value: detailed, hasBoard: !!doc.boardFeed, locked: benchActive || running || startingSitl,
+            onChange: (value) => { writeDetailedPhysics(value); setDetailed(value) } }}
           thrustFactor={saved !== null && gate.ok ? thrustFactorReadout(gate.thrustFit, saved) : undefined}
           bench={{ active: benchActive, onActive: setBenchActive, blocked: running || startingSitl || exportPending,
             getModel: () => externalActions().autopilotModel(),

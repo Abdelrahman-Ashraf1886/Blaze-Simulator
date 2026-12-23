@@ -158,7 +158,18 @@ const mover = {
 
 /** World Z-up ground plane, terrain or free space, with fixed obstacles and timed movers.
  * Obstacle dimensions and hull points are local metres. Cylinders use local +Z. */
+/** engine-core/src/rotor_aero.rs `RotorAero`. */
+const RotorAeroSchema = z.strictObject({
+  radiusM: positive,
+  advanceRatio: z.literal('apc-sf-10x4.7').optional(),
+  pitchToDiameter: num.min(0.2).max(1.5).optional(),
+  rotorDragNsPerMRad: positive.optional(),
+  blade: z.strictObject({ solidity: positive, liftSlopePerRad: positive }).optional(),
+  dynamicInflow: z.boolean().optional(), descent: z.boolean().optional(), coaxial: z.boolean().optional(),
+  ceiling: z.boolean().optional(), wall: z.boolean().optional(), interaction: z.boolean().optional(),
+})
 export const EnvironmentSchema = z.strictObject({
+  rotorAero: RotorAeroSchema.optional(),
   airflow: z.strictObject({
     profile: z.enum(['alamein-v1', 'alamein-v2']),
     gustSeed: z.int().min(0).max(0xffffffff).optional(),
@@ -213,6 +224,10 @@ export const WindSchema = z.strictObject({
   }
 }).nullable()
 
+/** Opt-in ESC delay (1 ms ticks), armed idle and slew limits (per second), engine-core/src/esc.rs. Absent = commands reach the motor model at once. */
+const EscSchema = z.strictObject({
+  delayTicks: z.int().min(0).max(4096), idle: num.refine((v) => v >= 0 && v < 1, 'must be in [0, 1)'), risePerS: positive, fallPerS: positive,
+})
 const flightEnvironmentShape = {
   wind: WindSchema.optional(),
   /** Propeller radii in metres, indexed by the body-frame motor hubs in vehicle order. */
@@ -496,10 +511,7 @@ const sessionId = z.int().nonnegative().optional()
 
 export const FlightSessionStartParamsSchema = z.strictObject({
   sessionId,
-  /** Opt-in ESC delay (1 ms ticks), armed idle and slew limits (per second), engine-core/src/esc.rs. Absent = commands reach the motor model at once. */
-  esc: z.strictObject({
-    delayTicks: z.int().min(0).max(4096), idle: num.refine((v) => v >= 0 && v < 1, 'must be in [0, 1)'), risePerS: positive, fallPerS: positive,
-  }).optional(),
+  esc: EscSchema.optional(),
   environment: EnvironmentSchema,
   ...flightEnvironmentShape,
   damage: damageConfigSchema.nullable().optional(),
@@ -743,6 +755,7 @@ export const ScenarioConfigSchema = z.strictObject({
   startClearanceM: StartClearanceSchema.optional(),
   sampleEverySteps,
   sensors: SensorsSchema.nullable().optional(),
+  esc: EscSchema.optional(),
 })
 export type ScenarioConfigParams = z.infer<typeof ScenarioConfigSchema>
 
@@ -836,7 +849,7 @@ const stepTestSpec = z.strictObject({
 
 export const StepTestRunParamsSchema = z.strictObject({
   test: stepTestSpec,
-  config: ScenarioConfigSchema.pick({ airDensityKgM3: true, cutoff: true, sensors: true }).extend({ gains, ...mixerShape, ...flightEnvironmentShape }),
+  config: ScenarioConfigSchema.pick({ airDensityKgM3: true, cutoff: true, sensors: true, esc: true }).extend({ rotorAero: RotorAeroSchema.optional(), gains, ...mixerShape, ...flightEnvironmentShape }),
 })
 export type StepTestRunParams = z.infer<typeof StepTestRunParamsSchema>
 

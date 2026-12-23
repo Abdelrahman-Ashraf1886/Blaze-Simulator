@@ -15,6 +15,7 @@
  */
 
 import type { AssetInfo, EnvironmentDoc, FlightConditionsDoc, ObstacleDoc, SurfaceValues } from '../../electron/ipc/contract'
+import type { RotorAero } from './detailed-physics'
 import type { MotorSlot } from './propulsion'
 import type { TerrainGrid } from './terrain'
 import { dimensionOf, toSI } from './units'
@@ -37,6 +38,8 @@ type SimObstacle = SimObstacleShape & Surface & {
 /** engine-core/src/environment.rs:196–226,329–366,382–418. */
 export interface SimEnvironment {
   airflow?: { profile: 'alamein-v1' | 'alamein-v2'; gustSeed?: number }
+  /** engine-core/src/rotor_aero.rs. Absent = static thrust only. */
+  rotorAero?: RotorAero
   ground: Surface | null
   terrain?: Omit<TerrainGrid, 'heightsM'> & Surface & { heightsM: number[] }
   obstacles: SimObstacle[]

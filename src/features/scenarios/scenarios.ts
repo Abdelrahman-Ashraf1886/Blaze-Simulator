@@ -136,11 +136,13 @@ export function scenarioRequest(
   gate: FlightGate, scenario: ScenarioRunInput['scenario'], start: 'free-space' | 'saved-environment', saved?: TuningOverrides,
 ): ScenarioRunInput | null {
   if (!gate.ok) return null
-  const { vehicle, propulsion, aero, airDensityKgM3, cutoff, wind, groundEffect, sensors, environment, startPositionM, startClearanceM } = gate.input
+  const { vehicle, propulsion, aero, airDensityKgM3, cutoff, wind, groundEffect, sensors, esc, environment, startPositionM, startClearanceM } = gate.input
   const { terrain, ...surface } = environment
-  const geometry: ScenarioRunInput['config']['environment'] = start === 'saved-environment'
-    ? { ...surface, ...(terrain && { terrain: { ...terrain, cornerM: [...terrain.cornerM] } }) }
-    : undefined
+  const free = start === 'free-space'
+  // Empty space from the origin. Named only to carry the rotor effects, otherwise left out.
+  const geometry: ScenarioRunInput['config']['environment'] = free
+    ? environment.rotorAero && { rotorAero: environment.rotorAero, ground: null, obstacles: [] }
+    : { ...surface, ...(terrain && { terrain: { ...terrain, cornerM: [...terrain.cornerM] } }) }
   return {
     vehicle,
     propulsion,
@@ -149,9 +151,13 @@ export function scenarioRequest(
     config: {
       airDensityKgM3, cutoff, thrustModelFactor: thrustFactor(gate.thrustFit, saved),
       ...(sensors === undefined ? {} : { sensors }),
+      ...(esc === undefined ? {} : { esc }),
       ...(wind === undefined ? {} : { wind }),
       ...(groundEffect === undefined ? {} : { groundEffect }),
-      ...(geometry ? { environment: geometry, startPositionM, ...(startClearanceM === undefined ? {} : { startClearanceM }) } : {}),
+      ...(geometry && {
+        environment: geometry, startPositionM: free ? [0, 0, 0] : startPositionM,
+        ...(!free && startClearanceM !== undefined && { startClearanceM }),
+      }),
     },
   }
 }

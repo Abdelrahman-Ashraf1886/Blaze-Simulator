@@ -59,12 +59,14 @@ export function readStepTest(draft: StepTestDraft): { test: Test | null; errors:
 // Same vehicle, ISA air density and project cut-off as scenarios.ts:83–97.
 export function stepTestInput(gate: FlightGate, test: Test | null, saved: TuningOverrides | null): StepTestInput | null {
   if (!gate.ok || !test || saved === null) return null
-  const { vehicle, propulsion, aero, airDensityKgM3, cutoff, sensors } = gate.input
+  const { vehicle, propulsion, aero, airDensityKgM3, cutoff, sensors, esc, environment } = gate.input
   // The Return gain parser is used by flight sessions (engine-host/src/flight_session.rs:288-294).
   const gains = Object.fromEntries(Object.entries(saved).filter(([name]) => controllerParam(name)?.group !== 'return'))
   return { vehicle, propulsion, aero, test, config: {
     airDensityKgM3, cutoff, gains: { ...gains, THR_MDL_FAC: thrustFactor(gate.thrustFit, saved) },
     ...(sensors === undefined ? {} : { sensors }),
+    ...(esc === undefined ? {} : { esc }),
+    ...(environment.rotorAero && { rotorAero: environment.rotorAero }),
   } }
 }
 

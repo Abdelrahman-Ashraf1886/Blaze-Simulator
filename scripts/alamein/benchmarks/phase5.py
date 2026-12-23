@@ -64,6 +64,12 @@ def measure(workspace):
     return tables
 
 
+# The app's default rotor effects (src/domain/detailed-physics.ts) for the 10x4.7 test vehicle.
+ROTOR_AERO = dict(radiusM=.127, advanceRatio="apc-sf-10x4.7", pitchToDiameter=.47,
+                  blade=dict(solidity=.125, liftSlopePerRad=5.73), dynamicInflow=True, descent=True,
+                  coaxial=True, ceiling=True, wall=True, interaction=True)
+
+
 def model(scene, position, mode, seed):
     fixture = json.loads((ROOT / "scripts/release/fixtures/self-check.json").read_text(encoding="utf8"))
     vehicle = fixture["vehicleLoad"]

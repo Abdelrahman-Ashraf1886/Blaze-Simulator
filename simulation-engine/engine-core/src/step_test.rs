@@ -1,12 +1,14 @@
 //! Perfect-state hover step tests on the manual flight controller.
 use crate::{
     aero::BodyDrag,
+    environment::Environment,
     flight::{Cutoff, EndReason, Flight},
     flight_loop::FlightLoop,
     flight_modes::FlightCommand,
     math::STANDARD_GRAVITY,
     position_control::PositionSetpoint,
     propulsion::Propulsion,
+    rotor_aero::RotorAero,
     scenario::{predicted_hover_throttle, scaled_propulsion, steady_bus_voltage},
     sim::{hash_hex, SimConfig, SimState, Simulation, DEFAULT_DT_S},
     trace::{Sample, Signal, Trace},
@@ -128,9 +130,16 @@ pub struct HoverStart {
     flight: Flight,
     collective: f64,
     imbalance_nm: [f64; 3],
+    rotor_aero: Option<RotorAero>,
 }
 
 impl HoverStart {
+    /// The test flies in empty space with these rotor effects.
+    #[must_use]
+    pub fn with_rotor_aero(self, rotor_aero: Option<RotorAero>) -> Self {
+        Self { rotor_aero, ..self }
+    }
+
     pub fn new(
         vehicle: &Vehicle,
         propulsion: &Propulsion,
@@ -169,7 +178,7 @@ impl HoverStart {
         if lift_error.is_nan() || lift_error > 1e-9 {
             return Err("the vehicle has no level hover at equal collective".into());
         }
-        Ok(Self { flight, collective, imbalance_nm: loads.torque_body_nm.to_array() })
+        Ok(Self { flight, collective, imbalance_nm: loads.torque_body_nm.to_array(), rotor_aero: None })
     }
 }
 
@@ -260,7 +269,13 @@ pub fn run_with_sensors<G>(
     controller: impl FnOnce(Flight) -> Result<(FlightLoop, G), String>,
 ) -> Result<(Report, G), String> {
     let (hold, duration) = spec.timing()?;
-    let mut sim = Simulation::new(vehicle, SimConfig::default())?;
+    let mut sim = match hover.rotor_aero {
+        Some(_) => {
+            let env = Environment { rotor_aero: hover.rotor_aero, ..Default::default() };
+            Simulation::with_environment(vehicle, SimConfig::default(), &env, [0.0; 3])?
+        }
+        None => Simulation::new(vehicle, SimConfig::default())?,
+    };
     let (mut flight_loop, gains) = controller(hover.flight)?;
     let hover_collective = flight_loop.relative_thrust(hover.collective);
     let mut trace = Trace::new(duration, spec.decimation_steps, flight_loop.flight().motor_count())?;

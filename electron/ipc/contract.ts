@@ -746,6 +746,8 @@ export interface FlightStartInput {
   environment: unknown
   wind?: FlightSessionStartParams['wind']
   groundEffect?: FlightSessionStartParams['groundEffect']
+  /** ESC delay, idle and ramp (src/domain/detailed-physics.ts). Absent = commands act at once. */
+  esc?: FlightSessionStartParams['esc']
   /** ISA density at the user's altitude and temperature (src/domain/atmosphere.ts), kg/m³. */
   airDensityKgM3: number
   /** The user's battery cut-off: no default. */

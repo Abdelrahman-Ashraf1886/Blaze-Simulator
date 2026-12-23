@@ -1,3 +1,4 @@
+import { DETAILED_PHYSICS, type DetailedPhysics } from '../domain/detailed-physics'
 import { isDeviceCalibration, type DeviceCalibration } from '../features/input/calibration'
 import { isTelemetryLayout, type TelemetryLayout } from '../features/telemetry/layout'
 
@@ -75,6 +76,17 @@ export function readRecordRuns(): boolean {
 
 export function writeRecordRuns(enabled: boolean): void {
   writePref('record-runs', enabled)
+}
+
+// Detailed physics is on unless the user turns a part off. Shared by Flight, Scenarios and Tuning.
+export function readDetailedPhysics(): DetailedPhysics {
+  const saved = readPref<Partial<DetailedPhysics> | null>('flight.detailedPhysics', null)
+  const on = (key: keyof DetailedPhysics) => (typeof saved?.[key] === 'boolean' ? saved[key] : DETAILED_PHYSICS[key])
+  return { escResponse: on('escResponse'), rotorAirflow: on('rotorAirflow'), boardHeating: on('boardHeating') }
+}
+
+export function writeDetailedPhysics(value: DetailedPhysics): void {
+  writePref('flight.detailedPhysics', value)
 }
 
 // WCAG 2.1.4: speech-input users can turn off single-character workshop shortcuts. On by default.

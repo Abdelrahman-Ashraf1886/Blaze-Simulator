@@ -5,7 +5,7 @@ use crate::{
     scenario_run::MAX_SCENARIO_S,
 };
 use crate::flight_environment;
-use engine_core::esc::EscConfig;
+use engine_core::{esc::EscConfig, rotor_aero::RotorAero};
 use engine_core::{
     aero::BodyDrag,
     flight::Cutoff,
@@ -39,6 +39,8 @@ struct Config {
     #[serde(default, deserialize_with = "crate::protocol::present")]
     esc: Option<EscConfig>,
     sensors: Option<Value>,
+    #[serde(default, deserialize_with = "crate::protocol::present")]
+    rotor_aero: Option<RotorAero>,
 }
 
 #[derive(Deserialize)]
@@ -110,8 +112,11 @@ pub fn handle(
         CutoffRequest::VoltageV(v) => Cutoff::VoltageV(v),
         CutoffRequest::ChargeMah(q) => Cutoff::ChargeMah(q),
     };
+    if let Some(Err(error)) = config.rotor_aero.map(|r| r.validate()) {
+        return bad(format!("config.rotorAero: {error}"));
+    }
     let hover = match HoverStart::new(vehicle, propulsion, aero, config.air_density_kg_m3, cutoff) {
-        Ok(hover) => hover,
+        Ok(hover) => hover.with_rotor_aero(config.rotor_aero),
         Err(error) => return bad(error),
     };
     match step_test::run_with_sensors(vehicle, test, hover, sensors, |mut flight| {

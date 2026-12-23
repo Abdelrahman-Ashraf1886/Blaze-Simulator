@@ -124,6 +124,13 @@ pub struct Environment {
     pub movers: Vec<Mover>,
 }
 
+impl Environment {
+    /// Anything the vehicle could touch.
+    pub fn has_surfaces(&self) -> bool {
+        self.ground.is_some() || self.terrain.is_some() || !self.obstacles.is_empty() || !self.movers.is_empty()
+    }
+}
+
 /// One reason an environment was refused; `path` points into the JSON.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct EnvironmentError {

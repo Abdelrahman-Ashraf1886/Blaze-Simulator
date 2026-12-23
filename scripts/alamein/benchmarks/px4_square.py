@@ -10,6 +10,7 @@ import time
 
 from pymavlink import mavutil
 from position_trials import PositionTrial
+from phase5 import ROTOR_AERO
 from phase6 import BINARY, SOURCE, model, require, process
 
 
@@ -33,21 +34,25 @@ def send(firmware, line):
     firmware.stdin.flush()
 
 
-def run(build, out, mode, loss, law="stock", seed=42):
+def run(build, out, mode, loss, law="stock", seed=42, detailed=False):
     trial = None if law == "stock" else PositionTrial(law)
     require(not trial or (mode == "reference" and not loss), "Use reference sensors on the calm comparison")
     build = build.resolve()
     require((build / "bin/px4").is_file() and (build / "etc").is_dir(), "Expected PX4 SITL build directory")
     out.mkdir(exist_ok=False, parents=True)
-    # `receiver` is shadowed by every building, so it starts on open ground.
-    start = [-150., 100., .02] if mode == "receiver" else [0., 0., .02]
-    data = model(dict(ground=dict(friction=.65, restitution=.05), obstacles=[]), start, mode, seed)
+    # `receiver` and `rtk` are shadowed by every building, so they start on open ground.
+    survey = mode in ("receiver", "rtk")
+    start = [-150., 100., .02] if survey else [0., 0., .02]
+    scene = dict(ground=dict(friction=.65, restitution=.05), obstacles=[])
+    if detailed:
+        scene["rotorAero"] = ROTOR_AERO
+    data = model(scene, start, mode, seed)
     if loss:
         data["gnssOutageMs"] = [22000, 25000, 43000]
     path = out.resolve() / "model.json"
     path.write_text(json.dumps(data, indent=2) + "\n")
     program = (SOURCE / "px4_square/start.pxh").read_text()
-    if mode == "receiver":
+    if survey:
         # Keep PX4's stock 10 s of good GNSS checks. The other modes shorten it to 0.5 s.
         program = program.replace("param set EKF2_REQ_GPS_H 0.5\n", "")
     with (out / "blaze.log").open("wb") as errors, (out / "truth.ndjson").open("wb") as trace, \
@@ -110,14 +115,14 @@ def run(build, out, mode, loss, law="stock", seed=42):
                 wire.close()
                 for file in Path(temp).glob("log/*/*.ulg"):
                     file.rename(out / "flight.ulg")
-    (out / "run.json").write_text(json.dumps(dict(epoch=epoch, mode=mode, loss=loss, law=law, seed=seed), indent=2)+"\n")
+    (out / "run.json").write_text(json.dumps(dict(epoch=epoch, mode=mode, loss=loss, law=law, seed=seed, detailed=detailed), indent=2)+"\n")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--px4", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--mode", choices=["calibrated", "ideal", "reference", "receiver"], default="reference")
+    parser.add_argument("--mode", choices=["calibrated", "ideal", "reference", "receiver", "rtk"], default="reference")
     parser.add_argument("--loss", action="store_true")
     parser.add_argument("--law", choices=["stock", "pid", "smc", "stsmc"], default="stock")
     parser.add_argument("--seed", type=int, default=42)

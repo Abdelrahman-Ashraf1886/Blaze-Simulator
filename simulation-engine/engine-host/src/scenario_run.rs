@@ -235,12 +235,13 @@ pub fn handle(
         Ok(plant) => plant,
         Err(e) => return invalid_scenario(e),
     };
-    let limit = if config.ground.is_some() { MAX_SCENARIO_WITH_GROUND_S } else { MAX_SCENARIO_S };
+    let grounded = config.ground.as_ref().is_some_and(|g| g.environment.has_surfaces());
+    let limit = if grounded { MAX_SCENARIO_WITH_GROUND_S } else { MAX_SCENARIO_S };
     if scenario.duration_s > limit {
         return invalid_scenario(format!(
             "the scenario runs {} s; the limit is {limit} s{}",
             scenario.duration_s,
-            if config.ground.is_some() { " with a ground" } else { "" }
+            if grounded { " with a ground" } else { "" }
         ));
     }
     if let (Some(ground), Some(clearance)) = (&mut config.ground, p.config.start_clearance_m) {

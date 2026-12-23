@@ -59,7 +59,7 @@ export function planBench(profile: Profile, model?: BenchModel) {
   if (!motorChannels) return 'Quad X required. Front right and rear left spin CCW. The other two spin CW.'
   const auxiliary = Boolean(profile.auxiliary)
   return { auxiliary, adapter: stack === 'px4' ? 'px4-sitl' : 'custom-sitl', endpoint: '127.0.0.1:' + port,
-    motorChannels, sensorSuite: { mode: stack === 'px4' ? 'reference' : 'calibrated', seed: 42 } }
+    motorChannels, sensorSuite: { mode: stack === 'px4' ? 'receiver' : 'calibrated', seed: 42 } }
 }
 
 

@@ -55,6 +55,24 @@ class DeliveryTests(unittest.TestCase):
                                            receipt_ms=1)))
 
 
+class DatumTests(unittest.TestCase):
+    def fix(self, **extra):
+        event = dict(sensor="gnss", sample_ms=100, delivery_ms=180,
+                     fix=dict(variance_m2=[1, 1, 4], velocity_enu_mps=[0, 0, 0]))
+        return dict(event=event, receipt_ms=180, lla_deg_deg_amsl_m=[30.0, 29.0, 98.08], **extra)
+
+    def altitude(self, row, geoid_m=None):
+        return dict(messages(row, geoid_m))["fix"]["altitude"]
+
+    def test_navsatfix_is_ellipsoidal_and_never_passes_amsl_off_as_it(self):
+        self.assertTrue(math.isnan(self.altitude(self.fix())))
+        self.assertAlmostEqual(self.altitude(self.fix(), 15.0), 113.08)
+        self.assertAlmostEqual(self.altitude(self.fix(geoid_undulation_m=15.0)), 113.08)
+        self.assertAlmostEqual(self.altitude(self.fix(geoid_undulation_m=-20.0), -20.0), 78.08)
+        with self.assertRaises(ValueError):
+            self.altitude(self.fix(geoid_undulation_m=15.0), 14.0)
+
+
 class LidarBridgeTest(unittest.TestCase):
     def test_organized_cloud_fields_and_packing(self):
         row = sample_lidar_row()

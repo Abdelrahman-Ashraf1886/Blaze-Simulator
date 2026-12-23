@@ -69,6 +69,12 @@ def messages(row, geoid_m=None):
                               latitude=math.nan, longitude=math.nan, altitude=math.nan)
             return
         lat, lon, amsl = row["lla_deg_deg_amsl_m"]
+        # The sidecar adds this only when the model's home declares a geoid.
+        declared = row.get("geoid_undulation_m")
+        if declared is not None:
+            if geoid_m is not None and geoid_m != declared:
+                raise ValueError(f"--geoid-m {geoid_m} disagrees with the model's {declared}")
+            geoid_m = declared
         east, north, up = fix["variance_m2"]
         yield "fix", dict(header=header("gnss_link"), status=dict(status=0, service=1),
                           latitude=float(lat), longitude=float(lon),
@@ -157,7 +163,7 @@ def lidar_messages(row):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--geoid-m", type=float, help="Ellipsoid height minus AMSL at the origin")
+    parser.add_argument("--geoid-m", type=float, help="Ellipsoid height minus AMSL at the origin, if the model's home has none")
     parser.add_argument("--receipt-log", type=argparse.FileType("x"), help="Write a new subscriber timing file")
     parser.add_argument("--clock", action="store_true", help="Publish simulation time on /clock")
     parser.add_argument("--tf", action="store_true", help="Publish static base_link to lidar_link transform")

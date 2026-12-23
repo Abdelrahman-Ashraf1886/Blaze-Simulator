@@ -51,7 +51,10 @@ pub enum Command {
         params: serde_json::Map<String, Value>,
     },
     #[serde(rename = "flight.session.end")]
-    FlightSessionEnd,
+    FlightSessionEnd {
+        #[serde(default, rename = "sessionId")]
+        session_id: Option<Value>,
+    },
     #[serde(rename = "flight.session.log")]
     FlightSessionLog {
         #[serde(flatten)]
@@ -384,6 +387,8 @@ pub enum ErrorCode {
     CutoffRequired,
     /// `flight.session.step` before `flight.session.start`.
     NoSession,
+    /// A request naming another session than the live one (opt-in `sessionId`).
+    StaleSession,
     /// `scenario.run` on a vehicle loaded without propulsion.
     NoPropulsion,
     /// `scenario.run` with a motor whose propeller data has no reference density (none is assumed).

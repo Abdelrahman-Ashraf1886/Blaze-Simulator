@@ -160,7 +160,22 @@ struct VehicleLoad {
 struct Home {
     latitude_deg: f64,
     longitude_deg: f64,
+    /// Altitude above mean sea level of the local zero plane.
     altitude_m: f64,
+    /// Opt-in vertical datum: the world Z at which `altitude_m` applies.
+    #[serde(default)]
+    local_zero_up_m: f64,
+    /// Opt-in geoid undulation N at the origin. Ellipsoid height = AMSL + N.
+    /// Only the sidecar measurement mirror (ROS) uses it. MAVLink stays AMSL.
+    #[serde(default)]
+    geoid_undulation_m: Option<f64>,
+}
+
+impl Home {
+    /// AMSL altitude of world Z = 0.
+    fn origin_amsl_m(&self) -> f64 {
+        self.altitude_m - self.local_zero_up_m
+    }
 }
 
 struct Plant {
@@ -210,17 +225,24 @@ impl Plant {
         }
         // Alamein geometry stays ENU in the physics world, including headless runs.
         let map_is_enu = matches!(model.twin_world_id, Some(TwinWorldId::Alamein));
+        if map_is_enu && model.home.is_none() {
+            eprintln!("Alamein home altitude is an unsurveyed placeholder of 0 m AMSL. Set \"home\" for absolute heights.");
+        }
         let home = model.home.unwrap_or(if map_is_enu {
             Home {
                 latitude_deg: V8_ORIGIN_DEG[0],
                 longitude_deg: V8_ORIGIN_DEG[1],
                 altitude_m: 0.0, // Unsurveyed V8 placeholder. An explicit home takes precedence.
+                local_zero_up_m: 0.0,
+                geoid_undulation_m: None,
             }
         } else {
             Home {
                 latitude_deg: 47.397742,
                 longitude_deg: 8.545594,
                 altitude_m: 488.0,
+                local_zero_up_m: 0.0,
+                geoid_undulation_m: None,
             }
         });
         if !(-89.0..=89.0).contains(&home.latitude_deg)
@@ -228,6 +250,12 @@ impl Plant {
             || !(-1000.0..=10000.0).contains(&home.altitude_m)
         {
             return Err("home must contain valid latitude, longitude and AMSL altitude".into());
+        }
+        if !(-10000.0..=10000.0).contains(&home.local_zero_up_m)
+            // Earth's geoid lies within about -110 m and +90 m of the ellipsoid.
+            || home.geoid_undulation_m.is_some_and(|n| !(-120.0..=100.0).contains(&n))
+        {
+            return Err("home datum needs a finite localZeroUpM and a plausible geoidUndulationM".into());
         }
         let pwm_range = model.pwm_range.unwrap_or([1000, 2000]);
         if pwm_range[0] < 500 || pwm_range[0] >= pwm_range[1] || pwm_range[1] > 2500 {
@@ -241,7 +269,7 @@ impl Plant {
         if model.lidar.is_some() && model.sensor_suite.is_none() {
             return Err("lidar requires sensorSuite".into());
         }
-        let mut suite = model.sensor_suite.map(|c| p05::Suite::new(c, home.altitude_m));
+        let mut suite = model.sensor_suite.map(|c| p05::Suite::new(c, home.origin_amsl_m()));
         if let Some(schedule) = model.gnss_outage_ms {
             suite.as_mut().ok_or("gnssOutageMs needs sensorSuite")?.set_gnss_outage(schedule)?;
         }
@@ -936,6 +964,8 @@ mod tests {
             latitude_deg: 31.,
             longitude_deg: 29.,
             altitude_m: 22.,
+            local_zero_up_m: 0.,
+            geoid_undulation_m: None,
         });
         let mut campus = Plant::new(model).unwrap();
         assert_eq!(campus.home.latitude_deg, 31.);

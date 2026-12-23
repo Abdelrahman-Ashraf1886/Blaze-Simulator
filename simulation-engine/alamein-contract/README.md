@@ -110,6 +110,10 @@ can then accept lower ticks under the new session ID.
 - T01.4 checks stale packets, pause and reset. Its replay uses a small integer fixture at two display rates with a fixed sensor seed. The timing CSV contains requested capture times only.
 
 The host tests exercise the converted plant sample and compare body
-measurements with the legacy world. The scheduler remains a tested library
-component. Engine clock migration, live firmware exchange on this map and
-GPU capture still require separate integration tests.
+measurements with the legacy world. `engine-host/tests/flight_session.rs`
+also drives 60 s of real engine physics against this clock (T01.3), changes
+the display rate under fixed seeds, and refuses requests from a previous
+`sessionId` (T01.4). The host keeps its own integer step counter. No host
+component schedules camera captures yet. Live firmware exchange on this map
+and GPU capture still require separate tests. Frames, step order, datum and
+session rules are in `documentation/alamein/frames-and-time.md`.

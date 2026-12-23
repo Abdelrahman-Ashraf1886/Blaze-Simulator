@@ -116,7 +116,7 @@ About 88% of the drift built up after landing mode started, including a wait of 
 
 For each run the scorer requires 875 healthy, continuous 25 Hz IMU samples over 5–40 s, no DataFlash drops, the original GPS fault and mode checks, and normal disarm. Replay matched position, velocity and timing across 222,390 frames at 500 Hz and checked 1,390 BAT samples. The JSON records log and trace hashes. Fresh captures can vary slightly.
 
-Removing simulated gyro drift reduced the mean offset by 9.32519 m (92.397%). This identifies a dominant cause in this model. The two pairs do not establish real-world accuracy. **The default still drifts about 10 m.** The normal GPS scorer rejects zero-drift logs. Independent velocity aiding during the outage remains untested, and the residual offset in the control is unexplained.
+Removing simulated gyro drift reduced the mean offset by 9.32519 m (92.397%). This identifies a dominant cause in this model. The two pairs do not establish real-world accuracy. **The default still drifts about 10 m.** The normal GPS scorer rejects zero-drift logs. A separate [aided outage](gps-aided.md) now tests a simulated Vicon handover. The control’s residual offset remains unexplained.
 
 [GPS trace](evidence/P07/gps/trace.csv) · [DataFlash](evidence/P07/gps/flight.BIN.xz) · [Parameter acknowledgements and events](evidence/P07/gps/run.json)
 
@@ -170,3 +170,5 @@ cargo test --manifest-path simulation-engine/Cargo.toml --locked -p engine-host 
 ```
 
 [Support matrix](firmware-support.md#arducopter-json) · [Phase plan](Blaze_Alamein_Final_Plan.md#p07) · [Guided commands](https://ardupilot.org/dev/docs/copter-commands-in-guided-mode.html) · [External navigation](https://ardupilot.org/dev/docs/mavlink-nongps-position-estimation.html) · [Vicon simulator source](https://github.com/ArduPilot/ardupilot/blob/d9c5097c3d8333435712ffed86bca8ce00c4bb46/libraries/SITL/SIM_Vicon.cpp)
+
+The [rebuilt-engine repetition](evidence/P07/gyro-drift-repeat.json) gave 10.09789 m at default drift and 0.78041 m in the idealized control.

@@ -134,8 +134,11 @@ export function BoardPanel({ projectId, doc, geo, parts }: Props) {
         <DialogContent wide title="PCB and power distribution" description="Inspect copper routes under load and mount a labeled 3D model on this aircraft.">
           <div className="space-y-3 text-label [overflow-wrap:anywhere]">
             {doc.boardFeed && <div className="space-y-1 rounded border border-line p-2" data-testid="board-active">
-              <p>Active flight feed · {doc.parts.find((p) => p.id === doc.boardFeed?.partId)?.name} · {(doc.boardFeed.resistanceOhm * 1000).toFixed(3)} mΩ at {doc.boardFeed.tempC} °C</p>
-              <p>{doc.boardFeed.positivePad} / {doc.boardFeed.returnPad} → {doc.boardFeed.outputPositivePad} / {doc.boardFeed.outputReturnPad}</p>
+              <p>Active flight feed · {doc.parts.find((p) => p.id === doc.boardFeed?.partId)?.name} · {doc.boardFeed.tempC} °C</p>
+              <p>Input · {doc.boardFeed.positivePad} / {doc.boardFeed.returnPad}</p>
+              {'outputs' in doc.boardFeed
+                ? doc.boardFeed.outputs.map(o => <p key={o.mountId}>{o.mountId} · {o.positivePad} / {o.returnPad}</p>)
+                : <p>Shared · {doc.boardFeed.outputPositivePad} / {doc.boardFeed.outputReturnPad} · {(doc.boardFeed.resistanceOhm * 1000).toFixed(3)} mΩ</p>}
               <p className="text-caption text-fg-muted">Saved snapshot. Reapply after editing the study to change the flight model.</p>
               <Button size="sm" disabled={!!busy || conflict} data-testid="board-clear" onClick={() => setFeed()}>Remove flight feed</Button>
             </div>}
@@ -195,7 +198,7 @@ export function BoardPanel({ projectId, doc, geo, parts }: Props) {
                     </>}
                   </div>
                 )}
-                <BoardStudy key={source.asset.id} source={source} study={study} onChange={setStudy} wires={doc.wires ?? []} parts={parts}
+                <BoardStudy mounts={geo.motors.map(m => m.id)} key={source.asset.id} source={source} study={study} onChange={setStudy} wires={doc.wires ?? []} parts={parts}
                   onApply={mounted && !busy && !conflict ? (feed) => setFeed({ ...feed, partId: mounted.id, assetId: source.asset.id }) : undefined} />
               </div>
             )}

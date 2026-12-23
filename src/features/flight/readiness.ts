@@ -1,3 +1,4 @@
+import { feedModel } from '../../domain/board-ports'
 /**
  * What the live flight needs before it can start, and the engine payload built from the assembly.
  *
@@ -179,10 +180,11 @@ export function enginePayload(
   const feed = doc.boardFeed
   if (feed) {
     const shape = doc.parts.find((part) => part.id === feed.partId)?.shape
-    if (shape?.type !== 'model' || shape.assetId !== feed.assetId || !Number.isFinite(feed.resistanceOhm) || feed.resistanceOhm <= 0) {
+    const model = definition && feedModel(feed, doc, definition)
+    if (shape?.type !== 'model' || shape.assetId !== feed.assetId || !definition || !model) {
       return { ok: false, blockers: [{ id: 'board', label: 'Invalid ESC feed', detail: 'Open PCB to remove or replace the flight feed.', link: null }] }
     }
-    if (definition) definition.boardResistanceOhm = feed.resistanceOhm
+    Object.assign(definition, model)
   }
   const cd = doc.bodyDrag?.cd
   const area = bodyAreas(doc, geo, components, assets).area
@@ -199,7 +201,7 @@ export function enginePayload(
       thrustFit: fitBuildThrustCurve(propulsion.motors, {
         ...definition.battery,
         internalResistanceOhm: definition.battery.internalResistanceOhm + (definition.boardResistanceOhm ?? 0),
-      }, airDensityFor(0, null)),
+      }, airDensityFor(0, null), definition.boardPortsOhm),
       aero: { cdBody: cd as [number, number, number], areaM2: area },
       environment: environmentInput?.airflow
         ? { ...env.environment, airflow: environmentInput.airflow }

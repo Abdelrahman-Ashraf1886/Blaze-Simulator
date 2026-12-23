@@ -1,5 +1,6 @@
 /** zod validation for IPC request payloads. Main process only. */
 import { z } from 'zod'
+import { validPorts } from '../../src/domain/board-matrix'
 import { validateOverrides } from '../../src/domain/controller-params'
 import { overridableField, type SpecValue } from './component-fields'
 import { userSpecSchema } from './component-schemas'
@@ -353,6 +354,25 @@ export const flightConditionsDocSchema = z
 /** One axis of the body drag coefficient; null = not entered. */
 const bodyCd = z.number().positive('C_d must be more than 0').max(10, 'C_d must be at most 10').nullable()
 
+const padId = z.string().min(1).max(512)
+const feedBase = {
+  partId: z.uuid(), assetId: assetIdSchema, tempC: z.number().min(-50).max(150),
+  positivePad: padId, returnPad: padId,
+}
+const boardFeedSchema = z.union([
+  z.strictObject({ ...feedBase, resistanceOhm: z.number().positive(), outputPositivePad: padId, outputReturnPad: padId }),
+  z.strictObject({
+    ...feedBase,
+    portsOhm: z.array(z.array(z.number()).max(8)).max(8),
+    outputs: z.array(z.strictObject({
+      mountId: z.string().regex(/^motor-[1-8]$/), positivePad: padId, returnPad: padId,
+    })).min(2).max(8),
+  }).refine(f => validPorts(f.portsOhm, f.outputs.length) &&
+    new Set(f.outputs.map(o => o.mountId)).size === f.outputs.length &&
+    new Set(f.outputs.map(o => JSON.stringify([o.positivePad, o.returnPad]))).size === f.outputs.length,
+  'Each motor needs a distinct passive ESC feed'),
+])
+
 export const saveAssemblySchema = z
   .object({
     projectId: z.uuid(),
@@ -377,12 +397,7 @@ export const saveAssemblySchema = z
       }
     }),
     parts: z.array(partSchema).max(MAX_PARTS, `An assembly can hold at most ${MAX_PARTS} parts`),
-    boardFeed: z.strictObject({
-      partId: z.uuid(), assetId: assetIdSchema,
-      resistanceOhm: z.number().positive(), tempC: z.number().min(-50).max(150),
-      positivePad: z.string().min(1).max(512), returnPad: z.string().min(1).max(512),
-      outputPositivePad: z.string().min(1).max(512), outputReturnPad: z.string().min(1).max(512),
-    }).optional(),
+    boardFeed: boardFeedSchema.optional(),
     wires: z.array(wireSchema).max(MAX_WIRES, `A project can hold at most ${MAX_WIRES} wires`).optional(),
     schematic: z
       .record(z.uuid(), z.object({ x: z.number().min(-1e5).max(1e5), y: z.number().min(-1e5).max(1e5) }).strict())
@@ -406,12 +421,15 @@ export const saveAssemblySchema = z
   .superRefine((doc, ctx) => {
     const byId = new Map(doc.parts.map((p) => [p.id, p]))
     if (doc.boardFeed) {
-      const { partId, assetId, positivePad, returnPad, outputPositivePad, outputReturnPad } = doc.boardFeed
+      const { partId, assetId, positivePad, returnPad } = doc.boardFeed
       const shape = byId.get(partId)?.shape
       if (shape?.type !== 'model' || shape.assetId !== assetId) {
         ctx.addIssue({ code: 'custom', message: 'The ESC feed must reference its mounted board' })
       }
-      if ([positivePad, outputPositivePad].some((pad) => pad === returnPad || pad === outputReturnPad)) {
+      const outputs = 'outputs' in doc.boardFeed ? doc.boardFeed.outputs
+        : [{ positivePad: doc.boardFeed.outputPositivePad, returnPad: doc.boardFeed.outputReturnPad }]
+      const returns = new Set([returnPad, ...outputs.map(o => o.returnPad)])
+      if (returns.has(positivePad) || outputs.some(o => returns.has(o.positivePad))) {
         ctx.addIssue({ code: 'custom', message: 'The ESC supply and return must be separate' })
       }
     }

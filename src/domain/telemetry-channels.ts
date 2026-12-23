@@ -63,8 +63,8 @@ export function telemetryChannels(
   add('pack.current', 'Pack current', 'A', 'battery', 'Held throttle')
   add('pack.chargeUsed', 'Pack charge used', 'C', 'battery', 'Integrated from run start')
   if (board) {
-    add('board.busVoltage', 'ESC bus voltage', 'V', 'battery', 'After board copper drop')
-    add('board.loss', 'Board copper loss', 'W', 'battery', 'Shared ESC bus')
+    add('board.busVoltage', 'ESC bus voltage', 'V', 'battery', 'Lowest ESC voltage after board copper drop')
+    add('board.loss', 'Board copper loss', 'W', 'battery', 'Combined positive and return copper')
   }
 
   // StepLoads (flight.rs:128-178).

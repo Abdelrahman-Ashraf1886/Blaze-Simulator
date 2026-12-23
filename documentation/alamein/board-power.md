@@ -11,13 +11,39 @@ In **Electrical Designer → PCB → Import board…**, select an Altium Designe
 3. **Save .blend** exports the editable CAD assembly and its separate reference text collection. **Mount on top plate** places the model on the vehicle in metres. Set measured mass in Workshop. Move an existing part onto the board with **Attach to PCB**, using either a clear position or a top footprint with no imported model. A blocked footprint fails placement. Moving hardware changes assembly geometry. Connect it separately in Electrical Designer and check pin alignment and clearances. Manually placed parts are distinct from the imported Blender file.
 4. **Open from assembly** reads the local design associated with a mounted board. The source, local STEP parts and project rules are never edited. Keep these files with your engineering project. The saved model, editable Blender file and metadata live in the local asset store. Load cases and bench readings are temporary. Moving a project to another machine may require reimporting its board.
 
-## Feed the flight ESCs from one board path
+## Feed the flight ESCs from the board
 
 Mount the imported board. In **Electrical Designer → PCB**, choose the source and one output pair shared by all ESCs, with the upstream converter disabled. Solve the board and click **Use … mΩ as flight ESC feed**. The prompt shows the fixed copper loop resistance derived from the positive and return paths as total copper loss divided by current squared. The 10 A straight-trace example yields 14.778 mΩ. The current entered for this calculation does not override flight demand.
 
 Every integration step solves the pack and copper drop together. The live **PCB supply** graph and the **Battery** recording layout show `board.busVoltage` and `board.loss`. Pack voltage and battery heat stay on the cell side. Maximum thrust and the fitted thrust curve account for the extra resistance once. The saved feed contains the model identity, pads, fixed temperature and resistance. Subsequent study edits require reapplying. Removing the model or removing the flight feed clears the selection. Older aircraft retain their previous behavior.
 
-This coupling is a direct shared bus. Independent ESC taps generally draw changing fractions of current and need a multiport network. The converter, transient contact and thermal calculations remain separate studies. A selected feed does not establish that the component ratings or the board are adequate. See the [external converter and physical-board comparisons](board-bench.md).
+### Separate ESC outputs
+
+For separate taps use one load row per motor mount, in the displayed mount order, with the converter disabled. Enter the supply current for each row or select a wired ESC for its study current. Click **Solve copper network**, review the positive and return pad pair beside each motor, then click **Use 4 ESC outputs in flight** for a quad. The current selector only controls the static study. The pad assignment saved against each motor mount controls the flight. Changing a motor on the same mount preserves that assignment. Reapply the feed after changing the number of mounts.
+
+For two to eight distinct taps, Blaze halves one load at a time and divides each measured change in drop by the current change. The resulting transfer resistance matrix Z includes both rails. The entry Zᵢⱼ is the drop at output i per amp drawn at j. Diagonal entries are single-tap loop resistances. The off-diagonal terms include all shared copper. The solver checks reciprocity, positive definiteness and agreement with the original drops before enabling the feed. Identical or electrically dependent outputs are unsupported. The original one-pair workflow remains available for a common bus.
+
+At every Runge–Kutta stage, the [engine](../../simulation-engine/engine-core/src/propulsion/ports.rs) solves for the winding currents using the actual effective duties and shaft speeds. The ideal ESC supply currents I are signed. The drop vector is Z I and heat is Iᵀ Z I. The minimum ESC input voltage appears on the bus gauge. Each recorded winding current uses its own input voltage. Hover, maximum thrust and the thrust curve use the corresponding coupled equilibrium. The built-in centre-of-mass offset trim check still requires a common bus and refuses separate taps.
+
+The converter, transient contact and thermal calculations remain separate studies. A selected feed does not establish that the component ratings or the board are adequate. See the [external converter and physical-board comparisons](board-bench.md).
+
+### Four-output KiCad check
+
+Use the [quad PDB](../../scripts/alamein/boards/quad-pdb.kicad_pcb) and its [imported geometry](evidence/P08/quad-pdb.json). The 40 × 20 mm test board has a battery at J1 and ESCs at J2 through J5. On each connector, pad 1 is positive and pad 2 is return. Set 16 V, 35 µm copper at 20 °C and loads of 2, 3, 4 and 5 A. Each two-rail section contributes 3.940887 mΩ. The sections carry 14, 12, 9 and 5 A respectively. The expected total loss is **1.757635 W** and the last input receives **15.842365 V**. KiCad 10.0.8 reported zero errors, zero unconnected items and five library warnings. Blender 4.3.2 reopened the five reference labels. The fixture contains wire pads and no component solids. These checks cover CAD conversion and arithmetic only.
+
+The [live check](../../scripts/alamein/boards/check_quad_ports.py) uses the release self-check quad with its synthetic 10 V supply and five one-second collective settings. It reconstructs each section current from the downstream motor currents at every millisecond. On the debug sidecar the largest power discrepancy was 2.28 × 10⁻¹³ W or less across 5,000 samples. The lowest ESC voltage reached 7.597 V and the peak instantaneous copper loss reached 107.53 W. A rectangular sum gives 6.9204 J of copper heat. The test compares the numerical results against circuit equations. It does not predict safe ampacity, temperature rise or actual flight performance.
+
+Run from the repository root with KiCad Python, Blender and the project dependencies installed.
+
+```sh
+out=$(mktemp -d)
+"$BLAZE_KICAD_PYTHON" -B scripts/alamein/boards/import_board.py scripts/alamein/boards/quad-pdb.kicad_pcb "$out"
+blender -b --factory-startup --python-exit-code 1 -P scripts/alamein/boards/blender_board.py -- "$out"
+BLAZE_QUAD_PDB="$out/board.json" node_modules/.bin/vitest run tests/unit/board-ports.test.ts
+cargo test --locked --manifest-path simulation-engine/Cargo.toml -p engine-core --lib board_
+cargo test --locked --manifest-path simulation-engine/Cargo.toml -p engine-host --test flight_session board_
+python3 -B scripts/alamein/boards/check_quad_ports.py --engine simulation-engine/target/debug/drone-engine --board "$out/board.json"
+```
 
 ## Install the local converters
 

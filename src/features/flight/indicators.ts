@@ -1,3 +1,4 @@
+import { feedModel, steadyPorts } from '../../domain/board-ports'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
 import type { Finding } from '../../domain/checks'
 import { horizontalOffset, massFindings, STANDARD_GRAVITY } from '../../domain/mass'
@@ -52,6 +53,7 @@ export function thrustIndicator(propulsion: PropulsionDefinition | null, ready: 
   // the air density that motor's data was taken at (in the propulsion definition): so does this.
   if (airKgM3 === null) return { state: 'unknown', detail: 'Enter the ambient altitude (Flight setup): thrust and torque scale with the air density of the flight relative to the density of the propeller data.' }
   const { thrustToWeight: ratio } = maxThrust(propulsion, airKgM3, massKg)
+  if (!Number.isFinite(ratio)) return { state: 'unknown', detail: 'The steady ESC voltage solve did not converge.' }
   return result(ratio < MIN_THRUST_TO_WEIGHT, `Maximum T/W ${ratio.toFixed(2)} at full throttle with pack voltage sag, air density ${airKgM3.toFixed(3)} kg/m³ (physical hover floor ${MIN_THRUST_TO_WEIGHT.toFixed(1)}; below this cannot hover).`)
 }
 
@@ -97,14 +99,17 @@ export function maxThrust(propulsion: PropulsionDefinition, airKgM3: number, mas
   // sag would underestimate the shared pack's drop, especially on mixed builds.
   let low = 0
   let high = battery.openCircuitVoltageV
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; !propulsion.boardPortsOhm && i < 80; i++) {
     const voltage = (low + high) / 2
     const current = atVoltage(voltage).reduce((sum, s) => sum + s.supplyCurrent, 0)
     if (voltage + (battery.internalResistanceOhm + boardR) * current > battery.openCircuitVoltageV) high = voltage
     else low = voltage
   }
   const busVoltageV = (low + high) / 2
-  const states = atVoltage(busVoltageV)
+  const states = propulsion.boardPortsOhm
+    ? steadyPorts(models, battery, propulsion.boardPortsOhm, 1)
+    : atVoltage(busVoltageV)
+  if (!states) return { motors: [], packVoltageV: NaN, packCurrentA: NaN, totalThrustN: NaN, thrustToWeight: NaN }
   const packCurrentA = states.reduce((sum, s) => sum + s.supplyCurrent, 0)
   const perMotor = states.map((s, i): MotorMaxThrust => ({
     partId: motors[i]!.partId,
@@ -116,7 +121,8 @@ export function maxThrust(propulsion: PropulsionDefinition, airKgM3: number, mas
   const totalThrustN = perMotor.reduce((sum, m) => sum + m.thrustN, 0)
   return {
     motors: perMotor,
-    packVoltageV: busVoltageV + boardR * packCurrentA,
+    packVoltageV: propulsion.boardPortsOhm ? battery.openCircuitVoltageV - battery.internalResistanceOhm * packCurrentA
+      : busVoltageV + boardR * packCurrentA,
     packCurrentA,
     totalThrustN,
     thrustToWeight: totalThrustN / (massKg * STANDARD_GRAVITY),
@@ -132,7 +138,11 @@ export function thrustInputs(doc: AssemblyDocument, geo: FrameGeometry, componen
   const propulsion = propulsionState(doc, geo, components)
   const battery = doc.parts.find((p) => p.kind === 'battery')
   const definition = propulsionDefinition(propulsion.motors, battery ? linkedComponent(battery, components) : null)
-  if (definition && doc.boardFeed) definition.boardResistanceOhm = doc.boardFeed.resistanceOhm
+  if (definition && doc.boardFeed) {
+    const model = feedModel(doc.boardFeed, doc, definition)
+    if (!model) return { propulsion, definition: null, air: null }
+    Object.assign(definition, model)
+  }
   const air = conditions.ambientAltitudeM === null ? null : airDensityFor(conditions.ambientAltitudeM, conditions.temperatureC)
   return { propulsion, definition, air }
 }

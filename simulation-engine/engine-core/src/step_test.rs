@@ -150,12 +150,12 @@ impl HoverStart {
 
         // Recover the individual equilibrium speeds from the same ESC bus
         // voltage used by the collective thrust prediction.
-        let bus_v = steady_bus_voltage(&scaled, collective);
+        let bus_v = steady_bus_voltage(&scaled, collective)?;
         let speeds: Vec<_> = vehicle.definition.motors.iter().map(|motor| {
             let i = scaled.definition.motors.iter().position(|m| m.part_id == motor.part_id)
                 .expect("validated propulsion covers every vehicle motor");
             let model = &scaled.motors[i];
-            model.steady_omega(model.effective_duty(collective) * bus_v, 0.0)
+            model.steady_omega(model.effective_duty(collective) * bus_v[i], 0.0)
         }).collect();
         let mut flight = Flight::new(vehicle, propulsion.clone(), drag, Some(air_density_kg_m3))?;
         flight.scale_to_air_density(air_density_kg_m3)?;

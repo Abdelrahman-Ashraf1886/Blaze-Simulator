@@ -1,0 +1,361 @@
+{
+  "name": "quad-pdb",
+  "widthMm": 40.0,
+  "heightMm": 20.0,
+  "thicknessMm": 1.6,
+  "warnings": [
+    "Standalone KiCad DRC: 0 errors, 5 warnings, 0 unconnected. Project rules and schematic were omitted.",
+    "Footprints without usable 3D models: 5. Their locations are annotated."
+  ],
+  "components": [
+    {
+      "ref": "J1",
+      "value": "BATT",
+      "x": -16.0,
+      "y": 3.0,
+      "rotationDeg": 0.0,
+      "side": "top",
+      "hasModel": false
+    },
+    {
+      "ref": "J2",
+      "value": "ESC1",
+      "x": -8.0,
+      "y": 3.0,
+      "rotationDeg": 0.0,
+      "side": "top",
+      "hasModel": false
+    },
+    {
+      "ref": "J3",
+      "value": "ESC2",
+      "x": 0.0,
+      "y": 3.0,
+      "rotationDeg": 0.0,
+      "side": "top",
+      "hasModel": false
+    },
+    {
+      "ref": "J4",
+      "value": "ESC3",
+      "x": 8.0,
+      "y": 3.0,
+      "rotationDeg": 0.0,
+      "side": "top",
+      "hasModel": false
+    },
+    {
+      "ref": "J5",
+      "value": "ESC4",
+      "x": 16.0,
+      "y": 3.0,
+      "rotationDeg": 0.0,
+      "side": "top",
+      "hasModel": false
+    }
+  ],
+  "pads": [
+    {
+      "id": "J1.1",
+      "net": "VBAT",
+      "x": -16.0,
+      "y": 3.0,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "contactMm": 3.0,
+      "drillMm": 1.4
+    },
+    {
+      "id": "J1.2",
+      "net": "GND",
+      "x": -16.0,
+      "y": -3.0,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "contactMm": 3.0,
+      "drillMm": 1.4
+    },
+    {
+      "id": "J2.1",
+      "net": "VBAT",
+      "x": -8.0,
+      "y": 3.0,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "contactMm": 3.0,
+      "drillMm": 1.4
+    },
+    {
+      "id": "J2.2",
+      "net": "GND",
+      "x": -8.0,
+      "y": -3.0,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "contactMm": 3.0,
+      "drillMm": 1.4
+    },
+    {
+      "id": "J3.1",
+      "net": "VBAT",
+      "x": 0.0,
+      "y": 3.0,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "contactMm": 3.0,
+      "drillMm": 1.4
+    },
+    {
+      "id": "J3.2",
+      "net": "GND",
+      "x": 0.0,
+      "y": -3.0,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "contactMm": 3.0,
+      "drillMm": 1.4
+    },
+    {
+      "id": "J4.1",
+      "net": "VBAT",
+      "x": 8.0,
+      "y": 3.0,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "contactMm": 3.0,
+      "drillMm": 1.4
+    },
+    {
+      "id": "J4.2",
+      "net": "GND",
+      "x": 8.0,
+      "y": -3.0,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "contactMm": 3.0,
+      "drillMm": 1.4
+    },
+    {
+      "id": "J5.1",
+      "net": "VBAT",
+      "x": 16.0,
+      "y": 3.0,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "contactMm": 3.0,
+      "drillMm": 1.4
+    },
+    {
+      "id": "J5.2",
+      "net": "GND",
+      "x": 16.0,
+      "y": -3.0,
+      "layers": [
+        "F.Cu",
+        "B.Cu"
+      ],
+      "contactMm": 3.0,
+      "drillMm": 1.4
+    }
+  ],
+  "tracks": [
+    {
+      "net": "VBAT",
+      "layer": "F.Cu",
+      "x1": -16.0,
+      "y1": 3.0,
+      "x2": -8.0,
+      "y2": 3.0,
+      "widthMm": 2.0,
+      "lengthMm": 8.0
+    },
+    {
+      "net": "GND",
+      "layer": "F.Cu",
+      "x1": -16.0,
+      "y1": -3.0,
+      "x2": -8.0,
+      "y2": -3.0,
+      "widthMm": 2.0,
+      "lengthMm": 8.0
+    },
+    {
+      "net": "VBAT",
+      "layer": "F.Cu",
+      "x1": -8.0,
+      "y1": 3.0,
+      "x2": 0.0,
+      "y2": 3.0,
+      "widthMm": 2.0,
+      "lengthMm": 8.0
+    },
+    {
+      "net": "GND",
+      "layer": "F.Cu",
+      "x1": -8.0,
+      "y1": -3.0,
+      "x2": 0.0,
+      "y2": -3.0,
+      "widthMm": 2.0,
+      "lengthMm": 8.0
+    },
+    {
+      "net": "VBAT",
+      "layer": "F.Cu",
+      "x1": 0.0,
+      "y1": 3.0,
+      "x2": 8.0,
+      "y2": 3.0,
+      "widthMm": 2.0,
+      "lengthMm": 8.0
+    },
+    {
+      "net": "GND",
+      "layer": "F.Cu",
+      "x1": 0.0,
+      "y1": -3.0,
+      "x2": 8.0,
+      "y2": -3.0,
+      "widthMm": 2.0,
+      "lengthMm": 8.0
+    },
+    {
+      "net": "VBAT",
+      "layer": "F.Cu",
+      "x1": 8.0,
+      "y1": 3.0,
+      "x2": 16.0,
+      "y2": 3.0,
+      "widthMm": 2.0,
+      "lengthMm": 8.0
+    },
+    {
+      "net": "GND",
+      "layer": "F.Cu",
+      "x1": 8.0,
+      "y1": -3.0,
+      "x2": 16.0,
+      "y2": -3.0,
+      "widthMm": 2.0,
+      "lengthMm": 8.0
+    }
+  ],
+  "unsupportedNets": [],
+  "vias": [],
+  "pours": [],
+  "layers": [
+    {
+      "name": "F.Cu",
+      "zMm": 0
+    },
+    {
+      "name": "B.Cu",
+      "zMm": 1.6
+    }
+  ],
+  "sourceSha256": "208cc8e930dba0c1ebe3fab30e4f89401427698df53bcb006c80d6eae1d58850",
+  "silkscreen": [
+    {
+      "text": "BLAZE   +VBAT",
+      "x": 0.0,
+      "y": 8.5,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "GND",
+      "x": 0.0,
+      "y": -8.5,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "J1",
+      "x": -16.0,
+      "y": 7.0,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "BATT",
+      "x": -16.0,
+      "y": -7.0,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "J2",
+      "x": -8.0,
+      "y": 7.0,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "ESC1",
+      "x": -8.0,
+      "y": -7.0,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "J3",
+      "x": 0.0,
+      "y": 7.0,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "ESC2",
+      "x": 0.0,
+      "y": -7.0,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "J4",
+      "x": 8.0,
+      "y": 7.0,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "ESC3",
+      "x": 8.0,
+      "y": -7.0,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "J5",
+      "x": 16.0,
+      "y": 7.0,
+      "rotationDeg": 0.0,
+      "side": "top"
+    },
+    {
+      "text": "ESC4",
+      "x": 16.0,
+      "y": -7.0,
+      "rotationDeg": 0.0,
+      "side": "top"
+    }
+  ]
+}

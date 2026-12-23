@@ -175,6 +175,46 @@ fn board_flight_session_reports_bus_voltage_winding_currents_and_signed_power_ba
 }
 
 #[test]
+fn board_ports_live_motor_order_minimum_voltage_and_heat() {
+    let mut e = Engine::start();
+    let mut request = load();
+    let z: Vec<Vec<f64>> = (0..4).map(|i| (0..4).map(|j|
+        if i == j { 0.01 + 0.005 * i as f64 } else { 0.004 }).collect()).collect();
+    request["propulsion"]["boardPortsOhm"] = json!(z);
+    // A different motor list order must preserve tap identity.
+    request["propulsion"]["motors"].as_array_mut().unwrap().reverse();
+    assert_eq!(e.ok(request)["valid"], true);
+    let mut request = start();
+    request["sampleEverySteps"] = json!(1);
+    let initial = e.ok(request);
+    let columns = initial["channels"].as_array().unwrap();
+    let index = |name: &str| columns.iter().position(|c| c == name).unwrap();
+    let response = e.ok(step(12, climb(0.8)));
+    let rows = response["samples"]["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 12);
+    for row in rows {
+        let value = |name: &str| row[index(name)].as_f64().unwrap();
+        let motor = |i: usize, field: &str| value(&format!("motor.{i}.{field}"));
+        let current = (0..4).map(|i| motor(i, "current") * motor(i, "throttle")).collect::<Vec<_>>();
+        let total: f64 = current.iter().sum();
+        let pack = 10.0 - 0.01 * total;
+        let mut minimum = f64::INFINITY;
+        let mut loss = 0.;
+        for i in 0..4 {
+            let drop: f64 = (0..4).map(|j| z[3-i][3-j] * current[j]).sum();
+            let voltage = pack - drop;
+            minimum = minimum.min(voltage);
+            loss += drop * current[i];
+            let winding = (voltage * motor(i, "throttle") - motor(i, "speed") / 100.) / 0.1;
+            assert!((motor(i, "current") - winding).abs() < 1e-10);
+        }
+        assert!((value("pack.current") - total).abs() < 1e-10);
+        assert!((value("board.busVoltage") - minimum).abs() < 1e-10);
+        assert!((value("board.loss") - loss).abs() < 1e-9);
+    }
+}
+
+#[test]
 fn start_step_end() {
     let mut e = Engine::loaded();
     let started = e.ok(start());

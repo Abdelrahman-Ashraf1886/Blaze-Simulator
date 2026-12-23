@@ -39,6 +39,7 @@ fn quad(mass: f64, com: [f64; 3]) -> Vehicle {
 fn propulsion(v: &Vehicle) -> Propulsion {
     let def = PropulsionDefinition {
         board_resistance_ohm: None,
+        board_ports_ohm: None,
         version: 1,
         motors: v.definition.motors.iter().map(|m| motor(&m.part_id)).collect(),
         battery: BatteryParams { open_circuit_voltage_v: 10.0, internal_resistance_ohm: 0.01, capacity_c: 18_720.0 },

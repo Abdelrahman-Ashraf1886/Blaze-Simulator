@@ -427,17 +427,17 @@ export interface BodyDragInput {
   source: 'user'
 }
 
-/** One mounted copper path feeding the shared ESC bus. Snapshot of a solved DC case. */
-export interface BoardFeed {
-  partId: string
-  assetId: string
-  resistanceOhm: number
+/** Snapshot of solved, fixed-temperature copper between battery and ESCs. */
+export type BoardPath = {
   tempC: number
   positivePad: string
   returnPad: string
-  outputPositivePad: string
-  outputReturnPad: string
-}
+} & (
+  | { resistanceOhm: number; outputPositivePad: string; outputReturnPad: string }
+  | { portsOhm: number[][]; outputs: { mountId: string; positivePad: string; returnPad: string }[] }
+)
+
+export type BoardFeed = BoardPath & { partId: string; assetId: string }
 
 export interface AssemblyDocument {
   frame: FrameParams

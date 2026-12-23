@@ -27,6 +27,7 @@ fn quad() -> (Vehicle, Propulsion) {
     ];
     let propulsion = Propulsion::from_definition(PropulsionDefinition {
         board_resistance_ohm: None,
+        board_ports_ohm: None,
         version: 1,
         motors: def.motors.iter().map(|m| MotorPropulsion {
             part_id: m.part_id.clone(), kv_rad_per_sv: 100.0, resistance_ohm: 0.1,
@@ -51,6 +52,12 @@ fn board_trim_recovers_hover_speed_and_rejects_insufficient_headroom() {
     let bus = p.bus_voltage(&[omega; 4], &duty);
     let torque_balance = p.motors[0].omega_dot(omega, wired.collective * bus);
     assert!(torque_balance.abs() < 1e-8);
+    p.definition.board_resistance_ohm = None;
+    p.definition.board_ports_ohm = Some((0..4).map(|i| (0..4).map(|j|
+        if i == j { 0.02 + 0.002 * i as f64 } else { 0.01 }).collect()).collect());
+    let taps = hover(&p).unwrap();
+    assert!(taps.collective > direct.collective && taps.collective < wired.collective);
+    p.definition.board_ports_ohm = None;
     p.definition.board_resistance_ohm = Some(100.0);
     assert!(matches!(hover(&p), Err(e) if e.contains("weight exceeds")));
 }

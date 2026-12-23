@@ -40,6 +40,7 @@ fn quad_with(reference_density: Option<f64>) -> (Vehicle, Propulsion) {
     let p = Propulsion::from_definition(
         PropulsionDefinition {
             board_resistance_ohm: None,
+            board_ports_ohm: None,
             version: 1,
             motors: def
                 .motors

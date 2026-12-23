@@ -67,7 +67,7 @@ impl Sampling {
         if every.is_none() && sensors.is_none() {
             return None;
         }
-        let board = propulsion.definition.board_resistance_ohm.is_some();
+        let board = propulsion.definition.board_resistance_ohm.is_some() || propulsion.definition.board_ports_ohm.is_some();
         let (mut columns, hover_column) = channels(vehicle.definition.motors.len(), kind, board);
         let base_columns = columns.len();
         if sensors.is_some() {
@@ -220,9 +220,10 @@ impl Sampling {
         let battery = flight.battery();
         let loads = flight.loads();
         let bus_v = battery.bus_voltage_v.unwrap_or(battery.voltage_v);
+        let ports = flight.esc_voltages();
         for (i, motor) in flight.motors().iter().enumerate() {
             let speed = motor.rpm * (std::f64::consts::TAU / 60.0);
-            let current = flight.winding_current(i, speed, bus_v);
+            let current = flight.winding_current(i, speed, ports.as_ref().map_or(bus_v, |v| v[i]));
             row.extend([motor.throttle, speed, motor.thrust_n, motor.drag_torque_nm, current]);
             row.extend(ground_effect(loads.ground_effect_status.get(i).copied()));
         }

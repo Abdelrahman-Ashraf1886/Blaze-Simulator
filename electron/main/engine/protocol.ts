@@ -10,6 +10,7 @@
  * we do not trust blindly).
  */
 import { z } from 'zod'
+import { validPorts } from '../../../src/domain/board-matrix'
 import { contactEventSchema, damageConfigSchema, damageEventSchema, detachedPoseSchema } from '../../ipc/schemas'
 import { ISA_MAX_ALTITUDE_M, ISA_MIN_ALTITUDE_M } from '../../../src/domain/atmosphere'
 import type { SimFlightEnvironment } from '../../../src/domain/environment'
@@ -85,8 +86,10 @@ export const PropulsionDefinitionSchema = z.strictObject({
     }),
   ),
   boardResistanceOhm: positive.optional(),
+  boardPortsOhm: z.array(z.array(num).max(8)).max(8).optional(),
   battery: z.strictObject({ openCircuitVoltageV: positive, internalResistanceOhm: positive, capacityC: positive }),
-})
+}).refine(p => !p.boardPortsOhm || (p.boardResistanceOhm === undefined && validPorts(p.boardPortsOhm, p.motors.length)),
+  'Require a single feed and one passive board port per motor')
 export type PropulsionDefinition = z.infer<typeof PropulsionDefinitionSchema>
 
 /** Body drag (4.5, additive): per-axis C_d (entered) and projected areas (derived, src/domain/aero.ts). */

@@ -52,6 +52,7 @@ fn quad(mass: f64, com: [f64; 3]) -> Vehicle {
 fn propulsion(v: &Vehicle) -> Propulsion {
     let def = PropulsionDefinition {
         board_resistance_ohm: None,
+        board_ports_ohm: None,
         version: 1,
         motors: v
             .definition

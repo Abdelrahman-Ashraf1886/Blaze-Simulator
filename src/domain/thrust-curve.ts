@@ -1,3 +1,4 @@
+import { steadyPorts } from './board-ports'
 import { controllerParam, type TuningOverrides } from './controller-params'
 import { steadyState, type MotorElectrical, type MotorPropulsion, type PropulsionDefinition, type ThrottleMap } from './propulsion'
 
@@ -126,6 +127,7 @@ export function fitBuildThrustCurve(
   motors: readonly MotorPropulsion[],
   battery: PropulsionDefinition['battery'],
   airDensityKgM3: number,
+  portsOhm?: number[][],
 ): BuildThrustCurveFit | null {
   const models = motors.flatMap(({ electrical, fit }) => {
     if (!electrical || !fit?.kQ || !fit.referenceDensity) return []
@@ -135,6 +137,10 @@ export function fitBuildThrustCurve(
   if (models.length === 0 || models.length !== motors.length) return null
   const { openCircuitVoltageV: supplyVoltage, internalResistanceOhm: packResistance } = battery
   const solve = (throttle: number) => {
+    if (portsOhm) {
+      const states = steadyPorts(models, battery, portsOhm, throttle)
+      return states?.reduce((sum, state, i) => sum + models[i]!.kT * state.omega ** 2, 0) ?? NaN
+    }
     let lo = 0
     let hi = supplyVoltage
     const statesAt = (voltage: number) => models.map(({ electrical, kQ, map }) => steadyState(electrical, kQ, voltage, throttle, 0, map))

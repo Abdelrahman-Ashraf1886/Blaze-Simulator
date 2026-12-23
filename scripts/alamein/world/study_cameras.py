@@ -40,22 +40,44 @@ def study(out, render):
         cam.data = src.data.copy()
         cam.name = "Study_" + name
         scene.collection.objects.link(cam)
-        angle = Vector(fit["rightDownForwardRotvecRad"])
-        correction = Matrix.Rotation(-angle.length, 4, angle.normalized()) if angle.length else Matrix.Identity(4)
-        cam.matrix_world = src.matrix_world @ flip @ correction @ flip
-        cam.data.lens = fit["studyLensMm"]
         scene.camera = cam
-        bpy.context.view_layer.update()
-        errors = []
-        for mark in marks:
-            if mark["view"] != name:
-                continue
-            # Project each annotated source ray through Blender independently.
+
+        def apply(spec):
+            angle = Vector(spec["rightDownForwardRotvecRad"])
+            correction = Matrix.Rotation(-angle.length, 4, angle.normalized()) if angle.length else Matrix.Identity(4)
+            cam.matrix_world = src.matrix_world @ flip @ correction @ flip
+            cam.data.lens = spec["studyLensMm"]
+            bpy.context.view_layer.update()
+
+        def project(mark):
+            # Project a source ray through Blender, independently of scipy.
             ray = Vector((float(mark["render_x"]) - w / 2, h / 2 - float(mark["render_y"]), -src.data.lens * h / 36))
             point = world_to_camera_view(scene, cam, src.matrix_world @ ray)
+            if point.z <= 0:
+                raise ValueError("Landmark behind " + name)
             pixel = (w * point.x, h * (1 - point.y))
             target = tuple(float(mark["photo_" + a]) for a in "xy")
-            errors.append(100 * math.dist(pixel, target) / math.hypot(w, h))
+            return 100 * math.dist(pixel, target) / math.hypot(w, h)
+
+        selected = {m["landmark"]: m for m in marks if m["view"] == name}
+        if name in report["exhibitFit"]["pairedViews"]:
+            folds = fit["heldOutByLandmark"]
+            if selected.keys() != folds.keys():
+                raise ValueError("Incomplete camera holdouts on " + name)
+            held = []
+            for label, spec in folds.items():
+                apply(spec)
+                error = project(selected[label])
+                if abs(error - spec["errorPct"]) > 0.002:
+                    raise ValueError(f"Holdout projection mismatch on {name} {label}")
+                held.append(error)
+            if abs(median(held) - fit["heldOutMedianPct"]) > 0.002:
+                raise ValueError("Holdout median mismatch on " + name)
+            print(f"{name} Blender held-out median {median(held):.4f}%")
+
+        # Store and render the complete fit, never the final held-out pose.
+        apply(fit)
+        errors = [project(mark) for mark in selected.values()]
         if len(errors) != fit["marks"] or abs(median(errors) - fit["fitMedianPct"]) > 0.002:
             raise ValueError("Camera projection mismatch on " + name)
         print(f"{name} Blender fit median {median(errors):.4f}%")

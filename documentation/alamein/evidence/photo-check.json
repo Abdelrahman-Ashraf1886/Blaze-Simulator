@@ -5,6 +5,31 @@
     640
   ],
   "targetPct": 3,
+  "exhibitFit": {
+    "pairedViews": [
+      "ENG2",
+      "ENG4"
+    ],
+    "presetsMm": [
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "sensitivityOnlyMm": [
+      10,
+      11,
+      13
+    ],
+    "jointTrainingCost": {
+      "12": 3705.737,
+      "14": 4067.918,
+      "16": 5584.891,
+      "18": 7414.508,
+      "20": 8267.806
+    }
+  },
   "views": {
     "ENG1": {
       "marks": 7,
@@ -27,16 +52,120 @@
       "fixedMedianPct": 12.044,
       "fixedWorstPct": 14.277,
       "originalLensMm": 13.7,
-      "studyLensMm": 11.5153791,
+      "studyLensMm": 12.0,
       "rightDownForwardRotvecRad": [
-        0.183694161,
-        0.174291709,
-        0.034116307
+        0.198520384,
+        0.164474,
+        0.0
       ],
-      "fitMedianPct": 2.671,
-      "heldOutMedianPct": 3.609,
+      "fitMedianPct": 2.498,
+      "heldOutMedianPct": 2.839,
       "worstFixedLandmark": "top of fin",
-      "calibrated": false
+      "calibrated": false,
+      "independentLensFit": {
+        "studyLensMm": 11.5153791,
+        "rightDownForwardRotvecRad": [
+          0.183694161,
+          0.174291709,
+          0.034116307
+        ],
+        "fitMedianPct": 2.671,
+        "heldOutMedianPct": 3.609
+      },
+      "nominalLensMm": 12,
+      "heldOutWorstPct": 8.911,
+      "heldOutByLandmark": {
+        "top of fin": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.0,
+          "rightDownForwardRotvecRad": [
+            0.194917881,
+            0.167746194,
+            0.0
+          ],
+          "errorPct": 0.99873
+        },
+        "tailplane left tip": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.0,
+          "rightDownForwardRotvecRad": [
+            0.206993116,
+            0.176562903,
+            0.0
+          ],
+          "errorPct": 1.91359
+        },
+        "canopy crown": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.0,
+          "rightDownForwardRotvecRad": [
+            0.204861555,
+            0.153289957,
+            0.0
+          ],
+          "errorPct": 3.37168
+        },
+        "propeller hub": {
+          "nominalLensMm": 14,
+          "studyLensMm": 14.0,
+          "rightDownForwardRotvecRad": [
+            0.24,
+            0.206755795,
+            0.0
+          ],
+          "errorPct": 8.91089
+        },
+        "front wheel centre": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.0,
+          "rightDownForwardRotvecRad": [
+            0.204524597,
+            0.175594177,
+            0.0
+          ],
+          "errorPct": 2.30659
+        },
+        "mural lower corner": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.0,
+          "rightDownForwardRotvecRad": [
+            0.193393504,
+            0.160993024,
+            0.0
+          ],
+          "errorPct": 1.11008
+        },
+        "lowest balcony left edge": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.0,
+          "rightDownForwardRotvecRad": [
+            0.201336878,
+            0.152548929,
+            0.0
+          ],
+          "errorPct": 6.52343
+        },
+        "next balcony left edge": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.0,
+          "rightDownForwardRotvecRad": [
+            0.193036983,
+            0.15172231,
+            0.0
+          ],
+          "errorPct": 6.29557
+        }
+      },
+      "fixedPresetHeldOutMedianPct": {
+        "10": 3.228,
+        "11": 3.114,
+        "12": 2.839,
+        "13": 3.163,
+        "14": 3.584,
+        "16": 4.27,
+        "18": 5.073,
+        "20": 5.073
+      }
     },
     "ENG3": {
       "marks": 10,
@@ -59,16 +188,120 @@
       "fixedMedianPct": 8.245,
       "fixedWorstPct": 12.921,
       "originalLensMm": 16.3,
-      "studyLensMm": 13.1172097,
+      "studyLensMm": 12.8220341,
       "rightDownForwardRotvecRad": [
-        -0.19400336,
-        0.151933288,
-        0.074954101
+        -0.202042947,
+        0.152135391,
+        0.075236853
       ],
-      "fitMedianPct": 2.731,
-      "heldOutMedianPct": 3.947,
+      "fitMedianPct": 2.466,
+      "heldOutMedianPct": 2.899,
       "worstFixedLandmark": "central blue column head",
-      "calibrated": false
+      "calibrated": false,
+      "independentLensFit": {
+        "studyLensMm": 13.1172097,
+        "rightDownForwardRotvecRad": [
+          -0.19400336,
+          0.151933288,
+          0.074954101
+        ],
+        "fitMedianPct": 2.731,
+        "heldOutMedianPct": 3.947
+      },
+      "nominalLensMm": 12,
+      "heldOutWorstPct": 9.375,
+      "heldOutByLandmark": {
+        "central blue column head": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.8220341,
+          "rightDownForwardRotvecRad": [
+            -0.195462522,
+            0.160929146,
+            0.073844466
+          ],
+          "errorPct": 3.7821
+        },
+        "central blue column foot": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.8220341,
+          "rightDownForwardRotvecRad": [
+            -0.202679113,
+            0.157348597,
+            0.073544816
+          ],
+          "errorPct": 0.59704
+        },
+        "right edge of left display": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.8220341,
+          "rightDownForwardRotvecRad": [
+            -0.206057583,
+            0.164797113,
+            0.064925797
+          ],
+          "errorPct": 9.37486
+        },
+        "kart rear wheel centre": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.8220341,
+          "rightDownForwardRotvecRad": [
+            -0.197720046,
+            0.168722211,
+            0.090166777
+          ],
+          "errorPct": 2.01652
+        },
+        "kart near front wheel centre": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.8220341,
+          "rightDownForwardRotvecRad": [
+            -0.204302458,
+            0.143226487,
+            0.08244662
+          ],
+          "errorPct": 1.80377
+        },
+        "kart nose": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.8220341,
+          "rightDownForwardRotvecRad": [
+            -0.201359441,
+            0.154296075,
+            0.073696413
+          ],
+          "errorPct": 0.29345
+        },
+        "aircraft tail tip": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.8220341,
+          "rightDownForwardRotvecRad": [
+            -0.206257036,
+            0.141501006,
+            0.077245016
+          ],
+          "errorPct": 7.20486
+        },
+        "aircraft near main wheel": {
+          "nominalLensMm": 12,
+          "studyLensMm": 12.8220341,
+          "rightDownForwardRotvecRad": [
+            -0.201893859,
+            0.13923892,
+            0.078041306
+          ],
+          "errorPct": 5.79897
+        }
+      },
+      "fixedPresetHeldOutMedianPct": {
+        "10": 2.899,
+        "11": 2.899,
+        "12": 2.899,
+        "13": 2.96,
+        "14": 3.468,
+        "16": 3.348,
+        "18": 4.643,
+        "20": 6.506
+      }
     },
     "ENG5": {
       "marks": 5,

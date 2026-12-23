@@ -1,0 +1,22 @@
+{
+  "gapM": 0.4128,
+  "seconds": 6,
+  "sidewaysM": {
+    "open-off": 0.0,
+    "open-on": 0.0,
+    "wall-off": 0.0,
+    "wall-on": 0.5572,
+    "corridor-off": 0.0,
+    "corridor-on": -0.0
+  },
+  "hoverCurrentA": {
+    "off": 7.1797,
+    "on": 7.5907
+  },
+  "extraCurrentPct": 5.724,
+  "pullM": {
+    "open": 0.0,
+    "wall": 0.5572,
+    "corridor": -0.0
+  }
+}

@@ -34,11 +34,15 @@ RHO, CD_A, MASS = 1.225, .01, 1.
 
 HEAT_OFF = dict(SIM_DRIFT_SPEED=0)
 CONDITIONS = {
-    # name: (error model, start temperature C, wind m/s)
-    "cold-calm": ("clock", 25., 0.), "cold-wind3": ("clock", 25., 3.), "cold-wind6": ("clock", 25., 6.),
-    "hot-clock": ("clock", HOT_C, 0.),
-    "heat-cold": ("heat", 25., 0.), "heat-hot": ("heat", HOT_C, 0.),
-    "heat-hot-wind3": ("heat", HOT_C, 3.),
+    # name: (error model, start temperature C, wind m/s, warm-up time constant s)
+    "cold-calm": ("clock", 25., 0., 300), "cold-wind3": ("clock", 25., 3., 300),
+    "cold-wind6": ("clock", 25., 6., 300),
+    "hot-clock": ("clock", HOT_C, 0., 300),
+    "heat-cold": ("heat", 25., 0., 300), "heat-hot": ("heat", HOT_C, 0., 300),
+    "heat-hot-wind3": ("heat", HOT_C, 3., 300),
+    # Added after `hot-clock` passed, with the same limits. Every case above warms toward the same end
+    # temperature, so its rate at a given temperature equals the calibration's. This one warms twice as fast.
+    "heat-fast": ("heat", 25., 0., 150),
 }
 
 
@@ -63,7 +67,7 @@ def heat_calibration(folder):
 
 
 def check(folder, case, condition, chosen):
-    model_, temp, wind = condition
+    model_, temp, wind, tau = condition
     meta = json.loads((folder / "run.json").read_text())
     require(meta["firmwareSha256"] == FIRMWARE and meta["engineSha256"] == sha(BINARY)
             and meta.get("gyroProfile") == chosen, "Mislabeled run")
@@ -71,7 +75,7 @@ def check(folder, case, condition, chosen):
             "Wrong wind")
     data = dataflash(folder / "flight.BIN", "MSG PARM ARM MODE DSF ORGN XKF1 XKF3 XKF4 GPS GPA RCOU MAG VISP VISV ERR BAT IMU".split())
     params = {m.Name: m.Value for m in data["PARM"] if clock(m) < 5}
-    require(math.isclose(params["SIM_IMUT_START"], temp) and params.get("INS_TCAL1_ENABLE", 0) == (chosen is not None)
+    require(math.isclose(params["SIM_IMUT_START"], temp) and params["SIM_IMUT_TCONST"] == tau and params.get("INS_TCAL1_ENABLE", 0) == (chosen is not None)
             and params["SIM_IMUT1_ENABLE"] == (model_ == "heat"), "Wrong treatment")
     warm = [m.T for m in data["IMU"] if m.I == 0]
     require(abs(warm[0] - temp) < .1 and max(warm) <= 35.5, f"Outside the fitted range: {warm[0]} to {max(warm)}")
@@ -135,8 +139,8 @@ if __name__ == "__main__":
     report = dict(firmwareSha256=FIRMWARE, pinnedBinary=FIRMWARE == PINNED, engineSha256=sha(BINARY),
                   corrections=fits, landings={}, squares={})
     for name, condition in CONDITIONS.items():
-        kind, temp, wind = condition
-        sitl = (heat if kind == "heat" else {}) | dict(SIM_IMUT_START=temp)
+        kind, temp, wind, tau = condition
+        sitl = (heat if kind == "heat" else {}) | dict(SIM_IMUT_START=temp, SIM_IMUT_TCONST=tau)
         rows = {}
         for label, chosen in (("corrected", fits[kind]), ("uncorrected", None)):
             folder = root / name / label

@@ -150,7 +150,7 @@ const mover = {
  * Obstacle dimensions and hull points are local metres. Cylinders use local +Z. */
 export const EnvironmentSchema = z.strictObject({
   airflow: z.strictObject({
-    profile: z.literal('alamein-v1'),
+    profile: z.enum(['alamein-v1', 'alamein-v2']),
     gustSeed: z.int().min(0).max(0xffffffff).optional(),
   }).optional(),
   ground: z.strictObject(SurfaceSchema).nullable().optional(),

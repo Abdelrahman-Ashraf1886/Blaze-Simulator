@@ -80,7 +80,8 @@ def copy_sources(temp):
     for fixture in ("src/domain/alamein-colliders.json", "src/domain/alamein-registration.json", "database/reference/physics.v1.json",
                     "scripts/release/fixtures/self-check.json", "tests/fixtures/aero-cases.json",
                     "tests/fixtures/propulsion-cases.json", "documentation/alamein/quad_x.yaml",
-                    "documentation/alamein/wind-field.yaml"):
+                    "documentation/alamein/wind-field.yaml", "documentation/alamein/wind-field-campus.yaml",
+                    "scripts/alamein/world/register.json"):
         (temp / fixture).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / fixture, temp / fixture)
     lock = workspace / "Cargo.lock"

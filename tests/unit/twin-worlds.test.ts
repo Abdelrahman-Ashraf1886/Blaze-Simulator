@@ -70,7 +70,9 @@ it('round-trips local airflow and refuses unknown fields or invalid gust seeds',
   for (const gustSeed of [-1, 0.1, 2 ** 32, '1', null]) {
     expect(EnvironmentSchema.safeParse({ ...scene, airflow: { profile: 'alamein-v1', gustSeed } }).success).toBe(false)
   }
-  for (const airflow of [{}, { profile: 'typo' }, { profile: 'alamein-v1', seed: 1 }]) {
+  const campus = { ...scene, airflow: { profile: 'alamein-v2', gustSeed: 7 } }
+  expect(EnvironmentSchema.parse(campus)).toEqual(campus)
+  for (const airflow of [{}, { profile: 'typo' }, { profile: 'alamein-v3' }, { profile: 'alamein-v1', seed: 1 }]) {
     expect(EnvironmentSchema.safeParse({ ...scene, airflow }).success).toBe(false)
   }
 })

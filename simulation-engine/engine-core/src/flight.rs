@@ -43,6 +43,7 @@
 use crate::aero::{rotate_inverse, BodyDrag};
 use crate::damage::{esc_event, DamageConfig, DamageEvent, DamageState, RotorSweep};
 use crate::ground_effect::{self, InvalidInput, RotorInput};
+use crate::rotor_aero::RotorAero;
 use crate::math::Vec3 as MVec3;
 use crate::propulsion::{Propulsion, PropulsionState};
 use crate::sim::{BodyInput, SimState, Simulation};
@@ -101,6 +102,15 @@ pub struct BatteryReading {
 pub struct Loads {
     pub force_body_n: Vector,
     pub torque_body_nm: Vector,
+}
+
+/// What `rotorAero` does to one step.
+struct AeroStep {
+    /// (applied thrust, torque scale) in vehicle motor order.
+    rotors: Vec<(f64, f64)>,
+    added_thrust_n: f64,
+    drag_force: Vector,
+    drag_torque: Vector,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -168,6 +178,12 @@ pub struct StepLoads {
     /// Per-rotor status in vehicle motor order. Empty when ground effect is disabled.
     #[serde(skip)]
     pub ground_effect_status: Vec<RotorGroundEffect>,
+    /// `rotorAero`: sum over rotors of thrust after those effects minus static, N.
+    #[serde(skip)]
+    pub rotor_aero_added_thrust_n: f64,
+    /// `rotorAero`: sum of the in-plane rotor drag forces, body axes, N.
+    #[serde(skip)]
+    pub rotor_drag_body_n: [f64; 3],
     /// The CoM or a sampled hub was above the 1000 ft shear limit.
     #[serde(skip)]
     pub wind_above_range: bool,
@@ -305,6 +321,8 @@ pub struct Flight {
     gust: Option<GustState>,
     rotor_radii: Vec<f64>,
     last_ground_effect_rotors: Option<RotorForces>,
+    /// Dynamic-inflow states, m/s; empty until a step uses them.
+    inflow: Vec<f64>,
     throttle: Vec<f64>,
     cutoff: Option<Cutoff>,
     ended: Option<EndReason>,
@@ -362,6 +380,7 @@ impl Flight {
             damage: None, coefficient_density: None,
             rotor_air_density: air_density.filter(|rho| rho.is_finite() && *rho > 0.0),
             wind: None, gust: None, turbulence: None, rotor_radii: Vec::new(), last_ground_effect_rotors: None,
+            inflow: Vec::new(),
         })
     }
 
@@ -497,11 +516,12 @@ impl Flight {
     /// and arm torque. Before that sample, use current speeds and free-air thrust.
     pub fn rotor_loads(&self, omega_body: Vector) -> Loads {
         self.last_ground_effect_rotors
-            .unwrap_or_else(|| self.rotor_forces(|_, _, thrust| thrust))
+            .unwrap_or_else(|| self.rotor_forces(|_, _, thrust| (thrust, 1.0)))
             .loads(omega_body)
     }
 
-    fn rotor_forces(&self, mut adjust_thrust: impl FnMut(usize, &FlightMotor, f64) -> f64) -> RotorForces {
+    /// `adjust` maps a rotor's static thrust to (applied thrust, torque scale).
+    fn rotor_forces(&self, mut adjust: impl FnMut(usize, &FlightMotor, f64) -> (f64, f64)) -> RotorForces {
         let mut result = RotorForces {
             thrust: Vector::ZERO, arm: Vector::ZERO, reaction: Vector::ZERO,
             torque: Vector::ZERO, momentum: Vector::ZERO,
@@ -509,9 +529,10 @@ impl Flight {
         for (i, m) in self.motors.iter().enumerate() {
             let model = &self.propulsion.motors[m.model];
             let w = self.state.omega[m.model];
-            let thrust = m.axis * adjust_thrust(i, m, model.thrust(w));
+            let (thrust, torque_scale) = adjust(i, m, model.thrust(w));
+            let thrust = m.axis * thrust;
             let arm = m.arm.cross(thrust);
-            let drag = m.axis * (m.spin * model.drag_torque(w));
+            let drag = m.axis * (m.spin * model.drag_torque(w) * torque_scale);
             result.thrust += thrust;
             result.arm += arm;
             result.reaction -= drag;
@@ -520,6 +541,93 @@ impl Flight {
             result.momentum += m.axis * (m.spin * model.j * w);
         }
         result
+    }
+
+    /// Per-rotor `rotorAero` effects from the state at the start of the step.
+    fn aero_step(
+        &mut self, sim: &Simulation, s: &SimState, config: RotorAero, gust_distance: Option<f64>,
+        turbulence_start: Option<DrydenState>, flags: &mut WindFlags,
+    ) -> AeroStep {
+        let [x, y, z, w] = s.quaternion;
+        let attitude = Rotation::from_xyzw(x, y, z, w);
+        let omega_body = vec(s.angular_velocity_body_radps);
+        let rho = self.rotor_air_density;
+        let mut out = AeroStep {
+            rotors: Vec::with_capacity(self.motors.len()), added_thrust_n: 0.0,
+            drag_force: Vector::ZERO, drag_torque: Vector::ZERO,
+        };
+        let first = config.dynamic_inflow && self.inflow.is_empty();
+        if first {
+            self.inflow = vec![0.0; self.motors.len()];
+        }
+        for (i, motor) in self.motors.iter().enumerate() {
+            let model = &self.propulsion.motors[motor.model];
+            let omega = self.state.omega[motor.model];
+            let static_n = model.thrust(omega);
+            let hub = vec(s.com_m) + attitude * motor.arm;
+            let mut air = vec(s.linear_velocity_mps) + attitude * omega_body.cross(motor.arm);
+            if let Some(wind) = &self.wind {
+                let height = hub.z - sim.height_below(hub.x, hub.y).unwrap_or(0.0);
+                let turbulence = turbulence_start.zip(wind.turbulence_parameters(height));
+                let factors = sim.airflow().map_or((1.0, 1.0), |f| f.factors(hub, height, s.time_s, wind.direction()));
+                match flags.sample_with_turbulence(wind, height, gust_distance, turbulence, factors) {
+                    Some((sample, _)) => air -= sample,
+                    None => {
+                        out.rotors.push((static_n, 1.0));
+                        continue;
+                    }
+                }
+            }
+            let axis = attitude * motor.axis;
+            let axial = air.dot(axis);
+            if let Some(c) = config.rotor_drag_ns_per_m_rad.filter(|_| !motor.detached) {
+                let force = attitude.inverse() * ((air - axis * axial) * (-c * omega));
+                // In the rotor plane of the body, at the hub: r × F once.
+                out.drag_force += force;
+                out.drag_torque += motor.arm.cross(force);
+            }
+            let torque_scale = config.advance_ratio.map_or(1.0, |p| p.ratios(axial, omega).1);
+            let mut thrust = static_n * config.advance_ratio.map_or(1.0, |p| p.ratios(axial, omega).0);
+            if let Some(rho) = rho.filter(|_| config.blade.is_some() && !motor.detached) {
+                let mut wake = 0.0;
+                if config.coaxial {
+                    for (j, upper) in self.motors.iter().enumerate() {
+                        let apart = upper.arm - motor.arm;
+                        let above = apart.dot(motor.axis);
+                        // Same-direction discs at least a radius apart.
+                        if j == i || upper.detached || above < config.radius_m || upper.axis.dot(motor.axis) < 0.99 {
+                            continue;
+                        }
+                        let source = &self.propulsion.motors[upper.model];
+                        let inflow = config.hover_inflow(rho, source.thrust(self.state.omega[upper.model]));
+                        wake += 2.0 * inflow * config.wake_coverage((apart - motor.axis * above).length());
+                    }
+                }
+                let (quasi, inflow) = config.quasi_steady(rho, omega, static_n, axial, wake);
+                thrust = quasi;
+                if config.dynamic_inflow {
+                    if first {
+                        self.inflow[i] = inflow;
+                    }
+                    let state = &mut self.inflow[i];
+                    thrust -= config.thrust_per_inflow(rho, omega) * (*state - inflow);
+                    *state = match config.inflow_time_constant(rho, omega, axial, inflow) {
+                        Some(tau) => *state + (inflow - *state) * -(-sim.config().dt_s / tau).exp_m1(),
+                        None => inflow,
+                    };
+                }
+            }
+            if config.ceiling && axis.z > 0.0 {
+                // Beyond 10 radii the ratio is within 0.04 % of one.
+                if let Some(disc) = sim.rotor_ceiling(hub, config.radius_m, 10.0 * config.radius_m) {
+                    let extra: f64 = disc.iter().flatten().map(|&d| config.ceiling_ratio(d) - 1.0).sum();
+                    thrust *= 1.0 + extra / disc.len() as f64;
+                }
+            }
+            out.added_thrust_n += thrust - static_n;
+            out.rotors.push((thrust, torque_scale));
+        }
+        out
     }
 
     fn step_wind(
@@ -567,15 +675,20 @@ impl Flight {
         let turbulence_start = self.turbulence;
         let mut wind_flags = WindFlags::default();
         let (wind_com, turbulence_com) = self.step_wind(sim, &s, dt, gust_distance, &mut wind_flags);
+        let aero = sim.rotor_aero()
+            .map(|config| self.aero_step(sim, &s, config, gust_distance, turbulence_start, &mut wind_flags));
+        // (thrust, torque scale) of rotor `i` after `rotorAero`.
+        let aerodynamic = |i: usize, thrust: f64| aero.as_ref().map_or((thrust, 1.0), |a| a.rotors[i]);
         let mut ground_status = std::mem::take(&mut self.loads.ground_effect_status);
         let mut added_thrust = 0.0;
         let rotors = if let Some(rho) = self.rotor_air_density.filter(|_| !self.rotor_radii.is_empty()) {
             let [x, y, z, w] = s.quaternion;
             let attitude = Rotation::from_xyzw(x, y, z, w);
             let rotors = self.rotor_forces(|i, motor, thrust| {
+                let (thrust, torque_scale) = aerodynamic(i, thrust);
                 ground_status[i] = RotorGroundEffect::Inactive;
                 if (attitude * motor.axis).z < 0.0 {
-                    return thrust;
+                    return (thrust, torque_scale);
                 }
                 let hub = vec(s.com_m) + attitude * motor.arm;
                 let radius_m = self.rotor_radii[i];
@@ -584,7 +697,7 @@ impl Flight {
                     // Disc integration replaces this height at every covered sample.
                     Some(disc) => disc.hub_m.unwrap_or(0.0),
                     None => {
-                        let Some(top) = sim.support_height_below(hub.x, hub.y, hub.z) else { return thrust };
+                        let Some(top) = sim.support_height_below(hub.x, hub.y, hub.z) else { return (thrust, torque_scale) };
                         hub.z - top
                     }
                 };
@@ -596,7 +709,7 @@ impl Flight {
                     let factors = sim.airflow().map_or((1.0, 1.0), |f| f.factors(hub, height, s.time_s, wind.direction()));
                     let Some((sample, _)) = wind_flags.sample_with_turbulence(wind, height, gust_distance, turbulence, factors) else {
                         ground_status[i] = RotorGroundEffect::InvalidWind;
-                        return thrust;
+                        return (thrust, torque_scale);
                     };
                     air_velocity -= sample;
                 }
@@ -611,27 +724,36 @@ impl Flight {
                 };
                 let effect = match result {
                     Ok(Some(effect)) => effect,
-                    Ok(None) => return thrust,
+                    Ok(None) => return (thrust, torque_scale),
                     Err(error) => {
                         ground_status[i] = RotorGroundEffect::InvalidInput(error);
-                        return thrust;
+                        return (thrust, torque_scale);
                     }
                 };
                 let adjusted = effect.ratio * thrust;
                 if !adjusted.is_finite() {
                     ground_status[i] = RotorGroundEffect::NonFiniteThrust;
-                    return thrust;
+                    return (thrust, torque_scale);
                 }
                 ground_status[i] = RotorGroundEffect::Applied { below_tested_range: effect.below_tested_range };
                 added_thrust += adjusted - thrust;
-                adjusted
+                (adjusted, torque_scale)
             });
             self.last_ground_effect_rotors = Some(rotors);
             rotors
         } else {
-            self.rotor_forces(|_, _, thrust| thrust)
+            let rotors = self.rotor_forces(|i, _, thrust| aerodynamic(i, thrust));
+            if aero.is_some() {
+                self.last_ground_effect_rotors = Some(rotors);
+            }
+            rotors
         };
         let mut loads = rotors.loads(omega_body);
+        let (aero_added, rotor_drag) = aero.as_ref().map_or((0.0, Vector::ZERO), |a| {
+            loads.force_body_n += a.drag_force;
+            loads.torque_body_nm += a.drag_torque;
+            (a.added_thrust_n, a.drag_force)
+        });
         let mut spin_up = Vector::ZERO;
         let mut drag_force = Vector::ZERO;
         // Propulsion takes throttles in its own (definition) order.
@@ -641,6 +763,13 @@ impl Flight {
         }
         let before = self.state.omega.clone();
         let events = Vec::new();
+        // C_P(J) also changes the load the motor turns against, for this step.
+        let loaded: Vec<f64> = self.propulsion.motors.iter().map(|m| m.k_torque).collect();
+        if let Some(a) = &aero {
+            for (m, &(_, torque_scale)) in self.motors.iter().zip(&a.rotors) {
+                self.propulsion.motors[m.model].k_torque *= torque_scale;
+            }
+        }
         if let Some(damage) = &mut self.damage {
             for prop in &damage.propellers {
                 let i = prop.config.motor_index;
@@ -665,6 +794,9 @@ impl Flight {
             for m in self.motors.iter().filter(|m| m.detached) { self.state.omega[m.model] = 0.0; }
         } else {
             self.propulsion.step(&mut self.state, &d, dt);
+        }
+        for (model, k_torque) in self.propulsion.motors.iter_mut().zip(loaded) {
+            model.k_torque = k_torque;
         }
         for m in &self.motors {
             let dw = self.state.omega[m.model] - before[m.model];
@@ -696,6 +828,8 @@ impl Flight {
             }),
             ground_effect_added_thrust_n: added_thrust,
             ground_effect_status: ground_status,
+            rotor_aero_added_thrust_n: aero_added,
+            rotor_drag_body_n: arr(rotor_drag),
             wind_above_range: wind_flags.above_range,
             wind_invalid: wind_flags.invalid,
         };
@@ -886,6 +1020,7 @@ impl Flight {
     pub fn hash_words(&self) -> Vec<u64> {
         let mut words: Vec<u64> = self.state.omega.iter().map(|w| w.to_bits()).collect();
         words.push(self.state.charge_used_c.to_bits());
+        words.extend(self.inflow.iter().map(|v| v.to_bits()));
         if let Some(gust) = &self.gust {
             words.extend(gust.hash_words());
         }

@@ -248,6 +248,16 @@ impl Simulation {
 
     /// Available in a world with local airflow enabled. Excludes all vehicle
     /// parts, including detached debris. Terrain queries remain independent.
+    pub fn rotor_aero(&self) -> Option<crate::rotor_aero::RotorAero> {
+        self.env.as_ref()?.rotor_aero
+    }
+
+    /// Ceiling distances over a rotor disc, up to `range_m` (see `rotor_aero`).
+    pub(crate) fn rotor_ceiling(&self, hub: Vector, radius_m: f64, range_m: f64) -> Option<[Option<f64>; 32]> {
+        if !hub.is_finite() { return None; }
+        self.env.as_ref()?.ceiling(&self.world, hub, radius_m, range_m)
+    }
+
     pub fn rotor_footprint(&self, hub: Vector, radius_m: f64) -> Option<crate::environment::RotorFootprint> {
         if !hub.is_finite() || !radius_m.is_finite() || radius_m <= 0.0 { return None; }
         self.env.as_ref()?.footprint(&self.world, hub, radius_m)

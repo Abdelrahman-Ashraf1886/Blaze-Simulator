@@ -103,6 +103,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   })
   const [localAir, setLocalAir] = useState(false)
   const [gustSeed, setGustSeed] = useState<number>()
+  const [campusShelter, setCampusShelter] = useState(false)
   const [movingActors, setMovingActors] = useState(false)
   const [campusView, setCampusView] = useState<CampusView>('follow')
   const movers = flightMovers(worldId, movingActors)
@@ -128,9 +129,9 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const payload = useMemo(() => enginePayload(simulationDoc, geo, components, assets, {
     terrain, spawnXYM: world?.spawnXYM,
     airflow: worldId === 'alamein' && localAir
-      ? { profile: 'alamein-v1', ...(gustSeed !== undefined && { gustSeed }) }
+      ? { profile: campusShelter ? 'alamein-v2' : 'alamein-v1', ...(gustSeed !== undefined && { gustSeed }) }
       : undefined,
-  }), [simulationDoc, geo, components, assets, terrain, world, worldId, localAir, gustSeed])
+  }), [simulationDoc, geo, components, assets, terrain, world, worldId, localAir, gustSeed, campusShelter])
   const landingWarning = useMemo(() => terrainLandingWarning(payload), [payload])
   const gate = useMemo(() => flightGate(payload, conditions), [payload, conditions])
   const engineBlock = engineState === 'connected' ? null : 'The engine is not connected.'
@@ -520,7 +521,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             sensorSources: sources, sensorMountOf: (partId) =>
               // Match the pose relative to the airframe origin used in mass-input.ts.
               new Vector3().setFromMatrixPosition(worldMatrix(doc, geo, partId)).toArray() }}
-          world={{ id: worldId, locked: benchActive || running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed,
+          world={{ id: worldId, locked: benchActive || running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed, campusShelter, setCampusShelter,
             campusView: localUnrealAvailable ? campusView : undefined,
             setCampusView: (value) => { setLocalUnrealError(undefined); setCampusView(value) },
             movingActors, setMovingActors: (value) => { setMovingActors(value); setFrame(idle) },

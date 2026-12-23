@@ -93,7 +93,7 @@ For offline replay, pipe the saved NDJSON to the same adapter. The optional mirr
 
 #### Live graph check
 
-The [live check](../../scripts/alamein/ros2/live_check.py) runs the engine, the bridge and a separate subscriber on ROS 2 Jazzy, records with rosbag2 and replays the bag. It compares every message with the engine rows: value, acquisition stamp, frame, NO_FIX window, growing covariance, `/clock` order, PointCloud2 layout, static transforms and a second session. It exits with 77 when ROS 2 is missing. In the final harness 16 of the first 17 repeats delivered all 4,267 data messages in both sessions and the replay ([result](evidence/P05-ros2-live.json)). The run that failed lost the first 100 IMU samples while the host was compiling. Reversing the accelerometer axes in the bridge makes the check fail.
+The [live check](../../scripts/alamein/ros2/live_check.py) runs the engine, the bridge and a separate subscriber on ROS 2 Jazzy, records with rosbag2 and replays the bag. It compares every message with the engine rows: value, acquisition stamp, frame, NO_FIX window, growing covariance, `/clock` order, PointCloud2 layout, static transforms and a second session. It exits with 77 when ROS 2 is missing. In the final harness 19 of 20 repeats delivered all 4,267 data messages in both sessions and the replay ([result](evidence/P05-ros2-live.json)). The run that failed lost the first 100 IMU samples while the host was compiling. Reversing the accelerometer axes in the bridge makes the check fail.
 
 ```sh
 micromamba create -n ros -c robostack-jazzy -c conda-forge ros-jazzy-rclpy ros-jazzy-sensor-msgs ros-jazzy-geometry-msgs \

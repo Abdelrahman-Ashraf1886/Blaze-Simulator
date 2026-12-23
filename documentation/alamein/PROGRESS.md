@@ -1,6 +1,32 @@
-# New Alamein · Research checkpoint 27
+# New Alamein · Research checkpoint 28
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
+
+<a id="checkpoint-28"></a>
+## Checkpoint 28 · P00 to P08 on 24 December 2026
+
+Software work that needs no hardware. Every new effect is opt-in and existing defaults keep their traces. P09 was not touched.
+
+| Phase | Added and verified | Still open |
+| --- | --- | --- |
+| P00 | Fresh-clone rebuild. Hover and command-gap traces match the previous revision bit for bit. [Version manifest](evidence/P00-round2-manifest.json) and [known issues](known-issues.md). | T00.2 needs the V8 authoring kit. Supported Windows build. |
+| P01 | [Frames, time and replay](frames-and-time.md). 60,000 steps gave 1,800 capture requests within 0.667 ms on the real session. Late requests of a replaced flight are refused in the desktop. | Site elevation survey. No component schedules captures yet. |
+| P02 | Regression only. | None in software. |
+| P03 | [ESC delay, slew and idle](propulsion.md#esc-conditioning-in-a-live-flight) in a live flight session. | App control. Bench calibration. |
+| P04 | [Wind shelter for 18 buildings](airflow.md) and thrust against airspeed from published propeller data. Held-out C_T error fell from 0.0815 to 0.0041 on the same propeller. | Wall and rotor interaction. No effect is validated on the aircraft. |
+| P05 | [Time-correlated GNSS](sensors.md#time-correlated-gnss-and-stock-px4). PX4 with stock GNSS checks refused the old model and flies the new one. [Live ROS 2 graph](sensors.md#live-graph-check) with record and replay. | One of three seeds exceeded the frozen wander limit. No physical sensor log. |
+| P06 | [Betaflight and INAV fly closed loop](firmware-support.md) on five seeds. A wrong pitch gyro sign in the older stand test was corrected. A C/C++ stabiliser and ESP32 images on an emulated chip. | All tests on physical boards. |
+| P07 | Regression only. | Hardware handover. Wind and hot restart with the thermal profile. |
+| P08 | [Copper heating in flight](board-power.md#copper-heating-in-flight) and a [field kit](field-kit.md). | T08.1 to T08.5 and T08.8 need the aircraft, a bench and a manufactured board. |
+
+Verification on Linux x86-64: 502 tests passed in each of the stock and desktop Rust suites, with nine optional ones ignored. Vitest passed 1,346 tests. The 79 benchmark tests and the ROS bridge, baseline and firmware Python suites passed, with the V8 kit test skipped. TypeScript and lint passed. Electron end-to-end tests, Windows and Unreal were not run.
+
+| Before | After |
+| --- | --- |
+| ![P05 before](evidence/P05-round2-before.png) | ![P05 after](evidence/P05-round2-after.png) |
+| ![P06 before](evidence/P06-round2-before.png) | ![P06 after](evidence/P06-round2-after.png) |
+| ![P04 before](evidence/P04-round2-before.png) | ![P04 after](evidence/P04-round2-after.png) |
+| ![P08 before](evidence/P08-round2-before.png) | ![P08 after](evidence/P08-round2-after.png) |
 
 <a id="checkpoint-27"></a>
 ## Checkpoint 27 · Independent checks on 23 December 2026

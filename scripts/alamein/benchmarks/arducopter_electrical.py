@@ -142,7 +142,7 @@ def drift(t, pos, samples, data, info, contact):
                 tiltEstimateNE_m=tilted.round(5).tolist(), residualNE_m=(delta-carried-tilted).round(5).tolist())
 
 
-def audit(case, root, legacy=False):
+def audit(case, root, legacy=False, *, zero_gyro_drift=False):
     folder = root / case
     meta = json.loads((folder / "run.json").read_text())
     require(meta["case"] == case and meta["epoch"] == EPOCH and meta["firmwareSha256"] == FIRMWARE and
@@ -159,7 +159,7 @@ def audit(case, root, legacy=False):
                                                               compass=True, positionEstimator=True))
     require(config == expected, "Unexpected P07 plant")
     data = dataflash(folder / "flight.BIN")
-    info = limits(case, data, meta)
+    info = limits(case, data, meta, zero_gyro_drift=zero_gyro_drift)
     t, pos, motors = load_trace(folder)
     require(not motors[-50:].any() and abs(pos[-1, 2]) < .03 and min(pos[:, 2]) < -2.4, "Expected flight and idle")
     contact = touchdown(t, pos, info["landModeS"])

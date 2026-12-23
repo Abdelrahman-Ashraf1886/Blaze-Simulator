@@ -94,7 +94,7 @@ The horizontal difference between the estimated and simulated positions peaked a
 
 ![Tilt error and distance from the hover point after GPS loss](evidence/P07/gps/drift-cause.png)
 
-The likely source is a gyro drift that ArduPilot SITL adds by default, `SIM_DRIFT_SPEED=0.05` degrees per second per minute. The logged gyro on the ground rises at 0.0505. The estimator lags behind this drift. Its tilt error was 0.27 degrees when GPS was lost and 0.76 degrees at 79 s. The controller levels the estimated attitude, so the real vehicle stays slightly tilted and speeds up sideways.
+ArduPilot SITL adds gyro drift by default, `SIM_DRIFT_SPEED=0.05` degrees per second per minute. In the original flight the logged X gyro on the ground rose at 0.0505 in those units. The estimator lagged behind this drift. Its tilt error was 0.27 degrees when GPS was lost and 0.76 degrees at 79 s. The controller leveled the estimated attitude, so the simulated vehicle stayed slightly tilted and sped up sideways.
 
 | Moment | Time | Distance from the hover point |
 |---|---:|---:|
@@ -103,9 +103,20 @@ The likely source is a gyro drift that ArduPilot SITL adds by default, `SIM_DRIF
 | Descent starts | 73.5 s | 3.38 m |
 | Just before contact | 78.9 s | 9.04 m |
 
-About 88% of the drift builds up after landing mode starts. It includes a wait of about 4.5 s before the descent. A second source of horizontal velocity, such as optical flow or VIO, would limit it. An earlier failsafe or a shorter descent would reduce it. This is a log analysis. Confirm the cause by repeating the flight with `SIM_DRIFT_SPEED=0`.
+About 88% of the drift built up after landing mode started, including a wait of about 4.5 s before descent. Recreate the historical plot with `python scripts/alamein/benchmarks/gps_drift.py`.
 
-Repeat with `python scripts/alamein/benchmarks/gps_drift.py`.
+#### Controlled gyro comparison
+
+[Four new flights](evidence/P07/gyro-drift-control.json) repeated the GPS outage with the corrected 5,200 mAh profile. The [comparison runner](../../scripts/alamein/benchmarks/arducopter_drift.py) reverses the order in the second pair and starts each flight with fresh SITL state. All 1,368 other logged startup parameters matched. The first lost fix, autonomous LAND (reason 6) and restored fix occurred at 61.285 s, 69.025 s and 79.285 s in all four runs.
+
+| SITL gyro setting | Ground X rate slope (°/s/min) | Mean true tilt during LAND before fix | Contact offsets from launch | Mean offset |
+|---|---:|---:|---:|---:|
+| Default 0.05 | 0.05047 | 0.6615° | 10.08557 m, 10.09951 m | 10.09254 m |
+| Diagnostic control 0 | 0.000477 | 0.06544° | 0.77562 m, 0.75908 m | 0.76735 m |
+
+For each run the scorer requires 875 healthy, continuous 25 Hz IMU samples over 5–40 s, no DataFlash drops, the original GPS fault and mode checks, and normal disarm. Replay matched position, velocity and timing across 222,390 frames at 500 Hz and checked 1,390 BAT samples. The JSON records log and trace hashes. Fresh captures can vary slightly.
+
+Removing simulated gyro drift reduced the mean offset by 9.32519 m (92.397%). This identifies a dominant cause in this model. The two pairs do not establish real-world accuracy. **The default still drifts about 10 m.** The normal GPS scorer rejects zero-drift logs. Independent velocity aiding during the outage remains untested, and the residual offset in the control is unexplained.
 
 [GPS trace](evidence/P07/gps/trace.csv) · [DataFlash](evidence/P07/gps/flight.BIN.xz) · [Parameter acknowledgements and events](evidence/P07/gps/run.json)
 
@@ -137,6 +148,7 @@ python3 -B "$bench/arducopter_square.py" --copter ../arducopter --runs ../p07-ru
 python3 -B "$bench/arducopter_square.py" --copter ../arducopter --runs ../p07-runs --case undervoltage
 python3 -B "$bench/arducopter_score.py" --runs ../p07-runs --out ../p07-results
 python3 -B "$bench/arducopter_electrical.py" --runs ../p07-runs --out ../p07-results/electrical.json
+python3 -B "$bench/arducopter_drift.py" --copter ../arducopter --runs ../p07-gyro --out ../p07-results/gyro-drift-control.json
 python3 -B "$bench/plot_arducopter.py" ../p07-results
 ```
 
@@ -144,11 +156,14 @@ The runner verifies the executable digest before launch. Its six baseline cases 
 
 The electrical audit uses `square`, `gps` and `undervoltage` by default. Pass `--case` to replay a single case. Use `--legacy-capacity` only with original 3,300 mAh firmware logs and their matching engine. The report flags the capacity mismatch and excludes the later undervoltage trial.
 
+The gyro diagnostic needs its own fresh directory. Omit `--copter` on a subsequent invocation to rescore those four captures without launching SITL.
+
 The offline audit reads the four published logs, checks their decompressed SHA-256 values, verifies the source and flight events, and tests rejection of corrupted traces. The plotter uses the published CSV samples and metrics. For a clean working tree, copy the evidence directory before plotting.
 
 ```sh
 python3 -B scripts/alamein/benchmarks/test_arducopter_score.py -v
 python3 -B scripts/alamein/benchmarks/test_arducopter_electrical.py -v
+python3 -B scripts/alamein/benchmarks/test_arducopter_drift.py -v
 cp -R documentation/alamein/evidence/P07 ../p07-charts
 python3 -B scripts/alamein/benchmarks/plot_arducopter.py ../p07-charts
 cargo test --manifest-path simulation-engine/Cargo.toml --locked -p engine-host --features autopilot

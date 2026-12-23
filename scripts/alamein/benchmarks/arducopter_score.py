@@ -43,12 +43,12 @@ def load_trace(folder):
     return ms / 1000, pos - pos[np.searchsorted(ms, 2000)], outputs
 
 
-def dataflash(path):
+def dataflash(path, topics=TOPICS):
     data = defaultdict(list)
     with closing(DFReader.DFReader_binary(str(path))) as reader:
         while (msg := reader.recv_msg()) is not None:
             kind = msg.get_type()
-            if kind in TOPICS and (kind != "MAG" or msg.I == 0):
+            if kind in topics and (kind != "MAG" or msg.I == 0):
                 data[kind].append(msg)
     return data
 
@@ -108,7 +108,16 @@ def low_pack_response(data, landing):
     return dict(firstLowBatS=clock(records[first]), lowToLandS=round(delay, 3))
 
 
-def limits(case, data, meta):
+def check_gyro_drift(params, zero_gyro_drift):
+    # Never count the idealized control as a GPS acceptance flight.
+    expected = 0. if zero_gyro_drift else .05
+    values = [m.Value for m in params if m.Name == "SIM_DRIFT_SPEED"]
+    require(values and all(math.isclose(x, expected, abs_tol=1e-8) for x in values),
+            f"Expected SIM_DRIFT_SPEED={expected} throughout the GPS run")
+
+
+def limits(case, data, meta, *, zero_gyro_drift=False):
+    require(not zero_gyro_drift or case == "gps", "The zero-drift control is GPS-only")
     messages = [m.Message for m in data["MSG"]]
     external = case == "external"
     expected_source = "using external nav data" if external else "using GPS"
@@ -146,6 +155,7 @@ def limits(case, data, meta):
     if external:
         info["routeAiding"] = vision_coverage(data)
     if case == "gps":
+        check_gyro_drift(data["PARM"], zero_gyro_drift)
         first = next(clock(m) for m in data["GPS"] if clock(m) > 60 and m.Status < 3)
         recovered = next(clock(m) for m in data["GPS"] if clock(m) > first and m.Status >= 3)
         require(any(m.HAcc >= 1.9 for m in data["GPA"] if 58 <= clock(m) < 61), "Missing degradation")

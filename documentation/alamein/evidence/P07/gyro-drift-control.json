@@ -1,0 +1,116 @@
+{
+  "purpose": "Controlled SITL diagnosis only. Zero drift is excluded from GPS acceptance.",
+  "firmwareSha256": "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e",
+  "engineSha256": "4a12e181f28f968753d4b8a6c67365600ac1454fa4ba87550b34bd690041d299",
+  "matchedOtherStartupParameters": 1368,
+  "order": [
+    "default-1",
+    "zero-1",
+    "zero-2",
+    "default-2"
+  ],
+  "flights": {
+    "default-1": {
+      "simDriftSpeed": 0.05,
+      "groundImuSamples": 875,
+      "groundGyroXYZDegPerSecPerMin": [
+        0.05047,
+        0.04992,
+        0.049634
+      ],
+      "noFixS": 61.285,
+      "landModeS": 69.025,
+      "landReason": 6,
+      "firstGoodFixS": 79.285,
+      "touchdownS": 79.651,
+      "disarmedS": 81.709,
+      "landOffsetM": 1.09933,
+      "firstGoodFixSpeedMps": 1.41711,
+      "touchdownOffsetM": 10.08557,
+      "meanTrueTiltDeg": 0.6613,
+      "meanXkfTiltDeg": 0.00915,
+      "matchedFrames": 55598,
+      "batSamples": 349,
+      "dataFlashSha256": "95304e9f48cdbf3c48516c0bf263767659524758c7c87dad41c0205b9af0bbd6",
+      "traceSha256": "96da8ec2c56a44f2bdc2568bd8dfa63c1eb34a10f6d478e36a76557cced56f79"
+    },
+    "zero-1": {
+      "simDriftSpeed": 0.0,
+      "groundImuSamples": 875,
+      "groundGyroXYZDegPerSecPerMin": [
+        0.000477,
+        -7.3e-05,
+        -0.000359
+      ],
+      "noFixS": 61.285,
+      "landModeS": 69.025,
+      "landReason": 6,
+      "firstGoodFixS": 79.285,
+      "touchdownS": 79.679,
+      "disarmedS": 81.393,
+      "landOffsetM": 0.04812,
+      "firstGoodFixSpeedMps": 0.13462,
+      "touchdownOffsetM": 0.77562,
+      "meanTrueTiltDeg": 0.06565,
+      "meanXkfTiltDeg": 0.00126,
+      "matchedFrames": 55592,
+      "batSamples": 346,
+      "dataFlashSha256": "6bbde518c69717956bc6f4c3cc977f5306f4c00cda9c3dd89ba5ada51ba3cfe9",
+      "traceSha256": "54a064de366dfef7edaf758236487d95dba05c9574716609913893b5f5fcde9f"
+    },
+    "zero-2": {
+      "simDriftSpeed": 0.0,
+      "groundImuSamples": 875,
+      "groundGyroXYZDegPerSecPerMin": [
+        0.000477,
+        -7.3e-05,
+        -0.000359
+      ],
+      "noFixS": 61.285,
+      "landModeS": 69.025,
+      "landReason": 6,
+      "firstGoodFixS": 79.285,
+      "touchdownS": 79.679,
+      "disarmedS": 81.393,
+      "landOffsetM": 0.04194,
+      "firstGoodFixSpeedMps": 0.1336,
+      "touchdownOffsetM": 0.75908,
+      "meanTrueTiltDeg": 0.06523,
+      "meanXkfTiltDeg": 0.00198,
+      "matchedFrames": 55602,
+      "batSamples": 346,
+      "dataFlashSha256": "b40c68a4b775ed900a0dff14ba23a19597435b5fe7a81d0168ef0ca9cd239a93",
+      "traceSha256": "914184a82cf1067042743e6f8767c07f0b1613ea78561c10fabc60ce41c2612c"
+    },
+    "default-2": {
+      "simDriftSpeed": 0.05,
+      "groundImuSamples": 875,
+      "groundGyroXYZDegPerSecPerMin": [
+        0.05047,
+        0.04992,
+        0.049634
+      ],
+      "noFixS": 61.285,
+      "landModeS": 69.025,
+      "landReason": 6,
+      "firstGoodFixS": 79.285,
+      "touchdownS": 79.651,
+      "disarmedS": 81.713,
+      "landOffsetM": 1.09918,
+      "firstGoodFixSpeedMps": 1.41857,
+      "touchdownOffsetM": 10.09951,
+      "meanTrueTiltDeg": 0.6617,
+      "meanXkfTiltDeg": 0.00929,
+      "matchedFrames": 55598,
+      "batSamples": 349,
+      "dataFlashSha256": "e196b2447c96e1c1f33262389504bbd08f38514ebdca6a1adf5ef96eaa0f6c27",
+      "traceSha256": "23fad569f3dddf1000270d36e803cf911c4647dfb6f08d8db964cb2ef4f82009"
+    }
+  },
+  "comparison": {
+    "meanDefaultOffsetM": 10.09254,
+    "meanZeroDriftOffsetM": 0.76735,
+    "reductionM": 9.32519,
+    "reductionPct": 92.397
+  }
+}

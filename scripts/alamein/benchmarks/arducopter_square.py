@@ -175,10 +175,15 @@ def drive(link, child, engine, case):
     return dict(events=events, changes=changes, requestedLand="land" in sent)
 
 
-def flight(exe, folder, case):
+def flight(exe, folder, case, *, zero_gyro_drift=False):
+    require(not zero_gyro_drift or case == "gps", "The zero-drift control is GPS-only")
     folder.mkdir(parents=True, exist_ok=False)
     external = case == "external"
     path = profile(folder, external, case == LOW_PACK)
+    if zero_gyro_drift:
+        # Diagnostic counterfactual only. Keep the acceptance profile untouched.
+        with (folder / "defaults.parm").open("a") as parm:
+            parm.write("SIM_DRIFT_SPEED,0\n")
     args = [exe, "--model", "JSON:127.0.0.1", "--home", ",".join(map(str, HOME)), "--speedup", "6",
             "--rate", "500", "--defaults", folder / "defaults.parm", "--serial0", "none",
             "--serial1", "tcp:5761:nowait", "--serial2", "none"]

@@ -1,7 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { lazy, memo, Suspense, useEffect, useMemo, useState } from 'react'
 import type { BoardDesign, BoardImport } from '../../../electron/ipc/board'
-import type { Wire } from '../../../electron/ipc/contract'
+import type { BoardFeed, Wire } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { calculateBoardPower, type BoardPowerCase, type BoardPowerResult, type BoardSegmentPower } from '@/domain/board-power'
@@ -214,7 +214,8 @@ function Results({ result, board, study }: { result: Estimate; board: BoardDesig
   )
 }
 
-export function BoardStudy({ source, study, onChange, parts, wires }: {
+export function BoardStudy({ source, study, onChange, parts, wires, onApply }: {
+  onApply: ((feed: Omit<BoardFeed, 'partId' | 'assetId'>) => void) | undefined
   source: BoardImport; study: Study; onChange: (next: Study) => void; parts: WiringPart[]; wires: Wire[]
 }) {
   const { board } = source
@@ -272,6 +273,11 @@ export function BoardStudy({ source, study, onChange, parts, wires }: {
   }, [job, pending])
   const automatic = useMemo(() => !manual && load ? calculateBoardPower(board, load) : null, [manual, board, load])
   const result = job && answer?.job === job ? answer.result : automatic
+  // For one source and one sink the fixed-temperature linear network is
+  // exactly equivalent to a loop resistance. Multiple independent ESC taps
+  // cannot be reduced this way when throttle ratios vary during flight.
+  const tap = result?.ok && !result.converter && result.loads.length === 1 ? result.loads[0] : undefined
+  const resistance = result?.ok && tap ? result.copperLossW / result.currentA ** 2 : 0
   const drilled = !!board.vias?.length || board.pads.some(p => !!p.drillMm)
   const warnings = [...board.warnings, ...source.asset.warnings]
   const missing = board.components.filter((c) => !c.hasModel).length
@@ -380,6 +386,15 @@ export function BoardStudy({ source, study, onChange, parts, wires }: {
         {manual && load && <Button size="sm" data-testid="board-solve" onClick={() => setRequest(pending ? null : { board, load, key })}>
           {pending ? 'Cancel calculation' : 'Solve copper network'}
         </Button>}
+        {result?.ok && <div className="space-y-1 border-t border-line pt-2">
+          {tap && resistance > 0 && Number.isFinite(resistance) ? <>
+            <Button size="sm" data-testid="board-apply" disabled={!onApply} onClick={() => onApply?.({
+              resistanceOhm: resistance, tempC: numeric(study.temp), positivePad: study.positivePad, returnPad: study.returnPad,
+              outputPositivePad: tap.positivePad, outputReturnPad: tap.returnPad,
+            })}>Use {fmt(resistance * 1000, 3)} mΩ as flight ESC feed</Button>
+            <p className="text-caption text-fg-muted">{!onApply && 'Mount the board first. '}All motors share this output. Flight uses fixed-temperature copper only. Contacts, heating and switching stay in the study.</p>
+          </> : <p className="text-caption text-fg-muted">Flight needs a direct battery feed with one shared ESC output pair and a positive copper loss.</p>}
+        </div>}
         {result?.ok ? <Results key={key} board={board} result={result} study={study} /> : <p className={result ? 'text-warn' : 'text-fg-muted'} role="status">
           {result?.problem ?? (pending ? 'Solving copper network…' : load && manual ? 'Run the solver to evaluate this case.' : 'Select both feed and load pad pairs to check the current path.')}
         </p>}

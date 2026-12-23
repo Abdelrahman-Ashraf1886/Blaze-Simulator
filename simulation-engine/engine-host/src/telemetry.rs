@@ -8,7 +8,7 @@ use engine_core::{
     flight_modes::FlightCommand,
     ground_effect::InvalidInput,
     hover_thrust::HoverThrustEstimate,
-    propulsion::{MotorModel, Propulsion},
+    propulsion::Propulsion,
     gyro_filters::RateFeedback,
     sensors::{ImuSample, Sensors},
     sim::Simulation,
@@ -55,7 +55,6 @@ pub struct Sampling {
     sensors: Option<Sensors>,
     base_columns: usize,
     sensor_timing: bool,
-    motors: Vec<MotorModel>,
     columns: Vec<String>,
     hover_column: usize,
 }
@@ -68,13 +67,8 @@ impl Sampling {
         if every.is_none() && sensors.is_none() {
             return None;
         }
-        // Match Flight::new's definition/vehicle mapping (flight.rs:304-324).
-        let motors = vehicle.definition.motors.iter().map(|motor| {
-            let index = propulsion.definition.motors.iter().position(|p| p.part_id == motor.part_id)
-                .expect("Flight already checked motor propulsion data");
-            propulsion.motors[index].clone()
-        }).collect();
-        let (mut columns, hover_column) = channels(vehicle.definition.motors.len(), kind);
+        let board = propulsion.definition.board_resistance_ohm.is_some();
+        let (mut columns, hover_column) = channels(vehicle.definition.motors.len(), kind, board);
         let base_columns = columns.len();
         if sensors.is_some() {
             axes(&mut columns, "sensor.gyro", XYZ);
@@ -90,7 +84,7 @@ impl Sampling {
             axes(&mut columns, "sensor.angularAccelerationFiltered", XYZ);
             names(&mut columns, &["controller.rateSource"]);
         }
-        Some(Self { every, motors, columns, base_columns, hover_column, sensors, sensor_timing: false })
+        Some(Self { every, columns, base_columns, hover_column, sensors, sensor_timing: false })
     }
 
     /// Append only on explicit request so historical sampling layouts are stable.
@@ -225,15 +219,17 @@ impl Sampling {
         row.push(flag(sim.touching_ground()));
         let battery = flight.battery();
         let loads = flight.loads();
-        for (i, (motor, model)) in flight.motors().iter().zip(&self.motors).enumerate() {
+        let bus_v = battery.bus_voltage_v.unwrap_or(battery.voltage_v);
+        for (i, motor) in flight.motors().iter().enumerate() {
             let speed = motor.rpm * (std::f64::consts::TAU / 60.0);
-            // Reuse the electrical model (propulsion.rs:139-142,284-292). Density
-            // scaling changes only thrust and drag coefficients (flight.rs:402-404).
-            let voltage = model.effective_duty(motor.throttle) * battery.voltage_v;
-            row.extend([motor.throttle, speed, motor.thrust_n, motor.drag_torque_nm, model.motor_current(speed, voltage)]);
+            let current = flight.winding_current(i, speed, bus_v);
+            row.extend([motor.throttle, speed, motor.thrust_n, motor.drag_torque_nm, current]);
             row.extend(ground_effect(loads.ground_effect_status.get(i).copied()));
         }
         row.extend([battery.voltage_v, battery.current_a, battery.charge_used_c]);
+        if let Some(loss) = battery.board_loss_w {
+            row.extend([bus_v, loss]);
+        }
         row.extend(loads.thrust_body_n);
         row.extend(loads.drag_body_n);
         row.extend(loads.arm_torque_nm);
@@ -362,7 +358,7 @@ fn names(out: &mut Vec<String>, fields: &[&str]) {
     out.extend(fields.iter().map(|&name| name.into()));
 }
 
-fn channels(motors: usize, kind: ControllerKind) -> (Vec<String>, usize) {
+fn channels(motors: usize, kind: ControllerKind, board: bool) -> (Vec<String>, usize) {
     let mut out = Vec::new();
     names(&mut out, &["time", "step"]);
     axes(&mut out, "state.position", XYZ);
@@ -378,6 +374,9 @@ fn channels(motors: usize, kind: ControllerKind) -> (Vec<String>, usize) {
         ]);
     }
     names(&mut out, &["pack.voltage", "pack.current", "pack.chargeUsed"]);
+    if board {
+        names(&mut out, &["board.busVoltage", "board.loss"]);
+    }
     for name in ["thrust", "drag", "armTorque", "dragReactionTorque", "spinUpReactionTorque",
         "rotorGyroTorque", "totalTorque", "wind", "turbulence"] {
         axes(&mut out, &format!("loads.{name}"), XYZ);

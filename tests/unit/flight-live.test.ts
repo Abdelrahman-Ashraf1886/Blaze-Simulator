@@ -771,6 +771,27 @@ describe('6.5 on the real NDJSON engine', () => {
   const getLog = FlightSessionLogRequestSchema.parse({ type: 'flight.session.log' })
   const rates = { mode: 'rates', bodyRadps: v3(0, 0, 0), collective: 0.5 } as const
 
+  it('measures voltage and copper loss on each live step with a shared board feed', async () => withProtocol(async ({ result }) => {
+    const resistance = 0.014778
+    await result({ ...load, propulsion: { ...quad.propulsion, boardResistanceOhm: resistance } })
+    const initial = FlightSessionStartResultSchema.parse(await result(start({ ...baseStart, sampleEverySteps: 1 })))
+    const columns = telemetryChannels(4, 'flightLoop', false, false, true).map(({ name }) => name)
+    expect(initial.channels).toEqual(columns)
+    const advanced = FlightSessionStepResultSchema.parse(await result(step(16, rates)))
+    expect(advanced.samples?.rows).toHaveLength(16)
+    for (const row of advanced.samples!.rows) {
+      const read = (name: string) => row[columns.indexOf(name)]!
+      const current = read('pack.current')
+      expect(read('pack.voltage')).toBeCloseTo(10 - 0.01 * current, 8)
+      expect(read('board.busVoltage')).toBeCloseTo(read('pack.voltage') - resistance * current, 8)
+      expect(read('board.loss')).toBeCloseTo(resistance * current ** 2, 8)
+    }
+    const battery = advanced.diagnostic.battery
+    expect(battery.currentA).toBeGreaterThan(0)
+    expect(battery.busVoltageV).toBeCloseTo(battery.voltageV - resistance * battery.currentA, 8)
+    expect(battery.boardLossW).toBeCloseTo(resistance * battery.currentA ** 2, 8)
+  }))
+
   it('samples the same steps and diagnostics across chunking, sampling rates and replay', async () => withProtocol(async ({ result, request }) => {
     await result(load)
     const initial = { ...baseStart, wind: { ...wind, turbulence: { kind: 'dryden', seed: 0 } }, groundEffect }

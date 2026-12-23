@@ -377,6 +377,12 @@ export const saveAssemblySchema = z
       }
     }),
     parts: z.array(partSchema).max(MAX_PARTS, `An assembly can hold at most ${MAX_PARTS} parts`),
+    boardFeed: z.strictObject({
+      partId: z.uuid(), assetId: assetIdSchema,
+      resistanceOhm: z.number().positive(), tempC: z.number().min(-50).max(150),
+      positivePad: z.string().min(1).max(512), returnPad: z.string().min(1).max(512),
+      outputPositivePad: z.string().min(1).max(512), outputReturnPad: z.string().min(1).max(512),
+    }).optional(),
     wires: z.array(wireSchema).max(MAX_WIRES, `A project can hold at most ${MAX_WIRES} wires`).optional(),
     schematic: z
       .record(z.uuid(), z.object({ x: z.number().min(-1e5).max(1e5), y: z.number().min(-1e5).max(1e5) }).strict())
@@ -399,6 +405,16 @@ export const saveAssemblySchema = z
   })
   .superRefine((doc, ctx) => {
     const byId = new Map(doc.parts.map((p) => [p.id, p]))
+    if (doc.boardFeed) {
+      const { partId, assetId, positivePad, returnPad, outputPositivePad, outputReturnPad } = doc.boardFeed
+      const shape = byId.get(partId)?.shape
+      if (shape?.type !== 'model' || shape.assetId !== assetId) {
+        ctx.addIssue({ code: 'custom', message: 'The ESC feed must reference its mounted board' })
+      }
+      if ([positivePad, outputPositivePad].some((pad) => pad === returnPad || pad === outputReturnPad)) {
+        ctx.addIssue({ code: 'custom', message: 'The ESC supply and return must be separate' })
+      }
+    }
     const wireIds = new Set<string>()
     for (const w of doc.wires ?? []) {
       if (wireIds.has(w.id)) ctx.addIssue({ code: 'custom', message: 'Wire ids must be unique' })

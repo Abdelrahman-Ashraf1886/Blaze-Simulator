@@ -11,6 +11,14 @@ In **Electrical Designer → PCB → Import board…**, select an Altium Designe
 3. **Save .blend** exports the editable CAD assembly and its separate reference text collection. **Mount on top plate** places the model on the vehicle in metres. Set measured mass in Workshop. Move an existing part onto the board with **Attach to PCB**, using either a clear position or a top footprint with no imported model. A blocked footprint fails placement. Moving hardware changes assembly geometry. Connect it separately in Electrical Designer and check pin alignment and clearances. Manually placed parts are distinct from the imported Blender file.
 4. **Open from assembly** reads the local design associated with a mounted board. The source, local STEP parts and project rules are never edited. Keep these files with your engineering project. The saved model, editable Blender file and metadata live in the local asset store. Load cases and bench readings are temporary. Moving a project to another machine may require reimporting its board.
 
+## Feed the flight ESCs from one board path
+
+Mount the imported board. In **Electrical Designer → PCB**, choose the source and one output pair shared by all ESCs, with the upstream converter disabled. Solve the board and click **Use … mΩ as flight ESC feed**. The prompt shows the fixed copper loop resistance derived from the positive and return paths as total copper loss divided by current squared. The 10 A straight-trace example yields 14.778 mΩ. The current entered for this calculation does not override flight demand.
+
+Every integration step solves the pack and copper drop together. The live **PCB supply** graph and the **Battery** recording layout show `board.busVoltage` and `board.loss`. Pack voltage and battery heat stay on the cell side. Maximum thrust and the fitted thrust curve account for the extra resistance once. The saved feed contains the model identity, pads, fixed temperature and resistance. Subsequent study edits require reapplying. Removing the model or removing the flight feed clears the selection. Older aircraft retain their previous behavior.
+
+This coupling is a direct shared bus. Independent ESC taps generally draw changing fractions of current and need a multiport network. The converter, transient contact and thermal calculations remain separate studies. A selected feed does not establish that the component ratings or the board are adequate. See the [external converter and physical-board comparisons](board-bench.md).
+
 ## Install the local converters
 
 Install KiCad 10 including `kicad-cli` and its matching `pcbnew` Python bindings, Blender and Python 3.12 with the MCP SDK. Tested with Linux x86-64, KiCad 10.0.8, Blender 4.3.2 and MCP 1.30.0. The desktop package includes the scripts. Install the external applications separately. For a typical Linux checkout, start Blaze from the configured shell.
@@ -61,7 +69,7 @@ Set **Coarse grid** between 0.05 and 2 mm. The solver repeats the calculation at
 
 - **Design-rule check.** Standalone KiCad errors or unrouted connections disable the board estimate. The original project, schematic and custom rule files are outside the conversion. A standalone failure may reflect lost constraints. A clean standalone check cannot establish manufacturability.
 - **Topology.** An affected net is excluded for unsupported copper such as arcs, blind or buried vias, noncircular plated holes, ambiguous pad contacts and net ties. Floating islands, overlapping conductors outside supported junctions and incomplete stack data can also block a case.
-- **Scope.** DC assumes fixed load current, uniform temperature and ideal terminals. Pad spreading, solder joints, contact variation, signal integrity, fault currents and feedback into the flight integrator remain outside the model.
+- **Scope.** DC assumes fixed load current, uniform temperature and ideal terminals. Pad spreading, solder joints, contact variation, signal integrity, and fault currents remain outside the model.
 - **Bench comparison.** Enter measured feed voltage and all output currents manually, then enter each differential output voltage under **Compare with a bench measurement**. The panel reports predicted minus measured voltage, efficiency error in percentage points and inferred loss. This assumes the measured currents account for the whole board input. Editing the case clears readings. Keep calibrated meter uncertainties, temperature and board revision with independent bench records.
 
 ## Additional electrical checks

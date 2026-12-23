@@ -109,6 +109,72 @@ fn sim_run(duration_s: f64, rate: f64, rho: f64) -> Value {
 }
 
 #[test]
+fn board_omission_preserves_release_hashes_and_sample_layout() {
+    let fixture: Value = serde_json::from_str(include_str!(
+        "../../../scripts/release/fixtures/self-check.json"
+    )).unwrap();
+    for case in ["flight", "stepTest", "scenario"] {
+        let mut e = Engine::start();
+        assert_eq!(e.ok(fixture["vehicleLoad"].clone())["valid"], true);
+        let mut result = Value::Null;
+        for request in fixture[case]["requests"].as_array().unwrap() {
+            result = e.ok(request.clone());
+            if let Some(channels) = result["channels"].as_array() {
+                assert!(!channels.iter().any(|c| c.as_str().unwrap().starts_with("board.")));
+            }
+            if let Some(battery) = result["diagnostic"].get("battery") {
+                assert!(battery.get("busVoltageV").is_none());
+                assert!(battery.get("boardLossW").is_none());
+            }
+        }
+        assert_eq!(result["stateHash"], fixture[case]["expectedHash"], "{case}");
+    }
+}
+
+#[test]
+fn board_flight_session_reports_bus_voltage_winding_currents_and_signed_power_balance() {
+    let mut e = Engine::start();
+    let mut request = load();
+    request["propulsion"]["boardResistanceOhm"] = json!(0.02);
+    assert_eq!(e.ok(request)["valid"], true);
+    let mut request = start();
+    request["sampleEverySteps"] = json!(1);
+    let initial = e.ok(request);
+    let columns = initial["channels"].as_array().unwrap();
+    let index = |name: &str| columns.iter().position(|c| c == name).unwrap();
+    assert_eq!(index("board.busVoltage"), index("pack.chargeUsed") + 1);
+    assert_eq!(index("board.loss"), index("board.busVoltage") + 1);
+    assert_eq!(initial["diagnostic"]["battery"]["boardLossW"], 0.0);
+    let response = e.ok(step(12, climb(0.8)));
+    let rows = response["samples"]["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 12);
+    for row in rows {
+        assert_eq!(row.as_array().unwrap().len(), columns.len());
+        let value = |name: &str| row[index(name)].as_f64().unwrap();
+        let pack = value("pack.voltage");
+        let bus = value("board.busVoltage");
+        let current = value("pack.current");
+        let loss = value("board.loss");
+        assert!((pack - (10.0 - 0.01 * current)).abs() < 1e-12);
+        assert!((bus - (pack - 0.02 * current)).abs() < 1e-12);
+        assert!((loss - 0.02 * current * current).abs() < 1e-10);
+        let mut motor_power = 0.0;
+        for i in 0..4 {
+            let voltage = value(&format!("motor.{i}.throttle")) * bus;
+            let speed = value(&format!("motor.{i}.speed"));
+            let winding = value(&format!("motor.{i}.current"));
+            assert!((winding - (voltage - speed / 100.0) / 0.1).abs() < 1e-10);
+            motor_power += winding * voltage;
+        }
+        assert!((pack * current - loss - motor_power).abs() < 1e-9);
+    }
+    let battery = &response["diagnostic"]["battery"];
+    assert!(battery["boardLossW"].as_f64().unwrap() > 0.0);
+    assert_eq!(battery["busVoltageV"], rows.last().unwrap()[index("board.busVoltage")]);
+    assert_eq!(battery["boardLossW"], rows.last().unwrap()[index("board.loss")]);
+}
+
+#[test]
 fn start_step_end() {
     let mut e = Engine::loaded();
     let started = e.ok(start());

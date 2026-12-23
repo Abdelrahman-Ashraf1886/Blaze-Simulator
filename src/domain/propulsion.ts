@@ -988,6 +988,7 @@ export function readyToFly(input: ReadyInput): ReadyItem[] {
  */
 export interface PropulsionDefinition {
   version: 1
+  boardResistanceOhm?: number
   motors: {
     partId: string
     /** K_v, rad/(s·V); the engine derives K_t = 1/K_v. */

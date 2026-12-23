@@ -614,6 +614,7 @@ fn no_contact_output_unchanged() {
         thrust_coef_ns2: 2e-5, torque_coef_nms2: 1e-7, inertia_kg_m2: 2e-5, throttle_map: None, reference_density_kg_m3: None,
     }).collect();
     let p = Propulsion::from_definition(PropulsionDefinition {
+        board_resistance_ohm: None,
         version: 1, motors, battery: BatteryParams { open_circuit_voltage_v: 10.0, internal_resistance_ohm: 0.01, capacity_c: 18_720.0 },
     }, &vehicle.definition).unwrap();
     // Hover trim: sum(kT omega?) = mg. Use the scenario runner's steady-thrust inversion.

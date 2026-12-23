@@ -1,0 +1,46 @@
+{
+  "source": "TI TIDT142 Table 6, LM63635",
+  "pdfSha256": "06261c3ee2496bd701fd6aa3e42cc582f9923b1efcc8a42e0a4b49653077486a",
+  "assumedEfficiencyPct": 90,
+  "assumedOutputV": 5,
+  "status": "diagnostic",
+  "t08_8": "unverified",
+  "errors": [
+    {
+      "loadA": 0.0638,
+      "outputErrorMv": -17.6,
+      "inputErrorMa": -0.3576,
+      "efficiencyErrorPp": 0.764331
+    },
+    {
+      "loadA": 0.611,
+      "outputErrorMv": 7.2,
+      "inputErrorMa": -0.1416,
+      "efficiencyErrorPp": 0.174606
+    },
+    {
+      "loadA": 1.212,
+      "outputErrorMv": 7.2,
+      "inputErrorMa": 12.3373,
+      "efficiencyErrorPp": -1.892203
+    },
+    {
+      "loadA": 1.801,
+      "outputErrorMv": 6.9,
+      "inputErrorMa": 19.3102,
+      "efficiencyErrorPp": -2.007888
+    },
+    {
+      "loadA": 2.4075,
+      "outputErrorMv": 6.1,
+      "inputErrorMa": 18.9335,
+      "efficiencyErrorPp": -1.444483
+    },
+    {
+      "loadA": 3.012,
+      "outputErrorMv": 5.0,
+      "inputErrorMa": 5.0476,
+      "efficiencyErrorPp": -0.2368
+    }
+  ]
+}

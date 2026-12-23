@@ -88,6 +88,12 @@ pub struct BatteryReading {
     pub charge_used_c: f64,
     /// 1 − charge used / capacity.
     pub state_of_charge: f64,
+    /// ESC supply voltage downstream of the optional shared board loop.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bus_voltage_v: Option<f64>,
+    /// Instantaneous heat dissipated in the loop, including during braking.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub board_loss_w: Option<f64>,
 }
 
 /// Loads on the body for one step, body axes (for tests and the debug panel).
@@ -729,6 +735,19 @@ impl Flight {
             .collect()
     }
 
+    /// Winding current at the sampled shaft speed and ESC input voltage.
+    /// The motor index is in vehicle order. Board telemetry uses delivered duty
+    /// after ESC faults. Keep the historical commanded-duty trace otherwise.
+    pub fn winding_current(&self, index: usize, speed_radps: f64, bus_v: f64) -> f64 {
+        let i = self.motors[index].model;
+        let model = &self.propulsion.motors[i];
+        let duty = match (&self.damage, self.propulsion.definition.board_resistance_ohm) {
+            (Some(damage), Some(_)) => damage.duties[i],
+            _ => model.effective_duty(self.throttle[index]),
+        };
+        model.motor_current(speed_radps, duty * bus_v)
+    }
+
     pub fn battery(&self) -> BatteryReading {
         let commands;
         let duties = if let Some(damage) = &self.damage {
@@ -740,11 +759,15 @@ impl Flight {
             &commands
         };
         let used = self.state.charge_used_c;
+        let supply = self.propulsion.supply_at(&self.state.omega, duties);
+        let board = self.propulsion.definition.board_resistance_ohm;
         BatteryReading {
-            voltage_v: self.propulsion.pack_voltage_at(&self.state.omega, duties),
-            current_a: self.propulsion.pack_current_at(&self.state.omega, duties),
+            voltage_v: supply.pack_v,
+            current_a: supply.current_a,
             charge_used_c: used,
             state_of_charge: 1.0 - used / self.propulsion.battery.capacity_c,
+            bus_voltage_v: board.map(|_| supply.bus_v),
+            board_loss_w: board.map(|r| supply.current_a * supply.current_a * r),
         }
     }
 

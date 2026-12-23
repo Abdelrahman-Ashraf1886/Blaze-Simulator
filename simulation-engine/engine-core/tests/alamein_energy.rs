@@ -26,6 +26,36 @@ fn quad(capacity: f64) -> Propulsion {
 }
 
 #[test]
+fn board_series_drop_changes_draw_but_pack_heat_and_cutoff_use_only_cell_resistance() {
+    let direct = quad(100.);
+    let mut board = direct.clone();
+    board.definition.board_resistance_ohm = Some(0.02);
+    let duty = [0.5; 4];
+    let speed = [0.0; 4];
+    let bus = board.bus_voltage(&speed, &duty);
+    let terminal = board.pack_voltage(&speed, &duty);
+    let cutoff = (bus + terminal) / 2.;
+    assert!(bus < cutoff && cutoff < terminal);
+    let profile = BatteryProfile {
+        cutoff_v: cutoff,
+        cooling_w_per_k: 0.,
+        ..PROFILE
+    };
+    let mut loaded = Battery::new(board.clone(), profile).unwrap();
+    let sample = loaded.step(&duty, DT).unwrap();
+    assert_eq!(sample.cutoff, None);
+    let baseline = Battery::new(direct, PROFILE).unwrap().step(&duty, DT).unwrap();
+    assert!(sample.current_a > 0. && sample.current_a < baseline.current_a);
+    let r = board.battery.internal_resistance_ohm;
+    let heat_j = sample.current_a.powi(2) * r * DT;
+    let expected = profile.ambient_c + heat_j / profile.heat_capacity_j_per_k;
+    assert!((sample.temperature_c - expected).abs() < 1e-12);
+    assert!((sample.terminal_v - sample.ocv_v + sample.current_a * r).abs() < 1e-12);
+    let mut low = Battery::new(board, BatteryProfile { cutoff_v: terminal + 0.01, ..profile }).unwrap();
+    assert_eq!(low.step(&duty, DT).unwrap().cutoff, Some(Cutoff::UnderVoltage));
+}
+
+#[test]
 fn known_current_discharge_and_reset() {
     let mut pack = Battery::new(quad(8.), PROFILE).unwrap();
     let mut first_cut = None;

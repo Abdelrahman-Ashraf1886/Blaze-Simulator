@@ -176,6 +176,14 @@ export function enginePayload(
   const battery = doc.parts.find((p) => p.kind === 'battery')
   const vehicle = vehicleDefinition(mp, motors)
   const definition = propulsionDefinition(propulsion.motors, battery ? linkedComponent(battery, components) : null)
+  const feed = doc.boardFeed
+  if (feed) {
+    const shape = doc.parts.find((part) => part.id === feed.partId)?.shape
+    if (shape?.type !== 'model' || shape.assetId !== feed.assetId || !Number.isFinite(feed.resistanceOhm) || feed.resistanceOhm <= 0) {
+      return { ok: false, blockers: [{ id: 'board', label: 'Invalid ESC feed', detail: 'Open PCB to remove or replace the flight feed.', link: null }] }
+    }
+    if (definition) definition.boardResistanceOhm = feed.resistanceOhm
+  }
   const cd = doc.bodyDrag?.cd
   const area = bodyAreas(doc, geo, components, assets).area
   if (!vehicle || !definition || !cd || cd.some((v) => v === null) || !env.ok || area.some((a) => !(a > 0))) {
@@ -188,7 +196,10 @@ export function enginePayload(
       vehicle,
       propulsion: definition,
       // Fixed sea-level ISA reference from the 4.9 baseline (scenarios.spec.ts:104).
-      thrustFit: fitBuildThrustCurve(propulsion.motors, definition.battery, airDensityFor(0, null)),
+      thrustFit: fitBuildThrustCurve(propulsion.motors, {
+        ...definition.battery,
+        internalResistanceOhm: definition.battery.internalResistanceOhm + (definition.boardResistanceOhm ?? 0),
+      }, airDensityFor(0, null)),
       aero: { cdBody: cd as [number, number, number], areaM2: area },
       environment: environmentInput?.airflow
         ? { ...env.environment, airflow: environmentInput.airflow }

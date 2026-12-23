@@ -427,6 +427,18 @@ export interface BodyDragInput {
   source: 'user'
 }
 
+/** One mounted copper path feeding the shared ESC bus. Snapshot of a solved DC case. */
+export interface BoardFeed {
+  partId: string
+  assetId: string
+  resistanceOhm: number
+  tempC: number
+  positivePad: string
+  returnPad: string
+  outputPositivePad: string
+  outputReturnPad: string
+}
+
 export interface AssemblyDocument {
   frame: FrameParams
   /**
@@ -445,6 +457,7 @@ export interface AssemblyDocument {
   parts: AssemblyPart[]
   /** Electrical connections; absent or empty until the project is wired. */
   wires?: Wire[]
+  boardFeed?: BoardFeed
   /** Schematic position of each part's box in the Electrical Designer, by part id. */
   schematic?: Record<string, { x: number; y: number }>
   /**

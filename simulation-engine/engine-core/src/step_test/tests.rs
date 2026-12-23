@@ -26,6 +26,7 @@ fn quad() -> (Vehicle, Propulsion) {
         mount(3, ARM_M, ARM_M, Spin::Cw), mount(4, -ARM_M, -ARM_M, Spin::Cw),
     ];
     let propulsion = Propulsion::from_definition(PropulsionDefinition {
+        board_resistance_ohm: None,
         version: 1,
         motors: def.motors.iter().map(|m| MotorPropulsion {
             part_id: m.part_id.clone(), kv_rad_per_sv: 100.0, resistance_ohm: 0.1,
@@ -35,6 +36,23 @@ fn quad() -> (Vehicle, Propulsion) {
         battery: BatteryParams { open_circuit_voltage_v: 10.0, internal_resistance_ohm: 0.01, capacity_c: 18_720.0 },
     }, &def).unwrap();
     (Vehicle::from_definition(def).unwrap(), propulsion)
+}
+
+#[test]
+fn board_trim_recovers_hover_speed_and_rejects_insufficient_headroom() {
+    let (v, mut p) = quad();
+    let hover = |p: &Propulsion| HoverStart::new(&v, p, None, RHO, Cutoff::VoltageV(6.0));
+    let direct = hover(&p).unwrap();
+    p.definition.board_resistance_ohm = Some(0.02);
+    let wired = hover(&p).unwrap();
+    assert!(wired.collective > direct.collective);
+    let duty = [wired.collective; 4];
+    let omega = (v.totals.mass_kg * STANDARD_GRAVITY / (4.0 * p.motors[0].k_thrust)).sqrt();
+    let bus = p.bus_voltage(&[omega; 4], &duty);
+    let torque_balance = p.motors[0].omega_dot(omega, wired.collective * bus);
+    assert!(torque_balance.abs() < 1e-8);
+    p.definition.board_resistance_ohm = Some(100.0);
+    assert!(matches!(hover(&p), Err(e) if e.contains("weight exceeds")));
 }
 
 fn roll_step() -> StepTest {

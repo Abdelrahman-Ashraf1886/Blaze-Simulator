@@ -92,18 +92,20 @@ export function maxThrust(propulsion: PropulsionDefinition, airKgM3: number, mas
     map: m.throttleMap ? { ...IDEAL_MAP, points: m.throttleMap.map(([throttle, effectiveDuty]) => ({ throttle, effectiveDuty })) } : IDEAL_MAP,
   }))
   const atVoltage = (voltage: number) => models.map((m) => steadyState(m.electrical, m.kQ, voltage, 1, 0, m.map))
-  // Solve V + R_pack * sum(I_supply(V)) = V_oc. Independent per-motor
+  const boardR = propulsion.boardResistanceOhm ?? 0
+  // Solve V_bus + (R_pack + R_board) * sum(I_supply(V_bus)) = V_oc. Independent per-motor
   // sag would underestimate the shared pack's drop, especially on mixed builds.
   let low = 0
   let high = battery.openCircuitVoltageV
   for (let i = 0; i < 80; i++) {
     const voltage = (low + high) / 2
     const current = atVoltage(voltage).reduce((sum, s) => sum + s.supplyCurrent, 0)
-    if (voltage + battery.internalResistanceOhm * current > battery.openCircuitVoltageV) high = voltage
+    if (voltage + (battery.internalResistanceOhm + boardR) * current > battery.openCircuitVoltageV) high = voltage
     else low = voltage
   }
-  const packVoltageV = (low + high) / 2
-  const states = atVoltage(packVoltageV)
+  const busVoltageV = (low + high) / 2
+  const states = atVoltage(busVoltageV)
+  const packCurrentA = states.reduce((sum, s) => sum + s.supplyCurrent, 0)
   const perMotor = states.map((s, i): MotorMaxThrust => ({
     partId: motors[i]!.partId,
     thrustN: models[i]!.kT * s.omega ** 2,
@@ -114,8 +116,8 @@ export function maxThrust(propulsion: PropulsionDefinition, airKgM3: number, mas
   const totalThrustN = perMotor.reduce((sum, m) => sum + m.thrustN, 0)
   return {
     motors: perMotor,
-    packVoltageV,
-    packCurrentA: states.reduce((sum, s) => sum + s.supplyCurrent, 0),
+    packVoltageV: busVoltageV + boardR * packCurrentA,
+    packCurrentA,
     totalThrustN,
     thrustToWeight: totalThrustN / (massKg * STANDARD_GRAVITY),
   }
@@ -130,6 +132,7 @@ export function thrustInputs(doc: AssemblyDocument, geo: FrameGeometry, componen
   const propulsion = propulsionState(doc, geo, components)
   const battery = doc.parts.find((p) => p.kind === 'battery')
   const definition = propulsionDefinition(propulsion.motors, battery ? linkedComponent(battery, components) : null)
+  if (definition && doc.boardFeed) definition.boardResistanceOhm = doc.boardFeed.resistanceOhm
   const air = conditions.ambientAltitudeM === null ? null : airDensityFor(conditions.ambientAltitudeM, conditions.temperatureC)
   return { propulsion, definition, air }
 }

@@ -39,6 +39,7 @@ fn quad_with(reference_density: Option<f64>) -> (Vehicle, Propulsion) {
     def.motors = vec![m(1, A, -A, Spin::Ccw), m(2, -A, A, Spin::Ccw), m(3, A, A, Spin::Cw), m(4, -A, -A, Spin::Cw)];
     let p = Propulsion::from_definition(
         PropulsionDefinition {
+            board_resistance_ohm: None,
             version: 1,
             motors: def
                 .motors

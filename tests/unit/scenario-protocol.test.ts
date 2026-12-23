@@ -55,7 +55,8 @@ import { FlightSetup } from '../../src/features/flight/FlightSetup'
 import { ScenarioCard } from '../../src/features/scenarios/ScenariosPage'
 import { BUILTINS, NO_ENTRIES, scenarioRequest, scenarioRunInput } from '../../src/features/scenarios/scenarios'
 import { measuredSamples, stepTestInput } from '../../src/features/tuning/step-test-input'
-import { addPart, updatePart, type AttachTarget } from '../../src/features/workshop/assembly-ops'
+import { maxThrust } from '../../src/features/flight/indicators'
+import { addModelPart, addPart, deletePart, updatePart, type AttachTarget } from '../../src/features/workshop/assembly-ops'
 import { effectiveShape } from '../../src/features/workshop/links'
 import { placeClear, reseat } from '../../src/features/workshop/placement'
 import { buildFrame } from '../../src/three/frame-geometry'
@@ -123,6 +124,35 @@ function catalogueAssembly() {
 }
 
 const conditions = { ambientAltitudeM: 0, temperatureC: null, cutoffType: 'voltageV', cutoffValue: 12 } as const
+
+it('uses a mounted board once for trim, maximum thrust and flight, and drops it on removal', () => {
+  const { doc, geo, components } = catalogueAssembly()
+  const asset = {
+    id: 'c'.repeat(64), filename: 'board.glb', format: 'glb' as const, bytes: 1, triangles: 12,
+    bounds: { min: [0, 0, 0] as [number, number, number], max: [0.04, 0.0016, 0.02] as [number, number, number] }, importedAt: '', warnings: [],
+  }
+  const assets = { [asset.id]: asset }
+  const added = addModelPart(doc, asset, { kind: 'payload', units: 'm', upAxis: 'y' }, { kind: 'none' }, 0.01, assets)
+  const assembly = updatePart(added.doc, added.part.id, { mass: { valueKg: 0.005, source: 'user' } })
+  const boardFeed = {
+    partId: added.part.id, assetId: asset.id, resistanceOhm: 0.014778, tempC: 20,
+    positivePad: 'J1.1', returnPad: 'J1.2', outputPositivePad: 'J2.1', outputReturnPad: 'J2.2',
+  }
+  const saved = { ...assembly, boardFeed }
+  const baseline = enginePayload(assembly, geo, components, assets)
+  const active = enginePayload(saved, geo, components, assets)
+  if (!baseline.ok || !active.ok) throw new Error(JSON.stringify([baseline, active]))
+  const normal = baseline.payload.propulsion
+  const powered = PropulsionDefinitionSchema.parse(active.payload.propulsion)
+  expect(powered).toEqual({ ...normal, boardResistanceOhm: boardFeed.resistanceOhm })
+  expect(active.payload.thrustFit).not.toEqual(baseline.payload.thrustFit)
+  const withBoard = maxThrust(active.payload.propulsion, 1.225, 1)
+  expect(withBoard.totalThrustN).toBeLessThan(maxThrust(normal, 1.225, 1).totalThrustN)
+  expect(withBoard.packVoltageV).toBeCloseTo(normal.battery.openCircuitVoltageV - withBoard.packCurrentA * 0.012, 9)
+  expect(deletePart(saved, boardFeed.partId).boardFeed).toBeUndefined()
+  expect(enginePayload({ ...saved, parts: doc.parts }, geo, components, assets).ok).toBe(false)
+  expect(PropulsionDefinitionSchema.safeParse({ ...powered, boardResistanceOhm: 0 }).success).toBe(false)
+})
 
 it('renders the Damage switch on by default and reflects an explicit off setting', () => {
   const markup = (damage?: boolean) => renderToStaticMarkup(createElement(FlightSetup, {

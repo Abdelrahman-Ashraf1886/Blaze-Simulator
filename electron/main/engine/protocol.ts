@@ -84,6 +84,7 @@ export const PropulsionDefinitionSchema = z.strictObject({
       throttleMap: z.array(z.tuple([num, num])).min(1).optional(),
     }),
   ),
+  boardResistanceOhm: positive.optional(),
   battery: z.strictObject({ openCircuitVoltageV: positive, internalResistanceOhm: positive, capacityC: positive }),
 })
 export type PropulsionDefinition = z.infer<typeof PropulsionDefinitionSchema>
@@ -385,7 +386,7 @@ export const SimRunResultSchema = z.strictObject({
     .array(z.strictObject({ partId: z.string(), throttle: num, rpm: num, thrustN: num, dragTorqueNm: num }))
     .optional(),
   /** With propulsion: the pack at the end of the run (V = V_oc − R_int·I). */
-  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num }).optional(),
+  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num, busVoltageV: num.optional(), boardLossW: num.optional() }).optional(),
   /** With the controller (4.7): steps with a saturated demand, rate integrators, last collective. */
   controller: z
     .strictObject({ saturatedSteps: z.number().int().nonnegative(), rateIntegral: vec3, collectiveThrust: num })
@@ -545,7 +546,7 @@ export const FlightDiagnosticSchema = z.strictObject({
   state: SimStateSchema,
   /** Vehicle motor order. Speed in rpm; `dragTorqueNm` is the air's drag torque k_Q ω² the motor holds. */
   motors: z.array(z.strictObject({ partId: z.string(), throttle: num, rpm: num, thrustN: num, dragTorqueNm: num })),
-  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num }),
+  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num, busVoltageV: num.optional(), boardLossW: num.optional() }),
   /** What acted on the body over the last step, body axes, by source; zero before the first step. */
   loads: z.strictObject({
     thrustBodyN: vec3,

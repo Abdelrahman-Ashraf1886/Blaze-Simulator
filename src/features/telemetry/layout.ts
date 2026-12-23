@@ -2,7 +2,7 @@ import type { RecordingChannel } from '../../../electron/ipc/contract'
 import { telemetryChannels, type TelemetryChannel } from '../../domain/telemetry-channels'
 
 const staticChannels = new Map(
-  [...telemetryChannels(0, 'attitudeHold'), ...telemetryChannels(0, 'flightLoop')]
+  [...telemetryChannels(0, 'attitudeHold', false, false, true), ...telemetryChannels(0, 'flightLoop')]
     .map((channel) => [channel.name, channel]),
 )
 const motorChannels = new Map(telemetryChannels(1, 'flightLoop')
@@ -101,5 +101,9 @@ export function starterLayout(index: number, available: readonly PlotChannel[]):
       ? available.filter(({ name, group }) => group === 'motor' && name.endsWith(`.${motorField}`)).map(({ name }) => name)
       : [...channels],
   }))
+  if (STARTER_LAYOUTS[index]!.name === 'Battery') {
+    const channels = available.filter(({ name }) => name.startsWith('board.')).map(({ name }) => name)
+    if (channels.length) graphs.push({ id: 'board', channels })
+  }
   return { graphs }
 }

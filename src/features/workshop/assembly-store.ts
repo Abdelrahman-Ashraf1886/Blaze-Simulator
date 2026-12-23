@@ -128,7 +128,7 @@ export function createAssemblyStore(api: () => DesktopApi = getApi, opts: Assemb
           const res = await api().assembly.load(projectId)
           if (get().projectId !== projectId) return // another project was opened meanwhile
           if (res.ok) {
-            const { revision, frame, frameMass, bodyDrag, motors, parts, wires, schematic, interference, environment, flight } = res.data
+            const { revision, frame, frameMass, bodyDrag, motors, parts, wires, boardFeed, schematic, interference, environment, flight } = res.data
             // Optional fields only when present, so documents without them stay identical.
             const doc: AssemblyDocument = {
               frame,
@@ -136,6 +136,7 @@ export function createAssemblyStore(api: () => DesktopApi = getApi, opts: Assemb
               ...(bodyDrag ? { bodyDrag } : {}),
               motors,
               parts,
+              ...(boardFeed ? { boardFeed } : {}),
               ...(wires ? { wires } : {}),
               ...(schematic ? { schematic } : {}),
               ...(interference ? { interference } : {}),

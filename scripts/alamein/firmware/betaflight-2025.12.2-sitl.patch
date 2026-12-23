@@ -1,0 +1,109 @@
+diff --git a/src/platform/SIMULATOR/sitl.c b/src/platform/SIMULATOR/sitl.c
+index 595c90a..b6fe8c4 100644
+--- a/src/platform/SIMULATOR/sitl.c
++++ b/src/platform/SIMULATOR/sitl.c
+@@ -84,6 +84,12 @@ static bool fdm_received = false;
+ 
+ static struct timespec start_time;
+ static double simRate = 1.0;
++// Blaze bench lockstep clock. Once FDM packets arrive, FC time is the newest packet time plus at
++// most BLAZE_QUANTUM_US of host time, so a slow or stalled host cannot outrun the simulator.
++// Past that it creeps at 1/10 host speed, so a delay() inside the firmware still returns.
++#define BLAZE_QUANTUM_US 1000
++static volatile uint64_t blazeSimUs, blazeRealUs;
++static volatile bool blazeLocked;
+ static pthread_t tcpWorker, udpWorker, udpWorkerRC;
+ static bool workerRunning = true;
+ static udpLink_t stateLink, pwmLink, pwmRawLink, rcLink;
+@@ -226,6 +232,27 @@ static void updateState(const fdm_packet* pkt)
+ 
+     pthread_mutex_unlock(&updateLock); // can send PWM output now
+ 
++    // Advance the FC clock only after the output is unlocked, so the first control loop of this
++    // interval can already answer.
++    {
++        static uint64_t offset;
++        static double first;
++        if (!blazeLocked) {
++            offset = micros64_real();
++            first = pkt->timestamp;
++        }
++        blazeRealUs = realtime_now;
++        uint64_t sim = offset + (uint64_t)llround((pkt->timestamp - first) * 1e6);
++        // Time crept past the simulator stays spent. Count the next interval from there.
++        const uint64_t now = micros64();
++        if (blazeLocked && now > sim) {
++            offset += now - sim;
++            sim = now;
++        }
++        blazeSimUs = sim;
++        blazeLocked = true;
++    }
++
+ #if defined(SIMULATOR_GYROPID_SYNC)
+     pthread_mutex_unlock(&mainLoopLock); // can run main loop
+ #endif
+@@ -419,26 +446,26 @@ uint64_t millis64_real(void)
+ 
+ uint64_t micros64(void)
+ {
+-    static uint64_t last = 0;
++    // Before the first FDM packet this is host time. No shared accumulator: several threads call
++    // this, and the upstream "out += (now - last) * simRate" can wrap when they interleave.
+     static uint64_t out = 0;
+-    uint64_t now = nanos64_real();
+-
+-    out += (now - last) * simRate;
+-    last = now;
+-
+-    return out / 1000;
++    uint64_t target = micros64_real();
++    if (blazeLocked) {
++        // Another thread may publish a newer packet between the two reads. Never wrap.
++        const uint64_t arrived = blazeRealUs;
++        const uint64_t host = target > arrived ? target - arrived : 0;
++        target = blazeSimUs + (host < BLAZE_QUANTUM_US ? host
++            : BLAZE_QUANTUM_US + (host - BLAZE_QUANTUM_US) / 10);
++    }
++    if (target > out) {
++        out = target;
++    }
++    return out;
+ }
+ 
+ uint64_t millis64(void)
+ {
+-    static uint64_t last = 0;
+-    static uint64_t out = 0;
+-    uint64_t now = nanos64_real();
+-
+-    out += (now - last) * simRate;
+-    last = now;
+-
+-    return out / (1000 * 1000);
++    return micros64() / 1000;
+ }
+ 
+ uint32_t micros(void)
+diff --git a/src/platform/SIMULATOR/target/SITL/target.h b/src/platform/SIMULATOR/target/SITL/target.h
+index d25d018..d0ce74c 100644
+--- a/src/platform/SIMULATOR/target/SITL/target.h
++++ b/src/platform/SIMULATOR/target/SITL/target.h
+@@ -46,7 +46,7 @@
+ 
+ // use simulatior's attitude directly
+ // disable this if wants to test AHRS algorithm
+-#undef USE_IMU_CALC
++#define USE_IMU_CALC  // Blaze bench: firmware estimates attitude; FDM quaternion ignored
+ 
+ //#define SIMULATOR_ACC_SYNC
+ //#define SIMULATOR_GYRO_SYNC
+@@ -97,7 +97,7 @@
+ #define DEFAULT_FEATURES        (FEATURE_GPS | FEATURE_TELEMETRY)
+ 
+ #ifdef USE_GPS
+-#define USE_VIRTUAL_GPS
++// #define USE_VIRTUAL_GPS (Blaze bench: no virtual GPS)
+ #endif
+ 
+ #define USE_PARAMETER_GROUPS

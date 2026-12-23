@@ -42,7 +42,7 @@ After the final zero response the engine exits. Restart it to begin a new sessio
 
 The [Arduino sketch](BlazeBench/BlazeBench.ino) shares the [C99 header](BlazeBench/blaze_v1.h) and callback with the host. The sketch has only a serial transport. For ESP-IDF or a different MCU, provide a 44-byte receive buffer and separate transmit buffer, initialize `BzSession` to zero, call `bz_reply(&session, true, my_step, request, response)` once per complete frame and transmit only on success. On invalid input discard the session and wait for a new handshake. Ensure any watchdog clears stale state. Keep the test build separate from the real I/O implementation.
 
-**Bench isolation comes first.** Disconnect actuators and propulsion power, remove propellers and exclude physical motor drivers from the test build. Use a dedicated board. Opening a serial port can reset it. The acknowledgement declares a simulation-only build and cannot verify physical isolation. No board is discovered, flashed or provisioned by Blaze. The Arduino sketch was exercised using a host serial stub. The separate ESP-IDF build was cross-compiled. Neither was tested on silicon.
+**Bench isolation comes first.** Disconnect actuators and propulsion power, remove propellers and exclude physical motor drivers from the test build. Use a dedicated board. Opening a serial port can reset it. The acknowledgement declares a simulation-only build and cannot verify physical isolation. No board is discovered, flashed or provisioned by Blaze. The Arduino sketch and the ESP-IDF build were cross-compiled and run on an [emulated ESP32](#emulated-esp32). Neither was tested on silicon.
 
 The experimental endpoint accepts an explicitly selected serial device and the `--isolated-bench` flag. It uses 921600 baud, 8N1, waits two seconds for boot and clears buffered data before the handshake. Serial timing is strict. The 4 ms deadline includes the current exchange. The simulation ends on a missed deadline. The Linux PTY test runs only the adapter and sketch logic under host scheduling. It cannot establish physical link throughput, board timing or target compatibility.
 
@@ -120,9 +120,57 @@ To check the [published results](../../../documentation/alamein/firmware-support
 
 - Betaflight receives level FDM on UDP 9003 and little-endian RC frames (double time, 16 unsigned 16-bit channels) on 9004. It uses TCP 5761 for MSP identification and a temporary AUX1 assignment. The four floats on 9002 are reordered from M2, M3, M4, M1. The protocol lacks a sequence number. A UDP response cannot prove a one-to-one match to the last FDM frame.
 - INAV uses TCP 5760 for MSPv2. Its default SITL profile has no receiver selected and an empty mixer. The runner creates a disposable EEPROM file in its own temporary directory, selects the MSP receiver, stores the four Quad X rows and restarts the child. It verifies readback before the trial. In the motor-only configuration the [servo path](https://github.com/iNavFlight/inav/blob/9.0.1/src/main/flight/servos.c) populating the simulator axis fields does not run. The bench reads the first four post-mixer PWM values from `MSP_MOTOR` and checks the remaining four are zero. PWM normalization is `(pwm - 1000) / 1000`.
-- The fixture uses level attitude, fixed pressure, no position feedback and synthetic measurements. Betaflight negates the pitch and yaw rate fields internally. The packet rates for a body FLU sample are `(x, y, -z)` for Betaflight and `(x, -y, z)` for INAV. In both cases the controller sees positive roll right, pitch up and yaw left. A positive yaw stick requests yaw right. The observation is a local mixer response at fixed attitude. This does not qualify a moving airframe, position hold, hardware timing or native loss recovery.
-- Simulation samples advance at 4 ms. Readout is every fourth tick. The six signed stick pulses use ±90 channel units from center. Six independent rate pulses use ±15 degrees/s. Each lasts 240 ms with starts 600 ms apart from 7.6 s. Columns RR, FR, RL and FL mean rear right, front right, rear left and front left. The three mixer directions are `--++`, `+-+-` and `-++-`. Each projection is the dot product divided by four. The score subtracts the median over the 84 ms before the pulse from the median at 100 to 232 ms, excluding the endpoint. The expected signed change must exceed 0.01 and dominate the two other axes. Positive FLU gyro pulses yield negative roll, positive pitch and positive yaw projections.
+- The fixture uses level attitude, fixed pressure, no position feedback and synthetic measurements. Betaflight negates the pitch and yaw rate fields and all three accelerations internally. The packet rates for a body FLU sample are `(x, -y, -z)` for Betaflight and `(x, y, z)` for INAV. In both cases the controller sees positive roll right, pitch nose down and yaw left, the body FLU senses. An earlier version had the pitch sign wrong, and this stand's direction check accepted it. In closed loop that sign is positive feedback. A positive yaw stick requests yaw right. The observation is a local mixer response at fixed attitude. This does not qualify a moving airframe, position hold, hardware timing or native loss recovery.
+- Simulation samples advance at 4 ms. Readout is every fourth tick. The six signed stick pulses use ±90 channel units from center. Six independent rate pulses use ±15 degrees/s. Each lasts 240 ms with starts 600 ms apart from 7.6 s. Columns RR, FR, RL and FL mean rear right, front right, rear left and front left. The three mixer directions are `--++`, `+-+-` and `-++-`. Each projection is the dot product divided by four. The score subtracts the median over the 84 ms before the pulse from the median at 100 to 232 ms, excluding the endpoint. The expected signed change must exceed 0.01 and dominate the two other axes. Positive FLU gyro pulses yield negative roll, pitch and yaw projections.
 - The normal disarm and the separate RC interruption occur in the same process. After a second virtual activation, RC frames stop over [18.8, 20.0) s while the sensor link continues. The last RC frame is at 18.784 s. The bench latches its virtual output to zero at 18.884 s and requires a new session. The first CSV sample after cutoff is at 18.896 s. The four gate columns show the virtual output. The active flag means nonzero motor commands for Betaflight or the reported armed bit for INAV. Raw readings remain visible even after cutoff. This gate runs only in the test adapter. Host timing varies and the time axis is the injected schedule.
+
+## Closed rate loop with Betaflight and INAV
+
+The firmware estimates attitude, runs the rate PIDs and mixes. Blaze owns physics and the IMU. Truth goes only to the scorer. Both SITL builds read the host clock, so apply the matching patch first. It makes firmware time follow the simulator samples. The Betaflight patch also enables `USE_IMU_CALC` and removes virtual GPS.
+
+```bash
+# in a betaflight 2025.12.2 checkout
+git apply /path/to/repo/scripts/alamein/firmware/betaflight-2025.12.2-sitl.patch
+git submodule update --init --depth 1 src/config
+make TARGET=SITL
+# in an inav 9.0.1 checkout
+git apply /path/to/repo/scripts/alamein/firmware/inav-9.0.1-sitl.patch
+cmake -S . -B build -DSITL=ON && cmake --build build --target SITL
+# in this repository
+npm run engine:build
+python3 -B scripts/alamein/benchmarks/native_flight.py --betaflight "$BF_SITL" --inav "$INAV_SITL" --seeds 42 7 1234 --out ../flight
+python3 -B scripts/alamein/benchmarks/native_flight.py --betaflight "$BF_SITL" --inav "$INAV_SITL" --wrong-pitch --out ../wrong  # must fail
+python3 -B scripts/alamein/benchmarks/native_failsafe.py --inav "$INAV_STOCK_SITL" --out ../flight  # unpatched INAV
+python3 -B scripts/alamein/benchmarks/test_native_flight.py
+python3 -B scripts/alamein/benchmarks/native_flight_plot.py  # redraws from the committed CSVs
+```
+
+Run one bench at a time. They share ports. Results and limits are in [firmware-support.md](../../../documentation/alamein/firmware-support.md#closed-loop).
+
+## Example controller
+
+[example_controller.h](BlazeBench/example_controller.h) is a small stabiliser that uses [blaze_v1.h](BlazeBench/blaze_v1.h) unchanged. [host_controller.c](host_controller.c) builds it as C99 or C++11. It waits 2 s on the ground, then levels the vehicle and ends at 7 s.
+
+```bash
+cc -std=c99 -O2 scripts/alamein/firmware/host_controller.c -o ../controller -lm
+python3 -B scripts/alamein/benchmarks/native_controller.py --out ../controller-run  # tilted starts and scorer
+```
+
+## Emulated ESP32
+
+This runs the real Xtensa images on Espressif's QEMU fork (tested: `esp_develop_9.0.0_20240606`, ESP-IDF 5.4.2). It is not a board and proves no timing. Build in folders outside the repository and merge each build into a 2 MB flash image from inside its build folder: `python -m esptool --chip esp32 merge-bin -o ../flash-NAME.bin --pad-to-size 2MB @flash_args`.
+
+```bash
+F=/path/to/repo/scripts/alamein/firmware
+idf.py -C $F/esp-idf -B ../build-probe -D SDKCONFIG=$PWD/../sdkconfig-probe -D IDF_TARGET=esp32 build
+idf.py -C $F/esp-idf -B ../build-example -D SDKCONFIG=$PWD/../sdkconfig-example -D IDF_TARGET=esp32 -D BLAZE_EXAMPLE_CONTROLLER=1 build
+# Arduino sketch as a component: copy the project out, add arduino-esp32 3.2.1 as components/arduino
+cp -r $F/arduino-component ../sketch && git clone --depth 1 -b 3.2.1 https://github.com/espressif/arduino-esp32 ../sketch/components/arduino
+idf.py -C ../sketch -B ../build-sketch -D SDKCONFIG=$PWD/../sdkconfig-sketch -D IDF_TARGET=esp32 -D BLAZE_BENCH_DIR=$F/BlazeBench build
+python3 -B scripts/alamein/benchmarks/native_esp32.py --qemu "$QEMU_XTENSA" --probe flash-probe.bin --example flash-example.bin --sketch flash-sketch.bin --out ../esp32-run
+```
+
+The images accept only the serial handshake. The comparison runs the engine in lockstep over TCP and rewrites the mode byte of the two handshake frames. The same run also tries the unchanged 4 ms serial mode over a QEMU pseudo terminal and records each outcome. Some attempts miss the deadline.
 
 ## ESP-IDF build
 

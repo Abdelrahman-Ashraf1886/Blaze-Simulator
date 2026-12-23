@@ -1,0 +1,1131 @@
+{
+  "betaflight": {
+    "build": "2025.12.2",
+    "binarySha256": "483ef2472674aea14b4b0183a314bce7a440f26fc6de9ff073ab3e7b939e1856",
+    "pilotInput": "simulated P05 IMU (calibrated) and scripted RC. No truth, no attitude injection",
+    "flights": {
+      "42": {
+        "minAltitudeM": 11.99,
+        "pulses": {
+          "roll+": {
+            "setpointDps": 99.97,
+            "meanDps": [
+              104.92,
+              0.0,
+              -0.01
+            ],
+            "ratio": 1.0496
+          },
+          "roll-": {
+            "setpointDps": -99.97,
+            "meanDps": [
+              -106.28,
+              0.02,
+              -0.01
+            ],
+            "ratio": 1.0631
+          },
+          "roll doublet": {
+            "crossPeakDps": 0.11,
+            "settledPeakDps": 4.19
+          },
+          "pitch+": {
+            "setpointDps": 99.97,
+            "meanDps": [
+              0.0,
+              105.93,
+              -0.01
+            ],
+            "ratio": 1.0596
+          },
+          "pitch-": {
+            "setpointDps": -99.97,
+            "meanDps": [
+              -0.0,
+              -108.6,
+              -0.01
+            ],
+            "ratio": 1.0864
+          },
+          "pitch doublet": {
+            "crossPeakDps": 0.07,
+            "settledPeakDps": 1.96
+          },
+          "yaw+": {
+            "setpointDps": -60.3,
+            "meanDps": [
+              0.0,
+              -0.0,
+              -65.3
+            ],
+            "ratio": 1.083
+          },
+          "yaw-": {
+            "setpointDps": 60.3,
+            "meanDps": [
+              -0.0,
+              0.01,
+              64.85
+            ],
+            "ratio": 1.0755
+          },
+          "yaw doublet": {
+            "crossPeakDps": 0.07,
+            "settledPeakDps": 3.09
+          }
+        },
+        "checks": {
+          "roll+ sign and dominant axis": true,
+          "roll+ tracking": true,
+          "roll- sign and dominant axis": true,
+          "roll- tracking": true,
+          "roll cross axis": true,
+          "roll settles": true,
+          "pitch+ sign and dominant axis": true,
+          "pitch+ tracking": true,
+          "pitch- sign and dominant axis": true,
+          "pitch- tracking": true,
+          "pitch cross axis": true,
+          "pitch settles": true,
+          "yaw+ sign and dominant axis": true,
+          "yaw+ tracking": true,
+          "yaw- sign and dominant axis": true,
+          "yaw- tracking": true,
+          "yaw cross axis": true,
+          "yaw settles": true,
+          "zero motors after disarm": true,
+          "motors driven while armed": true,
+          "airborne through the doublets": true
+        },
+        "passed": true,
+        "timing": {
+          "exchangeUs": {
+            "p50": 3614.1,
+            "p95": 3908.0,
+            "p99": 4826.7,
+            "max": 8664.9,
+            "count": 4650
+          },
+          "stepPeriodUs": {
+            "p50": 4001.4,
+            "p95": 4508.7,
+            "p99": 5791.4,
+            "max": 9977.5,
+            "count": 4649
+          },
+          "wallOverSimulated": 1.014,
+          "scheduleSlipS": 0.259
+        },
+        "peakAttitudeEstimateErrorDeg": null,
+        "maxAltitudeM": 21.72,
+        "setpointDps": [
+          99.97,
+          99.97,
+          60.3
+        ],
+        "stickOffsetUs": [
+          177,
+          177,
+          132
+        ],
+        "firmwareSettings": {
+          "p_roll": 25,
+          "i_roll": 40,
+          "d_roll": 20,
+          "d_max_roll": 20,
+          "f_roll": 0,
+          "p_pitch": 25,
+          "i_pitch": 40,
+          "d_pitch": 20,
+          "d_max_pitch": 20,
+          "f_pitch": 0,
+          "p_yaw": 120,
+          "i_yaw": 180,
+          "d_yaw": 0,
+          "d_max_yaw": 0,
+          "f_yaw": 0
+        },
+        "throttleUs": [
+          1430,
+          1340
+        ]
+      },
+      "7": {
+        "minAltitudeM": 12.09,
+        "pulses": {
+          "roll+": {
+            "setpointDps": 99.97,
+            "meanDps": [
+              104.63,
+              0.02,
+              -0.01
+            ],
+            "ratio": 1.0466
+          },
+          "roll-": {
+            "setpointDps": -99.97,
+            "meanDps": [
+              -109.62,
+              0.03,
+              -0.01
+            ],
+            "ratio": 1.0965
+          },
+          "roll doublet": {
+            "crossPeakDps": 0.09,
+            "settledPeakDps": 1.15
+          },
+          "pitch+": {
+            "setpointDps": 99.97,
+            "meanDps": [
+              -0.02,
+              107.08,
+              -0.01
+            ],
+            "ratio": 1.0712
+          },
+          "pitch-": {
+            "setpointDps": -99.97,
+            "meanDps": [
+              -0.03,
+              -109.46,
+              -0.01
+            ],
+            "ratio": 1.0949
+          },
+          "pitch doublet": {
+            "crossPeakDps": 0.08,
+            "settledPeakDps": 0.76
+          },
+          "yaw+": {
+            "setpointDps": -60.3,
+            "meanDps": [
+              -0.01,
+              0.04,
+              -63.99
+            ],
+            "ratio": 1.0612
+          },
+          "yaw-": {
+            "setpointDps": 60.3,
+            "meanDps": [
+              0.02,
+              0.02,
+              61.88
+            ],
+            "ratio": 1.0263
+          },
+          "yaw doublet": {
+            "crossPeakDps": 0.11,
+            "settledPeakDps": 2.46
+          }
+        },
+        "checks": {
+          "roll+ sign and dominant axis": true,
+          "roll+ tracking": true,
+          "roll- sign and dominant axis": true,
+          "roll- tracking": true,
+          "roll cross axis": true,
+          "roll settles": true,
+          "pitch+ sign and dominant axis": true,
+          "pitch+ tracking": true,
+          "pitch- sign and dominant axis": true,
+          "pitch- tracking": true,
+          "pitch cross axis": true,
+          "pitch settles": true,
+          "yaw+ sign and dominant axis": true,
+          "yaw+ tracking": true,
+          "yaw- sign and dominant axis": true,
+          "yaw- tracking": true,
+          "yaw cross axis": true,
+          "yaw settles": true,
+          "zero motors after disarm": true,
+          "motors driven while armed": true,
+          "airborne through the doublets": true
+        },
+        "passed": true,
+        "timing": {
+          "exchangeUs": {
+            "p50": 3657.7,
+            "p95": 3954.2,
+            "p99": 4819.8,
+            "max": 6950.6,
+            "count": 4650
+          },
+          "stepPeriodUs": {
+            "p50": 4001.2,
+            "p95": 4462.7,
+            "p99": 5343.2,
+            "max": 9464.1,
+            "count": 4649
+          },
+          "wallOverSimulated": 1.01,
+          "scheduleSlipS": 0.185
+        },
+        "peakAttitudeEstimateErrorDeg": null,
+        "maxAltitudeM": 21.82,
+        "setpointDps": [
+          99.97,
+          99.97,
+          60.3
+        ],
+        "stickOffsetUs": [
+          177,
+          177,
+          132
+        ],
+        "firmwareSettings": {
+          "p_roll": 25,
+          "i_roll": 40,
+          "d_roll": 20,
+          "d_max_roll": 20,
+          "f_roll": 0,
+          "p_pitch": 25,
+          "i_pitch": 40,
+          "d_pitch": 20,
+          "d_max_pitch": 20,
+          "f_pitch": 0,
+          "p_yaw": 120,
+          "i_yaw": 180,
+          "d_yaw": 0,
+          "d_max_yaw": 0,
+          "f_yaw": 0
+        },
+        "throttleUs": [
+          1430,
+          1340
+        ]
+      },
+      "1234": {
+        "minAltitudeM": 11.85,
+        "pulses": {
+          "roll+": {
+            "setpointDps": 99.97,
+            "meanDps": [
+              104.85,
+              0.01,
+              -0.0
+            ],
+            "ratio": 1.0489
+          },
+          "roll-": {
+            "setpointDps": -99.97,
+            "meanDps": [
+              -109.99,
+              -0.02,
+              -0.01
+            ],
+            "ratio": 1.1002
+          },
+          "roll doublet": {
+            "crossPeakDps": 0.08,
+            "settledPeakDps": 1.8
+          },
+          "pitch+": {
+            "setpointDps": 99.97,
+            "meanDps": [
+              -0.03,
+              105.74,
+              -0.01
+            ],
+            "ratio": 1.0577
+          },
+          "pitch-": {
+            "setpointDps": -99.97,
+            "meanDps": [
+              -0.02,
+              -110.72,
+              -0.01
+            ],
+            "ratio": 1.1075
+          },
+          "pitch doublet": {
+            "crossPeakDps": 0.08,
+            "settledPeakDps": 0.72
+          },
+          "yaw+": {
+            "setpointDps": -60.3,
+            "meanDps": [
+              -0.03,
+              0.01,
+              -62.3
+            ],
+            "ratio": 1.0331
+          },
+          "yaw-": {
+            "setpointDps": 60.3,
+            "meanDps": [
+              -0.01,
+              0.01,
+              63.55
+            ],
+            "ratio": 1.0539
+          },
+          "yaw doublet": {
+            "crossPeakDps": 0.09,
+            "settledPeakDps": 3.72
+          }
+        },
+        "checks": {
+          "roll+ sign and dominant axis": true,
+          "roll+ tracking": true,
+          "roll- sign and dominant axis": true,
+          "roll- tracking": true,
+          "roll cross axis": true,
+          "roll settles": true,
+          "pitch+ sign and dominant axis": true,
+          "pitch+ tracking": true,
+          "pitch- sign and dominant axis": true,
+          "pitch- tracking": true,
+          "pitch cross axis": true,
+          "pitch settles": true,
+          "yaw+ sign and dominant axis": true,
+          "yaw+ tracking": true,
+          "yaw- sign and dominant axis": true,
+          "yaw- tracking": true,
+          "yaw cross axis": true,
+          "yaw settles": true,
+          "zero motors after disarm": true,
+          "motors driven while armed": true,
+          "airborne through the doublets": true
+        },
+        "passed": true,
+        "timing": {
+          "exchangeUs": {
+            "p50": 3706.9,
+            "p95": 4133.5,
+            "p99": 5193.4,
+            "max": 7389.6,
+            "count": 4650
+          },
+          "stepPeriodUs": {
+            "p50": 4003.8,
+            "p95": 4695.4,
+            "p99": 6110.2,
+            "max": 9823.2,
+            "count": 4649
+          },
+          "wallOverSimulated": 1.0186,
+          "scheduleSlipS": 0.344
+        },
+        "peakAttitudeEstimateErrorDeg": null,
+        "maxAltitudeM": 20.91,
+        "setpointDps": [
+          99.97,
+          99.97,
+          60.3
+        ],
+        "stickOffsetUs": [
+          177,
+          177,
+          132
+        ],
+        "firmwareSettings": {
+          "p_roll": 25,
+          "i_roll": 40,
+          "d_roll": 20,
+          "d_max_roll": 20,
+          "f_roll": 0,
+          "p_pitch": 25,
+          "i_pitch": 40,
+          "d_pitch": 20,
+          "d_max_pitch": 20,
+          "f_pitch": 0,
+          "p_yaw": 120,
+          "i_yaw": 180,
+          "d_yaw": 0,
+          "d_max_yaw": 0,
+          "f_yaw": 0
+        },
+        "throttleUs": [
+          1430,
+          1340
+        ]
+      }
+    },
+    "rcLoss_gated": {
+      "lossAtMs": 11000,
+      "endMs": 17000,
+      "rawZeroForGoodAfterMs": null,
+      "gatedZeroForGoodAfterMs": 96,
+      "rawAtEnd": [
+        0.5015,
+        1.0,
+        0.055,
+        0.256
+      ],
+      "gatedAtEnd": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rawAt": {
+        "100": [
+          0.343,
+          0.343,
+          0.3427,
+          0.3423
+        ],
+        "500": [
+          0.33,
+          0.331,
+          0.355,
+          0.355
+        ],
+        "1000": [
+          0.313,
+          0.314,
+          0.372,
+          0.372
+        ],
+        "2000": [
+          0.285,
+          0.285,
+          0.4,
+          0.401
+        ],
+        "4000": [
+          0.1673,
+          1.0,
+          0.1577,
+          0.055
+        ]
+      },
+      "timing": {
+        "exchangeUs": {
+          "p50": 3591.9,
+          "p95": 4009.4,
+          "p99": 4972.3,
+          "max": 8514.0,
+          "count": 4250
+        },
+        "stepPeriodUs": {
+          "p50": 4006.2,
+          "p95": 4660.0,
+          "p99": 5917.0,
+          "max": 11147.5,
+          "count": 4249
+        },
+        "wallOverSimulated": 1.0183,
+        "scheduleSlipS": 0.31
+      }
+    },
+    "rcLoss_raw": {
+      "lossAtMs": 11000,
+      "endMs": 17000,
+      "rawZeroForGoodAfterMs": null,
+      "gatedZeroForGoodAfterMs": 96,
+      "rawAtEnd": [
+        0.492,
+        0.4815,
+        0.1815,
+        0.2155
+      ],
+      "gatedAtEnd": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rawAt": {
+        "100": [
+          0.341,
+          0.341,
+          0.3443,
+          0.344
+        ],
+        "500": [
+          0.342,
+          0.343,
+          0.343,
+          0.343
+        ],
+        "1000": [
+          0.343,
+          0.343,
+          0.343,
+          0.3427
+        ],
+        "2000": [
+          0.3427,
+          0.343,
+          0.343,
+          0.3425
+        ],
+        "4000": [
+          0.362,
+          0.352,
+          0.31,
+          0.347
+        ]
+      },
+      "timing": {
+        "exchangeUs": {
+          "p50": 3629.2,
+          "p95": 3869.1,
+          "p99": 4845.4,
+          "max": 8095.5,
+          "count": 4250
+        },
+        "stepPeriodUs": {
+          "p50": 4003.3,
+          "p95": 4478.4,
+          "p99": 5435.4,
+          "max": 8505.8,
+          "count": 4249
+        },
+        "wallOverSimulated": 1.0114,
+        "scheduleSlipS": 0.193
+      }
+    }
+  },
+  "inav": {
+    "build": "9.0.1",
+    "binarySha256": "892275c8fc54c95bd5a9f56314b5c48757ea824cfe3c9000e8ca056d1b017737",
+    "pilotInput": "simulated P05 IMU (calibrated) and scripted RC. No truth, no attitude injection",
+    "flights": {
+      "42": {
+        "minAltitudeM": 7.02,
+        "pulses": {
+          "roll+": {
+            "setpointDps": 99.98,
+            "meanDps": [
+              103.68,
+              0.3,
+              -0.01
+            ],
+            "ratio": 1.0371
+          },
+          "roll-": {
+            "setpointDps": -99.98,
+            "meanDps": [
+              -107.42,
+              -0.01,
+              -0.02
+            ],
+            "ratio": 1.0745
+          },
+          "roll doublet": {
+            "crossPeakDps": 0.32,
+            "settledPeakDps": 2.9
+          },
+          "pitch+": {
+            "setpointDps": 99.98,
+            "meanDps": [
+              -0.04,
+              103.99,
+              -0.02
+            ],
+            "ratio": 1.0401
+          },
+          "pitch-": {
+            "setpointDps": -99.98,
+            "meanDps": [
+              -0.04,
+              -107.4,
+              -0.02
+            ],
+            "ratio": 1.0743
+          },
+          "pitch doublet": {
+            "crossPeakDps": 0.05,
+            "settledPeakDps": 3.04
+          },
+          "yaw+": {
+            "setpointDps": -60.17,
+            "meanDps": [
+              -0.11,
+              0.06,
+              -59.83
+            ],
+            "ratio": 0.9944
+          },
+          "yaw-": {
+            "setpointDps": 60.17,
+            "meanDps": [
+              -0.38,
+              0.12,
+              52.03
+            ],
+            "ratio": 0.8647
+          },
+          "yaw doublet": {
+            "crossPeakDps": 0.4,
+            "settledPeakDps": 1.24
+          }
+        },
+        "checks": {
+          "roll+ sign and dominant axis": true,
+          "roll+ tracking": true,
+          "roll- sign and dominant axis": true,
+          "roll- tracking": true,
+          "roll cross axis": true,
+          "roll settles": true,
+          "pitch+ sign and dominant axis": true,
+          "pitch+ tracking": true,
+          "pitch- sign and dominant axis": true,
+          "pitch- tracking": true,
+          "pitch cross axis": true,
+          "pitch settles": true,
+          "yaw+ sign and dominant axis": true,
+          "yaw+ tracking": true,
+          "yaw- sign and dominant axis": true,
+          "yaw- tracking": true,
+          "yaw cross axis": true,
+          "yaw settles": true,
+          "zero motors after disarm": true,
+          "motors driven while armed": true,
+          "airborne through the doublets": true
+        },
+        "passed": true,
+        "timing": {
+          "exchangeUs": {
+            "p50": 3773.6,
+            "p95": 6621.9,
+            "p99": 10018.8,
+            "max": 13712.2,
+            "count": 4650
+          },
+          "stepPeriodUs": {
+            "p50": 4027.3,
+            "p95": 7202.6,
+            "p99": 10663.7,
+            "max": 15668.5,
+            "count": 4649
+          },
+          "wallOverSimulated": 1.1453,
+          "scheduleSlipS": 2.703
+        },
+        "peakAttitudeEstimateErrorDeg": 5.8,
+        "maxAltitudeM": 13.83,
+        "setpointDps": [
+          99.98,
+          99.98,
+          60.17
+        ],
+        "stickOffsetUs": [
+          368,
+          368,
+          182
+        ],
+        "firmwareSettings": {
+          "mc_p_roll": 30,
+          "mc_p_pitch": 30,
+          "mc_p_yaw": 200,
+          "mc_i_yaw": 130
+        },
+        "throttleUs": [
+          1430,
+          1362
+        ]
+      },
+      "7": {
+        "minAltitudeM": 7.11,
+        "pulses": {
+          "roll+": {
+            "setpointDps": 99.98,
+            "meanDps": [
+              105.73,
+              0.31,
+              -0.02
+            ],
+            "ratio": 1.0576
+          },
+          "roll-": {
+            "setpointDps": -99.98,
+            "meanDps": [
+              -109.71,
+              -0.39,
+              -0.01
+            ],
+            "ratio": 1.0973
+          },
+          "roll doublet": {
+            "crossPeakDps": 0.39,
+            "settledPeakDps": 4.53
+          },
+          "pitch+": {
+            "setpointDps": 99.98,
+            "meanDps": [
+              0.32,
+              104.96,
+              -0.01
+            ],
+            "ratio": 1.0498
+          },
+          "pitch-": {
+            "setpointDps": -99.98,
+            "meanDps": [
+              -0.02,
+              -107.05,
+              -0.01
+            ],
+            "ratio": 1.0707
+          },
+          "pitch doublet": {
+            "crossPeakDps": 0.33,
+            "settledPeakDps": 4.84
+          },
+          "yaw+": {
+            "setpointDps": -60.17,
+            "meanDps": [
+              0.02,
+              -0.14,
+              -59.91
+            ],
+            "ratio": 0.9957
+          },
+          "yaw-": {
+            "setpointDps": 60.17,
+            "meanDps": [
+              0.1,
+              0.1,
+              51.85
+            ],
+            "ratio": 0.8618
+          },
+          "yaw doublet": {
+            "crossPeakDps": 0.21,
+            "settledPeakDps": 1.19
+          }
+        },
+        "checks": {
+          "roll+ sign and dominant axis": true,
+          "roll+ tracking": true,
+          "roll- sign and dominant axis": true,
+          "roll- tracking": true,
+          "roll cross axis": true,
+          "roll settles": true,
+          "pitch+ sign and dominant axis": true,
+          "pitch+ tracking": true,
+          "pitch- sign and dominant axis": true,
+          "pitch- tracking": true,
+          "pitch cross axis": true,
+          "pitch settles": true,
+          "yaw+ sign and dominant axis": true,
+          "yaw+ tracking": true,
+          "yaw- sign and dominant axis": true,
+          "yaw- tracking": true,
+          "yaw cross axis": true,
+          "yaw settles": true,
+          "zero motors after disarm": true,
+          "motors driven while armed": true,
+          "airborne through the doublets": true
+        },
+        "passed": true,
+        "timing": {
+          "exchangeUs": {
+            "p50": 3743.2,
+            "p95": 7105.9,
+            "p99": 10022.5,
+            "max": 15561.1,
+            "count": 4650
+          },
+          "stepPeriodUs": {
+            "p50": 4071.9,
+            "p95": 8219.8,
+            "p99": 10950.8,
+            "max": 17756.7,
+            "count": 4649
+          },
+          "wallOverSimulated": 1.1914,
+          "scheduleSlipS": 3.558
+        },
+        "peakAttitudeEstimateErrorDeg": 7.2,
+        "maxAltitudeM": 13.89,
+        "setpointDps": [
+          99.98,
+          99.98,
+          60.17
+        ],
+        "stickOffsetUs": [
+          368,
+          368,
+          182
+        ],
+        "firmwareSettings": {
+          "mc_p_roll": 30,
+          "mc_p_pitch": 30,
+          "mc_p_yaw": 200,
+          "mc_i_yaw": 130
+        },
+        "throttleUs": [
+          1430,
+          1362
+        ]
+      },
+      "1234": {
+        "minAltitudeM": 7.06,
+        "pulses": {
+          "roll+": {
+            "setpointDps": 99.98,
+            "meanDps": [
+              103.67,
+              0.13,
+              -0.01
+            ],
+            "ratio": 1.0369
+          },
+          "roll-": {
+            "setpointDps": -99.98,
+            "meanDps": [
+              -106.51,
+              0.14,
+              -0.01
+            ],
+            "ratio": 1.0653
+          },
+          "roll doublet": {
+            "crossPeakDps": 0.14,
+            "settledPeakDps": 2.74
+          },
+          "pitch+": {
+            "setpointDps": 99.98,
+            "meanDps": [
+              -0.03,
+              103.73,
+              -0.01
+            ],
+            "ratio": 1.0376
+          },
+          "pitch-": {
+            "setpointDps": -99.98,
+            "meanDps": [
+              -0.04,
+              -107.97,
+              -0.01
+            ],
+            "ratio": 1.08
+          },
+          "pitch doublet": {
+            "crossPeakDps": 0.04,
+            "settledPeakDps": 2.78
+          },
+          "yaw+": {
+            "setpointDps": -60.17,
+            "meanDps": [
+              -0.31,
+              -0.08,
+              -59.78
+            ],
+            "ratio": 0.9935
+          },
+          "yaw-": {
+            "setpointDps": 60.17,
+            "meanDps": [
+              -0.12,
+              -0.45,
+              52.01
+            ],
+            "ratio": 0.8643
+          },
+          "yaw doublet": {
+            "crossPeakDps": 0.54,
+            "settledPeakDps": 1.19
+          }
+        },
+        "checks": {
+          "roll+ sign and dominant axis": true,
+          "roll+ tracking": true,
+          "roll- sign and dominant axis": true,
+          "roll- tracking": true,
+          "roll cross axis": true,
+          "roll settles": true,
+          "pitch+ sign and dominant axis": true,
+          "pitch+ tracking": true,
+          "pitch- sign and dominant axis": true,
+          "pitch- tracking": true,
+          "pitch cross axis": true,
+          "pitch settles": true,
+          "yaw+ sign and dominant axis": true,
+          "yaw+ tracking": true,
+          "yaw- sign and dominant axis": true,
+          "yaw- tracking": true,
+          "yaw cross axis": true,
+          "yaw settles": true,
+          "zero motors after disarm": true,
+          "motors driven while armed": true,
+          "airborne through the doublets": true
+        },
+        "passed": true,
+        "timing": {
+          "exchangeUs": {
+            "p50": 3748.5,
+            "p95": 6432.7,
+            "p99": 6910.2,
+            "max": 11351.2,
+            "count": 4650
+          },
+          "stepPeriodUs": {
+            "p50": 4007.7,
+            "p95": 6688.5,
+            "p99": 7224.5,
+            "max": 11644.1,
+            "count": 4649
+          },
+          "wallOverSimulated": 1.0622,
+          "scheduleSlipS": 1.154
+        },
+        "peakAttitudeEstimateErrorDeg": 5.73,
+        "maxAltitudeM": 13.84,
+        "setpointDps": [
+          99.98,
+          99.98,
+          60.17
+        ],
+        "stickOffsetUs": [
+          368,
+          368,
+          182
+        ],
+        "firmwareSettings": {
+          "mc_p_roll": 30,
+          "mc_p_pitch": 30,
+          "mc_p_yaw": 200,
+          "mc_i_yaw": 130
+        },
+        "throttleUs": [
+          1430,
+          1362
+        ]
+      }
+    },
+    "rcLoss_gated": {
+      "lossAtMs": 11000,
+      "endMs": 17000,
+      "rawZeroForGoodAfterMs": 3864,
+      "gatedZeroForGoodAfterMs": 96,
+      "rawAtEnd": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gatedAtEnd": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rawAt": {
+        "100": [
+          0.329,
+          0.329,
+          0.365,
+          0.365
+        ],
+        "500": [
+          0.248,
+          0.25,
+          0.444,
+          0.446
+        ],
+        "1000": [
+          0.001,
+          0.005,
+          0.917,
+          0.921
+        ],
+        "2000": [
+          1.0,
+          1.0,
+          0.484,
+          1.0
+        ],
+        "4000": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "timing": {
+        "exchangeUs": {
+          "p50": 3715.6,
+          "p95": 4524.5,
+          "p99": 6676.6,
+          "max": 9174.2,
+          "count": 4250
+        },
+        "stepPeriodUs": {
+          "p50": 4005.0,
+          "p95": 5088.8,
+          "p99": 6970.1,
+          "max": 9458.2,
+          "count": 4249
+        },
+        "wallOverSimulated": 1.036,
+        "scheduleSlipS": 0.61
+      }
+    },
+    "rcLoss_raw": {
+      "lossAtMs": 11000,
+      "endMs": 17000,
+      "rawZeroForGoodAfterMs": 3952,
+      "gatedZeroForGoodAfterMs": 96,
+      "rawAtEnd": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "gatedAtEnd": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rawAt": {
+        "100": [
+          0.329,
+          0.329,
+          0.365,
+          0.365
+        ],
+        "500": [
+          0.347,
+          0.347,
+          0.347,
+          0.347
+        ],
+        "1000": [
+          0.539,
+          0.539,
+          0.277,
+          0.277
+        ],
+        "2000": [
+          0.36,
+          0.36,
+          0.36,
+          0.36
+        ],
+        "4000": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "timing": {
+        "exchangeUs": {
+          "p50": 3712.5,
+          "p95": 4513.7,
+          "p99": 6787.8,
+          "max": 11817.9,
+          "count": 4250
+        },
+        "stepPeriodUs": {
+          "p50": 4005.7,
+          "p95": 4983.5,
+          "p99": 7102.9,
+          "max": 12040.6,
+          "count": 4249
+        },
+        "wallOverSimulated": 1.0379,
+        "scheduleSlipS": 0.643
+      }
+    }
+  }
+}

@@ -598,7 +598,7 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     if pace_px4 && mode != "px4-sitl" {
         return Err("--pace-px4 requires px4-sitl".into());
     }
-    if emit_trace && (emit_sensors || !matches!(mode, "px4-sitl" | "ardupilot-sitl")) {
+    if emit_trace && (emit_sensors || !matches!(mode, "px4-sitl" | "ardupilot-sitl" | "custom-sitl")) {
         return Err("--emit-trace requires SITL without --emit-sensors".into());
     }
     if auxiliary && !matches!(mode, "custom-sitl" | "custom-hitl") {
@@ -617,7 +617,9 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
         if unreal_view || emit_sensors || profile_applied {
             return Err("custom firmware v1 requires a headless session without extra streams".into());
         }
-        return custom::run(Plant::new(model)?, endpoint, isolated_bench, auxiliary);
+        let mut plant = Plant::new(model)?;
+        plant.emit_trace = emit_trace;
+        return custom::run(plant, endpoint, isolated_bench, auxiliary);
     }
     let has_sensor_profile = model.sensor_profile.is_some();
     let mut model = model;

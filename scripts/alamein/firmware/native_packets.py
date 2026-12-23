@@ -13,15 +13,15 @@ def _triple(values):
 
 
 def bf_rates(flu):
-    """SITL negates packet pitch and yaw to form right-roll, nose-up, left-yaw rates."""
+    """SITL negates packet pitch and yaw on the way in. The internal axes are body FLU:
+    positive pitch is nose down, as the Quad X table raises the rear motors for it."""
     x, y, z = _triple(flu)
-    return x, y, -z
+    return x, -y, -z
 
 
 def inav_rates(flu):
-    """INAV consumes internal rate signs directly in the simulator payload."""
-    x, y, z = _triple(flu)
-    return x, -y, z
+    """INAV reads the payload straight into body FLU rates, positive pitch nose down."""
+    return tuple(_triple(flu))
 
 
 class RcGate:

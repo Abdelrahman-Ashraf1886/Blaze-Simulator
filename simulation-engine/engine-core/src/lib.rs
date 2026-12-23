@@ -21,6 +21,7 @@ pub mod flight;
 pub mod flight_loop;
 pub mod flight_modes;
 pub mod math;
+pub mod neurobem;
 pub mod propulsion;
 pub mod energy;
 pub mod esc;

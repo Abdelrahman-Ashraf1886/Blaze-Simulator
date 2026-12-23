@@ -50,6 +50,11 @@ SETTLE_AFTER_MS = 500      # after release
 SETTLE_MAX_DPS = 5.        # every axis, over [release + 500, release + 1000] ms
 ZERO_AFTER_DISARM_MS = 500  # INAV holds idle for its 250 ms switch_disarm_delay
 MIN_ALTITUDE_M = 1.        # stays airborne through every doublet, or the rates mean nothing
+# Ringing limits, added after review and before any retune. A doublet has three edges:
+# 0 -> +S, +S -> -S (size 2S) and -S -> 0, where S is the requested rate of that axis.
+PEAK_MAX = 1.3             # |commanded-axis rate| / S, from the first edge to release + 1000 ms
+OVERSHOOT = .1             # of the edge size: S, 2S for the reversal, S
+OVERSHOOTS_MAX = 1         # per edge, see overshoots()
 # ---------------------------------------------------------------------------------------------
 
 ARM_MS, CLIMB_MS, CLIMB_FOR_MS = 7000, 7600, 2000
@@ -440,6 +445,14 @@ def flight_table(rows, rate):
              *(math.degrees(v) for v in r["truth"]["rates_flu_radps"])) for r in rows if r["truth"]]
 
 
+def overshoots(values, start, target, size):
+    """Separate excursions beyond the target, in the direction of the step, by more than
+    OVERSHOOT x size. An excursion ends when the rate comes back to that line or inside it."""
+    direction = 1 if target > start else -1
+    beyond = [direction * (v - target) > OVERSHOOT * size for v in values]
+    return sum(now and not before for before, now in zip([False] + beyond, beyond))
+
+
 def score(table, rows, rate):
     """Truth-only scorer. table rows: (ms, sp x, sp y, sp z, rate x, rate y, rate z)."""
     def window(a, b):
@@ -467,6 +480,16 @@ def score(table, rows, rate):
         pulses[AXES[axis] + " doublet"] = dict(crossPeakDps=round(cross, 2), settledPeakDps=round(settle, 2))
         checks[AXES[axis] + " cross axis"] = cross <= CROSS_MAX_DPS
         checks[AXES[axis] + " settles"] = settle < SETTLE_MAX_DPS
+        top = STICK_SIGN[axis] * rate[axis]
+        peak = max(abs(r[4 + axis]) for r in window(start, release + 1000))
+        edges = ((start, start + PULSE_MS, 0, top), (start + PULSE_MS, release, top, -top),
+                 (release, release + 1000, -top, 0))
+        counts = [overshoots([r[4 + axis] for r in window(a, b)], old, new, abs(new - old))
+                  for a, b, old, new in edges]
+        pulses[AXES[axis] + " doublet"].update(peakDps=round(peak, 2), peakOverSetpoint=round(peak / rate[axis], 4),
+                                               overshootsPerEdge=counts)
+        checks[AXES[axis] + " peak"] = peak <= PEAK_MAX * rate[axis]
+        checks[AXES[axis] + " ringing"] = max(counts) <= OVERSHOOTS_MAX
     after = [r for r in rows if r["ms"] >= DISARM_MS + ZERO_AFTER_DISARM_MS]
     checks["zero motors after disarm"] = bool(after) and not any(v for r in after for v in r["applied"])
     armed = [r for r in rows if CLIMB_MS + 500 <= r["ms"] < DISARM_MS]

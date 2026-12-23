@@ -41,6 +41,7 @@
 //! outside this model. Battery cut-off is opt-in (`set_cutoff`).
 
 use crate::aero::{rotate_inverse, BodyDrag};
+use crate::esc::{Esc, EscConfig};
 use crate::damage::{esc_event, DamageConfig, DamageEvent, DamageState, RotorSweep};
 use crate::ground_effect::{self, InvalidInput, RotorInput};
 use crate::rotor_aero::RotorAero;
@@ -95,6 +96,16 @@ pub struct BatteryReading {
     /// Instantaneous heat dissipated in the loop, including during braking.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub board_loss_w: Option<f64>,
+    /// With `boardThermal`: copper temperature, cumulative copper loss and heat
+    /// given to the surroundings, and whether the last step met the runaway condition.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub board_temp_c: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub board_loss_j: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub board_rejected_j: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub board_thermal_runaway: Option<bool>,
 }
 
 /// Loads on the body for one step, body axes (for tests and the debug panel).
@@ -324,6 +335,8 @@ pub struct Flight {
     /// Dynamic-inflow states, m/s; empty until a step uses them.
     inflow: Vec<f64>,
     throttle: Vec<f64>,
+    /// Opt-in ESC input conditioning, one per motor in vehicle motor order.
+    escs: Vec<Esc>,
     cutoff: Option<Cutoff>,
     ended: Option<EndReason>,
     loads: StepLoads,
@@ -374,7 +387,7 @@ impl Flight {
         let base_coefficients = propulsion.motors.iter().map(|m| (m.k_thrust, m.k_torque)).collect();
         let part_ids = vehicle.definition.parts.iter().map(|p| p.part_id.clone()).collect();
         Ok(Flight {
-            motors, propulsion, state, drag, throttle: vec![0.0; n], cutoff: None,
+            motors, propulsion, state, drag, throttle: vec![0.0; n], escs: Vec::new(), cutoff: None,
             ended: None, loads: StepLoads::default(), base_coefficients,
             part_ids, part_masses: vehicle.definition.parts.iter().map(|p| p.mass_kg).collect(), vehicle_mass: vehicle.totals.mass_kg, com_body: c,
             damage: None, coefficient_density: None,
@@ -411,6 +424,14 @@ impl Flight {
         self.rotor_radii = radii_m.to_vec();
         self.loads.ground_effect_status.resize(radii_m.len(), RotorGroundEffect::Inactive);
         self.last_ground_effect_rotors = None;
+        Ok(())
+    }
+
+    /// Command delay, slew limits and armed idle between the controller and the
+    /// motor model. The session counts as armed from its first step. The bench
+    /// throttle map and rotor inertia still act once, in the propulsion model.
+    pub fn set_esc(&mut self, config: EscConfig, dt_s: f64) -> Result<(), &'static str> {
+        self.escs = vec![Esc::new(config, dt_s)?; self.motors.len()];
         Ok(())
     }
 
@@ -668,6 +689,10 @@ impl Flight {
         let dt = sim.config().dt_s;
         for (i, x) in self.throttle.iter_mut().enumerate() {
             *x = throttle.get(i).copied().unwrap_or(0.0).clamp(0.0, 1.0);
+            if let Some(esc) = self.escs.get_mut(i) {
+                // Refuses only a non-finite command. Fall back to idle, like no command.
+                *x = esc.step(*x, true).or_else(|_| esc.step(0.0, true)).unwrap_or(0.0);
+            }
         }
         let s = sim.state();
         let omega_body = vec(s.angular_velocity_body_radps);
@@ -893,7 +918,7 @@ impl Flight {
             commands = self.propulsion.duties(&d);
             &commands
         };
-        self.propulsion.supply_at(&self.state.omega, duties)
+        self.propulsion.supply_scaled(&self.state.omega, duties, self.propulsion.copper_scale(self.state.board))
     }
 
     /// One voltage per independent ESC input in vehicle motor order.
@@ -913,6 +938,10 @@ impl Flight {
             state_of_charge: 1.0 - used / self.propulsion.battery.capacity_c,
             bus_voltage_v: supply.loss_w.map(|_| supply.bus_v),
             board_loss_w: supply.loss_w,
+            board_temp_c: self.state.board.map(|h| h.temp_c),
+            board_loss_j: self.state.board.map(|h| h.loss_j),
+            board_rejected_j: self.state.board.map(|h| h.rejected_j),
+            board_thermal_runaway: self.state.board.map(|h| h.runaway),
         }
     }
 
@@ -1020,6 +1049,10 @@ impl Flight {
     pub fn hash_words(&self) -> Vec<u64> {
         let mut words: Vec<u64> = self.state.omega.iter().map(|w| w.to_bits()).collect();
         words.push(self.state.charge_used_c.to_bits());
+        if let Some(heat) = &self.state.board {
+            words.extend([heat.temp_c, heat.loss_j, heat.rejected_j].map(f64::to_bits));
+        }
+        words.extend(self.escs.iter().flat_map(Esc::hash_words));
         words.extend(self.inflow.iter().map(|v| v.to_bits()));
         if let Some(gust) = &self.gust {
             words.extend(gust.hash_words());

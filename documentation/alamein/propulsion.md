@@ -53,3 +53,7 @@ python3 -B scripts/alamein/benchmarks/fit_motor.py --csv samples.csv --source "P
 ```
 
 The [impact check](evidence/P03-balance.csv) is a build control. A stock one-pass build would produce different lateral speeds. The [P02 notes](rigid-body.md) explain the two stock-only test assumptions. Independent thrust, torque, thermal, timing and flight validation remain open for P08. These traces do not establish real-world controller performance.
+
+## ESC conditioning in a live flight
+
+`flight.session.start` accepts an optional `esc` object with `delayTicks`, `idle`, `risePerS` and `fallPerS`. The same [ESC](../../simulation-engine/engine-core/src/esc.rs) used on the stand then sits once between the controller and the motor model, one per motor. The pending commands are part of the state hash. A [session test](../../simulation-engine/engine-host/tests/flight_session.rs) checks the three-tick delay, the 0.02 per tick rise and that open limits change nothing. External autopilots own their idle and delay, so the option is refused there. The stand values (3 ticks, 6%, +20 and −35 per second) are assumptions for any real ESC. The app does not send this option yet.

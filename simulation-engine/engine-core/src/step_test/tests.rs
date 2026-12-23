@@ -28,6 +28,7 @@ fn quad() -> (Vehicle, Propulsion) {
     let propulsion = Propulsion::from_definition(PropulsionDefinition {
         board_resistance_ohm: None,
         board_ports_ohm: None,
+        board_thermal: None,
         version: 1,
         motors: def.motors.iter().map(|m| MotorPropulsion {
             part_id: m.part_id.clone(), kv_rad_per_sv: 100.0, resistance_ohm: 0.1,

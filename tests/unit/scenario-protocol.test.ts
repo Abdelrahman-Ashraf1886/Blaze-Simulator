@@ -166,6 +166,13 @@ it('uses a mounted board once for trim, maximum thrust and flight, and drops it 
   expect(enginePayload({ ...assembly, boardFeed: { ...taps, outputs: outputs.slice(1) } }, geo, components, assets).ok).toBe(false)
   expect(enginePayload({ ...saved, parts: doc.parts }, geo, components, assets).ok).toBe(false)
   expect(PropulsionDefinitionSchema.safeParse({ ...powered, boardResistanceOhm: 0 }).success).toBe(false)
+  const boardThermal = { solvedTempC: 20, ambientC: 25, thermalResistanceKPerW: 25, heatCapacityJPerK: 2.6 }
+  const heated = (extra: object) => PropulsionDefinitionSchema.safeParse(extra).success
+  expect(heated({ ...powered, boardThermal })).toBe(true)
+  expect(heated({ ...drive, boardThermal })).toBe(true)
+  expect(heated({ ...normal, boardThermal })).toBe(false)
+  expect(heated({ ...powered, boardThermal: { ...boardThermal, heatCapacityJPerK: 0 } })).toBe(false)
+  expect(heated({ ...powered, boardThermal: null })).toBe(false)
 })
 
 it('renders the Damage switch on by default and reflects an explicit off setting', () => {

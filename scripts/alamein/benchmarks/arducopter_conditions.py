@@ -50,7 +50,7 @@ def heat_model(profile):
 
 
 def start_of(wind):
-    return dict(wind=dict(fromDeg=FROM_DEG, mean=dict(kind="constant", speedMps=wind))) if wind else None
+    return dict(wind=dict(fromDeg=FROM_DEG, mean=dict(kind="constant", speedMps=wind), gust=None)) if wind else None
 
 
 def heat_calibration(folder):

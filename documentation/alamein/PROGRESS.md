@@ -1,6 +1,30 @@
-# New Alamein · Research checkpoint 26
+# New Alamein · Research checkpoint 27
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
+
+<a id="checkpoint-27"></a>
+## Checkpoint 27 · Independent checks on 23 December 2026
+
+| Phase | Evidence from this revision | Limits that still apply |
+| --- | --- | --- |
+| P07 | [Four drift controls and an aided repeat](gps-aided.md) on ArduCopter 4.7.3. Simulated Vicon held 0.08536 m RMS error during an 18 s GPS interruption. | Linux SITL scope only. Default GPS-only touchdown remained 10.10 m off on average. The harness switches source. Hardware handover is unverified. |
+| P08 | [Live PCB losses](board-power.md) on one shared ESC feed. [Measured charge comparison](external-power.md) passed 13 of 13 evaluation flights. [Six TI measurements](board-bench.md) tested the constant-efficiency converter. | Only 3 of 13 flights passed both [speed-to-force limits](sim-to-real.md). Matched airframe, manufactured board, temperature and uncertainty evidence remain open. |
+| P09 | [Windows qualification runner](ue-qualification.md), 63 FBX round trips and verified 1,240-obstacle identity. Blender and the desktop use the same wing revision. | Linux preflight stopped before the UE build. No cooked UE map, camera capture, frame-time or streaming result. Rust/Rapier still owns physics. |
+| P11 | [Eight surface discrepancies corrected](engineering-probes.md). Seven flights passed at a 0.8 m/s limit. [Photo studies](photo-check.md) and [46 exposure pairs](lighting-pass.md) reproduced. | Faster wing stop failed at 1.5 m/s. ENG2 and ENG4 exceed 3% on withheld points. Intrinsics and physical dimensions remain estimates. |
+| P13 | [1,041.134 m desktop flight](campus-flight.md), 29 arrivals, zero obstacle contacts and 12 fence checks. | Truth feedback with all geometry loaded. Portal stations are estimates until the V8 CSV is available. [Survey control](campus-survey.md) and real net returns remain missing. |
+
+### Verification
+
+The two standard Rust suites each passed 454 tests with nine optional diagnostics excluded by default. All nine passed in a separate stock release run, including the 24 pad orderings, 16 landing cases and Workshop inertia export. The optional stock results do not qualify the patched desktop solver. Vitest passed 1,335 tests. TypeScript and lint passed. Independent Python runs passed 55 benchmark tests, 33 campus tests and 21 Unreal integration tests outside the editor. The opt-in Windows viewer test skipped on Linux.
+
+To repeat the optional stock checks, install the Node dependencies and run the following in the repository root.
+
+```sh
+cargo test --locked --release --manifest-path simulation-engine/Cargo.toml -p engine-core \
+  --lib --test alamein_inertia --test alamein_contacts -- --ignored --nocapture --test-threads=1
+```
+
+Three Electron PCB workflows passed under Xvfb, including an Altium HiFive1 board. The test host blocked the single-instance socket, so the temporary bundle returned success for that lock in the isolated test profile. The original bundle was restored and compared byte for byte. This run does not qualify the lock itself.
 
 ## جرّبها من الصفر
 

@@ -3,6 +3,8 @@
 **الإصدار 1.1 · 20 ديسمبر 2026 · خطة تنفيذ واختبار**
 النطاق هو محاكاة درون رباعي، وتشغيل برمجيات الطيران الفعلية، وبناء حرم AASTMT بالعلمين الجديدة كعالم متصل داخل Blaze. يبدأ التحقق في بيئة بسيطة ثم ينتقل إلى كلية الهندسة ومنها إلى بقية الحرم. جميع مهمات الحرم هنا داخل المحاكاة.
 
+**تحديث التحقق · 23 ديسمبر 2026** راجع [نتائج المراجعة 27 وحدود القبول](PROGRESS.md#checkpoint-27). اختبارات الطيران المسجّل واختبار منظم الجهد أدناه تخص بيانات منشورة. ما زالت قياسات الطائرة واللوحة المستهدفتين واختبارات Unreal على ويندوز والمسح الميداني مطلوبة.
+
 > **أول نتيجة نريد رؤيتها** درون يقلع من الساحة، يقترب من مدخل هندسة، يفقد الاعتماد على GPS تدريجيًا، يعبر الاستقبال وممر المشروعات، يتجنب جناح الطائرة في البهو، ثم يعود ويهبط. يحصل برنامج الملاحة على الحساسات وتقدير الحالة فقط. نسجل مسارًا مرجعيًا مستقلًا لنعرف أين أخطأ ولماذا.
 
 **القرار الهندسي** نحتفظ بـ Rust وRapier كمصدر وحيد لحركة الدرون والتصادمات. نبني الأصول في Blender، ونستخدم Unreal Engine 5.6 لعرض العالم وتوليد الصور، وROS 2 للإدراك والملاحة، وواجهة تحكم قابلة للتوسعة لبرمجيات PX4 وArduPilot وBetaflight وINAV والفيرموير المخصّص على ESP32 وأي لوحة متوافقة. لا تعتمد الخطة على Gazebo. لا نضيف Bullet أو ODE لمحاكاة نفس الدرون بالتوازي. في P02 تجربة مقارنة عند ظهور مشكلة تلامس قابلة للتكرار.
@@ -370,6 +372,8 @@ flowchart TD
 
 **Complete for Linux x86-64 SITL with ArduCopter 4.7.3.** The [flight report, plots and logs](arducopter-square.md) cover the two square flights, the three independent fault cases and a cold restart. The GPS outage triggered LAND but the vehicle drifted 10.10 m before contact. Treat that as a limitation of the tested scenario.
 
+The [aided repeat](gps-aided.md) held 0.08536 m RMS error during 18 seconds without GPS using simulated Vicon. Four separate controls reproduced the default landing drift. The tested handover runs in the harness.
+
 The [battery replay](arducopter-square.md) adds a seventh case. LAND started 10.1 seconds after the sustained low reading. The new GPS-loss run touched down 10.085 m from launch. Physical testing is pending.
 
 #### Implementation
@@ -397,6 +401,8 @@ The [support matrix](firmware-support.md#arducopter-json) scopes these results t
 ### P08 — المعايرة والتحقق من الانتقال إلى الواقع
 
 **الهدف** تحديد أين يطابق النموذج الطائرة الحقيقية، وأين ما زال الاعتماد على افتراضات. يبدأ تجهيز البيانات من P00.
+
+**نتيجة T08.4** نجحت [إعادة تشغيل الدائرة الكهربائية](external-power.md) في حد الشحنة لكل الرحلات الـ13 المخصصة للتقييم بمتوسط خطأ مطلق 2.976%. هذه النتيجة تخص الشحنة وحدها. يمكن الآن [ربط مسار نحاس مشترك](board-power.md) بتغذية وحدات ESC أثناء الطيران. [مقارنة ست نقاط من TI](board-bench.md) لا تغلق T08.8 لأننا نحتاج قياسات من اللوحة نفسها.
 
 **حالة التنفيذ · 21 ديسمبر 2026** [تقرير القياسات والمعايرة](sim-to-real.md). اختُبر قانون الدفع على 13 رحلة مستقلة بعد المعايرة على 37 رحلة. حققت ثلاث رحلات فقط حدي التشخيص. اختبارات T08.1–T08.5 تظل غير متحققة ميدانيًا للطائرة الكاملة. تنطبق نتيجة الحساسية على مناورة P00 الاصطناعية وحدها.
 
@@ -433,6 +439,8 @@ The [support matrix](firmware-support.md#arducopter-json) scopes these results t
 
 <a id="p09"></a>
 ### P09 — نقل عينة العلمين إلى Unreal وربطها بـBlaze · V9
+
+**تحقق 23 ديسمبر 2026** اكتمل [مسار اختبار نسخة ويندوز](ue-qualification.md) حتى فحص ملفات الاستيراد على لينكس. لم يتوفر Unreal 5.6 لتشغيل المحرر والتغليف وقياس الأداء.
 
 **الهدف** نفس المجسم موجود في الصورة وفي الفيزياء وبنفس المقياس، ويظل المحاكي قابلًا للتشغيل من غير العارض.
 
@@ -517,6 +525,8 @@ The [support matrix](firmware-support.md#arducopter-json) scopes these results t
 
 <a id="p11"></a>
 ### P11 — مبنى هندسة من الواجهة إلى بهو الطائرة · V10–V11
+
+**تحقق 23 ديسمبر 2026** اجتاز [المدخل والجناح بعد التعديل](engineering-probes.md) فحص 17 شعاعًا وخمسة أبعاد. فشل التوقف أمام الجناح عند حد سرعة 1.5 م/ث. تحسّنت [زوايا التصوير السبع](photo-check.md) وظلت زاويتان فوق الهدف عند استبعاد نقطة من الملاءمة. [اختبار الإضاءة](lighting-pass.md) أُجري في Blender.
 
 **الهدف** جعل هندسة أول مبنى له مطابقة بصرية من سبع زوايا ومسار متصل صالح لاختبار الملاحة.
 
@@ -616,6 +626,8 @@ The [support matrix](firmware-support.md#arducopter-json) scopes these results t
 
 <a id="p13"></a>
 ### P13 — الحرم المتصل ومجمع طب وأسنان والطرق · V12
+
+**تحقق 23 ديسمبر 2026** قطعت [الرحلة المتصلة](campus-flight.md) 1041.134 مترًا داخل المحاكي. مسار مجمع طب تقديري لحين توفر الملف الأصلي. [خطأ المواقع الميداني](campus-survey.md) غير معلوم.
 
 **الهدف** الانتقال من هندسة إلى باقي الحرم داخل خريطة واحدة مع توثيق المباني غير المؤكدة وحالة الإنشاءات.
 

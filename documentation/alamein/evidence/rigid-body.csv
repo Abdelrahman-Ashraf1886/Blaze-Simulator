@@ -16,14 +16,14 @@ T02.2,axis_2,1000,relative_omega_error,2.700386210937e-13,ratio,below 0.01,PASS
 T02.2,tumble_10s,1000,max_relative_momentum_drift,0.0002341263979992,ratio,below 0.01,PASS
 T02.3,free_fall,,worst_error_ratio_after_doubling_hz,0.5000000002914757,ratio,below 1,PASS
 T02.3,force_xyz,,worst_error_ratio_after_doubling_hz,0.5000000001296752,ratio,below 1,PASS
-sensitivity,box,250,failed_checks,apex,,outside 1 kHz profile,EXCLUDED
-sensitivity,skid,250,failed_checks,apex,,outside 1 kHz profile,EXCLUDED
-sensitivity,pads,250,failed_checks,apex,,outside 1 kHz profile,EXCLUDED
-sensitivity,tilt,250,failed_checks,none,,outside 1 kHz profile,EXCLUDED
-sensitivity,box,500,failed_checks,none,,outside 1 kHz profile,EXCLUDED
-sensitivity,skid,500,failed_checks,none,,outside 1 kHz profile,EXCLUDED
-sensitivity,pads,500,failed_checks,none,,outside 1 kHz profile,EXCLUDED
-sensitivity,tilt,500,failed_checks,none,,outside 1 kHz profile,EXCLUDED
+sensitivity,box,250,failed_checks,none,,none on the reference fixture,PASS
+sensitivity,skid,250,failed_checks,none,,none on the reference fixture,PASS
+sensitivity,pads,250,failed_checks,none,,none on the reference fixture,PASS
+sensitivity,tilt,250,failed_checks,none,,none on the reference fixture,PASS
+sensitivity,box,500,failed_checks,none,,none on the reference fixture,PASS
+sensitivity,skid,500,failed_checks,none,,none on the reference fixture,PASS
+sensitivity,pads,500,failed_checks,none,,none on the reference fixture,PASS
+sensitivity,tilt,500,failed_checks,none,,none on the reference fixture,PASS
 T02.4,box,1000,failed_checks,none,,none,PASS
 T02.4,box,1000,first_rebound,0.11926401511655452,m,0.120 +/- 2%,PASS
 T02.4,box,1000,peak_energy_ratio,0.24906354473538114,ratio,at most 0.256392264,PASS
@@ -39,10 +39,10 @@ T02.4,pads,1000,peak_penetration,2.9995244948066713e-05,m,at most 0.003168287,PA
 T02.4,tilt,1000,failed_checks,none,,none,PASS
 T02.4,tilt,1000,peak_energy_ratio,0.4848778536852481,ratio,at most 1.006392264,PASS
 T02.4,tilt,1000,peak_penetration,7.616007564368449e-05,m,at most 0.003168287,PASS
-sensitivity,box,2000,failed_checks,none,,outside 1 kHz profile,EXCLUDED
-sensitivity,skid,2000,failed_checks,none,,outside 1 kHz profile,EXCLUDED
-sensitivity,pads,2000,failed_checks,none,,outside 1 kHz profile,EXCLUDED
-sensitivity,tilt,2000,failed_checks,tip|settling,,outside 1 kHz profile,EXCLUDED
+sensitivity,box,2000,failed_checks,none,,none on the reference fixture,PASS
+sensitivity,skid,2000,failed_checks,none,,none on the reference fixture,PASS
+sensitivity,pads,2000,failed_checks,none,,none on the reference fixture,PASS
+sensitivity,tilt,2000,failed_checks,none,,none on the reference fixture,PASS
 T02.4,pad_orders,1000,passed,24,orders,24/24,PASS
 T02.4,unloaded_tile,1000,invalid_landed_ticks,0,ticks,zero,PASS
 T02.4,unloaded_turf,1000,invalid_landed_ticks,0,ticks,zero,PASS
@@ -68,5 +68,5 @@ T02.5,wall_10mps,1000,events,1,events,positive,PASS
 T02.5,body_10mps,1000,events,1,events,positive,PASS
 T02.5,rotor_10mps,1000,events,1,events,positive,PASS
 T02.5,gear_10mps,1000,events,1,events,positive,PASS
-T02.5,sweep_10mps,1000,events,1,events,positive,PASS
+T02.5,sweep_10mps,1000,events,3,events,positive,PASS
 A02.4,thin_ledge,250,ccd_stop_z,0.7665,m,0.7665 +/- 1e-6,PASS

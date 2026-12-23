@@ -3,7 +3,7 @@
 mod profile;
 use super::{isa_altitude, isa_pressure, specific_force};
 use crate::{
-    airflow::engineering_distance_m,
+    airflow::{campus_distance_m, engineering_distance_m},
     sim::{SimConfig, SimState, Simulation, DEFAULT_DT_S},
     turbulence::SplitMix64,
 };
@@ -19,6 +19,9 @@ pub enum Mode {
     Calibrated,
     /// P06 synthetic precision receiver. All other instruments use P05 calibration.
     Reference,
+    /// P05 calibration with a time-correlated GNSS position error and the GNSS
+    /// shadow of every registered building. Same CEP as `Calibrated`.
+    Receiver,
     Faulted,
 }
 
@@ -76,11 +79,14 @@ pub struct Event {
 pub struct Suite {
     mode: Mode,
     altitude_origin_m: f64,
-    // Independent streams in order of accel, gyro, mag, pressure, range and GNSS.
-    rng: [SplitMix64; 6],
+    // Independent streams in order of accel, gyro, mag, pressure, range, GNSS
+    // and the slow GNSS error.
+    rng: [SplitMix64; 7],
     accel_walk: [f64; 3],
     gyro_walk: [f64; 3],
     pressure: Option<f64>,
+    /// `Receiver` only: slow position error in standard deviations, ENU.
+    gnss_wander: Option<[f64; 3]>,
     recovery: f64,
     outage_ms: Option<[u64; 3]>,
     next_id: u64,
@@ -122,6 +128,7 @@ impl Suite {
             accel_walk: [0.; 3],
             gyro_walk: [0.; 3],
             pressure: None,
+            gnss_wander: None,
             recovery: 0.,
             outage_ms: None,
             next_id: 1,
@@ -326,10 +333,28 @@ impl Suite {
         }
     }
 
+    /// Unit-variance first-order Gauss–Markov step, exact for any sample rate:
+    /// x ← φ x + √(1 - φ²) n, φ = exp(-dt/τ). Starts in the stationary state.
+    fn wander(&mut self) -> [f64; 3] {
+        let p = &S.gnss;
+        let [a, b, c, ..] = self.rng[6].normals();
+        let n = [a, b, c];
+        let decay = -1. / (f64::from(p.clock.hz) * p.correlation_time_s);
+        let next = match self.gnss_wander {
+            None => n,
+            Some(x) => std::array::from_fn(|i| decay.exp() * x[i] + (-(2. * decay).exp_m1()).sqrt() * n[i]),
+        };
+        self.gnss_wander = Some(next);
+        next
+    }
+
     fn gnss(&mut self, t: u64, point: Vector, velocity: Vector) -> Reading {
         let p = &S.gnss;
         let ideal = self.mode == Mode::Ideal;
-        let distance = engineering_distance_m(point);
+        let receiver = self.mode == Mode::Receiver;
+        let distance = if receiver { campus_distance_m(point) } else { engineering_distance_m(point) };
+        // The satellite geometry and atmosphere drift on while the fix is lost.
+        let wander = receiver.then(|| self.wander());
         let mut ramp = 0_f64;
         let mut lost = false;
         if let Some([start, loss, restore]) = self.outage_ms {
@@ -368,11 +393,17 @@ impl Suite {
         let noise = rng.normals();
         let drift = rng.normals();
         let sample = |x, delta, step| if ideal { x } else { quant(x + delta, step) };
+        // White jitter with a slow error of variance sigma², or white sigma alone.
+        let jitter = p.jitter_m * scale;
+        let error = |i: usize| match wander {
+            Some(w) => sigma[i] * w[i] + jitter * noise[i],
+            None => sigma[i] * noise[i],
+        };
         let fix = Fix {
             position_enu_m: std::array::from_fn(|i| {
                 sample(
                     point[i],
-                    sigma[i] * noise[i] + severity * p.multipath_enu_m[i],
+                    error(i) + severity * p.multipath_enu_m[i],
                     p.resolution_m,
                 )
             }),
@@ -383,7 +414,7 @@ impl Suite {
                     p.resolution_mps,
                 )
             }),
-            variance_m2: sigma.map(|s| s * s),
+            variance_m2: sigma.map(|s| if receiver { s * s + jitter * jitter } else { s * s }),
             velocity_variance_m2ps2: speed_sigma * speed_sigma,
             hdop: 1. + severity * 4.,
             vdop: 1.5 + severity * 5.,

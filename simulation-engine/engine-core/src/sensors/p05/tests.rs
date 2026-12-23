@@ -352,3 +352,111 @@ fn moving_receiver_crosses_the_envelope_and_recovers() {
         (12, 5, 5, 12)
     );
 }
+
+/// Digest of every event over a path that passes the Engineering door, the hall,
+/// a campus building outside the Engineering proxy and an outage.
+fn legacy_digest(mode: Mode) -> u64 {
+    let mut suite = new(mode);
+    if mode != Mode::Ideal {
+        suite.set_gnss_outage([9000, 10000, 11000]).unwrap();
+    }
+    let places = [
+        [437.76407, 99.96612, 1.79],
+        [425.59231, 107.27964, 1.79],
+        [404.33161, 115.38783, 1.79],
+        [135.842434, -62.209589, 1.79],
+        [0., 0., 1.79],
+    ];
+    let mut hash = 0xcbf2_9ce4_8422_2325_u64;
+    let mut events = Vec::new();
+    for t in 1..=15000 {
+        let mut s = state(t);
+        s.position_m = places[((t - 1) / 3000) as usize];
+        s.com_m = s.position_m;
+        suite.observe(s, s, SimConfig::default(), 3., Some(2.));
+        suite.drain(t, &mut events);
+        for e in events.drain(..) {
+            for byte in serde_json::to_vec(&e).unwrap() {
+                hash = (hash ^ u64::from(byte)).wrapping_mul(0x100_0000_01b3);
+            }
+        }
+    }
+    hash
+}
+
+// Recorded from tag before-p00-p08, before the receiver mode existed.
+// libm results differ between platforms, so the pin is for the host that made it.
+#[test]
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+fn existing_modes_are_bit_identical() {
+    let digests = [Mode::Ideal, Mode::Calibrated, Mode::Reference, Mode::Faulted].map(legacy_digest);
+    assert_eq!(digests, [
+        14924069104374679006, 11167555562989435558, 4451767067072135355, 4877466379912892645,
+    ]);
+}
+
+fn horizontal_errors(seed: u32, fixes: u64, hz_skip: u64) -> Vec<[f64; 3]> {
+    let mut suite = Suite::new(Config { mode: Mode::Receiver, seed }, 0.);
+    let open = Vector::new(-150., 100., 0.1);
+    (1..=fixes)
+        .filter_map(|k| match suite.gnss(k * 100, open, Vector::ZERO) {
+            Reading::Gnss { fix: Some(f), .. } => (k % hz_skip == 0)
+                .then(|| std::array::from_fn(|i| f.position_enu_m[i] - open[i])),
+            _ => panic!("open sky lost the fix"),
+        })
+        .collect()
+}
+
+// Ensemble over independent sessions: one record is far shorter than needed.
+#[test]
+fn receiver_error_has_the_datasheet_cep_and_the_measured_correlation_time() {
+    let (runs, per_run) = (400_u32, 12_600_u64); // 1260 s each
+    let (mut radial, mut var, mut lagged) = (Vec::new(), 0., [0.; 2]);
+    let mut steps = 0.;
+    for seed in 0..runs {
+        let e = horizontal_errors(seed, per_run, 1);
+        radial.push(e[0][0].hypot(e[0][1]));
+        for i in 0..2 {
+            var += e[0][i] * e[0][i];
+            lagged[0] += e[0][i] * e[6295][i]; // half of τ
+            lagged[1] += e[0][i] * e[12_590][i]; // τ
+        }
+        steps += (1..200).map(|k| (e[k][0] - e[k - 1][0]).powi(2)).sum::<f64>() / 199.;
+    }
+    let n = 2. * f64::from(runs);
+    radial.sort_by(f64::total_cmp);
+    let sigma = 2. / (2. * LN_2).sqrt();
+    // Three standard errors: √(2/n) of the variance, about 1.25 σ_r/√runs of the median.
+    assert!((var / n / (sigma * sigma) - 1.).abs() < 3. * (2. / n).sqrt());
+    assert!((radial[radial.len() / 2] - 2.).abs() < 0.25, "CEP {}", radial[radial.len() / 2]);
+    for (c, lag) in lagged.iter().zip([0.5_f64, 1.]) {
+        let rho = c / n / (sigma * sigma);
+        assert!((rho - (-lag).exp()).abs() < 3. * (2. / n).sqrt(), "lag {lag} τ: {rho}");
+    }
+    // Fix to fix: 2 σ² dt/τ of wander, 2 j² of jitter and the 1 mm quantum.
+    let step = (steps / f64::from(runs)).sqrt();
+    let expected = (2. * sigma * sigma * 0.1 / 1259. + 2. * 0.02_f64.powi(2)).sqrt();
+    assert!((step / expected - 1.).abs() < 0.02, "{step} vs {expected}");
+    assert_ne!(horizontal_errors(1, 5, 1), horizontal_errors(2, 5, 1));
+}
+
+#[test]
+fn receiver_is_shadowed_by_every_registered_building() {
+    let read = |mode, p| match new(mode).gnss(100, p, Vector::ZERO) {
+        Reading::Gnss { satellites, fix } => (satellites, fix.is_some()),
+        _ => unreachable!(),
+    };
+    // Inside the large hall in the middle of the campus, not Engineering.
+    let hall = Vector::new(135.842434, -62.209589, 1.79);
+    assert_eq!(read(Mode::Calibrated, hall), (12, true));
+    assert_eq!(read(Mode::Receiver, hall), (0, false));
+    let engineering = Vector::new(404.33161, 115.38783, 1.79);
+    assert_eq!(read(Mode::Receiver, engineering), (0, false));
+    // The distance is continuous on a walk through several buildings.
+    let mut last = campus_distance_m(Vector::new(-150., -120., 1.79));
+    for k in 1..=60_000 {
+        let d = campus_distance_m(Vector::new(-150. + 0.01 * f64::from(k), -120. + 0.004 * f64::from(k), 1.79));
+        assert!((d - last).abs() <= 0.0108 + 1e-9);
+        last = d;
+    }
+}

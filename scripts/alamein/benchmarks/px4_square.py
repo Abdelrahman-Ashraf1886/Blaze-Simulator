@@ -33,13 +33,15 @@ def send(firmware, line):
     firmware.stdin.flush()
 
 
-def run(build, out, mode, loss, law="stock"):
+def run(build, out, mode, loss, law="stock", seed=42):
     trial = None if law == "stock" else PositionTrial(law)
     require(not trial or (mode == "reference" and not loss), "Use reference sensors on the calm comparison")
     build = build.resolve()
     require((build / "bin/px4").is_file() and (build / "etc").is_dir(), "Expected PX4 SITL build directory")
     out.mkdir(exist_ok=False, parents=True)
-    data = model(dict(ground=dict(friction=.65, restitution=.05), obstacles=[]), [0., 0., .02], mode, 42)
+    # `receiver` is shadowed by every building, so it starts on open ground.
+    start = [-150., 100., .02] if mode == "receiver" else [0., 0., .02]
+    data = model(dict(ground=dict(friction=.65, restitution=.05), obstacles=[]), start, mode, seed)
     if loss:
         data["gnssOutageMs"] = [22000, 25000, 43000]
     path = out.resolve() / "model.json"
@@ -105,15 +107,16 @@ def run(build, out, mode, loss, law="stock"):
                 wire.close()
                 for file in Path(temp).glob("log/*/*.ulg"):
                     file.rename(out / "flight.ulg")
-    (out / "run.json").write_text(json.dumps(dict(epoch=epoch, mode=mode, loss=loss, law=law), indent=2)+"\n")
+    (out / "run.json").write_text(json.dumps(dict(epoch=epoch, mode=mode, loss=loss, law=law, seed=seed), indent=2)+"\n")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--px4", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--mode", choices=["calibrated", "ideal", "reference"], default="reference")
+    parser.add_argument("--mode", choices=["calibrated", "ideal", "reference", "receiver"], default="reference")
     parser.add_argument("--loss", action="store_true")
     parser.add_argument("--law", choices=["stock", "pid", "smc", "stsmc"], default="stock")
+    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
-    run(args.px4, args.out, args.mode, args.loss, args.law)
+    run(args.px4, args.out, args.mode, args.loss, args.law, args.seed)

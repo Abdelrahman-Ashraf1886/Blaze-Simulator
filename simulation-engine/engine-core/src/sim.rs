@@ -246,8 +246,7 @@ impl Simulation {
         self.env.as_ref()?.airflow
     }
 
-    /// Available in a world with local airflow enabled. Excludes all vehicle
-    /// parts, including detached debris. Terrain queries remain independent.
+    /// Opt-in rotor aerodynamics of this world, if any.
     pub fn rotor_aero(&self) -> Option<crate::rotor_aero::RotorAero> {
         self.env.as_ref()?.rotor_aero
     }
@@ -258,6 +257,8 @@ impl Simulation {
         self.env.as_ref()?.ceiling(&self.world, hub, radius_m, range_m)
     }
 
+    /// Available in a world with local airflow enabled. Excludes all vehicle
+    /// parts, including detached debris. Terrain queries remain independent.
     pub fn rotor_footprint(&self, hub: Vector, radius_m: f64) -> Option<crate::environment::RotorFootprint> {
         if !hub.is_finite() || !radius_m.is_finite() || radius_m <= 0.0 { return None; }
         self.env.as_ref()?.footprint(&self.world, hub, radius_m)

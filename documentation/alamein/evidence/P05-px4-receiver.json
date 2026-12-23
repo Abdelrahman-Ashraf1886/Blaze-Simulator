@@ -1,0 +1,77 @@
+{
+  "calibrated:42": {
+    "refusals": [
+      "Preflight: GPS Horizontal Pos Drift too high",
+      "Preflight: GPS Vertical Pos Drift too high"
+    ],
+    "armed": false,
+    "stopped": "Estimator or commander did not become ready",
+    "passed": false
+  },
+  "receiver:42": {
+    "refusals": [],
+    "armed": true,
+    "stopped": null,
+    "epochS": 14.032,
+    "ownEstimateHoldRmseM": [
+      0.1417,
+      0.1962,
+      0.1081,
+      0.1031,
+      0.169
+    ],
+    "ownEstimateRouteRmseM": 0.1758,
+    "trueRouteRmseM": 0.9288,
+    "peakTrueWanderPerAxisM": 1.1719,
+    "wanderLimitM": 1.9527,
+    "failsafe": false,
+    "filterFaults": false,
+    "landedDisarmed": true,
+    "climbedM": 3.176,
+    "passed": true
+  },
+  "receiver:7": {
+    "refusals": [],
+    "armed": true,
+    "stopped": null,
+    "epochS": 14.008000000000001,
+    "ownEstimateHoldRmseM": [
+      0.1084,
+      0.1205,
+      0.1771,
+      0.1775,
+      0.1535
+    ],
+    "ownEstimateRouteRmseM": 0.1613,
+    "trueRouteRmseM": 1.103,
+    "peakTrueWanderPerAxisM": 0.7482,
+    "wanderLimitM": 1.9527,
+    "failsafe": false,
+    "filterFaults": false,
+    "landedDisarmed": true,
+    "climbedM": 4.599,
+    "passed": true
+  },
+  "receiver:1234": {
+    "refusals": [],
+    "armed": true,
+    "stopped": null,
+    "epochS": 14.032,
+    "ownEstimateHoldRmseM": [
+      0.1865,
+      0.1426,
+      0.1944,
+      0.222,
+      0.1462
+    ],
+    "ownEstimateRouteRmseM": 0.2326,
+    "trueRouteRmseM": 1.8703,
+    "peakTrueWanderPerAxisM": 2.3694,
+    "wanderLimitM": 1.9527,
+    "failsafe": false,
+    "filterFaults": false,
+    "landedDisarmed": true,
+    "climbedM": 4.128,
+    "passed": false
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "live": {
+    "messages": {
+      "tf": 11,
+      "clock": 2500,
+      "imu": 2500,
+      "mag": 500,
+      "pressure": 250,
+      "range": 249,
+      "points": 100,
+      "fix": 99,
+      "velocity": 79
+    },
+    "lostFixMs": [
+      5000,
+      6900
+    ],
+    "clockMessages": 2500,
+    "staticFrames": [
+      "baro_link",
+      "gnss_link",
+      "imu_link",
+      "lidar_link",
+      "mag_link",
+      "range_link"
+    ]
+  },
+  "secondSession": {
+    "messages": {
+      "tf": 11,
+      "clock": 2500,
+      "imu": 2500,
+      "mag": 500,
+      "pressure": 250,
+      "range": 249,
+      "points": 100,
+      "fix": 99,
+      "velocity": 79
+    },
+    "lostFixMs": [
+      5000,
+      6900
+    ],
+    "clockMessages": 2500,
+    "staticFrames": [
+      "baro_link",
+      "gnss_link",
+      "imu_link",
+      "lidar_link",
+      "mag_link",
+      "range_link"
+    ]
+  },
+  "defaultBestEffort": {
+    "lossPercent": {
+      "imu": 0.0,
+      "mag": 0.0,
+      "pressure": 0.0,
+      "range": 0.0,
+      "fix": 0.0,
+      "velocity": 0.0,
+      "points": 0.0
+    }
+  },
+  "bagReplay": {
+    "messages": {
+      "tf": 11,
+      "clock": 2500,
+      "imu": 2500,
+      "mag": 500,
+      "pressure": 250,
+      "range": 249,
+      "points": 100,
+      "fix": 99,
+      "velocity": 79
+    },
+    "lostFixMs": [
+      5000,
+      6900
+    ],
+    "clockMessages": 2500,
+    "staticFrames": [
+      "baro_link",
+      "gnss_link",
+      "imu_link",
+      "lidar_link",
+      "mag_link",
+      "range_link"
+    ],
+    "identicalToLive": true
+  }
+}

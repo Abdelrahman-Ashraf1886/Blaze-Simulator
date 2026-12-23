@@ -1,0 +1,45 @@
+{
+  "seconds": 300,
+  "seed": 42,
+  "synthetic": true,
+  "calibrated": {
+    "samples": 3000,
+    "rms_axis_m": 1.705,
+    "median_radial_m": 2.004,
+    "step_rms_axis_m": 2.4431,
+    "autocorrelation": {
+      "0.1": -0.026,
+      "1.0": 0.004,
+      "10.0": 0.008,
+      "30.0": -0.0,
+      "60.0": 0.016
+    },
+    "allan_east_m": {
+      "0.1": 1.6885,
+      "1.0": 0.5382,
+      "10.0": 0.1434,
+      "30.0": 0.0695
+    },
+    "velocity_rms_axis_mps": 0.081
+  },
+  "receiver": {
+    "samples": 3000,
+    "rms_axis_m": 1.004,
+    "median_radial_m": 1.415,
+    "step_rms_axis_m": 0.0359,
+    "autocorrelation": {
+      "0.1": 0.999,
+      "1.0": 0.999,
+      "10.0": 0.985,
+      "30.0": 0.967,
+      "60.0": 0.906
+    },
+    "allan_east_m": {
+      "0.1": 0.0254,
+      "1.0": 0.041,
+      "10.0": 0.148,
+      "30.0": 0.23
+    },
+    "velocity_rms_axis_mps": 0.081
+  }
+}

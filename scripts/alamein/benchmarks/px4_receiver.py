@@ -1,7 +1,8 @@
 """Stock PX4 v1.16.0 preflight and square route on the P05 GNSS models. Software only.
 
 `calibrated` jumps by metres from fix to fix. `receiver` has the same CEP with the slow
-error of a real single-frequency unit. PX4 parameters and checks stay at their defaults.
+error of a real single-frequency unit. `receiver` flies with every PX4 GNSS check at its stock
+value. `calibrated` is refused even with the 0.5 s check window of the older P06 runs.
 """
 import argparse
 import csv
@@ -35,17 +36,11 @@ def fly(px4, folder, mode, seed):
 def score(folder, stopped):
     log = (folder / "px4.log").read_text(errors="replace")
     text = re.sub(r"\x1b\[[0-9;]*m", "", log)
-    refusals = sorted(set(re.findall(r"Preflight Fail: [^\n\r]+", text)))
+    refusals = sorted(set(re.findall(r"Preflight: [^\n\r]+", text)))
     report = dict(refusals=refusals, armed="Armed by" in text, stopped=stopped)
     ulg = folder / "flight.ulg"
     if ulg.exists():
         data = ULog(str(ulg))
-        checks = [d.data for d in data.data_list if d.name == "estimator_gps_status"]
-        if checks:
-            rate = checks[0]["position_drift_rate_horizontal_m_s"]
-            report["stationaryHorizontalDriftMps"] = dict(
-                median=round(float(np.median(rate[rate > 0])), 4) if np.any(rate > 0) else None,
-                p95=round(float(np.percentile(rate[rate > 0], 95)), 4) if np.any(rate > 0) else None, limit=.1)
     if stopped or not (folder / "run.json").exists():
         return report | dict(passed=False), None
     epoch = json.loads((folder / "run.json").read_text())["epoch"]

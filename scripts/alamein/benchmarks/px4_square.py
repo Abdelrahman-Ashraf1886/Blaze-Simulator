@@ -47,6 +47,9 @@ def run(build, out, mode, loss, law="stock", seed=42):
     path = out.resolve() / "model.json"
     path.write_text(json.dumps(data, indent=2) + "\n")
     program = (SOURCE / "px4_square/start.pxh").read_text()
+    if mode == "receiver":
+        # Keep PX4's stock 10 s of good GNSS checks. The other modes shorten it to 0.5 s.
+        program = program.replace("param set EKF2_REQ_GPS_H 0.5\n", "")
     with (out / "blaze.log").open("wb") as errors, (out / "truth.ndjson").open("wb") as trace, \
             (out / "px4.log").open("wb") as log, tempfile.TemporaryDirectory(dir=out) as temp, \
             process([BINARY, "--autopilot", "px4-sitl", "127.0.0.1:4560", path, "--emit-trace", "--pace-px4"],

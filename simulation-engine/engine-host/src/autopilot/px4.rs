@@ -154,7 +154,7 @@ impl<W: Write> SimulatorLink<W> {
     ) -> Result<()> {
         let time_usec = sample.state.steps * 1000;
         let [north, east, down] = sample.position;
-        let altitude = home.altitude_m - down;
+        let altitude = home.origin_amsl_m() - down;
         let latitude = home.latitude_deg + (north / 6_378_137.0).to_degrees();
         let longitude = (home.longitude_deg
             + (east / (6_378_137.0 * home.latitude_deg.to_radians().cos())).to_degrees()

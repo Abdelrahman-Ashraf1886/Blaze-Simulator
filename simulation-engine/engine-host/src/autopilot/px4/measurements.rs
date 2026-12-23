@@ -144,6 +144,8 @@ mod tests {
             latitude_deg: 30.,
             longitude_deg: 29.,
             altitude_m: 10.,
+            local_zero_up_m: 0.,
+            geoid_undulation_m: None,
         };
         let fix = Fix {
             position_enu_m: [0., 0., 3.],
@@ -247,6 +249,100 @@ mod tests {
             (exit.fix_type, exit.satellites_visible, exit.time_usec),
             (3, 5, 300000)
         );
+    }
+
+    // A01.2. Hand arithmetic only: antenna AMSL = home AMSL - local zero +
+    // body-origin world Z + the gnss.json mount height. Ellipsoid = AMSL + N.
+    #[test]
+    fn a01_2_datum_and_antenna_height_reach_mavlink_and_the_sidecar_mirror() {
+        let profile: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../engine-core/profiles/p05/gnss.json"
+        ))
+        .unwrap();
+        let mount_z = profile["mount"]["position_m"][2].as_f64().unwrap();
+        assert_eq!(mount_z, 0.08);
+        let fly = |home: serde_json::Value| {
+            let mut model = demo_model().unwrap();
+            model.twin_world_id = Some(TwinWorldId::Alamein);
+            model.sensor_suite = Some(Config { mode: Mode::Ideal, seed: 1 });
+            model.flight_start["startPositionM"] = serde_json::json!([0.0, 0.0, 5.0]);
+            model.home = serde_json::from_value(home).unwrap();
+            let mut plant = Plant::new(model).unwrap();
+            plant.advance(&[0.; 4], 100).unwrap();
+            let mut link = SimulatorLink { writer: Vec::new(), sequence: 0 };
+            link.send_measurements(&plant.events, &plant.home).unwrap();
+            let mut reader = PeekReader::new(Cursor::new(link.writer));
+            let (mut alt_mm, mut pressure_alt) = (None, None);
+            while let Ok((_, message)) = mavlink::read_v2_msg::<MavMessage, _>(&mut reader) {
+                match message {
+                    MavMessage::HIL_GPS(g) => alt_mm = Some(g.alt),
+                    MavMessage::HIL_SENSOR(s) if s.fields_updated.bits() & 0x1000 != 0 => {
+                        pressure_alt = Some(f64::from(s.pressure_alt));
+                    }
+                    _ => {}
+                }
+            }
+            let mut out = Vec::new();
+            plant.write_measurements(&mut out, 100).unwrap();
+            let row = std::str::from_utf8(&out)
+                .unwrap()
+                .lines()
+                .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
+                .find(|r| r["event"]["sensor"] == "gnss")
+                .unwrap();
+            let com_up = plant.sim.state().com_m[2];
+            (alt_mm.unwrap(), pressure_alt.unwrap(), row, com_up, plant.sim.state_hash())
+        };
+        let base = serde_json::json!({"latitudeDeg": 30.828385, "longitudeDeg": 28.880146, "altitudeM": 100.0});
+        let mut datum = base.clone();
+        datum["localZeroUpM"] = serde_json::json!(2.0);
+        datum["geoidUndulationM"] = serde_json::json!(15.0);
+        let (alt0, baro0, row0, com0, hash0) = fly(base);
+        let (alt1, baro1, row1, com1, hash1) = fly(datum);
+        // The datum is a label on heights. The physics is untouched.
+        assert_eq!((com0, hash0), (com1, hash1));
+        // The demo quad has its CoM at the body origin, so antenna = CoM + mount.
+        let antenna_up = com0 + mount_z;
+        let expected = |zero: f64| 100.0 - zero + antenna_up;
+        assert!((f64::from(alt0) / 1000. - expected(0.0)).abs() < 0.001, "{alt0}");
+        assert!((f64::from(alt1) / 1000. - expected(2.0)).abs() < 0.001, "{alt1}");
+        assert!((f64::from(alt1) / 1000. - (100.0 - 2.0 + com1) - mount_z).abs() < 0.001);
+        // The barometer (mounted at its own height) shifts by the same local zero.
+        assert!((baro0 - baro1 - 2.0).abs() < 0.001, "{baro0} {baro1}");
+        assert!((row1["lla_deg_deg_amsl_m"][2].as_f64().unwrap() - expected(2.0)).abs() < 0.001);
+        assert_eq!(row1["geoid_undulation_m"], 15.0);
+        assert!(row0.get("geoid_undulation_m").is_none());
+    }
+
+    #[test]
+    fn a01_2_implausible_datum_is_refused_and_the_legacy_bridge_honours_the_local_zero() {
+        let home = |extra: serde_json::Value| {
+            let mut value = serde_json::json!({"latitudeDeg": 30., "longitudeDeg": 29., "altitudeM": 100.});
+            value.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+            value
+        };
+        for bad in [serde_json::json!({"geoidUndulationM": 500.}), serde_json::json!({"localZeroUpM": 1e6})] {
+            let mut model = demo_model().unwrap();
+            model.home = serde_json::from_value(home(bad)).unwrap();
+            assert!(Plant::new(model).is_err());
+        }
+        let mut model = demo_model().unwrap();
+        model.home = serde_json::from_value(home(serde_json::json!({"localZeroUpM": 3.}))).unwrap();
+        let mut plant = Plant::new(model).unwrap();
+        // 100 steps: the legacy bridge sends HIL_GPS at 10 Hz.
+        let sample = plant.advance(&[0.; 4], 100).unwrap();
+        let mut link = SimulatorLink { writer: Vec::new(), sequence: 0 };
+        link.send_sensors(sample, &plant.home, plant.sensors, 100, 1).unwrap();
+        let mut reader = PeekReader::new(Cursor::new(link.writer));
+        let mut alt_mm = None;
+        while let Ok((_, message)) = mavlink::read_v2_msg::<MavMessage, _>(&mut reader) {
+            if let MavMessage::HIL_GPS(g) = message {
+                alt_mm = Some(g.alt);
+            }
+        }
+        // Legacy truth path reports the CoM, no antenna offset.
+        let expected = 100. - 3. + plant.sim.state().com_m[2];
+        assert!((f64::from(alt_mm.unwrap()) / 1000. - expected).abs() < 0.001);
     }
 
     #[test]

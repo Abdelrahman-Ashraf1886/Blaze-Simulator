@@ -1,14 +1,16 @@
 # New Alamein in Unreal Engine 5.6
 
-**22 December 2026 · P09, P11 and P13 work in progress.** The repository now has a Blender authoring script and an Unreal Editor level builder. The views below are Cycles renders. The level has not been cooked, profiled or captured in Unreal. Only the ground-floor Engineering route has detailed interior reference coverage.
+**23 December 2026 · P09, P11 and P13 work in progress.** The repository now has a Blender authoring script and an Unreal Editor level builder. The views below are Cycles renders. The level has not been cooked, profiled or captured in Unreal. Only the ground-floor Engineering route has detailed interior reference coverage.
 
 ![Blender views of the entrance, reception and aircraft hall](evidence/P11-engineering.jpg)
+
+The [surface checks](engineering-probes.md) cover selected Engineering features. The [seven photo comparisons](photo-check.md), [lighting passage](lighting-pass.md), [flight and pitch tests](campus-flight.md) and [survey audit](campus-survey.md) describe what can be measured offline. The [UE qualification procedure](ue-qualification.md) records the remaining Windows build and camera checks. Use the registered export for this revision. Older archives lack the required registration checksum.
 
 ## What changed since the last merge
 
 | Revision | What it established | What the new branch changes |
 | --- | --- | --- |
-| [c063df4](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/commit/c063df4) | P07 evidence, P08 board import and P09 collision registry | Preserve the 1,240 placements and their IDs. |
+| [c063df4](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/commit/c063df4) | P07 evidence, P08 board import and P09 collision registry | Keep the original 1,240 V8 entries for replay. Register the revised exhibit wing separately in current flight models. |
 | [98dfbba](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/commit/98dfbba) | Protocol 2 and collision digest | Require the expected level, campus capability and source marker for the authored view. Reject the old collision-only fallback. |
 | [47676a2](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/commit/47676a2) through [72a0533](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/commit/72a0533) | LiDAR, navigation, timed traffic and replay | Keep simulation ownership in the engine. Reuse the coach at its original pivot, sample it and two walkers at the accepted flight time. |
 | [d36e405](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/commit/d36e405) | Three.js exterior estimates for Flight and replay | Keep that view labelled as a lightweight preview. Add a dedicated UE art pipeline and two in-flight camera choices. |
@@ -51,12 +53,12 @@ Source images and video frames are references only. The generator creates new ge
 
 - Blender 4.3.2 exported **63 groups**, **459,440 triangles**, 35 finishes and 32 packed texture images. All 1,240 source rows were registered once. The source digest is pinned so a changed row or reordered file requires an explicit review.
 - Reloading the 63 FBXs and comparing transformed vertices to the authored mesh gave 0.031841 mm maximum discrepancy. This measures conversion only. The GLB had the same triangle count. The Blender project reopened with ten cameras and all textures packed.
-- The six line segments between the [seven stations](../../scripts/alamein/viewer/Engineering_route.csv) cleared the B1 triangle meshes at 1.40 m above the nominal floor. Sampling at intervals up to 5 cm found the nearest rendered surface 0.9675 m away. No flight dynamics, propeller sweep or sensor occlusion model is involved in that check.
+- The six line segments between the [seven stations](../../scripts/alamein/viewer/Engineering_route.csv) cleared the B1 triangle meshes at 1.40 m above the nominal floor. Sampling at intervals up to 5 cm found the nearest rendered surface 0.990 m away. No flight dynamics, propeller sweep or sensor occlusion model is involved in that check.
 - The desktop, portable C++ control tests, Python checks and FBX stage ran on Linux. No Unreal Engine installation was present. The Windows smoke test in [alamein-unreal.spec.ts](../../tests/e2e/alamein-unreal.spec.ts) requires a cooked viewer and `BLAZE_TEST_WINDOWS_ALAMEIN=1`.
 
 ## Before acceptance
 
 1. Build the Unreal modules, generate and cook the map, then run the Windows smoke test. Capture the seven views and depth at the same poses, including the lobby glass and both sides of the aircraft. Test refusal of an older viewer and a missing map.
-2. Register visual and contact surfaces at the stairs, doorway, galleries, furniture, aircraft, curbs and planting. Test lidar and camera agreement on the real GPU. The protocol marker identifies the source revision only.
+2. Extend the sampled surface checks to the stairs, galleries, furniture, full aircraft, curbs and planting. Investigate the faster approach over the exhibit wing. Test lidar and camera agreement on the real GPU. The protocol marker identifies the source revision only.
 3. Survey unobserved elevations, ground grades, roads and room connections. Add current aerial coverage and better material scans. Match dated construction progress before updating V8.
 4. Profile frame time, streaming, GPU memory and latency at flight speed on target hardware. Establish a cell streaming and LOD budget before calling the campus production-ready. The scene is an environment prototype.

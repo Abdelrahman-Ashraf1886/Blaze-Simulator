@@ -1,0 +1,122 @@
+{
+  "scope": "Estimated manual landmarks on original Cycles review frames. No calibrated or UE verdict.",
+  "portraitPixels": [
+    480,
+    640
+  ],
+  "targetPct": 3,
+  "views": {
+    "ENG1": {
+      "marks": 7,
+      "fixedMedianPct": 4.403,
+      "fixedWorstPct": 7.787,
+      "originalLensMm": 16.8,
+      "studyLensMm": 21.3569857,
+      "rightDownForwardRotvecRad": [
+        0.148433043,
+        0.014994859,
+        0.039559846
+      ],
+      "fitMedianPct": 2.426,
+      "heldOutMedianPct": 2.653,
+      "worstFixedLandmark": "front wheel centre",
+      "calibrated": false
+    },
+    "ENG2": {
+      "marks": 8,
+      "fixedMedianPct": 12.044,
+      "fixedWorstPct": 14.277,
+      "originalLensMm": 13.7,
+      "studyLensMm": 11.5153791,
+      "rightDownForwardRotvecRad": [
+        0.183694161,
+        0.174291709,
+        0.034116307
+      ],
+      "fitMedianPct": 2.671,
+      "heldOutMedianPct": 3.609,
+      "worstFixedLandmark": "top of fin",
+      "calibrated": false
+    },
+    "ENG3": {
+      "marks": 10,
+      "fixedMedianPct": 4.707,
+      "fixedWorstPct": 14.63,
+      "originalLensMm": 17.8,
+      "studyLensMm": 16.1734543,
+      "rightDownForwardRotvecRad": [
+        0.000360574,
+        -0.06960362,
+        0.019093182
+      ],
+      "fitMedianPct": 1.651,
+      "heldOutMedianPct": 2.628,
+      "worstFixedLandmark": "medallion centre",
+      "calibrated": false
+    },
+    "ENG4": {
+      "marks": 8,
+      "fixedMedianPct": 8.245,
+      "fixedWorstPct": 12.921,
+      "originalLensMm": 16.3,
+      "studyLensMm": 13.1172097,
+      "rightDownForwardRotvecRad": [
+        -0.19400336,
+        0.151933288,
+        0.074954101
+      ],
+      "fitMedianPct": 2.731,
+      "heldOutMedianPct": 3.947,
+      "worstFixedLandmark": "central blue column head",
+      "calibrated": false
+    },
+    "ENG5": {
+      "marks": 5,
+      "fixedMedianPct": 9.396,
+      "fixedWorstPct": 12.866,
+      "originalLensMm": 13.7,
+      "studyLensMm": 15.9839428,
+      "rightDownForwardRotvecRad": [
+        0.234616136,
+        0.119874599,
+        0.138748878
+      ],
+      "fitMedianPct": 0.566,
+      "heldOutMedianPct": 0.845,
+      "worstFixedLandmark": "fifth gallery near corner",
+      "calibrated": false
+    },
+    "ENG6": {
+      "marks": 10,
+      "fixedMedianPct": 4.261,
+      "fixedWorstPct": 10.978,
+      "originalLensMm": 22,
+      "studyLensMm": 22.3892923,
+      "rightDownForwardRotvecRad": [
+        0.007913303,
+        -0.069672947,
+        0.017990335
+      ],
+      "fitMedianPct": 1.738,
+      "heldOutMedianPct": 2.567,
+      "worstFixedLandmark": "right entrance pier foot",
+      "calibrated": false
+    },
+    "ENG7": {
+      "marks": 10,
+      "fixedMedianPct": 7.531,
+      "fixedWorstPct": 9.461,
+      "originalLensMm": 21.5,
+      "studyLensMm": 22.8995681,
+      "rightDownForwardRotvecRad": [
+        -0.103458732,
+        -0.081955485,
+        0.066488821
+      ],
+      "fitMedianPct": 0.9,
+      "heldOutMedianPct": 1.184,
+      "worstFixedLandmark": "right entrance pier foot",
+      "calibrated": false
+    }
+  }
+}

@@ -1,0 +1,59 @@
+view,landmark,photo_x,photo_y,render_x,render_y
+ENG7,left parapet,61,221,98,197
+ENG7,right parapet,210,161,227,130
+ENG7,tower crown,244,150,276,134
+ENG7,upper right window band,188,184,210,146
+ENG7,bottom right window band,159,422,207,372
+ENG7,bottom left window band,30,421,89,379
+ENG7,left entrance pier foot,58,474,103,424
+ENG7,right entrance pier foot,138,477,193,425
+ENG7,side wing roof tip,342,211,343,153
+ENG7,tower foot,229,479,277,439
+ENG6,left parapet,73,174,96,178
+ENG6,right parapet,288,97,312,121
+ENG6,tower crown,326,90,346,142
+ENG6,upper right window band,257,124,289,136
+ENG6,upper left window band,87,183,111,183
+ENG6,bottom right window band,241,427,305,420
+ENG6,bottom left window band,40,433,70,428
+ENG6,left entrance pier foot,60,500,94,500
+ENG6,right entrance pier foot,195,512,282,500
+ENG6,door threshold centre,166,493,207,499
+ENG3,reception top left,244,338,280,346
+ENG3,reception top right,387,339,424,346
+ENG3,reception foot left,244,383,280,379
+ENG3,reception foot right,387,386,424,379
+ENG3,slate panel top left,277,338,324,350
+ENG3,slate panel lower right,350,374,395,372
+ENG3,medallion centre,123,319,240,322
+ENG3,wood wall top left,98,285,102,279
+ENG3,wood wall top right,398,284,355,287
+ENG3,wood wall bottom left,97,372,101,377
+ENG5,first gallery near corner,309,409,291,457
+ENG5,second gallery near corner,320,326,280,372
+ENG5,third gallery near corner,321,261,272,318
+ENG5,fourth gallery near corner,320,213,266,284
+ENG5,fifth gallery near corner,316,171,261,258
+ENG4,central blue column head,306,315,284,214
+ENG4,central blue column foot,306,419,284,374
+ENG4,right edge of left display,147,399,175,375
+ENG4,kart rear wheel centre,112,420,50,398
+ENG4,kart near front wheel centre,186,431,124,408
+ENG4,kart nose,207,426,166,395
+ENG4,aircraft tail tip,324,357,235,317
+ENG4,aircraft near main wheel,384,393,319,342
+ENG1,propeller hub,151,453,202,479
+ENG1,front wheel centre,165,501,224,521
+ENG1,right wheel centre,335,477,316,495
+ENG1,canopy crown,275,395,255,424
+ENG1,base of glass wall pier,332,423,313,468
+ENG1,right wing joins fuselage,289,441,280,470
+ENG1,first visible right ring light,218,302,216,336
+ENG2,top of fin,148,387,74,474
+ENG2,tailplane left tip,143,423,64,504
+ENG2,canopy crown,288,421,231,485
+ENG2,propeller hub,353,445,373,527
+ENG2,front wheel centre,336,484,336,568
+ENG2,mural lower corner,248,379,205,454
+ENG2,lowest balcony left edge,292,385,201,446
+ENG2,next balcony left edge,292,328,205,389

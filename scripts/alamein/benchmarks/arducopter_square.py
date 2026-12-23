@@ -4,6 +4,7 @@ from contextlib import ExitStack
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import signal
 import socket
@@ -18,7 +19,10 @@ from arducopter_link import ARGS, BINARY, HOME, SIM, prepare
 from phase6 import owned, process, require
 from px4_square import reference
 
-FIRMWARE = "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e"
+PINNED = "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e"
+# A source build of the same commit has another hash. Name it on purpose in BLAZE_COPTER_SHA256: every
+# report then carries that hash instead of the pinned one.
+FIRMWARE = os.environ.get("BLAZE_COPTER_SHA256", PINNED)
 EPOCH = 50.
 CASES = ("square", "gps", "compass", "external", "disconnect", "restart")
 # Keep the separate electrical fault and disarmed warmup out of the six acceptance cases.
@@ -179,11 +183,19 @@ def drive(link, child, engine, case):
     return dict(events=events, changes=changes, requestedLand="land" in sent)
 
 
-def flight(exe, folder, case, *, zero_gyro_drift=False, gyro_fit=None, speedup=6):
+def flight(exe, folder, case, *, zero_gyro_drift=False, gyro_fit=None, speedup=6, start=None, sitl=None):
+    """`start` adds flight-start fields such as wind. `sitl` adds simulator parameters."""
     require(not zero_gyro_drift or case == "gps", "The zero-drift control is GPS-only")
     folder.mkdir(parents=True, exist_ok=False)
     external = case == "external"
     path = profile(folder, external, case == LOW_PACK)
+    if start:
+        data = json.loads(path.read_text())
+        data["flightStart"].update(start)
+        path.write_text(json.dumps(data, indent=2) + "\n")
+    if sitl:
+        with (folder / "defaults.parm").open("a") as parm:
+            parm.write("".join(f"{name},{value}\n" for name, value in sitl.items()))
     if gyro_fit is not None:
         require(case in ("gps", "square") and not zero_gyro_drift, "Unexpected gyro fit case")
         with (folder / "defaults.parm").open("a") as parm:

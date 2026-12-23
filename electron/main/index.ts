@@ -812,9 +812,9 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     if (result.ok) localUnreal.publish(result.data.diagnostic)
     return result
   })
-  handle(Channels.engineFlightEnd, () => {
-    localUnreal.flightEnded()
-    return flightEnd(engine!, recorder)
+  handle(Channels.engineFlightEnd, (_event, payload) => {
+    if (payload === undefined || payload === engine!.sessionId) localUnreal.flightEnded()
+    return flightEnd(engine!, recorder, payload)
   })
   handle(Channels.engineScenarioRun, (_event, payload) => scenarioRun(engine!, payload, recorder))
   handle(Channels.engineStepTest, (_event, payload) => stepTest(engine!, payload, recorder))

@@ -308,7 +308,7 @@ export type EngineCommand =
   | ({ type: 'flight.session.start' } & FlightSessionStartParams)
   | ({ type: 'flight.session.step' } & FlightSessionStepParams)
   | { type: 'flight.session.log' }
-  | { type: 'flight.session.end' }
+  | { type: 'flight.session.end'; sessionId?: number }
   | ({ type: 'scenario.run' } & ScenarioRunParams)
   | ({ type: 'stepTest.run' } & StepTestRunParams)
 
@@ -481,7 +481,11 @@ const telemetryColumnsMatch = ({ channels, samples }: {
   ? samples === undefined
   : samples !== undefined && samples.rows.every((row) => row.length === channels.length)
 
+/** Which flight a request belongs to. EngineSupervisor assigns it on start; the engine refuses other ids (STALE_SESSION). */
+const sessionId = z.int().nonnegative().optional()
+
 export const FlightSessionStartParamsSchema = z.strictObject({
+  sessionId,
   environment: EnvironmentSchema,
   ...flightEnvironmentShape,
   damage: damageConfigSchema.nullable().optional(),
@@ -529,6 +533,7 @@ export const FlightSessionSetpointSchema = z.strictObject({
   })
 export type FlightSessionSetpoint = z.infer<typeof FlightSessionSetpointSchema>
 export const FlightSessionStepParamsSchema = z.strictObject({
+  sessionId,
   steps: num.int().min(1).max(MAX_SESSION_STEPS),
   setpoint: FlightSessionSetpointSchema,
 })

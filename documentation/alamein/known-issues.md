@@ -18,7 +18,7 @@ Register for `A00.4`, checked on 23 December 2026, Linux x86-64. **open** needs 
 | KI-12 | P05 instruments and the vertical datum are not validated inside PX4, ArduPilot or a live ROS 2 graph | [Sensors](sensors.md) · [Frames](frames-and-time.md). ROS 2 absent on this machine | open | P05, P01 |
 | KI-13 | Physical HITL and active native control are unqualified | [Firmware support](firmware-support.md). Needs boards | open | P06 |
 | KI-14 | Only 3 of 13 held-out flights pass both speed-to-force limits. No same-board or same-airframe data | Recorded: [sim-to-real](sim-to-real.md) | open | P08 |
-| KI-15 | No running component sends `sessionId`, owns a sensor cursor or schedules captures on the integer clock | [Frames and time](frames-and-time.md) | open | P01, P10 |
+| KI-15 | No running component owns a sensor cursor or schedules captures on the integer clock (the desktop now sends `sessionId`; external clients do not) | [Frames and time](frames-and-time.md) | open | P01, P10 |
 | KI-16 | Site elevation is unsurveyed. Home stays at a 0 m AMSL placeholder | [Vertical datum](frames-and-time.md#vertical-datum) | open | P01, P13 |
 | KI-17 | External autopilot paths deliver sensors once per batch (4 or 10 ms). Without `sensorSuite` the accelerometer is the batch mean | `Plant::advance`. [Step order](frames-and-time.md#step-order-as-executed) | limit | P05, P06 |
 | KI-18 | The Vitest notices suite has a recorded Linux package mismatch (`unescaper`) | Recorded in PROGRESS. Re-run is inconclusive here: `npm ls` rejects the shared `node_modules`, so 1 of 7 fails for that reason | open, unverified | P00 |

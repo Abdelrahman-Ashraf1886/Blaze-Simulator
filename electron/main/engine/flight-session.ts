@@ -41,12 +41,14 @@ export const flightStartSchema = FlightSessionStartParamsSchema.extend({
 
 export interface EngineForFlight {
   loadVehicle(vehicle: VehicleDefinition, extra: { propulsion?: PropulsionDefinition; aero?: BodyDrag }, capture?: CaptureRequestLine): Promise<VehicleLoadResult>
-  startFlightSession(params: FlightSessionStartParams, capture?: CaptureRequestLine): Promise<FlightSessionStartResult>
+  startFlightSession(params: FlightSessionStartParams, capture?: CaptureRequestLine): Promise<FlightSessionStartResult & { sessionId?: number }>
   stepFlightSession(params: FlightSessionStepParams, capture?: CaptureRequestLine): Promise<FlightSessionStepResult>
-  endFlightSession(): Promise<FlightSessionEndResult>
+  endFlightSession(sessionId?: number): Promise<FlightSessionEndResult>
 }
 
 const issues = (e: z.ZodError) => e.issues.map((i) => `${i.path.join('.') || 'input'}: ${i.message}`).join('; ')
+/** A late request of a replaced flight: the engine refused it, and the current flight is unaffected. */
+const stale = (message: string) => message.startsWith('STALE_SESSION:')
 const invalid = (message: string): { ok: false; error: { code: 'VALIDATION'; message: string } } => ({ ok: false, error: { code: 'VALIDATION', message } })
 
 export async function flightStart(engine: EngineForFlight, payload: unknown, recorder?: SessionRecorder): Promise<IpcResult<FlightStartResult>> {
@@ -98,23 +100,26 @@ export async function flightStep(engine: EngineForFlight, payload: unknown, reco
     return { ok: true, data: run.reply(data) }
   } catch (e) {
     const message = (e as Error).message
-    void run?.finish('failed', message, message)
+    if (!stale(message)) void run?.finish('failed', message, message)
     return invalid(message)
   }
 }
 
-export async function flightEnd(engine: EngineForFlight, recorder?: SessionRecorder): Promise<IpcResult<FlightEndResult>> {
-  const run = recorder?.flight
+export async function flightEnd(engine: EngineForFlight, recorder?: SessionRecorder, payload?: unknown): Promise<IpcResult<FlightEndResult>> {
+  const sessionId = FlightSessionStepParamsSchema.shape.sessionId.safeParse(payload)
+  if (!sessionId.success) return invalid(issues(sessionId.error))
+  let run = recorder?.flight
   try {
-    const data = await engine.endFlightSession()
+    const data = await engine.endFlightSession(sessionId.data)
     if (!run) return { ok: true, data }
     await run.finish('completed', 'stopped')
     return { ok: true, data: run.reply(data, true) }
   } catch (e) {
     const message = (e as Error).message
+    if (stale(message)) run = undefined
     void run?.finish('failed', message, message)
     return invalid(message)
   } finally {
-    if (recorder?.flight === run && recorder) recorder.flight = undefined
+    if (run && recorder?.flight === run) recorder.flight = undefined
   }
 }

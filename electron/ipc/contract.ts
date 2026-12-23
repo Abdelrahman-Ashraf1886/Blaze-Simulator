@@ -759,7 +759,7 @@ export interface FlightStartInput {
   controller?: FlightSessionStartParams['controller']
   damage?: DamageConfig | null
 }
-export type FlightStartResult = FlightSessionStartResult & RecordingProgress
+export type FlightStartResult = FlightSessionStartResult & RecordingProgress & { sessionId?: number }
 export type FlightStepInput = FlightSessionStepParams & { live?: true }
 export type FlightStepResult = Omit<FlightSessionStepResult, 'contacts'> & RecordingProgress & {
   contacts: ContactEvent[]
@@ -1084,7 +1084,8 @@ export interface DesktopApi {
     dropTest(input: DropTestInput): Promise<IpcResult<DropTestResult>>
     flightStart(input: FlightStartInput): Promise<IpcResult<FlightStartResult>>
     flightStep(input: FlightStepInput): Promise<IpcResult<FlightStepResult>>
-    flightEnd(): Promise<IpcResult<FlightEndResult>>
+    /** `sessionId` from the start result: a newer flight is then left alone. */
+    flightEnd(sessionId?: number): Promise<IpcResult<FlightEndResult>>
     scenarioRun(input: ScenarioRunInput): Promise<IpcResult<ScenarioRunOutput>>
     stepTest(input: StepTestInput): Promise<IpcResult<StepTestOutput>>
   }

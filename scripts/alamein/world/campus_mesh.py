@@ -12,7 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "src/domain/alamein-colliders.json"
 IDS = ROOT / "src/domain/alamein-entity-ids.json"
-REVISION = "86f8e44877dce6b95539d81c4654383f62e06be6"
+REGISTRATION = ROOT / "src/domain/alamein-registration.json"
+WING = json.loads(REGISTRATION.read_text())
+REVISION = WING["revision"]
 ANGLE = 1.029744259
 ORIGIN = (425.59231, 107.27964, 0.0)
 
@@ -89,7 +91,18 @@ def load_revision():
         or digest(IDS) != "166b30f6ac6f2dac56b3b66f7f6974c68044e76cbd524ba98d2009ee6ffb161b"
     ):
         raise ValueError("Review Alamein geometry and update protocol digest before rebuilding")
-    return json.loads(SOURCE.read_text()), json.loads(IDS.read_text())
+    rows, ids = json.loads(SOURCE.read_text()), json.loads(IDS.read_text())
+    index = WING["row"]
+    if rows[index]["id"] != WING["name"] or ids[index] != WING["baseEntityId"]:
+        raise ValueError("Wrong exhibit registration")
+    rows[index].update(center=WING["center"], size=WING["size"])
+    ids[index] = WING["entityId"]
+    return rows, ids
+
+
+def geometry_hash():
+    rows, _ = load_revision()
+    return hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def pose(point, origin=ORIGIN, yaw=ANGLE):

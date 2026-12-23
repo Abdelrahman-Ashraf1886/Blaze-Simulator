@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 from campus import create
-from campus_mesh import RECIPES, ANGLE, IDS, PALETTE, REVISION, ROOT, SOURCE, digest, pose
+from campus_mesh import RECIPES, ANGLE, IDS, PALETTE, REVISION, ROOT, SOURCE, digest, pose, REGISTRATION
 
 DEFAULT = ROOT / "unreal-renderer/Intermediate/Alamein"
 
@@ -35,6 +35,7 @@ def check(out=DEFAULT):
         data["schema"] != "blaze.campus/1"
         or data["digest"] != REVISION
         or data["source"] != digest(SOURCE)
+        or data.get("registration") != digest(REGISTRATION)
         or data["ids"] != digest(IDS)
     ):
         raise ValueError("Wrong campus revision")

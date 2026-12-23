@@ -79,5 +79,10 @@ it('binds the cooked Alamein revision to desktop collision geometry', async () =
   const { colliderDigest } = await import('../../electron/main/renderer-control')
   const result = simEnvironment(TWIN_WORLDS.alamein.environment)
   if (!result.ok) throw new Error('Alamein export incomplete')
-  expect(colliderDigest(result.environment.obstacles)).toBe('86f8e44877dce6b95539d81c4654383f62e06be6')
+  const { default: wing } = await import('../../src/domain/alamein-registration.json')
+  expect(colliderDigest(result.environment.obstacles)).toBe(wing.revision)
+  const { contactLabel } = await import('../../src/domain/contact-label')
+  for (const id of [wing.baseEntityId, wing.entityId]) {
+    expect(contactLabel(`obstacle:${id}`)).toBe(`obstacle:${wing.name}`)
+  }
 })

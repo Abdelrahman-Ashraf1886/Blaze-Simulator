@@ -53,12 +53,12 @@ def shell(scene):
     front = scene.part("B1_CurtainWall")
     facade(front.at(0, -4.3), 14.5, 5)
     facade(front.at(15.97, 18.65, 0, math.pi / 2), 22.1, 8)
-    for x in (-2.96, -1.01, 1.01, 2.96):
-        front.box("frame", x, -0.135, 2.62, 0.085, 0.085, 3.65)
+    for x in (-2.96, -1.0325, 1.0325, 2.96):
+        front.box("frame", x, -0.091, 2.62, 0.085, 0.085, 3.65)
     front.box("frame", 0, -0.135, 3.4, 6, 0.10, 0.11)
     front.box("clear", 0, -0.12, 3.93, 2, 0.04, 0.94)
-    for x in (-0.99, 0.99):
-        front.box("steel", x, -0.19, 1.9, 0.032, 0.04, 0.66)
+    for x in (-1.033, 1.033):
+        front.box("steel", x, -0.139, 1.9, 0.032, 0.026, 0.66)
     for x in (-4.2, 0, 4.2):
         front.post("lamp", x, -2, 4.634, 0.115, 0.024)
     for x in (-6.8, 6.8):

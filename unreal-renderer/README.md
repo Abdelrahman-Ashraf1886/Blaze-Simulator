@@ -20,7 +20,7 @@ The app checks that the viewer loaded the same collision model before it sends p
 
 For a recorded build, import, cook, reconnection, wrong-model rejection and two-camera check, follow the [Windows qualification procedure](../documentation/alamein/ue-qualification.md). It uses a fresh Development archive and refuses to count a skipped Playwright run as evidence. The individual build steps follow.
 
-The level is generated from source. Build the UE 5.6 project's Editor target first. The Python Script and Editor Scripting Utilities plugins are enabled only for the editor. With Blender on PATH, run the following in PowerShell at the repository root.
+Regenerate the stage or use the registered export containing the updated wing and doorway. Older exports lack the registration checksum. The level is generated from source. Build the UE 5.6 project's Editor target first. The Python Script and Editor Scripting Utilities plugins are enabled only for the editor. With Blender on PATH, run the following in PowerShell at the repository root.
 
 ```powershell
 $project = (Resolve-Path '.\unreal-renderer\BlazeUnreal.uproject').Path

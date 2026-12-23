@@ -1,0 +1,352 @@
+{
+  "schema": "blaze.alamein.engineering-probes/1",
+  "scope": "Blender FBX versus desktop sidecar",
+  "unrealChecked": false,
+  "surveyChecked": false,
+  "toleranceM": 0.02,
+  "geometrySHA256": "f147a6bb318b4cbcbd6fc647f0074e295ff28fb604874abf564713ae7ebc8066",
+  "stageSHA256": "3ee010b406cec83785b299fcee2caa41259dfe63a02165b853beef8b7eac51f5",
+  "groups": 21,
+  "rays": {
+    "doorCentre": {
+      "originM": [
+        0,
+        -1.3,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 3.0,
+      "expectedRow": null,
+      "physicalM": null,
+      "visualM": null,
+      "mesh": null,
+      "errorM": null,
+      "status": "open"
+    },
+    "leftGlass": {
+      "originM": [
+        -1.99,
+        -1.3,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 2.0,
+      "expectedRow": 329,
+      "physicalM": 1.17518,
+      "visualM": 1.17518,
+      "mesh": "B1_Entrance",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "rightGlass": {
+      "originM": [
+        1.99,
+        -1.3,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 2.0,
+      "expectedRow": 334,
+      "physicalM": 1.17518,
+      "visualM": 1.17518,
+      "mesh": "B1_Entrance",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "frame": {
+      "originM": [
+        1.03,
+        -1.3,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 2.0,
+      "expectedRow": 334,
+      "physicalM": 1.17518,
+      "visualM": 1.122671,
+      "mesh": "B1_CurtainWall",
+      "errorM": 0.052509,
+      "status": "outside"
+    },
+    "doorLeft": {
+      "originM": [
+        0,
+        -0.093,
+        2.19
+      ],
+      "azimuthDeg": 240,
+      "lengthM": 1.5,
+      "expectedRow": 329,
+      "physicalM": 0.990146,
+      "visualM": 0.967648,
+      "mesh": "B1_CurtainWall",
+      "errorM": 0.022498,
+      "status": "outside"
+    },
+    "doorRight": {
+      "originM": [
+        0,
+        -0.127,
+        2.19
+      ],
+      "azimuthDeg": 60,
+      "lengthM": 1.5,
+      "expectedRow": 334,
+      "physicalM": 0.990156,
+      "visualM": 0.967647,
+      "mesh": "B1_CurtainWall",
+      "errorM": 0.022509,
+      "status": "outside"
+    },
+    "entryPier": {
+      "originM": [
+        5.71,
+        -5.7,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 3.0,
+      "expectedRow": 331,
+      "physicalM": 1.735266,
+      "visualM": 1.735266,
+      "mesh": "B1_Entrance",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "hallGlass": {
+      "originM": [
+        -14,
+        29.32,
+        2.19
+      ],
+      "azimuthDeg": 240,
+      "lengthM": 2.1,
+      "expectedRow": 417,
+      "physicalM": 1.576235,
+      "visualM": 1.576234,
+      "mesh": "B1_HallGlass",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "column": {
+      "originM": [
+        -6.5,
+        18.55,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 2.6,
+      "expectedRow": 423,
+      "physicalM": 1.551002,
+      "visualM": 1.552015,
+      "mesh": "B1_RibbedColumns",
+      "errorM": 0.001014,
+      "status": "within"
+    },
+    "columnLeft": {
+      "originM": [
+        -9.25,
+        20.58,
+        2.19
+      ],
+      "azimuthDeg": 240,
+      "lengthM": 3.0,
+      "expectedRow": 422,
+      "physicalM": 2.271981,
+      "visualM": 2.272941,
+      "mesh": "B1_RibbedColumns",
+      "errorM": 0.00096,
+      "status": "within"
+    },
+    "columnRight": {
+      "originM": [
+        -9.25,
+        20.58,
+        2.19
+      ],
+      "azimuthDeg": 60,
+      "lengthM": 3.0,
+      "expectedRow": 423,
+      "physicalM": 2.271991,
+      "visualM": 2.272951,
+      "mesh": "B1_RibbedColumns",
+      "errorM": 0.000959,
+      "status": "within"
+    },
+    "passageLeft": {
+      "originM": [
+        -6.1,
+        14.17,
+        2.19
+      ],
+      "azimuthDeg": 240,
+      "lengthM": 3.0,
+      "expectedRow": 432,
+      "physicalM": 2.110316,
+      "visualM": 2.110316,
+      "mesh": "B1_Reception",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "passageRight": {
+      "originM": [
+        -6.1,
+        14.17,
+        2.19
+      ],
+      "azimuthDeg": 60,
+      "lengthM": 4.0,
+      "expectedRow": 430,
+      "physicalM": 3.600554,
+      "visualM": 3.600554,
+      "mesh": "B1_Reception",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "floor": {
+      "originM": [
+        0.45,
+        1.25,
+        2.19
+      ],
+      "azimuthDeg": null,
+      "lengthM": 2.0,
+      "expectedRow": 346,
+      "physicalM": 1.403,
+      "visualM": 1.3915,
+      "mesh": "B1_Terrazzo",
+      "errorM": 0.0115,
+      "status": "within"
+    },
+    "wingLeadingEdge": {
+      "originM": [
+        -6.430577,
+        30.615567,
+        1.46
+      ],
+      "azimuthDeg": 280,
+      "lengthM": 2.0,
+      "expectedRow": 448,
+      "physicalM": 1.215398,
+      "visualM": 1.335438,
+      "mesh": "B1_Aircraft",
+      "errorM": 0.12004,
+      "status": "outside"
+    },
+    "wingUpperSurface": {
+      "originM": [
+        -7.973069,
+        29.342493,
+        2.65
+      ],
+      "azimuthDeg": null,
+      "lengthM": 1.6,
+      "expectedRow": 448,
+      "physicalM": 0.87,
+      "visualM": 1.135,
+      "mesh": "B1_Aircraft",
+      "errorM": 0.265,
+      "status": "outside"
+    },
+    "belowWing": {
+      "originM": [
+        -6.430577,
+        30.615567,
+        1.19
+      ],
+      "azimuthDeg": 280,
+      "lengthM": 2.0,
+      "expectedRow": 448,
+      "physicalM": 1.215398,
+      "visualM": null,
+      "mesh": null,
+      "errorM": null,
+      "status": "occupancy mismatch"
+    }
+  },
+  "dimensions": {
+    "doorWidth": {
+      "physicalM": 1.98,
+      "visualM": 1.935,
+      "errorM": 0.045,
+      "status": "outside"
+    },
+    "passageWidth": {
+      "physicalM": 5.71,
+      "visualM": 5.71,
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "floorHeight": {
+      "physicalM": 0.787,
+      "visualM": 0.7985,
+      "errorM": 0.0115,
+      "status": "within"
+    },
+    "wingUpperSurfaceHeight": {
+      "physicalM": 1.78,
+      "visualM": 1.515,
+      "errorM": 0.265,
+      "status": "outside"
+    },
+    "columnGap": {
+      "physicalM": 4.54328,
+      "visualM": 4.5452,
+      "errorM": 0.00192,
+      "status": "within"
+    }
+  },
+  "hoverMs": 12000,
+  "contacts": {
+    "doorCentre": {
+      "contactRow": null,
+      "arrivedByMs": 14900
+    },
+    "leftGlass": {
+      "contactRow": 329,
+      "observedByMs": 13300,
+      "checkedThroughMs": 13450,
+      "maxProgressM": 1.105361
+    },
+    "frame": {
+      "contactRow": 334,
+      "observedByMs": 13300,
+      "checkedThroughMs": 13450,
+      "maxProgressM": 1.10536
+    },
+    "entryPier": {
+      "contactRow": 331,
+      "observedByMs": 13650,
+      "checkedThroughMs": 13800,
+      "maxProgressM": 1.666637
+    },
+    "hallGlass": {
+      "contactRow": 417,
+      "observedByMs": 13650,
+      "checkedThroughMs": 13800,
+      "maxProgressM": 1.506058
+    },
+    "column": {
+      "contactRow": 423,
+      "observedByMs": 13850,
+      "checkedThroughMs": 14000,
+      "maxProgressM": 1.483874
+    },
+    "wingLeadingEdge": {
+      "contactRow": 448,
+      "observedByMs": 13350,
+      "checkedThroughMs": 13500,
+      "maxProgressM": 1.160659
+    }
+  },
+  "failedComparisons": [
+    "frame",
+    "doorLeft",
+    "doorRight",
+    "wingLeadingEdge",
+    "wingUpperSurface",
+    "belowWing",
+    "doorWidth",
+    "wingUpperSurfaceHeight"
+  ]
+}

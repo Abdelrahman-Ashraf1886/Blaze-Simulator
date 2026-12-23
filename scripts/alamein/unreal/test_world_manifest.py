@@ -45,12 +45,12 @@ class WorldManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             manifest = Path(temp) / "manifest.json"
             model = Path(temp) / "flight.json"
-            doc = wm.manifest(wm.load(wm.SOURCE))
+            _, doc = wm.registered()
             manifest.write_text(wm.canonical(doc))
 
             def check():
                 model.write_text(json.dumps({"twinWorldId": "alamein", "flightStart": {"environment": environment}}))
-                return subprocess.run([sys.executable, "-B", wm.__file__, "check", manifest, "--flight-model", model],
+                return subprocess.run([sys.executable, "-B", wm.__file__, "check", manifest, "--registered", "--flight-model", model],
                                       text=True, capture_output=True, timeout=15)
 
             success = check()

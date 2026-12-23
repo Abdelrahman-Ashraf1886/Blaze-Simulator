@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import wing from '../../src/domain/alamein-registration.json'
 import rows from '../../src/domain/alamein-colliders.json'
 import { alameinLook, pitch, walkerParts, type Part } from '../../src/domain/alamein-look'
 import { ALAMEIN_MOVERS } from '../../src/domain/movers'
@@ -11,7 +12,7 @@ describe('Alamein procedural visuals', () => {
   it('keeps a single matching solid for every measured collider', () => {
     expect(campus.map(item => item.id)).toEqual(rows.map(row => row.id))
     campus.forEach(({ center, yaw, parts }, i) => {
-      const row = rows[i]!
+      const row = i === wing.row ? { ...rows[i]!, center: wing.center, size: wing.size } : rows[i]!
       const bodies = parts.filter(p => p.role === 'body')
       expect(bodies).toHaveLength(1)
       const body = bodies[0]!

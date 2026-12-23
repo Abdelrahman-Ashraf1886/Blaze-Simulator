@@ -112,6 +112,12 @@ class ControlCoreTests(unittest.TestCase):
                 row["halfExtents"] = [v / 2 for v in row["size"]]
         digest = hashlib.sha1(self.digest_text(rows)).hexdigest()
         self.assertEqual(digest, "86f8e44877dce6b95539d81c4654383f62e06be6")
+        # Preserve the original digest above, then verify the active exhibit registration.
+        wing = json.loads((source.parent / "alamein-registration.json").read_text())
+        item = rows[wing["row"]]
+        self.assertEqual(item["id"], wing["name"])
+        item.update(center=wing["center"], halfExtents=[x / 2 for x in wing["size"]])
+        self.assertEqual(hashlib.sha1(self.digest_text(rows)).hexdigest(), wing["revision"])
         settings = (ROOT / "unreal-renderer/Config/DefaultGame.ini").read_text(encoding="utf-8")
         self.assertIn('+MapsToCook=(FilePath="/Game/Blaze/Worlds/Alamein")', settings.splitlines())
 

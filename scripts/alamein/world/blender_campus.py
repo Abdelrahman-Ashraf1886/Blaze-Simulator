@@ -18,7 +18,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from campus import create
 from campus_surface import textures
-from campus_mesh import ANGLE, IDS, PALETTE, REVISION, ROOT, SOURCE, digest, pose
+from campus_mesh import ANGLE, IDS, PALETTE, REVISION, ROOT, SOURCE, digest, pose, REGISTRATION
 
 DEFAULT = ROOT / "unreal-renderer/Intermediate/Alamein"
 # Positions in the local Engineering frame. ENG7 instead uses the stored V8 camera.
@@ -114,6 +114,7 @@ def generate(s, out):
         schema="blaze.campus/1",
         digest=REVISION,
         source=digest(SOURCE),
+        registration=digest(REGISTRATION),
         ids=digest(IDS),
         assets=records,
         materials=values,

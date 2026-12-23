@@ -39,7 +39,7 @@ def receiver():
     flights = json.loads((EVIDENCE / "P05-px4-receiver.json").read_text())
     for name, mode in (("before", "calibrated"), ("after", "receiver")):
         old = mode == "calibrated"
-        fig = figure(f"{name.upper()}  ·  P05  ·  {mode} receiver model",
+        fig = figure(f"{name.upper()}  ·  P05  ·  GPS model \"{mode}\"",
                      "The GPS jumped metres between fixes, so stock PX4 refused to arm" if old else
                      "GPS error now wanders like a real receiver, and stock PX4 arms and flies",
                      "Same 2 m CEP in both models. Simulated receiver standing still for 5 min; PX4 v1.16.0 software in the loop, no hardware.")

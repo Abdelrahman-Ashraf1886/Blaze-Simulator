@@ -1,0 +1,254 @@
+//! Opt-in per-rotor aerodynamics (P04 A04.4 and A04.5). Absent, the flight step
+//! is unchanged. Each effect has its own switch. None is validated on this
+//! project's aircraft; do not combine with `neurobem`, which replaces the axial
+//! force with a fit that already contains inflow and drag.
+//!
+//! SI units. `v` is a velocity of the hub relative to the air. `axial` is its
+//! component along the rotor thrust axis (positive = climbing).
+//!
+//! # Advance ratio (`advanceRatio`)
+//!
+//! T = C_T(J) ρ n² D⁴ with n in rev/s and J = axial/(nD). The flight applies it
+//! as a ratio on the motor's own static curve, T_static · C_T(J)/C_T(0), so J = 0
+//! keeps the loaded thrust; torque likewise uses C_P(J)/C_P(0).
+//!
+//! Data: APC Slow Flyer 10x4.7, UIUC Propeller Data Site volume 1
+//! (<https://m-selig.ae.illinois.edu/props/volume-1/propDB-volume-1.html>;
+//! J. B. Brandt and M. S. Selig, AIAA 2011-1255; no licence stated, citation
+//! requested). Files `apcsf_10x4.7_kt0837_5018.txt` (J 0.115 to 0.576) and
+//! `_rd0838_4997.txt` (J 0.604 to 0.782); the J = 0 row is interpolated at
+//! 5000 rpm in `_static_kt0835.txt`. Read unchanged from the copy at
+//! github.com/pfreitas97/Parser_UIUC_AeroData, commit e95db202.
+//! Linear interpolation. Above J = 0.782 the last row is held. For axial < 0
+//! (no data) the static value is held, unless `descent` is on. A stopped rotor
+//! has zero static thrust, hence zero thrust.
+//!
+//! # Rotor drag (`rotorDragNsPerMRad`)
+//!
+//! F = −c ω v_perp at each hub: linear in the in-plane airspeed and proportional
+//! to rotor speed (R. Mahony, V. Kumar, P. Corke, "Multirotor Aerial Vehicles",
+//! IEEE RAM 19(3), 2012, the rotor drag / blade flapping term). `c` depends on
+//! the propeller and has no default.
+//!
+//! # Dynamic inflow (`dynamicInflow`)
+//!
+//! The uniform-inflow state of Pitt and Peters (Vertica 5, 1981) with apparent
+//! mass (8/3)ρR³: m dv/dt = T − 2ρA(V + v)v, linearised about the quasi-steady
+//! inflow v_q, so τ = m / (2ρA(V + 2v_q) + k). Thrust sensitivity to inflow is
+//! the linear blade element value k = ∂T/∂U = ρAωRσa/4 (J. G. Leishman,
+//! Principles of Helicopter Aerodynamics, 2nd ed., ch. 3). `blade` supplies the
+//! solidity σ and lift slope a. T = T_q − k(v − v_q): the steady value is T_q.
+//! Checked against the measured climb thrust of the 10x4.7 (σ 0.125, a 5.73),
+//! momentum plus k is −3 % at J 0.115, −9 % at 0.231, −21 % at 0.349 and −43 %
+//! at 0.460: use it only for axial flow up to about 1.3 v_h.
+//!
+//! # Vertical descent (`descent`)
+//!
+//! For −2 ≤ x = axial/v_h ≤ 0, v_i/v_h = 1 − 1.125x − 1.372x² − 1.718x³ −
+//! 0.655x⁴ (Leishman's empirical fit to the vortex ring state, reproduced as eq.
+//! 2.2 of Flow 3, E7, 2023, doi:10.1017/flo.2022.31; κ = 1 so hover is unchanged).
+//! The thrust change at fixed rotor speed, −k(axial + v_i − v_h), is our use of
+//! the blade element sensitivity above. Below x = −2 (windmill brake) the value
+//! at −2 is held. It is a mean value: the unsteadiness of the vortex ring state
+//! is not modelled.
+//!
+//! # Coaxial downwash (`coaxial`)
+//!
+//! A rotor at least one radius above another, along the lower rotor's axis,
+//! leaves a developed wake of radius R/√2 and speed 2v_h (momentum theory,
+//! Leishman ch. 2, coaxial rotors). The lower disc sees that speed times the
+//! covered area fraction; thrust changes by −k(w + v_i − v_h), where v_i is the
+//! momentum-theory induced velocity in a climb at w. The upper rotor is not
+//! affected. Coplanar rotors (quad X) get nothing: no data.
+//!
+//! # Ceiling (`ceiling`)
+//!
+//! γ = ½ + ½√(1 + (R/d)²/8), d the distance from the disc up to the ceiling
+//! (Y. H. Hsiao and P. Chirarattananon, "Ceiling effects for surface locomotion
+//! of small rotorcraft", IROS 2018, eq. 9 with α = 1). γ scales thrust for a
+//! given power as T ∝ γ^(2/3); the flight uses that ratio at unchanged rotor
+//! speed and torque, the same convention as the ground effect. d is held at
+//! 0.25R or more (assumption).
+//!
+//! Not implemented, for want of a citable equation with measurements: near-wall
+//! effect, interaction between coplanar rotors, downwash on the airframe.
+
+use serde::Deserialize;
+use std::f64::consts::{FRAC_1_SQRT_2, PI};
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+pub enum PropData {
+    #[serde(rename = "apc-sf-10x4.7")]
+    ApcSf10x47,
+}
+
+/// 10 in = 0.254 m.
+const DIAMETER_M: f64 = 0.254;
+
+/// [J, C_T, C_P]; provenance in the module header.
+const APC_SF_10X47: [[f64; 3]; 24] = [
+    [0.000, 0.122929, 0.049670],
+    [0.115, 0.1077, 0.0476], [0.143, 0.1038, 0.0472], [0.172, 0.0993, 0.0465],
+    [0.199, 0.0953, 0.0459], [0.231, 0.0908, 0.0452], [0.262, 0.0856, 0.0442],
+    [0.289, 0.0811, 0.0433], [0.318, 0.0766, 0.0426], [0.349, 0.0709, 0.0413],
+    [0.376, 0.0660, 0.0401], [0.408, 0.0597, 0.0383], [0.432, 0.0549, 0.0370],
+    [0.460, 0.0486, 0.0351], [0.487, 0.0428, 0.0334], [0.519, 0.0352, 0.0312],
+    [0.547, 0.0280, 0.0291], [0.576, 0.0206, 0.0268], [0.604, 0.0125, 0.0242],
+    [0.636, 0.0040, 0.0215], [0.661, -0.0032, 0.0191], [0.692, -0.0120, 0.0161],
+    [0.719, -0.0198, 0.0134], [0.782, -0.0386, 0.0073],
+];
+
+impl PropData {
+    /// (C_T, C_P) at advance ratio `j`, held at the first and last rows.
+    pub fn coefficients(self, j: f64) -> (f64, f64) {
+        let table = &APC_SF_10X47;
+        let j = j.clamp(table[0][0], table[table.len() - 1][0]);
+        let hi = table.partition_point(|row| row[0] < j).clamp(1, table.len() - 1);
+        let [a, b] = [table[hi - 1], table[hi]];
+        let u = (j - a[0]) / (b[0] - a[0]);
+        (a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u)
+    }
+
+    /// Thrust and torque relative to static at the same rotor speed.
+    pub fn ratios(self, axial_mps: f64, omega_radps: f64) -> (f64, f64) {
+        let n = omega_radps / (2.0 * PI);
+        if !(n > 0.0 && axial_mps > 0.0) {
+            return (1.0, 1.0);
+        }
+        let (ct, cp) = self.coefficients(axial_mps / (n * DIAMETER_M));
+        let (ct0, cp0) = self.coefficients(0.0);
+        (ct / ct0, cp / cp0)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Blade {
+    /// Blade area over disc area.
+    pub solidity: f64,
+    pub lift_slope_per_rad: f64,
+}
+
+/// `environment.rotorAero`.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RotorAero {
+    /// Radius of every rotor, m.
+    pub radius_m: f64,
+    #[serde(default)]
+    pub advance_ratio: Option<PropData>,
+    #[serde(default)]
+    pub rotor_drag_ns_per_m_rad: Option<f64>,
+    /// Needed by `dynamic_inflow`, `descent` and `coaxial`.
+    #[serde(default)]
+    pub blade: Option<Blade>,
+    #[serde(default)]
+    pub dynamic_inflow: bool,
+    #[serde(default)]
+    pub descent: bool,
+    #[serde(default)]
+    pub coaxial: bool,
+    #[serde(default)]
+    pub ceiling: bool,
+}
+
+impl RotorAero {
+    pub fn validate(&self) -> Result<(), String> {
+        let positive = |x: f64| x.is_finite() && x > 0.0;
+        if !positive(self.radius_m) {
+            return Err("radiusM must be a positive number".into());
+        }
+        if self.advance_ratio.is_some() && (2.0 * self.radius_m - DIAMETER_M).abs() > 1e-3 {
+            return Err("advanceRatio apc-sf-10x4.7 needs radiusM 0.127".into());
+        }
+        if self.rotor_drag_ns_per_m_rad.is_some_and(|c| !positive(c)) {
+            return Err("rotorDragNsPerMRad must be a positive number".into());
+        }
+        if self.blade.is_some_and(|b| !(positive(b.solidity) && positive(b.lift_slope_per_rad))) {
+            return Err("blade values must be positive numbers".into());
+        }
+        if (self.dynamic_inflow || self.descent || self.coaxial) && self.blade.is_none() {
+            return Err("dynamicInflow, descent and coaxial need blade".into());
+        }
+        Ok(())
+    }
+
+    /// k = ∂T/∂U, N·s/m.
+    pub(crate) fn thrust_per_inflow(&self, rho: f64, omega: f64) -> f64 {
+        let r = self.radius_m;
+        self.blade.map_or(0.0, |b| rho * PI * r * r * omega * r * b.solidity * b.lift_slope_per_rad / 4.0)
+    }
+
+    /// Hover induced velocity for `thrust`, m/s.
+    pub(crate) fn hover_inflow(&self, rho: f64, thrust: f64) -> f64 {
+        (thrust.max(0.0) / (2.0 * rho * PI * self.radius_m * self.radius_m)).sqrt()
+    }
+
+    /// Quasi-steady thrust and induced velocity of an isolated rotor. `static_n`
+    /// is the loaded thrust at this speed, `wake_mps` the downwash from above.
+    pub(crate) fn quasi_steady(&self, rho: f64, omega: f64, static_n: f64, axial: f64, wake: f64) -> (f64, f64) {
+        let hover = self.hover_inflow(rho, static_n);
+        let slope = self.thrust_per_inflow(rho, omega);
+        let momentum = |v: f64, thrust: f64| {
+            let h = self.hover_inflow(rho, thrust);
+            -v / 2.0 + (v * v / 4.0 + h * h).sqrt()
+        };
+        let mut thrust = static_n * self.advance_ratio.map_or(1.0, |p| p.ratios(axial, omega).0);
+        let inflow = if self.descent && axial < 0.0 {
+            let v = axial.max(-2.0 * hover);
+            let induced = descent_inflow(v, hover);
+            thrust -= slope * (v + induced - hover);
+            induced
+        } else {
+            momentum(axial.max(0.0), thrust)
+        };
+        if wake > 0.0 {
+            thrust -= slope * (wake + momentum(wake, static_n) - hover);
+        }
+        (thrust, inflow)
+    }
+
+    /// Time constant of the inflow state, s; `None` when there is no flow.
+    pub(crate) fn inflow_time_constant(&self, rho: f64, omega: f64, axial: f64, inflow: f64) -> Option<f64> {
+        let r = self.radius_m;
+        let damping = 2.0 * rho * PI * r * r * (axial.max(0.0) + 2.0 * inflow.max(0.0))
+            + self.thrust_per_inflow(rho, omega);
+        (damping > 0.0).then(|| 8.0 / 3.0 * rho * r * r * r / damping)
+    }
+
+    /// Fraction of a lower disc inside the wake of a rotor `offset_m` to the side.
+    pub(crate) fn wake_coverage(&self, offset_m: f64) -> f64 {
+        overlap(self.radius_m * FRAC_1_SQRT_2, self.radius_m, offset_m) / (PI * self.radius_m * self.radius_m)
+    }
+
+    /// Ceiling thrust ratio with the ceiling `distance_m` above the disc.
+    pub fn ceiling_ratio(&self, distance_m: f64) -> f64 {
+        let near = self.radius_m / distance_m.max(0.25 * self.radius_m);
+        (0.5 + 0.5 * (1.0 + near * near / 8.0).sqrt()).powf(2.0 / 3.0)
+    }
+}
+
+/// Induced velocity for −2v_h ≤ `axial` ≤ 0 (module header), m/s.
+pub fn descent_inflow(axial: f64, hover: f64) -> f64 {
+    if !(hover > 0.0) {
+        return 0.0;
+    }
+    let x = (axial / hover).clamp(-2.0, 0.0);
+    hover * (1.0 + x * (-1.125 + x * (-1.372 + x * (-1.718 + x * -0.655))))
+}
+
+/// Area shared by circles of radii `a` ≤ `b` whose centres are `d` apart.
+fn overlap(a: f64, b: f64, d: f64) -> f64 {
+    if d >= a + b {
+        return 0.0;
+    }
+    if d <= b - a {
+        return PI * a * a;
+    }
+    let alpha = ((d * d + a * a - b * b) / (2.0 * d * a)).clamp(-1.0, 1.0).acos();
+    let beta = ((d * d + b * b - a * a) / (2.0 * d * b)).clamp(-1.0, 1.0).acos();
+    a * a * (alpha - (2.0 * alpha).sin() / 2.0) + b * b * (beta - (2.0 * beta).sin() / 2.0)
+}
+
+#[cfg(test)]
+mod tests;

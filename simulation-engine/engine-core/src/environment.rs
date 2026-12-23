@@ -56,6 +56,7 @@ mod movers;
 pub use movers::{Mover, MoverState};
 pub use rotor_surface::RotorFootprint;
 use crate::airflow::Airflow;
+use crate::rotor_aero::RotorAero;
 use crate::sim::{ALLOWED_LINEAR_ERROR_M, START_PENETRATION_TOLERANCE_M};
 use rapier3d_f64::math::{Pose, Rotation, Vector};
 
@@ -116,6 +117,7 @@ pub struct Terrain {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Environment {
     pub airflow: Option<Airflow>,
+    pub rotor_aero: Option<RotorAero>,
     pub ground: Option<Surface>,
     pub terrain: Option<Terrain>,
     pub obstacles: Vec<Obstacle>,
@@ -407,13 +409,19 @@ impl Environment {
         let Value::Object(root) = value else {
             return Err(vec![err("environment", "must be an object with ground or terrain, and obstacles")]);
         };
-        unknown_keys(root, "environment", &["ground", "terrain", "obstacles", "airflow", "movers"], &mut errors);
+        unknown_keys(root, "environment", &["ground", "terrain", "obstacles", "airflow", "movers", "rotorAero"], &mut errors);
         let airflow = root.get("airflow").and_then(|v| match serde_json::from_value(v.clone()) {
             Ok(field) => Some(field),
             Err(e) => {
                 errors.push(err("environment.airflow", e.to_string()));
                 None
             }
+        });
+        let rotor_aero = root.get("rotorAero").and_then(|v| {
+            let parsed = serde_json::from_value::<RotorAero>(v.clone()).map_err(|e| e.to_string());
+            parsed.and_then(|r| r.validate().map(|()| r))
+                .map_err(|e| errors.push(err("environment.rotorAero", e)))
+                .ok()
         });
         let terrain = match root.get("terrain") {
             None | Some(Value::Null) => None,
@@ -484,7 +492,7 @@ impl Environment {
         }
         let movers = movers::parse(root.get("movers"), &mut obstacles, &mut errors);
         if errors.is_empty() {
-            Ok(Environment { ground, terrain, obstacles, airflow, movers })
+            Ok(Environment { ground, terrain, obstacles, airflow, movers, rotor_aero })
         } else {
             Err(errors)
         }
@@ -657,6 +665,7 @@ fn new_open_contact(sample: &StepSample, motion: &BodyStep, start_s: f64) -> Ope
 pub struct Placed {
     pub(crate) movers: Vec<movers::PlacedMover>,
     pub(crate) airflow: Option<Airflow>,
+    pub(crate) rotor_aero: Option<RotorAero>,
     rotor_surfaces: Option<rotor_surface::SurfaceIndex>,
     /// Environment colliders in insertion order (a few; looked up linearly).
     /// The ground entry also retains the terrain grid when present.
@@ -808,7 +817,8 @@ impl Placed {
             let h = world.colliders.insert_with_parent(with(o.shape.collider(), &o.surface), body, &mut world.bodies);
             objects.push((h, Object::Obstacle(o.id.clone()), None));
         }
-        let rotor_surfaces = env.airflow.map(|_| rotor_surface::index(world, &objects));
+        let rotor_surfaces = (env.airflow.is_some() || env.rotor_aero.is_some_and(|r| r.ceiling))
+            .then(|| rotor_surface::index(world, &objects));
         let mut movers = Vec::new();
         for mover in &env.movers {
             let pose = mover.sample(0.).pose();
@@ -820,6 +830,7 @@ impl Placed {
         Placed {
             movers,
             airflow: env.airflow,
+            rotor_aero: env.rotor_aero,
             rotor_surfaces,
             objects,
             part_ids,

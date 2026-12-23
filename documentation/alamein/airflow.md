@@ -12,7 +12,7 @@ The core checks T04.1–T04.4 pass on the Linux desktop solver. The field is exp
 ## What runs in the flight step
 
 - The optional environment entry is `"airflow": {"profile": "alamein-v1", "gustSeed": 42}`. Omit the whole entry for the original flight model. Omit the seed to remove the extra gusts. The seed is an unsigned 32-bit integer. Wind and ground effect keep their existing independent switches. No wind means no extra gusts.
-- The [field file](wind-field.yaml) uses the JSON subset of YAML and is compiled into Rust. Rebuild the engine after changing it. The runner checks the footprint against V8 floor `alm-B1-346`. One rotated rectangle represents Engineering. Its height uses roof 415. Other buildings do not yet provide wind shelter.
+- The [field file](wind-field.yaml) uses the JSON subset of YAML and is compiled into Rust. Rebuild the engine after changing it. The runner checks the footprint against V8 floor `alm-B1-346`. One rotated rectangle represents Engineering. Its height uses roof 415. In `alamein-v1` no other building shelters the wind; see `alamein-v2` below.
 - The field interpolates the tabulated multipliers with a cubic smoothstep and holds the end values. It multiplies the chosen constant or shear profile. The shelter uses a 3 m transition, a 12% indoor wind fraction and a directional lee region extending 24 m. At full wake strength the retained fraction is 55%. These are synthetic flow parameters. The wake direction follows the configured wind bearing.
 - The optional gust multiplier interpolates deterministic knots every 1.5 s within ±15% of the local base wind including the discrete gust. The same time is used at the centre and all hubs. Dryden uses the local mean-relative travel distance, with one state update per tick and exposure applied to the output. At zero travel the filter output holds. Its low-altitude warning remains active below 3.048 m. The tests cover numerical behaviour near zero speed, without establishing physical accuracy there.
 - Body drag retains the existing per-axis law. The hub velocity uses the rotated body-frame cross product `R(ω × r)` plus world translation minus wind sampled at the hub. Wind shear continues to use terrain height. A raised floor changes rotor clearance independently.
@@ -48,6 +48,49 @@ npx vitest run tests/unit/scenario-protocol.test.ts -t Alamein
 
 The [runner](../../scripts/alamein/benchmarks/phase4.py) uses the locked desktop solver, checks 730 rows twice, exercises eight sidecar runs and rejects four malformed profiles. It writes CSV, JSON and PNG files. A separate live-session test passes the catalogue assembly through the Electron handler, checks seeds 42 and 43, then restores uniform wind.
 
+## Campus shelter: `alamein-v2`
+
+`"airflow": {"profile": "alamein-v2"}` keeps the v1 field and adds 32 boxes of 18 buildings. In the app, tick **Shelter behind the other campus buildings too** under Local airflow. [`wind_shelters.py`](../../scripts/alamein/world/wind_shelters.py) derives [wind-field-campus.yaml](wind-field-campus.yaml) from the V8 colliders: box colliders of registered buildings and unconfirmed structures with shorter plan side at least 5 m, height at least 4 m and base at most 5 m. Netting and construction frames do not qualify. A Rust test re-derives the footprints. Engineering keeps its one v1 entry. All flow coefficients are copied from it and are assumptions, including the 24 m wake length, whatever the building height.
+
+Parts of one building take the smallest fraction, so overlapping colliders do not compound. Separate buildings multiply, so the hall can be calmer than in v1 where a neighbour's wake reaches it. Each box shelters from the ground to its roof, also where the real block is raised. On seven transects at eight bearings the largest change was 0.44 per metre; the test limit is 1.5 per metre. A lookup costs under 1 µs against about 0.1 µs for v1, with up to five lookups per step ([record](evidence/P04-round2.json)). The sensor building distance still uses the v1 footprint.
+
+## Rotor aerodynamics: `rotorAero`
+
+An optional environment entry, engine only (no app control yet). Each key is its own switch. Equations, sources and limits are in [`rotor_aero.rs`](../../simulation-engine/engine-core/src/rotor_aero.rs).
+
+| Key | Effect | Source | Range |
+| --- | --- | --- | --- |
+| `advanceRatio: "apc-sf-10x4.7"` | thrust and motor load follow C_T(J), C_P(J) | UIUC measurements | J 0 to 0.782, last row held; reverse flow keeps static; radiusM 0.127 |
+| `rotorDragNsPerMRad` | in-plane force −cωv at each hub | Mahony, Kumar, Corke 2012 | user coefficient, no default |
+| `dynamicInflow` | first-order induced velocity | Pitt and Peters; Leishman | needs `blade` |
+| `descent` | vortex ring state mean inflow | Leishman quartic | −2 ≤ V/v_h ≤ 0, held beyond |
+| `coaxial` | wake of an upper rotor on a lower one | momentum theory | same axis direction, at least one radius apart |
+| `ceiling` | thrust gain under a fixed surface | Hsiao and Chirarattananon 2018 | distance held at 0.25R or more |
+
+`radiusM` is required. `blade` is `{"solidity", "liftSlopePerRad"}`. Effects that need air density are skipped when the run gives none, as ground effect is. Do not add these to a `neurobem` replay: its fitted axial force already contains inflow and drag. Body drag excludes propeller shapes, so rotor drag does not repeat it.
+
+### Comparisons with published numbers
+
+These are not validation of the aircraft.
+
+- **Advance ratio (T04.5).** The acceptance was [frozen](evidence/P04-t045-protocol.json) before scoring: on every held-out run, C_T RMSE at most 0.008 and at most half the static law's. The table comes from the 5000 rpm runs; 85 points at 4014, 6020, 6023, 6512 and 6513 rpm were held out. All five runs passed. Pooled RMSE fell from 0.0815 to 0.0041; the worst run was 0.0062 ([scores](evidence/P04-t045.json), [points](evidence/P04-t045-heldout.csv)). The raw files had been displayed before the freeze. The held-out rows are copied from the UIUC files in [Parser_UIUC_AeroData](https://github.com/pfreitas97/Parser_UIUC_AeroData) at commit e95db202.
+- **Blade element sensitivity** (used by descent, coaxial and dynamic inflow). Against the same propeller in axial flow, momentum plus blade element gives −3, −9, −21 and −43 % thrust error at J 0.115, 0.231, 0.349 and 0.460. It is poor above about 1.3 v_h.
+- **Ceiling.** For a 23 mm propeller 5 mm under a ceiling, [Hsiao and Chirarattananon](https://ris.bme.cityu.edu.hk/wp-content/papercite-data/pdf/hsiao2018ceiling.pdf) measured about 0.17 N against 0.12 N free (1.4×, same voltage). The model gives 1.28× at equal power. Closer in, they measured more and fitted a correction factor of 2; we use the momentum value 1.
+- **Coaxial.** At equal thrust the assumed wake gives a lower-rotor induced power factor of 1.62 and a system factor of 1.31. A [measured pair](https://sites.utexas.edu/sirohi/files/2017/07/031_cameron16_joa.pdf) gave 1.49 and 1.33; momentum theory quoted there gives 1.28 for the system. These are hand derivations, not engine runs.
+
+| Before | After |
+| --- | --- |
+| [![Before](evidence/P04-round2-before.png)](evidence/P04-round2-before.png) | [![After](evidence/P04-round2-after.png)](evidence/P04-round2-after.png) |
+
+```sh
+npm run engine:build
+python3 -B scripts/alamein/benchmarks/phase4_aero.py
+cargo test --locked --manifest-path simulation-engine/Cargo.toml -p engine-core --lib -- airflow rotor_aero
+```
+
 ## Open validation
 
-The three [seed catalogue](../../database/seed/components.v1.json) performance tables contain 61 rows at zero advance ratio. They cannot establish a thrust curve away from static conditions. A04.4 needs nonzero advance-ratio data and independent checks of rotor drag and dynamic inflow. A04.5 and T04.5 remain open for rotor interaction, downwash, wall and ceiling effects, descent and held-out flight data. The added ground-effect thrust and shelter coefficients remain uncalibrated.
+- Shelter and ground-effect coefficients are uncalibrated. No effect on this page is validated on the project's aircraft, and none is on by default.
+- Rotor drag has no coefficient for any propeller here. Dynamic inflow has no transient measurement. The descent thrust change at fixed speed is a derivation.
+- Near-wall effect and interaction between coplanar rotors are not implemented: no citable equation with measurements was found for them.
+- T04.5 passed for the advance-ratio curve only, on the same propeller, rig and facility at other rotor speeds. Transfer to another propeller or to flight is untested.

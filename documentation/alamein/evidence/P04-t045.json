@@ -1,0 +1,73 @@
+{
+  "passed": true,
+  "samples": 85,
+  "pooledRmseCtStatic": 0.08145175586053811,
+  "pooledRmseCtModel": 0.004127169436456976,
+  "runs": [
+    {
+      "file": "apcsf_10x4.7_kt0836_4014.txt",
+      "samples": 17,
+      "jRange": [
+        0.142,
+        0.719
+      ],
+      "rmseCtStatic": 0.08519577160765392,
+      "rmseCtModel": 0.0032693103716468865,
+      "fraction": 0.03837409192914892,
+      "meanBiasCtModel": 0.0031591625678945414,
+      "passed": true
+    },
+    {
+      "file": "apcsf_10x4.7_rd0839_6023.txt",
+      "samples": 17,
+      "jRange": [
+        0.095,
+        0.477
+      ],
+      "rmseCtStatic": 0.04407182473097349,
+      "rmseCtModel": 0.0042238899420133065,
+      "fraction": 0.0958410496455976,
+      "meanBiasCtModel": -0.004068048064923821,
+      "passed": true
+    },
+    {
+      "file": "apcsf_10x4.7_rd0840_6020.txt",
+      "samples": 16,
+      "jRange": [
+        0.408,
+        0.774
+      ],
+      "rmseCtStatic": 0.10954890051251084,
+      "rmseCtModel": 0.0023954873160066444,
+      "fraction": 0.021866831203231216,
+      "meanBiasCtModel": -0.0023641262157559706,
+      "passed": true
+    },
+    {
+      "file": "apcsf_10x4.7_rd0841_6512.txt",
+      "samples": 17,
+      "jRange": [
+        0.089,
+        0.445
+      ],
+      "rmseCtStatic": 0.038352627256429093,
+      "rmseCtModel": 0.006156641451238972,
+      "fraction": 0.1605272413301732,
+      "meanBiasCtModel": -0.005941184837394033,
+      "passed": true
+    },
+    {
+      "file": "apcsf_10x4.7_rd0842_6513.txt",
+      "samples": 18,
+      "jRange": [
+        0.378,
+        0.755
+      ],
+      "rmseCtStatic": 0.10287288875597886,
+      "rmseCtModel": 0.0035485544164567903,
+      "fraction": 0.03449455400124119,
+      "meanBiasCtModel": -0.0035025492896934942,
+      "passed": true
+    }
+  ]
+}

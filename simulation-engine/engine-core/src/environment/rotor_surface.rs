@@ -77,6 +77,31 @@ impl RotorFootprint {
 }
 
 impl Placed {
+    /// Distances up to the underside of a fixed obstacle, within `range`, at the
+    /// disc samples. Movers and open sky give `None`.
+    pub(crate) fn ceiling(&self, world: &PhysicsWorld, hub: Vector, radius: f64, range: f64) -> Option<[Option<f64>; N]> {
+        let index = self.rotor_surfaces.as_ref()?;
+        Some(std::array::from_fn(|i| {
+            let p = hub + DISC[i] * radius;
+            let ray = Ray::new(p, Vector::Z);
+            let mut nearest = None;
+            for leaf in index.tree.intersect_aabb(&Aabb::new(p, p + Vector::Z * range)) {
+                let surface = &world.colliders[index.handles[leaf as usize]];
+                if let Some(hit) = surface.shape().cast_ray_and_get_normal(
+                    surface.position(),
+                    &ray,
+                    nearest.unwrap_or(range),
+                    true,
+                ) {
+                    if hit.time_of_impact > 0.0 && hit.normal.z <= -std::f64::consts::FRAC_1_SQRT_2 {
+                        nearest = Some(hit.time_of_impact);
+                    }
+                }
+            }
+            nearest
+        }))
+    }
+
     pub(crate) fn footprint(
         &self,
         world: &PhysicsWorld,

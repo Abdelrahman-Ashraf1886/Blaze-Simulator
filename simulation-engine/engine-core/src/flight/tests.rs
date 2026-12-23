@@ -864,3 +864,4 @@ fn ground_effect_skips_inverted_rotors_and_free_space() {
 }
 
 mod p04;
+mod rotor_aero;

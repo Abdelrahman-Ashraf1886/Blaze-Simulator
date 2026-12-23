@@ -40,6 +40,7 @@ type SidePanelProps = {
   world: {
     id?: TwinWorldId; locked: boolean; onChange: (value: string) => void
     localAir: boolean; setLocalAir: (value: boolean) => void
+    campusShelter: boolean; setCampusShelter: (value: boolean) => void
     gustSeed?: number; setGustSeed: (value?: number) => void
     movingActors: boolean; setMovingActors: (value: boolean) => void
     campusView?: CampusView; setCampusView: (value: CampusView) => void
@@ -167,6 +168,9 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
               </Checkbox>
               {world.localAir && <>
                 <p>Set Wind for shelter around Engineering. Enable Ground effect for raised surfaces. Applies to this session only.</p>
+                <Checkbox checked={world.campusShelter} onChange={(e) => world.setCampusShelter(e.currentTarget.checked)}>
+                  Shelter behind the other campus buildings too
+                </Checkbox>
                 <NumberField<number | undefined> id="flight-local-gust-seed" key={world.gustSeed ?? 'off'}
                   label="Extra gust seed" placeholder="Off" width={110} initial={String(world.gustSeed ?? '')}
                   parse={(text) => {

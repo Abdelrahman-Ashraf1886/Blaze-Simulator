@@ -276,9 +276,12 @@ class Betaflight:
 class Inav:
     name, version = "inav", "9.0.1"
     throttle = (1430, 1362)
-    # Stored with MSP2_COMMON_SET_SETTING (uint16). Tuned on seed 42: yaw needs more gain for
-    # this low-yaw-torque airframe, and roll and pitch ring at 6 Hz with the stock P of 40.
-    tune = dict(mc_p_roll=30, mc_p_pitch=30, mc_p_yaw=200, mc_i_yaw=130)
+    # Stored with MSP2_COMMON_SET_SETTING (uint16). Tuned on seed 42 only.
+    # looptime matches the 250 Hz simulator frames. In HITL mode gyroFilter() filters the value the
+    # simulator wrote, in place: at the default 500 us loop the 60 Hz low pass moved once per frame
+    # with a 500 us coefficient (about 7 Hz) and roll and pitch rang. See native_ringing.py.
+    # Roll and pitch P is below the stock 40. Yaw needs more gain on this low-yaw-torque airframe.
+    tune = dict(looptime=4000, mc_p_roll=22, mc_p_pitch=22, mc_p_yaw=200, mc_i_yaw=130)
 
     def __init__(self, exe, work, accel_map=None, rate_map=None, settings=None):
         self.exe, self.work = exe, work

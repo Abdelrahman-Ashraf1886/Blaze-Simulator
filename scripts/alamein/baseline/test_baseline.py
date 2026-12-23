@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 import baseline
 import capture_pair
@@ -62,6 +63,21 @@ class TraceTests(unittest.TestCase):
         doc["result"]["samples"]["rows"][0][1] = None
         received.write_text(json.dumps(doc))
         self.assertEqual(baseline.compare(self.left, received)["first_divergence"]["tick"], 0)
+
+    def test_manifest_never_reports_an_undetected_tool_as_present(self):
+        repo = Path(__file__).resolve().parents[3]
+        with mock.patch.object(baseline, "probe", return_value=None):
+            components = baseline.manifest(repo, {})["components"]
+        for name in ("rustc", "node", "gpu", "ros2"):
+            self.assertEqual(components[name]["status"], "absent", name)
+        for name, (version, _, _) in baseline.PINS.items():
+            self.assertEqual(components[name]["status"], "pinned-elsewhere", name)
+            self.assertEqual(components[name]["pinned"], version)
+            self.assertIsNone(components[name]["detected"])
+        with tempfile.TemporaryDirectory() as empty, mock.patch.object(baseline, "probe", return_value=None):
+            missing = baseline.manifest(Path(empty), {})["components"]
+        self.assertEqual(missing["px4"]["status"], "absent")
+        self.assertIsNone(missing["rapier"]["detected"])
 
     def test_command_sequence(self):
         fixture = {"vehicleLoad": {"type": "vehicle.load", "vehicle": {"motors": [{}] * 4}},

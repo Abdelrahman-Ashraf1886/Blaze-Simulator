@@ -89,6 +89,10 @@ pub struct Gnss {
     /// `receiver` mode only. Slow error e-folding time and white jitter per axis.
     pub correlation_time_s: f64,
     pub jitter_m: f64,
+    /// `rtk` mode only.
+    pub rtk_cep_m: f64,
+    pub rtk_vertical_sigma_m: f64,
+    pub rtk_jitter_m: f64,
     pub vertical_sigma_m: f64,
     pub speed_sigma_mps: f64,
     pub facade_m: f64,

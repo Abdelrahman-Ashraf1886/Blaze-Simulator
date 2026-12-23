@@ -460,3 +460,24 @@ fn receiver_is_shadowed_by_every_registered_building() {
         last = d;
     }
 }
+
+#[test]
+fn rtk_has_centimetre_error_and_the_same_building_shadow() {
+    let open = Vector::new(-150., 100., 0.1);
+    let (mut radial, mut vertical) = (Vec::new(), 0.);
+    for seed in 0..1000 {
+        let mut suite = Suite::new(Config { mode: Mode::Rtk, seed }, 0.);
+        let Reading::Gnss { fix: Some(f), .. } = suite.gnss(100, open, Vector::ZERO) else { panic!("open sky lost the fix") };
+        let e: [f64; 3] = std::array::from_fn(|i| f.position_enu_m[i] - open[i]);
+        radial.push(e[0].hypot(e[1]));
+        vertical += e[2] * e[2] / 1000.;
+        assert!(f.variance_m2[0] > 7e-5 && f.variance_m2[0] < 1e-4);
+    }
+    radial.sort_by(f64::total_cmp);
+    // 0.01 m CEP, plus 3 mm of jitter in quadrature and the 1 mm quantum.
+    let expected = 0.01 * (1. + (0.003_f64 * (2. * LN_2).sqrt() / 0.01).powi(2)).sqrt();
+    assert!((radial[500] / expected - 1.).abs() < 0.1, "CEP {}", radial[500]);
+    assert!((vertical.sqrt() / 0.0148_f64.hypot(0.003) - 1.).abs() < 0.08, "{}", vertical.sqrt());
+    let hall = Vector::new(135.842434, -62.209589, 1.79);
+    assert!(matches!(new(Mode::Rtk).gnss(100, hall, Vector::ZERO), Reading::Gnss { satellites: 0, fix: None }));
+}

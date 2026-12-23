@@ -82,8 +82,11 @@ impl<W: Write> SimulatorLink<W> {
                                     .round() as u16)
                                     % 36000;
                             }
-                            gps.eph = (f.hdop * 100.).round() as u16;
-                            gps.epv = (f.vdop * 100.).round() as u16;
+                            // MAVLink calls these DOP, but PX4's simulator module reads them as
+                            // accuracy in cm and weighs the fix by it. Sending DOP claimed 1 m.
+                            let cm = |variance: f64| (variance.sqrt() * 100.).round().clamp(1., 65534.) as u16;
+                            gps.eph = cm(f.variance_m2[0] + f.variance_m2[1]);
+                            gps.epv = cm(f.variance_m2[2]);
                             gps.fix_type = 3;
                         }
                         self.send(MavMessage::HIL_GPS(gps))?;
@@ -150,7 +153,7 @@ mod tests {
         let fix = Fix {
             position_enu_m: [0., 0., 3.],
             velocity_enu_mps: [1., 2., 3.],
-            variance_m2: [1.; 3],
+            variance_m2: [9., 16., 6.25],
             velocity_variance_m2ps2: 0.01,
             hdop: 3.25,
             vdop: 4.75,
@@ -230,7 +233,7 @@ mod tests {
             (g.time_usec, g.lat, g.lon, g.alt),
             (100000, 300000000, 290000000, 13000)
         );
-        assert_eq!((g.vn, g.ve, g.vd, g.eph, g.epv), (200, 100, -300, 325, 475));
+        assert_eq!((g.vn, g.ve, g.vd, g.eph, g.epv), (200, 100, -300, 500, 250));
         assert_eq!(
             (
                 lost.fix_type,

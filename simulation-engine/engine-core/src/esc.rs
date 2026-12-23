@@ -51,6 +51,13 @@ impl Esc {
         std::iter::once(self.output).chain(self.queue.iter().copied()).map(f64::to_bits)
     }
 
+    /// Start in flight: the ESC has been holding `command` for longer than its delay.
+    pub(crate) fn hold(&mut self, command: f64) {
+        let held = command.clamp(self.idle, 1.);
+        self.output = held;
+        self.queue.iter_mut().for_each(|c| *c = held);
+    }
+
     /// Disarm bypasses delay and clears queued commands. On arming the idle
     /// floor applies immediately. Invalid armed inputs leave state unchanged.
     pub fn step(&mut self, command: f64, armed: bool) -> Result<f64, &'static str> {

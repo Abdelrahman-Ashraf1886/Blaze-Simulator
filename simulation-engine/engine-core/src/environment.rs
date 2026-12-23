@@ -817,7 +817,7 @@ impl Placed {
             let h = world.colliders.insert_with_parent(with(o.shape.collider(), &o.surface), body, &mut world.bodies);
             objects.push((h, Object::Obstacle(o.id.clone()), None));
         }
-        let rotor_surfaces = (env.airflow.is_some() || env.rotor_aero.is_some_and(|r| r.ceiling))
+        let rotor_surfaces = (env.airflow.is_some() || env.rotor_aero.is_some_and(|r| r.ceiling || r.wall))
             .then(|| rotor_surface::index(world, &objects));
         let mut movers = Vec::new();
         for mover in &env.movers {

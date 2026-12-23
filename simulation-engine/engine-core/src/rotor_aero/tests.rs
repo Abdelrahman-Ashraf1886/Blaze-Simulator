@@ -5,6 +5,7 @@ fn config() -> RotorAero {
         radius_m: 0.127, advance_ratio: Some(PropData::ApcSf10x47), rotor_drag_ns_per_m_rad: None,
         blade: Some(Blade { solidity: 0.125, lift_slope_per_rad: 5.73 }),
         dynamic_inflow: false, descent: false, coaxial: false, ceiling: false,
+        pitch_to_diameter: None, wall: false, interaction: false,
     }
 }
 
@@ -121,4 +122,65 @@ fn blade_element_sensitivity_against_published_axial_flow() {
             assert!(error < -0.25, "J {j} limit changed, update rotor_aero.rs: {thrust} against {measured}");
         }
     }
+}
+
+#[test]
+fn pitch_scaling_moves_the_zero_thrust_advance_ratio() {
+    let same = RotorAero { pitch_to_diameter: Some(0.47), ..config() };
+    let steep = RotorAero { pitch_to_diameter: Some(0.94), radius_m: 0.0635, ..config() };
+    let n = 400.0 / (2.0 * PI);
+    // The measured propeller reads its own table.
+    assert_eq!(same.advance_ratios(0.349 * n * 0.254, 400.0), config().advance_ratios(0.349 * n * 0.254, 400.0));
+    // Twice the pitch ratio: J = 0.698 there equals J = 0.349 here. D = 0.127 m.
+    let (thrust, torque) = steep.advance_ratios(0.698 * n * 0.127, 400.0);
+    assert!((thrust - 0.0709 / 0.122929).abs() < 1e-9 && (torque - 0.0413 / 0.049670).abs() < 1e-9);
+    assert!(RotorAero { radius_m: 0.0635, ..config() }.validate().is_err() && steep.validate().is_ok());
+    assert!(RotorAero { pitch_to_diameter: Some(0.0), ..steep }.validate().is_err());
+}
+
+/// Ray distances to infinite vertical planes given as (outward direction to wall, distance).
+fn planes(walls: &[(f64, f64)]) -> [Option<f64>; WALL_RAYS] {
+    std::array::from_fn(|i| walls.iter().filter_map(|&(angle, d)| {
+        let c = wall_direction(i).dot(Vector::new(angle.cos(), angle.sin(), 0.0));
+        (c > 1e-9).then(|| d / c).filter(|&d| d <= WALL_RANGE_R * 0.127)
+    }).reduce(f64::min))
+}
+
+#[test]
+fn wall_pull_matches_the_measured_coefficient_and_cancels_in_a_corridor() {
+    let c = config();
+    let (rho, omega) = (1.2, 600.0);
+    let unit = rho * (omega / (2.0 * PI)).powi(2) * 0.254_f64.powi(4);
+    let near = 1.2 * 0.127;
+    let (pull, tip) = c.wall_loads(rho, omega, &planes(&[(0.0, near)]));
+    // Rays beyond 4 R are cut, a share below 0.1 %.
+    assert!((pull.x / (0.005 * unit) - 1.0).abs() < 1e-3 && pull.y.abs() < 1e-12 && pull.z == 0.0);
+    // Tips the top toward +x: positive rotation about +y.
+    assert!((tip.y / (0.009 * unit * 0.254) - 1.0).abs() < 1e-3 && tip.x.abs() < 1e-12);
+    // Any orientation of the same wall, within the 16-ray sampling error.
+    for k in 0..32 {
+        let angle = PI * f64::from(k) / 16.0 + 0.05;
+        let (f, _) = c.wall_loads(rho, omega, &planes(&[(angle, near)]));
+        assert!((f.length() / pull.x - 1.0).abs() < 0.04, "{angle}: {}", f.length() / pull.x);
+        assert!(f.normalize().dot(Vector::new(angle.cos(), angle.sin(), 0.0)) > 0.999);
+    }
+    let (middle, _) = c.wall_loads(rho, omega, &planes(&[(0.0, 0.3), (PI, 0.3)]));
+    assert!(middle.length() < 1e-12);
+    // Monotone and gone at 4 R.
+    let at = |d: f64| c.wall_loads(rho, omega, &planes(&[(0.0, d)])).0.x;
+    assert!(at(near) == at(0.1) || at(0.1) >= at(near));
+    assert!(at(0.2) < at(near) && at(0.3) < at(0.2) && at(0.52) == 0.0);
+    assert!(at(3.6 * 0.127) < 0.06 * at(near));
+}
+
+#[test]
+fn neighbour_torque_follows_the_overlap_theory_and_the_measured_floor() {
+    let c = config();
+    let d = 0.254;
+    let one = |spacing: f64, axial: f64| c.neighbour_torque(std::iter::once((spacing * d, axial)));
+    assert!((one(0.0, 0.0) - 2.0_f64.sqrt()).abs() < 1e-12);
+    // Half a diameter apart: overlap (2/π)(acos ½ − ½ √¾) = 0.391002.
+    assert!((one(0.5, 0.0) - (1.0 + (2.0_f64.sqrt() - 1.0) * 0.391_002)).abs() < 1e-6);
+    assert!((one(1.0, 0.0) - 1.03).abs() < 1e-12 && (one(1.5, 0.0) - 1.015).abs() < 1e-12);
+    assert_eq!((one(2.0, 0.0), one(3.0, 0.0), one(1.0, 0.2)), (1.0, 1.0, 1.0));
 }

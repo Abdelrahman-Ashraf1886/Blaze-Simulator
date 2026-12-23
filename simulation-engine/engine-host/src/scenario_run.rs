@@ -20,6 +20,7 @@ use crate::protocol::{parse_sensors, present, ErrorCode, Response};
 use crate::telemetry::{ControllerKind, SampleEverySteps, Samples, Sampling};
 use engine_core::aero::BodyDrag;
 use engine_core::damage::{DamageConfig, DamageEvent};
+use engine_core::esc::EscConfig;
 use engine_core::sim::DetachedPose;
 use engine_core::environment::Environment;
 use engine_core::flight::{Cutoff, Flight, ScaleToAirDensityError};
@@ -104,6 +105,8 @@ struct ConfigRequest {
     wind: Option<Value>,
     #[serde(default, deserialize_with = "present")]
     ground_effect: Option<Value>,
+    #[serde(default, deserialize_with = "present")]
+    esc: Option<EscConfig>,
     #[serde(default)]
     start_position_m: Option<[f64; 3]>,
     #[serde(default, deserialize_with = "present")]
@@ -251,6 +254,7 @@ pub fn handle(
     let mut damage_out = damage_config.as_ref().map(|_| (Vec::<DamageEvent>::new(), 0_u64, Vec::<DetachedPose>::new()));
     let configure = |flight: &mut Flight| {
         flight_environment::configure(flight, p.config.wind.as_ref(), p.config.ground_effect.as_ref(), "config.")?;
+        flight_environment::set_esc(flight, p.config.esc)?;
         if let Some(damage) = damage_config {
             flight.set_damage(damage).map_err(|e| format!("config.damage: {e}"))?;
         }
@@ -420,6 +424,7 @@ impl FlightRun<'_> {
             };
         }
         flight_environment::configure(&mut flight, mean_wind.as_ref().or(config.wind.as_ref()), config.ground_effect.as_ref(), "config.")?;
+        flight_environment::set_esc(&mut flight, config.esc)?;
         flight.set_cutoff(cutoff)?;
         let (mut controller, gains) = manual_flight_with_gains(
             vehicle, propulsion, flight, config.gains.as_ref(), None, config.thrust_model_factor,

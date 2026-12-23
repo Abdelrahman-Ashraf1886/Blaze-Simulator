@@ -251,6 +251,12 @@ impl Simulation {
         self.env.as_ref()?.rotor_aero
     }
 
+    /// Horizontal wall distances from a hub, up to `range_m` (see `rotor_aero`).
+    pub(crate) fn rotor_walls(&self, hub: Vector, range_m: f64) -> Option<[Option<f64>; crate::rotor_aero::WALL_RAYS]> {
+        if !hub.is_finite() { return None; }
+        self.env.as_ref()?.walls(&self.world, hub, range_m)
+    }
+
     /// Ceiling distances over a rotor disc, up to `range_m` (see `rotor_aero`).
     pub(crate) fn rotor_ceiling(&self, hub: Vector, radius_m: f64, range_m: f64) -> Option<[Option<f64>; 32]> {
         if !hub.is_finite() { return None; }

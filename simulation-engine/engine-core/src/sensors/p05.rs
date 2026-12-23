@@ -22,6 +22,8 @@ pub enum Mode {
     /// P05 calibration with a time-correlated GNSS position error and the GNSS
     /// shadow of every registered building. Same CEP as `Calibrated`.
     Receiver,
+    /// `Receiver` with a fixed RTK solution (corrections from a base station).
+    Rtk,
     Faulted,
 }
 
@@ -351,7 +353,7 @@ impl Suite {
     fn gnss(&mut self, t: u64, point: Vector, velocity: Vector) -> Reading {
         let p = &S.gnss;
         let ideal = self.mode == Mode::Ideal;
-        let receiver = self.mode == Mode::Receiver;
+        let receiver = matches!(self.mode, Mode::Receiver | Mode::Rtk);
         let distance = if receiver { campus_distance_m(point) } else { engineering_distance_m(point) };
         // The satellite geometry and atmosphere drift on while the fix is lost.
         let wander = receiver.then(|| self.wander());
@@ -384,6 +386,8 @@ impl Suite {
         let [xy, vertical, speed] = if self.mode == Mode::Reference {
             // Per-axis standard deviations in metres and m/s, not measured hardware.
             [0.05, 0.08, 0.02]
+        } else if self.mode == Mode::Rtk {
+            [p.rtk_cep_m / (2. * LN_2).sqrt(), p.rtk_vertical_sigma_m, p.speed_sigma_mps]
         } else {
             [p.cep_m / (2. * LN_2).sqrt(), p.vertical_sigma_m, p.speed_sigma_mps]
         };
@@ -394,7 +398,7 @@ impl Suite {
         let drift = rng.normals();
         let sample = |x, delta, step| if ideal { x } else { quant(x + delta, step) };
         // White jitter with a slow error of variance sigma², or white sigma alone.
-        let jitter = p.jitter_m * scale;
+        let jitter = if self.mode == Mode::Rtk { p.rtk_jitter_m } else { p.jitter_m } * scale;
         let error = |i: usize| match wander {
             Some(w) => sigma[i] * w[i] + jitter * noise[i],
             None => sigma[i] * noise[i],

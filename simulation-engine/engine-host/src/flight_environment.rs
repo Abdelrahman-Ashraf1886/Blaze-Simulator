@@ -1,4 +1,4 @@
-use engine_core::{flight::Flight, wind::{Wind, WindError}};
+use engine_core::{esc::EscConfig, flight::Flight, sim::DEFAULT_DT_S, wind::{Wind, WindError}};
 use serde_json::Value;
 
 /// The named refusal is also used for explicit null, which is a wind request.
@@ -8,6 +8,10 @@ pub(crate) fn propulsion_required(wind: Option<&Value>, ground_effect: Option<&V
         .filter_map(|(name, input)| input.map(|_| format!("{prefix}{name}")))
         .collect::<Vec<_>>();
     (!fields.is_empty()).then(|| format!("{} requires the propulsion definition (vehicle.load with propulsion)", fields.join(", ")))
+}
+
+pub(crate) fn set_esc(flight: &mut Flight, esc: Option<EscConfig>) -> Result<(), String> {
+    esc.map_or(Ok(()), |esc| flight.set_esc(esc, DEFAULT_DT_S)).map_err(|e| format!("config.esc: {e}"))
 }
 
 /// Wind uses world Z-up. Bearing is the direction it comes from, clockwise in

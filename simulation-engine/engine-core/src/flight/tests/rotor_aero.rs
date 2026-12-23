@@ -11,12 +11,14 @@ const Q: f64 = 1e-7 * W * W;
 const D: f64 = 0.254;
 const SIGMA: f64 = 0.125;
 const LIFT: f64 = 5.73;
+const A: f64 = 0.15; // quad() arm offsets
 
 fn off() -> RotorAero {
     RotorAero {
         radius_m: R, advance_ratio: None, rotor_drag_ns_per_m_rad: None,
         blade: Some(Blade { solidity: SIGMA, lift_slope_per_rad: LIFT }),
         dynamic_inflow: false, descent: false, coaxial: false, ceiling: false,
+        pitch_to_diameter: None, wall: false, interaction: false,
     }
 }
 
@@ -210,4 +212,68 @@ fn ceiling_covers_the_disc_in_proportion() {
     close(run(1.0, R), 0.5 * full, 1e-9, "half covered");
     assert_eq!(run(3.0, R), 0.0);
     assert_eq!(run(0.0, -0.5), 0.0, "a slab below is not a ceiling");
+}
+
+#[test]
+fn neighbours_load_the_motors_without_changing_thrust_or_trim_torque() {
+    let on = RotorAero { interaction: true, ..off() };
+    let (base, _) = probe(None, Vector::ZERO, 0.0);
+    let (loads, _) = probe(Some(on), Vector::ZERO, 0.0);
+    assert_eq!(loads.thrust_body_n, base.thrust_body_n);
+    // Opposite spins cancel, so a symmetric quad gets no yaw torque.
+    assert!(loads.drag_reaction_torque_nm[2].abs() < 1e-12);
+    // Each rotor turns against more torque: it slows by Q (k − 1) dt / J more.
+    let v = quad(1.0);
+    let speed = |aero| probe_on(&v, &env(aero), Vector::ZERO, 0.0).0.motors()[0].rpm;
+    let slower = (speed(None) - speed(Some(on))) * std::f64::consts::TAU / 60.0;
+    let spacing = |m: f64| 0.03 * (2.0 - m / D);
+    let k = 2.0 * spacing(2.0 * A) + spacing(2.0 * A * 2.0_f64.sqrt());
+    let m = &propulsion(&v).motors[0];
+    // The motor resists the slowdown within the step at rate λ = (Kt²/R_eff + 2 k ω) / J, with the
+    // four motors sharing the pack: R_eff = R + 4 d² R_batt. The load is the step's mean k ω².
+    let mean = f64::midpoint(W, speed(None) * std::f64::consts::TAU / 60.0);
+    let rate = (0.01 * 0.01 / (0.1 + 4.0 * 0.4 * 0.4 * 0.01) + 2.0 * 1e-7 * W) / m.j;
+    let expected = 1e-7 * mean * mean * k / m.j * -(-rate * 1e-3).exp_m1() / rate;
+    assert!((slower / expected - 1.0).abs() < 1e-3, "{slower} vs {expected}");
+}
+
+#[test]
+fn a_wall_pulls_and_tips_the_vehicle_toward_it() {
+    let v = quad(1.0);
+    let wall = |x: f64| Environment {
+        obstacles: vec![Obstacle {
+            id: "wall".into(), center: [x + 0.1 * x.signum(), 0.0, 10.0], quaternion: [0.0, 0.0, 0.0, 1.0],
+            shape: ObstacleShape::Box { half_extents: [0.1, 20.0, 10.0] }, surface: ground_plane().ground.unwrap(),
+        }],
+        ..env(Some(RotorAero { wall: true, ..off() }))
+    };
+    // Near rotor hubs 1.2 R from the face.
+    let x = A + 1.2 * R;
+    let load = |x: f64| probe_on(&v, &wall(x), Vector::ZERO, 0.0).0.loads().clone();
+    let (right, left) = (load(x), load(-x));
+    let unit = WIND_RHO * (W / std::f64::consts::TAU).powi(2) * D.powi(4);
+    // Two near rotors give the measured vehicle coefficient; the far pair is beyond 3 R.
+    let force = right.rotor_drag_body_n[0] / unit;
+    assert!((0.0099..0.0115).contains(&force), "{force}");
+    assert!((right.rotor_drag_body_n[0] + left.rotor_drag_body_n[0]).abs() < 1e-9);
+    assert_eq!(right.thrust_body_n, probe(None, Vector::ZERO, 0.0).0.thrust_body_n);
+    assert!(right.total_torque_nm[1] > 0.0 && left.total_torque_nm[1] < 0.0);
+    assert_eq!(load(5.0).rotor_drag_body_n, [0.0; 3]);
+}
+
+#[test]
+fn an_airborne_start_has_the_esc_already_at_its_command() {
+    let v = quad(1.0);
+    let esc = crate::esc::EscConfig { delay_ticks: 3, idle: 0.06, rise_per_s: 20.0, fall_per_s: 35.0 };
+    let run = |esc: Option<crate::esc::EscConfig>, speed: f64| {
+        let mut sim = Simulation::with_environment(&v, SimConfig::default(), &env(None), [0.0, 0.0, 10.0]).unwrap();
+        let mut f = Flight::new(&v, propulsion(&v), None, Some(WIND_RHO)).unwrap();
+        f.set_rotor_speeds(&[speed; 4]).unwrap();
+        if let Some(esc) = esc { f.set_esc(esc, 1e-3).unwrap(); }
+        for _ in 0..50 { f.step(&mut sim, &[0.4; 4]); }
+        f.motors()[0].rpm
+    };
+    // A held command passes unchanged. From rest it arms at idle, waits and ramps.
+    assert_eq!(run(Some(esc), W), run(None, W));
+    assert!(run(Some(esc), 0.0) < 0.95 * run(None, 0.0));
 }

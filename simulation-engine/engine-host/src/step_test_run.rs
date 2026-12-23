@@ -5,6 +5,7 @@ use crate::{
     scenario_run::MAX_SCENARIO_S,
 };
 use crate::flight_environment;
+use engine_core::esc::EscConfig;
 use engine_core::{
     aero::BodyDrag,
     flight::Cutoff,
@@ -35,6 +36,8 @@ struct Config {
     wind: Option<Value>,
     #[serde(default, deserialize_with = "crate::protocol::present")]
     ground_effect: Option<Value>,
+    #[serde(default, deserialize_with = "crate::protocol::present")]
+    esc: Option<EscConfig>,
     sensors: Option<Value>,
 }
 
@@ -113,6 +116,7 @@ pub fn handle(
     };
     match step_test::run_with_sensors(vehicle, test, hover, sensors, |mut flight| {
         flight_environment::configure(&mut flight, config.wind.as_ref(), config.ground_effect.as_ref(), "config.")?;
+        flight_environment::set_esc(&mut flight, config.esc)?;
         manual_flight_with_gains(vehicle, propulsion, flight, config.gains.as_ref(), config.airmode, config.thrust_model_factor)
     }) {
         Ok((report, gains)) => Response::ok(id, Output { report, gains: gains.parameters() }),

@@ -102,6 +102,27 @@ impl Placed {
         }))
     }
 
+    /// Horizontal distances to steep fixed surfaces within `range`, one per
+    /// `wall_direction`. Movers and open air give `None`.
+    pub(crate) fn walls(&self, world: &PhysicsWorld, hub: Vector, range: f64) -> Option<[Option<f64>; crate::rotor_aero::WALL_RAYS]> {
+        let index = self.rotor_surfaces.as_ref()?;
+        let reach = Vector::new(range, range, 0.0);
+        let near: Vec<_> = index.tree.intersect_aabb(&Aabb::new(hub - reach, hub + reach)).collect();
+        Some(std::array::from_fn(|i| {
+            let ray = Ray::new(hub, crate::rotor_aero::wall_direction(i));
+            let mut nearest = None;
+            for &leaf in &near {
+                let surface = &world.colliders[index.handles[leaf as usize]];
+                if let Some(hit) = surface.shape().cast_ray_and_get_normal(surface.position(), &ray, nearest.unwrap_or(range), true) {
+                    if hit.time_of_impact > 0.0 && hit.normal.z.abs() < 0.5 {
+                        nearest = Some(hit.time_of_impact);
+                    }
+                }
+            }
+            nearest
+        }))
+    }
+
     pub(crate) fn footprint(
         &self,
         world: &PhysicsWorld,

@@ -192,7 +192,7 @@ pub struct StepLoads {
     /// `rotorAero`: sum over rotors of thrust after those effects minus static, N.
     #[serde(skip)]
     pub rotor_aero_added_thrust_n: f64,
-    /// `rotorAero`: sum of the in-plane rotor drag forces, body axes, N.
+    /// `rotorAero`: sum of the in-plane rotor drag and wall pull, body axes, N.
     #[serde(skip)]
     pub rotor_drag_body_n: [f64; 3],
     /// The CoM or a sampled hub was above the 1000 ft shear limit.
@@ -337,6 +337,8 @@ pub struct Flight {
     throttle: Vec<f64>,
     /// Opt-in ESC input conditioning, one per motor in vehicle motor order.
     escs: Vec<Esc>,
+    /// `set_esc` was called and no step has run since.
+    esc_new: bool,
     cutoff: Option<Cutoff>,
     ended: Option<EndReason>,
     loads: StepLoads,
@@ -387,7 +389,7 @@ impl Flight {
         let base_coefficients = propulsion.motors.iter().map(|m| (m.k_thrust, m.k_torque)).collect();
         let part_ids = vehicle.definition.parts.iter().map(|p| p.part_id.clone()).collect();
         Ok(Flight {
-            motors, propulsion, state, drag, throttle: vec![0.0; n], escs: Vec::new(), cutoff: None,
+            motors, propulsion, state, drag, throttle: vec![0.0; n], escs: Vec::new(), esc_new: false, cutoff: None,
             ended: None, loads: StepLoads::default(), base_coefficients,
             part_ids, part_masses: vehicle.definition.parts.iter().map(|p| p.mass_kg).collect(), vehicle_mass: vehicle.totals.mass_kg, com_body: c,
             damage: None, coefficient_density: None,
@@ -432,6 +434,7 @@ impl Flight {
     /// throttle map and rotor inertia still act once, in the propulsion model.
     pub fn set_esc(&mut self, config: EscConfig, dt_s: f64) -> Result<(), &'static str> {
         self.escs = vec![Esc::new(config, dt_s)?; self.motors.len()];
+        self.esc_new = true;
         Ok(())
     }
 
@@ -607,8 +610,26 @@ impl Flight {
                 out.drag_force += force;
                 out.drag_torque += motor.arm.cross(force);
             }
-            let torque_scale = config.advance_ratio.map_or(1.0, |p| p.ratios(axial, omega).1);
-            let mut thrust = static_n * config.advance_ratio.map_or(1.0, |p| p.ratios(axial, omega).0);
+            let (thrust_ratio, mut torque_scale) = config.advance_ratios(axial, omega);
+            let mut thrust = static_n * thrust_ratio;
+            if config.interaction && !motor.detached {
+                torque_scale *= config.neighbour_torque(self.motors.iter().enumerate()
+                    .filter(|(j, other)| *j != i && !other.detached && self.state.omega[other.model] > 0.0
+                        && other.axis.dot(motor.axis) > 0.99)
+                    .map(|(_, other)| {
+                        let apart = other.arm - motor.arm;
+                        let above = apart.dot(motor.axis);
+                        ((apart - motor.axis * above).length(), above)
+                    }));
+            }
+            if let Some(rho) = rho.filter(|_| config.wall && !motor.detached && omega > 0.0) {
+                if let Some(distance) = sim.rotor_walls(hub, crate::rotor_aero::WALL_RANGE_R * config.radius_m) {
+                    let (pull, tip) = config.wall_loads(rho, omega, &distance);
+                    let pull = attitude.inverse() * pull;
+                    out.drag_force += pull;
+                    out.drag_torque += motor.arm.cross(pull) + attitude.inverse() * tip;
+                }
+            }
             if let Some(rho) = rho.filter(|_| config.blade.is_some() && !motor.detached) {
                 let mut wake = 0.0;
                 if config.coaxial {
@@ -687,9 +708,12 @@ impl Flight {
             return;
         }
         let dt = sim.config().dt_s;
+        // Rotors already turning at the first step mean a start in flight, not from arming.
+        let airborne_start = std::mem::take(&mut self.esc_new) && self.state.omega.iter().all(|w| *w > 0.0);
         for (i, x) in self.throttle.iter_mut().enumerate() {
             *x = throttle.get(i).copied().unwrap_or(0.0).clamp(0.0, 1.0);
             if let Some(esc) = self.escs.get_mut(i) {
+                if airborne_start { esc.hold(*x); }
                 // Refuses only a non-finite command. Fall back to idle, like no command.
                 *x = esc.step(*x, true).or_else(|_| esc.step(0.0, true)).unwrap_or(0.0);
             }

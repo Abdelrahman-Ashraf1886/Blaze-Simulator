@@ -70,11 +70,46 @@
 //! speed and torque, the same convention as the ground effect. d is held at
 //! 0.25R or more (assumption).
 //!
-//! Not implemented, for want of a citable equation with measurements: near-wall
-//! effect, interaction between coplanar rotors, downwash on the airframe.
+//! # Pitch scaling (`pitchToDiameter`)
+//!
+//! The measured table belongs to one propeller. With this value set, the ratios
+//! are read at J · 0.47/(P/D), so the zero-thrust advance ratio moves in
+//! proportion to geometric pitch, as for blade sections at a fixed angle to
+//! their helix. ASSUMPTION for every other propeller: only the 10x4.7 is checked.
+//!
+//! # Wall (`wall`)
+//!
+//! A rotor beside a wall keeps its mean thrust (at most 2 % change on a ducted
+//! drone, doi:10.1186/s42774-024-00179-z, and called negligible for coplanar
+//! rotors in the literature that study reviews) and is pulled and
+//! tipped toward it. C. Paz et al., "Ground, Ceiling and Wall Effect Evaluation
+//! of Small Quadcopters in Pressure-controlled Environments", 2024
+//! (researchgate.net/publication/383397078), measured vehicle coefficients F/(ρn²D⁴) between 0 and 0.01 and
+//! M/(ρn²D⁵) up to 0.018, largest at the closest hub distance of 1.2 R. We take
+//! those largest values at 1.2 R, half on each of the two near rotors of a quad,
+//! so the result is an upper estimate. ASSUMPTION: e-folding length 0.8 R, which
+//! leaves 5 % at 3.6 R (the ducted study puts the reach at about 4 R). The pull
+//! is integrated over 16 horizontal directions, so corridors and corners cancel
+//! smoothly and a second collider behind a wall adds nothing.
+//!
+//! # Neighbouring rotors (`interaction`)
+//!
+//! For parallel rotors within a quarter diameter in height. Mean thrust at fixed
+//! speed does not depend on the spacing (W. Zhou et al., "An Experimental
+//! Investigation on Rotor-to-Rotor Interactions of Small UAV Propellers", 2017; below
+//! 1 % at 2.05 R in Energies 2020, 13, 5995), so only shaft torque changes. For
+//! overlapping discs the power factor is 1 + (√2 − 1) m, m the overlapped area
+//! fraction (momentum theory, Leishman ch. 2). From near contact to one diameter
+//! D. Brazinskas et al. (Aerospace 2016, 3, 32) measured about 3 % extra power
+//! per pair, above that theory; the larger of the two is used. ASSUMPTIONS: the
+//! 3 % fades linearly to zero at 2 D, and neighbours of one rotor add up. The
+//! measured rise in thrust fluctuation at small gaps is not modelled.
+//!
+//! Not implemented: downwash on the airframe.
 
 use serde::Deserialize;
-use std::f64::consts::{FRAC_1_SQRT_2, PI};
+use rapier3d_f64::math::Vector;
+use std::f64::consts::{FRAC_1_SQRT_2, PI, SQRT_2};
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
 pub enum PropData {
@@ -84,6 +119,18 @@ pub enum PropData {
 
 /// 10 in = 0.254 m.
 const DIAMETER_M: f64 = 0.254;
+/// Pitch over diameter of the measured propeller.
+const PITCH_RATIO: f64 = 0.47;
+
+/// Horizontal directions sampled for walls.
+pub(crate) const WALL_RAYS: usize = 16;
+/// Per rotor, half the largest vehicle coefficients measured at 1.2 R.
+const WALL_FORCE: f64 = 0.005;
+const WALL_MOMENT: f64 = 0.009;
+const WALL_NEAREST_R: f64 = 1.2;
+const WALL_LENGTH_R: f64 = 0.8;
+pub(crate) const WALL_RANGE_R: f64 = 4.0;
+const NEIGHBOUR_LOSS: f64 = 0.03;
 
 /// [J, C_T, C_P]; provenance in the module header.
 const APC_SF_10X47: [[f64; 3]; 24] = [
@@ -109,13 +156,19 @@ impl PropData {
         (a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u)
     }
 
-    /// Thrust and torque relative to static at the same rotor speed.
+    /// Thrust and torque relative to static at the same rotor speed, for the
+    /// measured propeller.
     pub fn ratios(self, axial_mps: f64, omega_radps: f64) -> (f64, f64) {
+        self.ratios_for(axial_mps, omega_radps, DIAMETER_M, 1.0)
+    }
+
+    /// `ratios` for a rotor of `diameter_m`, with J multiplied by `scale`.
+    fn ratios_for(self, axial_mps: f64, omega_radps: f64, diameter_m: f64, scale: f64) -> (f64, f64) {
         let n = omega_radps / (2.0 * PI);
         if !(n > 0.0 && axial_mps > 0.0) {
             return (1.0, 1.0);
         }
-        let (ct, cp) = self.coefficients(axial_mps / (n * DIAMETER_M));
+        let (ct, cp) = self.coefficients(axial_mps / (n * diameter_m) * scale);
         let (ct0, cp0) = self.coefficients(0.0);
         (ct / ct0, cp / cp0)
     }
@@ -138,6 +191,8 @@ pub struct RotorAero {
     #[serde(default)]
     pub advance_ratio: Option<PropData>,
     #[serde(default)]
+    pub pitch_to_diameter: Option<f64>,
+    #[serde(default)]
     pub rotor_drag_ns_per_m_rad: Option<f64>,
     /// Needed by `dynamic_inflow`, `descent` and `coaxial`.
     #[serde(default)]
@@ -150,6 +205,10 @@ pub struct RotorAero {
     pub coaxial: bool,
     #[serde(default)]
     pub ceiling: bool,
+    #[serde(default)]
+    pub wall: bool,
+    #[serde(default)]
+    pub interaction: bool,
 }
 
 impl RotorAero {
@@ -158,8 +217,11 @@ impl RotorAero {
         if !positive(self.radius_m) {
             return Err("radiusM must be a positive number".into());
         }
-        if self.advance_ratio.is_some() && (2.0 * self.radius_m - DIAMETER_M).abs() > 1e-3 {
-            return Err("advanceRatio apc-sf-10x4.7 needs radiusM 0.127".into());
+        if self.pitch_to_diameter.is_some_and(|p| !(0.2..=1.5).contains(&p)) {
+            return Err("pitchToDiameter must be in [0.2, 1.5]".into());
+        }
+        if self.advance_ratio.is_some() && self.pitch_to_diameter.is_none() && (2.0 * self.radius_m - DIAMETER_M).abs() > 1e-3 {
+            return Err("advanceRatio apc-sf-10x4.7 needs radiusM 0.127, or pitchToDiameter for another propeller".into());
         }
         if self.rotor_drag_ns_per_m_rad.is_some_and(|c| !positive(c)) {
             return Err("rotorDragNsPerMRad must be a positive number".into());
@@ -171,6 +233,41 @@ impl RotorAero {
             return Err("dynamicInflow, descent and coaxial need blade".into());
         }
         Ok(())
+    }
+
+    /// Thrust and torque of this rotor relative to static, at `axial` m/s.
+    pub fn advance_ratios(&self, axial: f64, omega: f64) -> (f64, f64) {
+        self.advance_ratio.map_or((1.0, 1.0), |data| match self.pitch_to_diameter {
+            None => data.ratios(axial, omega),
+            Some(pitch) => data.ratios_for(axial, omega, 2.0 * self.radius_m, PITCH_RATIO / pitch),
+        })
+    }
+
+    /// Pull toward walls, N, and tipping torque about the hub, N·m, both in world
+    /// axes. `distance[i]` is measured along direction `wall_direction(i)`.
+    pub(crate) fn wall_loads(&self, rho: f64, omega: f64, distance: &[Option<f64>; WALL_RAYS]) -> (Vector, Vector) {
+        let near = WALL_NEAREST_R * self.radius_m;
+        let reach = WALL_LENGTH_R * self.radius_m;
+        let decay = |d: f64| ((near - d.max(near)) / reach).exp();
+        // A plane wall at the nearest distance gives exactly the coefficient.
+        let plane: f64 = (0..WALL_RAYS).map(|i| wall_direction(i).x).filter(|&c| c > 1e-9).map(|c| c * decay(near / c)).sum();
+        let toward = distance.iter().enumerate()
+            .filter_map(|(i, d)| d.map(|d| wall_direction(i) * decay(d)))
+            .fold(Vector::ZERO, |sum, v| sum + v) / plane;
+        let diameter = 2.0 * self.radius_m;
+        let unit = rho * (omega / (2.0 * PI)).powi(2) * diameter.powi(4);
+        // z × toward turns the top of the vehicle toward the wall.
+        (toward * (WALL_FORCE * unit), Vector::Z.cross(toward) * (WALL_MOMENT * unit * diameter))
+    }
+
+    /// Torque factor of a rotor from its neighbours at (lateral, axial) offsets.
+    pub(crate) fn neighbour_torque(&self, offsets: impl Iterator<Item = (f64, f64)>) -> f64 {
+        let r = self.radius_m;
+        1.0 + offsets.filter(|&(_, axial)| axial.abs() < 0.5 * r).map(|(lateral, _)| {
+            let theory = (SQRT_2 - 1.0) * overlap(r, r, lateral) / (PI * r * r);
+            let spacing = lateral / (2.0 * r);
+            theory.max(NEIGHBOUR_LOSS * (2.0 - spacing).clamp(0.0, 1.0))
+        }).sum::<f64>()
     }
 
     /// k = ∂T/∂U, N·s/m.
@@ -193,7 +290,7 @@ impl RotorAero {
             let h = self.hover_inflow(rho, thrust);
             -v / 2.0 + (v * v / 4.0 + h * h).sqrt()
         };
-        let mut thrust = static_n * self.advance_ratio.map_or(1.0, |p| p.ratios(axial, omega).0);
+        let mut thrust = static_n * self.advance_ratios(axial, omega).0;
         let inflow = if self.descent && axial < 0.0 {
             let v = axial.max(-2.0 * hover);
             let induced = descent_inflow(v, hover);
@@ -226,6 +323,12 @@ impl RotorAero {
         let near = self.radius_m / distance_m.max(0.25 * self.radius_m);
         (0.5 + 0.5 * (1.0 + near * near / 8.0).sqrt()).powf(2.0 / 3.0)
     }
+}
+
+/// Horizontal unit vector `i` of the wall sampling, world axes.
+pub(crate) fn wall_direction(i: usize) -> Vector {
+    let (sin, cos) = (2.0 * PI * i as f64 / WALL_RAYS as f64).sin_cos();
+    Vector::new(cos, sin, 0.0)
 }
 
 /// Induced velocity for −2v_h ≤ `axial` ≤ 0 (module header), m/s.

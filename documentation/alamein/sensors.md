@@ -51,9 +51,23 @@ PX4 v1.16.0 estimates stationary drift by filtering the fix-to-fix change over 1
 | Run | Armed and landed | PX4 position minus target, worst hold | True route error RMSE | Largest true wander per axis | Limits met |
 | --- | --- | ---: | ---: | ---: | --- |
 | `calibrated`, seed 42 | Refused | – | – | – | No |
-| `receiver`, seed 42 | Yes | 0.196 m | 0.93 m | 1.17 m | Yes |
-| `receiver`, seed 7 | Yes | 0.178 m | 1.10 m | 0.75 m | Yes |
-| `receiver`, seed 1234 | Yes | 0.222 m | 1.87 m | **2.37 m** | **No, limit 1.95 m** |
+| `receiver`, seed 42 | Yes | 0.182 m | 0.85 m | 1.11 m | Yes |
+| `receiver`, seed 7 | Yes | 0.147 m | 0.98 m | 0.58 m | Yes |
+| `receiver`, seed 1234 | Yes | 0.194 m | 1.76 m | **2.25 m** | **No, limit 1.95 m** |
+| `rtk`, seed 42 | Yes | 0.115 m | 0.14 m | 0.08 m | Yes, limit 0.20 m |
+| `rtk`, seed 7 | Yes | 0.150 m | 0.15 m | 0.10 m | Yes |
+| `rtk`, seed 1234 | Yes | 0.128 m | 0.14 m | 0.11 m | Yes |
+| `rtk`, seed 1234, default rotor effects | Yes | 0.126 m | 0.14 m | 0.11 m | Yes |
+
+**Why one flight fails, and the fix.** The error of an ordinary single-frequency receiver wanders by metres in minutes, and PX4 has nothing better to follow. That is a limit of the hardware being modelled, not a control fault, so the 1.95 m limit stays and the failure stays recorded. Two things changed:
+
+1. The simulator told PX4 the wrong accuracy. `HIL_GPS` carried HDOP where PX4 v1.16.0 reads an accuracy in centimetres, so a 1.7 m receiver claimed 1 m. It now sends the real figure. The seed 1234 drift went from 2.37 m to 2.25 m.
+2. The new `rtk` mode models a fixed RTK solution, the equipment that solves this on a real aircraft: 0.01 m CEP horizontally and 0.01 m R50 vertically from the u-blox ZED-F9P data sheet, with the same slow correlation and building shadow. Its 0.20 m limit was committed before the first flight. All four flights passed.
+
+RTK needs a base station and a good sky view. The model has no float solution, no loss of fix ambiguity and no multipath near buildings.
+
+[![The failed flight](evidence/P05-round3-before.png)](evidence/P05-round3-before.png)
+[![The same seed with RTK](evidence/P05-round3-after.png)](evidence/P05-round3-after.png)
 
 The [limits](../../scripts/alamein/benchmarks/px4_receiver.py) were committed before the first flight and were not changed. On seed 1234 the receiver error itself moved by 2.34 m and PX4 followed it. Over 3,000 seeds the wander over 96 s has 0.653 m RMS against 0.651 m expected and a kurtosis of 3.02, and 38 of 6,000 axes exceed the limit. A real unit on a real flight would also carry this metre-level error. In a separate outage run PX4 saw EPH grow from 1.0 to 4.3 m, lost the fix at 25 s, entered failsafe at 28.7 s and landed blind. This is software in the loop in calm air. No receiver was measured. See the [scores](evidence/P05-px4-receiver.json), the [seed 42 log](evidence/P05-px4-receiver-42.ulg.xz) and the [outage log](evidence/P05-px4-receiver-outage.ulg.xz).
 

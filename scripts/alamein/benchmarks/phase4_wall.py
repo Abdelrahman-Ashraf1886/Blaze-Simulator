@@ -1,7 +1,8 @@
 """P04. Hover beside a wall, in a corridor and in the open, with and without the wall and neighbour effects.
 
-A real engine session on the survey quad. The pilot holds height and level attitude, not position, so
-the wall pull shows as sideways motion. Expected first pull: 2 near rotors x 0.005 rho n^2 D^4 at 1.2 R.
+A real engine session on the survey quad. It holds height and level attitude, not position, so the wall
+pull shows as sideways motion. One more run uses position hold. The source measurements stop at 1.2 R,
+so free motion is reported only until the near hubs come that close.
 """
 import argparse
 import csv
@@ -19,7 +20,7 @@ import subprocess
 SECONDS = 6
 
 
-def fly(f, near_m, both, aero):
+def fly(f, near_m, both, aero, hold=False):
     """`near_m` is the gap from the near rotor hubs to the wall face, or None for open space."""
     hub = max(m["position"][0] for m in f["vehicle"]["motors"])
     walls = [] if near_m is None else [1, -1] if both else [1]
@@ -29,7 +30,11 @@ def fly(f, near_m, both, aero):
     load = dict(type="vehicle.load", vehicle=f["vehicle"], propulsion=f["propulsion"], aero=f["aero"])
     start = dict(type="flight.session.start", airDensityKgM3=f["airDensityKgM3"], cutoff=f["cutoff"], esc=f["esc"],
                  environment=dict(ground=None, obstacles=obstacles, rotorAero=rotor), startPositionM=[0, 0, 100])
-    step = dict(type="flight.session.step", steps=20, setpoint=dict(altitudeM=100.))
+    setpoint = dict(altitudeM=100.)
+    if hold:
+        start["controller"] = dict(mode="position")
+        setpoint = dict(mode="position", sticks=dict(forward=0, right=0, yawRight=0, throttle=0))
+    step = dict(type="flight.session.step", steps=20, setpoint=setpoint)
     lines = "".join(json.dumps(dict(r, id=i)) + "\n" for i, r in enumerate([load, start] + [step] * (SECONDS * 50), 1))
     run = subprocess.run([BINARY], input=lines, stdout=subprocess.PIPE, check=True, text=True)
     replies = [json.loads(line) for line in run.stdout.splitlines()]
@@ -48,6 +53,7 @@ if __name__ == "__main__":
     radius = f["rotorAero"]["radiusM"]
     cases = dict(open=(None, False), wall=(2.5 * radius, False), corridor=(2.5 * radius, True))
     runs = {(name, on): fly(f, *case, on) for name, case in cases.items() for on in (False, True)}
+    held = fly(f, *cases["wall"], True, hold=True)
     late = lambda r: r[r[:, 0] > 3]
     current = {on: float(late(runs["open", on])[:, 4].mean()) for on in (False, True)}
     report = dict(gapM=round(2.5 * radius, 4), seconds=SECONDS,
@@ -55,6 +61,11 @@ if __name__ == "__main__":
                   hoverCurrentA={"off": round(current[False], 4), "on": round(current[True], 4)},
                   extraCurrentPct=round(100 * (current[True] / current[False] - 1), 3))
     s = report["sidewaysM"]
+    free = runs["wall", True]
+    reach = 1.3 * radius  # from the 2.5 R start to 1.2 R
+    report["reachS"] = round(float(np.interp(reach, free[:, 1] - free[0, 1], free[:, 0])), 3)
+    report["reachM"] = round(reach, 4)
+    report["positionHoldMaxM"] = round(float(np.abs(held[:, 1] - held[0, 1]).max()), 4)
     # Compare with the same case switched off, so the vehicle's own small CoM offset cancels.
     pull = {n: s[f"{n}-on"] - s[f"{n}-off"] for n in cases}
     report["pullM"] = {k: round(v, 5) for k, v in pull.items()}

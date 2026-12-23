@@ -58,7 +58,7 @@ Three Electron PCB workflows passed under Xvfb, including an Altium HiFive1 boar
 2. لمعاينة سريعة شغّل `node scripts/alamein/viewer/build.mjs Blaze_Alamein_3D.html`. افتح الملف في متصفح يدعم WebGL 2. اختار **Campus** للحرم و**Engineering** للمبنى و**Cutaway** للدور الأرضي. اضغط على المحطات السبع من البسطة لحد بهو الطيارة. الخط بيوصل نقاط مرجعية، ولسه ما طيّرناش عليه درون ذاتي.
 3. لتجربة المحاكي نفسه شغّل `npm run dev` بعد تثبيت Rust وPython 3.12+. افتح مشروع رباعي جاهز للطيران. من **Flight → Setup → World** اختار **AAST New Alamein**. نقطة البداية التجريبية في الساحة على بُعد 10 متر من أول درج هندسة. جرّب التحويم بالتحكم الداخلي قبل تشغيل أي طيار آلي.
 4. لاختبار المحرك من غير واجهة استخدم `npm run engine:build`. بعد تثبيت Matplotlib شغّل `npm run test:propulsion` لإنتاج قياسات الدفع والبطارية. [الدليل](propulsion.md).
-5. لتجربة P04 فعّل **Local airflow (experimental)** في عالم العلمين. حدّد الرياح وفعّل **Ground effect** عند اختبار الأسطح. [طريقة التجربة والقياسات](airflow.md).
+5. لتجربة P04 **Campus airflow** شغّال تلقائيًا في عالم العلمين. حدّد الرياح وفعّل **Ground effect** عند اختبار الأسطح. [طريقة التجربة والقياسات](airflow.md).
 6. لتجربة الحساسات شغّل `npm run test:sensors` بعد بناء المحرك. [الملفات والتشغيل والنتائج](sensors.md).
 7. لتجربة متحكم مستقل شغّل `npm run test:firmware` بوجود مترجم C++11. [مصفوفة الأنظمة](firmware-support.md) · [دليل التوصيل](../../scripts/alamein/firmware/README.md).
 8. على ويندوز، اتبع [خطوات بناء خريطة Unreal](../../unreal-renderer/README.md#build-the-aast-new-alamein-campus) وشغّل **Unreal · Follow** أو **Unreal · Onboard**. للمراجعة السريعة من غير نسخة Unreal اختار **Lightweight preview**. لسه محتاجين نجرب الخريطة بعد تجهيزها في المحرر.

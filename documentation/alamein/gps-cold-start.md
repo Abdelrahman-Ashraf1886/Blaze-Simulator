@@ -28,9 +28,33 @@ A [fresh warm-up and four flights](evidence/P07/thermal-repeat.json) with the mu
 3. The [runner and scorer](../../scripts/alamein/benchmarks/arducopter_thermal.py) preserve `SIM_DRIFT_SPEED=0.05`, GPS degradation and autonomous EKF LAND. The evaluator compares recorded IMU, simulator, estimator and failsafe settings with the disarmed run. It checks landing and disarm, replays every motor command and verifies the simulated battery readings. No Vicon data, pilot LAND command, real hardware or position truth are used for navigation.
 4. In an earlier comparison, the baseline saw an extra 200 ms without a fix. The paired runs now use 4× wall-clock speed to allow more host scheduling time for MAVLink. The sensor clock and command epochs are unchanged. All four flights must have 90 consecutive invalid GPS readings at 5 Hz and exactly 18 seconds from the first missing fix to recovery. An invalid run fails the comparison.
 
+## Wind and a warm restart
+
+[The runner](../../scripts/alamein/benchmarks/arducopter_conditions.py) repeats the 18 s outage in wind, after a warm restart and with a faster warm-up. The limits were committed before the scored flights. With no position source, wind carries a level vehicle, so the limit is 0.5 m plus ½ a t² for the drag of that wind over the landing.
+
+| Condition | Corrected | Not corrected | Limit | Result |
+| --- | ---: | ---: | ---: | --- |
+| Cold start, calm | 0.163 m | 10.096 m | 0.50 m | Pass |
+| Warm restart at 31 °C | 0.222 m | 10.091 m | 0.50 m | Pass |
+| Temperature error, cold start | 0.121 m | 10.109 m | 0.50 m | Pass |
+| Temperature error, warm restart | 0.241 m | 10.162 m | 0.50 m | Pass |
+| Temperature error, warming twice as fast | 0.225 m | 20.084 m | 0.50 m | Pass |
+| Cold start, wind 3 m/s | 2.850 m | 8.157 m | 3.63 m | Pass |
+| Temperature error, warm restart, wind 3 m/s | 2.892 m | 8.204 m | 3.63 m | Pass |
+| Cold start, wind 6 m/s | **9.729 m** | 7.955 m | 13.02 m | Pass, but no benefit |
+
+- **Temperature error** rows replace ArduPilot's clock-driven ramp with the same size of error as a function of IMU temperature, as in a real gyro. The correction was fitted on a separate 230 s warm-up at the slower rate.
+- **Wind defeats this method.** The correction removes the gyro part only. At 6 m/s the drone lands almost 10 m away, and the uncorrected flight was nearer because its two errors happened to oppose each other. Landing accurately in wind without GPS needs another position source, as in the [aided study](gps-aided.md).
+- The nominal square with GPS passed every 0.5 m hold at 3 and 6 m/s. The worst hold was 0.145 m.
+- The pinned executable could not be downloaded here. These flights use a build of the same commit, `d9c5097c`, named by its own hash in the [report](evidence/P07/conditions.json). Its calm pair repeats the recorded result above within 0.03 m.
+
+| Before | After |
+| --- | --- |
+| [![Before](evidence/P07-round3-before.png)](evidence/P07-round3-before.png) | [![After](evidence/P07-round3-after.png)](evidence/P07-round3-after.png) |
+
 ## Limitations
 
-[SITL gyro bias](https://github.com/ArduPilot/ardupilot/blob/d9c5097c/libraries/AP_InertialSensor/AP_InertialSensor_SITL.cpp) varies with time. Rising simulated temperature is a proxy for the first part of that drift cycle. The fit can break on a hot restart, a long flight, a different temperature ramp, wind, changing magnetic fields or a hardware IMU. This profile has no compass-fault qualification. Do not transfer these values to a real aircraft. The separate [aided-navigation study](gps-aided.md) uses a different estimator configuration.
+[SITL gyro bias](https://github.com/ArduPilot/ardupilot/blob/d9c5097c/libraries/AP_InertialSensor/AP_InertialSensor_SITL.cpp) varies with time. Rising simulated temperature is a proxy for the first part of that drift cycle. The fit can break on a long flight, outside 25 to 35.5 °C, in changing magnetic fields or on a hardware IMU. Wind adds an error it cannot remove. This profile has no compass-fault qualification. Do not transfer these values to a real aircraft. The separate [aided-navigation study](gps-aided.md) uses a different estimator configuration.
 
 ## Reproduce
 

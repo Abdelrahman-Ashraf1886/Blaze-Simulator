@@ -36,6 +36,8 @@ class Scorer(unittest.TestCase):
         for name in ("betaflight", "inav"):
             table, rows, rate = recorded(name)
             self.assertTrue(flight.score(table, rows, rate)["passed"], name)
+            for seed in (7, 1234, 555, 9001):
+                self.assertTrue(flight.score(*recorded(name, seed))["passed"], (name, seed))
 
             def failed(table=table, rows=rows):
                 return [k for k, ok in flight.score(table, rows, rate)["checks"].items() if not ok]
@@ -53,6 +55,27 @@ class Scorer(unittest.TestCase):
             for r in grounded:
                 r["truth"]["position_enu_m"][2] = .02
             self.assertIn("airborne through the doublets", failed(rows=grounded))
+
+    def test_peak_and_overshoot_limits_on_hand_made_responses(self):
+        # Step 0 -> 100: the line is 110. Two separate excursions count two, one long one counts one.
+        self.assertEqual(flight.overshoots([50, 120, 130, 105, 90, 112, 100], 0, 100, 100), 2)
+        self.assertEqual(flight.overshoots([50, 120, 115, 111, 108, 110, 90], 0, 100, 100), 1)
+        # Reversal 100 -> -100: the size is 200, so the line is -120. Undershoot does not count.
+        self.assertEqual(flight.overshoots([0, -115, -90, -125, -60, -121], 100, -100, 200), 2)
+        self.assertEqual(flight.overshoots([0, -119, -100, -119, -100], 100, -100, 200), 0)
+        # A perfect square response passes; the same with a 140 % spike on roll fails on the peak.
+        rate = [100., 100., 60.]
+        table = []
+        for ms in range(8, flight.END_MS, 4):
+            sp = flight.setpoint_dps(ms - 4, rate)
+            table.append((ms, *sp, *sp))
+        checks = flight.score(table, [], rate)["checks"]
+        ringing = [f"{axis} {kind}" for axis in flight.AXES for kind in ("peak", "ringing")]
+        self.assertTrue(all(checks[k] for k in ringing))
+        spike = flight.FIRST_DOUBLET_MS + 100
+        table = [(*r[:4], 140., r[5], r[6]) if r[0] == spike else r for r in table]
+        checks = flight.score(table, [], rate)["checks"]
+        self.assertEqual([k for k in ringing if not checks[k]], ["roll peak"])
 
     def test_stick_offsets_give_the_requested_rates(self):
         # Betaflight ACTUAL rates, expo 0: d*70 + 600*d*|d| deg/s for d = offset/500.

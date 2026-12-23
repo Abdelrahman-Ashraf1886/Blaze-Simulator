@@ -1,0 +1,65 @@
+--- a/src/main/fc/fc_core.c
++++ b/src/main/fc/fc_core.c
+@@ -904,6 +904,14 @@
+     blackboxUpdate(micros());
+ }
+ #endif
++#include <stdio.h>
++#include <stdlib.h>
++static FILE *blazeDbg(void) {
++    static FILE *f; static int tried;
++    if (!tried) { tried = 1; const char *p = getenv("BLAZE_DBG"); if (p) { f = fopen(p, "a"); if (f) setvbuf(f, NULL, _IOLBF, 0); } }
++    return f;
++}
++static float blazeRawX, blazeRawY, blazeOutX, blazeOutY;
+ void taskMainPidLoop(timeUs_t currentTimeUs)
+ {
+ 
+@@ -935,7 +943,9 @@
+     if (ARMING_FLAG(SIMULATOR_MODE_HITL) || lockMainPID()) {
+ #endif
+ 
++    blazeRawX = gyro.gyroADCf[0]; blazeRawY = gyro.gyroADCf[1];
+     gyroFilter();
++    blazeOutX = gyro.gyroADCf[0]; blazeOutY = gyro.gyroADCf[1];
+ 
+     imuUpdateAccelerometer();
+     imuUpdateAttitude(currentTimeUs);
+@@ -969,6 +979,8 @@
+ 
+     // Calculate stabilisation
+     pidController(dT);
++    if (blazeDbg()) fprintf(blazeDbg(), "P %llu %d %.3f %.3f %.3f %.3f %d %d\n", (unsigned long long)micros(), (int)cycleTime,
++        (double)blazeRawX, (double)blazeOutX, (double)blazeRawY, (double)blazeOutY, axisPID[0], axisPID[1]);
+ 
+     mixTable();
+ 
+--- a/src/main/fc/fc_msp.c
++++ b/src/main/fc/fc_msp.c
+@@ -15,6 +15,8 @@
+  * along with Cleanflight.  If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
++#include <stdlib.h>
++#include <stdio.h>
+ #include <ctype.h>
+ #include <stdbool.h>
+ #include <stdint.h>
+@@ -660,6 +662,8 @@
+         break;
+ 
+     case MSP_MOTOR:
++        if (getenv("BLAZE_DBG")) { static FILE *f; if (!f) { f = fopen(getenv("BLAZE_DBG"), "a"); setvbuf(f, NULL, _IOLBF, 0); }
++            fprintf(f, "M %llu %d %d %d %d\n", (unsigned long long)micros(), motor[0], motor[1], motor[2], motor[3]); }
+         for (unsigned i = 0; i < 8; i++) {
+             sbufWriteU16(dst, i < MAX_SUPPORTED_MOTORS ? motor[i] : 0);
+         }
+@@ -4291,6 +4295,8 @@
+                 gyro.gyroADCf[Y] = ((int16_t)sbufReadU16(src)) / 16.0f;
+                 gyro.gyroADCf[Z] = ((int16_t)sbufReadU16(src)) / 16.0f;
+ 
++                { static FILE *f; if (!f && getenv("BLAZE_DBG")) { f = fopen(getenv("BLAZE_DBG"), "a"); setvbuf(f, NULL, _IOLBF, 0); }
++                  if (f) fprintf(f, "S %llu %.3f %.3f\n", (unsigned long long)micros(), (double)gyro.gyroADCf[0], (double)gyro.gyroADCf[1]); }
+                 if (sensors(SENSOR_BARO)) {
+                     baro.baroPressure = (int32_t)sbufReadU32(src);
+                     baro.baroTemperature = DEGREES_TO_CENTIDEGREES(SIMULATOR_BARO_TEMP);

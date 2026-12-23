@@ -1,0 +1,265 @@
+{
+  "earlier tune": {
+    "peakOverSetpoint": {
+      "roll": 2.1814,
+      "pitch": 2.1968
+    },
+    "overshootsPerEdge": {
+      "roll": [
+        2,
+        2,
+        2
+      ],
+      "pitch": [
+        2,
+        2,
+        2
+      ]
+    },
+    "failed": [
+      "roll peak",
+      "roll ringing",
+      "pitch peak",
+      "pitch ringing"
+    ],
+    "firmware": {
+      "loopUsMedian": 501.0,
+      "pidPerFrame": 7.6,
+      "gyroLowPassStepPerSample": 0.1586,
+      "motorReadsBeforePid": 0.0
+    }
+  },
+  "gyro_main_lpf_hz 0": {
+    "peakOverSetpoint": {
+      "roll": 1.2316,
+      "pitch": 1.2675
+    },
+    "overshootsPerEdge": {
+      "roll": [
+        1,
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1,
+        1
+      ]
+    },
+    "failed": [],
+    "firmware": {
+      "loopUsMedian": 501.0,
+      "pidPerFrame": 7.64,
+      "gyroLowPassStepPerSample": 1.0,
+      "motorReadsBeforePid": 0.0
+    }
+  },
+  "gyro_main_lpf_hz 500": {
+    "peakOverSetpoint": {
+      "roll": 1.3327,
+      "pitch": 1.3165
+    },
+    "overshootsPerEdge": {
+      "roll": [
+        1,
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1,
+        1
+      ]
+    },
+    "failed": [
+      "roll peak",
+      "pitch peak"
+    ],
+    "firmware": {
+      "loopUsMedian": 501.0,
+      "pidPerFrame": 7.66,
+      "gyroLowPassStepPerSample": 0.611,
+      "motorReadsBeforePid": 0.0
+    }
+  },
+  "looptime 4000": {
+    "peakOverSetpoint": {
+      "roll": 1.3207,
+      "pitch": 1.3401
+    },
+    "overshootsPerEdge": {
+      "roll": [
+        1,
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1,
+        1
+      ]
+    },
+    "failed": [
+      "roll peak",
+      "pitch peak"
+    ],
+    "firmware": {
+      "loopUsMedian": 4001.0,
+      "pidPerFrame": 1.0,
+      "gyroLowPassStepPerSample": 0.6013,
+      "motorReadsBeforePid": 0.511
+    }
+  },
+  "D 0": {
+    "peakOverSetpoint": {
+      "roll": 2.399,
+      "pitch": 2.3999
+    },
+    "overshootsPerEdge": {
+      "roll": [
+        2,
+        2,
+        3
+      ],
+      "pitch": [
+        2,
+        2,
+        3
+      ]
+    },
+    "failed": [
+      "roll settles",
+      "roll peak",
+      "roll ringing",
+      "pitch- tracking",
+      "pitch settles",
+      "pitch peak",
+      "pitch ringing"
+    ],
+    "firmware": {
+      "loopUsMedian": 501.0,
+      "pidPerFrame": 7.5,
+      "gyroLowPassStepPerSample": 0.1586,
+      "motorReadsBeforePid": 0.0
+    }
+  },
+  "CD 0": {
+    "peakOverSetpoint": {
+      "roll": 2.1391,
+      "pitch": 2.134
+    },
+    "overshootsPerEdge": {
+      "roll": [
+        2,
+        2,
+        2
+      ],
+      "pitch": [
+        2,
+        2,
+        2
+      ]
+    },
+    "failed": [
+      "roll peak",
+      "roll ringing",
+      "pitch peak",
+      "pitch ringing"
+    ],
+    "firmware": {
+      "loopUsMedian": 501,
+      "pidPerFrame": 7.64,
+      "gyroLowPassStepPerSample": 0.1586,
+      "motorReadsBeforePid": 0.0
+    }
+  },
+  "iterm relax off": {
+    "peakOverSetpoint": {
+      "roll": 2.6947,
+      "pitch": 2.7129
+    },
+    "overshootsPerEdge": {
+      "roll": [
+        2,
+        2,
+        2
+      ],
+      "pitch": [
+        2,
+        2,
+        2
+      ]
+    },
+    "failed": [
+      "roll peak",
+      "roll ringing",
+      "pitch peak",
+      "pitch ringing"
+    ],
+    "firmware": {
+      "loopUsMedian": 501.0,
+      "pidPerFrame": 7.62,
+      "gyroLowPassStepPerSample": 0.1586,
+      "motorReadsBeforePid": 0.0
+    }
+  },
+  "P 20": {
+    "peakOverSetpoint": {
+      "roll": 1.8815,
+      "pitch": 1.8781
+    },
+    "overshootsPerEdge": {
+      "roll": [
+        2,
+        1,
+        2
+      ],
+      "pitch": [
+        2,
+        1,
+        2
+      ]
+    },
+    "failed": [
+      "roll peak",
+      "roll ringing",
+      "pitch settles",
+      "pitch peak",
+      "pitch ringing"
+    ],
+    "firmware": {
+      "loopUsMedian": 501.0,
+      "pidPerFrame": 7.42,
+      "gyroLowPassStepPerSample": 0.1586,
+      "motorReadsBeforePid": 0.0
+    }
+  },
+  "I 0": {
+    "peakOverSetpoint": {
+      "roll": 2.1148,
+      "pitch": 2.1119
+    },
+    "overshootsPerEdge": {
+      "roll": [
+        1,
+        1,
+        1
+      ],
+      "pitch": [
+        1,
+        1,
+        1
+      ]
+    },
+    "failed": [
+      "roll peak",
+      "pitch peak"
+    ],
+    "firmware": {
+      "loopUsMedian": 501.0,
+      "pidPerFrame": 7.38,
+      "gyroLowPassStepPerSample": 0.1586,
+      "motorReadsBeforePid": 0.0
+    }
+  }
+}

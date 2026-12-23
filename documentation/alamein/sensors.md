@@ -73,7 +73,7 @@ simulation-engine/target/app/drone-engine --autopilot px4-sitl 127.0.0.1:4560 ..
   | python3 -B scripts/alamein/ros2/sensor_bridge.py --receipt-log ../bridge-times.ndjson
 ```
 
-For offline replay, pipe the saved NDJSON to the same adapter. The optional mirror is a synchronous stdout pipe. A slow reader can stall the simulator. Omit `--emit-sensors` for a socket-only experiment. Neither replay nor the adapter provides a clock server, TF publisher or delivery guarantees.
+For offline replay, pipe the saved NDJSON to the same adapter. The optional mirror is a synchronous stdout pipe. A slow reader can stall the simulator. Omit `--emit-sensors` for a socket-only experiment. Start a new adapter for each session. The P05 bridge accepts one acquisition per sensor timestamp and drops held or older samples independently per device. It rejects impossible delivery times. The optional `--clock` publishes monotonic simulation time from the queue's receipt tick (scan end for LiDAR). Message headers retain acquisition time. A GNSS fix sampled at 100 ms and received at 180 ms therefore carries a 100 ms header even as the clock advances to 180 ms. The optional `--tf` publishes the static LiDAR mount. A live graph is still needed to verify delivery.
 
 | Consumer | Conversion and noise ownership |
 | --- | --- |

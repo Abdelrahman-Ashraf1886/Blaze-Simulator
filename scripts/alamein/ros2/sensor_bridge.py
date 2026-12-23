@@ -12,6 +12,34 @@ def xyz(values, scale=1.0):
     return dict(zip("xyz", (float(v) * scale for v in values), strict=True))
 
 
+class SensorCursor:
+    """One P05 stream per bridge process. Sample IDs can reorder across devices."""
+
+    def __init__(self):
+        self.latest = {}
+
+    def accept(self, row):
+        event = row["event"]
+        channel = event["sensor"]
+        if channel not in ("imu", "mag", "baro", "range", "gnss"):
+            raise ValueError(f"Unexpected sensor {channel}")
+        sample, delivery, receipt = event["sample_ms"], event["delivery_ms"], row["receipt_ms"]
+        if (any(type(x) is not int for x in (sample, delivery, receipt))
+                or not 0 < sample <= delivery <= receipt < (1 << 31) * 1000):
+            raise ValueError("Invalid acquisition, delivery or receipt timestamp")
+        if sample <= self.latest.get(channel, 0):
+            return False
+        self.latest[channel] = sample
+        return True
+
+
+def simulation_time_us(row):
+    # Headers retain acquisition time. A delayed fix cannot turn back /clock.
+    if "lidar" in row:
+        return row["lidar"]["start_us"] + row["lidar"]["period_us"]
+    return row["receipt_ms"] * 1000
+
+
 def messages(row, geoid_m=None):
     """Build ROS field dictionaries independently of ROS installation."""
     e = row["event"]
@@ -134,6 +162,8 @@ def main():
     parser.add_argument("--clock", action="store_true", help="Publish simulation time on /clock")
     parser.add_argument("--tf", action="store_true", help="Publish static base_link to lidar_link transform")
     args = parser.parse_args()
+    if args.geoid_m is not None and not math.isfinite(args.geoid_m):
+        parser.error("--geoid-m must be finite")
     import rclpy
     from rclpy.qos import qos_profile_sensor_data
     from sensor_msgs.msg import Imu, MagneticField, FluidPressure, NavSatFix, Range, PointCloud2
@@ -157,10 +187,13 @@ def main():
         if args.tf:
             from tf2_ros import StaticTransformBroadcaster
             tf_broadcaster = StaticTransformBroadcaster(node)
+        cursor = SensorCursor()
         for line in sys.stdin:
             receipt = time.monotonic_ns()
             row = json.loads(line)
             is_lidar = "lidar" in row
+            if not is_lidar and not cursor.accept(row):
+                continue
             if args.receipt_log and not is_lidar:
                 print(json.dumps(dict(id=row["event"]["id"], bridge_monotonic_ns=receipt)),
                       file=args.receipt_log)
@@ -186,11 +219,10 @@ def main():
                 tf_broadcaster.sendTransform(tf_msg)
                 tf_sent = True
             if clock_pub is not None:
-                sample_us = (row["lidar"]["start_us"] + row["lidar"]["period_us"]
-                             if is_lidar else row["event"]["sample_ms"] * 1000)
-                if last_clock_us is None or sample_us > last_clock_us:
-                    last_clock_us = sample_us
-                    sec, us = divmod(sample_us, 1_000_000)
+                now_us = simulation_time_us(row)
+                if last_clock_us is None or now_us > last_clock_us:
+                    last_clock_us = now_us
+                    sec, us = divmod(now_us, 1_000_000)
                     clock_msg = Clock()
                     clock_msg.clock.sec = sec
                     clock_msg.clock.nanosec = us * 1000

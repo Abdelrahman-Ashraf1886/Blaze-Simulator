@@ -16,7 +16,7 @@ from phase5_plot import plot
 from phase5_wire import loopback
 
 sys.path.insert(0, str(ROOT / "scripts/alamein/ros2"))
-from sensor_bridge import messages
+from sensor_bridge import SensorCursor, messages, simulation_time_us
 
 SCHEMAS = {
     "NOISE": ("mode sample_ms accel_x_mps2 gyro_x_radps", 500),
@@ -119,6 +119,7 @@ def sidecar(binary, temp):
         require(proc.returncode == 0, proc.stderr)
         rows = [json.loads(line) for line in proc.stdout.splitlines()]
         ids = set()
+        cursor = SensorCursor()
         last = 0
         for row in rows:
             e = row["event"]
@@ -127,6 +128,8 @@ def sidecar(binary, temp):
             require(now >= last and e["id"] not in ids, "Duplicate id or reversed wall clock")
             ids.add(e["id"])
             last = now
+            require(cursor.accept(row) and not cursor.accept(row), "ROS acquisition cursor")
+            require(simulation_time_us(row) == row["receipt_ms"] * 1000, "ROS receipt clock")
             check_bridge(row)
         return rows
 

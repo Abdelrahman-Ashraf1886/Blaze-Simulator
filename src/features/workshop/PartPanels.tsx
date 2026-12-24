@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   CAMERA_FOV_DEG,
   MODEL_UNITS,
@@ -30,7 +30,7 @@ import {
   type PartShape,
   type ValueSource,
 } from '../../../electron/ipc/contract'
-import { NumberField, numberParser } from '@/components/number-field'
+import { CompactFieldRow, NumberField, numberParser } from '@/components/number-field'
 import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -147,14 +147,26 @@ export function addLibraryPart(kind: PartKind, target: AttachTarget, frameTop: n
   })
 }
 
+/** Why the last placement was refused. Its message may be off screen in a scrolled panel. */
+function usePlacementNote(reveal: boolean) {
+  const note = useWorkshopView((s) => s.placementNote)
+  const refusals = useWorkshopView((s) => s.placementRefusals)
+  const noteRef = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (note && reveal) noteRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [note, refusals, reveal])
+  return { note, noteRef }
+}
+
 export function PartLibrary({ doc, geo, frameTop }: { doc: AssemblyDocument; geo: FrameGeometry; frameTop: number }) {
   const selection = useWorkshopView((s) => s.selection)
   const target = targetFor(selection)
   const add = (kind: PartKind) => addLibraryPart(kind, target, frameTop, geo)
-  const note = useWorkshopView((s) => s.placementNote)
+  // With a part selected the inspector shows the note, so this panel keeps its place.
+  const { note, noteRef } = usePlacementNote(selection?.kind !== 'part')
   return (
     <div data-testid="part-library">
-      <div className="grid grid-cols-2 gap-1 border-t border-line pt-2">
+      <div className="grid grid-cols-1 gap-1 border-t border-line pt-2 @min-[180px]:grid-cols-2">
         {PART_KINDS.map((kind) => {
           const Icon = KIND_ICON[kind]
           return (
@@ -174,22 +186,22 @@ export function PartLibrary({ doc, geo, frameTop }: { doc: AssemblyDocument; geo
                 useWorkshopView.getState().setLibraryDrag(null)
                 useWorkshopView.getState().setSnapTarget(null)
               }}
-              className="flex h-8 items-center gap-2 rounded-[var(--radius-sm)] border border-line px-2 text-left text-label text-fg-muted hover:border-line-strong hover:bg-hover hover:text-fg"
+              className="flex min-h-8 items-center gap-1.5 rounded-[var(--radius-sm)] bg-raised px-1.5 py-1 text-left text-label leading-tight text-fg-muted hover:bg-hover hover:text-fg"
             >
               <Icon className="size-3.5 shrink-0" strokeWidth={1.75} />
-              <span className="truncate">{PART_LABELS[kind]}</span>
+              <span className="min-w-0">{PART_LABELS[kind]}</span>
             </button>
           )
         })}
       </div>
       {note && (
-        <p role="alert" data-testid="placement-error" className="mt-1.5 text-label leading-relaxed text-fault">
+        <p ref={noteRef} role="alert" data-testid="placement-error" className="mt-1.5 text-label leading-relaxed text-fault">
           {note}
         </p>
       )}
       <ModelImport target={target} frameTop={frameTop} geo={geo} />
       <p className="mt-2 text-label text-fg-subtle" data-testid="add-target">
-        Adds to {targetLabel(geo, doc, target)}, or drag onto a mount. New parts start with a placeholder shape and no mass.
+        Adds to {targetLabel(geo, doc, target)}, or drag onto a mount.
       </p>
     </div>
   )
@@ -274,7 +286,7 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
   const part = selection?.kind === 'part' ? doc.parts.find((p) => p.id === selection.id) : undefined
   const assets = useAssets((s) => s.assets)
   const library = useComponents((s) => s.components)
-  const note = useWorkshopView((s) => s.placementNote)
+  const { note, noteRef } = usePlacementNote(true)
   const components = componentIndex(library)
   if (!part) return null
   const id = part.id
@@ -311,14 +323,14 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
       }
     >
       {note && (
-        <p role="alert" data-testid="placement-error-inspector" className="mb-2 text-label leading-relaxed text-fault">
+        <p ref={noteRef} role="alert" data-testid="placement-error-inspector" className="mb-2 text-label leading-relaxed text-fault">
           {note}
         </p>
       )}
       <Section title="Identity" collapsible persistKey="workshop.inspector.identity">
         <div className="border-t border-line">
           <NameField key={`name:${part.name}`} part={part} />
-          <Row label="Kind">
+          <Row label="Kind" wide>
             <Select
               aria-label="Kind"
               value={part.kind}
@@ -328,7 +340,7 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
                 const keep = !!linked && KIND_CATEGORIES[kind].includes(linked.category)
                 set(`Change ${part.name} kind`, { kind, ...(part.componentId && !keep ? { componentId: null } : {}) })
               }}
-              className="w-[150px]"
+              className="@min-[200px]:flex-1"
             >
               {PART_KINDS.map((k) => (
                 <option key={k} value={k}>
@@ -337,7 +349,7 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
               ))}
             </Select>
           </Row>
-          <Row label="Attached to">
+          <Row label="Attached to" wide>
             <Select
               aria-label="Attached to"
               value={attachedTo}
@@ -347,7 +359,7 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
                   v === 'none' ? { kind: 'none' } : v.startsWith('mount:') ? { kind: 'mount', id: v.slice(6) } : { kind: 'part', id: v.slice(5) }
                 attachPlaced(`Attach ${part.name}`, geo, id, (d) => attach(d, geo, id, target, assets, shapeOf))
               }}
-              className="w-[150px]"
+              className="@min-[200px]:flex-1"
             >
               <option value="none">Nothing (free)</option>
               <optgroup label="Frame">
@@ -435,43 +447,49 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
       <Section title="Placement" collapsible persistKey="workshop.inspector.placement" className="mt-2" summary={relativeTo}>
         <p className="mb-1 truncate text-label text-fg-subtle" title={`Relative to ${relativeTo}`}>Relative to {relativeTo}</p>
         <div className="border-t border-line">
-          {(['X', 'Y', 'Z'] as const).map((axis, i) => (
-            <NumberField
-              key={`pos${axis}:${part.position[i]}`}
-              id={`part-pos-${axis.toLowerCase()}`}
-              label={`Position ${axis}`}
-              initial={toMm(part.position[i]!)}
-              unit="mm"
-              parse={coordMm}
-              onCommit={(mm) => {
-                const position = [...part.position] as [number, number, number]
-                position[i] = mm / 1000
-                set(`Move ${part.name}`, { position })
-              }}
-            />
-          ))}
-          {(['X', 'Y', 'Z'] as const).map((axis, i) => (
-            <NumberField
-              key={`rot${axis}:${part.rotation.join(',')}`}
-              id={`part-rot-${axis.toLowerCase()}`}
-              label={`Rotation ${axis}`}
-              initial={String(Math.round(euler[i]! * 10) / 10)}
-              unit="°"
-              parse={angleDeg}
-              onCommit={(deg) => {
-                const next = [...euler] as [number, number, number]
-                next[i] = deg
-                set(`Rotate ${part.name}`, { rotation: fromEulerDeg(next) })
-              }}
-            />
-          ))}
+          <CompactFieldRow label="Position (mm)">
+            {(['X', 'Y', 'Z'] as const).map((axis, i) => (
+              <NumberField
+                key={`pos${axis}:${part.position[i]}`}
+                id={`part-pos-${axis.toLowerCase()}`}
+                label={`Position ${axis}`}
+                compact
+                prefix={axis}
+                initial={toMm(part.position[i]!)}
+                parse={coordMm}
+                onCommit={(mm) => {
+                  const position = [...part.position] as [number, number, number]
+                  position[i] = mm / 1000
+                  set(`Move ${part.name}`, { position })
+                }}
+              />
+            ))}
+          </CompactFieldRow>
+          <CompactFieldRow label="Rotation (°)">
+            {(['X', 'Y', 'Z'] as const).map((axis, i) => (
+              <NumberField
+                key={`rot${axis}:${Math.round(euler[i]! * 10) / 10}`}
+                id={`part-rot-${axis.toLowerCase()}`}
+                label={`Rotation ${axis}`}
+                compact
+                prefix={axis}
+                initial={String(Math.round(euler[i]! * 10) / 10)}
+                parse={angleDeg}
+                onCommit={(deg) => {
+                  const next = [...euler] as [number, number, number]
+                  next[i] = deg
+                  set(`Rotate ${part.name}`, { rotation: fromEulerDeg(next) })
+                }}
+              />
+            ))}
+          </CompactFieldRow>
         </div>
       </Section>
 
       {part.kind !== 'motor' && part.kind !== 'propeller' && (
         <Section title="Attachment" collapsible persistKey="workshop.inspector.attachment" className="mt-2">
           <div className="border-t border-line">
-            <Row label="Attachment">
+            <Row label="Attachment" wide>
               <Select
                 id="part-attachment"
                 aria-label="Attachment"
@@ -482,7 +500,7 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
                   const attachment = v || undefined
                   set(attachment ? `Set ${part.name} attachment` : `Clear ${part.name} attachment`, { attachment })
                 }}
-                className="w-[150px]"
+                className="@min-[200px]:flex-1"
               >
                 <option value="">Default for kind</option>
                 {PART_ATTACHMENTS.map((a) => (
@@ -557,7 +575,8 @@ export function PartInspector({ doc, geo }: { doc: AssemblyDocument; geo: FrameG
 
       <CopyToMounts doc={doc} geo={geo} part={part} />
 
-      <div className="mt-3 flex gap-2">
+      {/* -bottom-3 cancels the panel's padding, so nothing shows under the bar. */}
+      <div className="sticky -bottom-3 z-10 -mx-4 mt-3 flex flex-wrap gap-2 border-t border-line bg-panel px-4 py-2 @max-[180px]:[&_svg]:hidden">
         <Button
           size="sm"
           onClick={() => {
@@ -616,6 +635,8 @@ function CopyToMounts({ doc, geo, part }: { doc: AssemblyDocument; geo: FrameGeo
   )
 }
 
+const LINKED_NOTE = 'Stated size and mass come from this component. Your own values are kept for when you unlink.'
+
 /** Link to a library component of a fitting category, or unlink. Undoable like any edit. */
 function ComponentRow({ part, linked, options, geo }: { part: AssemblyPart; linked: Component | null; options: Component[]; geo: FrameGeometry }) {
   const missing = !!part.componentId && !linked
@@ -623,11 +644,13 @@ function ComponentRow({ part, linked, options, geo }: { part: AssemblyPart; link
     .map((cat) => ({ cat, items: options.filter((c) => c.category === cat) }))
     .filter((g) => g.items.length > 0)
   return (
-    <div className="border-b border-line/60 py-1.5">
-      <div className="flex items-center justify-between gap-3">
+    <div className="relative py-1.5">
+      <div className="flex min-h-6 items-center gap-1">
         <label htmlFor="part-component" className="text-label text-fg-muted">
           Component
         </label>
+        {linked && <HelpTip topic="Linked component">{LINKED_NOTE}</HelpTip>}
+      </div>
         <Select
           id="part-component"
           data-testid="part-component"
@@ -638,7 +661,7 @@ function ComponentRow({ part, linked, options, geo }: { part: AssemblyPart; link
             // The component's stated size replaces the envelope: keep the part on its support.
             editSize(v ? `Link ${part.name} to ${target?.name ?? 'component'}` : `Unlink ${part.name}`, geo, part, { componentId: v || null })
           }}
-          className="w-[150px]"
+          className="w-full"
         >
           <option value="">Not linked</option>
           {missing && <option value={part.componentId!}>Missing from library</option>}
@@ -653,12 +676,11 @@ function ComponentRow({ part, linked, options, geo }: { part: AssemblyPart; link
             </optgroup>
           ))}
         </Select>
-      </div>
-      <p className="mt-1 text-label text-fg-subtle" data-testid="part-component-note">
+      <p className={linked ? 'sr-only' : 'mt-1 text-label text-fg-subtle'} data-testid="part-component-note">
         {missing
           ? 'The linked component is no longer in the library.'
           : linked
-            ? 'Stated size and mass come from this component. Your own values are kept for when you unlink.'
+            ? LINKED_NOTE
             : options.length === 0
               ? `No ${KIND_CATEGORIES[part.kind].map((c) => CATEGORY_LABELS[c].toLowerCase()).join(' or ')} in the library yet.`
               : 'Link a library component to use its stated size and mass.'}
@@ -780,14 +802,15 @@ function ShapeFields({ part, geo }: { part: AssemblyPart; geo: FrameGeometry }) 
   const set = (shape: PartShape) => editSize(`Resize ${part.name}`, geo, part, { shape })
   if (s.type === 'box') {
     return (
-      <>
+      <CompactFieldRow label="Box size (mm)">
         {(['Length X', 'Width Y', 'Height Z'] as const).map((label, i) => (
           <NumberField
             key={`box${i}:${s.size[i]}`}
             id={`part-size-${i}`}
             label={label}
+            compact
+            prefix={label.slice(-1)}
             initial={toMm(s.size[i]!)}
-            unit="mm"
             parse={lengthMm}
             onCommit={(mm) => {
               const size = [...s.size] as [number, number, number]
@@ -796,7 +819,7 @@ function ShapeFields({ part, geo }: { part: AssemblyPart; geo: FrameGeometry }) 
             }}
           />
         ))}
-      </>
+      </CompactFieldRow>
     )
   }
   if (s.type === 'cylinder') {
@@ -838,12 +861,12 @@ function ModelFields({ part, shape }: { part: AssemblyPart; shape: Extract<PartS
           {asset?.filename ?? 'missing from the asset store'}
         </span>
       </Row>
-      <Row label="Units in file">
+      <Row label="Units in file" wide>
         <Select
           aria-label="Units in file"
           value={shape.units}
           onChange={(e) => set(`Change ${part.name} units`, { units: e.target.value as typeof shape.units })}
-          className="w-[150px]"
+          className="@min-[200px]:flex-1"
         >
           {MODEL_UNITS.map((u) => (
             <option key={u} value={u}>
@@ -896,9 +919,9 @@ function NameField({ part }: { part: AssemblyPart }) {
     edit(`Rename ${part.name}`, (d) => updatePart(d, part.id, { name }))
   }
   return (
-    <div className="border-b border-line/60 py-1.5">
-      <div className="flex items-center justify-between gap-3">
-        <label htmlFor="part-name" className="text-label text-fg-muted">
+    <div className="py-1.5">
+      <div className="flex flex-col gap-1 @min-[200px]:flex-row @min-[200px]:items-center @min-[200px]:gap-3">
+        <label htmlFor="part-name" className="shrink-0 text-label text-fg-muted @min-[200px]:w-20">
           Name
         </label>
         <input
@@ -914,7 +937,7 @@ function NameField({ part }: { part: AssemblyPart }) {
             if (e.key === 'Escape') setText(part.name)
           }}
           className={cn(
-            'h-7 w-[150px] min-w-0 rounded-[var(--radius-sm)] border bg-chrome px-2 text-label text-fg outline-none focus:border-accent',
+            'h-7 min-w-0 rounded-[var(--radius-sm)] border bg-well px-2 text-label text-fg outline-none focus:border-accent @min-[200px]:flex-1',
             error ? 'border-fault' : 'border-field-line',
           )}
         />
@@ -928,10 +951,12 @@ function NameField({ part }: { part: AssemblyPart }) {
   )
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+/** `wide`: a fixed label column, so the controls that fill the rest line up. */
+function Row({ label, wide, children }: { label: string; wide?: boolean; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-line/60 py-1.5">
-      <span className="text-label text-fg-muted">{label}</span>
+    // A narrow panel puts a wide control under its label, so the value stays readable.
+    <div className={cn('flex justify-between py-1.5', wide ? 'flex-col gap-1 @min-[200px]:flex-row @min-[200px]:items-center @min-[200px]:gap-3' : 'items-center gap-3')}>
+      <span className={cn('text-label text-fg-muted', wide && 'shrink-0 @min-[200px]:w-20')}>{label}</span>
       {children}
     </div>
   )
@@ -999,7 +1024,7 @@ function CrashSurvival({
     >
       <div className="border-t border-line">
         {limits.map((limit) => (
-          <div key={limit.id} className="border-b border-line/60 py-1.5" data-testid={`crash-limit-${limit.id}`} data-source={limit.source}>
+          <div key={limit.id} className="py-1.5" data-testid={`crash-limit-${limit.id}`} data-source={limit.source}>
             <div className="flex items-center justify-between gap-2">
               <span className="min-w-0 truncate text-label text-fg-muted">{limit.label}</span>
               <div className="flex shrink-0 items-center gap-1.5">
@@ -1071,7 +1096,7 @@ function LinkedSpecs({
       {summary && <p className="pb-1 text-caption text-fg-subtle">{summary}</p>}
       <div className="border-t border-line">
         {resolved.map(({ f, r }) => (
-          <div key={f.key} className="border-b border-line/60 py-1.5" data-testid={`part-spec-${f.key}`} data-layer={r.layer}>
+          <div key={f.key} className="py-1.5" data-testid={`part-spec-${f.key}`} data-layer={r.layer}>
             <div className="flex items-center justify-between gap-3">
               <span className="min-w-0 truncate text-label text-fg-muted">{f.label}</span>
               <div className="flex min-w-0 items-center gap-1">

@@ -86,6 +86,8 @@ test('placement and interference: new parts land clear; a full frame is refused;
   await commit(page, 'part-pos-y', '40')
   await expect(interference(page)).toHaveCount(1)
   await expect(interference(page)).toContainText('Battery 1 and Battery 2 overlap by 5 mm (your tolerance: 0.5 mm)')
+  await setWorkshopSection(page, 'Interference', false)
+  await expect(page.getByTestId('project-panel').getByText('1 overlap', { exact: true })).toBeVisible()
   await expect(view(page)).toHaveAttribute('data-highlighted', /^[^,]+,[^,]+$/)
   await page.getByTestId('viewport-3d').click({ position: { x: 5, y: 5 } })
   await page.keyboard.press('f')

@@ -23,7 +23,9 @@ const commit = async (page: Page, id: string, value: string) => {
 
 async function dropProp(page: Page, mount: number) {
   // Markers appear once a library drag starts (a selected mount alone does not show them).
-  const source = (await page.getByTestId('part-library').getByRole('button', { name: 'Propeller', exact: true }).boundingBox())!
+  const button = page.getByTestId('part-library').getByRole('button', { name: 'Propeller', exact: true })
+  await button.scrollIntoViewIfNeeded() // Add part scrolls with the rest of the left panel
+  const source = (await button.boundingBox())!
   const x = source.x + source.width / 2
   const y = source.y + source.height / 2
   await page.mouse.move(x, y)

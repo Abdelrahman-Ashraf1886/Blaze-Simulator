@@ -127,6 +127,28 @@ test('drag a part onto a mount marker to attach it there (one undo step)', async
   expect(errors).toEqual([])
 })
 
+test('keys pressed inside the viewport help leave the selected part alone; Tab moves through the rotation fields', async () => {
+  const r = await launchApp(userData)
+  running.push(r.app)
+  const page = r.page
+  await createProject(page, 'Help quad')
+  await page.getByTestId('recent-projects').getByRole('link', { name: 'Help quad' }).click()
+  await library(page).getByRole('button', { name: 'Payload' }).click()
+  const before = await positions(page)
+  await page.getByRole('button', { name: 'Help: Viewport controls' }).click()
+  await expect(page.getByRole('region', { name: 'Viewport controls' })).toBeFocused()
+  for (const key of ['ArrowDown', 'PageDown', 'Delete']) await page.keyboard.press(key)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('region', { name: 'Viewport controls' })).toHaveCount(0)
+  await expect(inspector(page)).toContainText('Payload 1')
+  expect(await positions(page)).toEqual(before)
+
+  await page.getByTestId('part-rot-x').fill('10')
+  await page.keyboard.press('Tab')
+  await expect(page.getByTestId('part-rot-x')).toHaveValue('10')
+  await expect(page.getByTestId('part-rot-y')).toBeFocused()
+})
+
 test('save an image of the view as PNG through the save dialog', async () => {
   const r = await launchApp(userData)
   running.push(r.app)

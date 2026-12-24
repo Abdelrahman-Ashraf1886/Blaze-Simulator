@@ -65,6 +65,8 @@ interface ViewState {
   setShowCollision(on: boolean): void
   /** Why the last part could not be placed (shown under "Add part"); null when it was. */
   placementNote: string | null
+  /** Counts refusals, so a repeated one is brought into view again. */
+  placementRefusals: number
   setPlacementNote(note: string | null): void
   /**
    * Warn when a motor's hover share exceeds the mean by more than this many percent.
@@ -168,8 +170,9 @@ export const useWorkshopView = create<ViewState>((set) => ({
     set({ showWires })
   },
   placementNote: null,
+  placementRefusals: 0,
   setPlacementNote(placementNote) {
-    set((s) => (s.placementNote === placementNote ? s : { placementNote }))
+    set((s) => (placementNote ? { placementNote, placementRefusals: s.placementRefusals + 1 } : s.placementNote ? { placementNote } : s))
   },
   showCollision: readPref('workshop.showCollision', false),
   setShowCollision(showCollision) {

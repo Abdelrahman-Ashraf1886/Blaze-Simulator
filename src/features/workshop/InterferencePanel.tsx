@@ -54,24 +54,27 @@ const mm = (m: number) => String(Math.round(m * 1e5) / 100)
 /** Interference settings: the tolerance and the pairs the user allowed. */
 export function InterferencePanel({ doc, geo }: { doc: AssemblyDocument; geo: FrameGeometry }) {
   const s = interferenceSettings(doc)
+  const overlaps = useOverlaps(doc, geo)
+  const errors = overlaps.filter((o) => o.status === 'error').length
   return (
     <Section title="Interference" collapsible defaultOpen={false} persistKey="workshop.interference"
-      summary={<span className="text-fg-muted"><span className="num">{mm(s.toleranceM)} mm</span> tolerance</span>}
+      summary={errors > 0
+        ? <span className="text-warn"><span className="num">{errors}</span> {errors === 1 ? 'overlap' : 'overlaps'}</span>
+        : <span className="text-fg-muted"><span className="num">{mm(s.toleranceM)} mm</span> tolerance</span>}
       actions={<HelpTip topic="Overlap tolerance">
         Parts whose collision shapes overlap by more than this are an error. Your own margin; {mm(0.0005)} mm is only the
         starting value. A part may always touch what it is mounted on.
       </HelpTip>}>
-      <InterferenceSettings doc={doc} geo={geo} settings={s} />
+      <InterferenceSettings doc={doc} overlaps={overlaps} settings={s} />
     </Section>
   )
 }
 
-function InterferenceSettings({ doc, geo, settings: s }: {
+function InterferenceSettings({ doc, overlaps, settings: s }: {
   doc: AssemblyDocument
-  geo: FrameGeometry
+  overlaps: Overlap[]
   settings: ReturnType<typeof interferenceSettings>
 }) {
-  const overlaps = useOverlaps(doc, geo)
   const names = new Map([[FRAME_PART_ID, 'Frame'], ...doc.parts.map((p) => [p.id, p.name] as [string, string])])
   const depthOf = (a: string, b: string) => overlaps.find((o) => o.a === a && o.b === b)?.depthM
   const accepted = overlaps.filter((o) => o.status === 'attached')

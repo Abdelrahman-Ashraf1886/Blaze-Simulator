@@ -54,8 +54,12 @@ class Kit(unittest.TestCase):
             raw = (folder / 'meshes' / f'{name}.glb').read_bytes(); g = json.loads(raw[20:20 + struct.unpack('<I', raw[12:16])[0]]); self.assertEqual(len(g['meshes']), 1, name)
             box = [g['accessors'][p['attributes']['POSITION']] for p in g['meshes'][0]['primitives']]; lo, hi = [min(b['min'][i] for b in box) for i in range(3)], [max(b['max'][i] for b in box) for i in range(3)]
             for a, b in zip(lo + hi, (m['min'][0], m['min'][2], -m['max'][1], m['max'][0], m['max'][2], -m['min'][1])): self.assertAlmostEqual(a, b, delta=.001, msg=name)
+            self.assertEqual(sum(g['accessors'][p['indices']]['count'] for p in g['meshes'][0]['primitives']) // 3, m['triangles'], name)
             self.assertLessEqual({x['name'] for x in g['materials']}, set(doc['materials']))
-        for name, p in self.parts.items(): self.assertEqual(doc['meshes'][name]['triangles'], p.tris, name)
+        # The export drops the duplicate back faces of leaves. Unreal draws leaves two-sided instead.
+        for name, p in self.parts.items():
+            if p.label == 'vegetation': self.assertLessEqual(doc['meshes'][name]['triangles'], p.tris, name)
+            else: self.assertEqual(doc['meshes'][name]['triangles'], p.tris, name)
 
 
 if __name__ == '__main__': unittest.main()

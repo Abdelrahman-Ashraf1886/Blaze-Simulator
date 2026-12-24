@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
-export const fieldClass = 'h-7 min-w-0 rounded-sm border border-field-line bg-well px-2 text-label text-fg placeholder:text-fg-subtle enabled:hover:border-fg-subtle focus:border-accent focus:outline-none aria-invalid:border-fault disabled:opacity-40'
+export const fieldClass = 'h-7 min-w-0 rounded-sm border border-field-line bg-well px-2 text-label text-fg placeholder:text-fg-subtle enabled:hover:border-fg-subtle aria-invalid:border-fault disabled:opacity-40'
 
 type InputProps = Omit<ComponentProps<'input'>, 'size'> & { size?: 'sm' | 'md' }
 

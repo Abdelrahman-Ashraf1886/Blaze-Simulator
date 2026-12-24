@@ -65,10 +65,10 @@ export function NumberField<T>({
         <div
           style={compact ? undefined : { width }}
           className={cn(
-            'flex h-7 items-center rounded-sm border bg-well focus-within:border-accent',
+            'flex h-7 items-center rounded-sm border bg-well focus-within:border-accent has-disabled:opacity-40',
             compact ? 'min-w-0 flex-1' : 'shrink-0',
             unit && 'pr-2',
-            error ? 'border-fault' : 'border-field-line hover:border-fg-subtle',
+            error ? 'border-fault' : 'border-field-line not-focus-within:not-has-disabled:hover:border-fg-subtle',
           )}
         >
           <input

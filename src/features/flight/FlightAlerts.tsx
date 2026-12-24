@@ -57,7 +57,7 @@ export function FlightAlerts({ aboveView, projectId, blockers, onFlightField, fr
       {messages.tuningError && <p role="alert" className="break-words text-fault">Saved tuning: {messages.tuningError}{' '}
         <Button variant="link" type="button" onClick={messages.onRetryTuning}>Retry</Button>
       </p>}
-      {messages.engineBlock && <p className="text-warn" data-testid="flight-engine-block">{messages.engineBlock}</p>}
+      {messages.engineBlock && <p role="status" className="text-warn" data-testid="flight-engine-block">{messages.engineBlock}</p>}
       {messages.landingWarning && <p role="status" className="text-warn" data-testid="flight-terrain-landing-warning">{messages.landingWarning}</p>}
       {messages.unsupported && messages.unsupported.length > 0 && (
         <p className="text-warn" role="status">Attitude hold cannot use these saved overrides: {messages.unsupported.join(', ')}. Choose a PX4 mode to apply them.</p>
@@ -69,7 +69,7 @@ export function FlightAlerts({ aboveView, projectId, blockers, onFlightField, fr
             <span>Damage ({damage.length})</span>
             {damageDropped > 0 && <span className="num text-fg-subtle">+{damageDropped} omitted</span>}
           </div>
-          <ul role="status" className={cn('mt-1 space-y-1 overflow-y-auto', aboveView ? 'max-h-12' : 'max-h-36')}>
+          <ul role="log" aria-label="Damage events" className={cn('mt-1 space-y-1 overflow-y-auto', aboveView ? 'max-h-12' : 'max-h-36')}>
             {damage.map((event, index) => {
               const severity = damageSeverity(event.kind)
               const tone = severity === 'fault' ? 'text-fault' : severity === 'warn' ? 'text-warn' : 'text-ok'

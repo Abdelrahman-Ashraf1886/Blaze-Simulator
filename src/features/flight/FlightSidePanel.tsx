@@ -64,7 +64,7 @@ export function FlightSidePanel({ hidden, tab, onTabChange, setup, world, thrust
     <aside id={flightPanelId} aria-label="Flight panel" className={hidden ? 'hidden' : 'relative min-h-0 min-w-0 shrink-0 scroll-pt-16 border-t border-line bg-panel px-4 py-3 @min-[800px]:col-start-2 @min-[800px]:row-start-1 @min-[800px]:row-end-3 @min-[800px]:overflow-y-auto @min-[800px]:border-l @min-[800px]:border-t-0'}>
       {alerts}
       <Tabs value={tab} onValueChange={(value) => { if (isFlightPanelTab(value)) onTabChange(value) }}>
-        <TabsList aria-label="Flight panel" className="-mx-4 gap-2 overflow-x-auto bg-panel px-4 @min-[800px]:sticky @min-[800px]:top-0 @min-[800px]:z-10">
+        <TabsList aria-label="Flight panel" className="-mx-4 gap-2 overflow-x-auto bg-panel px-4 pt-1 @min-[800px]:sticky @min-[800px]:top-0 @min-[800px]:z-10">
           {Object.entries(panelTabs).map(([value, label]) => <TabsTrigger className="mb-0" key={value} value={value}>{label}</TabsTrigger>)}
         </TabsList>
         <TabsContent value="setup" className="space-y-3 pt-3">

@@ -51,8 +51,9 @@ export function FlightToolbar({ screen, projectId, running, paused, ended, engin
   const statusColor = hasError ? 'text-fault' : ended || !running ? 'text-fg-muted' : paused ? 'text-warn' : 'text-ok'
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2 text-label">
-      <ToolbarGroup role="group" aria-label="Run" className="max-w-full flex-wrap">
+    // A divider at the start of a wrapped row falls outside the bar and is clipped.
+    <div className="flex shrink-0 flex-wrap items-center gap-2 overflow-x-clip border-b border-line bg-panel py-2 pr-3 text-label">
+      <ToolbarGroup role="group" aria-label="Run" className="max-w-full flex-wrap first:pl-3">
         <Button variant={running ? 'secondary' : 'primary'} size="sm" data-testid="flight-start" disabled={startDisabled} disabledReason={startReason} onClick={onStart}>Start</Button>
         <Button size="sm" data-testid="flight-stop" disabled={!running} onClick={onStop}>Stop</Button>
         <Button size="sm" data-testid="flight-reset" onClick={onReset}>Reset</Button>
@@ -62,7 +63,7 @@ export function FlightToolbar({ screen, projectId, running, paused, ended, engin
         )}>{status}</span>
         {hasError && <span role="alert" className="w-52 max-w-full break-words text-fault" data-testid="flight-error">Engine: {engineError}</span>}
       </ToolbarGroup>
-      <ToolbarGroup role="group" aria-label="Control" className="max-w-full flex-wrap">
+      <ToolbarGroup role="group" aria-label="Control" className="-ml-px max-w-full flex-wrap pl-3">
         <label className="flex items-center gap-1.5">
           Mode
           <Select data-testid="flight-mode" value={mode} disabled={running && mode === 'attitudeHold'}
@@ -74,7 +75,7 @@ export function FlightToolbar({ screen, projectId, running, paused, ended, engin
         </label>
         <FlightInputSelector {...input} compact />
       </ToolbarGroup>
-      <ToolbarGroup role="group" aria-label="External" className="ml-auto max-w-full flex-wrap">
+      <ToolbarGroup role="group" aria-label="External" className="ml-auto max-w-full flex-wrap border-l-0 pl-3">
         {sitl && <Button size="sm" disabled={sitl.starting} disabledReason={sitl.reason} onClick={sitl.onStart}>{sitl.starting ? 'Starting SITL…' : 'SITL'}</Button>}
         {recordUnreal && <Checkbox labelClassName="gap-1.5" checked={recordUnreal.checked} disabled={sitl?.starting}
           onChange={(event) => recordUnreal.onChange(event.target.checked)}>Record SITL RGB and depth</Checkbox>}

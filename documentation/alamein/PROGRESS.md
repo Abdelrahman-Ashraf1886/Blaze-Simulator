@@ -16,7 +16,7 @@
 
 The [component library](../component-library.md) reads current prices from the shops, and a stereo camera is drawn with two lenses at its real spacing.
 
-Verification on Linux x86-64: 511 tests passed in each of the stock and desktop Rust suites, with nine optional ones ignored. Vitest passed 1,391 tests. The Python benchmark, baseline and ROS suites and the sensor and firmware replays passed, with the V8 kit test skipped. The ten desktop component and workshop tests passed with a 40 s wait per check; the other desktop tests were not repeated. The live shop pages could not be reached from the test host, so the price refresh was tested on recorded formats. Unreal was not run.
+Verification on Linux x86-64: 511 tests passed in each of the stock and desktop Rust suites, with nine optional ones ignored. Vitest passed 1,391 tests. The Python benchmark, baseline and ROS suites and the sensor and firmware replays passed, with the V8 kit test skipped. The ten desktop component and workshop tests passed with a 40 s wait per check; the other desktop tests were not repeated. The live shop pages could not be reached from the test host, so the price refresh was tested on recorded formats. Unreal was not run. The Windows installer and the Linux AppImage were built from `44192e8` on GitHub.
 
 <a id="checkpoint-29"></a>
 ## Checkpoint 29 · New physics on by default, P00 to P08 follow-up · 24 December 2026

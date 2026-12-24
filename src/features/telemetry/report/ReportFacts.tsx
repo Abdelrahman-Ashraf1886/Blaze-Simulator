@@ -36,17 +36,19 @@ export function Facts({ rows }: { rows: Fact[] }) {
   </dl>
 }
 
-export function ReportTable({ title, columns, rows }: {
+export function ReportTable({ title, columns, rows, numeric }: {
   title: string
   columns: string[]
   rows: [label: string, ...cells: ReactNode[]][]
+  numeric?: readonly number[]
 }) {
+  const numClass = (index: number) => numeric?.includes(index) ? 'report-num' : undefined
   return <table className="report-table">
     <caption>{title}</caption>
-    <thead><tr>{columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead>
+    <thead><tr>{columns.map((column, index) => <th key={column} scope="col" className={numClass(index)}>{column}</th>)}</tr></thead>
     <tbody>{rows.map(([label, ...cells]) => <tr key={label}>
-      <th scope="row">{label}</th>
-      {cells.map((cell, index) => <td key={columns[index + 1]}>{cell}</td>)}
+      <th scope="row" className={numClass(0)}>{label}</th>
+      {cells.map((cell, index) => <td key={columns[index + 1]} className={numClass(index + 1)}>{cell}</td>)}
     </tr>)}</tbody>
   </table>
 }

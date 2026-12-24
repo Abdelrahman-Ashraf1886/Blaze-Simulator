@@ -6,8 +6,8 @@ import { FrameGlyph } from '@/components/frame-glyph'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
 import { Table, Td, Th } from '@/components/table'
-import { cn } from '@/lib/utils'
-import { formatTimestamp } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { cn, formatBytes, formatTimestamp } from '@/lib/utils'
 import { useProjects } from '@/stores/projects'
 import { useSystem } from '@/stores/system'
 import { CreateProjectDialog } from '../projects/CreateProjectDialog'
@@ -50,9 +50,9 @@ export function DashboardPage() {
             testId="recent-projects"
             actions={
               projects.length > RECENT_LIMIT ? (
-                <Link to="/projects" className="text-label text-accent hover:underline">
-                  View all
-                </Link>
+                <Button variant="link" className="text-label" asChild>
+                  <Link to="/projects">View all</Link>
+                </Button>
               ) : undefined
             }
           >
@@ -120,7 +120,8 @@ export function DashboardPage() {
                         <span className="ml-1 text-fg-subtle">s</span>
                       </Td>
                       <Td className="text-fg-muted">{r.open ? 'recording' : r.status}</Td>
-                      <Td className="num text-fg-muted">{r.bytes == null ? '—' : `${r.bytes.toLocaleString()} B`}
+                      <Td className="num text-fg-muted" title={r.bytes == null ? undefined : `${r.bytes.toLocaleString()} B`}>
+                        {formatBytes(r.bytes)}
                         {r.fileMissing && !r.open && <div className="text-warn">file missing</div>}
                       </Td>
                     </tr>

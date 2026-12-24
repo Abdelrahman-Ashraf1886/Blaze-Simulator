@@ -118,24 +118,28 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="mx-auto grid max-w-[1600px] items-start gap-x-10 gap-y-6 px-6 py-5 @min-[880px]:grid-cols-2">
-        <DataSection overview={overview} recordings={recordings} backups={backups} />
-        <DatabaseCopiesSection backups={backups} />
-        <DiagnosticsSection preview={preview} includeDatabase={includeDatabase} busy={diagnostics.busy}
-          feedback={diagnostics.feedback} onPreview={() => void previewDiagnostics(includeDatabase)}
-          onInclude={(enabled) => void previewDiagnostics(enabled)} onSave={saveDiagnostics} />
-        <GraphicsSection
-          status={status && { ...status, onBattery: onBattery ?? status.onBattery }}
-          renderer={renderer}
-          busy={busy}
-          error={error}
-          feedback={graphicsFeedback}
-          onSelect={(preference) => void command({ action: 'set', preference })}
-          onRestart={() => void command({ action: 'restart' })}
-        />
-        <RecordingSection enabled={recordRuns} feedback={recordingFeedback} onChange={updateRecording} />
-        <ShortcutsSection enabled={singleKeys} onChange={(enabled) => { writeSingleKeyShortcuts(enabled); setSingleKeys(enabled) }} />
-        <AboutSection app={app} engine={engine} error={systemError} />
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-x-10 gap-y-8 px-6 py-5 @min-[880px]:flex-row @min-[880px]:items-start">
+        <div className="flex min-w-0 flex-1 flex-col gap-8 @min-[880px]:max-w-[530px]">
+          <DataSection overview={overview} recordings={recordings} backups={backups} />
+          <DatabaseCopiesSection backups={backups} />
+          <DiagnosticsSection preview={preview} includeDatabase={includeDatabase} busy={diagnostics.busy}
+            feedback={diagnostics.feedback} onPreview={() => void previewDiagnostics(includeDatabase)}
+            onInclude={(enabled) => void previewDiagnostics(enabled)} onSave={saveDiagnostics} />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-8 @min-[880px]:max-w-[530px]">
+          <GraphicsSection
+            status={status && { ...status, onBattery: onBattery ?? status.onBattery }}
+            renderer={renderer}
+            busy={busy}
+            error={error}
+            feedback={graphicsFeedback}
+            onSelect={(preference) => void command({ action: 'set', preference })}
+            onRestart={() => void command({ action: 'restart' })}
+          />
+          <RecordingSection enabled={recordRuns} feedback={recordingFeedback} onChange={updateRecording} />
+          <ShortcutsSection enabled={singleKeys} onChange={(enabled) => { writeSingleKeyShortcuts(enabled); setSingleKeys(enabled) }} />
+          <AboutSection app={app} engine={engine} error={systemError} />
+        </div>
       </div>
     </>
   )

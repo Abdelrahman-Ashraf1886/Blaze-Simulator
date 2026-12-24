@@ -162,7 +162,7 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
           </>
         }
       />
-      <div className="mx-auto w-full max-w-[1100px] space-y-6 px-6 pb-10 pt-5">
+      <div className="mx-auto w-full max-w-[1600px] space-y-6 px-6 pb-10 pt-5 *:max-w-[1100px]">
         <Conditions conditions={conditions} gateOk={gate.ok} blockers={blockers} engineBlock={engineBlock} follow={follow} projectId={project.id} />
         <Section title="Built-in scenarios" count={BUILTINS.length}>
           <ul className="border-t border-line" data-testid="scenario-list">

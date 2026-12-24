@@ -13,6 +13,7 @@ function MotorsTable({ motors }: { motors: Motors }) {
   const tilted = motors.map(({ thrustAxis: [x, y, z] }) => x !== 0 || y !== 0 || z !== 1)
   const showAxis = tilted.includes(true)
   return <ReportTable title="Motors" columns={['Motor', 'X (mm)', 'Y (mm)', 'Z (mm)', 'Spin', ...(showAxis ? ['Thrust axis'] : [])]}
+    numeric={[1, 2, 3]}
     rows={motors.map(({ position, spin, thrustAxis }, index) => [
       String(index + 1), ...position.map((m) => reportNumber(convert(m, 'm', 'mm'))),
       spin === 'cw' ? 'Clockwise' : 'Counterclockwise', ...(showAxis ? [tilted[index] ? vector(thrustAxis) : ''] : []),
@@ -83,6 +84,7 @@ export function ReportBuild({ recorded }: { recorded: ReportData['recorded'] }) 
       ]} />
     </> : <Facts rows={[['Propulsion', propulsion === undefined ? 'None' : propulsion]]} />}
     {drag ? <ReportTable title="Body drag" columns={['Body axis', 'Cd', 'Area (cm²)']}
+      numeric={[1, 2]}
       rows={(['X', 'Y', 'Z'] as const).map((axis, i) => [
         axis, reportNumber(drag.cdBody[i]!),
         // units.ts:75–78 gives the linear conversion. Apply it to both dimensions of area.

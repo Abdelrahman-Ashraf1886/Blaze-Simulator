@@ -56,6 +56,28 @@
 @media screen {
   .report-print-only { display: none; }
   .report-motor-heading { display: flex; align-items: baseline; gap: 0.5rem; }
+  .flight-report > * { max-width: 1100px; }
+  .report-section { padding-block-start: 1.5rem; }
+  .report-disclosure { padding-block: 0.5rem; }
+  .flight-report h2 { font-size: 16px; }
+  .flight-report h3 { font-size: 13px; }
+  .report-table th, .report-table td { padding: 0.35rem 0.5rem; }
+  .report-table thead th {
+    font-size: var(--text-caption);
+    font-weight: 500;
+    color: var(--color-fg-subtle);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .report-table tbody th { font-weight: 400; }
+  .report-table tbody th, .report-table tbody td { border-bottom: none; }
+  .report-table tbody tr:hover { background: var(--color-hover); }
+  .report-table .num, .report-table .report-num { text-align: end; }
+  .report-table td.report-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-label);
+  }
+  .report-metrics > div { border-bottom: none; }
 }
 
 @media print {

@@ -92,7 +92,7 @@ export function ProjectsPage() {
               </thead>
               <tbody>
                 {projects.map((p) => (
-                  <tr key={p.id} className="group hover:bg-hover/50" data-testid="project-row">
+                  <tr key={p.id} className="group" data-testid="project-row">
                     <Td className="max-w-0">
                       {editing?.id === p.id ? (
                         <form
@@ -107,8 +107,8 @@ export function ProjectsPage() {
                         >
                           <Input
                             autoFocus
+                            size="sm"
                             aria-label="Project name"
-                            className="h-7"
                             value={editing.name}
                             maxLength={80}
                             onChange={(e) => setEditing({ id: p.id, name: e.target.value })}

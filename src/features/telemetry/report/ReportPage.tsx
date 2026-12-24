@@ -91,8 +91,8 @@ function ReportCollisionsAndDamage({ data }: { data: ReportData }) {
           <caption>Impacts</caption>
           <thead>
             <tr>
-              {['Part', 'Partner', 'Time', 'Speed', 'Impulse', 'Energy lost', 'Peak g', 'Result'].map((col) => (
-                <th key={col} scope="col">{col}</th>
+              {['Part', 'Partner', 'Time', 'Speed', 'Impulse', 'Energy lost', 'Peak g', 'Result'].map((col, index) => (
+                <th key={col} scope="col" className={index >= 2 && index <= 6 ? 'report-num' : undefined}>{col}</th>
               ))}
             </tr>
           </thead>
@@ -117,8 +117,8 @@ function ReportCollisionsAndDamage({ data }: { data: ReportData }) {
           <caption>Damage events</caption>
           <thead>
             <tr>
-              {['Time', 'Part', 'Partner', 'Event', 'Load', 'Limit', 'Limit source'].map((col) => (
-                <th key={col} scope="col">{col}</th>
+              {['Time', 'Part', 'Partner', 'Event', 'Load', 'Limit', 'Limit source'].map((col, index) => (
+                <th key={col} scope="col" className={index === 0 || index === 4 || index === 5 ? 'report-num' : undefined}>{col}</th>
               ))}
             </tr>
           </thead>
@@ -142,8 +142,8 @@ function ReportCollisionsAndDamage({ data }: { data: ReportData }) {
           <caption>Limit sources</caption>
           <thead>
             <tr>
-              {['Part', 'Limit', 'Value', 'Range', 'Source', 'Note'].map((col) => (
-                <th key={col} scope="col">{col}</th>
+              {['Part', 'Limit', 'Value', 'Range', 'Source', 'Note'].map((col, index) => (
+                <th key={col} scope="col" className={index === 2 || index === 3 ? 'report-num' : undefined}>{col}</th>
               ))}
             </tr>
           </thead>
@@ -285,7 +285,7 @@ function ReportRoute({ id }: { id: string }) {
 
   if (data) return <FlightReport data={data} printStatus={printStatus} actions={
     <div className="report-actions">
-      <Link className="text-accent" to="/telemetry">Telemetry</Link>
+      <Button variant="link" className="text-label" asChild><Link to="/telemetry">Telemetry</Link></Button>
       <Button size="sm" variant="primary" disabled={printing} onClick={() => { void savePdf() }}>
         {printing ? 'Saving PDF…' : 'Save as PDF'}
       </Button>
@@ -293,7 +293,7 @@ function ReportRoute({ id }: { id: string }) {
   } />
   return (
     <>
-      <PageHeader title="Flight report" actions={<Link className="text-accent" to="/telemetry">Telemetry</Link>} />
+      <PageHeader title="Flight report" actions={<Button variant="link" className="text-label" asChild><Link to="/telemetry">Telemetry</Link></Button>} />
       <p className="px-6 pt-5" role={error ? 'alert' : 'status'}>{error ?? (window.api?.recording ? 'Loading report…' : 'Recording API is unavailable.')}</p>
     </>
   )
@@ -303,7 +303,7 @@ export default function ReportPage() {
   const { id } = useParams()
   return id && recordingIdSchema.safeParse({ id }).success ? <ReportRoute key={id} id={id} /> : (
     <>
-      <PageHeader title="Flight report" actions={<Link className="text-accent" to="/telemetry">Telemetry</Link>} />
+      <PageHeader title="Flight report" actions={<Button variant="link" className="text-label" asChild><Link to="/telemetry">Telemetry</Link></Button>} />
       <p role="alert" className="px-6 pt-5">This report link has an invalid recording ID.</p>
     </>
   )

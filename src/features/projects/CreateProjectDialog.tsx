@@ -119,7 +119,7 @@ export function CreateProjectDialog() {
               {FRAME_TYPES.map((f) => (
                 <label
                   key={f}
-                  className="group flex cursor-pointer flex-col items-center gap-1 rounded-[var(--radius-sm)] border border-line-strong px-2 pb-2 pt-3 hover:border-fg-subtle has-[:checked]:border-accent has-[:checked]:bg-accent/8 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-accent"
+                  className="group relative flex cursor-pointer flex-col items-center gap-1 rounded-[var(--radius-sm)] border border-line-strong px-2 pb-2 pt-3 hover:border-fg-subtle has-[:checked]:border-accent has-[:checked]:bg-accent/8 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-accent"
                 >
                   <input
                     type="radio"

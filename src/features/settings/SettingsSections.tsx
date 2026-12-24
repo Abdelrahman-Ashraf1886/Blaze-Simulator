@@ -4,6 +4,7 @@ import { Readout, Readouts, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Checkbox } from '@/components/ui/checkbox'
+import { formatBytes } from '@/lib/utils'
 import { getApi, unwrap } from '@/services/api'
 
 export type Load<T> = { data: T } | { error: string } | null
@@ -44,8 +45,12 @@ function describe<T>(result: Load<T>, format: (data: T) => string): string {
   return 'error' in result ? 'Unavailable' : format(result.data)
 }
 
-function bytes(value: number): string {
+function exactBytes(value: number): string {
   return `${value.toLocaleString()} B`
+}
+
+function describeTitle<T>(result: Load<T>, format: (data: T) => string): string | undefined {
+  return result && 'data' in result ? format(result.data) : undefined
 }
 
 function LoadError({ result, label }: { result: Load<unknown>; label: string }) {
@@ -61,18 +66,19 @@ export function DataSection({ overview, recordings, backups }: {
 }) {
   const action = useSettingsAction()
   return (
-    <Section title="Data" className="max-w-prose space-y-2 text-body">
+    <Section title="Data" className="space-y-2 text-body">
       <dl>
         <dt className="text-fg-muted">Data folder</dt>
         <dd className="break-all">{describe(overview, (data) => data.path)}</dd>
       </dl>
       <Readouts>
-        <Readout label="Database file" value={describe(overview, (data) => bytes(data.databaseBytes))} />
-        <Readout label="Models" value={describe(overview, (data) => bytes(data.modelBytes))} />
-        <Readout label="Terrain" value={describe(overview, (data) => bytes(data.terrainBytes))} />
-        <Readout label="Recordings" value={describe(recordings, bytes)} />
+        <Readout label="Database file" value={describe(overview, (data) => formatBytes(data.databaseBytes))} title={describeTitle(overview, (data) => exactBytes(data.databaseBytes))} />
+        <Readout label="Models" value={describe(overview, (data) => formatBytes(data.modelBytes))} title={describeTitle(overview, (data) => exactBytes(data.modelBytes))} />
+        <Readout label="Terrain" value={describe(overview, (data) => formatBytes(data.terrainBytes))} title={describeTitle(overview, (data) => exactBytes(data.terrainBytes))} />
+        <Readout label="Recordings" value={describe(recordings, formatBytes)} title={describeTitle(recordings, exactBytes)} />
         <Readout label="Backups (migration copies)" value={describe(backups, (copies) =>
-          bytes(copies.reduce((total, copy) => total + copy.bytes, 0)))} />
+          formatBytes(copies.reduce((total, copy) => total + copy.bytes, 0)))} title={describeTitle(backups, (copies) =>
+          exactBytes(copies.reduce((total, copy) => total + copy.bytes, 0)))} />
       </Readouts>
       <LoadError result={overview} label="the data overview" />
       <LoadError result={recordings} label="the recordings size" />
@@ -127,7 +133,7 @@ export function DatabaseCopiesSection({ backups }: { backups: Load<DatabaseBacku
   const count = backups && 'data' in backups ? backups.data.length : 0
   const hasCopies = count > 0
   return (
-    <Section key={hasCopies ? 'copies' : 'status'} title="Database copies" className="max-w-prose text-body"
+    <Section key={hasCopies ? 'copies' : 'status'} title="Database copies" className="text-body"
       collapsible={hasCopies} persistKey="settings.databaseCopies"
       summary={<span className="text-fg-muted">{count} {count === 1 ? 'copy' : 'copies'}</span>}>
       {!backups && <p role="status">Loading database copies…</p>}
@@ -138,7 +144,7 @@ export function DatabaseCopiesSection({ backups }: { backups: Load<DatabaseBacku
           {backups.data.map((backup) => (
             <li key={backup.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <div>
-                <p>Schema v{backup.version} · {bytes(backup.bytes)}</p>
+                <p>Schema v{backup.version} · <span title={exactBytes(backup.bytes)}>{formatBytes(backup.bytes)}</span></p>
                 <time className="text-fg-muted" dateTime={backup.time}>{backup.time}</time>
               </div>
               <RestoreCopy backup={backup} />
@@ -161,7 +167,7 @@ export function DiagnosticsSection({ preview, includeDatabase, busy, feedback, o
   const openLogs = useSettingsAction()
   const previewId = useId()
   return (
-    <Section title="Logs and diagnostics" className="max-w-prose text-body">
+    <Section title="Logs and diagnostics" className="text-body">
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={openLogs.busy} onClick={() => void openLogs.run('Could not open the log folder.', async () => {
           unwrap(await getApi().diagnostics.openLogFolder())
@@ -203,7 +209,7 @@ export function RecordingSection({ enabled, feedback, onChange }: {
   onChange: (enabled: boolean) => void
 }) {
   return (
-    <Section title="Recording" className="max-w-prose space-y-2 text-body">
+    <Section title="Recording" className="space-y-2 text-body">
       <Checkbox checked={enabled}
         onChange={(event) => onChange(event.target.checked)}>
         Record runs
@@ -216,7 +222,7 @@ export function RecordingSection({ enabled, feedback, onChange }: {
 
 export function ShortcutsSection({ enabled, onChange }: { enabled: boolean; onChange: (enabled: boolean) => void }) {
   return (
-    <Section title="Keyboard" className="max-w-prose space-y-2 text-body">
+    <Section title="Keyboard" className="space-y-2 text-body">
       <Checkbox checked={enabled} onChange={(event) => onChange(event.target.checked)}>
         Single-key workshop shortcuts
       </Checkbox>
@@ -233,7 +239,7 @@ export function AboutSection({ app, engine, error }: {
   const action = useSettingsAction()
   const hasVersions = Boolean(app) && !error
   return (
-    <Section key={hasVersions ? 'versions' : 'status'} title="About" className="max-w-prose space-y-2 text-body"
+    <Section key={hasVersions ? 'versions' : 'status'} title="About" className="space-y-2 text-body"
       collapsible={hasVersions} persistKey="settings.about"
       summary={<span className="text-fg-muted">App {app?.version}</span>}>
       <Readouts>

@@ -18,6 +18,7 @@ function MotorMetrics({ metrics }: { metrics: FlightMetric[] }) {
   // flight-metrics.ts computes these from motor commands; timing uses adjacent valid pairs.
   return <>
     <ReportTable title="Motor commands" columns={['Motor', 'Mean', 'Max', 'Time at 0 (s)', 'Time at 1 (s)']}
+      numeric={[1, 2, 3, 4]}
       rows={Array.from(rows, ([label, cells]) => [label, ...motorColumns.map((column) => {
         const value = cells[column]
         return value === undefined ? '—' : reportNumber(value)

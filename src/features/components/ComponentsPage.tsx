@@ -13,18 +13,19 @@ import {
   type SpecValue,
 } from '../../../electron/ipc/component-fields'
 import { PageHeader } from '@/components/page-header'
-import { EmptyState, Section } from '@/components/section'
+import { EmptyState, Section, SubHeading } from '@/components/section'
 import { Table, Td, Th } from '@/components/table'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/field'
 import { HelpTip } from '@/components/ui/help-tip'
+import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { formatTimestamp } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
-import { ComponentEditor, InactiveSpecs } from './ComponentEditor'
+import { ComponentEditor, InactiveSpecs, ReferenceMarker } from './ComponentEditor'
 import { UserValueEditor } from './UserValueEditor'
-import { SOURCE_LABELS, formatNumber, formatReference, formatValue, matches, provenanceSummary } from './spec-format'
+import { SOURCE_LABELS, collectReferences, formatNumber, formatValue, matches, provenanceSummary, referenceKey, type NumberedReference } from './spec-format'
 
 type Filter = ComponentCategory | 'all'
 const ORIGIN_LABELS = { 'built-in': 'Built-in', user: 'Yours', imported: 'Imported' } as const
@@ -119,30 +120,23 @@ export function ComponentsPage() {
                 )
               }
             >
-              <div className="mb-2 flex flex-wrap items-center gap-2">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
                 <label className="relative min-w-[180px] flex-1">
                   <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-fg-subtle" />
                   <span className="sr-only">Search components</span>
-                  <Input className="pl-7" placeholder="Search name, manufacturer, notes" value={query} onChange={(e) => setQuery(e.target.value)} />
+                  <Input size="sm" className="pl-7" placeholder="Search name, manufacturer, notes" value={query} onChange={(e) => setQuery(e.target.value)} />
                 </label>
-              </div>
-              <div role="group" aria-label="Category" className="mb-3 flex flex-wrap gap-1">
-                {(['all', ...COMPONENT_CATEGORIES] as const).map((k) => (
-                  <Button
-                    key={k}
-                    type="button"
-                    size="sm"
-                    aria-pressed={filter === k}
-                    onClick={() => setFilter(k)}
-                    className={cn(
-                      'h-6 gap-1 px-2 font-normal',
-                      filter === k ? 'border-accent text-accent' : 'border-line text-fg-muted hover:border-line-strong hover:text-fg',
-                    )}
-                  >
-                    {k === 'all' ? 'All' : CATEGORY_LABELS[k]}
-                    <span className="num text-fg-subtle">{k === 'all' ? components.length : counts[k]}</span>
-                  </Button>
-                ))}
+                <label className="flex shrink-0 items-center gap-1.5 text-label text-fg-muted">
+                  <span>Category</span>
+                  <Select value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
+                    <option value="all">All ({components.length})</option>
+                    {COMPONENT_CATEGORIES.filter((k) => counts[k] > 0 || filter === k).map((k) => (
+                      <option key={k} value={k}>
+                        {CATEGORY_LABELS[k]} ({counts[k]})
+                      </option>
+                    ))}
+                  </Select>
+                </label>
               </div>
               {error ? (
                 <EmptyState>Could not load the library: {error}</EmptyState>
@@ -168,7 +162,7 @@ export function ComponentsPage() {
                     {shown.map((c) => {
                       const p = provenanceSummary(c)
                       return (
-                        <tr key={c.id} className={cn('hover:bg-hover/50', c.id === selectedId && 'bg-hover')}>
+                        <tr key={c.id} data-selected={c.id === selectedId || undefined}>
                           <Td className="max-w-0">
                             <button
                               type="button"
@@ -196,27 +190,29 @@ export function ComponentsPage() {
               )}
             </Section>
 
-            {selected ? (
-              <ComponentDetail
-                key={selected.id}
-                component={selected}
-                highlight={highlight}
-                onEdit={() => setEditing({ component: selected })}
-                onDuplicate={() =>
-                  void act(async () => {
-                    const copy = await useComponents.getState().duplicate(selected.id)
-                    setSelectedId(copy.id)
-                    return `Created ${copy.name}`
-                  })
-                }
-                onDelete={() => setDeleting(selected)}
-                onExport={() => void exportPack([selected], selected.name)}
-              />
-            ) : (
-              <Section title="Details">
-                <EmptyState>Select a component to see its values and where each one comes from.</EmptyState>
-              </Section>
-            )}
+            <div className="relative min-w-0 @min-[960px]:sticky @min-[960px]:top-[calc(3rem+1px)] @min-[960px]:-mx-2 @min-[960px]:max-h-[calc(100dvh-4.5rem-2px)] @min-[960px]:self-start @min-[960px]:overflow-y-auto @min-[960px]:px-2 @min-[960px]:pb-4">
+              {selected ? (
+                <ComponentDetail
+                  key={selected.id}
+                  component={selected}
+                  highlight={highlight}
+                  onEdit={() => setEditing({ component: selected })}
+                  onDuplicate={() =>
+                    void act(async () => {
+                      const copy = await useComponents.getState().duplicate(selected.id)
+                      setSelectedId(copy.id)
+                      return `Created ${copy.name}`
+                    })
+                  }
+                  onDelete={() => setDeleting(selected)}
+                  onExport={() => void exportPack([selected], selected.name)}
+                />
+              ) : (
+                <Section title="Details">
+                  <EmptyState>Select a component to see its values and where each one comes from.</EmptyState>
+                </Section>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -279,7 +275,14 @@ function ComponentDetail({
 }) {
   const builtIn = c.origin === 'built-in'
   const role = typeof c.specs.role?.value === 'string' ? c.specs.role.value : undefined
-  const fields = COMPONENT_FIELDS[c.category].filter((field) => componentFieldApplies(c.category, role, field.key))
+  const allFields = COMPONENT_FIELDS[c.category]
+  const fields = allFields.filter((field) => componentFieldApplies(c.category, role, field.key))
+  const inactiveFields = allFields.filter((field) => !componentFieldApplies(c.category, role, field.key))
+  const mergedSpecs = { ...c.specs, ...c.fills }
+  const references = collectReferences([
+    ...fields.map((f) => mergedSpecs[f.key]),
+    ...inactiveFields.map((f) => mergedSpecs[f.key]),
+  ])
   const highlightedField = highlight && builtIn ? fields.find((field) => field.key === highlight) : undefined
   const lockedNote = 'Built-in components are read-only. Duplicate it to make your own version.'
   return (
@@ -303,14 +306,17 @@ function ComponentDetail({
         </div>
       }
     >
-      <dl className="border-t border-line text-label">
-        <Meta label="Category" value={CATEGORY_LABELS[c.category]} />
-        <Meta label="Manufacturer" value={c.manufacturer ?? 'not specified'} muted={!c.manufacturer} />
-        <Meta label="Origin" value={`${ORIGIN_LABELS[c.origin]} · updated ${formatTimestamp(c.updatedAt)}`} />
-        {c.notes && <Meta label="Notes" value={c.notes} />}
+      <dl className="relative flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-label text-fg-muted">
+        <dt className="sr-only">Category</dt>
+        <dd>{CATEGORY_LABELS[c.category]}<span aria-hidden="true" className="text-fg-subtle"> ·</span></dd>
+        <dt className="sr-only">Manufacturer</dt>
+        <dd className={cn(!c.manufacturer && 'text-fg-subtle')}>{c.manufacturer ?? 'Manufacturer not specified'}<span aria-hidden="true" className="text-fg-subtle"> ·</span></dd>
+        <dt className="sr-only">Origin</dt>
+        <dd>{ORIGIN_LABELS[c.origin]} · updated {formatTimestamp(c.updatedAt)}</dd>
       </dl>
+      {c.notes && <p className="mt-2 whitespace-pre-line text-label text-fg-muted">{c.notes}</p>}
       <div className="mt-4 flex items-center gap-2 pb-1">
-        <h3 className="text-label font-medium text-fg-subtle">Specifications</h3>
+        <SubHeading className="m-0 text-body font-semibold text-fg">Specifications</SubHeading>
         {highlightedField && (
           <HelpTip topic={highlightedField.label}>
             <p data-testid="highlight-note">
@@ -321,30 +327,52 @@ function ComponentDetail({
           </HelpTip>
         )}
       </div>
-      <dl className="border-t border-line" data-testid="spec-list">
-        {fields.map((f) => (
-          <SpecRow
-            key={f.key}
-            field={f}
-            spec={c.specs[f.key]}
-            fill={c.fills?.[f.key]}
-            fillable={builtIn && isOverridable(f)}
-            componentId={c.id}
-            highlight={f.key === highlight}
-          />
-        ))}
+      <dl className="border-t border-line pt-1" data-testid="spec-list">
+        {fields.map((f) => {
+          const spec = c.fills?.[f.key] ?? c.specs[f.key]
+          const key = referenceKey(spec?.reference)
+          return (
+            <SpecRow
+              key={f.key}
+              field={f}
+              spec={c.specs[f.key]}
+              fill={c.fills?.[f.key]}
+              reference={key ? references.byKey.get(key) : undefined}
+              fillable={builtIn && isOverridable(f)}
+              componentId={c.id}
+              highlight={f.key === highlight}
+            />
+          )
+        })}
       </dl>
-      <InactiveSpecs category={c.category} role={role} specs={{ ...c.specs, ...c.fills }} />
+      <InactiveSpecs category={c.category} role={role} specs={mergedSpecs} references={references.byKey} />
+      {references.list.length > 0 && (
+        <div className="mt-4" data-testid="spec-sources">
+          <SubHeading className="mt-0">Sources</SubHeading>
+          <ol className="space-y-1 text-caption text-fg-muted">
+            {references.list.map((r) => (
+              <li key={r.index} className="flex items-baseline gap-2">
+                <span className="num shrink-0 text-fg-subtle">[{r.index}]</span>
+                {r.url ? (
+                  <a
+                    href={r.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={r.url}
+                    className="inline-flex min-w-0 items-center gap-1 text-fg-muted hover:text-accent hover:underline"
+                  >
+                    <span className="truncate">{r.label}</span>
+                    <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span className="min-w-0 break-words">{r.label}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </Section>
-  )
-}
-
-function Meta({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-line/60 py-1.5">
-      <dt className="shrink-0 text-fg-muted">{label}</dt>
-      <dd className={cn('min-w-0 text-right', muted ? 'text-fg-subtle' : 'text-fg')}>{value}</dd>
-    </div>
   )
 }
 
@@ -354,6 +382,7 @@ function SpecRow({
   field,
   spec: stated,
   fill,
+  reference,
   fillable = false,
   componentId,
   highlight = false,
@@ -362,13 +391,13 @@ function SpecRow({
   spec: SpecValue | undefined
   /** Catalog gap-fill (wins over the stated value, src/domain/spec-resolution.ts). */
   fill?: SpecValue
+  reference?: NumberedReference
   /** A built-in record's single-value field: the user may fill it when empty. */
   fillable?: boolean
   componentId?: string
   highlight?: boolean
 }) {
   const spec = fill ?? stated
-  const ref = formatReference(spec?.reference)
   const row = useRef<HTMLDivElement>(null)
   const [editing, setEditing] = useState(highlight && fillable && !spec)
   useEffect(() => {
@@ -378,16 +407,27 @@ function SpecRow({
   return (
     <div
       ref={row}
-      className={cn('border-b border-line/60 py-1.5', highlight && '-mx-2 rounded-[var(--radius-sm)] bg-warn/10 px-2 ring-1 ring-warn/60')}
+      className={cn('scroll-my-4 py-1.5', highlight && '-mx-2 rounded-[var(--radius-sm)] bg-warn/10 px-2 ring-1 ring-warn/60')}
       data-testid={`spec-${field.key}`}
       data-highlight={highlight || undefined}
     >
-      <div className="flex items-baseline justify-between gap-4">
-        <dt className="shrink-0 text-label text-fg-muted">{field.label}</dt>
-        <dd className={cn('min-w-0 text-right', spec ? 'num text-fg' : 'text-label text-fg-subtle')}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <dt className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span className="text-label text-fg-muted">{field.label}</span>
+          {spec && (
+            <span className="inline-flex shrink-0 items-baseline gap-1 text-caption">
+              <span className={SOURCE_TONE[spec.source]} data-testid="spec-source">
+                {SOURCE_LABELS[spec.source]}
+              </span>
+              {reference && <ReferenceMarker reference={reference} />}
+            </span>
+          )}
+        </dt>
+        <dd className={cn('ml-auto min-w-0 text-right', spec ? 'num text-fg' : 'text-label text-fg-subtle')}>
           {spec ? formatValue(field, spec) : 'not specified'}
         </dd>
       </div>
+      {spec?.condition && <p className="mt-0.5 text-caption text-fg-subtle">{spec.condition}</p>}
       {fill && (
         <div className="mt-0.5 flex flex-wrap items-baseline justify-end gap-x-2 text-right text-caption" data-testid="spec-fill">
           <span className="text-fg-subtle">Gap-fill in your library (not from the manufacturer)</span>
@@ -414,28 +454,6 @@ function SpecRow({
             setEditing(false)
           }}
         />
-      )}
-      {spec && (
-        <div className="mt-0.5 flex flex-wrap items-baseline justify-end gap-x-2 text-right text-caption">
-          {spec.condition && <span className="text-fg-subtle">{spec.condition}</span>}
-          <span className={SOURCE_TONE[spec.source]} data-testid="spec-source">
-            {SOURCE_LABELS[spec.source]}
-          </span>
-          {ref &&
-            (spec.reference?.url ? (
-              <a
-                href={spec.reference.url}
-                target="_blank"
-                rel="noreferrer"
-                title={spec.reference.url}
-                className="inline-flex items-center gap-1 text-fg-subtle hover:text-accent hover:underline"
-              >
-                {ref} <ExternalLink className="size-3" />
-              </a>
-            ) : (
-              <span className="text-fg-subtle">{ref}</span>
-            ))}
-        </div>
       )}
       {spec && field.kind === 'table' && <TablePreview field={field} spec={spec} />}
     </div>

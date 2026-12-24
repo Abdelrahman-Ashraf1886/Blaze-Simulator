@@ -3,6 +3,7 @@ import type { Wire } from '../../../electron/ipc/contract'
 import { cn } from '@/lib/utils'
 import { COPPER_ALPHA_20C, COPPER_RESISTIVITY_20C, DEFAULT_LOAD_CASE, calculate, type Calc, type LoadCase } from '@/domain/electrical'
 import type { WiringPart } from '@/domain/wiring'
+import { fieldClass } from '@/components/ui/field'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 
@@ -79,7 +80,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                   motorCurrentA: e.target.value.trim() !== '' && Number.isFinite(v) && v >= 0 && v <= 500 ? v : undefined,
                 })
               }}
-              className="num h-7 w-[70px] rounded-[var(--radius-sm)] border border-field-line bg-chrome px-2 text-right text-fg outline-none focus:border-accent"
+              className={cn(fieldClass, 'num w-[70px] text-right')}
             />
             A per motor
           </label>
@@ -168,7 +169,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                     onClick={() => onSelectPart(x.partId)}
                     data-testid="calc-rating"
                     data-within={String(x.within)}
-                    className="flex w-full items-baseline justify-between gap-2 border-b border-line/60 py-1 text-left text-label hover:bg-hover/50"
+                    className="flex w-full items-baseline justify-between gap-2 rounded-sm py-1 text-left text-label hover:bg-hover"
                   >
                     <span className="min-w-0 truncate text-fg-muted">
                       {x.name} · {x.what}
@@ -183,7 +184,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
               <Block title="Supply at each ESC (motor through its ESC)">
                 <Table head={['ESC', 'Current', 'Drop', 'Voltage']}>
                   {r.escs.map((e) => (
-                    <tr key={e.partId} data-testid="calc-esc" className="border-b border-line/60">
+                    <tr key={e.partId} data-testid="calc-esc" className="hover:bg-hover">
                       <td className="py-1 pr-2 text-fg-muted">{e.name}</td>
                       <td className="text-right">
                         <Value c={e.current} unit="A" digits={1} />
@@ -206,7 +207,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                     const routed = routedLengths?.get(c.wireId)
                     const length = w?.lengthMm != null ? `${w.lengthMm} mm` : routed === undefined ? 'length not set' : `routed ${Math.round(routed)} mm`
                     return (
-                      <tr key={c.wireId} data-testid="calc-cable" className="cursor-pointer border-b border-line/60 hover:bg-hover/50" onClick={() => onSelectWire(c.wireId)}>
+                      <tr key={c.wireId} data-testid="calc-cable" className="cursor-pointer hover:bg-hover" onClick={() => onSelectWire(c.wireId)}>
                         <td className="max-w-[240px] truncate py-1 pr-2">
                           <button
                             type="button"
@@ -243,7 +244,7 @@ export const CalculationsPanel = memo(function CalculationsPanel({ parts, wires,
                 <Block title="Not calculated">
                   <ul className="text-label text-fg-muted" data-testid="calc-missing">
                     {reasons(all).map((x) => (
-                      <li key={x} className="border-b border-line/60 py-1">
+                      <li key={x} className="py-1">
                         {x}
                       </li>
                     ))}
@@ -270,7 +271,7 @@ function Block({ title, wide, children }: { title: string; wide?: boolean; child
 
 function KV({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-line/60 py-1 text-label">
+    <div className="flex items-baseline justify-between gap-3 py-1 text-label">
       <span className="min-w-0 truncate text-fg-muted">{label}</span>
       {children}
     </div>

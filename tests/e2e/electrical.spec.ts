@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { buildQuad, createProject, launchApp, trackErrors } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -240,4 +240,24 @@ test('calculations: a hex at maximum current overloads the PM02; cable drops fol
   await calc.getByRole('button', { name: 'Help: Calculation method' }).click()
   await expect(page.getByRole('dialog', { name: 'Calculation method' }).getByTestId('calc-method')).toContainText('IEC 60028')
   expect(errors).toEqual([])
+})
+
+test('moving one schematic box leaves the others where they are', async () => {
+  test.setTimeout(90_000)
+  const { app, page } = await launchApp(userData)
+  running.push(app)
+  await buildQuad(page, 'Compact quad', { environment: false })
+  await page.getByTestId('nav-/electrical').click()
+  await expect(page.getByTestId('schematic-node')).toHaveCount(5)
+  const places = () => page.locator('.react-flow__node').evaluateAll((nodes) =>
+    Object.fromEntries(nodes.map((n) => [n.querySelector('[data-name]')!.getAttribute('data-name'), (n as HTMLElement).style.transform])))
+  const before = await places()
+  const box = (await page.locator('[data-testid="schematic-node"][data-name="Battery 1"]').boundingBox())!
+  await page.mouse.move(box.x + 30, box.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 60, box.y + 120, { steps: 6 })
+  await page.mouse.up()
+  await expect.poll(async () => (await places())['Battery 1']).not.toBe(before['Battery 1'])
+  const after = await places()
+  expect({ ...after, 'Battery 1': before['Battery 1'] }).toEqual(before)
 })

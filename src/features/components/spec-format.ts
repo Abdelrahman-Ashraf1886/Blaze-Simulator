@@ -55,6 +55,35 @@ export function formatReference(ref: SpecReference | undefined): string | null {
   return parts.length > 0 ? parts.join(' · ') : null
 }
 
+export interface NumberedReference {
+  index: number
+  label: string
+  url?: string
+}
+
+/** Stable key for deduplicating references by URL, document, locator and read date. */
+export function referenceKey(ref: SpecReference | undefined): string | null {
+  if (!formatReference(ref)) return null
+  return JSON.stringify([ref?.url ?? '', ref?.document ?? '', ref?.locator ?? '', ref?.retrieved ?? ''])
+}
+
+export function collectReferences(specs: readonly (SpecValue | undefined)[]): {
+  list: NumberedReference[]
+  byKey: Map<string, NumberedReference>
+} {
+  const list: NumberedReference[] = []
+  const byKey = new Map<string, NumberedReference>()
+  for (const spec of specs) {
+    const label = formatReference(spec?.reference)
+    const key = referenceKey(spec?.reference)
+    if (!label || !key || byKey.has(key)) continue
+    const entry: NumberedReference = { index: list.length + 1, label, url: spec?.reference?.url }
+    list.push(entry)
+    byKey.set(key, entry)
+  }
+  return { list, byKey }
+}
+
 function hostOf(url: string): string {
   try {
     return new URL(url).host.replace(/^www\./, '')

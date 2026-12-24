@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import type { AssemblyDocument, Project } from '../../../electron/ipc/contract'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
+import { ThrustFactorReadout } from '@/components/thrust-factor-readout'
 import { useComponents } from '@/stores/components'
 import { useProjects } from '@/stores/projects'
 import { useSystem } from '@/stores/system'
@@ -85,17 +86,15 @@ function ProjectTuning({ project, doc }: { project: Project; doc: AssemblyDocume
       <TuningPanel projectId={project.id} gainsAffectFlights sensorsOn={sensorsOn} collapseSecondaryGroups renderStepTest={(tuning) => (
         <div className="space-y-3">
           <Section title="Step test readiness">
-            {tuning.saved && <div className="pb-2 text-label text-fg-muted">
-              <p>{thrustFactorReadout(payload.ok ? payload.payload.thrustFit : null, tuning.saved)}</p>
-            </div>}
+            {tuning.saved && <ThrustFactorReadout value={thrustFactorReadout(payload.ok ? payload.payload.thrustFit : null, tuning.saved)} testId="thrust-factor" />}
             {gate.ok ? <Readouts>
-              <Readout label="Air density" value={gate.input.airDensityKgM3} unit="kg/m³" />
+              <Readout label="Air density" value={gate.input.airDensityKgM3.toFixed(3)} unit="kg/m³" />
               <Readout label="Battery cut-off" value={gate.input.cutoff.value} unit={gate.input.cutoff.type === 'voltageV' ? 'V' : 'mAh'} />
             </Readouts> : (
               <ul className="border-t border-line text-label">
                 {gate.blockers.map(({ id, label, detail, link }) => (
                   <li key={id} className="border-b border-line/60 py-2">
-                    {link ? <button type="button" className="text-left text-accent" onClick={() => follow(link)}>{label}</button> : label}
+                    {link ? <button type="button" className="text-left text-accent underline-offset-2 hover:underline focus:underline" onClick={() => follow(link)}>{label}</button> : label}
                     <p className="text-fg-muted">{detail}</p>
                   </li>
                 ))}

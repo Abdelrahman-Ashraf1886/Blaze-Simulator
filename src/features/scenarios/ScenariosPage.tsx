@@ -4,8 +4,9 @@ import { Link, useParams } from 'react-router'
 import type { AssemblyDocument, Project, ScenarioRunOutput } from '../../../electron/ipc/contract'
 import { NumberField, numberParser } from '@/components/number-field'
 import { PageHeader } from '@/components/page-header'
+import { ReadyLine } from '@/components/ready-line'
 import { EmptyState, Section } from '@/components/section'
-import { Button } from '@/components/ui/button'
+import { Button, proseLink } from '@/components/ui/button'
 import { HelpTip } from '@/components/ui/help-tip'
 import { fromSI, toSI } from '@/domain/units'
 import { cn } from '@/lib/utils'
@@ -152,8 +153,8 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
             <HelpTip topic="Scenarios">
               Scripted runs use the build’s motors, battery and body drag with PX4 controller settings. Hover, payload, offset and wind scenarios start in free space. Takeoff and landing use the project’s ground plane or terrain, where enabled ground effect can act.
             </HelpTip>
-            <Link className="text-label text-accent" to={`/flight/${project.id}`}>Flight Simulator</Link>
-            <Link className="text-label text-accent" to={`/workshop/${project.id}`}>Workshop</Link>
+            <Link className="text-label text-accent underline-offset-2 hover:underline focus:underline" to={`/flight/${project.id}`}>Flight Simulator</Link>
+            <Link className="text-label text-accent underline-offset-2 hover:underline focus:underline" to={`/workshop/${project.id}`}>Workshop</Link>
             <Button size="sm" variant="primary" data-testid="scenario-run-all" disabled={busy}
               disabledReason={busy ? null : runBlock ?? (BUILTINS.some(canRun) ? null : 'No scenario has every value it needs.')} onClick={() => void runAll()}>
               Run all
@@ -197,51 +198,57 @@ function Conditions({ conditions: c, gateOk, blockers, engineBlock, follow, proj
   follow: (link: FlightLink) => void
   projectId: string
 }) {
+  const conditionsSummary = c.ambientAltitudeM !== null && (
+    <p className={cn('text-label text-fg-muted', !gateOk && 'border-t border-line py-2')} data-testid="scenarios-conditions">
+      Air density {airDensityFor(c.ambientAltitudeM, c.temperatureC).toFixed(3)} kg/m³ at {c.ambientAltitudeM} m
+      {c.temperatureC === null ? ' (standard atmosphere)' : `, ${c.temperatureC} °C`}
+      {c.cutoffValue !== null && <> · battery cut-off at {c.cutoffValue} {c.cutoffType === 'voltageV' ? 'V' : 'mAh'}</>}
+      {' · '}
+      <Link className={proseLink} to={`/flight/${projectId}`}>Change under Flight setup</Link>
+    </p>
+  )
   return (
-    <Section title="Conditions" count={blockers.length}>
+    <Section title="Conditions" count={blockers.length || undefined}>
       <SensorNotice mode={c.sensors?.mode} />
-      {c.ambientAltitudeM !== null && (
-        <p className="border-t border-line py-2 text-label text-fg-muted" data-testid="scenarios-conditions">
-          Air density {airDensityFor(c.ambientAltitudeM, c.temperatureC).toFixed(3)} kg/m³ at {c.ambientAltitudeM} m
-          {c.temperatureC === null ? ' (standard atmosphere)' : `, ${c.temperatureC} °C`}
-          {c.cutoffValue !== null && <> · battery cut-off at {c.cutoffValue} {c.cutoffType === 'voltageV' ? 'V' : 'mAh'}</>}
-          {' · '}
-          <Link className="text-accent" to={`/flight/${projectId}`}>Change under Flight setup</Link>
-        </p>
-      )}
       {gateOk ? (
-        <p className="flex items-center gap-2 border-t border-line py-2 text-label text-ok" data-testid="scenarios-ready">
-          <CircleCheck className="size-3.5" /> Ready to fly: every value the simulation needs is stated or entered.
-        </p>
-      ) : (
-        <div data-testid="scenarios-blockers">
-          <p className="border-t border-line pt-2 text-label leading-relaxed text-fg-subtle">
-            Resolve these items before running a scenario.
-          </p>
-          <ul className="mt-1 border-t border-line">
-            {blockers.map((item) => {
-              const body = (
-                <>
-                  <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" aria-hidden />
-                  <span className="min-w-0">
-                    <span className="block text-fg">{item.label}</span>
-                    <span className="block text-label text-fg-subtle">{item.detail}</span>
-                  </span>
-                </>
-              )
-              const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
-              return (
-                <li key={item.id} data-testid="scenarios-blocker" data-item={item.id} className="border-b border-line/60">
-                  {item.link ? (
-                    <button type="button" className={cn(cls, 'hover:bg-hover/50')} onClick={() => follow(item.link!)} title="Go to the field">{body}</button>
-                  ) : (
-                    <div className={cls}>{body}</div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line py-2">
+          <ReadyLine ok testId="scenarios-ready" detail="Ready to fly: every value the simulation needs is stated or entered.">
+            Ready to fly
+          </ReadyLine>
+          {conditionsSummary}
         </div>
+      ) : (
+        <>
+          {conditionsSummary}
+          <div data-testid="scenarios-blockers">
+            <p className="border-t border-line pt-2 text-label leading-relaxed text-fg-subtle">
+              Resolve these items before running a scenario.
+            </p>
+            <ul className="mt-1 border-t border-line">
+              {blockers.map((item) => {
+                const body = (
+                  <>
+                    <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-warn" aria-hidden />
+                    <span className="min-w-0">
+                      <span className="block text-fg">{item.label}</span>
+                      <span className="block text-label text-fg-subtle">{item.detail}</span>
+                    </span>
+                  </>
+                )
+                const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
+                return (
+                  <li key={item.id} data-testid="scenarios-blocker" data-item={item.id} className="border-b border-line/60">
+                    {item.link ? (
+                      <button type="button" className={cn(cls, 'hover:bg-hover/50')} onClick={() => follow(item.link!)} title="Go to the field">{body}</button>
+                    ) : (
+                      <div className={cls}>{body}</div>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </>
       )}
       {engineBlock && <p className="mt-2 text-label text-warn" data-testid="scenarios-engine-block">{engineBlock}</p>}
     </Section>
@@ -270,61 +277,81 @@ export function ScenarioCard({ info, entries, onEntries, payload, landingWarning
   const vehicle = payload.ok ? payload.payload.vehicle : null
   const arm = vehicle ? Math.max(...vehicle.motors.map((m) => Math.abs(m.position[0]))) : null
   return (
-    <li className="border-b border-line/60 py-3" data-testid={`scenario-${info.name}`}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h3 className="text-body font-medium">{info.title} <span className="num font-normal text-fg-subtle">{info.name}</span></h3>
-            <HelpTip topic={info.title}>{info.tests}</HelpTip>
-          </div>
-          {info.expectsFailure && <p className="mt-1 text-label text-fg-subtle">This scenario passes when the vehicle fails the way the engine predicts; a pass is not a flight that holds.</p>}
+    <li className="border-b border-line/60 py-2.5" data-testid={`scenario-${info.name}`}>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1.5 @min-[880px]:grid-cols-[minmax(0,1.05fr)_minmax(300px,1.35fr)_minmax(0,1fr)_5rem]">
+        <div className="flex min-w-0 items-center gap-1.5 @min-[880px]:min-h-7">
+          <h3 className="text-body font-medium">{info.title}</h3>
+          <HelpTip topic={info.title}>
+            <div className="space-y-1.5">
+              <p className="num text-caption text-fg-subtle">{info.name}</p>
+              <p>{info.tests}</p>
+              {info.expectsFailure && <p>This scenario passes when the vehicle fails the way the engine predicts; a pass is not a flight that holds.</p>}
+            </div>
+          </HelpTip>
         </div>
-        <Button size="sm" data-testid={`scenario-run-${info.name}`} disabled={!runnable || busy} disabledReason={busy ? null : runBlock ?? need} onClick={onRun}>
-          {run?.status === 'running' ? 'Running…' : 'Run'}
-        </Button>
+        <div className="col-span-full min-w-0 empty:hidden @min-[880px]:col-span-1 @min-[880px]:empty:block">
+          {info.entry === 'payloadMassKg' && (
+            <div className="max-w-[420px]">
+              <div className="-my-1">
+                <NumberField
+                  key={`mass:${entries.payloadMassKg}`}
+                  id="scenario-payload-mass"
+                  label="Payload mass"
+                  unit={MASS_UNIT}
+                  placeholder="not set"
+                  initial={show(entries.payloadMassKg, MASS_UNIT)}
+                  parse={(text) => text.trim() === '' ? { ok: true, value: null } : mapOk(numberParser(1, 100_000, MASS_UNIT, 1)(text), (g) => toSI(g, MASS_UNIT))}
+                  onCommit={(v) => onEntries({ payloadMassKg: v })}
+                />
+              </div>
+              {vehicle && <p className="mt-1 text-caption text-fg-subtle">The build weighs {fmt(vehicle.totalMassKg * 1000)} g.</p>}
+            </div>
+          )}
+          {info.entry === 'comOffsetM' && (
+            <div className="max-w-[420px]">
+              <div className="-my-1">
+                <NumberField
+                  key={`offset:${entries.comOffsetM}`}
+                  id="scenario-com-offset"
+                  label="Centre-of-mass offset (forward)"
+                  unit={OFFSET_UNIT}
+                  placeholder="not set"
+                  initial={show(entries.comOffsetM, OFFSET_UNIT)}
+                  parse={(text) => text.trim() === '' ? { ok: true, value: null } : mapOk(numberParser(-1000, 1000, OFFSET_UNIT, 0.1)(text), (v) => toSI(v, OFFSET_UNIT))}
+                  onCommit={(v) => onEntries({ comOffsetM: v })}
+                />
+              </div>
+              {arm !== null && <p className="mt-1 text-caption text-fg-subtle">The outermost motor is {fmt(arm * 1000)} mm from the body origin along the forward axis.</p>}
+            </div>
+          )}
+          {projectInput && (
+            <div className="@min-[880px]:flex @min-[880px]:min-h-7 @min-[880px]:items-center">
+              <Link className="text-label text-accent underline-offset-2 hover:underline focus:underline"
+                to={projectInput.link.to === 'flight-field' ? flightFieldPath(projectId, projectInput.link.elementId) : `/workshop/${projectId}`}
+                onClick={projectInput.link.to === 'environment' ? () => focusWhenPresent(projectInput.link.elementId) : undefined}>
+                {projectInput.link.to === 'flight-field' ? 'Flight setup' : 'Workshop environment'} · {projectInput.label}
+              </Link>
+            </div>
+          )}
+        </div>
+        <div className="col-span-full min-w-0 space-y-1 empty:hidden @min-[880px]:col-span-1 @min-[880px]:pt-1 @min-[880px]:empty:block">
+          {info.expectsFailure && (
+            <span className="inline-block rounded-sm bg-raised px-1.5 py-0.5 text-caption text-fg-muted">
+              Passes when it fails
+            </span>
+          )}
+          {need && <p className="text-label text-warn" data-testid={`scenario-need-${info.name}`}>{need}</p>}
+        </div>
+        <div className="col-start-2 row-start-1 flex justify-end @min-[880px]:col-start-4 @min-[880px]:row-start-1">
+          <Button size="sm" data-testid={`scenario-run-${info.name}`} disabled={!runnable || busy} disabledReason={busy ? null : runBlock ?? need} onClick={onRun}>
+            {run?.status === 'running' ? 'Running…' : 'Run'}
+          </Button>
+        </div>
       </div>
-      {info.entry === 'payloadMassKg' && (
-        <div className="mt-2 max-w-[420px]">
-          <NumberField
-            key={`mass:${entries.payloadMassKg}`}
-            id="scenario-payload-mass"
-            label="Payload mass"
-            unit={MASS_UNIT}
-            placeholder="not set"
-            initial={show(entries.payloadMassKg, MASS_UNIT)}
-            parse={(text) => text.trim() === '' ? { ok: true, value: null } : mapOk(numberParser(1, 100_000, MASS_UNIT, 1)(text), (g) => toSI(g, MASS_UNIT))}
-            onCommit={(v) => onEntries({ payloadMassKg: v })}
-          />
-          {vehicle && <p className="mt-1 text-caption text-fg-subtle">The build weighs {fmt(vehicle.totalMassKg * 1000)} g.</p>}
-        </div>
-      )}
-      {info.entry === 'comOffsetM' && (
-        <div className="mt-2 max-w-[420px]">
-          <NumberField
-            key={`offset:${entries.comOffsetM}`}
-            id="scenario-com-offset"
-            label="Centre-of-mass offset (forward)"
-            unit={OFFSET_UNIT}
-            placeholder="not set"
-            initial={show(entries.comOffsetM, OFFSET_UNIT)}
-            parse={(text) => text.trim() === '' ? { ok: true, value: null } : mapOk(numberParser(-1000, 1000, OFFSET_UNIT, 0.1)(text), (v) => toSI(v, OFFSET_UNIT))}
-            onCommit={(v) => onEntries({ comOffsetM: v })}
-          />
-          {arm !== null && <p className="mt-1 text-caption text-fg-subtle">The outermost motor is {fmt(arm * 1000)} mm from the body origin along the forward axis.</p>}
-        </div>
-      )}
-      {projectInput && (
-        <Link className="mt-1 inline-block text-label text-accent hover:underline"
-          to={projectInput.link.to === 'flight-field' ? flightFieldPath(projectId, projectInput.link.elementId) : `/workshop/${projectId}`}
-          onClick={projectInput.link.to === 'environment' ? () => focusWhenPresent(projectInput.link.elementId) : undefined}>
-          {projectInput.link.to === 'flight-field' ? 'Flight setup' : 'Workshop environment'} · {projectInput.label}
-        </Link>
-      )}
-      {landingWarning && <p role="status" className="mt-1 text-label text-warn" data-testid="scenario-terrain-landing-warning">{landingWarning}</p>}
-      {need && <p className="mt-1 text-label text-warn" data-testid={`scenario-need-${info.name}`}>{need}</p>}
+      {landingWarning && <p role="status" className="mt-2 text-label text-warn" data-testid="scenario-terrain-landing-warning">{landingWarning}</p>}
       {run?.status === 'error' && <p role="alert" className="mt-2 text-label text-fault" data-testid={`scenario-error-${info.name}`}>The engine did not run this scenario: {run.message}</p>}
       {run?.status === 'done' && <>
-        {run.result.recordingError && <p role="alert" className="text-fault">Recording stopped: {run.result.recordingError}</p>}
+        {run.result.recordingError && <p role="alert" className="mt-2 text-label text-fault">Recording stopped: {run.result.recordingError}</p>}
         <Result info={info} result={run.result} />
       </>}
     </li>
@@ -370,9 +397,9 @@ function Result({ info, result }: { info: BuiltinInfo; result: ScenarioRunOutput
           ))}
         </tbody>
       </table>}
-      <dl className="mt-3 border-t border-line" data-testid={`scenario-summary-${info.name}`}>
+      <dl className="mt-3 border-t border-line pt-1" data-testid={`scenario-summary-${info.name}`}>
         {summaryRows(report).map((row) => (
-          <div key={row.label} className="flex min-w-0 items-baseline justify-between gap-4 border-b border-line/60 py-1.5">
+          <div key={row.label} className="flex min-w-0 items-baseline justify-between gap-4 py-1">
             <dt className="shrink-0 text-label text-fg-muted">{row.label}</dt>
             <dd className="num min-w-0 break-words text-right text-fg">{row.value}</dd>
           </div>

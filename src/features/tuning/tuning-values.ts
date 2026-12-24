@@ -1,7 +1,5 @@
 import { controllerParam, validateOverrides, type ControllerParam, type TuningOverrides } from '../../domain/controller-params'
 
-export const tuningInputClass = 'num h-7 w-full min-w-0 rounded-sm border border-line-strong bg-bg px-2 text-right text-fg focus-visible:border-accent aria-invalid:border-fault disabled:opacity-50'
-
 export function readNumber(text: string): number {
   const trimmed = text.trim()
   // Match the decimal separator handling in src/components/number-field.tsx:86–90.

@@ -1,7 +1,7 @@
 import { identifyPlayStation, playStationButtons, PLAYSTATION_AXES } from './playstation'
 import { useState, useSyncExternalStore } from 'react'
 import { PageHeader } from '@/components/page-header'
-import { Section } from '@/components/section'
+import { Section, SubHeading } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { CalibrationPanel } from './CalibrationPanel'
 import { gamepads } from './device-input'
@@ -54,14 +54,14 @@ export function InputPage() {
 function Readings({ title, values, names }: { title: string; values: readonly number[]; names?: readonly string[] }) {
   return (
     <div className="text-label text-fg-muted">
-      <p>{title}</p>
+      <SubHeading className="mt-2">{title}</SubHeading>
       {values.length === 0
         ? <span>None reported</span>
-        : <dl aria-label={title} className="flex flex-wrap gap-x-3 gap-y-1">
+        : <dl aria-label={title} className="mt-1 grid gap-x-6 border-t border-line @min-[440px]:grid-cols-2">
             {values.map((value, index) => (
-              <div key={index} className="flex gap-1">
-                <dt className="num">{names?.[index] ?? index}</dt>
-                <dd className="num text-fg">{Number.isFinite(value) ? value.toFixed(3) : '—'}</dd>
+              <div key={index} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-b border-line/60 py-1">
+                <dt className="min-w-0 break-words text-fg-muted">{names?.[index] ?? index}</dt>
+                <dd className="num text-right text-fg">{Number.isFinite(value) ? value.toFixed(3) : '—'}</dd>
               </div>
             ))}
           </dl>}

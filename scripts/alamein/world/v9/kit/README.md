@@ -9,6 +9,7 @@
 | `livery.py` | Draws the three bus side pictures in `textures/`. Needs an Arabic font; Amiri was used (SIL Open Font License) |
 | `build_kit.py` | Writes one GLB for each part and renders the contact sheets |
 | `campus_kit.py` | Builds the V9 campus from the parts, with the busy traffic running through it |
+| `look.py` | Target look: textured materials, sky and grass, rendered in Blender. Not an Unreal picture |
 | `test_kit.py` | Tests |
 
 ```sh

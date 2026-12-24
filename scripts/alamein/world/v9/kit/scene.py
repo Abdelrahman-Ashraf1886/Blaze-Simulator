@@ -62,5 +62,5 @@ def camera(name, eye, at, lens=35, ortho=None):
 
 def render(cam, path, size=(1500, 900), samples=32):
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = samples; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 4; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; sc.cycles.sample_clamp_indirect = 2
-    sc.view_settings.view_transform = 'Filmic'; sc.view_settings.look = 'Medium High Contrast'; sc.view_settings.exposure = .25; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92
+    sc.view_settings.view_transform = 'Filmic'; sc.view_settings.look = 'Medium High Contrast'; sc.view_settings.exposure = .25; sc.render.image_settings.file_format = 'PNG' if str(path).endswith('.png') else 'JPEG'; sc.render.image_settings.quality = 92
     sc.render.resolution_x, sc.render.resolution_y = size; sc.camera = cam; sc.render.filepath = str(path); bpy.ops.render.render(write_still=True)

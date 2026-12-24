@@ -129,6 +129,7 @@ describe('IPC handlers', () => {
       Channels.componentsExportPack,
       Channels.recordingExportCsv,
       Channels.componentsImportPack,
+      Channels.componentsRefreshPrices,
     ]
     const requestChannels = Object.values(Channels).filter((c) => !mainOnly.includes(c))
     expect(Object.keys(handlers).sort()).toEqual([...requestChannels].sort())

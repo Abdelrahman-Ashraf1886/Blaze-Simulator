@@ -943,6 +943,8 @@ export const Channels = {
   /** Save / open dialogs in main; JSON component packs. */
   componentsExportPack: 'components:exportPack',
   componentsImportPack: 'components:importPack',
+  /** Reads current prices of built-in components from the shops they came from. */
+  componentsRefreshPrices: 'components:refreshPrices',
   /** Shows a save dialog in main and writes a PNG of the viewport. */
   viewportSavePng: 'viewport:savePng',
   viewportStartBench: 'viewport:startBench',
@@ -992,6 +994,17 @@ interface RecordingApi {
 }
 
 export type DesktopApiWithRecordings = DesktopApi & { runs: RunRecordingApi; recording: RecordingApi }
+
+/** Outcome of reading the shops. A part in `failed` keeps its last price and date. */
+export interface PriceRefresh {
+  /** ISO time of the last check that reached a shop; null before the first. */
+  checkedAt: string | null
+  read: number
+  changes: { id: string; name: string; from: number | null; to: number }[]
+  failed: { id: string; name: string; reason: string }[]
+  /** Built-in parts with no shop page the app can read. */
+  notLive: number
+}
 
 export interface DesktopApi {
   dataOverview(action: 'read'): Promise<IpcResult<DataOverview>>
@@ -1066,6 +1079,8 @@ export interface DesktopApi {
     exportPack(ids: string[], name: string): Promise<IpcResult<{ path: string; count: number } | null>>
     /** Reads a pack the user picks; all or nothing. Null when cancelled. */
     importPack(): Promise<IpcResult<{ imported: number; skipped: number } | null>>
+    /** Reads the shops again. Without `force`, a check made in the last hour is returned instead. */
+    refreshPrices(force: boolean): Promise<IpcResult<PriceRefresh>>
   }
   viewport: {
     startBench(profile: import('./firmware').Profile, json: string): Promise<IpcResult<import('./firmware').BenchStatus>>

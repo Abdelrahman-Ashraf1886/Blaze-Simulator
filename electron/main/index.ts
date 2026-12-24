@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions } from 'electron'
 import { existsSync, statSync } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
@@ -10,7 +10,7 @@ import { FirmwareBench } from './firmware-bench'
 import { WindowsSitl } from './windows-sitl'
 import { thirdPartyNoticesPath } from './notices'
 import { checkComputer, formatComputerCheck, releaseLaunchOptions, selfCheckPath } from './self-check'
-import { ASSET_SCHEME, Channels, MAX_ASSET_BYTES, type AssetInfo, type GpuPreference, type IpcResult } from '../ipc/contract'
+import { ASSET_SCHEME, Channels, MAX_ASSET_BYTES, type AssetInfo, type GpuPreference, type IpcResult, type PriceRefresh } from '../ipc/contract'
 import { createDataOverviewHandler, createDataSafetyHandlers, createDiagnosticsHandlers, createGraphicsHandlers, createHandlers, createIpcGuard, createRecordingCsvHandler, createRecordingHandlers, createRecordingVerifyHandlers, createTerrainHandlers, flightStartForView, flightStepForView, handlePrintReportPdf, importTerrain } from '../ipc/handlers'
 import { createRecordingCsvExporter } from './telemetry/csv'
 import { RecordingStore } from './telemetry/store'
@@ -21,6 +21,7 @@ import { importBoard, readBlend, readBoard } from './assets/board-store'
 import { shutdownHullWorkers } from './assets/hull-async'
 import { safeFileName, savePngSchema, writeConfirmedFile } from './screenshot'
 import { MAX_PACK_BYTES, PackError, buildPack, importPack } from './components/pack'
+import { PriceService } from './components/prices'
 import { loadBuiltIns } from './components/seed'
 import { z } from 'zod'
 import { schemaVersion, type Db } from './db/database'
@@ -762,6 +763,22 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       return projectTransfer.import(picked.filePaths[0])
     },
   })
+  const prices = new PriceService({
+    file: join(app.getPath('userData'), 'prices.json'),
+    // Electron's own network stack, so a system proxy is respected.
+    fetch: (url, init) => net.fetch(url, init),
+    components: () => repos.components.list().filter((c) => c.origin === 'built-in'),
+  })
+  handle(Channels.componentsRefreshPrices, async (_event, payload: unknown): Promise<IpcResult<PriceRefresh>> => {
+    const force = (payload as { force?: unknown } | null)?.force
+    if (typeof force !== 'boolean') return { ok: false, error: { code: 'VALIDATION', message: 'force must be true or false' } }
+    try {
+      return { ok: true, data: await prices.refresh(force) }
+    } catch (e) {
+      console.error('[prices] refresh failed', e)
+      return { ok: false, error: { code: 'INTERNAL', message: 'The prices could not be saved. See application log.' } }
+    }
+  })
   const handlers = createHandlers(repos, () => ({
     engine: engine!.status,
     database: { path: dbPath, schemaVersion: schemaVersion(db!) },
@@ -772,7 +789,7 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       node: process.versions.node,
       platform: `${process.platform}-${process.arch}`,
     },
-  }))
+  }), prices.overlay)
   for (const [channel, handler] of Object.entries({ ...handlers, ...dataSafetyHandlers, ...createTerrainHandlers(repos, assetsDir), ...createRecordingHandlers(recordings) })) {
     handle(channel, (_event, payload: unknown) =>
       readOnly && channel === Channels.runsDelete ? readOnlyError : handler(payload))

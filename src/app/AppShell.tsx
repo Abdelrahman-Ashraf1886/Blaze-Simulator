@@ -1,5 +1,8 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
+import { readAutoPrices } from '@/lib/prefs'
+import { getApi } from '@/services/api'
+import { usePrices } from '@/stores/prices'
 import { useProjects } from '@/stores/projects'
 import { useSystem } from '@/stores/system'
 import { projectInPath } from './nav'
@@ -15,6 +18,8 @@ export function AppShell() {
     void useProjects.getState().load()
     const unsubscribe = useSystem.getState().subscribe()
     void useSystem.getState().refresh()
+    // Automated tests must not contact the shops.
+    if (readAutoPrices() && !getApi().testHooks) void usePrices.getState().refresh(false)
     return unsubscribe
   }, [])
 

@@ -13,7 +13,7 @@ const seed = JSON.parse(seedText) as { components: (Omit<Component, 'origin'> & 
 
 /** Manufacturer domains the built-in data may cite. */
 const ALLOWED_HOSTS = [
-  'docs.holybro.com', 'holybro.com', 'store.tmotor.com', 'www.apcprop.com', 'genstattu.com',
+  'docs.holybro.com', 'runcam.com', 'holybro.com', 'store.tmotor.com', 'www.apcprop.com', 'genstattu.com',
   'www.radiomasterrc.com',
   'www.genstattu.com', 'shop.luxonis.com', 'docs.luxonis.com', 'www.stereolabs.com', 'support.stereolabs.com', 'docs.stereolabs.com',
   'store.realsenseai.com', 'realsenseai.com', 'www.intelrealsense.com', 'shop.siyi.biz', 'www.siyi.biz', 'siyi.biz', 'shop.runcam.com', 'www.arducam.com',
@@ -120,7 +120,7 @@ describe('built-in components', () => {
 
   it('adds the RP3 V2 when refreshing a version 7 library and leaves its current draw unknown', () => {
     const previous = JSON.parse(seedText) as typeof seed & { seedVersion: number }
-    expect(previous.seedVersion).toBe(11)
+    expect(previous.seedVersion).toBe(12)
     previous.seedVersion = 7
     const receiver = previous.components.find((c) => c.name === 'RP3 V2 ExpressLRS 2.4GHz Nano Receiver')!
     previous.components = previous.components.filter((c) => c.id !== receiver.id)

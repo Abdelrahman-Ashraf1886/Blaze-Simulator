@@ -1,7 +1,7 @@
 {
   "format": "blaze-uav.components",
   "version": 1,
-  "seedVersion": 11,
+  "seedVersion": 12,
   "note": "Built-in components. Every value was read on the maker's or shop's page given in its reference on the date shown. Prices are in US dollars for one piece, before shipping and tax.",
   "components": [
     {
@@ -1524,6 +1524,17 @@
             "locator": "Specifications tab, test data table"
           },
           "condition": "Manufacturer bench test; propeller names as printed"
+        },
+        "price": {
+          "value": 68,
+          "unit": "USD",
+          "source": "shop",
+          "reference": {
+            "url": "https://www.3dxr.co.uk/products/t-motor-mn3110",
+            "retrieved": "2026-12-24",
+            "locator": "Shop price"
+          },
+          "condition": "US price list of a UK shop"
         }
       }
     },
@@ -1960,6 +1971,17 @@
             "locator": "Specifications tab, test data table"
           },
           "condition": "Manufacturer bench test; propeller names as printed"
+        },
+        "price": {
+          "value": 68,
+          "unit": "USD",
+          "source": "shop",
+          "reference": {
+            "url": "https://www.3dxr.co.uk/products/t-motor-mn3110",
+            "retrieved": "2026-12-24",
+            "locator": "Shop price"
+          },
+          "condition": "US price list of a UK shop"
         }
       }
     },
@@ -2351,6 +2373,17 @@
             "locator": "Specifications tab, test data table"
           },
           "condition": "Manufacturer bench test; propeller names as printed"
+        },
+        "price": {
+          "value": 68,
+          "unit": "USD",
+          "source": "shop",
+          "reference": {
+            "url": "https://www.3dxr.co.uk/products/t-motor-mn3110",
+            "retrieved": "2026-12-24",
+            "locator": "Shop price"
+          },
+          "condition": "US price list of a UK shop"
         }
       }
     },
@@ -2685,6 +2718,17 @@
             "retrieved": "2026-11-21",
             "locator": "Specifications tab"
           }
+        },
+        "price": {
+          "value": 20.95,
+          "unit": "USD",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://store.tmotor.com/product/polish-carbon-fiber-13x4_4-prop.html",
+            "retrieved": "2026-12-24",
+            "locator": "Shop price"
+          },
+          "condition": "Sold as a pair. This is half"
         }
       }
     },
@@ -2756,6 +2800,17 @@
             "retrieved": "2026-11-21",
             "locator": "Specifications tab"
           }
+        },
+        "price": {
+          "value": 27.95,
+          "unit": "USD",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://store.tmotor.com/product/polish-carbon-fiber-15x5-prop.html",
+            "retrieved": "2026-12-24",
+            "locator": "Shop price"
+          },
+          "condition": "Sold as a pair. This is half"
         }
       }
     },
@@ -4575,6 +4630,16 @@
             "url": "https://genstattu.com/tattu-5200mah-14-8v-35c-4s1p-lipo-battery-pack-with-xt60-plug.html",
             "retrieved": "2026-11-21",
             "locator": "Specifications table"
+          }
+        },
+        "price": {
+          "value": 62.99,
+          "unit": "USD",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://genstattu.com/tattu-5200mah-14-8v-35c-4s1p-lipo-battery-pack-with-xt60-plug.html",
+            "retrieved": "2026-12-24",
+            "locator": "Shop price"
           }
         }
       }
@@ -6922,15 +6987,15 @@
           "condition": "From the product name"
         },
         "price": {
-          "value": 33,
+          "value": 32,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://www.3dxr.co.uk/collections/fpv-multirotor-escs",
+            "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-fpv-f35a-6s-am32",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency"
+          "condition": "US price list of a UK shop"
         }
       }
     },
@@ -9006,6 +9071,17 @@
             "url": "https://store.tmotor.com/goods.php?id=698",
             "retrieved": "2026-12-24"
           }
+        },
+        "price": {
+          "value": 120,
+          "unit": "USD",
+          "source": "shop",
+          "reference": {
+            "url": "https://www.3dxr.co.uk/products/t-motor-mn505-s",
+            "retrieved": "2026-12-24",
+            "locator": "Shop price"
+          },
+          "condition": "US price list of a UK shop"
         }
       }
     },
@@ -9390,15 +9466,15 @@
       "notes": "Price only. Pick the Kv and enter its data before flying it.",
       "specs": {
         "price": {
-          "value": 169,
+          "value": 164,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://www.3dxr.co.uk/collections/t-motor-brushless-motors",
+            "url": "https://www.3dxr.co.uk/products/t-motor-u7",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency"
+          "condition": "US price list of a UK shop"
         }
       }
     },
@@ -9430,55 +9506,55 @@
       "notes": "Price only. Pick the Kv and enter its data before flying it.",
       "specs": {
         "price": {
-          "value": 31,
+          "value": 30,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://www.3dxr.co.uk/collections/t-motor-brushless-motors",
+            "url": "https://www.3dxr.co.uk/products/t-motor-f40pro-iv-motor",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency"
+          "condition": "US price list of a UK shop"
         }
       }
     },
     {
       "id": "49407d97-1958-5b23-9682-161f658738b1",
-      "category": "motor",
+      "category": "propeller",
       "name": "MS1503",
       "manufacturer": "T-Motor",
-      "notes": "Price only. Pick the Kv and enter its data before flying it.",
+      "notes": "Sold as a propeller pair. Price only. Enter the size before flying it.",
       "specs": {
         "price": {
-          "value": 23,
+          "value": 11.0,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://3dxr.co.uk/product-category/t-motor/?product_count=24&product_order=desc&product_orderby=popularity&product_view=list",
+            "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-ms1503",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency"
+          "condition": "US price list of a UK shop. Sold as a pair. This is half"
         }
       }
     },
     {
       "id": "7a1b19fe-f058-5b50-b9ba-a94f73710274",
-      "category": "motor",
+      "category": "propeller",
       "name": "MS1704",
       "manufacturer": "T-Motor",
-      "notes": "Price only. Pick the Kv and enter its data before flying it.",
+      "notes": "Sold as a propeller pair. Price only. Enter the size before flying it.",
       "specs": {
         "price": {
-          "value": 26,
+          "value": 12.0,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://3dxr.co.uk/product-category/t-motor/?product_count=24&product_order=desc&product_orderby=popularity&product_view=list",
+            "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-ms1704",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency"
+          "condition": "US price list of a UK shop. Sold as a pair. This is half"
         }
       }
     },
@@ -9510,15 +9586,15 @@
           "condition": "From the product name"
         },
         "price": {
-          "value": 161,
+          "value": 76.5,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://3dxr.co.uk/product-category/t-motor/?product_count=24&product_order=desc&product_orderby=popularity&product_view=list",
+            "url": "https://www.3dxr.co.uk/products/hep-l-21x7",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency. The page does not say whether it is a pair"
+          "condition": "US price list of a UK shop. Sold as a pair. This is half"
         }
       }
     },
@@ -9550,15 +9626,15 @@
           "condition": "From the product name"
         },
         "price": {
-          "value": 196,
+          "value": 115.0,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://3dxr.co.uk/product-category/t-motor/?product_count=24&product_order=desc&product_orderby=popularity&product_view=list",
+            "url": "https://www.3dxr.co.uk/products/hep-l-22x7-2",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency. The page does not say whether it is a pair"
+          "condition": "US price list of a UK shop. Sold as a pair. This is half"
         }
       }
     },
@@ -9590,15 +9666,15 @@
           "condition": "From the product name"
         },
         "price": {
-          "value": 414,
+          "value": 196.0,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://3dxr.co.uk/product-category/t-motor/?product_count=24&product_order=desc&product_orderby=popularity&product_view=list",
+            "url": "https://www.3dxr.co.uk/products/hep-l-32x11",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency. The page does not say whether it is a pair"
+          "condition": "US price list of a UK shop. Sold as a pair. This is half"
         }
       }
     },
@@ -9630,15 +9706,15 @@
           "condition": "From the product name"
         },
         "price": {
-          "value": 437,
+          "value": 207.0,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://3dxr.co.uk/product-category/t-motor/?product_count=24&product_order=desc&product_orderby=popularity&product_view=list",
+            "url": "https://www.3dxr.co.uk/products/hep-l-34x11-5",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency. The page does not say whether it is a pair"
+          "condition": "US price list of a UK shop. Sold as a pair. This is half"
         }
       }
     },
@@ -9670,15 +9746,15 @@
           "condition": "From the product name"
         },
         "price": {
-          "value": 460,
+          "value": 218.0,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://3dxr.co.uk/product-category/t-motor/?product_count=24&product_order=desc&product_orderby=popularity&product_view=list",
+            "url": "https://www.3dxr.co.uk/products/hep-l-36x12",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency. The page does not say whether it is a pair"
+          "condition": "US price list of a UK shop. Sold as a pair. This is half"
         }
       }
     },
@@ -9690,15 +9766,15 @@
       "notes": "Price only. Enter the size before flying it.",
       "specs": {
         "price": {
-          "value": 34,
+          "value": 16.5,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://www.3dxr.co.uk/collections/t-motor-multirotor",
+            "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-polymer-folding-prop-mf1302",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency"
+          "condition": "US price list of a UK shop. Sold as a pair. This is half"
         }
       }
     },
@@ -9710,15 +9786,15 @@
       "notes": "Price only. Enter the size before flying it.",
       "specs": {
         "price": {
-          "value": 45,
+          "value": 22.0,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://www.3dxr.co.uk/collections/t-motor-multirotor",
+            "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-polymer-folding-prop-mf1604",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency"
+          "condition": "US price list of a UK shop. Sold as a pair. This is half"
         }
       }
     },
@@ -9730,15 +9806,15 @@
       "notes": "Price only. Enter the size before flying it.",
       "specs": {
         "price": {
-          "value": 62,
+          "value": 30.0,
           "unit": "USD",
           "source": "shop",
           "reference": {
-            "url": "https://www.3dxr.co.uk/collections/t-motor-multirotor",
+            "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-polymer-folding-prop-mf2211",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
-          "condition": "US price shown by the reseller. It varies with stock, tax and currency"
+          "condition": "US price list of a UK shop. Sold as a pair. This is half"
         }
       }
     },
@@ -12479,7 +12555,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/products/oak-d-lite-1",
+            "url": "https://shop.luxonis.com/products/oak-d-s2",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           }
@@ -12578,7 +12654,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/products/oak-d-lite-1",
+            "url": "https://shop.luxonis.com/products/oak-d-w",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           }
@@ -12605,7 +12681,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/products/oak-4-d",
+            "url": "https://shop.luxonis.com/products/oak-d",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           }
@@ -12632,7 +12708,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/products/oak-d-lite-1",
+            "url": "https://shop.luxonis.com/products/oak-d-sr",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           }
@@ -12659,7 +12735,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/products/oak-d-lite-1",
+            "url": "https://shop.luxonis.com/products/oak-1-lite",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           }
@@ -12720,7 +12796,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/products/oak-d-pro-poe?variant=42469208883423",
+            "url": "https://shop.luxonis.com/products/oak-d-pro-poe",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           }
@@ -12773,7 +12849,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/products/oak-d-pro-poe?variant=42469208883423",
+            "url": "https://shop.luxonis.com/products/oak-d-pro-w-poe",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           }
@@ -12808,7 +12884,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/products/oak-d-pro-poe?variant=42469208883423",
+            "url": "https://shop.luxonis.com/products/oak-d-w-poe",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           }
@@ -12907,7 +12983,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/products/oak-4-d-ea",
+            "url": "https://shop.luxonis.com/products/oak-4-s-ea",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           }
@@ -12926,7 +13002,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/products/oak-4-d",
+            "url": "https://shop.luxonis.com/products/oak-4-lite",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
@@ -12958,15 +13034,14 @@
           }
         },
         "price": {
-          "value": 449,
+          "value": 479,
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.luxonis.com/collections/usb",
+            "url": "https://shop.luxonis.com/products/oak-tof",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
-          },
-          "condition": "Read from an older copy of the shop page"
+          }
         }
       }
     },
@@ -14381,7 +14456,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.runcam.com/runcam-phoenix-2/",
+            "url": "https://runcam.com/products/runcam-phoenix-2",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },
@@ -14608,7 +14683,7 @@
           "unit": "USD",
           "source": "manufacturer",
           "reference": {
-            "url": "https://shop.runcam.com/camera/",
+            "url": "https://runcam.com/products/runcam-nano-2",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
           },

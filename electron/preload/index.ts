@@ -81,6 +81,7 @@ const api: DesktopApiWithRecordings = {
     setFill: (id, key, spec) => ipcRenderer.invoke('components:setFill', { id, key, spec }),
     exportPack: (ids, name) => ipcRenderer.invoke('components:exportPack', { ids, name }),
     importPack: () => ipcRenderer.invoke('components:importPack'),
+    refreshPrices: (force) => ipcRenderer.invoke('components:refreshPrices', { force }),
   },
   viewport: {
     savePng: (input) => ipcRenderer.invoke('viewport:savePng', input),

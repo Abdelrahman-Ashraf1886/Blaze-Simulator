@@ -18,7 +18,7 @@ import { useAssets } from './asset-store'
 import { NO_CAPTURE } from './capture'
 import { mountPoints, snapMount, worldMatrices } from './inspection'
 import { useComponentIndex } from './component-index'
-import { effectiveShape, linkedComponent, type ComponentIndex } from './links'
+import { effectiveShape, linkedComponent, stereoBaseline, type ComponentIndex } from './links'
 import { toSI, type Unit } from '@/domain/units'
 import {
   BatteryModel,
@@ -27,7 +27,7 @@ import {
   GpsModel,
   ModuleModel,
   PowerModuleModel,
-  CameraModel,
+  CameraModel, StereoCameraModel,
   LandingGearModel,
   RadioModel,
   MotorModel,
@@ -208,6 +208,8 @@ interface Look {
   /** Linked component category and peripheral role, to pick GPS / radio / power-module models. */
   category?: string
   role?: string
+  /** Stereo camera: lens spacing in metres, or null when the library does not state it. */
+  stereo?: number | null
 }
 
 /** Spin from the motor mount the part (or its root) sits on; blades and ports from a linked component. */
@@ -227,6 +229,7 @@ function lookOf(part: AssemblyPart, byId: ReadonlyMap<string, AssemblyPart>, geo
     carbon: typeof material === 'string' && /CF|carbon/i.test(material),
     category: c?.category,
     role: typeof c?.specs.role?.value === 'string' ? (c.specs.role.value as string) : undefined,
+    stereo: stereoBaseline(c),
   }
 }
 
@@ -255,7 +258,7 @@ function genericModel(part: AssemblyPart, look: Look): ReactNode {
     case 'power-module': return <PowerModuleModel size={s.size} />
     case 'gps': return <GpsModel size={s.size} />
     case 'radio': return <RadioModel size={s.size} />
-    case 'camera': return <CameraModel size={s.size} />
+    case 'camera': return look.stereo === undefined ? <CameraModel size={s.size} /> : <StereoCameraModel size={s.size} baseline={look.stereo} />
     case 'landing-gear': return <LandingGearModel size={s.size} />
     case 'module': return <ModuleModel size={s.size} />
     default: return null

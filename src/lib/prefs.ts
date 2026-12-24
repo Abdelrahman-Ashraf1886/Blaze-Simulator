@@ -68,6 +68,15 @@ export function writeFlightDeviceButtons(enabled: boolean): void {
   writePref('flight.deviceButtons', enabled)
 }
 
+// Read shop prices when the app starts, unless turned off on the Components page.
+export function readAutoPrices(): boolean {
+  return readPref<unknown>('components.autoPrices', true) !== false
+}
+
+export function writeAutoPrices(enabled: boolean): void {
+  writePref('components.autoPrices', enabled)
+}
+
 // Phase 7 telemetry D10 (documentation/plans/phase-7-telemetry.md:46).
 export function readRecordRuns(): boolean {
   const saved = readPref<unknown>('record-runs', true)

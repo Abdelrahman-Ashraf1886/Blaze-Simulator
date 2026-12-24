@@ -13,6 +13,7 @@ import {
   effectiveShape,
   linkableComponents,
   linkedShape,
+  stereoBaseline,
   resolveLinks,
   type ComponentIndex,
 } from '../../src/features/workshop/links'
@@ -46,6 +47,12 @@ describe('linked parts', () => {
     // Propeller: the swept disc from the stated diameter; the part's own thickness is kept.
     const prop = linkedShape(part({ kind: 'propeller', shape: { type: 'cylinder', radius: 0.1, height: 0.006 } }), byName('10x4.5MR'))
     expect(round(prop)).toEqual({ type: 'cylinder', radius: 0.127, height: 0.006 })
+    // A stereo camera looks along X, so its stated length lies across Y.
+    expect(round(linkedShape(part({ kind: 'camera', shape: { type: 'box', size: [0.1, 0.1, 0.1] } }), byName('ZED X, wide lens')))).toEqual({ type: 'box', size: [0.0367, 0.1634, 0.0318] })
+    expect(stereoBaseline(byName('ZED X, wide lens'))).toBeCloseTo(0.12)
+    expect(stereoBaseline(byName('OAK-D S2'))).toBeNull()
+    expect(stereoBaseline(byName('10x4.5MR'))).toBeUndefined()
+
     const battery = linkedShape(part({ kind: 'battery', shape: { type: 'box', size: [0.1, 0.1, 0.1] } }), byName('Tattu G-Tech 5200mAh 4S 35C'))
     expect(battery?.type === 'box' && r(battery.size)).toEqual([0.133, 0.045, 0.0335])
     expect(linkedShape(part({ kind: 'flight-controller' }), byName('Pixhawk 6C'))).toMatchObject({ type: 'box' })

@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils'
 import { formatTimestamp } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
 import { ComponentEditor, InactiveSpecs } from './ComponentEditor'
+import { PriceStatus } from './PriceStatus'
 import { UserValueEditor } from './UserValueEditor'
 import { SOURCE_LABELS, formatNumber, formatReference, formatValue, matches, provenanceSummary } from './spec-format'
 
@@ -106,6 +107,7 @@ export function ComponentsPage() {
             {note.text}
           </p>
         )}
+        <PriceStatus className="mb-4" />
         <div className="@container">
           <div className="grid gap-8 @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <Section

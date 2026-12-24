@@ -11,7 +11,7 @@
  * - motor: body diameter and body length → cylinder along the part's Z;
  * - propeller: diameter → the swept disc (cylinder), keeping the part's own disc thickness;
  * - battery, ESC, flight controller, power module, peripheral, camera: length × width × height
- *   → box along the part's X, Y, Z.
+ *   → box along the part's X, Y, Z. A stereo camera looks along X, so its long side (the baseline) goes along Y.
  * Imported models keep their mesh; only the mass comes from the component.
  */
 import {
@@ -95,8 +95,14 @@ export function linkedShape(part: AssemblyPart, c: Component): PartShape | null 
   const l = metres(c, 'length')
   const w = metres(c, 'width')
   const h = metres(c, 'height')
-  return l && w && h ? { type: 'box', size: [l, w, h] } : null
+  if (!l || !w || !h) return null
+  return { type: 'box', size: isStereo(c) ? [Math.min(l, w), Math.max(l, w), h] : [l, w, h] }
 }
+
+const isStereo = (c: Component) => c.category === 'camera' && c.specs.cameraType?.value === 'stereo'
+
+/** Lens spacing of a linked stereo camera in metres; `null` spacing when it is not stated, undefined for other parts. */
+export const stereoBaseline = (c: Component | null): number | null | undefined => (c && isStereo(c) ? metres(c, 'baseline') : undefined)
 
 /** The shape to draw and measure: the linked component's size if it states one, else the part's own. */
 export function effectiveShape(part: AssemblyPart, components: ComponentIndex): PartShape {

@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Section } from '@/components/section'
 import { ThrustFactorReadout } from '@/components/thrust-factor-readout'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import { TWIN_WORLDS, TWIN_WORLD_IDS, type TwinWorldId } from '@/domain/twin-wor
 import { formatBytes } from '@/lib/utils'
 import { LiveGraphs } from '../telemetry/LiveGraphs'
 import { DebugPanel } from './DebugPanel'
-import { FlightAlerts } from './FlightAlerts'
+import { flightPanelId } from './use-flight-full-screen'
 import { FlightSetup } from './FlightSetup'
 import { FirmwarePanel } from './FirmwarePanel'
 import { PixhawkFirmware } from './PixhawkFirmware'
@@ -30,7 +30,7 @@ const autopilotSensorLabels = {
 export type AutopilotSensors = Record<keyof typeof autopilotSensorLabels, boolean>
 
 type SidePanelProps = {
-  projectId: string
+  hidden: boolean
   tab: FlightPanelTab
   onTabChange: (tab: FlightPanelTab) => void
   setup: ComponentProps<typeof FlightSetup>
@@ -56,15 +56,13 @@ type SidePanelProps = {
     graphs: ComponentProps<typeof LiveGraphs>
   }
   debug: ComponentProps<typeof DebugPanel>
-  partNames?: ReadonlyMap<string, string>
-  alerts: ComponentProps<typeof FlightAlerts>['messages']
+  alerts: ReactNode
 }
 
-export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thrustFactor, bench, autopilot, recording, debug, partNames, alerts }: SidePanelProps) {
+export function FlightSidePanel({ hidden, tab, onTabChange, setup, world, thrustFactor, bench, autopilot, recording, debug, alerts }: SidePanelProps) {
   return (
-    <aside aria-label="Flight panel" className="relative min-h-0 min-w-0 shrink-0 scroll-pt-16 border-t border-line bg-panel px-4 py-3 @min-[800px]:col-start-2 @min-[800px]:row-start-1 @min-[800px]:row-end-3 @min-[800px]:overflow-y-auto @min-[800px]:border-l @min-[800px]:border-t-0">
-      <FlightAlerts projectId={projectId} blockers={setup.blockers} onFlightField={() => onTabChange('setup')}
-        frame={debug.frame} partNames={partNames} locked={setup.locked} sensorMode={setup.conditions.sensors?.mode} messages={alerts} />
+    <aside id={flightPanelId} aria-label="Flight panel" className={hidden ? 'hidden' : 'relative min-h-0 min-w-0 shrink-0 scroll-pt-16 border-t border-line bg-panel px-4 py-3 @min-[800px]:col-start-2 @min-[800px]:row-start-1 @min-[800px]:row-end-3 @min-[800px]:overflow-y-auto @min-[800px]:border-l @min-[800px]:border-t-0'}>
+      {alerts}
       <Tabs value={tab} onValueChange={(value) => { if (isFlightPanelTab(value)) onTabChange(value) }}>
         <TabsList aria-label="Flight panel" className="-mx-4 gap-2 overflow-x-auto bg-panel px-4 @min-[800px]:sticky @min-[800px]:top-0 @min-[800px]:z-10">
           {Object.entries(panelTabs).map(([value, label]) => <TabsTrigger className="mb-0" key={value} value={value}>{label}</TabsTrigger>)}

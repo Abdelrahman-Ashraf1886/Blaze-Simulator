@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { Maximize, Minimize } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -9,8 +10,21 @@ import { FlightCommandControls, FlightInputSelector, FlightPauseControls } from 
 import { FLIGHT_MODE_LABELS } from './flight-mode'
 import { pauseLabels, type PauseReason } from './flight-controls'
 import type { FlightMode } from './frame'
+import { flightPanelId, type useFlightFullScreen } from './use-flight-full-screen'
+
+type FlightScreen = ReturnType<typeof useFlightFullScreen>
+
+export function FlightFullScreenButton({ screen }: { screen: FlightScreen }) {
+  return <>
+    {screen.unavailable && <span role="status">Full screen is not available.</span>}
+    <Button variant="ghost" size="sm" onClick={screen.toggle}>
+      {screen.flightFullScreen ? <><Minimize aria-hidden />Exit full screen</> : <><Maximize aria-hidden />Full screen</>}
+    </Button>
+  </>
+}
 
 type ToolbarProps = {
+  screen: FlightScreen
   projectId: string
   running: boolean
   paused: PauseReason | null
@@ -27,7 +41,7 @@ type ToolbarProps = {
   recordUnreal?: { checked: boolean; onChange: (checked: boolean) => void }
 }
 
-export function FlightToolbar({ projectId, running, paused, ended, engineError, startDisabled, startReason,
+export function FlightToolbar({ screen, projectId, running, paused, ended, engineError, startDisabled, startReason,
   onStart, onStop, onReset, input, onMode, sitl, recordUnreal }: ToolbarProps) {
   const { mode, selected } = input
   const hasError = engineError !== null
@@ -65,6 +79,9 @@ export function FlightToolbar({ projectId, running, paused, ended, engineError, 
         {recordUnreal && <Checkbox labelClassName="gap-1.5" checked={recordUnreal.checked} disabled={sitl?.starting}
           onChange={(event) => recordUnreal.onChange(event.target.checked)}>Record SITL RGB and depth</Checkbox>}
         <Button asChild variant="link"><Link to={`/workshop/${projectId}`}>Workshop</Link></Button>
+        {screen.flightFullScreen && <Button variant="ghost" size="sm" aria-expanded={!screen.panelHidden} aria-controls={flightPanelId}
+          onClick={() => screen.setPanelShown(screen.panelHidden)}>{screen.panelHidden ? 'Show panel' : 'Hide panel'}</Button>}
+        <FlightFullScreenButton screen={screen} />
       </ToolbarGroup>
     </div>
   )

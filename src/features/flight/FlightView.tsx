@@ -48,6 +48,7 @@ export function FlightView({ doc, geo, projectId, projectName, worldId, movers, 
   const help = (cameraHelp?: ReactNode) => <HelpTip topic="Flight controls" className="pointer-events-auto bg-chrome/90">
     <div className="max-h-[65vh] space-y-2 overflow-y-auto">
       <p>Live engine: this build&apos;s mass, motors, battery and drag, flown by the PX4-style controller. The start and contacts use the project’s ground surface and obstacles.</p>
+      <p>Esc leaves full screen even when a popover is open.</p>
       {!device && <p>Focus the view while running. W / S: throttle up / down. A / D: yaw left / right. ↑ / ↓: forward / back. ← / →: left / right. Release to centre. Focus loss clears keys.</p>}
       {mode === 'attitudeHold' ? <>
         <p>Limits: ±2 m/s climb, ±90 deg/s yaw, 30° combined tilt. Centred throttle targets zero vertical speed. Attitude hold uses fixed MPC_THR_HOVER.</p>
@@ -63,7 +64,7 @@ export function FlightView({ doc, geo, projectId, projectName, worldId, movers, 
   </HelpTip>
   const sticks = running && !device && <StickPreview mode={mode} pressed={pressed} heldHeading={heldHeading} />
   return <div ref={region} tabIndex={0} aria-label={device ? 'Flight view' : 'Keyboard sticks: W S vertical, A D yaw, arrow keys pitch and roll'}
-    className="relative h-80 min-w-0 shrink-0 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent @min-[800px]:col-start-1 @min-[800px]:row-start-1 @min-[800px]:h-auto @min-[800px]:min-h-0"
+    className="relative min-h-0 min-w-0 flex-1 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent"
     onBlur={onBlur} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
     {unrealOpen ? <>
       {unrealPreview && <img className="absolute inset-0 h-full w-full object-contain" src={unrealPreview} alt="Unreal flight view" />}

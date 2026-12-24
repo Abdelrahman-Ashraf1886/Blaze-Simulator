@@ -6,6 +6,8 @@ import type { FrameGeometry } from '@/three/frame-geometry'
 import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { toFlightFrame } from './EngineFlightSource'
 import { FlightViewport } from './FlightViewport'
+import { FlightFullScreenButton } from './FlightToolbar'
+import type { useFlightFullScreen } from './use-flight-full-screen'
 import type { FlightFrame, Vec3 } from './frame'
 import { useDocumentTitle } from '@/lib/use-document-title'
 
@@ -16,7 +18,8 @@ const labels: Record<TwinFrame['mode'], string> = {
   'ardupilot-hitl': 'ArduPilot HITL',
 }
 
-export function DigitalTwin({ projectId, name, doc, geo, idle, worldId, managedSitl, recordUnreal, onBack }: {
+export function DigitalTwin({ screen, projectId, name, doc, geo, idle, worldId, managedSitl, recordUnreal, onBack }: {
+  screen: ReturnType<typeof useFlightFullScreen>
   projectId: string; name: string; doc: AssemblyDocument; geo: FrameGeometry; idle: FlightFrame; worldId?: TwinWorldId; managedSitl: boolean; recordUnreal: boolean; onBack: () => void | Promise<void>
 }) {
   useDocumentTitle(`${name} · Flight Simulator`)
@@ -105,6 +108,7 @@ export function DigitalTwin({ projectId, name, doc, geo, idle, worldId, managedS
           : view ? 'Simulator link idle · Last received pose' : 'Waiting for this project’s simulator'}
       </span>
       <Button className="ml-auto" size="sm" onClick={onBack}>{managedSitl ? 'Stop SITL' : 'Back to flight setup'}</Button>
+      <FlightFullScreenButton screen={screen} />
     </header>
     {(unrealError || sitlStatus.viewerError) && <p role="alert" className="px-3 py-2 text-fault">{unrealError ?? sitlStatus.viewerError}</p>}
     {error && <p role="alert" className="px-3 py-2 text-fault">{error}</p>}

@@ -123,7 +123,8 @@ export function FlightBlockerChecklist({ projectId, blockers, onFlightField }: {
                       <button type="button" className={cn(cls, 'hover:bg-hover/50')} onClick={() => {
                         if (link.to === 'flight-field') {
                           onFlightField()
-                          focusWhenPresent(link.elementId)
+                          // Setup can already be mounted inside the hidden panel.
+                          requestAnimationFrame(() => focusWhenPresent(link.elementId))
                         } else follow(link)
                       }} title="Go to the field">{body}</button>
                     ) : (

@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'react-router'
 import { Vector3 } from 'three'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import type { FlightSensorsDoc } from '../../../electron/ipc/contract'
 import type { TuningOverrides } from '@/domain/controller-params'
 import { thrustFactorReadout } from '@/domain/thrust-curve'
@@ -29,7 +30,8 @@ import { partNameMap } from './damage-notes'
 import { damageForFlight, EngineFlightSource, idleFrame } from './EngineFlightSource'
 import { FlightProject, type FlightBuild } from './FlightProject'
 import { FlightToolbar, FlightRunStrip } from './FlightToolbar'
-import { UnrealUnverifiedNote } from './FlightAlerts'
+import { FlightAlerts, UnrealUnverifiedNote } from './FlightAlerts'
+import { useFlightFullScreen } from './use-flight-full-screen'
 import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type FlightPanelTab } from './FlightSidePanel'
 import { UnrealAssembly } from './UnrealAssembly'
 import { FlightView } from './FlightView'
@@ -84,6 +86,11 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     return pollLocalUnreal(setLocalUnrealOpen, setLocalUnrealError, setUnrealPreview, setUnrealUnverified)
   }, [localUnrealOpen])
   const [benchActive, setBenchActive] = useState(false)
+  const [benchError, setBenchError] = useState<string | null>(null)
+  const onBenchActive = useCallback((active: boolean, ended?: string) => {
+    setBenchActive(active)
+    setBenchError(active ? null : ended || null)
+  }, [])
   useEffect(() => () => { void getApi().viewport.stopBench() }, [project.id])
   const [managedSitl, setManagedSitl] = useState(false)
   const [startingSitl, setStartingSitl] = useState(false)
@@ -228,6 +235,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     setHeldHeading(headingHold.current.headingRad)
     setPressed(new Set())
   }
+  const screen = useFlightFullScreen(running, sticksRegion, clearKeys)
   // The source publishes at most one frame per animation frame; React state follows at the render rate, once.
   const flush = () => {
     flushHandle.current = null
@@ -260,14 +268,15 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   }
   useEffect(() => {
     const held = keys.current
-    const blur = () => {
+    const loseFocus = () => {
       updateRunInput.current?.('input', 'blur')
       keys.current.clear()
       headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
       setHeldHeading(headingHold.current.headingRad)
       setPressed(new Set())
     }
-    const visibility = () => { if (document.hidden) blur() }
+    const blur = () => { if (!document.hasFocus()) loseFocus() }
+    const visibility = () => { if (document.hidden) loseFocus() }
     window.addEventListener('blur', blur)
     document.addEventListener('visibilitychange', visibility)
     // The flight conditions are saved with the project: like the workshop, save pending edits when
@@ -448,7 +457,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     return <div className="flex h-full min-h-0 flex-col">
       {managedSitl && sitlUnverified && <div className="px-3 py-2 text-[12.5px]"><UnrealUnverifiedNote /></div>}
       <div className="min-h-0 flex-1">
-        <DigitalTwin projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} recordUnreal={recordUnreal} onBack={async () => {
+        <DigitalTwin screen={screen} projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} recordUnreal={recordUnreal} onBack={async () => {
           if (ownsSitl.current) {
             waitForExternalIdle.current = true
             await getApi().viewport.stopSitl()
@@ -461,10 +470,16 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
       </div>
     </div>
   }
+  const alerts = <FlightAlerts aboveView={screen.panelHidden} projectId={project.id} blockers={blockers}
+    onFlightField={() => { choosePanelTab('setup'); screen.setPanelShown(true) }}
+    frame={frame} partNames={partNames} locked={running} sensorMode={conditions.sensors?.mode}
+    messages={{ benchError, engineBlock, landingWarning, startingSitl, sitlError, localUnrealError, unrealUnverified: localUnrealOpen && unrealUnverified, recordingError, exportError, tuningError, runSensorMode,
+      loadingTuning: tuning === null, unsupported: tuning?.unsupported,
+      onRetryTuning: () => { setTuningError(null); setTuningAttempt(tuningAttempt + 1) } }} />
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="flight-test">
       {localUnrealAvailable && <UnrealAssembly doc={doc} geo={geo} onCapture={setAircraftMesh} />}
-      <FlightToolbar projectId={project.id} running={running} paused={inputStatus.paused} engineError={engineError}
+      <FlightToolbar screen={screen} projectId={project.id} running={running} paused={inputStatus.paused} engineError={engineError}
         ended={reason ? `Run ended: ${reason} at ${frame.timeS.toFixed(3)} s` : null}
         startDisabled={running || benchActive}
         startReason={running ? null : benchActive ? 'Stop the firmware bench first.' : startReason}
@@ -495,22 +510,27 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
           else setSitlError(result.error.message)
         }}>Stop bench</Button>
       </div>}
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-auto @min-[800px]:grid @min-[800px]:grid-cols-[minmax(0,1fr)_min(40%,400px)] @min-[800px]:grid-rows-[minmax(0,1fr)_auto] @min-[800px]:overflow-hidden">
-        <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} movers={movers} frame={frame} idle={idle}
-          running={running} mode={mode} device={device !== null} pressed={pressed} heldHeading={heldHeading}
-          unrealOpen={localUnrealOpen || openingLocalUnreal} unrealPreview={unrealPreview} region={sticksRegion} onBlur={clearKeys}
-          onKeyDown={(event) => {
-            if (event.target !== event.currentTarget || !running || device || inputStatus.paused || !STICK_KEYS.includes(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
-            event.preventDefault(); keys.current.add(event.code); setPressed(new Set(keys.current))
-            headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
-            setHeldHeading(headingHold.current.headingRad)
-          }}
-          onKeyUp={(event) => {
-            if (event.target !== event.currentTarget || device || !STICK_KEYS.includes(event.code)) return
-            event.preventDefault(); keys.current.delete(event.code); setPressed(new Set(keys.current))
-            headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
-            setHeldHeading(headingHold.current.headingRad)
-          }} />
+      <div className={cn('relative flex min-h-0 flex-1 flex-col overflow-auto @min-[800px]:grid @min-[800px]:grid-rows-[minmax(0,1fr)_auto] @min-[800px]:overflow-hidden',
+        screen.panelHidden ? '@min-[800px]:grid-cols-1' : '@min-[800px]:grid-cols-[minmax(0,1fr)_min(40%,400px)]')}>
+        <div className={cn('flex min-h-0 min-w-0 flex-col @min-[800px]:col-start-1 @min-[800px]:row-start-1',
+          screen.panelHidden ? 'flex-1' : 'h-80 shrink-0 @min-[800px]:h-auto')}>
+          {screen.panelHidden && alerts}
+          <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} movers={movers} frame={frame} idle={idle}
+            running={running} mode={mode} device={device !== null} pressed={pressed} heldHeading={heldHeading}
+            unrealOpen={localUnrealOpen || openingLocalUnreal} unrealPreview={unrealPreview} region={sticksRegion} onBlur={clearKeys}
+            onKeyDown={(event) => {
+              if (event.target !== event.currentTarget || !running || device || inputStatus.paused || !STICK_KEYS.includes(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
+              event.preventDefault(); keys.current.add(event.code); setPressed(new Set(keys.current))
+              headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
+              setHeldHeading(headingHold.current.headingRad)
+            }}
+            onKeyUp={(event) => {
+              if (event.target !== event.currentTarget || device || !STICK_KEYS.includes(event.code)) return
+              event.preventDefault(); keys.current.delete(event.code); setPressed(new Set(keys.current))
+              headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
+              setHeldHeading(headingHold.current.headingRad)
+            }} />
+        </div>
         <div className="sticky top-0 bottom-0 z-10 min-w-0 shrink-0 bg-panel @min-[800px]:static @min-[800px]:col-start-1 @min-[800px]:row-start-2">
           {running && <FlightRunStrip pause={{ paused: inputStatus.paused, blocker: inputStatus.blocker, device: device !== null,
             sticks: inputStatus.sticks, onToggle: () => runDeviceControls.current?.pause() }}
@@ -518,7 +538,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
               onHeight: (height) => { liveTakeoffHeight.current = height; setTakeoffHeight(height) },
               onCommand: (next) => runDeviceControls.current?.command(next) }} />}
         </div>
-        <FlightSidePanel projectId={project.id} tab={panelTab} onTabChange={choosePanelTab}
+        <FlightSidePanel hidden={screen.panelHidden} alerts={!screen.panelHidden && alerts} tab={panelTab} onTabChange={choosePanelTab}
           setup={{ conditions, onChange: setConditions, blockers, environment: payload.ok ? payload.payload : undefined, terrainId, locked: running,
             sensorSources: sources, sensorMountOf: (partId) =>
               // Match the pose relative to the airframe origin used in mass-input.ts.
@@ -531,18 +551,14 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             setFrame(idle)
           } }}
           thrustFactor={saved !== null && gate.ok ? thrustFactorReadout(gate.thrustFit, saved) : undefined}
-          bench={{ active: benchActive, onActive: setBenchActive, blocked: running || startingSitl || exportPending,
+          bench={{ active: benchActive, onActive: onBenchActive, blocked: running || startingSitl || exportPending,
             getModel: () => externalActions().autopilotModel(),
             model: gate.ok && payload.ok ? { vehicleLoad: payload.payload, twinWorldId: worldId, sensorProfile: autopilotSensors } : undefined }}
           autopilot={{ sensors: autopilotSensors, exportDisabled: !gate.ok || running || exportPending, onExport: () => void externalActions().exportAutopilotModel(),
             onSensorChange: (key, checked) => setAutopilotSensorOverrides((previous) => ({ ...previous, [key]: checked })) }}
           recording={{ enabled: recordRuns, runBytes, totalBytes, graphs: { source: liveTelemetry.source, needsNewFlight: running && !samplesEnabled },
             onChange: (enabled) => { writeRecordRuns(enabled); setRecordRuns(enabled) } }}
-          debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode), partNames }}
-          partNames={partNames}
-          alerts={{ engineBlock, landingWarning, startingSitl, sitlError, localUnrealError, unrealUnverified: localUnrealOpen && unrealUnverified, recordingError, exportError, tuningError, runSensorMode,
-            loadingTuning: tuning === null, unsupported: tuning?.unsupported,
-            onRetryTuning: () => { setTuningError(null); setTuningAttempt(tuningAttempt + 1) } }} />
+          debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode), partNames }} />
       </div>
     </div>
   )

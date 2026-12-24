@@ -13,7 +13,8 @@ type Props = {
   getModel: () => BenchModel | undefined
   blocked: boolean
   active: boolean
-  onActive: (value: boolean) => void
+  /** `ended` says why the bench stopped by itself. */
+  onActive: (value: boolean, ended?: string) => void
 }
 
 export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Props) {
@@ -25,7 +26,7 @@ export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Pr
   const custom = profile.stack === 'custom' || profile.stack === 'esp32'
   const plan = planBench(profile, model)
   const show = useCallback((state: BenchStatus) => {
-    onActive(state.running)
+    onActive(state.running, state.message)
     report(state.message)
   }, [onActive])
   useEffect(() => {
@@ -48,7 +49,7 @@ export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Pr
       show(unwrap(await getApi().viewport.startBench(profile, JSON.stringify(launch))))
     } catch (error) {
       report(String(error))
-      onActive(false)
+      onActive(false, String(error))
     } finally {
       wait(false)
     }
@@ -56,6 +57,7 @@ export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Pr
   const update = (patch: Partial<Profile>) => {
     set({ ...profile, ...patch })
     report('')
+    onActive(false)
   }
   return <Section title="Firmware bench">
     <fieldset disabled={active || busy} className="grid grid-cols-[1fr_auto] gap-2">

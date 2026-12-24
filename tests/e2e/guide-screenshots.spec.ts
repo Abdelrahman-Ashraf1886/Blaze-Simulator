@@ -62,6 +62,10 @@ test('capture the user guide in the unpackaged app', async () => {
       await setPad(page, false)
 
       await open(page, 'flight')
+      // This world with moving traffic uses the built-in 3D view, so the picture does not depend on the Unreal renderer.
+      await page.getByLabel('World', { exact: true }).selectOption('alamein')
+      const moving = page.getByRole('checkbox', { name: 'Moving bus and people' })
+      if (!(await moving.isChecked())) await moving.check()
       // Same recording conditions and elapsed time as recording.spec.ts:22–29.
       await commit(page, 'flight-altitude', '0')
       await commit(page, 'flight-cutoff-value', '12')
@@ -94,6 +98,7 @@ test('capture the user guide in the unpackaged app', async () => {
       await page.getByRole('button', { name: 'Flight Simulator', exact: true }).click()
       await expect(page.getByRole('link', { name: 'Report' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeEnabled()
+      await page.waitForTimeout(2500) // the replay's 3D view has no ready signal
       await capture(page, 'telemetry')
       await page.getByRole('link', { name: 'Report' }).click()
       await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeVisible()

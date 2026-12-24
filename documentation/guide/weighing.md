@@ -6,13 +6,13 @@ The ready-made drones use some estimates. A kitchen or jewellery scale reading t
 
 Weigh the whole propeller, including both blades and the hub. T-Motor's listed weight may be for one blade. The preset's moment of inertia, 735 g·cm², assumes about 14.2 g.
 
-Enter the weight in the propeller's Mass field. Then enter a new moment of inertia of about 51.8 × your weight in grams, in g·cm². This is 0.19 × mass × radius², with a radius of 16.51 cm, from APC's published propellers. For the 15-inch propeller the factor is 69.0, with a radius of 19.05 cm, and the preset assumes about 21.0 g. [Part mass](../../src/features/workshop/PartPanels.tsx#L456)
+Enter the weight in the propeller's Mass field. Then enter a new moment of inertia of about 51.8 × your weight in grams, in g·cm². This is 0.19 × mass × radius², with a radius of 16.51 cm, from APC's published propellers. For the 15-inch propeller the factor is 69.0, with a radius of 19.05 cm, and the preset assumes about 21.0 g. [Part mass](../../src/features/workshop/PartPanels.tsx#L472)
 
 ## The MN3110 motor bell
 
 Remove the circlip under the motor and lift off the bell with its magnets and shaft, then weigh that. The preset's rotor inertia, 88 g·cm², comes from the motor's 3D model, whose spinning parts weigh 33.9 g.
 
-In Specifications on the motor, choose Override to enter a new rotor inertia of 88 × your weight ÷ 33.9 g·cm², shown as Override on this part. Put the bell back with its circlip before flying. [Override on this part](../../src/features/workshop/PartPanels.tsx#L881) · [Specifications](../../src/features/workshop/PartPanels.tsx#L916)
+In Specifications on the motor, choose Override to enter a new rotor inertia of 88 × your weight ÷ 33.9 g·cm², shown as Override on this part. Put the bell back with its circlip before flying. [Override on this part](../../src/features/workshop/PartPanels.tsx#L904) · [Specifications](../../src/features/workshop/PartPanels.tsx#L939)
 
 ## The Pixhawk 6C and the GPS
 

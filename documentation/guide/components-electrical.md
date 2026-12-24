@@ -3,7 +3,7 @@
 ## Component data
 
 1. Open **Components**. Select an item in **Library** and read its specifications and their sources. Use **New component** for a part you have data for, or **Import pack…** for a component pack. Use **Duplicate** to make an editable copy of a built-in item.
-2. For a missing library value, choose **Enter value**. Record the value, its source, and the condition it applies to. For a value that applies to just one part, use **Override** on that part in Drone Workshop. Review the linked component on each part. [Component actions](../../src/features/components/ComponentsPage.tsx#L74) · [Duplicate](../../src/features/components/ComponentsPage.tsx#L282) · [Missing values](../../src/features/components/ComponentsPage.tsx#L374) · [Part override](../../src/features/workshop/PartPanels.tsx#L875)
+2. For a missing library value, choose **Enter value**. Record the value, its source, and the condition it applies to. For a value that applies to just one part, use **Override** on that part in Drone Workshop. Review the linked component on each part. [Component actions](../../src/features/components/ComponentsPage.tsx#L75) · [Duplicate](../../src/features/components/ComponentsPage.tsx#L277) · [Missing values](../../src/features/components/ComponentsPage.tsx#L403) · [Part override](../../src/features/workshop/PartPanels.tsx#L897)
 
 ![Motor specifications and provenance in Components](../screenshots/guide/components.png)
 
@@ -11,7 +11,7 @@
 
 1. Open **Electrical Designer** for the current project, or switch projects with the sidebar select. Add the electrical parts in Drone Workshop so their ports appear on the schematic.
 2. Drag from one port to another on the schematic or choose **Auto-wire** to build the reference harness. When replacing existing wires, review the confirmation and read **Auto-wire notes**.
-3. Select a wire. Check its endpoints and enter its **Gauge (AWG)** and **Length (mm)**. Review **Checks** for problems. Open **Calculations** for current, voltage drop and losses where the required inputs are present. [Wiring controls](../../src/features/electrical/ElectricalPage.tsx#L67) · [Schematic and auto-wire](../../src/features/electrical/ElectricalPage.tsx#L164) · [Wire fields](../../src/features/electrical/ElectricalPage.tsx#L461) · [Checks](../../src/features/electrical/ElectricalPage.tsx#L604) · [Calculations](../../src/features/electrical/CalculationsPanel.tsx)
+3. Select a wire. Check its endpoints and enter its **Gauge (AWG)** and **Length (mm)**. Review **Checks** for problems. Open **Calculations** for current, voltage drop and losses where the required inputs are present. [Wiring controls](../../src/features/electrical/ElectricalPage.tsx#L68) · [Schematic and auto-wire](../../src/features/electrical/ElectricalPage.tsx#L165) · [Wire fields](../../src/features/electrical/ElectricalPage.tsx#L498) · [Checks](../../src/features/electrical/ElectricalPage.tsx#L644) · [Calculations](../../src/features/electrical/CalculationsPanel.tsx)
 
 ![Project schematic and checks in Electrical Designer](../screenshots/guide/electrical.png)
 

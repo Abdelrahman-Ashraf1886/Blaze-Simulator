@@ -26,9 +26,7 @@ Rules for keeping every phase visually consistent. Tokens live in
 
 ## Surfaces and colour
 
-Use the theme tokens for backgrounds, borders and text. The shared components
-and window chrome use this palette. Page-specific panels and controls adopt it
-as each page is updated.
+Use the theme tokens for backgrounds, borders and text on every page.
 
 | Token | OKLCH | Use |
 |---|---|---|
@@ -112,7 +110,14 @@ Tailwind utilities generated from the `@theme` type scale.
 ## Layout
 - The current sidebar item uses `selected` with an accent icon.
 - Page content is capped at 1600 px and centred. 3D viewports (Phase 2+) are never
-  capped.
+  capped. A page with narrower content keeps the 1600 px box and caps the content
+  inside it, so the content starts under the page title.
+- Use two independent column stacks when sections differ in height, so a short one
+  leaves no gap. Put what needs attention first.
+- A side column that stays in view is sticky only in wide, tall windows. Give it its
+  own scroll, room for focus outlines, and a scroll margin on fields.
+- Put rarely used facts behind a named disclosure. Warnings, errors and the outcome
+  of a run always stay visible.
 - `main` is a size container. Page grids respond to its width (`@min-[880px]:…`) and
   each `Section` is its own container, so tables drop secondary columns when they
   run short of space. Window media queries are only used for the sidebar.

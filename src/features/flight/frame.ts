@@ -32,6 +32,9 @@ export interface FlightFrame {
   packVoltageV: number
   packCurrentA: number
   chargeUsedMah: number
+  /** Only with a PCB feed: heat made in its copper, W, and with PCB heating its temperature, °C. */
+  boardLossW?: number
+  boardTempC?: number
   densityKgM3: number
   control: {
     torqueDemand: Vec3

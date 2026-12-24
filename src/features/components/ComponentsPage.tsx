@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/field'
 import { HelpTip } from '@/components/ui/help-tip'
+import { formatUsd, priceUsd } from '@/domain/build-cost'
 import { cn } from '@/lib/utils'
 import { formatTimestamp } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
@@ -160,6 +161,7 @@ export function ComponentsPage() {
                     <tr>
                       <Th className="w-full">Name</Th>
                       <Th className="hidden @min-[520px]:table-cell">Category</Th>
+                      <Th className="text-right">Price</Th>
                       <Th>Values</Th>
                       <Th className="hidden @min-[640px]:table-cell">Origin</Th>
                     </tr>
@@ -183,7 +185,8 @@ export function ComponentsPage() {
                             </button>
                           </Td>
                           <Td className="hidden text-fg-muted @min-[520px]:table-cell">{CATEGORY_LABELS[c.category]}</Td>
-                          <Td className="num whitespace-nowrap text-fg-muted" title={`${p.values} values, ${p.cited} from manufacturer documents`}>
+                          <Td className="num whitespace-nowrap text-right text-fg-muted">{formatUsd(priceUsd(c))}</Td>
+                          <Td className="num whitespace-nowrap text-fg-muted" title={`${p.values} values, ${p.cited} from manufacturer or shop pages`}>
                             {p.values}
                             <span className="text-fg-subtle"> · {p.cited} cited</span>
                           </Td>
@@ -348,7 +351,7 @@ function Meta({ label, value, muted }: { label: string; value: string; muted?: b
   )
 }
 
-const SOURCE_TONE = { manufacturer: 'text-accent', measured: 'text-ok', user: 'text-fg-muted' } as const
+const SOURCE_TONE = { manufacturer: 'text-accent', shop: 'text-accent', measured: 'text-ok', user: 'text-fg-muted' } as const
 
 function SpecRow({
   field,

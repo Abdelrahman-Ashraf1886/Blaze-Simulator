@@ -9,6 +9,7 @@ export function boxModelOf(kind: PartKind, category?: string, role?: string): Bo
   if (category === 'power-module') return 'power-module'
   if (role === 'gps' || kind === 'gps') return 'gps'
   if (role === 'telemetry-radio') return 'radio'
+  if (category === 'camera') return 'camera'
   if (kind === 'camera' || kind === 'landing-gear') return kind
   return kind === 'sensor' || kind === 'payload' ? 'module' : null
 }

@@ -39,15 +39,15 @@ const provenance = {
   condition: z.string().trim().min(1).max(200).optional(),
 }
 
-/** A manufacturer value without a citation is refused: this is the "no invented specs" rule. */
+/** A manufacturer or shop value without a citation is refused: this is the "no invented specs" rule. */
 function citeManufacturer(value: unknown, ctx: z.RefinementCtx) {
   const v = value as { source: string; reference?: { url?: string; document?: string; retrieved?: string } }
-  if (v.source !== 'manufacturer') return
+  if (v.source !== 'manufacturer' && v.source !== 'shop') return
   if (!v.reference?.url && !v.reference?.document) {
-    ctx.addIssue({ code: 'custom', message: 'A manufacturer value needs its source (URL or document title)' })
+    ctx.addIssue({ code: 'custom', message: `A ${v.source} value needs its source (URL or document title)` })
   }
   if (!v.reference?.retrieved) {
-    ctx.addIssue({ code: 'custom', message: 'A manufacturer value needs the date its source was read' })
+    ctx.addIssue({ code: 'custom', message: `A ${v.source} value needs the date its source was read` })
   }
 }
 

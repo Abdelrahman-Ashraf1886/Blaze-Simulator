@@ -65,6 +65,7 @@ import { HelpTip } from '@/components/ui/help-tip'
 import { SOURCE_LABELS, formatNumber, formatReference, formatValue } from '../components/spec-format'
 import {
   KIND_CATEGORIES,
+  cameraFov,
   effectiveMass,
   effectiveShape,
   linkableComponents,
@@ -636,7 +637,9 @@ function ComponentRow({ part, linked, options, geo }: { part: AssemblyPart; link
             const v = e.target.value
             const target = options.find((c) => c.id === v)
             // The component's stated size replaces the envelope: keep the part on its support.
-            editSize(v ? `Link ${part.name} to ${target?.name ?? 'component'}` : `Unlink ${part.name}`, geo, part, { componentId: v || null })
+            editSize(v ? `Link ${part.name} to ${target?.name ?? 'component'}` : `Unlink ${part.name}`, geo, part, {
+              componentId: v || null, ...(part.kind === 'camera' && target && cameraFov(target)),
+            })
           }}
           className="w-[150px]"
         >

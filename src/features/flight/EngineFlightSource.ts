@@ -92,6 +92,8 @@ export function toFlightFrame(
     packVoltageV: d.battery.voltageV,
     packCurrentA: d.battery.currentA,
     chargeUsedMah: d.battery.chargeUsedC / 3.6,
+    ...(d.battery.boardLossW !== undefined && { boardLossW: d.battery.boardLossW }),
+    ...(d.battery.boardTempC !== undefined && { boardTempC: d.battery.boardTempC }),
     densityKgM3: d.airDensityKgM3,
     control: d.control && {
       torqueDemand: [...d.control.torqueDemand],

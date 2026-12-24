@@ -45,6 +45,7 @@ import {
 } from './PartPanels'
 import { effectiveMass, effectiveShape, resolveLinks } from './links'
 import { useComponents } from '@/stores/components'
+import { CostPanel } from './CostPanel'
 import { ComDropLine, ComMarker, MassPanel } from './MassPanel'
 import { CollisionShapes, CollisionStatus } from './CollisionView'
 import { InterferencePanel } from './InterferencePanel'
@@ -543,6 +544,7 @@ function ProjectPanel({
             <ChecksPanel doc={doc} geo={geo} projectName={project.name} />
             <InterferencePanel doc={doc} geo={geo} />
             <MassPanel doc={doc} geo={geo} />
+            <CostPanel doc={doc} />
             <EnvironmentPanel doc={doc} geo={geo} />
             <PropulsionSections doc={doc} geo={geo} />
           </>

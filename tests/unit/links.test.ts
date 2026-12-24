@@ -91,7 +91,7 @@ describe('linked parts', () => {
   it('offer only components of fitting categories', () => {
     const all = Object.values(index)
     expect(new Set(linkableComponents('motor', all).map((c) => c.category))).toEqual(new Set(['motor']))
-    expect(new Set(linkableComponents('payload', all).map((c) => c.category))).toEqual(new Set(['peripheral', 'power-module']))
+    expect(new Set(linkableComponents('payload', all).map((c) => c.category))).toEqual(new Set(['peripheral', 'power-module', 'camera']))
     expect(linkableComponents('custom', all)).toHaveLength(all.length)
   })
 })

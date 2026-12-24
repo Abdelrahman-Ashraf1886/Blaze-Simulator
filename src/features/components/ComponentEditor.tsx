@@ -25,6 +25,7 @@ import { formatValue } from './spec-format'
 const SOURCE_OPTIONS: { value: DraftSource; label: string }[] = [
   { value: 'none', label: 'Not specified' },
   { value: 'manufacturer', label: 'Manufacturer document' },
+  { value: 'shop', label: 'Shop page' },
   { value: 'measured', label: 'Measured by me' },
   { value: 'user', label: 'Entered without a document' },
 ]
@@ -218,7 +219,7 @@ export function InactiveSpecs({ category, role, specs }: {
 function FieldRow({ field: f, draft: d, set }: { field: FieldDef; draft: FieldDraft; set: (p: Partial<FieldDraft>) => void }) {
   const id = `spec-${f.key}`
   const off = d.source === 'none'
-  const cited = d.source === 'manufacturer' || d.source === 'measured'
+  const cited = d.source === 'manufacturer' || d.source === 'shop' || d.source === 'measured'
   return (
     <div className="border-b border-line/60 py-2" data-testid={`field-${f.key}`}>
       <div className="flex flex-wrap items-center gap-2">
@@ -234,7 +235,7 @@ function FieldRow({ field: f, draft: d, set }: { field: FieldDef; draft: FieldDr
           value={d.source}
           onChange={(e) => {
             const source = e.target.value as DraftSource
-            set({ source, ...(source === 'manufacturer' && !d.retrieved ? { retrieved: today() } : {}) })
+            set({ source, ...((source === 'manufacturer' || source === 'shop') && !d.retrieved ? { retrieved: today() } : {}) })
           }}
           className="w-[190px]"
         >

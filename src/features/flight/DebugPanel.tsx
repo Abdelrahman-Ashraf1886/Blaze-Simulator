@@ -146,6 +146,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           <Readout label="Pack voltage" value={value(frame.packVoltageV, 'V')} unit="V" />
           <Readout label="Pack current" value={value(frame.packCurrentA, 'A')} unit="A" />
           <Readout label="Charge used" value={value(toSI(frame.chargeUsedMah, 'mAh'), 'mAh')} unit="mAh" />
+          {frame.boardLossW !== undefined && <Readout label="PCB copper loss" value={frame.boardLossW.toFixed(2)} unit="W" />}
+          {frame.boardTempC !== undefined && <Readout label="PCB temperature" value={frame.boardTempC.toFixed(1)} unit="°C" />}
           <Readout label="Air density" value={value(frame.densityKgM3, 'kg/m³')} unit="kg/m³" />
         </Readouts>
       </Section>

@@ -5,7 +5,7 @@ python3 board_mcp.py WORKDIR          # MCP stdio server, requires mcp>=1.20,<2
 """
 import argparse
 import asyncio
-from importlib.util import find_spec
+from importlib.metadata import PackageNotFoundError, version
 import os
 from pathlib import Path
 import subprocess
@@ -14,6 +14,14 @@ import tempfile
 
 BUILD = "build_blender_board"
 SCRIPT = Path(__file__).resolve().with_name("blender_board.py")
+
+
+def mcp_supported():
+    """The server uses the 1.x API. With another version, build without MCP."""
+    try:
+        return version("mcp").split(".")[0] == "1"
+    except PackageNotFoundError:
+        return False
 
 
 def build(work, mode):
@@ -83,7 +91,7 @@ def main():
         parser.error("Expected a private working directory")
     if not args.build:
         asyncio.run(serve(work))
-    elif find_spec("mcp") is None:
+    elif not mcp_supported():
         build(work, "headless")
     else:
         asyncio.run(client(work))

@@ -13,6 +13,7 @@ import {
 
 export const SOURCE_LABELS: Record<SpecSource, string> = {
   manufacturer: 'Manufacturer',
+  shop: 'Shop',
   measured: 'Measured',
   user: 'Entered by you',
 }
@@ -63,10 +64,10 @@ function hostOf(url: string): string {
   }
 }
 
-/** How many values a component has, and how many cite a manufacturer document. */
+/** How many values a component has, and how many cite a manufacturer or shop page. */
 export function provenanceSummary(c: Component): { values: number; cited: number } {
   const values = Object.values(c.specs)
-  return { values: values.length, cited: values.filter((v) => v.source === 'manufacturer').length }
+  return { values: values.length, cited: values.filter((v) => v.source === 'manufacturer' || v.source === 'shop').length }
 }
 
 /** Fields of the component's category that have a value, in display order. */

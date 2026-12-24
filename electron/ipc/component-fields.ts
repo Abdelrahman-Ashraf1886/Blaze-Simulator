@@ -18,6 +18,7 @@ export const COMPONENT_CATEGORIES = [
   'flight-controller',
   'power-module',
   'peripheral',
+  'camera',
   'wire',
   'connector',
 ] as const
@@ -31,6 +32,7 @@ export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   'flight-controller': 'Flight controller',
   'power-module': 'Power module',
   peripheral: 'Peripheral',
+  camera: 'Camera',
   wire: 'Wire',
   connector: 'Connector',
 }
@@ -39,9 +41,10 @@ export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
 
 /**
  * manufacturer: from a datasheet or the manufacturer's product page (reference required);
+ * shop: from a reseller's page, such as a price (reference required);
  * measured: the user's own test; user: entered without a document.
  */
-export const SPEC_SOURCES = ['manufacturer', 'measured', 'user'] as const
+export const SPEC_SOURCES = ['manufacturer', 'shop', 'measured', 'user'] as const
 export type SpecSource = (typeof SPEC_SOURCES)[number]
 
 export interface SpecReference {
@@ -116,6 +119,7 @@ const choice = (key: string, label: string, options: [string, string][], help?: 
 })
 
 const mass = q('mass', 'Mass', 'mass', 'g')
+const price = q('price', 'Price', 'money', 'USD', 'For one piece, before shipping and import tax. Prices change: see the date it was read')
 /** Outer size as stated (length along the part's X, width Y, height Z when linked in the workshop). */
 const size = [q('length', 'Length', 'length', 'mm'), q('width', 'Width', 'length', 'mm'), q('height', 'Height', 'length', 'mm')]
 const mountPattern = text('mountPattern', 'Mounting pattern', 'As stated, e.g. "16 × 16 mm, M3"')
@@ -180,6 +184,7 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
         { key: 'rpm', label: 'Speed', kind: 'quantity', dimension: 'angularSpeed', unit: 'rpm' },
       ],
     },
+    price,
   ],
   propeller: [
     q('diameter', 'Diameter', 'length', 'in'),
@@ -259,6 +264,7 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
         { key: 'figureOfMerit', label: 'Figure of merit', kind: 'quantity', dimension: 'dimensionless', unit: '1' },
       ],
     },
+    price,
   ],
   battery: [
     choice('chemistry', 'Chemistry', [
@@ -281,6 +287,7 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
     q('width', 'Width', 'length', 'mm'),
     q('height', 'Height', 'length', 'mm'),
     text('connector', 'Connector'),
+    price,
   ],
   esc: [
     choice('format', 'Format', [
@@ -331,6 +338,7 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
     mass,
     ...size,
     mountPattern,
+    price,
   ],
   'flight-controller': [
     text('processor', 'Processor'),
@@ -342,6 +350,7 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
     mass,
     ...size,
     mountPattern,
+    price,
   ],
   'power-module': [
     cellsMin,
@@ -358,6 +367,7 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
     q('outputCurrent', 'Regulated output current', 'current', 'A'),
     mass,
     ...size,
+    price,
   ],
   peripheral: [
     choice('role', 'Role', [
@@ -380,6 +390,39 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
     ...GPS_SENSOR_FIELDS,
     mass,
     ...size,
+    price,
+  ],
+  camera: [
+    choice('cameraType', 'Type', [
+      ['mono', 'Single camera'],
+      ['stereo', 'Stereo depth'],
+      ['tof', 'Time-of-flight depth'],
+      ['gimbal', 'Gimbal camera'],
+      ['fpv', 'FPV camera'],
+    ]),
+    text('sensor', 'Image sensor'),
+    text('resolution', 'Resolution', 'Pixels of the main image, as stated'),
+    q('frameRate', 'Frame rate', 'frequency', 'Hz', 'At the stated resolution'),
+    choice('shutter', 'Shutter', [
+      ['global', 'Global'],
+      ['rolling', 'Rolling'],
+    ]),
+    q('hfov', 'Horizontal field of view', 'angle', '°'),
+    q('vfov', 'Vertical field of view', 'angle', '°', 'Used for the onboard view when a camera part is linked'),
+    q('dfov', 'Diagonal field of view', 'angle', '°'),
+    q('depthHfov', 'Depth field of view, horizontal', 'angle', '°'),
+    q('depthVfov', 'Depth field of view, vertical', 'angle', '°'),
+    q('baseline', 'Stereo baseline', 'length', 'mm', 'Distance between the two lenses'),
+    q('depthMin', 'Depth range, from', 'length', 'm'),
+    q('depthMax', 'Depth range, to', 'length', 'm'),
+    text('interface', 'Interface', 'e.g. "USB 3", "GMSL2", "PoE", "MIPI CSI"'),
+    q('supplyVoltageMin', 'Supply voltage, minimum', 'voltage', 'V'),
+    q('supplyVoltageMax', 'Supply voltage, maximum', 'voltage', 'V'),
+    q('powerDraw', 'Power', 'power', 'W', 'Put the operating state in the condition'),
+    text('ingress', 'Protection rating', 'e.g. "IP67"'),
+    mass,
+    ...size,
+    price,
   ],
   wire: [
     q('crossSection', 'Conductor size', 'area', 'AWG'),
@@ -388,11 +431,13 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
       ['aluminium', 'Aluminium'],
     ]),
     q('insulationRating', 'Insulation temperature rating', 'temperature', '°C'),
+    price,
   ],
   connector: [
     text('series', 'Series', 'e.g. "XT60"'),
     q('ratedCurrent', 'Rated current', 'current', 'A'),
     q('contactResistance', 'Contact resistance', 'resistance', 'mΩ'),
+    price,
   ],
 }
 

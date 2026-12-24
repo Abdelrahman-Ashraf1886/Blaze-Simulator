@@ -56,6 +56,8 @@ export type Dimension =
   | 'frequency'
   | 'angularSpeedNoiseDensity'
   | 'accelerationNoiseDensity'
+  | 'angle'
+  | 'money'
 
 interface UnitDef {
   dimension: Dimension
@@ -132,6 +134,9 @@ export const UNITS = {
   s: { dimension: 'time', factor: 1 },
   ms: { dimension: 'time', factor: 0.001 },
   Hz: { dimension: 'frequency', factor: 1 },
+  '°': { dimension: 'angle', factor: RAD_PER_DEG },
+  // Prices are kept as the shop shows them. There is no exchange rate here.
+  USD: { dimension: 'money', factor: 1 },
   AWG: {
     dimension: 'area',
     toSI: (n) => (Math.PI * awgDiameterM(n) ** 2) / 4,

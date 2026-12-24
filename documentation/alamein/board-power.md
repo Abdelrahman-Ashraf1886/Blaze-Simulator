@@ -33,6 +33,12 @@ Add `boardThermal` beside `boardResistanceOhm` or `boardPortsOhm` in the engine'
 
 On the quad PDB fixture a 60 s sprint at 85% raised the copper from 25 °C to 83.3 °C and its loss from 3.32 W to 4.09 W (+23%). The lowest ESC input fell by a further 49 mV. The heat balance closed to 4 × 10⁻¹² J of 248 J. See the [data](evidence/P08-board-heat.csv), the [summary](evidence/P08-board-heat.json) and the [runner](../../scripts/alamein/benchmarks/p08_board_heat.py). The 25 K/W thermal resistance is an assumption for still air and dominates the result. One node averages over the laminate, so a narrow track runs hotter. No board was measured.
 
+The quad PDB on the ready-made survey quad, flown in the desktop app. KiCad 10 was not available on this machine, so the 3D board was drawn from the saved KiCad import of the same file. The pads have no connector models.
+
+| Mounted | In flight, with copper loss and temperature |
+| --- | --- |
+| ![Mounted](evidence/P08-app-pcb-mounted.png) | ![Flight](evidence/P08-app-flight.png) |
+
 The converter and transient contact calculations remain separate studies. A selected feed does not establish that the component ratings or the board are adequate. See the [external converter and physical-board comparisons](board-bench.md).
 
 ### Four-output KiCad check

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { DesktopApi, RecordingRun, RecordingSampleQuery, RecordingSeries, RecordingSummary } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
+import { fieldClass } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { readTelemetryLayout, writeTelemetryLayout } from '@/lib/prefs'
-import { ChannelPicker, fieldClass } from './ChannelPicker'
+import { cn, formatTimestamp } from '@/lib/utils'
+import { ChannelPicker } from './ChannelPicker'
 import { describeChannel, groupAxes, MAX_AXES, STARTER_LAYOUTS, starterLayout, type PlotChannel, type TelemetryGraphLayout, type TelemetryLayout } from './layout'
 import { comparisonOffset, intersectRanges, recordingRange, sampleQuery, shiftedRange, type TimeRange } from './samples'
 import { comparisonChannelName, createGraphCursor, TelemetryGraph } from './TelemetryGraph'
@@ -122,7 +124,7 @@ function GraphEditor({ id, graph, index, api, available, cursor, fullRange, prim
   const missing = graph.channels.filter((name) => !selected.some((channel) => channel.name === name))
   const title = `Graph ${index + 1}`
   return (
-    <article aria-label={title} className="grid min-w-0 gap-3 rounded-md border border-line bg-raised p-3">
+    <article aria-label={title} className="grid min-w-0 gap-3 rounded-md border border-line bg-panel p-3">
       {selected.length === 0 ? (
         <div><h3 className="font-medium">{title}</h3><p className="text-fg-muted">Choose channels to plot.</p></div>
       ) : groupAxes(selected).size > MAX_AXES ? (
@@ -132,8 +134,8 @@ function GraphEditor({ id, graph, index, api, available, cursor, fullRange, prim
           primaryRange={primaryRange} primaryChannels={primaryChannels} comparison={comparison} />
       )}
       {missing.length > 0 && <p className="break-words text-warn">Not in this run · {missing.join(', ')}</p>}
-      <ChannelPicker available={available} selected={graph.channels} onChange={onChannels} />
-      <Button size="sm" variant="ghost" className="justify-self-start" onClick={onRemove}>Remove graph</Button>
+      <ChannelPicker available={available} selected={graph.channels} onChange={onChannels}
+        footerAction={<Button size="sm" variant="ghost" className="scroll-mt-16" onClick={onRemove}>Remove graph</Button>} />
     </article>
   )
 }
@@ -190,73 +192,77 @@ export function RunGraphs({ id, summary, api, runs }: { id: string; summary: Rec
   }
 
   return (
-    <>
-    {header && <ReplayPanel id={id} header={header} count={summary.sampleCount} api={api} cursor={cursor} />}
-    <VerifyPanel id={id} api={api} />
-    <section aria-label="Telemetry layout" className="grid min-w-0 gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="font-semibold">Graphs</h2>
-        <Select aria-label="Starting layout" value="" onChange={(event) => {
-          if (event.target.value !== '') {
-            update(starterLayout(Number(event.target.value), available))
-          }
-        }}>
-          <option value="">Choose a starting layout</option>
-          {STARTER_LAYOUTS.map(({ name }, i) => <option key={name} value={i}>{name}</option>)}
-        </Select>
-        <Button size="sm" onClick={() => update({ graphs: [...layout.graphs, { id: crypto.randomUUID(), channels: [] }] })}>
-          Add graph
-        </Button>
+    <div className="grid min-w-0 items-start gap-6 border-t border-line pt-4 @min-[1200px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="relative -mx-2 min-w-0 space-y-3 self-start px-2 py-1 @min-[1200px]:[@media(min-height:640px)]:sticky @min-[1200px]:[@media(min-height:640px)]:top-14 @min-[1200px]:[@media(min-height:640px)]:max-h-[calc(100dvh-6rem)] @min-[1200px]:[@media(min-height:640px)]:overflow-y-auto">
+        {header
+          ? <ReplayPanel id={id} header={header} count={summary.sampleCount} api={api} cursor={cursor} verify={<VerifyPanel id={id} api={api} />} />
+          : <VerifyPanel id={id} api={api} />}
       </div>
-      <div className="grid gap-2">
-        <label className="flex flex-wrap items-center gap-2">Compare with
-          <Select value={comparisonId} onChange={(event) => {
-            setComparisonId(event.target.value)
-            setPrimaryMoment(undefined)
-            setComparisonMoment(undefined)
+      <section aria-label="Telemetry layout" className="grid min-w-0 gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-title font-semibold">Graphs</h2>
+          <Select aria-label="Starting layout" className="scroll-mt-16" value="" onChange={(event) => {
+            if (event.target.value !== '') {
+              update(starterLayout(Number(event.target.value), available))
+            }
           }}>
-            <option value="">Choose another run</option>
-            {runs.filter((run) => run.id !== id && run.fileName && !run.fileMissing && !run.open).map((run) =>
-              <option key={run.id} value={run.id}>{run.title ?? run.projectName} · {new Date(run.startedAt).toLocaleString()}</option>,
-            )}
+            <option value="">Choose a starting layout</option>
+            {STARTER_LAYOUTS.map(({ name }, i) => <option key={name} value={i}>{name}</option>)}
           </Select>
-        </label>
-        {comparisonId && compared?.id !== comparisonId && <p role="status">Loading comparison…</p>}
-        {compared?.id === comparisonId && compared.error && <p role="alert" className="text-fault">{compared.error}</p>}
-        {peer && !peerRange && <p className="text-warn">The comparison run has no samples.</p>}
-        {comparison && primaryRange && peerRange && <>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex flex-wrap items-center gap-2">Align by
-              <Select value={alignMoments ? 'moments' : 'start'} onChange={(event) => setAlignMoments(event.target.value === 'moments')}>
+          <Button size="sm" className="scroll-mt-16" onClick={() => update({ graphs: [...layout.graphs, { id: crypto.randomUUID(), channels: [] }] })}>
+            Add graph
+          </Button>
+          <label className="flex min-w-0 items-center gap-1.5 text-label text-fg-muted">Compare with
+            <Select className="max-w-full scroll-mt-16" value={comparisonId} onChange={(event) => {
+              setComparisonId(event.target.value)
+              setPrimaryMoment(undefined)
+              setComparisonMoment(undefined)
+            }}>
+              <option value="">Choose another run</option>
+              {runs.filter((run) => run.id !== id && run.fileName && !run.fileMissing && !run.open).map((run) =>
+                <option key={run.id} value={run.id}>{run.title ?? run.projectName} · {formatTimestamp(run.startedAt, { seconds: true })}</option>,
+              )}
+            </Select>
+          </label>
+          {comparison && primaryRange && peerRange && (
+            <label className="flex items-center gap-1.5 text-label text-fg-muted">Align by
+              <Select className="scroll-mt-16" value={alignMoments ? 'moments' : 'start'} onChange={(event) => setAlignMoments(event.target.value === 'moments')}>
                 <option value="start">Run start</option>
                 <option value="moments">Selected moments</option>
               </Select>
             </label>
-            {alignMoments && <>
+          )}
+        </div>
+        {comparisonId && compared?.id !== comparisonId && <p role="status" className="text-label text-fg-muted">Loading comparison…</p>}
+        {compared?.id === comparisonId && compared.error && <p role="alert" className="text-label text-fault">{compared.error}</p>}
+        {peer && !peerRange && <p className="text-label text-warn">The comparison run has no samples.</p>}
+        {comparison && primaryRange && peerRange && <>
+          {alignMoments && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Moment label="Primary moment (s)" range={primaryRange} value={primaryMoment} change={setPrimaryMoment} />
               <Moment label="Comparison moment (s)" range={peerRange} value={comparisonMoment} change={setComparisonMoment} />
-            </>}
-          </div>
-          <p className="break-words text-fg-muted">Missing from primary · {missing(peerChannels, primary) || 'None'}</p>
-          <p className="break-words text-fg-muted">Missing from comparison · {missing(primary, peerChannels) || 'None'}</p>
+            </div>
+          )}
+          <p className="break-words text-caption text-fg-muted">
+            Missing from primary: {missing(peerChannels, primary) || 'None'} · Missing from comparison: {missing(primary, peerChannels) || 'None'}
+          </p>
         </>}
-      </div>
-      {!fullRange && <p className="text-fg-muted">This recording has no samples.</p>}
-      {layout.graphs.map((graph, index) => (
-        <GraphEditor key={graph.id} id={id} index={index} graph={graph} api={api} available={available} cursor={cursor} fullRange={fullRange}
-          primaryRange={primaryRange} primaryChannels={primary} comparison={comparison}
-          onChannels={(channels) => update({ graphs: layout.graphs.map((item) => item === graph ? { ...item, channels } : item) })}
-          onRemove={() => update({ graphs: layout.graphs.filter((item) => item !== graph) })} />
-      ))}
-    </section>
-    </>
+        {!fullRange && <p className="text-label text-fg-muted">This recording has no samples.</p>}
+        {layout.graphs.map((graph, index) => (
+          <GraphEditor key={graph.id} id={id} index={index} graph={graph} api={api} available={available} cursor={cursor} fullRange={fullRange}
+            primaryRange={primaryRange} primaryChannels={primary} comparison={comparison}
+            onChannels={(channels) => update({ graphs: layout.graphs.map((item) => item === graph ? { ...item, channels } : item) })}
+            onRemove={() => update({ graphs: layout.graphs.filter((item) => item !== graph) })} />
+        ))}
+      </section>
+    </div>
   )
 }
 
 function Moment({ label, range, value, change }: { label: string; range: TimeRange; value?: number; change(value: number): void }) {
-  return <label className="flex flex-wrap items-center gap-2">{label}
-    <input className={fieldClass} type="range" min={range.fromS} max={range.toS} step="any" value={value ?? range.fromS}
+  return <label className="flex flex-wrap items-center gap-2 text-label text-fg-muted">{label}
+    <input className={cn(fieldClass, 'scroll-mt-16 accent-accent')} type="range" min={range.fromS} max={range.toS} step="any" value={value ?? range.fromS}
       onChange={(event) => change(Number(event.target.value))} />
-    <output className="num">{(value ?? range.fromS).toFixed(3)}</output>
+    <output className="num text-fg">{(value ?? range.fromS).toFixed(3)}</output>
   </label>
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { DesktopApi, RecordingHeader, RecordingSampleWindow } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
 import { HelpTip } from '@/components/ui/help-tip'
@@ -11,8 +11,8 @@ import { ReplayEnvironment, ReplayModel } from './ReplayScene'
 const SPEEDS = [0.25, 0.5, 1, 2, 4]
 type RecordingApi = NonNullable<DesktopApi['recording']>
 
-export function ReplayPanel({ id, header, count, api, cursor }: {
-  id: string; header: RecordingHeader; count: number; api: RecordingApi; cursor: ReturnType<typeof createGraphCursor>
+export function ReplayPanel({ id, header, count, api, cursor, verify }: {
+  id: string; header: RecordingHeader; count: number; api: RecordingApi; cursor: ReturnType<typeof createGraphCursor>; verify?: ReactNode
 }) {
   const cursorTime = useSyncExternalStore(cursor.subscribe, cursor.get)
   const [playing, setPlaying] = useState(false)
@@ -79,13 +79,14 @@ export function ReplayPanel({ id, header, count, api, cursor }: {
   const row = loaded && series ? Math.max(0, Math.min(index - loaded.first, (series[0]?.points.length ?? 0) - 1)) : 0
   const frame = build && series ? replayFrame(series, row, build.vehicle) : undefined
   const transportReady = count > 0
+  const rateHz = Number((1 / (header.samplePeriodSteps * header.stepLengthS)).toPrecision(6))
 
-  return <section aria-label="Recording replay" className="grid gap-2">
-    <div className="flex items-center gap-2">
-      <h3 className="font-semibold">Replay</h3>
-      {transportReady && scene && hasPose && (
-        <HelpTip topic="Replay">
-          Replay holds each sample until the next. The saved build contains collision shapes, so the viewport uses those for its parts.
+  return <section aria-label="Recording replay" className="@container grid min-w-0 gap-2">
+    <div className="flex items-center gap-1.5">
+      <h3 className="text-title font-semibold">Replay</h3>
+      {transportReady && (
+        <HelpTip topic="Replay" className="scroll-mt-16">
+          Replay holds each sample until the next.{scene && ' The saved build contains collision shapes, so the viewport uses those for its parts.'}
         </HelpTip>
       )}
     </div>
@@ -98,26 +99,33 @@ export function ReplayPanel({ id, header, count, api, cursor }: {
     {loaded?.error && <p role="alert" className="text-fault">{loaded.error}</p>}
     {loaded?.data?.integrityError && <p className="text-warn">Replay ends at the last intact sample.</p>}
     <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" disabled={count < 2} onClick={() => {
+      <Button size="sm" className="scroll-mt-16" disabled={count < 2} onClick={() => {
         if (playing) setPlaying(false)
         else {
           if (cursorTime === null || timeS >= lastS) cursor.set(firstS)
           setPlaying(true)
         }
       }}>{playing ? 'Pause' : 'Play'}</Button>
-      <Button size="sm" disabled={!transportReady || index === 0} onClick={() => skip(-1)}>Previous sample</Button>
-      <Button size="sm" disabled={!transportReady || index >= count - 1} onClick={() => skip(1)}>Next sample</Button>
-      <label className="flex items-center gap-2">Speed
-        <Select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
+      <Button size="sm" className="scroll-mt-16" disabled={!transportReady || index === 0} onClick={() => skip(-1)}>Previous sample</Button>
+      <Button size="sm" className="scroll-mt-16" disabled={!transportReady || index >= count - 1} onClick={() => skip(1)}>Next sample</Button>
+      <label className="flex items-center gap-1.5 text-label text-fg-muted">Speed
+        <Select className="scroll-mt-16" value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
           {SPEEDS.map((value) => <option key={value} value={value}>{value}×</option>)}
         </Select>
       </label>
-      <output className="num" aria-label="Replay time">{timeS.toFixed(3)} s</output>
+      <input type="range"
+        className="w-full basis-full scroll-mt-16 accent-accent @min-[700px]:w-auto @min-[700px]:min-w-[160px] @min-[700px]:flex-1 @min-[700px]:basis-40"
+        aria-label="Replay position" min={firstS} max={lastS} step="any" value={timeS}
+        disabled={count < 2} onChange={(event) => { setPlaying(false); cursor.set(Number(event.target.value)) }} />
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <output className="num text-fg" aria-label="Replay time">{timeS.toFixed(3)} s</output>
+        {transportReady && (
+          <span className="text-caption text-fg-muted">
+            <span className="num text-caption">{rateHz} Hz</span> · held samples
+          </span>
+        )}
+      </div>
+      {verify}
     </div>
-    <input type="range" className="w-full" aria-label="Replay position" min={firstS} max={lastS} step="any" value={timeS}
-      disabled={count < 2} onChange={(event) => { setPlaying(false); cursor.set(Number(event.target.value)) }} />
-    {transportReady && <p className="text-fg-muted">
-      Replay holds each sample until the next ({Number((1 / (header.samplePeriodSteps * header.stepLengthS)).toPrecision(6))} Hz).
-    </p>}
   </section>
 }

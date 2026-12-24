@@ -226,7 +226,7 @@ impl Plant {
         // Alamein geometry stays ENU in the physics world, including headless runs.
         let map_is_enu = matches!(model.twin_world_id, Some(TwinWorldId::Alamein));
         if map_is_enu && model.home.is_none() {
-            eprintln!("Alamein home altitude is an unsurveyed placeholder of 0 m AMSL. Set \"home\" for absolute heights.");
+            eprintln!("Alamein home altitude is a placeholder of 0 m AMSL. Set \"home\" for absolute heights. SRTM gives about 11 m at the origin.");
         }
         let home = model.home.unwrap_or(if map_is_enu {
             Home {

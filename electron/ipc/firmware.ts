@@ -37,6 +37,12 @@ export function quadChannels(motors: readonly Motor[]) {
   return channels.length === 4 && !channels.includes(0) && new Set(channels).size === 4 ? channels : null
 }
 
+/**
+ * Where the Alamein world sits. The height is the SRTM 30 m value at the V8 origin, not a survey,
+ * and N is the EGM96 geoid there. Both are explained in documentation/alamein/frames-and-time.md.
+ */
+export const ALAMEIN_HOME = { latitudeDeg: 30.828385, longitudeDeg: 28.880146, altitudeM: 11, geoidUndulationM: 15.62 }
+
 export function planBench(profile: Profile, model?: BenchModel) {
   const { stack, port, mode, board } = profile
   if (mode === 'HITL') {
@@ -76,7 +82,7 @@ export function benchRecord(profile: Profile, model: BenchModel, plan: Exclude<R
     sensors: { imu: true, compass: full && requested.compass, pressure: full && requested.barometer,
       range: full, gnss: full && requested.compass && requested.gps && requested.positionEstimator },
     frames: px4 ? 'FRD and geodetic' : 'FLU and local ENU', simulation: 'Blaze',
-    noise: plan.sensorSuite, clock: 'Blaze 1 ms physics, 4 ms IMU', motorChannels: plan.motorChannels,
+    noise: plan.sensorSuite, home: ALAMEIN_HOME, clock: 'Blaze 1 ms physics, 4 ms IMU', motorChannels: plan.motorChannels,
     output: 'Virtual only', state: 'requested',
   }
 }

@@ -12,7 +12,7 @@ impl SensorProfile {
             Reading::Mag { .. } => self.compass,
             Reading::Baro { .. } => self.barometer,
             Reading::Gnss { .. } => self.waypoint_aiding(),
-            Reading::Range { .. } => true,
+            Reading::Range { .. } | Reading::Camera { .. } => true,
         }
     }
 }

@@ -37,3 +37,22 @@ Archive the run folder with the report. A fresh capture can differ slightly. Rep
 ## Independent repetition
 
 A [second capture](evidence/P07/aided-repeat.json) on the same firmware and engine supplied 456 usable position samples and 456 velocity samples during the 18 s outage. The bank change appeared at 61.429 s. The outage RMSE was 0.08536 m and the maximum horizontal error was 0.11615 m. All five holds met the square test limit. Replaying 82,592 frames reproduced the complete second report byte for byte. The 5,200 mAh profiles matched. The firmware charge difference was 0.00801% against the 10 Hz comparison and 1.02163% against 500 Hz. This test continues the square under external navigation. The default GPS-only run enters LAND, so comparing the two touchdown distances would conflate different flight commands.
+
+## Landing in wind after GPS is lost for good
+
+A GPS-only vehicle cannot feel that the wind carries it, so its emergency landing drifts by metres. This trial repeats that loss and never restores GPS. The harness asks for source set 2 when the live fix drops below 3D, flies on to the first corner and requests LAND. The [limits](../../scripts/alamein/benchmarks/arducopter_aided_landing.py) were committed before the first flight: 0.5 m at touchdown in every wind, 0.5 m during the outage, one second to switch, no EKF failsafe.
+
+| Wind m/s | GPS only, touchdown error m | With external position, touchdown error m | Largest outage error m | LAND to contact s |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 0.12 (with the cold-start correction) | 0.007 | 0.119 | 6.62 |
+| 3 | 2.85 | 0.007 | 0.119 | 6.62 |
+| 6 | 9.73 | 0.007 | 0.120 | 6.62 |
+
+All three passed, and a second set on an earlier engine build gave the same values within 1 mm. The mean lean at 6 m/s was 1.28° more than in calm air, which matches the drag of the simulated body, so the wind did act. [Report](evidence/P07/aided-landing.json) · [6 m/s DataFlash log](evidence/P07/aided-landing-wind6.BIN.xz).
+
+**What this does not show.** The external sensor is the simulator's own tracker with 2.5 cm of white noise. Visual odometry from a stereo camera also drifts and can lose tracking, which is not modelled. The harness makes the switch: a real vehicle needs a switch rule in its companion computer or a mission setup that does the same. No hardware was used.
+
+```sh
+BLAZE_COPTER_SHA256=$(sha256sum ../arducopter | cut -d' ' -f1) \
+python3 -B scripts/alamein/benchmarks/arducopter_aided_landing.py --copter ../arducopter --runs ../aided-landing --out ../aided-landing.json
+```

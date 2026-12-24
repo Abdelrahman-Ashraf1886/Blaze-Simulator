@@ -21,10 +21,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "scripts/alamein/benchmarks")]
 SKIPPED = 77
-TOPICS = ("imu", "mag", "pressure", "range", "fix", "velocity", "points")
+TOPICS = ("imu", "mag", "pressure", "range", "fix", "velocity", "points", "camera_trigger")
 OUTAGE_MS = [3000, 5000, 7000]
 LIDAR = {"profile": "scan-16"}
 GEOID_M = 15.62
+ELEVATION_M = 11.  # SRTM 30 m at the V8 origin, not a survey. See frames-and-time.md
+CAMERA_HZ = [30, 1]  # Does not divide 1 kHz
 
 
 def require(ok, message):
@@ -48,6 +50,7 @@ def listen(out, reliable):
     from geometry_msgs.msg import Vector3Stamped
     from rosgraph_msgs.msg import Clock
     from sensor_msgs.msg import FluidPressure, Imu, MagneticField, NavSatFix, PointCloud2, Range
+    from std_msgs.msg import Header
     from tf2_msgs.msg import TFMessage
     fields = dict(
         imu=(Imu, lambda m: [m.linear_acceleration.x, m.linear_acceleration.y, m.linear_acceleration.z,
@@ -58,7 +61,8 @@ def listen(out, reliable):
         fix=(NavSatFix, lambda m: [m.status.status, *map(number, (m.latitude, m.longitude, m.altitude)),
                                    *map(float, m.position_covariance[::4])]),
         velocity=(Vector3Stamped, lambda m: [m.vector.x, m.vector.y, m.vector.z]),
-        points=(PointCloud2, lambda m: [m.width, m.height, m.point_step, len(m.data), sum(m.data[::97])]))
+        points=(PointCloud2, lambda m: [m.width, m.height, m.point_step, len(m.data), sum(m.data[::97])]),
+        camera_trigger=(Header, lambda m: []))
     kept = QoSProfile(depth=1000, durability=DurabilityPolicy.TRANSIENT_LOCAL)
     rclpy.init(args=[])
     node = rclpy.create_node("blaze_live_check")
@@ -69,7 +73,7 @@ def listen(out, reliable):
         subs = []
         for key, (cls, pick) in fields.items():
             subs.append(node.create_subscription(cls, f"blaze/{key}", lambda m, k=key, f=pick: write(
-                k, stamp_us(m.header.stamp), m.header.frame_id, f(m)), kept if reliable else qos_profile_sensor_data))
+                k, stamp_us(getattr(m, "header", m).stamp), getattr(m, "header", m).frame_id, f(m)), kept if reliable else qos_profile_sensor_data))
         subs.append(node.create_subscription(Clock, "/clock", lambda m: write("clock", stamp_us(m.clock), "", []), kept if reliable else 10))
         node.create_subscription(TFMessage, "/tf_static", lambda m: [write("tf", 0, t.child_frame_id, [
             t.header.frame_id, *(getattr(t.transform.translation, a) for a in "xyz"),
@@ -114,7 +118,8 @@ def stream(folder, seed, milliseconds):
         dict(id="wall", center=[4., 0., 1.], halfExtents=[.1, 3., 1.], quaternion=[0., 0., 0., 1.], friction=.5, restitution=.1)]),
         [0., 0., .02], "calibrated", seed)
     data |= dict(gnssOutageMs=OUTAGE_MS, lidar=LIDAR, home=dict(
-        latitudeDeg=30.828385, longitudeDeg=28.880146, altitudeM=0., geoidUndulationM=GEOID_M))
+        latitudeDeg=30.828385, longitudeDeg=28.880146, altitudeM=ELEVATION_M, geoidUndulationM=GEOID_M))
+    data["sensorSuite"]["cameraHz"] = CAMERA_HZ
     path = Path(folder) / f"model-{seed}.json"
     path.write_text(json.dumps(data), encoding="utf-8")
     run = subprocess.run([BINARY, "--autopilot", "sensor-stream", str(milliseconds), path],
@@ -161,6 +166,8 @@ def expected(lines):
             out.append(("pressure", us, [e["pressure_pa"]]))
         elif kind == "range":
             out.append(("range", us, [e["distance_m"], *e["limits_m"]]))
+        elif kind == "camera":
+            out.append(("camera_trigger", us, []))
         elif e["fix"] is None:
             out.append(("fix", us, [-1, None, None, None]))
         else:
@@ -188,11 +195,15 @@ def compare(lines, rows, lossless=True):
             continue
         row = got[topic, us]
         require(row["frame"] == dict(imu="imu_link", mag="mag_link", pressure="baro_link", range="range_link",
-                                     fix="gnss_link", velocity="map", points="lidar_link")[topic], f"Frame of {topic}")
+                                     fix="gnss_link", velocity="map", points="lidar_link", camera_trigger="camera_link")[topic], f"Frame of {topic}")
         require(all(close(a, b) for a, b in zip(row["values"], values)), f"{topic} at {us} us: {row['values']} vs {values}")
         if topic == "points":
             w, h, step, size, _ = row["values"]
             require(step == 20 and size == w * h * step, "PointCloud2 layout")
+    # Frame k belongs to the first millisecond at or after k/30 s, with no drift.
+    num, den = CAMERA_HZ
+    frames = [us for t, us, _ in want if t == "camera_trigger"]
+    require(frames == [-(-k * den * 1000 // num) * 1000 for k in range(1, len(frames) + 1)] and len(frames) > 100, "Camera schedule")
     clock = [r["us"] for r in rows if r["topic"] == "clock"]
     require(len(clock) > 100 and all(a < b for a, b in zip(clock, clock[1:])), "/clock must advance")
     if not lossless:

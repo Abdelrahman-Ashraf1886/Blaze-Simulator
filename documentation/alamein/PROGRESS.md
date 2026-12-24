@@ -1,6 +1,22 @@
-# New Alamein · Research checkpoint 29
+# New Alamein · Research checkpoint 30
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
+
+<a id="checkpoint-30"></a>
+## Checkpoint 30 · What software could still close in P00 to P08 · 24 December 2026
+
+| Phase | Added and verified | Still open, and what it needs |
+| --- | --- | --- |
+| P00 | [Windows installer built and its engine tested](known-issues.md) on GitHub. | T00.2, `A00.2` and `A00.3`: the V8 authoring kit. |
+| P01 | [Camera schedule, height reference and noise per vehicle](frames-and-time.md). `A01.2`, `A01.4` and `A01.5` ticked. | A survey for exact height. |
+| P05 | Camera triggers on the live ROS 2 graph, 300 of 300. `A05.2` and `A05.6` ticked. | An ordinary GPS receiver still fails one seed. RTK passes. A physical sensor log. |
+| P06 | Regression only. | Boards for `A06.8` to `A06.11`. |
+| P07 | [Landing within 0.01 m in 6 m/s wind](gps-aided.md#landing-in-wind-after-gps-is-lost-for-good) after GPS is lost, with an external position sensor. | Without such a sensor it still drifts 9.7 m. Hardware handover. |
+| P08 | Regression only. | T08.1 to T08.5: one real aircraft and a bench. T08.8: a manufactured board. |
+
+The [component library](../component-library.md) reads current prices from the shops, and a stereo camera is drawn with two lenses at its real spacing.
+
+Verification on Linux x86-64: 511 tests passed in each of the stock and desktop Rust suites, with nine optional ones ignored. Vitest passed 1,391 tests. The Python benchmark, baseline and ROS suites and the sensor and firmware replays passed, with the V8 kit test skipped. The ten desktop component and workshop tests passed with a 40 s wait per check; the other desktop tests were not repeated. The live shop pages could not be reached from the test host, so the price refresh was tested on recorded formats. Unreal was not run.
 
 <a id="checkpoint-29"></a>
 ## Checkpoint 29 · New physics on by default, P00 to P08 follow-up · 24 December 2026

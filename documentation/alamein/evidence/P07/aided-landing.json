@@ -1,0 +1,67 @@
+{
+  "firmwareSha256": "1fce6eb1dfcba1bc6065d9c3c2b9c48470fb36efd039ec8c457944194d70c0a7",
+  "pinnedBinary": false,
+  "engineSha256": "292ea0f8020bc8a02d08eac2baf94d4498dd08f62802b2990edd8bb468bacd80",
+  "limits": {
+    "touchdownM": 0.5,
+    "outageM": 0.5,
+    "switchS": 1.0
+  },
+  "flights": {
+    "calm": {
+      "windMps": 0.0,
+      "touchdownFromHoldPointM": 0.0074,
+      "northEastM": [
+        0.0068,
+        0.0027
+      ],
+      "maxOutageErrorM": 0.1194,
+      "switchS": 0.0,
+      "landRequestedByHarness": true,
+      "landS": 92.013,
+      "landToContactS": 6.624,
+      "ekfFailsafes": 0,
+      "visionSamplesInOutage": 771,
+      "dataFlashSha256": "103bade2527e646596c86572d6474266527a678149e37b11e46b768c6880b876",
+      "traceSha256": "df2bc60778b405bc4e11e5e4a9a4f31e98d9f329ef183b929b1c5e313105de94",
+      "passed": true
+    },
+    "wind3": {
+      "windMps": 3.0,
+      "touchdownFromHoldPointM": 0.007,
+      "northEastM": [
+        0.0066,
+        0.0024
+      ],
+      "maxOutageErrorM": 0.1195,
+      "switchS": 0.0,
+      "landRequestedByHarness": true,
+      "landS": 92.017,
+      "landToContactS": 6.624,
+      "ekfFailsafes": 0,
+      "visionSamplesInOutage": 773,
+      "dataFlashSha256": "fa8be6d404da7ea33094d548d3c2c2943a5773e2bb40f639fe8cdc6bd00a7079",
+      "traceSha256": "0960a1a13bd1c2e9bc11da573e372f6acb93c942f699f95993f3881bffb64c06",
+      "passed": true
+    },
+    "wind6": {
+      "windMps": 6.0,
+      "touchdownFromHoldPointM": 0.0067,
+      "northEastM": [
+        0.0063,
+        0.0024
+      ],
+      "maxOutageErrorM": 0.1196,
+      "switchS": 0.0,
+      "landRequestedByHarness": true,
+      "landS": 92.021,
+      "landToContactS": 6.622,
+      "ekfFailsafes": 0,
+      "visionSamplesInOutage": 773,
+      "dataFlashSha256": "928d374c055092fb32917474066e95fd9c630b75118da68d22cf9d348a7e8162",
+      "traceSha256": "cde93d21ecdcc82b86a55a0c2f2837e96576a3d2794f93800f44674605eb53be",
+      "passed": true
+    }
+  },
+  "passed": true
+}

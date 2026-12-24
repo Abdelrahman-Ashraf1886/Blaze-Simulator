@@ -758,7 +758,7 @@ fn p05_mounted_range_on_v8_and_control_surfaces() {
     let v = vehicle(vec![body()]);
     let measure = |env: &Environment, position| {
         let mut sim = Simulation::with_environment(&v, ZERO_G, env, position).unwrap();
-        let mut suite = Suite::new(Config { mode: Mode::Ideal, seed: 42 }, 0.);
+        let mut suite = Suite::new(Config::new(Mode::Ideal, 42), 0.);
         let mut data = Vec::new();
         for _ in 0..40 {
             let before = sim.state();

@@ -101,7 +101,8 @@ fn append_auxiliary(plant: &Plant, session: u64, batch: &mut Vec<u8>) -> Result<
     for event in &plant.events {
         let mut values = [0.; 6];
         let (kind, bit, status) = match event.reading {
-            Reading::Imu { .. } => continue,
+            // Camera triggers are for a perception client. The controller protocol has no field for them.
+            Reading::Imu { .. } | Reading::Camera { .. } => continue,
             Reading::Mag { field_ut } => {
                 values[..3].copy_from_slice(&field_ut);
                 (b'C', 1, 1)

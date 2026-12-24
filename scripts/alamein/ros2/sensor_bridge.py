@@ -22,7 +22,7 @@ class SensorCursor:
     def accept(self, row):
         event = row["event"]
         channel = event["sensor"]
-        if channel not in ("imu", "mag", "baro", "range", "gnss"):
+        if channel not in ("imu", "mag", "baro", "range", "gnss", "camera"):
             raise ValueError(f"Unexpected sensor {channel}")
         sample, delivery, receipt = event["sample_ms"], event["delivery_ms"], row["receipt_ms"]
         if (any(type(x) is not int for x in (sample, delivery, receipt))
@@ -83,6 +83,9 @@ def messages(row, geoid_m=None):
                           position_covariance=[east, 0., 0., 0., north, 0., 0., 0., up],
                           position_covariance_type=2)
         yield "velocity", dict(header=header("map"), vector=xyz(fix["velocity_enu_mps"]))
+    elif kind == "camera":
+        # The trigger only. An image published for it must carry this same stamp.
+        yield "camera_trigger", header("camera_link")
     else:
         raise ValueError(f"Unexpected sensor {kind}")
 
@@ -195,10 +198,11 @@ def main():
     from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
     from sensor_msgs.msg import Imu, MagneticField, FluidPressure, NavSatFix, Range, PointCloud2
     from geometry_msgs.msg import TransformStamped, Vector3Stamped
+    from std_msgs.msg import Header
     from rosidl_runtime_py.set_message import set_message_fields
 
     types = dict(imu=Imu, mag=MagneticField, pressure=FluidPressure, range=Range,
-                 fix=NavSatFix, velocity=Vector3Stamped, points=PointCloud2)
+                 fix=NavSatFix, velocity=Vector3Stamped, points=PointCloud2, camera_trigger=Header)
     rclpy.init(args=[])
     node = rclpy.create_node("blaze_sensor_bridge")
     try:

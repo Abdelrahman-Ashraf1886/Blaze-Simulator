@@ -2,9 +2,10 @@
   "live": {
     "messages": {
       "tf": 11,
-      "clock": 2500,
       "imu": 2500,
+      "clock": 2700,
       "mag": 500,
+      "camera_trigger": 300,
       "pressure": 250,
       "range": 249,
       "points": 100,
@@ -15,7 +16,7 @@
       5000,
       6900
     ],
-    "clockMessages": 2500,
+    "clockMessages": 2700,
     "staticFrames": [
       "baro_link",
       "gnss_link",
@@ -28,9 +29,10 @@
   "secondSession": {
     "messages": {
       "tf": 11,
-      "clock": 2500,
       "imu": 2500,
+      "clock": 2700,
       "mag": 500,
+      "camera_trigger": 300,
       "pressure": 250,
       "range": 249,
       "points": 100,
@@ -41,7 +43,7 @@
       5000,
       6900
     ],
-    "clockMessages": 2500,
+    "clockMessages": 2700,
     "staticFrames": [
       "baro_link",
       "gnss_link",
@@ -59,15 +61,17 @@
       "range": 0.0,
       "fix": 0.0,
       "velocity": 0.0,
-      "points": 0.0
+      "points": 0.0,
+      "camera_trigger": 0.0
     }
   },
   "bagReplay": {
     "messages": {
       "tf": 11,
-      "clock": 2500,
       "imu": 2500,
+      "clock": 2700,
       "mag": 500,
+      "camera_trigger": 300,
       "pressure": 250,
       "range": 249,
       "points": 100,
@@ -78,7 +82,7 @@
       5000,
       6900
     ],
-    "clockMessages": 2500,
+    "clockMessages": 2700,
     "staticFrames": [
       "baro_link",
       "gnss_link",

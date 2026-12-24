@@ -55,6 +55,14 @@ class DeliveryTests(unittest.TestCase):
                                            receipt_ms=1)))
 
 
+class CameraTriggerTests(unittest.TestCase):
+    def test_trigger_keeps_the_acquisition_stamp(self):
+        row = dict(event=dict(sensor="camera", sample_ms=1034, delivery_ms=1034, frame=31, late_us=667), receipt_ms=1034)
+        self.assertTrue(SensorCursor().accept(row))
+        self.assertEqual(dict(messages(row)), dict(camera_trigger=dict(
+            stamp=dict(sec=1, nanosec=34_000_000), frame_id="camera_link")))
+
+
 class DatumTests(unittest.TestCase):
     def fix(self, **extra):
         event = dict(sensor="gnss", sample_ms=100, delivery_ms=180,

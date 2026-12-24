@@ -267,7 +267,7 @@ mod tests {
         let fly = |home: serde_json::Value| {
             let mut model = demo_model().unwrap();
             model.twin_world_id = Some(TwinWorldId::Alamein);
-            model.sensor_suite = Some(Config { mode: Mode::Ideal, seed: 1 });
+            model.sensor_suite = Some(Config::new(Mode::Ideal, 1));
             model.flight_start["startPositionM"] = serde_json::json!([0.0, 0.0, 5.0]);
             model.home = serde_json::from_value(home).unwrap();
             let mut plant = Plant::new(model).unwrap();
@@ -351,16 +351,10 @@ mod tests {
     #[test]
     fn p05_live_plant_masks_and_source_clocks() {
         let mut model = demo_model().unwrap();
-        model.sensor_suite = Some(Config {
-            mode: Mode::Faulted,
-            seed: 42,
-        });
+        model.sensor_suite = Some(Config::new(Mode::Faulted, 42));
         assert!(Plant::new(model).is_err());
         let mut model = demo_model().unwrap();
-        model.sensor_suite = Some(Config {
-            mode: Mode::Faulted,
-            seed: 42,
-        });
+        model.sensor_suite = Some(Config::new(Mode::Faulted, 42));
         model.twin_world_id = Some(TwinWorldId::Alamein);
         let mut plant = Plant::new(model).unwrap();
         for tick in 1..=45 {

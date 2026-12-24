@@ -3,7 +3,7 @@ use crate::math::STANDARD_GRAVITY as G;
 use std::f64::consts::{FRAC_PI_2, PI};
 
 fn new(mode: Mode) -> Suite {
-    Suite::new(Config { mode, seed: 42 }, 0.)
+    Suite::new(Config::new(mode, 42), 0.)
 }
 fn state(t: u64) -> SimState {
     SimState {
@@ -396,7 +396,7 @@ fn existing_modes_are_bit_identical() {
 }
 
 fn horizontal_errors(seed: u32, fixes: u64, hz_skip: u64) -> Vec<[f64; 3]> {
-    let mut suite = Suite::new(Config { mode: Mode::Receiver, seed }, 0.);
+    let mut suite = Suite::new(Config::new(Mode::Receiver, seed), 0.);
     let open = Vector::new(-150., 100., 0.1);
     (1..=fixes)
         .filter_map(|k| match suite.gnss(k * 100, open, Vector::ZERO) {
@@ -466,7 +466,7 @@ fn rtk_has_centimetre_error_and_the_same_building_shadow() {
     let open = Vector::new(-150., 100., 0.1);
     let (mut radial, mut vertical) = (Vec::new(), 0.);
     for seed in 0..1000 {
-        let mut suite = Suite::new(Config { mode: Mode::Rtk, seed }, 0.);
+        let mut suite = Suite::new(Config::new(Mode::Rtk, seed), 0.);
         let Reading::Gnss { fix: Some(f), .. } = suite.gnss(100, open, Vector::ZERO) else { panic!("open sky lost the fix") };
         let e: [f64; 3] = std::array::from_fn(|i| f.position_enu_m[i] - open[i]);
         radial.push(e[0].hypot(e[1]));
@@ -480,4 +480,43 @@ fn rtk_has_centimetre_error_and_the_same_building_shadow() {
     assert!((vertical.sqrt() / 0.0148_f64.hypot(0.003) - 1.).abs() < 0.08, "{}", vertical.sqrt());
     let hall = Vector::new(135.842434, -62.209589, 1.79);
     assert!(matches!(new(Mode::Rtk).gnss(100, hall, Vector::ZERO), Reading::Gnss { satellites: 0, fix: None }));
+}
+
+#[test]
+fn camera_frames_follow_cumulative_deadlines_at_rates_that_do_not_divide_a_kilohertz() {
+    // (rate, frames in (0, 60] s)
+    for (rate, frames) in [([30, 1], 1800), ([30_000, 1001], 1798), ([1000, 1], 60_000), ([1, 7], 8)] {
+        let camera = CameraRate::try_from(rate).unwrap();
+        let [num, den] = rate.map(u64::from);
+        let mut count = 0;
+        assert_eq!(camera.due(0), None);
+        for step in 1..=60_000 {
+            if let Some((frame, late_us)) = camera.due(step) {
+                count += 1;
+                assert_eq!(frame, count);
+                assert_eq!(step, (frame * den * 1000).div_ceil(num), "{rate:?} frame {frame}");
+                assert!(late_us < 1000 || (late_us == 1000 && !(frame * den * 1_000_000).is_multiple_of(num)));
+            }
+        }
+        assert_eq!(count, frames, "{rate:?}");
+    }
+    for bad in [[0, 1], [30, 0], [1001, 1]] {
+        assert!(CameraRate::try_from(bad).is_err());
+    }
+}
+
+#[test]
+fn each_entity_has_its_own_noise_and_entity_zero_is_unchanged() {
+    let fixes = |entity| {
+        let mut suite = Suite::new(Config { entity, ..Config::new(Mode::Calibrated, 42) }, 0.);
+        (1..=20).map(|k| match suite.gnss(k * 100, Vector::ZERO, Vector::ZERO) {
+            Reading::Gnss { fix: Some(f), .. } => f.position_enu_m,
+            _ => panic!("open sky"),
+        }).collect::<Vec<_>>()
+    };
+    let mut plain = Suite::new(Config::new(Mode::Calibrated, 42), 0.);
+    let Reading::Gnss { fix: Some(first), .. } = plain.gnss(100, Vector::ZERO, Vector::ZERO) else { panic!() };
+    assert_eq!(fixes(0)[0], first.position_enu_m);
+    assert_eq!(fixes(1), fixes(1));
+    assert!(fixes(0) != fixes(1) && fixes(1) != fixes(2));
 }

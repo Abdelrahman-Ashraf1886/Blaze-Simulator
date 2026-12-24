@@ -64,7 +64,8 @@ The physics world is never rotated. Do not apply a second conversion downstream 
 | ROS `NavSatFix.altitude` | ellipsoidal: AMSL + N. NaN if no N is given |
 | GNSS antenna | `position_m + R * mount` with the mount in `engine-core/profiles/p05/gnss.json` (0, 0, 0.08 m from the **body origin**). Its offset from the centre of mass is `R * (mount - com_body)` |
 
-- **The site elevation is not surveyed.** The Alamein default stays 0 m AMSL, a placeholder, and the adapter prints a warning when no `home` is given.
+- **Height reference.** `map_enu` zero is the V8 ground plane. Its height above sea level is **11 m**, the SRTM 30 m value at the V8 origin read through [Open Topo Data](https://api.opentopodata.org/v1/srtm30m?locations=30.828385,28.880146|30.829333,28.884632) on 24 December 2026. The Engineering stair reads 9 m in the same data, so the flat ground plane hides about 2 m of slope. SRTM is a public satellite model in whole metres and can be several metres off: this fixes the reference, it is not a survey.
+- The firmware bench in the app and the ROS live check send this height. A model file without `home` still gets 0 m and a warning, so older recordings repeat unchanged.
 - N = 15.62 m is the EGM96 model value at the V8 origin, computed by `scripts/alamein/baseline/geoid_egm96.py` from the 5′ grid in PyPI `egm96` 0.3.0. It is not a default and it is not a survey.
 - The antenna offset exists only with `sensorSuite`. The truth path reports the centre of mass as the GPS position.
 - ArduPilot receives local NED. Its geographic home is set in ArduPilot, so it must match this datum by hand.
@@ -73,7 +74,7 @@ The physics world is never rotated. Do not apply a second conversion downstream 
 
 - One physics step is 1 ms (`DEFAULT_DT_S`). The engine counts steps in an integer and reports `time = steps * dt`, so there is no accumulated sum.
 - `alamein_contract::clock::Clock` keeps integer nanoseconds. A rate `num/den` Hz is due on the first step at or after `k * den / num` seconds, `k = 1, 2, …`. There is no request at t = 0.
-- **The host does not use `Clock`.** No host component schedules camera captures. The T01.3 integration test drives the clock from the real engine's rows.
+- **Camera triggers come from the engine.** `"cameraHz": [30, 1]` in `sensorSuite` adds one `camera` event per frame, with the frame number, the step it falls on and how late that step is after the exact deadline (under 1 ms). Any rate up to 1 kHz works, including 30000/1001. Deadlines are computed from the frame number, so nothing accumulates. There is no frame at t = 0. The ROS bridge publishes it as `blaze/camera_trigger`. No image is rendered yet (P10): a renderer must return its image with this frame number and stamp.
 
 ## Step order as executed
 
@@ -136,9 +137,9 @@ No path takes a sensor sample at t = 0. A held reading keeps its original acquis
 | Desktop sensors | `SplitMix64(seed)` gives each sensor axis its own stream in fixed slots: gyro xyz, accelerometer xyz, barometer, GPS position xyz, GPS velocity xyz. Turning a sensor off does not move the others |
 | P05 suite | `SplitMix64(seed)` gives six streams: accelerometer, gyro, magnetometer, pressure, range, GNSS |
 | Dryden turbulence | its own explicit `seed` |
-| Contract `sample_word(seed, entity, sensor, sample, draw)` | order-independent. **Not used by the engine yet** |
+| Contract `sample_word(seed, entity, sensor, sample, draw)` | order-independent. Not used by the engine |
 
-The engine flies one vehicle, so there is no per-entity seeding in the runtime. Replay is claimed for the same build and platform only.
+`"entity": n` in `sensorSuite` gives vehicle n its own six streams from the same seed. Entity 0, the default, keeps the earlier noise bit for bit. The engine still flies one vehicle per process (P17). Replay is claimed for the same build and platform only.
 
 ## Tests
 

@@ -129,7 +129,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
         </div>
       )}
       <form noValidate onSubmit={(event) => { event.preventDefault(); save() }}>
-        <div className="grid gap-x-5 @[560px]:grid-cols-2">
+        <div className="grid gap-x-5 @[560px]:grid-cols-2 @[940px]:grid-cols-4">
           {stickNames.map((stick) => {
             const { axis, range, trimMethod, deadZone, reverse } = draft[stick]
             const { binding, errors, trim } = checked[stick]
@@ -143,7 +143,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
                 <div className="space-y-3">
                   <div>
                     <Label htmlFor={`${id}-axis`}>Axis</Label>
-                    <Select id={`${id}-axis`} className="w-full" value={axis ?? ''} disabled={sweeping !== null}
+                    <Select id={`${id}-axis`} className="w-full max-w-64 scroll-mt-20" value={axis ?? ''} disabled={sweeping !== null}
                       aria-invalid={Boolean(errors.axis && (attempted || axis !== null))}
                       aria-describedby={`${id}-axis-error`}
                       onChange={(event) => change(stick, { ...createDraft()[stick], axis: event.target.value === '' ? null : Number(event.target.value) })}>
@@ -167,7 +167,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
                     {stick === 'throttle' && (
                       <>
                         <Label htmlFor={`${id}-trim-method`}>Does throttle self-centre?</Label>
-                        <Select id={`${id}-trim-method`} className="w-full" value={trimMethod}
+                        <Select id={`${id}-trim-method`} className="w-full max-w-64 scroll-mt-20" value={trimMethod}
                           aria-invalid={showTrimError && Boolean(errors.trim)} aria-describedby={`${id}-trim-error`}
                           disabled={sweeping !== null}
                           onChange={(event) => {
@@ -194,15 +194,17 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
                   </div>
                   <div>
                     <Label htmlFor={`${id}-dead-zone`}>Dead zone (optional)</Label>
-                    <Input id={`${id}-dead-zone`} className="num" inputMode="decimal" value={deadZone}
+                    <Input id={`${id}-dead-zone`} size="sm" className="num w-28 max-w-full scroll-mt-20" inputMode="decimal" value={deadZone}
                       aria-invalid={Boolean(errors.deadZone)} aria-describedby={`${id}-dead-zone-error`}
                       onChange={(event) => change(stick, { deadZone: event.target.value })} />
                     <FieldError id={`${id}-dead-zone-error`} message={errors.deadZone} />
                   </div>
-                  <Checkbox labelClassName="text-fg-muted" checked={reverse} onChange={(event) => change(stick, { reverse: event.target.checked })}>
-                    Reverse
-                  </Checkbox>
-                  <p className="text-fg-muted">Live preview <Reading value={preview} /></p>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <Checkbox labelClassName="text-fg-muted" checked={reverse} onChange={(event) => change(stick, { reverse: event.target.checked })}>
+                      Reverse
+                    </Checkbox>
+                    <p className="text-label text-fg-muted">Live preview <Reading value={preview} /></p>
+                  </div>
                 </div>
               </fieldset>
             )

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/field'
 import { Section } from '@/components/section'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
@@ -11,7 +12,6 @@ import type { FlightGate } from '../flight/readiness'
 import { SensorNotice } from '../flight/sensors/SensorSection'
 import { StepResponsePanel } from './StepResponsePanel'
 import { EMPTY_STEP_TEST, gyroRateSamples, measuredSamples, readStepTest, STEP_CHOICES, stepTestInput, type StepTestDraft, type StepTestErrors } from './step-test-input'
-import { tuningInputClass } from './tuning-values'
 
 const fields = {
   amplitude: 'Amplitude',
@@ -96,10 +96,10 @@ export function StepTestForm({ draft, errors, disabled, running, dirty, onSubmit
   const id = useId()
   const unit = STEP_CHOICES.find(({ label }) => label === draft.step)?.unit
   return (
-    <form onSubmit={onSubmit} className="space-y-2 border-t border-line py-2 text-label">
+    <form onSubmit={onSubmit} className="relative space-y-2 border-t border-line py-2 text-label">
       <span id={`${id}-hold-help`} className="sr-only">{stepTestHelp}</span>
       <label htmlFor={`${id}-step`} className="block text-fg-muted">Step</label>
-      <Select id={`${id}-step`} className="w-full"
+      <Select id={`${id}-step`} className="w-full scroll-mt-20"
         value={draft.step} disabled={running} aria-invalid={Boolean(errors.step)} aria-describedby={errors.step ? `${id}-step-error` : undefined}
         onChange={(event) => onChange('step', event.target.value)}>
         <option value="">Choose a step</option>
@@ -112,7 +112,7 @@ export function StepTestForm({ draft, errors, disabled, running, dirty, onSubmit
             <label htmlFor={`${id}-${name}`} className="block text-fg-muted">
               {fields[name]}{name === 'amplitude' && unit && ` (${unit})`}
             </label>
-            <input id={`${id}-${name}`} className={tuningInputClass}
+            <Input id={`${id}-${name}`} size="sm" className="num scroll-mt-20 text-right"
               inputMode={name === 'decimationSteps' ? 'numeric' : 'decimal'} value={draft[name]} disabled={running}
               aria-invalid={Boolean(errors[name])}
               aria-describedby={[name === 'holdS' && `${id}-hold-help`, errors[name] && `${id}-${name}-error`].filter(Boolean).join(' ') || undefined}
@@ -122,7 +122,7 @@ export function StepTestForm({ draft, errors, disabled, running, dirty, onSubmit
         ))}
       </div>
       {dirty && <p className="text-warn" role="status">Unsaved gains. Step tests use the last saved gains.</p>}
-      <Button type="submit" size="sm" variant="primary" disabled={disabled}>{running ? 'Running…' : 'Run step test'}</Button>
+      <Button type="submit" size="sm" variant="secondary" disabled={disabled}>{running ? 'Running…' : 'Run step test'}</Button>
     </form>
   )
 }

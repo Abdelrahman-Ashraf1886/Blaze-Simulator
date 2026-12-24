@@ -2,11 +2,13 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/field'
 import { CONTROLLER_PARAM_GROUPS, CONTROLLER_PARAMS, type ParamError, type TuningOverrides } from '@/domain/controller-params'
+import { cn } from '@/lib/utils'
 import { getApi } from '@/services/api'
 import { useTuningDrafts } from './draft-store'
 import { ExactSignalsNotice } from './tuning-notice'
-import { documentedRange, readOverrides, tuningInputClass } from './tuning-values'
+import { documentedRange, readNumber, readOverrides } from './tuning-values'
 
 export interface TuningPanelProps {
   projectId: string
@@ -84,13 +86,18 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecon
       <Section title="Controller tuning">
         {!sensorsOn && <ExactSignalsNotice />}
         {!gainsAffectFlights && <p className="pb-2 text-label text-warn">Saved gains do not affect flights yet.</p>}
-        {ipcError && <p role="alert" className="py-2 text-label text-fault">{ipcError.message}</p>}
-        {saved === null ? (
-          ipcError
-            ? <Button type="button" size="sm" onClick={() => { setIpcError(null); setLoadAttempt(loadAttempt + 1) }}>Retry load</Button>
-            : <p role="status" className="py-2 text-fg-muted">Loading saved tuning…</p>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2 border-t border-line py-2">
+        {saved === null && (
+          <>
+            {ipcError && <p role="alert" className="py-2 text-label text-fault">{ipcError.message}</p>}
+            {ipcError
+              ? <Button type="button" size="sm" onClick={() => { setIpcError(null); setLoadAttempt(loadAttempt + 1) }}>Retry load</Button>
+              : <p role="status" className="py-2 text-fg-muted">Loading saved tuning…</p>}
+          </>
+        )}
+      </Section>
+      {saved !== null && (
+        <div className="sticky top-12 z-[5] border-y border-line bg-bg py-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="primary" size="sm" disabled={pending !== null || !dirty || !validation.ok} onClick={() => void write('save')}>Save</Button>
             <Dialog>
               <DialogTrigger asChild>
@@ -107,8 +114,9 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecon
               {pending === 'save' ? 'Saving…' : pending === 'reset' ? 'Resetting…' : dirty ? 'Unsaved changes' : 'All changes saved'}
             </span>
           </div>
-        )}
-      </Section>
+          {ipcError && <p role="alert" className="pt-1.5 text-label text-fault">{ipcError.message}</p>}
+        </div>
+      )}
       {CONTROLLER_PARAM_GROUPS.map((group) => {
         const params = CONTROLLER_PARAMS.filter((param) => param.group === group.id)
         const groupHasErrors = params.some(({ name }) => errors.some((error) => error.name === name || error.related?.includes(name)))
@@ -120,29 +128,68 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecon
                 : <span className="text-fg-muted">{params.length} {params.length === 1 ? 'parameter' : 'parameters'}</span>
             }>
             <div className="border-t border-line">
+              <div className="hidden border-b border-line py-1.5 text-caption font-medium text-fg-subtle @min-[560px]:grid @min-[560px]:grid-cols-[minmax(0,1fr)_7rem_4.75rem_3.5rem_6rem_3.5rem] @min-[560px]:items-baseline @min-[560px]:gap-x-2.5">
+                <span>Parameter</span>
+                <span className="text-right">Value</span>
+                <span className="text-right">PX4 default</span>
+                <span className="pl-2">Unit</span>
+                <span>Range</span>
+                <span aria-hidden="true" />
+              </div>
               {params.map((param) => {
                 const field = `${id}-${param.name}`
                 const messages = [...new Set(errors.filter((error) => error.name === param.name || error.related?.includes(param.name)).map((error) => error.message))]
+                const raw = draft[param.name]
+                const differs = raw !== undefined && readNumber(raw) !== param.default
+                const range = documentedRange(param)
+                const undocumentedRange = param.min === null && param.max === null
                 return (
-                  <div key={param.name} className="border-b border-line/60 py-1.5">
-                    <div className="grid items-center gap-2 @min-[380px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                      <label htmlFor={field} className="num break-all" title={param.description}>{param.name}</label>
-                      <div className="flex items-center gap-2">
-                        <input id={field} className={tuningInputClass} inputMode="decimal" value={draft[param.name] ?? param.default}
-                          disabled={saved === null || pending !== null}
-                          aria-invalid={messages.length > 0} aria-describedby={`${field}-default ${field}-reference${messages.length ? ` ${field}-error` : ''}`}
-                          onChange={(event) => change(param.name, event.target.value)} />
-                        <span id={`${field}-default`} className="shrink-0 text-caption text-fg-muted">PX4 default <span className="num text-fg">{param.default}</span></span>
-                        <Button type="button" size="sm" variant="ghost" aria-label={`Reset ${param.name}`}
-                          disabled={saved === null || pending !== null || !(param.name in draft)}
-                          onClick={() => change(param.name, null)}>Reset</Button>
-                      </div>
+                  <div key={param.name} title={param.source.locator}
+                    className="relative grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 border-b border-line/60 py-1.5 @min-[560px]:grid-cols-[minmax(0,1fr)_7rem_4.75rem_3.5rem_6rem_3.5rem] @min-[560px]:gap-x-2.5">
+                    <label htmlFor={field} className="num min-w-0 break-all text-fg" title={param.description}>{param.name}</label>
+                    <Input id={field} size="sm" className="num w-28 scroll-mt-32 text-right @min-[560px]:w-full" inputMode="decimal"
+                      value={draft[param.name] ?? param.default}
+                      disabled={saved === null || pending !== null}
+                      aria-invalid={messages.length > 0}
+                      aria-describedby={`${field}-default ${field}-unit ${field}-range${messages.length ? ` ${field}-error` : ''}`}
+                      onChange={(event) => change(param.name, event.target.value)} />
+                    <Button type="button" size="sm" variant="ghost" aria-label={`Reset ${param.name}`}
+                      className="justify-self-end @min-[560px]:order-6"
+                      disabled={saved === null || pending !== null || !(param.name in draft)}
+                      onClick={() => change(param.name, null)}>Reset</Button>
+                    <div className="col-span-full flex flex-wrap items-baseline gap-x-3 gap-y-0.5 @min-[560px]:contents">
+                      <span id={`${field}-default`} className={cn('num relative text-caption @min-[560px]:order-3 @min-[560px]:text-right', differs ? 'font-medium text-fg' : 'text-fg-subtle')}>
+                        <span className="font-sans text-fg-muted @min-[560px]:sr-only">PX4 default </span>
+                        {param.default}
+                      </span>
+                      <span id={`${field}-unit`} className="relative text-caption text-fg-muted @min-[560px]:order-4 @min-[560px]:pl-2">
+                        {param.unit === null ? (
+                          <>
+                            <span aria-hidden="true" className="text-fg-subtle"><span className="@min-[560px]:hidden">Unit </span>—</span>
+                            <span className="sr-only">Unit not documented</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="@min-[560px]:sr-only">Unit </span>
+                            <span className="num text-caption">{param.unit}</span>
+                          </>
+                        )}
+                      </span>
+                      <span id={`${field}-range`} className="relative text-caption text-fg-muted @min-[560px]:order-5">
+                        {undocumentedRange ? (
+                          <>
+                            <span aria-hidden="true" className="text-fg-subtle"><span className="@min-[560px]:hidden">Range </span>—</span>
+                            <span className="sr-only">Range {range}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="@min-[560px]:sr-only">Range </span>
+                            <span className="num text-caption">{range}</span>
+                          </>
+                        )}
+                      </span>
                     </div>
-                    <p id={`${field}-reference`} className="mt-1 flex flex-wrap gap-x-3 text-caption text-fg-muted" title={param.source.locator}>
-                      <span>{param.unit === null ? 'Unit not documented' : <>Unit <span className="num">{param.unit}</span></>}</span>
-                      <span>Range <span className="num">{documentedRange(param)}</span></span>
-                    </p>
-                    {messages.length > 0 && <p id={`${field}-error`} className="mt-1 text-caption text-fault">{messages.join('. ')}</p>}
+                    {messages.length > 0 && <p id={`${field}-error`} className="col-span-full text-caption text-fault @min-[560px]:order-last">{messages.join('. ')}</p>}
                   </div>
                 )
               })}
@@ -150,13 +197,16 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecon
           </Section>
         )
       })}
+      <p className="text-caption text-fg-subtle">— indicates an undocumented unit or range.</p>
     </div>
   )
   if (!renderStepTest) return editor
   return (
     <div className="grid items-start gap-6 @min-[900px]:grid-cols-2">
       {editor}
-      {renderStepTest({ saved, dirty, pending: pending !== null })}
+      <div className="relative -mx-2 self-start px-2 @min-[900px]:[@media(min-height:640px)]:sticky @min-[900px]:[@media(min-height:640px)]:top-14 @min-[900px]:[@media(min-height:640px)]:max-h-[calc(100dvh-6rem)] @min-[900px]:[@media(min-height:640px)]:overflow-y-auto">
+        {renderStepTest({ saved, dirty, pending: pending !== null })}
+      </div>
     </div>
   )
 }

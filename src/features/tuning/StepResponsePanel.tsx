@@ -1,9 +1,10 @@
 import { useId, useState } from 'react'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
+import { Input } from '@/components/ui/field'
 import { RECOMMENDED_STEP_METRICS_OPTIONS, stepMetrics, type ResponseStep, type StepMetricsOptions, type StepMetricsResult, type StepSample } from '@/domain/step-response'
 import { responsePlot } from './response-plot'
 import { ExactSignalsNotice } from './tuning-notice'
-import { readNumber, tuningInputClass } from './tuning-values'
+import { readNumber } from './tuning-values'
 
 export interface StepResponsePanelProps {
   samples: readonly StepSample[]
@@ -113,7 +114,7 @@ export function StepResponsePanel({ samples, gyroSamples, sensorsOn, step, gains
           {thresholdKeys.map((key) => (
             <label key={key} className="text-label text-fg-muted">
               {thresholdLabels[key]}
-              <input className={tuningInputClass} inputMode="decimal" value={edits[key] ?? options[key]}
+              <Input size="sm" className="num scroll-mt-20 text-right" inputMode="decimal" value={edits[key] ?? options[key]}
                 aria-invalid={invalidThresholds} aria-describedby={invalidThresholds ? thresholdErrorId : undefined}
                 onChange={(event) => setEdits((previous) => ({ ...previous, [key]: event.target.value }))} />
             </label>

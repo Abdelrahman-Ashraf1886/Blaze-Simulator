@@ -63,7 +63,7 @@ it('server-renders the parameter references and the prop-driven flight notice', 
     expect(html).toContain('Saved gains do not affect flights yet.')
     expect(html).toContain('Loading saved tuning')
     expect(html).toContain(`aria-label="Reset ${tilt.name}"`)
-    expect(html).toContain(`PX4 default <span class="num text-fg">${tilt.default}</span>`)
+    expect(html).toContain(`>PX4 default </span>${tilt.default}</span>`)
     expect(html).toContain(documentedRange(tilt))
     expect(render(true)).not.toContain('Saved gains do not affect flights yet.')
   } finally {

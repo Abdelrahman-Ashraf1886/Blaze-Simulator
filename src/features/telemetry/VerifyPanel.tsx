@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DesktopApi, RecordingVerifyProgress, RecordingVerifyResult } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 function resultLabel(result: RecordingVerifyResult): string {
   switch (result.status) {
@@ -47,12 +48,14 @@ export function VerifyPanel({ id, api }: { id: string; api: NonNullable<DesktopA
     setResult(outcome)
   }
 
+  const tone = result?.status === 'same' ? 'text-ok' : result?.status === 'different' ? 'text-fault' : result?.status === 'cannot-verify' ? 'text-warn' : 'text-fg-muted'
+
   return <div className="flex flex-wrap items-center gap-2">
-    <Button size="sm" disabled={running} onClick={() => void verify()}>Verify</Button>
-    {running && <Button size="sm" onClick={() => {
+    <Button size="sm" className="scroll-mt-16" disabled={running} onClick={() => void verify()}>Verify</Button>
+    {running && <Button size="sm" className="scroll-mt-16" onClick={() => {
       if (request.current) void api.cancelVerify(request.current).catch(() => {})
     }}>Cancel verification</Button>}
-    <div role="status" aria-label="Verification result">
+    <div role="status" aria-label="Verification result" className={cn('text-label', running ? 'text-fg-muted' : tone)}>
       {running ? progress ? `Verifying step ${progress.step} / ${progress.totalSteps}` : 'Starting verification…'
         : result && resultLabel(result)}
     </div>

@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import type { DesktopApi, RecordingRun, RecordingSummary } from '../../../electron/ipc/contract'
 import { PageHeader } from '@/components/page-header'
+import { Table, Td, Th } from '@/components/table'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
+import { cn, formatBytes, formatTimestamp } from '@/lib/utils'
 import { RunGraphs } from './RunGraphs'
 
 function title(run: RecordingRun) {
@@ -19,8 +21,8 @@ function status(run: RecordingRun) {
   ].filter(Boolean).join(' · ')
 }
 
-function bytes(value: number | null): string {
-  return value === null ? '—' : `${value.toLocaleString()} B`
+function exactBytes(value: number | null | undefined): string | undefined {
+  return value == null ? undefined : `${value.toLocaleString()} B`
 }
 
 interface RunList {
@@ -66,12 +68,12 @@ function CsvExport({ id, api }: { id: string; api: NonNullable<DesktopApi['recor
 
   return (
     <div role="group" aria-label="CSV export" className="flex flex-wrap items-center gap-3">
-      <Button size="sm" disabled={saving} onClick={() => void save()}>{saving ? 'Saving CSV…' : 'Export CSV'}</Button>
-      <Checkbox checked={enumNames}
-        onChange={(event) => setEnumNames(event.target.checked)}> Mode names instead of codes</Checkbox>
-      <Checkbox checked={comments}
-        onChange={(event) => setComments(event.target.checked)}> Run details as comment lines</Checkbox>
-      {outcome && <span role={outcome.failed ? 'alert' : 'status'} className={outcome.failed ? 'text-fault' : undefined}>{outcome.text}</span>}
+      <Button size="sm" className="scroll-mt-16" disabled={saving} onClick={() => void save()}>{saving ? 'Saving CSV…' : 'Export CSV'}</Button>
+      <Checkbox className="scroll-mt-16" labelClassName="text-label text-fg-muted" checked={enumNames}
+        onChange={(event) => setEnumNames(event.target.checked)}>Mode names instead of codes</Checkbox>
+      <Checkbox className="scroll-mt-16" labelClassName="text-label text-fg-muted" checked={comments}
+        onChange={(event) => setComments(event.target.checked)}>Run details as comment lines</Checkbox>
+      {outcome && <span role={outcome.failed ? 'alert' : 'status'} className={cn('text-label', outcome.failed ? 'text-fault' : 'text-fg-muted')}>{outcome.text}</span>}
     </div>
   )
 }
@@ -111,38 +113,62 @@ function RunDetail({ run: listed, runs, api, onClose }: { run: RecordingRun; run
   const run = detail?.run ?? listed
   const summary = detail?.summary
   const header = summary?.header
-  const facts = [
-    ['Project', header?.projectName ?? run.projectName],
-    ['Kind', header?.kind ?? run.kind],
-    ['Started', new Date(header?.startedAt ?? run.startedAt).toLocaleString()],
-    ['Duration', `${summary?.end?.elapsedS ?? run.durationS} s`],
-    ['Size', bytes(summary?.bytes ?? run.bytes)],
-    ['Status', status({ ...run, incomplete: summary?.incomplete || run.incomplete })],
-    ['Samples', summary?.sampleCount ?? run.sampleCount],
-    ['Engine', header?.engineVersion ?? run.engineVersion],
-    ['App', header?.appVersion],
-    ['Protocol', header?.protocolVersion],
-    ['Sample period', header ? `${header.samplePeriodSteps} steps × ${header.stepLengthS} s` : undefined],
-    ['Run ended', summary?.end?.reason ?? run.endReason],
-    ['State hash', summary?.end?.finalStateHash ?? run.stateHash],
-  ] as const
+  const sizeBytes = summary?.bytes ?? run.bytes
+  const failedStatus = run.status === 'failed' && !run.open
+  const visibleFacts: readonly { label: string; value: string | number | null | undefined; mono?: boolean; title?: string; tone?: string }[] = [
+    { label: 'Project', value: header?.projectName ?? run.projectName },
+    { label: 'Kind', value: header?.kind ?? run.kind },
+    { label: 'Started', value: formatTimestamp(header?.startedAt ?? run.startedAt, { seconds: true }), mono: true },
+    { label: 'Duration', value: `${summary?.end?.elapsedS ?? run.durationS} s`, mono: true },
+    { label: 'Samples', value: summary?.sampleCount ?? run.sampleCount, mono: true },
+    { label: 'Size', value: formatBytes(sizeBytes), mono: true, title: exactBytes(sizeBytes) },
+    { label: 'Status', value: status({ ...run, incomplete: summary?.incomplete || run.incomplete }), tone: failedStatus ? 'text-fault' : undefined },
+    { label: 'Run ended', value: summary?.end?.reason ?? run.endReason },
+  ]
+  const recordingDetails: readonly { label: string; value: string | number | null | undefined; mono?: boolean }[] = [
+    { label: 'Engine', value: header?.engineVersion ?? run.engineVersion, mono: true },
+    { label: 'App', value: header?.appVersion, mono: true },
+    { label: 'Protocol', value: header?.protocolVersion, mono: true },
+    { label: 'Sample period', value: header ? `${header.samplePeriodSteps} steps × ${header.stepLengthS} s` : undefined, mono: true },
+    { label: 'State hash', value: summary?.end?.finalStateHash ?? run.stateHash, mono: true },
+    { label: 'Exact size', value: exactBytes(sizeBytes), mono: true },
+  ]
 
   return (
-    <section aria-label="Selected run" className="grid min-w-0 gap-3 border-t border-line pt-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 ref={heading} tabIndex={-1} className="min-w-0 break-words text-page font-semibold">{header?.title ?? title(run)}</h2>
-        <div className="flex flex-wrap items-center gap-3">
-          {summary && header && <Link className="text-accent" to={`/telemetry/report/${run.id}`}>Report</Link>}
-          <Button size="sm" onClick={onClose}>Back to runs</Button>
-        </div>
+    <section aria-label="Selected run" className="grid min-w-0 gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button size="sm" className="scroll-mt-16" onClick={onClose}>Back to runs</Button>
+        <h2 ref={heading} tabIndex={-1} className="min-w-0 scroll-mt-16 break-words text-page font-semibold">{header?.title ?? title(run)}</h2>
       </div>
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2">
-        {facts.map(([label, value]) => value != null && (
+      {summary && header && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {api.recording && <CsvExport id={run.id} api={api.recording} />}
+          <Button size="sm" asChild className="ml-auto scroll-mt-16">
+            <Link to={`/telemetry/report/${run.id}`}>Report</Link>
+          </Button>
+        </div>
+      )}
+      <dl className="flex flex-wrap gap-x-6 gap-y-2">
+        {visibleFacts.map(({ label, value, mono, title: factTitle, tone }) => value != null && (
           <div key={label} className="min-w-0">
-            <dt className="text-fg-muted">{label}</dt><dd className="num break-words">{value}</dd>
+            <dt className="text-caption text-fg-muted">{label}</dt>
+            <dd className={cn('min-w-0 break-words', mono ? 'num text-fg' : 'text-body text-fg', tone)} title={factTitle}>{value}</dd>
           </div>
         ))}
       </dl>
+      {recordingDetails.some(({ value }) => value != null) && (
+        <details className="text-label">
+          <summary className="w-fit cursor-pointer scroll-mt-16 text-label font-medium text-fg-muted hover:text-fg">Recording details</summary>
+          <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+            {recordingDetails.map(({ label, value, mono }) => value != null && (
+              <div key={label} className="min-w-0">
+                <dt className="text-caption text-fg-muted">{label}</dt>
+                <dd className={cn('min-w-0 break-all text-fg', mono ? 'num' : 'text-label')}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
       {!detail && <p role="status">Loading recording…</p>}
       {run.fileMissing && <p role="status" className="text-warn">The recording file is missing.</p>}
       {!run.fileName && <p className="text-fg-muted">No recording file was saved for this run.</p>}
@@ -151,7 +177,6 @@ function RunDetail({ run: listed, runs, api, onClose }: { run: RecordingRun; run
       {summary?.integrityError && <p role="alert" className="text-warn">{summary.integrityError}</p>}
       {summary?.end?.engineError && <p role="alert" className="text-fault">{summary.end.engineError}</p>}
       {detail?.error && <p role="alert" className="text-fault">{detail.error}</p>}
-      {summary && header && api.recording && <CsvExport id={run.id} api={api.recording} />}
       {summary && header && api.recording && <RunGraphs id={run.id} api={api.recording} summary={summary} runs={runs} />}
     </section>
   )
@@ -211,10 +236,14 @@ export default function TelemetryPage() {
   return (
     <>
       <PageHeader title="Telemetry" count={list?.runs.length} actions={
-        <Button size="sm" onClick={() => setRevision((value) => value + 1)}>Refresh runs</Button>
+        <>
+          <span className="text-label text-fg-muted">
+            Total on disk · <span className="num whitespace-nowrap text-fg" title={exactBytes(list?.total)}>{formatBytes(list?.total)}</span>
+          </span>
+          <Button size="sm" onClick={() => setRevision((value) => value + 1)}>Refresh runs</Button>
+        </>
       } />
-      <div className="mx-auto grid max-w-[1600px] gap-4 px-6 py-4">
-        <p className="text-fg-muted">Total on disk · <span className="num text-fg">{bytes(list?.total ?? null)}</span></p>
+      <div className="mx-auto grid w-full max-w-[1600px] gap-4 px-6 pb-10 pt-5">
         {!list && <p role="status">Loading runs…</p>}
         {list?.errors.map((error, i) => <p key={i} role="alert" className="text-fault">{error}</p>)}
         {list?.runs.length === 0 && list.errors.length === 0 && <p className="text-fg-muted">No runs yet.</p>}
@@ -222,39 +251,43 @@ export default function TelemetryPage() {
           returnFocus.current = opened.id
           setOpenedId(undefined)
         }} /> : !!list?.runs.length && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
+          <div className="relative overflow-x-auto px-3">
+            <Table>
               <caption className="sr-only">Runs across all projects</caption>
-              <thead className="border-b border-line text-fg-muted"><tr>
-                {['Run', 'Project', 'Kind', 'Started', 'Duration', 'Size', 'Status'].map((label) => (
-                  <th key={label} scope="col" className="px-2 py-1 font-medium">{label}</th>
-                ))}
-                <th scope="col"><span className="sr-only">Actions</span></th>
+              <thead><tr>
+                <Th scope="col">Run</Th>
+                <Th scope="col">Project</Th>
+                <Th scope="col">Kind</Th>
+                <Th scope="col">Started</Th>
+                <Th scope="col" className="text-right">Duration</Th>
+                <Th scope="col" className="text-right">Size</Th>
+                <Th scope="col">Status</Th>
+                <Th scope="col"><span className="sr-only">Actions</span></Th>
               </tr></thead>
               <tbody>{list.runs.map((run) => (
-                <tr key={run.id} className="border-b border-line">
-                  <th scope="row" className="px-2 py-1 font-medium">
-                    <button type="button" className="text-left text-accent hover:underline"
+                <tr key={run.id}>
+                  <th scope="row" className="h-9 whitespace-nowrap px-3 text-left font-medium">
+                    <Button type="button" variant="link" className="scroll-mt-16 text-left"
                       ref={(node) => {
                         if (node && returnFocus.current === run.id) {
                           returnFocus.current = undefined
                           node.focus()
                         }
-                      }} onClick={() => setOpenedId(run.id)}>{title(run)}</button>
+                      }} onClick={() => setOpenedId(run.id)}>{title(run)}</Button>
                   </th>
-                  <td className="px-2">{run.projectName}</td>
-                  <td className="px-2">{run.kind ?? '—'}</td>
-                  <td className="num px-2">{new Date(run.startedAt).toLocaleString()}</td>
-                  <td className="num whitespace-nowrap px-2">{run.durationS} s</td>
-                  <td className="num whitespace-nowrap px-2">{bytes(run.bytes)}</td>
-                  <td className={`px-2 capitalize ${run.status === 'failed' && !run.open ? 'text-fault' : ''}`}>{status(run)}</td>
-                  <td className="px-2 py-1">
-                    <Button size="sm" variant="ghost" disabled={run.open}
+                  <Td className="text-fg-muted">{run.projectName}</Td>
+                  <Td className="text-fg-muted">{run.kind ?? '—'}</Td>
+                  <Td className="num text-fg-muted">{formatTimestamp(run.startedAt, { seconds: true })}</Td>
+                  <Td className="num text-right">{run.durationS} s</Td>
+                  <Td className="num text-right text-fg-muted" title={exactBytes(run.bytes)}>{formatBytes(run.bytes)}</Td>
+                  <Td className={cn('capitalize', run.status === 'failed' && !run.open ? 'text-fault' : 'text-fg-muted')}>{status(run)}</Td>
+                  <Td className="text-right">
+                    <Button size="sm" variant="ghost" className="scroll-mt-16" disabled={run.open}
                       aria-label={`Delete ${title(run)}`} onClick={() => { setDeleteError(undefined); setDeleting(run) }}>Delete</Button>
-                  </td>
+                  </Td>
                 </tr>
               ))}</tbody>
-            </table>
+            </Table>
           </div>
         )}
       </div>

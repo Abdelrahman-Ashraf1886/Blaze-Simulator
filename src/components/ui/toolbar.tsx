@@ -5,16 +5,16 @@ import { cn } from '@/lib/utils'
 const toolButton = cva(
   'inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-fg-muted hover:bg-hover hover:text-fg disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-4',
 )
-const segmented = cva('flex rounded-[var(--radius-sm)] border border-line-strong p-px')
+const segmented = cva('flex rounded-sm bg-well p-0.5')
 const segmentButton = cva('h-6 rounded-[2px] px-2 text-label font-medium', {
   variants: {
     pressed: {
-      true: 'bg-hover text-accent',
+      true: 'bg-selected text-accent',
       false: 'text-fg-muted hover:text-fg',
     },
   },
 })
-const toolbarGroup = cva('flex shrink-0 items-center gap-1.5 border-l border-line pl-2 first:border-l-0 first:pl-0')
+const toolbarGroup = cva('flex shrink-0 items-center gap-1.5 border-l border-line-strong pl-2 first:border-l-0 first:pl-0')
 
 export function ToolButton({
   label,
@@ -39,7 +39,7 @@ export function ToolButton({
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
-      className={cn(toolButton(), className, pressed && 'bg-hover text-accent hover:text-accent')}
+      className={cn(toolButton(), className, pressed && 'bg-selected text-accent hover:bg-selected hover:text-accent')}
     >
       {children}
     </button>

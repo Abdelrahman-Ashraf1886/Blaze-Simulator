@@ -1,13 +1,14 @@
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
-export function Input({ className, ...props }: ComponentProps<'input'>) {
+export const fieldClass = 'h-7 min-w-0 rounded-sm border border-field-line bg-well px-2 text-label text-fg placeholder:text-fg-subtle enabled:hover:border-fg-subtle focus:border-accent focus:outline-none aria-invalid:border-fault disabled:opacity-40'
+
+type InputProps = Omit<ComponentProps<'input'>, 'size'> & { size?: 'sm' | 'md' }
+
+export function Input({ className, size = 'md', ...props }: InputProps) {
   return (
     <input
-      className={cn(
-        'h-8 w-full min-w-0 rounded-[var(--radius-sm)] border border-field-line bg-chrome px-2.5 text-body text-fg placeholder:text-fg-subtle hover:border-fg-subtle focus:border-accent focus:outline-none aria-invalid:border-fault',
-        className,
-      )}
+      className={cn(fieldClass, 'w-full', size === 'md' && 'h-8 px-2.5 text-body', className)}
       {...props}
     />
   )

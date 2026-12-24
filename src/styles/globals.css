@@ -25,28 +25,31 @@
   --text-label: 12.5px;
   --text-body: 13px;
   --text-title: 14px;
-  --text-page: 15px;
+  --text-page: 18px;
 
-  --color-chrome: oklch(0.165 0.004 255);
-  --color-bg: oklch(0.19 0.004 255);
-  --color-raised: oklch(0.225 0.005 255);
-  --color-hover: oklch(0.245 0.005 255);
-  --color-line: oklch(0.29 0.006 255);
-  --color-line-strong: oklch(0.37 0.008 255);
-  --color-field-line: oklch(0.54 0.008 255); /* field edges: 3:1 or more on every surface */
-  --color-fg: oklch(0.94 0.003 255);
-  --color-fg-muted: oklch(0.74 0.006 255);
-  --color-fg-subtle: oklch(0.65 0.008 255);
+  --color-chrome: oklch(0.160 0.005 255);
+  --color-well: oklch(0.170 0.005 255);
+  --color-bg: oklch(0.190 0.005 255);
+  --color-panel: oklch(0.222 0.006 255);
+  --color-raised: oklch(0.262 0.007 255);
+  --color-hover: oklch(0.285 0.008 255);
+  --color-selected: oklch(0.300 0.025 215);
+  --color-line: oklch(0.275 0.006 255);
+  --color-line-strong: oklch(0.360 0.008 255);
+  --color-field-line: oklch(0.570 0.009 255); /* field edges: 3:1 or more on every surface */
+  --color-fg: oklch(0.950 0.003 255);
+  --color-fg-muted: oklch(0.770 0.007 255);
+  --color-fg-subtle: oklch(0.680 0.009 255);
 
   --color-accent: oklch(0.82 0.11 205);
   --color-accent-fg: oklch(0.2 0.03 215);
   --color-setpoint: oklch(from magenta 0.82 0.15 h);
 
-  --color-ok: oklch(0.76 0.15 150);
-  --color-warn: oklch(0.82 0.15 78);
-  --color-fault: oklch(0.67 0.2 27);
+  --color-ok: oklch(0.770 0.140 150);
+  --color-warn: oklch(0.830 0.140 80);
+  --color-fault: oklch(0.710 0.180 25);
 
-  --radius-sm: 3px;
+  --radius-sm: 4px;
   --radius-md: 6px;
 
   --animate-fade-in: fade-in 120ms ease-out;
@@ -100,6 +103,19 @@
     scrollbar-width: thin;
     scrollbar-color: var(--color-line-strong) transparent;
   }
+}
+
+/* Outside the cascade layers so the shell's flex utilities cannot override it. */
+:root[data-flight-fullscreen] :is(#sidebar, footer[data-testid="status-bar"]) {
+  display: none;
+}
+
+@utility select-chevron {
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50% 65%, transparent 65%),
+    linear-gradient(-45deg, transparent 50%, currentColor 50% 65%, transparent 65%);
+  background-position: right 13px center, right 8px center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
 }
 
 /* Measured values: monospaced, tabular figures. */

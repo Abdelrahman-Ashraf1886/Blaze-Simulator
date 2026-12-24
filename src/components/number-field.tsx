@@ -1,5 +1,15 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+
+/** Group the axes under one label with the unit, keeping errors below all three inputs. */
+export function CompactFieldRow({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <fieldset className="@container min-w-0 py-1">
+      <legend className="text-label text-fg-muted">{label}</legend>
+      <div className="grid grid-cols-1 gap-1 @min-[200px]:grid-cols-3">{children}</div>
+    </fieldset>
+  )
+}
 
 /**
  * Labelled numeric input that commits on Enter or blur and reverts on Escape.
@@ -15,6 +25,8 @@ export function NumberField<T>({
   onCommit,
   placeholder,
   width = 92,
+  compact = false,
+  prefix,
 }: {
   id: string
   label: string
@@ -25,6 +37,8 @@ export function NumberField<T>({
   onCommit: (value: T) => void
   placeholder?: string
   width?: number
+  compact?: boolean
+  prefix?: string
 }) {
   const [text, setText] = useState(initial)
   const [error, setError] = useState<string | null>(null)
@@ -38,16 +52,22 @@ export function NumberField<T>({
   }
 
   return (
-    <div className="border-b border-line/60 py-1.5">
-      <div className="flex items-center justify-between gap-3">
-        <label htmlFor={id} className="min-w-0 truncate text-label text-fg-muted">
-          {label}
+    <div className={compact ? 'contents' : 'py-1'}>
+      <div className={cn('flex min-w-0 items-center justify-between', compact ? 'gap-1' : 'gap-3')}>
+        <label htmlFor={id} className="relative min-w-0 truncate text-label text-fg-muted">
+          {compact && prefix ? (
+            <>
+              <span aria-hidden="true">{prefix}</span>
+              <span className="sr-only">{label}</span>
+            </>
+          ) : label}
         </label>
         <div
-          style={{ width }}
+          style={compact ? undefined : { width }}
           className={cn(
-            'flex h-7 shrink-0 items-center rounded-[var(--radius-sm)] border bg-chrome focus-within:border-accent',
-            unit ? 'pr-2' : '',
+            'flex h-7 items-center rounded-sm border bg-well focus-within:border-accent',
+            compact ? 'min-w-0 flex-1' : 'shrink-0',
+            unit && 'pr-2',
             error ? 'border-fault' : 'border-field-line hover:border-fg-subtle',
           )}
         >
@@ -60,6 +80,7 @@ export function NumberField<T>({
             value={text}
             placeholder={placeholder}
             aria-invalid={!!error}
+            aria-describedby={error ? `${id}-error` : undefined}
             onChange={(e) => setText(e.target.value)}
             onBlur={commit}
             onKeyDown={(e) => {
@@ -69,13 +90,13 @@ export function NumberField<T>({
                 setError(null)
               }
             }}
-            className="num h-full w-full min-w-0 bg-transparent px-2 text-right text-fg outline-none placeholder:text-fg-subtle"
+            className={cn('num h-full w-full min-w-0 bg-transparent text-right text-fg outline-none placeholder:text-fg-subtle', compact ? 'px-1' : 'px-2')}
           />
           {unit && <span className="num text-fg-subtle">{unit}</span>}
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-1 text-right text-caption text-fault">
+        <p id={`${id}-error`} role="alert" className={cn('text-caption text-fault', compact ? 'col-span-full @min-[200px]:order-last' : 'mt-1 text-right')}>
           {error}
         </p>
       )}

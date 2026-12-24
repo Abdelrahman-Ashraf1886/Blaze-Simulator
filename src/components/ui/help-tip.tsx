@@ -8,7 +8,7 @@ const trigger = cva(
   'inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-fg-muted hover:bg-hover hover:text-fg',
 )
 export const helpTipContent = cva(
-  'z-50 max-w-[320px] w-[min(320px,var(--radix-popover-content-available-width))] rounded-sm border border-line bg-raised p-2.5 text-label text-fg-muted motion-safe:animate-pop-in',
+  'z-50 max-w-[320px] w-[min(320px,var(--radix-popover-content-available-width))] rounded-sm border border-line-strong bg-raised p-2.5 text-label text-fg-muted motion-safe:animate-pop-in',
 )
 
 export function HelpTip({ topic, children, className }: { topic: string; children: ReactNode; className?: string }) {

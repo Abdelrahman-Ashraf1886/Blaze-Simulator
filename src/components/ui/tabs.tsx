@@ -3,9 +3,9 @@ import { cva } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
-const list = cva('flex items-center gap-3 border-b border-line')
+const list = cva('flex items-center gap-1 border-b border-line pb-1')
 const trigger = cva(
-  '-mb-px h-8 shrink-0 whitespace-nowrap border-b border-transparent px-1 text-label font-medium text-fg-muted enabled:hover:text-fg data-[state=active]:border-accent data-[state=active]:text-accent disabled:opacity-40',
+  'h-8 shrink-0 whitespace-nowrap rounded-sm px-2.5 text-label font-medium text-fg-muted enabled:data-[state=inactive]:hover:text-fg data-[state=active]:bg-selected data-[state=active]:text-accent disabled:opacity-40',
 )
 const content = cva('min-w-0')
 

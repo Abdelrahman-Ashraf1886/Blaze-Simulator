@@ -5,14 +5,17 @@ import { useState, type ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 import { helpTipContent } from './help-tip'
 
+export const proseLink = 'text-accent underline underline-offset-2'
+
 const buttonVariants = cva(
   'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--radius-sm)] font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         primary: 'bg-accent text-accent-fg hover:bg-accent/85',
-        secondary: 'border border-line-strong text-fg hover:bg-hover',
+        secondary: 'bg-raised text-fg hover:bg-hover in-[[data-radix-popper-content-wrapper]]:bg-hover in-[[data-radix-popper-content-wrapper]]:hover:bg-line-strong',
         ghost: 'text-fg-muted hover:bg-hover hover:text-fg',
+        link: 'text-accent underline-offset-2 hover:underline focus:underline',
         danger: 'border border-fault/60 bg-fault/10 text-fault hover:bg-fault/20',
       },
       size: {
@@ -35,7 +38,11 @@ export function Button({
   onClick,
   ...props
 }: ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean; disabledReason?: string | null }) {
-  const classes = cn(buttonVariants({ variant, size }), className)
+  const classes = cn(
+    buttonVariants({ variant, size: variant === 'link' ? null : size }),
+    className,
+    'aria-pressed:bg-selected aria-pressed:text-accent aria-pressed:hover:bg-selected aria-pressed:hover:text-accent',
+  )
   const [open, setOpen] = useState(false)
   const unavailable = !asChild && disabledReason != null
   if (!unavailable && open) setOpen(false)

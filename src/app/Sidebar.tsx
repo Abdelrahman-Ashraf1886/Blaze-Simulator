@@ -106,7 +106,7 @@ function NavEntry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const isActive = isActivePath(item.path, pathname)
   const Icon = item.icon
   const base = cn(
-    'relative flex h-8 items-center gap-2.5 rounded-[var(--radius-sm)] text-body',
+    'flex h-8 items-center gap-2.5 rounded-[var(--radius-sm)] text-body',
     collapsed ? 'justify-center' : 'px-2.5',
   )
 
@@ -144,12 +144,10 @@ function NavEntry({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
       title={collapsed ? item.label : undefined}
       className={cn(
         base,
-        isActive
-          ? 'bg-hover text-fg before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-accent'
-          : 'text-fg-muted hover:bg-hover/70 hover:text-fg',
+        isActive ? 'bg-selected text-fg' : 'text-fg-muted hover:bg-hover/70 hover:text-fg',
       )}
     >
-      <Icon className="size-4 shrink-0" strokeWidth={1.75} />
+      <Icon className={cn('size-4 shrink-0', isActive && 'text-accent')} strokeWidth={1.75} />
       {!collapsed && <span className="truncate">{item.label}</span>}
     </Link>
   )

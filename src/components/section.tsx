@@ -52,21 +52,21 @@ export function Section({
 
   return (
     <section data-testid={testId} className={cn('@container min-w-0', className)}>
-      <header className="flex h-8 items-center justify-between gap-3">
-        <h2 className={cn('flex items-baseline gap-2 text-body font-semibold', collapsible && 'min-w-0 flex-1')}>
+      <header className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h2 className={cn('flex min-w-0 items-baseline gap-2 text-title font-semibold [overflow-wrap:anywhere]', collapsible && 'flex-auto')}>
           {collapsible ? (
             <button
               type="button"
               aria-expanded={open}
               onClick={toggle}
-              className="flex h-8 w-full min-w-0 items-center gap-2 rounded-sm text-left hover:text-accent"
+              className="flex min-h-8 w-full min-w-0 items-center gap-2 rounded-sm text-left hover:text-accent"
             >
               <Chevron className="size-3.5 shrink-0 text-fg-muted" aria-hidden="true" />
               <span className="flex min-w-0 items-baseline gap-2">{heading}</span>
             </button>
           ) : heading}
         </h2>
-        {collapsible && !open && summary != null && <span className="truncate text-label">{summary}</span>}
+        {collapsible && !open && summary != null && <span className="min-w-0 text-label [overflow-wrap:anywhere]">{summary}</span>}
         {actions}
       </header>
       {(!collapsible || open) && children}
@@ -74,13 +74,21 @@ export function Section({
   )
 }
 
-/** Bleeds like <Table> so hairlines line up whether a section has rows or not. */
+export function SubHeading({ id, title, className, children }: {
+  id?: string
+  title?: string
+  className?: string
+  children: ReactNode
+}) {
+  return <h3 id={id} title={title} className={cn('mt-4 mb-1 text-label font-medium text-fg-muted', className)}>{children}</h3>
+}
+
 export function EmptyState({ children }: { children: ReactNode }) {
-  return <p className="-mx-3 border-t border-line px-3 py-4 text-label text-fg-subtle">{children}</p>
+  return <p className="py-3 text-label text-fg-subtle">{children}</p>
 }
 
 export function Readouts({ children }: { children: ReactNode }) {
-  return <dl className="border-t border-line">{children}</dl>
+  return <dl>{children}</dl>
 }
 
 /**
@@ -93,17 +101,19 @@ export function Readout({
   unit,
   title,
   mono = true,
+  stacked = false,
 }: {
   label: string
   value: ReactNode
   unit?: string
   title?: string
   mono?: boolean
+  stacked?: boolean
 }) {
   return (
-    <div className="flex min-w-0 items-baseline justify-between gap-4 border-b border-line/60 py-1.5">
+    <div className={cn('min-w-0 py-1', !stacked && 'flex items-baseline justify-between gap-3')}>
       <dt className="shrink-0 text-label text-fg-muted">{label}</dt>
-      <dd className={cn('min-w-0 truncate text-right text-fg', mono ? 'num' : 'text-label')} title={title}>
+      <dd className={cn('min-w-0 text-fg', stacked ? '[overflow-wrap:anywhere]' : 'truncate text-right', mono ? 'num' : 'text-label')} title={title}>
         {value}
         {unit && <span className="ml-1 text-fg-subtle">{unit}</span>}
       </dd>

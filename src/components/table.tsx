@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 export function Table({ className, ...props }: ComponentProps<'table'>) {
   return (
     <div className="-mx-3">
-      <table className={cn('w-full border-collapse text-body', className)} {...props} />
+      <table className={cn('w-full border-collapse text-body [&>tbody>tr:hover]:bg-hover [&>tbody>tr[data-selected=true]]:bg-selected', className)} {...props} />
     </div>
   )
 }
@@ -17,7 +17,7 @@ export function Th({ className, ...props }: ComponentProps<'th'>) {
   return (
     <th
       className={cn(
-        'h-8 whitespace-nowrap border-y border-line px-3 text-left text-label font-medium text-fg-subtle',
+        'h-8 whitespace-nowrap border-b border-line px-3 text-left text-label font-medium text-fg-subtle',
         className,
       )}
       {...props}
@@ -26,5 +26,5 @@ export function Th({ className, ...props }: ComponentProps<'th'>) {
 }
 
 export function Td({ className, ...props }: ComponentProps<'td'>) {
-  return <td className={cn('h-9 whitespace-nowrap border-b border-line/70 px-3', className)} {...props} />
+  return <td className={cn('h-9 whitespace-nowrap px-3', className)} {...props} />
 }

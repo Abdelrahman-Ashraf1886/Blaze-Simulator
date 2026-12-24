@@ -81,11 +81,11 @@ export interface MaxThrust {
 }
 
 /**
- * Full-throttle steady state of all motors sharing the sagging pack, at the air density of the flight.
+ * Steady state of all motors at one throttle (full by default) sharing the sagging pack, at the air density of the flight.
  * The engine flies each motor's k_T and k_Q scaled by ρ / ρ_ref,i (flight.rs `scale_to_air_density`), with ρ_ref,i
  * the air density that motor's data was taken at (in the propulsion definition): so does this. Pure.
  */
-export function maxThrust(propulsion: PropulsionDefinition, airKgM3: number, massKg: number): MaxThrust {
+export function maxThrust(propulsion: PropulsionDefinition, airKgM3: number, massKg: number, throttle = 1): MaxThrust {
   const { battery, motors } = propulsion
   const models = motors.map((m) => ({
     electrical: { kv: m.kvRadPerSV, kt: 1 / m.kvRadPerSV, resistance: m.resistanceOhm, noLoadCurrent: m.noLoadCurrentA, noLoadCondition: null },
@@ -93,7 +93,7 @@ export function maxThrust(propulsion: PropulsionDefinition, airKgM3: number, mas
     kQ: m.torqueCoefNms2 * (airKgM3 / m.referenceDensityKgM3),
     map: m.throttleMap ? { ...IDEAL_MAP, points: m.throttleMap.map(([throttle, effectiveDuty]) => ({ throttle, effectiveDuty })) } : IDEAL_MAP,
   }))
-  const atVoltage = (voltage: number) => models.map((m) => steadyState(m.electrical, m.kQ, voltage, 1, 0, m.map))
+  const atVoltage = (voltage: number) => models.map((m) => steadyState(m.electrical, m.kQ, voltage, throttle, 0, m.map))
   const boardR = propulsion.boardResistanceOhm ?? 0
   // Solve V_bus + (R_pack + R_board) * sum(I_supply(V_bus)) = V_oc. Independent per-motor
   // sag would underestimate the shared pack's drop, especially on mixed builds.
@@ -107,7 +107,7 @@ export function maxThrust(propulsion: PropulsionDefinition, airKgM3: number, mas
   }
   const busVoltageV = (low + high) / 2
   const states = propulsion.boardPortsOhm
-    ? steadyPorts(models, battery, propulsion.boardPortsOhm, 1)
+    ? steadyPorts(models, battery, propulsion.boardPortsOhm, throttle)
     : atVoltage(busVoltageV)
   if (!states) return { motors: [], packVoltageV: NaN, packCurrentA: NaN, totalThrustN: NaN, thrustToWeight: NaN }
   const packCurrentA = states.reduce((sum, s) => sum + s.supplyCurrent, 0)

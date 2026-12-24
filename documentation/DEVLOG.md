@@ -1,5 +1,17 @@
 # Development log
 
+## 2026-12-24 — Build assistant and MCP server
+
+- **Shared engine** (`src/assistant/`). Turns the workshop checks, thrust model, flight readiness and prices into a report where each problem has a cause and a fix. Part suggestions are tried on a copy of the build with the full checks.
+- **Chat.** Docked panel. The built-in assistant is offline and uses no AI model. A word-based topic guard runs before every answer. An Ollama model on the same PC is optional.
+- **MCP server** (`electron/mcp/`, shipped as `resources/mcp/blaze-mcp.mjs`). Standard input and output, read-only through Node's SQLite, no network. See the [guide](guide/assistant.md).
+
+Checks. 1,465 unit tests and two new app tests passed. The bundled and the packaged server were driven with the official Python MCP client, also while another process was writing to the database. Hover current was compared with the engine: 7.2 A against 7.59 A.
+
+Not checked. A real Ollama model, because the build machine cannot download one: that path was tested with a stand-in server. The MCP server on Windows.
+
+Known before this change: the Flight page scrolls by 228 px in an 880 × 560 window, so `layout.spec.ts` fails.
+
 ## 2026-12-14 — Collisions, propeller strikes and damage
 
 A crash now damages the parts that take the hit. The [design](plans/collision-damage.md) and the [values and sources](validation/damage-sources.md) describe the model, and the [crash guide](guide/crashes.md) explains it for designers.

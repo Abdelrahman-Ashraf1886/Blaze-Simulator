@@ -1,8 +1,9 @@
+import { MessageCircle } from 'lucide-react'
 import { EngineState } from '@/components/engine-state'
 import { useSystem } from '@/stores/system'
 
 /** Window-wide status line: engine health on the left, build facts on the right. */
-export function StatusBar() {
+export function StatusBar({ assistant, onAssistant }: { assistant: boolean; onAssistant: () => void }) {
   const engine = useSystem((s) => s.engine)
   const status = useSystem((s) => s.status)
 
@@ -23,6 +24,9 @@ export function StatusBar() {
         </span>
       )}
       <span className="ml-auto flex shrink-0 items-center gap-4">
+        <button type="button" data-testid="assistant-toggle" aria-pressed={assistant} onClick={onAssistant} className="flex h-6 items-center gap-1.5 px-1 text-fg hover:text-accent">
+          <MessageCircle className="size-3.5" aria-hidden />Assistant
+        </button>
         {status && <span className="num text-caption">Schema v{status.database.schemaVersion}</span>}
         {status && <span className="num text-caption">v{status.app.version}</span>}
       </span>

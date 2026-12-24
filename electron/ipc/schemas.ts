@@ -23,6 +23,7 @@ import {
   type ArmDamage,
   type BladeStation,
   type ContactEvent,
+  type AssistantChatInput,
   type CreateProjectInput,
   type DamageConfig,
   type DamageEvent,
@@ -619,9 +620,32 @@ export const detachedPoseSchema = z.strictObject({
   quaternion,
 })
 
+const toolArguments = z.record(z.string().max(100), z.unknown())
+export const assistantChatSchema = z.strictObject({
+  model: z.string().min(1).max(200),
+  messages: z.array(z.strictObject({
+    role: z.enum(['system', 'user', 'assistant', 'tool']),
+    content: z.string().max(100_000),
+    toolCalls: z.array(z.strictObject({ name: z.string().max(100), arguments: toolArguments })).max(4).optional(),
+    toolName: z.string().max(100).optional(),
+  })).min(1).max(60),
+  tools: z.array(z.strictObject({ name: z.string().max(100), description: z.string().max(1000), inputSchema: z.record(z.string(), z.unknown()) })).max(20),
+})
+/** Replies from Ollama. Unknown fields are ignored, because it adds more with each version. */
+export const ollamaTagsSchema = z.object({
+  models: z.array(z.object({ name: z.string().min(1).max(200), remote_host: z.string().optional(), remote_model: z.string().optional() })),
+})
+export const assistantChatReplySchema = z.object({
+  message: z.object({
+    content: z.string().default(''),
+    tool_calls: z.array(z.object({ function: z.object({ name: z.string().max(100), arguments: toolArguments.default({}) }) })).optional(),
+  }),
+})
+
 // Compile-time guarantee that schemas and contract types agree.
 type Assert<T extends true> = T
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+export type _AssistantChatMatches = Assert<Same<z.infer<typeof assistantChatSchema>, AssistantChatInput>>
 export type _CreateMatches = Assert<Same<z.infer<typeof createProjectSchema>, CreateProjectInput>>
 export type _RenameMatches = Assert<Same<z.infer<typeof renameProjectSchema>, RenameProjectInput>>
 export type _SaveAssemblyMatches = Assert<Same<z.infer<typeof saveAssemblySchema>, SaveAssemblyInput>>

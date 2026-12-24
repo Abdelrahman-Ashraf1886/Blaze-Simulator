@@ -39,6 +39,12 @@ export function ComponentsPage() {
   // component and highlights one of its fields.
   const [params] = useSearchParams()
   const [selectedId, setSelectedId] = useState<string | null>(params.get('id'))
+  const [linkedId, setLinkedId] = useState(params.get('id'))
+  // A link followed while this page is already open, for example from the assistant.
+  if (params.get('id') !== linkedId) {
+    setLinkedId(params.get('id'))
+    if (params.get('id')) setSelectedId(params.get('id'))
+  }
   const highlight = selectedId !== null && selectedId === params.get('id') ? params.get('field') : null
   const [editing, setEditing] = useState<{ component: Component | null } | null>(null)
   const [deleting, setDeleting] = useState<Component | null>(null)

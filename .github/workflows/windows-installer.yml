@@ -31,6 +31,15 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or -not ($helpText -match '--unreal-view')) { throw 'Packaged bridge is missing Unreal view support' }
           $result = '{"id":1,"type":"hello"}' | & $engine | ConvertFrom-Json
           if (-not $result.ok) { throw 'Packaged engine did not respond' }
+      - name: Check the MCP server
+        shell: pwsh
+        run: |
+          npm exec -- vitest run tests/unit/mcp-server.test.ts
+          if ($LASTEXITCODE -ne 0) { throw 'MCP server tests failed' }
+          $release = Get-ChildItem release -Directory | Select-Object -First 1
+          $server = Join-Path $release.FullName 'win-unpacked/resources/mcp/blaze-mcp.mjs'
+          $reply = '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node $server | ConvertFrom-Json
+          if ($reply.result.tools.Count -lt 8) { throw 'Packaged MCP server did not list its tools' }
       - uses: actions/upload-artifact@v4
         with:
           name: BlazeUAV-windows-x64

@@ -117,6 +117,12 @@ const api: DesktopApiWithRecordings = {
     scenarioRun: (input) => ipcRenderer.invoke('engine:scenarioRun', input),
     stepTest: (input) => ipcRenderer.invoke('engine:stepTest', input),
   },
+  assistant: {
+    models: () => ipcRenderer.invoke('assistant:models'),
+    chat: (input) => ipcRenderer.invoke('assistant:chat', input),
+    cancel: () => ipcRenderer.invoke('assistant:cancel'),
+    mcp: () => ipcRenderer.invoke('assistant:mcp'),
+  },
   // Main adds this argument only when started for end-to-end tests (BLAZE_UAV_TEST_HOOKS=1).
   testHooks: process.argv.includes('--blaze-test-hooks'),
   system: {

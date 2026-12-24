@@ -24,6 +24,7 @@ The screenshots show a test quad and a simulated gamepad. Use your own build dat
 
 ## Keep the workspace running
 
+- [Assistant and MCP server](assistant.md)
 - [Settings, backups and diagnostics](settings.md)
 - [Troubleshooting](troubleshooting.md)
 - [Keyboard shortcuts](shortcuts.md)

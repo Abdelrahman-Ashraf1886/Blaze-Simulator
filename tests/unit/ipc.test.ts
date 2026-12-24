@@ -95,6 +95,11 @@ describe('IPC handlers', () => {
       Channels.engineScenarioRun,
       Channels.engineStepTest,
       Channels.engineStatusChanged,
+      // Bound in main with the Ollama client.
+      Channels.assistantModels,
+      Channels.assistantChat,
+      Channels.assistantCancel,
+      Channels.assistantMcp,
       Channels.recordingVerify,
       Channels.recordingVerifyCancel,
       Channels.recordingVerifyProgress,

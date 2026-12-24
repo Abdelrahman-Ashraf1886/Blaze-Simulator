@@ -18,6 +18,10 @@ Under **Graphics**, check **Drawing card** and **Power source**. **High performa
 
 Under **Logs and diagnostics**, click **Open log folder** to see the local logs. Choose **Preview diagnostics** to see what a diagnostic zip will contain. Leave **Include database** clear unless you want to include its data. Click **Save diagnostics** and choose the destination. The app saves the file locally for you to share. [Diagnostics controls](../../src/features/settings/SettingsSections.tsx#L147) · [Local logging decision](../plans/phase-8-quality.md#L58)
 
+## Assistant
+
+Under **Assistant**, copy the settings another AI app needs to read your projects. See [Assistant and MCP server](assistant.md).
+
 ## Self-check and versions
 
 Press **Alt** if the menu is hidden, then choose **Help → Check this computer**. The dialog runs three saved inputs and compares each final state hash with its expected value. Read the CPU name and each result. The check applies to those inputs on that computer. Under **Settings → About**, find the app, engine and protocol versions and the third-party notices. [Self-check](../release/README.md#L38) · [Hidden menu](../../electron/main/index.ts#L157) · [About](../../src/features/settings/SettingsSections.tsx#L214)

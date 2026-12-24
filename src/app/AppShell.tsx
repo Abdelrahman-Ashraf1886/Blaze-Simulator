@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import { readAutoPrices } from '@/lib/prefs'
+import { readAutoPrices, readPref, writePref } from '@/lib/prefs'
 import { getApi } from '@/services/api'
 import { usePrices } from '@/stores/prices'
 import { useProjects } from '@/stores/projects'
@@ -10,7 +10,15 @@ import { PageErrorBoundary } from './PageErrorBoundary'
 import { Sidebar } from './Sidebar'
 import { StatusBar } from './StatusBar'
 
+// Its checks need the frame geometry (three.js), so it loads when first opened.
+const AssistantPanel = lazy(() => import('@/features/assistant/AssistantPanel'))
+
 export function AppShell() {
+  const [assistant, setAssistant] = useState(() => readPref('assistant.open', false))
+  const showAssistant = (open: boolean) => {
+    writePref('assistant.open', open)
+    setAssistant(open)
+  }
   const { pathname } = useLocation()
   const projects = useProjects((s) => s.projects)
 
@@ -31,7 +39,7 @@ export function AppShell() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         <Sidebar />
         {/* The work area is a size container: pages lay out against its width, not the window's. */}
         <main className="@container relative min-w-0 flex-1 overflow-y-auto">
@@ -39,8 +47,9 @@ export function AppShell() {
             <Outlet />
           </PageErrorBoundary>
         </main>
+        {assistant && <Suspense fallback={null}><AssistantPanel onClose={() => showAssistant(false)} /></Suspense>}
       </div>
-      <StatusBar />
+      <StatusBar assistant={assistant} onAssistant={() => showAssistant(!assistant)} />
     </div>
   )
 }

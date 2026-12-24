@@ -970,7 +970,48 @@ export const Channels = {
   /** Loads the vehicle and flies a scripted scenario; answers with its report. */
   engineScenarioRun: 'engine:scenarioRun',
   engineStepTest: 'engine:stepTest',
+  /** Optional local AI model, run by Ollama on this computer. */
+  assistantModels: 'assistant:models',
+  assistantChat: 'assistant:chat',
+  assistantCancel: 'assistant:cancel',
+  /** What another AI app needs to start the MCP server. */
+  assistantMcp: 'assistant:mcp',
 } as const
+
+export interface AssistantModels {
+  running: boolean
+  models: string[]
+}
+export interface AssistantToolCall {
+  name: string
+  arguments: Record<string, unknown>
+}
+export interface AssistantMessage {
+  role: 'system' | 'user' | 'assistant' | 'tool'
+  content: string
+  toolCalls?: AssistantToolCall[]
+  toolName?: string
+}
+export interface AssistantChatInput {
+  model: string
+  messages: AssistantMessage[]
+  tools: { name: string; description: string; inputSchema: Record<string, unknown> }[]
+}
+export interface AssistantChatReply {
+  content: string
+  toolCalls: AssistantToolCall[]
+}
+export interface AssistantMcp {
+  command: string
+  args: string[]
+}
+
+interface AssistantApi {
+  models(): Promise<IpcResult<AssistantModels>>
+  chat(input: AssistantChatInput): Promise<IpcResult<AssistantChatReply>>
+  cancel(): Promise<IpcResult<null>>
+  mcp(): Promise<IpcResult<AssistantMcp>>
+}
 
 /** Shape exposed on `window.api` by the preload script. */
 interface RunRecordingApi {
@@ -1007,6 +1048,7 @@ export interface PriceRefresh {
 }
 
 export interface DesktopApi {
+  assistant: AssistantApi
   dataOverview(action: 'read'): Promise<IpcResult<DataOverview>>
   dataOverview(action: 'open-folder' | 'open-notices'): Promise<IpcResult<null>>
   diagnostics: {

@@ -47,5 +47,15 @@ class Kit(unittest.TestCase):
             self.assertEqual(set(kit.pose(.2)), {f'{a}_{b}' for a in ('thigh', 'shin', 'arm', 'fore') for b in 'LR'})
         a, b = kit.pose(.25), kit.pose(.75); self.assertAlmostEqual(a['thigh_L'], b['thigh_R']); self.assertLess(a['thigh_L'] * a['thigh_R'], 0)
 
+    def test_unreal_package_matches_the_kit(self):
+        import struct
+        folder = ROOT / 'unreal-renderer/campus_v9'; doc = json.loads((folder / 'layout.json').read_text()); self.assertEqual({p.stem for p in (folder / 'meshes').glob('*.glb')}, set(doc['meshes']))
+        for name, m in doc['meshes'].items():
+            raw = (folder / 'meshes' / f'{name}.glb').read_bytes(); g = json.loads(raw[20:20 + struct.unpack('<I', raw[12:16])[0]]); self.assertEqual(len(g['meshes']), 1, name)
+            box = [g['accessors'][p['attributes']['POSITION']] for p in g['meshes'][0]['primitives']]; lo, hi = [min(b['min'][i] for b in box) for i in range(3)], [max(b['max'][i] for b in box) for i in range(3)]
+            for a, b in zip(lo + hi, (m['min'][0], m['min'][2], -m['max'][1], m['max'][0], m['max'][2], -m['min'][1])): self.assertAlmostEqual(a, b, delta=.001, msg=name)
+            self.assertLessEqual({x['name'] for x in g['materials']}, set(doc['materials']))
+        for name, p in self.parts.items(): self.assertEqual(doc['meshes'][name]['triangles'], p.tris, name)
+
 
 if __name__ == '__main__': unittest.main()

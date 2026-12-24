@@ -129,9 +129,9 @@ it('renders the Damage switch on by default and reflects an explicit off setting
     conditions: { ...conditions, ...(damage === undefined ? {} : { damage }) },
     onChange: vi.fn(), blockers: [], locked: false, sensorSources: sensorSources([], {}), sensorMountOf: () => undefined,
   })).match(/<input[^>]*role="switch"[^>]*>/)?.[0]
-  expect(markup()).toContain('checked')
+  expect(markup()).toContain('checked=""')
   expect(markup(false)).toMatch(/role="switch"/)
-  expect(markup(false)).not.toContain('checked')
+  expect(markup(false)).not.toContain('checked=""')
 })
 
 describe('saved sensor payloads', () => {

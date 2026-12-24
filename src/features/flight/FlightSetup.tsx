@@ -4,6 +4,7 @@ import { GroundEffectSection, WindSection } from '../workshop/environment/Flight
 import { CircleAlert } from 'lucide-react'
 import { NumberField, numberParser } from '@/components/number-field'
 import { Section } from '@/components/section'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Select } from '@/components/ui/select'
 import { ISA_MAX_ALTITUDE_M, ISA_MIN_ALTITUDE_M } from '@/domain/atmosphere'
 import { cn } from '@/lib/utils'
@@ -34,11 +35,11 @@ export function FlightSetup({ conditions: c, onChange, blockers, environment, te
   sensorMountOf: (partId: string) => [number, number, number] | undefined
 }) {
   return (
-    <Section title="Flight setup" count={blockers.length}>
+    <Section title="Flight setup" count={blockers.length || undefined}>
       <div data-testid="flight-conditions">
         <NumberField key={`alt:${c.ambientAltitudeM}`} id="flight-altitude" label="Ambient altitude" unit="m" placeholder="not set" initial={show(c.ambientAltitudeM)} parse={optional(ISA_MIN_ALTITUDE_M, ISA_MAX_ALTITUDE_M, 'm', 1)} onCommit={(v) => onChange('Set ambient altitude', { ambientAltitudeM: v })} />
-        <NumberField key={`temp:${c.temperatureC}`} id="flight-temperature" label="Air temperature (blank: standard atmosphere)" unit="°C" placeholder="standard" initial={show(c.temperatureC)} parse={optional(-273, 200, '°C', 0.1)} onCommit={(v) => onChange('Set air temperature', { temperatureC: v })} />
-        <div className="flex items-center justify-between gap-3 border-b border-line/60 py-1.5">
+        <NumberField key={`temp:${c.temperatureC}`} id="flight-temperature" label="Air temperature (blank: standard atmosphere)" unit="°C" width={112} placeholder="standard" initial={show(c.temperatureC)} parse={optional(-273, 200, '°C', 0.1)} onCommit={(v) => onChange('Set air temperature', { temperatureC: v })} />
+        <div className="flex items-center justify-between gap-3 py-1.5">
           <label htmlFor="flight-cutoff-type" className="text-label text-fg-muted">Battery cut-off at</label>
           <Select
             id="flight-cutoff-type"
@@ -60,10 +61,8 @@ export function FlightSetup({ conditions: c, onChange, blockers, environment, te
           parse={optional(0.001, 1e6, c.cutoffType === 'voltageV' ? 'V' : 'mAh', 0.001)}
           onCommit={(v) => onChange('Set battery cut-off', { cutoffValue: v })}
         />
-        <label className="flex items-center justify-between gap-3 border-b border-line/60 py-1.5 text-label text-fg-muted">
-          Damage
-          <input type="checkbox" role="switch" checked={c.damage !== false} onChange={(event) => onChange('Set damage', { damage: event.currentTarget.checked })} />
-        </label>
+        <Checkbox role="switch" className="order-last" labelClassName="justify-between gap-3 py-1.5 text-label text-fg-muted"
+          checked={c.damage !== false} onChange={(event) => onChange('Set damage', { damage: event.currentTarget.checked })}>Damage</Checkbox>
         <div data-flight-field-group="wind" className="mt-2 border-b border-line">
           <Section title="Wind" collapsible defaultOpen={false} persistKey="flight.setup.wind"
             summary={c.wind?.kind === 'wind' ? 'Set' : c.wind?.kind === 'none' ? 'None' : 'Unset'}
@@ -119,7 +118,7 @@ export function FlightBlockerChecklist({ projectId, blockers, onFlightField }: {
                 )
                 const cls = 'flex w-full gap-2 py-1.5 text-left text-label leading-snug'
                 return (
-                  <li key={id} data-testid="flight-blocker" data-item={id} className="border-b border-line/60">
+                  <li key={id} data-testid="flight-blocker" data-item={id}>
                     {link ? (
                       <button type="button" className={cn(cls, 'hover:bg-hover/50')} onClick={() => {
                         if (link.to === 'flight-field') {

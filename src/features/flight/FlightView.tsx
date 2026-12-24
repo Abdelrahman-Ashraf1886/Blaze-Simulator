@@ -1,4 +1,4 @@
-import type { ComponentProps, KeyboardEventHandler, Ref } from 'react'
+import type { ComponentProps, KeyboardEventHandler, ReactNode, Ref } from 'react'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
 import { HelpTip } from '@/components/ui/help-tip'
 import type { FrameGeometry } from '@/three/frame-geometry'
@@ -44,8 +44,8 @@ export function FlightView({ doc, geo, projectId, projectName, worldId, movers, 
   unrealOpen, unrealPreview, region, onBlur, onKeyDown, onKeyUp }: FlightViewProps) {
   useDocumentTitle(`${projectName} · Flight Simulator`)
   const status = <FlightModeStatus frame={frame} />
-  const title = <h1 className="break-words text-label font-semibold">{projectName} · Flight Simulator</h1>
-  const help = <HelpTip topic="Flight controls" className="pointer-events-auto bg-chrome/90">
+  const title = <h1 className="break-words text-title font-semibold">{projectName} · Flight Simulator</h1>
+  const help = (cameraHelp?: ReactNode) => <HelpTip topic="Flight controls" className="pointer-events-auto bg-chrome/90">
     <div className="max-h-[65vh] space-y-2 overflow-y-auto">
       <p>Live engine: this build&apos;s mass, motors, battery and drag, flown by the PX4-style controller. The start and contacts use the project’s ground surface and obstacles.</p>
       {!device && <p>Focus the view while running. W / S: throttle up / down. A / D: yaw left / right. ↑ / ↓: forward / back. ← / →: left / right. Release to centre. Focus loss clears keys.</p>}
@@ -54,12 +54,16 @@ export function FlightView({ doc, geo, projectId, projectName, worldId, movers, 
         <p>{keyboardOnlyHint}</p>
       </> : <p>PX4 parameters set the stick response and limits.</p>}
       <p>Z-up · +X forward · +Y left · body → world quaternion · The run ends at your battery cut-off.</p>
-      {!unrealOpen && <p>{propellerBlurHint}</p>}
+      {!unrealOpen && <>
+        <p>Amber sphere: CoM.</p>
+        {cameraHelp}
+        <p>{propellerBlurHint}</p>
+      </>}
     </div>
   </HelpTip>
   const sticks = running && !device && <StickPreview mode={mode} pressed={pressed} heldHeading={heldHeading} />
   return <div ref={region} tabIndex={0} aria-label={device ? 'Flight view' : 'Keyboard sticks: W S vertical, A D yaw, arrow keys pitch and roll'}
-    className="relative min-h-[320px] min-w-0 flex-1 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent"
+    className="relative h-80 min-w-0 shrink-0 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent @min-[800px]:col-start-1 @min-[800px]:row-start-1 @min-[800px]:h-auto @min-[800px]:min-h-0"
     onBlur={onBlur} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
     {unrealOpen ? <>
       {unrealPreview && <img className="absolute inset-0 h-full w-full object-contain" src={unrealPreview} alt="Unreal flight view" />}
@@ -69,7 +73,7 @@ export function FlightView({ doc, geo, projectId, projectName, worldId, movers, 
           {!unrealPreview && <p role="status" className="text-title text-fg-muted">Loading Unreal world...</p>}
           {status}
         </div>
-        {help}
+        {help()}
       </div>
       {sticks}
     </> : <FlightViewport doc={doc} geo={geo} projectId={projectId} worldId={worldId} movers={movers}

@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Select } from '@/components/ui/select'
 import { ToolbarGroup } from '@/components/ui/toolbar'
 import { cn } from '@/lib/utils'
@@ -36,18 +37,18 @@ export function FlightToolbar({ projectId, running, paused, ended, engineError, 
   const statusColor = hasError ? 'text-fault' : ended || !running ? 'text-fg-muted' : paused ? 'text-warn' : 'text-ok'
 
   return (
-    <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-line px-3 py-2 text-label whitespace-nowrap">
-      <ToolbarGroup role="group" aria-label="Run">
-        <Button size="sm" data-testid="flight-start" disabled={startDisabled} disabledReason={startReason} onClick={onStart}>Start</Button>
+    <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2 text-label">
+      <ToolbarGroup role="group" aria-label="Run" className="max-w-full flex-wrap">
+        <Button variant={running ? 'secondary' : 'primary'} size="sm" data-testid="flight-start" disabled={startDisabled} disabledReason={startReason} onClick={onStart}>Start</Button>
         <Button size="sm" data-testid="flight-stop" disabled={!running} onClick={onStop}>Stop</Button>
         <Button size="sm" data-testid="flight-reset" onClick={onReset}>Reset</Button>
         <span role="status" data-testid="flight-status" title={status} className={cn(
-          'max-w-48 shrink-0 truncate rounded-sm border border-current px-1.5 py-0.5 text-caption',
+          'w-48 max-w-full shrink-0 truncate px-1.5 font-medium',
           statusColor,
         )}>{status}</span>
-        {hasError && <span role="alert" className="w-52 shrink-0 whitespace-normal break-words text-fault" data-testid="flight-error">Engine: {engineError}</span>}
+        {hasError && <span role="alert" className="w-52 max-w-full break-words text-fault" data-testid="flight-error">Engine: {engineError}</span>}
       </ToolbarGroup>
-      <ToolbarGroup role="group" aria-label="Control">
+      <ToolbarGroup role="group" aria-label="Control" className="max-w-full flex-wrap">
         <label className="flex items-center gap-1.5">
           Mode
           <Select data-testid="flight-mode" value={mode} disabled={running && mode === 'attitudeHold'}
@@ -59,13 +60,11 @@ export function FlightToolbar({ projectId, running, paused, ended, engineError, 
         </label>
         <FlightInputSelector {...input} compact />
       </ToolbarGroup>
-      <ToolbarGroup role="group" aria-label="External" className="ml-auto">
+      <ToolbarGroup role="group" aria-label="External" className="ml-auto max-w-full flex-wrap">
         {sitl && <Button size="sm" disabled={sitl.starting} disabledReason={sitl.reason} onClick={sitl.onStart}>{sitl.starting ? 'Starting SITL…' : 'SITL'}</Button>}
-        {recordUnreal && <label className="flex min-h-6 items-center gap-1.5">
-          <input type="checkbox" checked={recordUnreal.checked} disabled={sitl?.starting}
-            onChange={(event) => recordUnreal.onChange(event.target.checked)} /> Record SITL RGB and depth
-        </label>}
-        <Link className="text-accent" to={`/workshop/${projectId}`}>Workshop</Link>
+        {recordUnreal && <Checkbox labelClassName="gap-1.5" checked={recordUnreal.checked} disabled={sitl?.starting}
+          onChange={(event) => recordUnreal.onChange(event.target.checked)}>Record SITL RGB and depth</Checkbox>}
+        <Button asChild variant="link"><Link to={`/workshop/${projectId}`}>Workshop</Link></Button>
       </ToolbarGroup>
     </div>
   )
@@ -75,7 +74,7 @@ export function FlightRunStrip({ pause, command }: {
   pause: ComponentProps<typeof FlightPauseControls>
   command?: ComponentProps<typeof FlightCommandControls>
 }) {
-  return <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-label text-fg-muted">
+  return <div className="relative flex flex-wrap items-center gap-2 border-t border-line bg-panel px-3 py-2 text-label text-fg-muted">
     <FlightPauseControls {...pause} />
     {command && <FlightCommandControls {...command} />}
   </div>

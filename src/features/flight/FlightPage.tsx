@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'react-router'
 import { Vector3 } from 'three'
+import { Button } from '@/components/ui/button'
 import type { FlightSensorsDoc } from '../../../electron/ipc/contract'
 import type { TuningOverrides } from '@/domain/controller-params'
 import { thrustFactorReadout } from '@/domain/thrust-curve'
@@ -28,7 +29,8 @@ import { partNameMap } from './damage-notes'
 import { damageForFlight, EngineFlightSource, idleFrame } from './EngineFlightSource'
 import { FlightProject, type FlightBuild } from './FlightProject'
 import { FlightToolbar, FlightRunStrip } from './FlightToolbar'
-import { FlightSidePanel, isFlightPanelTab, UnrealUnverifiedNote, type AutopilotSensors, type FlightPanelTab } from './FlightSidePanel'
+import { UnrealUnverifiedNote } from './FlightAlerts'
+import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type FlightPanelTab } from './FlightSidePanel'
 import { UnrealAssembly } from './UnrealAssembly'
 import { FlightView } from './FlightView'
 import { flightExternalActions, pollLocalUnreal, pollSitlUnreal, pollTwinSession } from './flight-external'
@@ -485,20 +487,15 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
           reason: benchActive ? 'Stop the firmware bench first.' : startingSitl ? null : sitlBlock({ gateOk: gate.ok, aircraftReady: Boolean(aircraftMesh), running, exporting: exportPending }),
           onStart: () => void externalActions().startSitl() } : undefined}
         recordUnreal={windowsSitlAvailable && worldId ? { checked: recordUnreal, onChange: setRecordUnreal } : undefined} />
-      {benchActive && <div className="flex items-center justify-between border-b border-line px-3 py-2 text-label">
+      {benchActive && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel px-3 py-2 text-label">
         <span role="status">Firmware bench · headless SITL</span>
-        <button className="rounded-sm border border-fault px-3 py-1 text-fault" onClick={async () => {
+        <Button variant="danger" size="sm" onClick={async () => {
           const result = await getApi().viewport.stopBench()
           if (result.ok) setBenchActive(false)
           else setSitlError(result.error.message)
-        }}>Stop bench</button>
+        }}>Stop bench</Button>
       </div>}
-      {running && <FlightRunStrip pause={{ paused: inputStatus.paused, blocker: inputStatus.blocker, device: device !== null,
-        sticks: inputStatus.sticks, onToggle: () => runDeviceControls.current?.pause() }}
-        command={mode === 'attitudeHold' ? undefined : { command, height: takeoffHeight, paused: inputStatus.paused !== null,
-          onHeight: (height) => { liveTakeoffHeight.current = height; setTakeoffHeight(height) },
-          onCommand: (next) => runDeviceControls.current?.command(next) }} />}
-      <div className="flex min-h-0 flex-1 flex-col overflow-auto @min-[800px]:flex-row">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-auto @min-[800px]:grid @min-[800px]:grid-cols-[minmax(0,1fr)_min(40%,400px)] @min-[800px]:grid-rows-[minmax(0,1fr)_auto] @min-[800px]:overflow-hidden">
         <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} movers={movers} frame={frame} idle={idle}
           running={running} mode={mode} device={device !== null} pressed={pressed} heldHeading={heldHeading}
           unrealOpen={localUnrealOpen || openingLocalUnreal} unrealPreview={unrealPreview} region={sticksRegion} onBlur={clearKeys}
@@ -514,6 +511,13 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
             setHeldHeading(headingHold.current.headingRad)
           }} />
+        <div className="sticky top-0 bottom-0 z-10 min-w-0 shrink-0 bg-panel @min-[800px]:static @min-[800px]:col-start-1 @min-[800px]:row-start-2">
+          {running && <FlightRunStrip pause={{ paused: inputStatus.paused, blocker: inputStatus.blocker, device: device !== null,
+            sticks: inputStatus.sticks, onToggle: () => runDeviceControls.current?.pause() }}
+            command={mode === 'attitudeHold' ? undefined : { command, height: takeoffHeight, paused: inputStatus.paused !== null,
+              onHeight: (height) => { liveTakeoffHeight.current = height; setTakeoffHeight(height) },
+              onCommand: (next) => runDeviceControls.current?.command(next) }} />}
+        </div>
         <FlightSidePanel projectId={project.id} tab={panelTab} onTabChange={choosePanelTab}
           setup={{ conditions, onChange: setConditions, blockers, environment: payload.ok ? payload.payload : undefined, terrainId, locked: running,
             sensorSources: sources, sensorMountOf: (partId) =>

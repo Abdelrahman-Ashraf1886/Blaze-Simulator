@@ -99,6 +99,8 @@ test('build with the library, tree, inspector and keyboard; everything persists'
   await expect(row(page, 'Front-right motor')).not.toContainText('no mass')
 
   // Re-attach a new battery to the bottom plate through the inspector.
+  // A closing popover still takes Escape, so wait for it before clearing the selection.
+  await expect(page.getByRole('dialog', { name: 'Source for Mass' })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await library(page).getByRole('button', { name: 'Battery' }).click()
   await page.getByLabel('Attached to').selectOption('mount:plate-bottom')

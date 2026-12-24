@@ -2,7 +2,9 @@ import { identifyPlayStation } from '../input/playstation'
 import { DeviceButtonControls } from './device-buttons-view'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { fieldClass } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
+import { cn } from '@/lib/utils'
 import type { DeviceHandle } from '../input/gamepads'
 import { MIS_TAKEOFF_ALT_M, flightCommandActions, flightPauseAction, pauseLabels, type InputBlocker, type PauseReason } from './flight-controls'
 import type { AutoCommand, FlightMode, Px4Sticks } from './frame'
@@ -26,8 +28,8 @@ export function FlightInputSelector({ options, selected, locked, mode, onChange,
   const current = options.find(({ id, index }) => id === selected?.id && index === selected.index)
   const selectedValue = current ? String(current.connection) : selected ? 'disconnected' : 'keyboard'
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <label className="flex items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <label className="flex min-w-0 items-center gap-2">
         Input source
         <Select data-testid="flight-input-source" className={compact ? 'max-w-32 @min-[1250px]:max-w-64' : 'max-w-64'}
           disabled={locked} value={selectedValue}
@@ -61,13 +63,13 @@ export function FlightPauseControls({ paused, blocker, device, sticks, onToggle 
 }) {
   const action = flightPauseAction(paused, blocker, onToggle)
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       <Button size="sm" data-testid="flight-pause" disabled={action.disabled} onClick={action.run}>
         {action.label}
       </Button>
       {device && <StickReadout sticks={sticks} />}
       {paused && blocker && paused !== blocker && <span>{pauseLabels[blocker]}</span>}
-    </div>
+    </>
   )
 }
 
@@ -80,19 +82,23 @@ export function FlightCommandControls({ command, height, paused, onHeight, onCom
 }) {
   const { invalidAltitude, actions } = flightCommandActions(command, height, paused, onCommand)
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <>
       <label className="flex items-center gap-2">
         Takeoff altitude (m above start)
         <input type="number" step="any" defaultValue={height ?? ''} data-testid="flight-takeoff-altitude" aria-invalid={invalidAltitude}
-          className="h-7 w-20 rounded-sm border border-line-strong bg-chrome px-2"
+          className={cn(fieldClass, 'num w-20')} placeholder={String(MIS_TAKEOFF_ALT_M)}
+          aria-describedby="flight-takeoff-default" title={`Empty uses MIS_TAKEOFF_ALT (${MIS_TAKEOFF_ALT_M} m)`}
           onChange={(event) => onHeight(event.currentTarget.validity.badInput ? null : event.currentTarget.value)} />
       </label>
-      <span>Empty uses MIS_TAKEOFF_ALT ({MIS_TAKEOFF_ALT_M} m)</span>
+      <span>Default {MIS_TAKEOFF_ALT_M} m</span>
+      <span id="flight-takeoff-default" className="sr-only">Empty uses MIS_TAKEOFF_ALT ({MIS_TAKEOFF_ALT_M} m)</span>
       {invalidAltitude && <span role="status">Enter a positive altitude.</span>}
       {Object.values(actions).map(({ label, disabled, run }) => (
-        <Button key={label} size="sm" disabled={disabled} onClick={run}>{label}</Button>
+        <Button key={label} variant={label === 'Takeoff' ? 'primary' : 'secondary'} size="sm" disabled={disabled} onClick={run}
+          title={label === 'Manual' ? 'Use Manual to return to the selected mode.' : undefined}
+          aria-describedby={label === 'Manual' ? 'flight-manual-hint' : undefined}>{label}</Button>
       ))}
-      {command && <span>Use Manual to return to the selected mode.</span>}
-    </div>
+      <span id="flight-manual-hint" className="sr-only">Use Manual to return to the selected mode.</span>
+    </>
   )
 }

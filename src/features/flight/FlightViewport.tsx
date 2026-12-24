@@ -26,6 +26,7 @@ import { viewportDamageState, type PropellerClipState, type ViewportDamageState 
 import { integrateRotorAngle, ROTOR_BLUR_THRESHOLD_RADPS, rotorIsBlurred } from './rotor-spin'
 import { readPref, writePref } from '@/lib/prefs'
 import { Button } from '@/components/ui/button'
+import { HelpTip } from '@/components/ui/help-tip'
 import { CameraRig, FlightCameraControls } from './camera-controls'
 import {
   CAMERA_FAR_M, CAMERA_NEAR_M, cameraMount, cameraPrefKey, cameraSettingsFromPref, cameraSettingValid, followSettings,
@@ -363,7 +364,7 @@ type ViewportProps = { frame: FlightFrame; running?: boolean; twinTrail?: Vec3[]
   | { doc?: never; geo?: never; projectId?: never; replay: { model: ReactNode; environment: ReactNode; follow: CameraSettings }; liveOverlay?: never }
 )
 
-type LiveOverlay = { title: ReactNode; status: ReactNode; help: ReactNode; sticks: ReactNode }
+type LiveOverlay = { title: ReactNode; status: ReactNode; help: (cameraHelp: ReactNode) => ReactNode; sticks: ReactNode }
 export const propellerBlurHint = `Propeller motion blur: translucent discs at ≥${ROTOR_BLUR_THRESHOLD_RADPS.toFixed(1)} rad/s (900 rpm), or sooner at the display’s blade-sampling limit.`
 
 export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail, worldId, movers, liveOverlay }: ViewportProps) {
@@ -399,6 +400,10 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
   const activeMode = showOverview || (mode === 'FPV' && !mount) ? 'Follow' : mode
   const settings = isExterior(activeMode) ? prefs[activeMode] : starting
   const pointerMode = activeMode === 'Orbit' || activeMode === 'Fixed' ? activeMode : null
+  const cameraHelp = <>
+    {isExterior(activeMode) && <p>Starting view preferences · {starting.distanceM.toFixed(2)} m distance · {starting.heightM.toFixed(2)} m height offset · {starting.fovDeg}° vertical FOV</p>}
+    <p>Drag the flight view to reposition the camera in Orbit or Fixed mode.</p>
+  </>
 
   function moveCamera(event: PointerEvent<HTMLDivElement>, mode: 'Orbit' | 'Fixed') {
     if (!pointer.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return
@@ -422,15 +427,8 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
 
   return (
     <div className="flex h-full flex-col">
-      {projectId && <FlightCameraControls mode={activeMode} setMode={(next) => { setOverview(false); setMode(next) }} parts={cameras} part={part} choosePart={(id) => {
-        choosePart(id)
-        if (mode === 'FPV' && !cameras.some((entry) => entry.id === id && cameraSettingValid('fovDeg', entry.cameraFovDeg))) setMode('Follow')
-      }} projectId={projectId} mount={mount} settings={settings} starting={starting} update={(entry, key, value) => {
-        const next = { ...prefs[entry], [key]: value }
-        writePref(cameraPrefKey(entry), next)
-        setPrefs({ ...prefs, [entry]: next })
-      }} />}
-      <div className="pointer-events-none relative min-h-[240px] flex-1" aria-label="Z-up flight view" data-testid="flight-viewport" data-camera={activeMode}>
+      <div className={`pointer-events-none relative flex-1 ${liveOverlay ? 'min-h-0' : 'min-h-[240px]'}`}
+        aria-label="Z-up flight view" data-testid="flight-viewport" data-camera={activeMode}>
         <div ref={labels} className="absolute inset-0 overflow-hidden" />
         <Canvas camera={cameraOptions} dpr={[1, 2]} onCreated={({ gl }) => { gl.localClippingEnabled = true }}
           fallback={<p className="p-4 text-warn">WebGL is unavailable. Flight diagnostics remain available.</p>}>
@@ -487,15 +485,32 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
           onPointerMove={(event) => moveCamera(event, pointerMode)}
           onLostPointerCapture={() => { pointer.current = null }} />}
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          <div className={liveOverlay ? 'min-w-0 rounded-sm bg-chrome/90 px-1.5 py-0.5' : 'min-w-0'}>
+          <div className="min-w-0 rounded-sm bg-panel/95 px-1.5 py-0.5">
             {liveOverlay?.title}
-            <p className="text-label text-warn">{replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'} · {showOverview ? 'Overview' : activeMode} camera · Amber sphere: CoM</p>
+            <p className="text-label text-fg-muted">
+              {replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'}
+              {showOverview ? ' · Overview camera' : !projectId ? ` · ${activeMode} camera` : ''}
+              {!liveOverlay && ' · Amber sphere: CoM'}
+            </p>
             {liveOverlay?.status}
           </div>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="pointer-events-none flex max-w-[60%] min-w-0 shrink-0 flex-wrap items-center justify-end gap-1 text-right text-label text-fg-muted"
+            onKeyDown={(event) => event.stopPropagation()} onKeyUp={(event) => event.stopPropagation()}>
+            {projectId && <FlightCameraControls mode={activeMode} setMode={(next) => {
+              setOverview(false)
+              setMode(next)
+            }} parts={cameras} part={part} choosePart={(id) => {
+              choosePart(id)
+              if (mode === 'FPV' && !cameras.some((entry) => entry.id === id && cameraSettingValid('fovDeg', entry.cameraFovDeg))) setMode('Follow')
+            }} projectId={projectId} mount={mount} settings={settings} update={(entry, key, value) => {
+              const next = { ...prefs[entry], [key]: value }
+              writePref(cameraPrefKey(entry), next)
+              setPrefs({ ...prefs, [entry]: next })
+            }} />}
             {canOverview && <Button className="pointer-events-auto" size="sm" aria-pressed={showOverview}
               onClick={() => setOverview((current) => !current)}>World overview</Button>}
-            {liveOverlay?.help}
+            {liveOverlay?.help(cameraHelp)}
+            {!liveOverlay && projectId && isExterior(activeMode) && <HelpTip topic="Camera controls" className="pointer-events-auto bg-panel">{cameraHelp}</HelpTip>}
           </div>
         </div>
         {liveOverlay?.sticks}

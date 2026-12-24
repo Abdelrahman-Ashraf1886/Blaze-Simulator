@@ -1,4 +1,4 @@
-import { Readout, Readouts, Section } from '@/components/section'
+import { Readout, Readouts, Section, SubHeading } from '@/components/section'
 import { contactLabel } from '@/domain/contact-label'
 import { fromSI, toSI, type Unit } from '@/domain/units'
 import type { MassProperties } from '@/domain/mass'
@@ -50,7 +50,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
   const defaultOpen = source === 'demo'
   const loop = frame.flightLoop
   const saturation = loop?.saturation ?? frame.control?.saturation
-  const warningCount = Object.values(indicators).filter(({ state }) => state === 'warning').length
+  const indicatorRows = Object.entries(indicators).sort(([, a], [, b]) => Number(b.state === 'warning') - Number(a.state === 'warning'))
+  const warningCount = indicatorRows.filter(([, { state }]) => state === 'warning').length
   const damage = frame.damage
   const names = partNames ?? emptyNames
   return (
@@ -67,10 +68,13 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
       <Section title="Indicators" collapsible persistKey="flight.debug.indicators"
         summary={<span className={warningCount ? 'text-warn' : 'text-fg-muted'}>{warningCount} {warningCount === 1 ? 'warning' : 'warnings'}</span>}>
         <ul className="border-t border-line">
-          {Object.entries(indicators).map(([name, indicator]) => (
-            <li key={name} className="border-b border-line/60 py-2">
-              <div className={indicator.state === 'warning' ? 'text-warn' : indicator.state === 'ok' ? 'text-ok' : 'text-fg-subtle'}>{name}: {indicator.state}</div>
-              <p className="mt-1 text-fg-muted">{indicator.detail}</p>
+          {indicatorRows.map(([name, indicator]) => (
+            <li key={name} className="py-2">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-fg">{name}</span>
+                <span className={indicator.state === 'warning' ? 'text-warn' : indicator.state === 'ok' ? 'text-ok' : 'text-fg-subtle'}>{indicator.state}</span>
+              </div>
+              <p className="text-fg-muted">{indicator.detail}</p>
             </li>
           ))}
         </ul>
@@ -104,8 +108,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           <Readout label="Drag X / Y / Z" value={axes(frame.dragBodyN, 'N')} unit="N" />
         </Readouts>
         {frame.motors.map((motor, i) => (
-          <div key={i} className="mt-2">
-            <h3 className="py-1 font-medium">Motor {i + 1}</h3>
+          <div key={i}>
+            <SubHeading>Motor {i + 1}</SubHeading>
             <Readouts>
               <Readout label="Throttle" value={value(motor.throttle, '%', 1)} unit="%" />
               <Readout label="Speed" value={value(motor.omegaRadps, 'rpm', 1)} unit="rpm" />
@@ -153,7 +157,7 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
         summary={<span className="num">{frame.contacts.length}</span>}>
         <ul className="border-t border-line">
           {frame.contacts.length === 0 && <li className="py-2 text-fg-subtle">No contacts.</li>}
-          {frame.contacts.map((contact, i) => <li key={i} className="break-words border-b border-line/60 py-2">{contact.part} → {contactLabel(contact.object)}<div className="num">{value(contact.startS, 's')} s → {contact.endS === null ? 'active' : `${value(contact.endS, 's')} s`}</div></li>)}
+          {frame.contacts.map((contact, i) => <li key={i} className="break-words py-2">{contact.part} → {contactLabel(contact.object)}<div className="num">{value(contact.startS, 's')} s → {contact.endS === null ? 'active' : `${value(contact.endS, 's')} s`}</div></li>)}
         </ul>
       </Section>
       {damage && damage.length > 0 && (
@@ -164,7 +168,7 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
               const severity = damageSeverity(event.kind)
               const tone = severity === 'fault' ? 'text-fault' : severity === 'warn' ? 'text-warn' : 'text-ok'
               return (
-                <li key={`${event.timeS}-${event.partId}-${event.kind}-${i}`} className="break-words border-b border-line/60 py-2">
+                <li key={`${event.timeS}-${event.partId}-${event.kind}-${i}`} className="break-words py-2">
                   <div className={tone}>{damageNote(event, names)}</div>
                   <div className="num text-caption text-fg-subtle">{value(event.timeS, 's')} s{event.with ? ` · ${contactLabel(event.with)}` : ''}</div>
                 </li>

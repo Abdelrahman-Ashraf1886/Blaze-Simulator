@@ -66,7 +66,7 @@ export function Section({
             </button>
           ) : heading}
         </h2>
-        {collapsible && !open && summary != null && <span className="min-w-0 text-label [overflow-wrap:anywhere]">{summary}</span>}
+        {collapsible && !open && summary != null && <span className="ml-auto min-w-0 text-right text-label [overflow-wrap:anywhere]">{summary}</span>}
         {actions}
       </header>
       {(!collapsible || open) && children}

@@ -3,7 +3,9 @@ import { firmware, planBench, type BenchModel, type BenchStatus, type Profile, t
 import { Section } from '@/components/section'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
+import { fieldClass } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
+import { cn } from '@/lib/utils'
 import { getApi, unwrap } from '@/services/api'
 
 type Props = {
@@ -71,11 +73,11 @@ export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Pr
         </Select>
       </label>
       {(hardware || custom) && <label className="col-span-2 grid gap-1">Target board{!hardware && ' (optional host profile)'}
-        <input className="h-7 rounded-sm border border-field-line bg-chrome px-2 text-fg" maxLength={80}
+        <input className={fieldClass} maxLength={80}
           placeholder="Board and revision" value={profile.board} onChange={(e) => update({ board: e.target.value })} />
       </label>}
       {!hardware && (custom || profile.stack === 'px4') && <label className="col-span-2 grid gap-1">Firmware build (optional)
-        <input className="h-7 rounded-sm border border-field-line bg-chrome px-2 text-fg" maxLength={80}
+        <input className={fieldClass} maxLength={80}
           placeholder="Version or commit" value={profile.build ?? ''} onChange={(e) => update({ build: e.target.value })} />
       </label>}
       {custom && !hardware && <div className="col-span-2">
@@ -85,7 +87,7 @@ export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Pr
       </div>}
       <label className="col-span-2 flex items-center justify-between gap-2">
         {hardware ? stack.bench : stack.transport + ' · 127.0.0.1'}
-        <input className="num h-7 w-28 rounded-sm border border-field-line bg-chrome px-2 text-fg"
+        <input className={cn(fieldClass, 'num w-28')}
           aria-label={hardware ? 'Device' : 'Port'} value={profile.port} maxLength={hardware ? 80 : 5}
           readOnly={!hardware && ['ardupilot', 'betaflight', 'inav'].includes(profile.stack)}
           onChange={(e) => update({ port: e.target.value })} />
@@ -98,7 +100,7 @@ export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Pr
         <><p className="num text-ok">Motor channels · {plan.motorChannels.join(' / ')}</p>
           <p>Start the listener, then connect your host build. This runs headless.</p></>}
     </div>
-    {!active && <Button size="sm" variant="primary" disabled={busy || blocked || typeof plan === 'string'}
+    {!active && <Button size="sm" disabled={busy || blocked || typeof plan === 'string'}
       onClick={() => void start()}>Start listener</Button>}
     {message && (active || (!message.startsWith('Waiting for') && !message.startsWith('Starting local') && !message.startsWith('PX4 simulation connected'))) && <p role="status" className="mt-2 break-words">{message}</p>}
   </Section>

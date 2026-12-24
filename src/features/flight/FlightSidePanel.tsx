@@ -1,6 +1,6 @@
-import { CircleCheck } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Section } from '@/components/section'
+import { ThrustFactorReadout } from '@/components/thrust-factor-readout'
 import { Button } from '@/components/ui/button'
 import { NumberField } from '@/components/number-field'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -8,18 +8,16 @@ import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TWIN_WORLDS, TWIN_WORLD_IDS, type TwinWorldId } from '@/domain/twin-worlds'
+import { formatBytes } from '@/lib/utils'
 import { LiveGraphs } from '../telemetry/LiveGraphs'
 import { DebugPanel } from './DebugPanel'
-import { damageNote, damageSeverity } from './damage-notes'
-import { FlightBlockerChecklist, FlightSetup } from './FlightSetup'
+import { FlightAlerts } from './FlightAlerts'
+import { FlightSetup } from './FlightSetup'
 import { FirmwarePanel } from './FirmwarePanel'
 import { PixhawkFirmware } from './PixhawkFirmware'
-import { SensorNotice } from './sensors/SensorSection'
 
 const panelTabs = { setup: 'Setup', autopilot: 'Autopilot', recording: 'Recording', debug: 'Debug' } as const
 export type FlightPanelTab = keyof typeof panelTabs
-export const UnrealUnverifiedNote = () =>
-  <p role="status" className="text-fg-subtle">Unreal is showing an authored level. Its surfaces are not checked against the collision model.</p>
 export const isFlightPanelTab = (value: unknown): value is FlightPanelTab => typeof value === 'string' && Object.hasOwn(panelTabs, value)
 
 const autopilotSensorLabels = {
@@ -59,80 +57,16 @@ type SidePanelProps = {
   }
   debug: ComponentProps<typeof DebugPanel>
   partNames?: ReadonlyMap<string, string>
-  alerts: {
-    engineBlock: string | null
-    landingWarning?: string | null
-    startingSitl: boolean
-    sitlError?: string
-    localUnrealError?: string
-    unrealUnverified?: boolean
-    recordingError?: string
-    exportError?: string
-    tuningError: string | null
-    loadingTuning: boolean
-    unsupported?: string[]
-    onRetryTuning: () => void
-    runSensorMode: ComponentProps<typeof SensorNotice>['mode']
-  }
+  alerts: ComponentProps<typeof FlightAlerts>['messages']
 }
 
-const bytes = (size?: number) => size === undefined ? '—' : `${size.toLocaleString()} B`
-
-const emptyNames = new Map<string, string>()
-
 export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thrustFactor, bench, autopilot, recording, debug, partNames, alerts }: SidePanelProps) {
-  const sensorMode = setup.conditions.sensors?.mode
-  const damage = debug.frame.damage
-  const damageDropped = debug.frame.damageDropped ?? 0
-  const names = partNames ?? emptyNames
   return (
-    <aside aria-label="Flight panel" className="w-full min-w-0 shrink-0 overflow-y-auto border-t border-line bg-chrome px-4 py-3 @min-[800px]:h-full @min-[800px]:w-[min(40%,400px)] @min-[800px]:border-l @min-[800px]:border-t-0">
-      <div className="space-y-2 text-label text-fg-muted empty:hidden">
-        {setup.blockers.length > 0 ? (
-          <FlightBlockerChecklist projectId={projectId} blockers={setup.blockers} onFlightField={() => onTabChange('setup')} />
-        ) : (
-          <p className="flex items-center gap-2 text-ok" data-testid="flight-ready">
-            <CircleCheck className="size-3.5 shrink-0" aria-hidden /> Ready to fly: every value the simulation needs is stated or entered.
-          </p>
-        )}
-        {alerts.engineBlock && <p className="text-warn" data-testid="flight-engine-block">{alerts.engineBlock}</p>}
-        {alerts.landingWarning && <p role="status" className="text-warn" data-testid="flight-terrain-landing-warning">{alerts.landingWarning}</p>}
-        {alerts.startingSitl && <p role="status">Starting ArduCopter. The first launch downloads the Windows runtime.</p>}
-        {alerts.sitlError && <p role="alert" className="whitespace-pre-wrap text-fault">{alerts.sitlError}</p>}
-        {alerts.localUnrealError && <p role="alert" className="text-fault">{alerts.localUnrealError}</p>}
-        {alerts.unrealUnverified && <UnrealUnverifiedNote />}
-        {alerts.recordingError && <p role="alert" className="text-fault">Recording stopped: {alerts.recordingError}</p>}
-        {alerts.exportError && <p role="alert" className="text-fault">{alerts.exportError}</p>}
-        {alerts.tuningError ? <p role="alert" className="text-fault">Saved tuning: {alerts.tuningError}{' '}
-          <button className="text-accent" type="button" onClick={alerts.onRetryTuning}>Retry</button>
-        </p> : alerts.loadingTuning ? <p role="status">Loading saved tuning…</p> : null}
-        {alerts.unsupported && alerts.unsupported.length > 0 && (
-          <p className="text-warn" role="status">Attitude hold cannot use these saved overrides: {alerts.unsupported.join(', ')}. Choose a PX4 mode to apply them.</p>
-        )}
-        {setup.locked && alerts.runSensorMode !== sensorMode && <SensorNotice mode={alerts.runSensorMode} compact />}
-        {damage && damage.length > 0 && (
-          <section aria-label="Damage" data-testid="flight-damage-notes" className="border-t border-line pt-2">
-            <div className="flex items-baseline justify-between gap-2 text-caption font-medium text-fg">
-              <span>Damage ({damage.length})</span>
-              {damageDropped > 0 && <span className="num text-fg-subtle">+{damageDropped} omitted</span>}
-            </div>
-            <ul role="status" className="mt-1 max-h-36 space-y-1 overflow-y-auto">
-              {damage.map((event, index) => {
-                const severity = damageSeverity(event.kind)
-                const tone = severity === 'fault' ? 'text-fault' : severity === 'warn' ? 'text-warn' : 'text-ok'
-                return (
-                  <li key={`${event.timeS}-${event.partId}-${event.kind}-${index}`} className="flex items-baseline gap-2 leading-snug">
-                    <span className="num shrink-0 text-caption text-fg-subtle">{event.timeS.toFixed(2)} s</span>
-                    <span className={tone}>{damageNote(event, names)}</span>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-        )}
-      </div>
+    <aside aria-label="Flight panel" className="relative min-h-0 min-w-0 shrink-0 scroll-pt-16 border-t border-line bg-panel px-4 py-3 @min-[800px]:col-start-2 @min-[800px]:row-start-1 @min-[800px]:row-end-3 @min-[800px]:overflow-y-auto @min-[800px]:border-l @min-[800px]:border-t-0">
+      <FlightAlerts projectId={projectId} blockers={setup.blockers} onFlightField={() => onTabChange('setup')}
+        frame={debug.frame} partNames={partNames} locked={setup.locked} sensorMode={setup.conditions.sensors?.mode} messages={alerts} />
       <Tabs value={tab} onValueChange={(value) => { if (isFlightPanelTab(value)) onTabChange(value) }}>
-        <TabsList aria-label="Flight panel" className="gap-2 overflow-x-auto px-0.5">
+        <TabsList aria-label="Flight panel" className="-mx-4 gap-2 overflow-x-auto bg-panel px-4 @min-[800px]:sticky @min-[800px]:top-0 @min-[800px]:z-10">
           {Object.entries(panelTabs).map(([value, label]) => <TabsTrigger className="mb-0" key={value} value={value}>{label}</TabsTrigger>)}
         </TabsList>
         <TabsContent value="setup" className="space-y-3 pt-3">
@@ -167,7 +101,7 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
             </fieldset>}
           </div>
           <FlightSetup {...setup} />
-          {thrustFactor && <p className="text-label text-fg-muted" data-testid="thrust-factor">{thrustFactor}</p>}
+          {thrustFactor && <ThrustFactorReadout value={thrustFactor} testId="thrust-factor" />}
         </TabsContent>
         <TabsContent value="autopilot" forceMount className="space-y-3 pt-3 text-label text-fg-muted data-[state=inactive]:hidden">
           <FirmwarePanel {...bench} />
@@ -188,8 +122,8 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, thr
         <TabsContent value="recording" className="space-y-3 pt-3 text-label text-fg-muted">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Checkbox checked={recording.enabled} onChange={(event) => recording.onChange(event.target.checked)}>Record runs</Checkbox>
-            <span>This run <span className="num">{bytes(recording.runBytes)}</span></span>
-            <span>On disk <span className="num">{bytes(recording.totalBytes)}</span></span>
+            <span>This run <span className="num">{formatBytes(recording.runBytes)}</span></span>
+            <span>On disk <span className="num">{formatBytes(recording.totalBytes)}</span></span>
           </div>
           {/* The graph cards title themselves with h3. */}
           {tab === 'recording' && <><h2 className="sr-only">Live graphs</h2><LiveGraphs {...recording.graphs} /></>}

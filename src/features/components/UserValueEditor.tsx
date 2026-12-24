@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import { USER_SPEC_SOURCES, type FieldDef, type SpecValue, type UserSpecSource } from '../../../electron/ipc/component-fields'
 import { Button } from '@/components/ui/button'
+import { fieldClass } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { unitsOf, type Unit } from '@/domain/units'
 import { SOURCE_LABELS } from './spec-format'
-
-const control =
-  'h-7 min-w-0 rounded-[var(--radius-sm)] border border-field-line bg-chrome px-2 text-label text-fg hover:border-fg-subtle focus:border-accent focus:outline-none'
 
 /**
  * Inline editor for a value the user enters for one quantity or integer field: a
@@ -68,7 +66,7 @@ export function UserValueEditor({
             if (e.key === 'Enter') void save()
             if (e.key === 'Escape') onCancel()
           }}
-          className={cn(control, 'num w-24 text-right')}
+          className={cn(fieldClass, 'num w-24 text-right')}
         />
         {units.length > 0 && (
           <Select aria-label="Unit" data-testid={`${idPrefix}-unit`} value={unit} onChange={(e) => setUnit(e.target.value as Unit)}>
@@ -99,7 +97,7 @@ export function UserValueEditor({
         value={condition}
         maxLength={200}
         onChange={(e) => setCondition(e.target.value)}
-        className={cn(control, 'w-full')}
+        className={cn(fieldClass, 'w-full')}
       />
       {error && (
         <p role="alert" className="text-caption text-fault">

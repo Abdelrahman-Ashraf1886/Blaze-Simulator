@@ -1,4 +1,4 @@
-import { Plus, X } from 'lucide-react'
+import { ExternalLink, Plus, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
   CATEGORY_LABELS,
@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils'
 import { unitsOf, type Unit } from '@/domain/units'
 import { useComponents } from '@/stores/components'
 import { draftFrom, isDirty, today, toInput, type ComponentDraft, type DraftSource, type FieldDraft } from './editor-model'
-import { formatValue } from './spec-format'
+import { formatValue, referenceKey, type NumberedReference } from './spec-format'
 
 const SOURCE_OPTIONS: { value: DraftSource; label: string }[] = [
   { value: 'none', label: 'Not specified' },
@@ -135,7 +135,7 @@ export function ComponentEditor({
                 maxLength={2000}
                 value={draft.notes}
                 onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
-                className="w-full rounded-[var(--radius-sm)] border border-field-line bg-chrome px-2.5 py-1.5 text-body text-fg focus:border-accent focus:outline-none"
+                className="w-full rounded-[var(--radius-sm)] border border-field-line bg-well px-2.5 py-1.5 text-body text-fg"
               />
             </div>
           </div>
@@ -190,10 +190,35 @@ export function ComponentEditor({
   )
 }
 
-export function InactiveSpecs({ category, role, specs }: {
+export function ReferenceMarker({ reference }: { reference: NumberedReference }) {
+  if (reference.url) {
+    return (
+      <a
+        href={reference.url}
+        target="_blank"
+        rel="noreferrer"
+        title={reference.label}
+        className="relative inline-flex items-center gap-0.5 text-caption text-fg-subtle hover:text-accent hover:underline"
+      >
+        <span className="num">[{reference.index}]</span>
+        <span className="sr-only"> {reference.label}</span>
+        <ExternalLink className="size-3" aria-hidden="true" />
+      </a>
+    )
+  }
+  return (
+    <span className="relative text-caption text-fg-subtle" title={reference.label}>
+      <span className="num">[{reference.index}]</span>
+      <span className="sr-only"> {reference.label}</span>
+    </span>
+  )
+}
+
+export function InactiveSpecs({ category, role, specs, references }: {
   category: ComponentCategory
   role: string | undefined
   specs: Component['specs']
+  references?: ReadonlyMap<string, NumberedReference>
 }) {
   const entries = COMPONENT_FIELDS[category].flatMap((field) => {
     const spec = specs[field.key]
@@ -204,12 +229,19 @@ export function InactiveSpecs({ category, role, specs }: {
     <aside className="mt-2 rounded-sm border border-line p-2 text-label text-fg-muted">
       <p>Fields that do not apply to this role</p>
       <dl>
-        {entries.map(({ field, spec }) => (
-          <div key={field.key} className="flex justify-between gap-2">
-            <dt>{field.label}</dt>
-            <dd className="num">{formatValue(field, spec)}</dd>
-          </div>
-        ))}
+        {entries.map(({ field, spec }) => {
+          const key = referenceKey(spec.reference)
+          const ref = key ? references?.get(key) : undefined
+          return (
+            <div key={field.key} className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <dt className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                {field.label}
+                {ref && <ReferenceMarker reference={ref} />}
+              </dt>
+              <dd className="num ml-auto">{formatValue(field, spec)}</dd>
+            </div>
+          )
+        })}
       </dl>
     </aside>
   )

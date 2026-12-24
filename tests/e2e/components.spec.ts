@@ -159,9 +159,9 @@ test('create a cited component, edit, duplicate, export, delete, import it back 
   await search.fill('copy')
   await expect(rows(page)).toHaveCount(1)
   await search.fill('Example Motors')
-  await page.getByRole('group', { name: 'Category' }).getByRole('button', { name: /^Battery/ }).click()
+  await page.getByLabel('Category').selectOption('battery')
   await expect(page.getByText('Nothing matches this search.')).toBeVisible()
-  await page.getByRole('group', { name: 'Category' }).getByRole('button', { name: /^All/ }).click()
+  await page.getByLabel('Category').selectOption('all')
 
   // Export the two shown, delete them.
   const pack = join(userData, 'motors')

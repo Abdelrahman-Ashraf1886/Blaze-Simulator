@@ -118,8 +118,8 @@ export function BoardPanel({ projectId, doc, geo, parts }: Props) {
 
   return (
     <>
-      <Button size="sm" title="PCB and power distribution" data-testid="board-open" onClick={() => setOpen(true)}>
-        <CircuitBoard /> PCB
+      <Button size="sm" variant="ghost" aria-pressed={open} title="PCB and power distribution" data-testid="board-open" onClick={() => setOpen(true)}>
+        <CircuitBoard /> <span className="sr-only @min-[460px]:not-sr-only">PCB</span>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent wide title="PCB and power distribution" description="Inspect copper routes under load and mount a labeled 3D model on this aircraft.">

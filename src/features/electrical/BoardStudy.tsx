@@ -3,7 +3,9 @@ import { lazy, memo, Suspense, useMemo, useState } from 'react'
 import type { BoardDesign, BoardImport } from '../../../electron/ipc/board'
 import type { Wire } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
+import { fieldClass } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
+import { cn } from '@/lib/utils'
 import { calculateBoardPower, type BoardPowerResult } from '@/domain/board-power'
 import { calculate, DEFAULT_LOAD_CASE } from '@/domain/electrical'
 import type { WiringPart } from '@/domain/wiring'
@@ -20,7 +22,7 @@ type Estimate = Extract<BoardPowerResult, { ok: true }>
 
 const numeric = (s: string) => s.trim() === '' ? NaN : Number(s.replace(',', '.'))
 const fmt = (n: number, digits = 2) => n.toLocaleString('en-US', { maximumFractionDigits: digits, useGrouping: false })
-const field = 'num h-7 w-full min-w-0 rounded-sm border border-field-line bg-chrome px-2 text-fg focus:border-accent disabled:text-fg-muted'
+const field = cn(fieldClass, 'num w-full disabled:text-fg-muted')
 
 function NumberInput({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (value: string) => void }) {
   return (

@@ -20,6 +20,7 @@ import { PageHeader } from '@/components/page-header'
 import { EmptyState, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
+import { fieldClass } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { ToolbarGroup } from '@/components/ui/toolbar'
 import { cn } from '@/lib/utils'
@@ -63,9 +64,9 @@ export default function ElectricalPage() {
             {projects.length === 0 ? (
               <EmptyState>{loaded ? 'No projects yet. Create one on the Dashboard.' : 'Loading…'}</EmptyState>
             ) : (
-              <ul className="border-t border-line">
+              <ul className="border-t border-line pt-1">
                 {projects.map((p) => (
-                  <li key={p.id} className="border-b border-line/60">
+                  <li key={p.id}>
                     <Link to={`/electrical/${p.id}`} className="block py-2 text-body hover:text-accent">
                       {p.name}
                     </Link>
@@ -160,11 +161,16 @@ function Designer({ project }: { project: Project }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="electrical">
-      <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-bg px-3">
+      <header className="relative flex h-11 shrink-0 items-center gap-2 border-b border-line bg-panel px-3">
         <ToolbarGroup className="min-w-0 flex-1 shrink">
           <Cable className="size-4 shrink-0 text-fg-subtle" />
           <h1 className="min-w-0 truncate text-body font-semibold" title={project.name}>{project.name}</h1>
           <span className="sr-only shrink-0 text-label text-fg-subtle @min-[560px]:not-sr-only">Electrical Designer</span>
+          <Button size="sm" variant="ghost" asChild>
+            <Link title="Workshop" to={`/workshop/${project.id}`}>
+              <Box /> <span className="sr-only @min-[460px]:not-sr-only">Workshop</span>
+            </Link>
+          </Button>
         </ToolbarGroup>
         <ToolbarGroup className="gap-0">
           <Button size="sm" variant="ghost" className="w-7 px-0"
@@ -180,16 +186,11 @@ function Designer({ project }: { project: Project }) {
         </ToolbarGroup>
         <ToolbarGroup>
           {doc && geo && <BoardPanel projectId={project.id} doc={doc} geo={geo} parts={parts} />}
-          <Button size="sm" title="Calculations" data-testid="toggle-calculations" aria-pressed={showCalc} onClick={() => setShowCalc((v) => !v)} className={cn(showCalc && 'border-accent text-accent')}>
+          <Button size="sm" variant="ghost" title="Calculations" data-testid="toggle-calculations" aria-pressed={showCalc} onClick={() => setShowCalc((v) => !v)}>
             <Calculator /> <span className="sr-only @min-[460px]:not-sr-only">Calculations</span>
           </Button>
           <Button size="sm" variant="primary" title="Auto-wire" data-testid="auto-wire" onClick={() => (wires.length > 0 ? setConfirmAuto(true) : autoWire())} disabled={!doc}>
             <Wand2 /> <span className="sr-only @min-[460px]:not-sr-only">Auto-wire</span>
-          </Button>
-          <Button size="sm" asChild>
-            <Link title="Workshop" to={`/workshop/${project.id}`}>
-              <Box /> <span className="sr-only @min-[460px]:not-sr-only">Workshop</span>
-            </Link>
           </Button>
         </ToolbarGroup>
       </header>
@@ -205,17 +206,17 @@ function Designer({ project }: { project: Project }) {
             )}
           </div>
           {doc && showCalc && (
-            <div className="h-[45%] min-h-[220px] shrink-0 border-t border-line bg-chrome">
+            <div className="h-[45%] min-h-[220px] shrink-0 border-t border-line bg-panel">
               <CalculationsPanel parts={parts} wires={wires} routedLengths={showCalc ? routedLengths : undefined} onSelectWire={selectWire} onSelectPart={selectPart} />
             </div>
           )}
         </div>
-        <aside className="w-[300px] shrink-0 space-y-6 overflow-y-auto border-l border-line bg-chrome px-4 py-3" data-testid="electrical-panel">
+        <aside className="relative w-[300px] shrink-0 space-y-6 overflow-y-auto border-l border-line bg-panel px-4 py-3" data-testid="electrical-panel">
           {notes.length > 0 && (
             <Section title="Auto-wire notes">
-              <ul className="border-t border-line text-label text-fg-muted" data-testid="autowire-notes">
+              <ul className="border-t border-line pt-1 text-label text-fg-muted" data-testid="autowire-notes">
                 {notes.map((n) => (
-                  <li key={n} className="border-b border-line/60 py-1.5">
+                  <li key={n} className="py-1">
                     {n}
                   </li>
                 ))}
@@ -234,7 +235,7 @@ function Designer({ project }: { project: Project }) {
         </aside>
       </div>
 
-      <div className="flex h-7 shrink-0 items-center gap-4 border-t border-line bg-bg px-3 text-label text-fg-muted">
+      <div className="relative flex h-7 shrink-0 items-center gap-4 border-t border-line bg-panel px-3 text-label text-fg-muted">
         <span className="num">
           {wires.length} wire{wires.length === 1 ? '' : 's'}
         </span>
@@ -270,12 +271,36 @@ function Designer({ project }: { project: Project }) {
 type PartNodeData = { part: WiringPart; ports: Port[]; used: ReadonlySet<string> }
 
 /** Default column per role, when the user has not placed the box. */
-const COLUMN: Record<string, number> = { battery: 0, 'power-module': 260, esc: 540, motor: 840, 'flight-controller': 260, peripheral: 0 }
+const ROLE_COLUMN: Record<string, number> = {
+  battery: 0,
+  peripheral: 0,
+  'power-module': 1,
+  'flight-controller': 1,
+  esc: 2,
+  motor: 3,
+}
+const COLUMN_X = [0, 260, 540, 840] as const
+const COLUMN_GAP = [260, 280, 300] as const
+const FIT_VIEW_OPTIONS = { maxZoom: 1.2 }
 
-function defaultPosition(p: WiringPart, index: Record<string, number>): { x: number; y: number } {
+/** Drops empty columns while keeping each present column's clearance gap; disabled once any box is hand-placed. */
+function columnXFor(parts: readonly WiringPart[], compact: boolean): readonly number[] {
+  if (!compact) return COLUMN_X
+  const present = new Set(parts.map((p) => ROLE_COLUMN[p.component?.category ?? p.kind] ?? 0))
+  const xs = [0, 0, 0, 0]
+  let x = 0
+  for (let col = 0; col < COLUMN_X.length; col++) {
+    if (!present.has(col)) continue
+    xs[col] = x
+    x += COLUMN_GAP[col] ?? 0
+  }
+  return xs
+}
+
+function defaultPosition(p: WiringPart, index: Record<string, number>, columnX: readonly number[]): { x: number; y: number } {
   const role = p.component?.category ?? p.kind
   const i = (index[role] = (index[role] ?? -1) + 1)
-  const x = COLUMN[role] ?? 0
+  const x = columnX[ROLE_COLUMN[role] ?? 0] ?? 0
   if (role === 'flight-controller') return { x, y: 260 + i * 420 }
   if (role === 'peripheral') return { x, y: 300 + i * 120 }
   return { x, y: i * (role === 'esc' ? 230 : 110) }
@@ -316,6 +341,12 @@ function Schematic({ doc, parts, index, selection, onSelect }: { doc: AssemblyDo
   const wires = doc.wires ?? NO_WIRES
   // Boxes and cables are built from the document only; a selection change touches one item (see withSelection).
   const baseNodes = useMemo<Node<PartNodeData>[]>(() => {
+    const visible = parts.flatMap((part) => {
+      const ports = index.ports(part.id)
+      return ports.length > 0 ? [{ part, ports }] : []
+    })
+    const hasSaved = doc.schematic != null && Object.keys(doc.schematic).length > 0
+    const columnX = columnXFor(visible.map((v) => v.part), !hasSaved)
     const column: Record<string, number> = {}
     const used = new Map<string, Set<string>>()
     for (const w of wires) {
@@ -325,11 +356,13 @@ function Schematic({ doc, parts, index, selection, onSelect }: { doc: AssemblyDo
         s.add(e.port)
       }
     }
-    return parts.flatMap((part) => {
-      const ports = index.ports(part.id)
-      if (ports.length === 0) return []
-      return [{ id: part.id, type: 'part', position: doc.schematic?.[part.id] ?? defaultPosition(part, column), data: { part, ports, used: used.get(part.id) ?? NO_PORTS }, selected: false }]
-    })
+    return visible.map(({ part, ports }) => ({
+      id: part.id,
+      type: 'part',
+      position: doc.schematic?.[part.id] ?? defaultPosition(part, column, columnX),
+      data: { part, ports, used: used.get(part.id) ?? NO_PORTS },
+      selected: false,
+    }))
   }, [parts, index, wires, doc.schematic])
   const nodes = useMemo(() => withSelection(baseNodes, selection?.kind === 'part' ? selection.id : null), [baseNodes, selection])
 
@@ -376,13 +409,17 @@ function Schematic({ doc, parts, index, selection, onSelect }: { doc: AssemblyDo
       colorMode="dark"
       connectionMode={ConnectionMode.Loose}
       fitView
+      fitViewOptions={FIT_VIEW_OPTIONS}
       minZoom={0.2}
       proOptions={{ hideAttribution: true }}
       isValidConnection={(c) => resolve(c) !== null}
       onConnect={onConnect}
       onNodeDragStop={(_e, node) => {
         const name = index.part(node.id)?.name ?? 'part'
-        edit(`Move ${name} in the schematic`, (d) => placeNode(d, node.id, node.position.x, node.position.y))
+        // The first move turns compact columns off, so every box keeps the place it had.
+        edit(`Move ${name} in the schematic`, (d) => placeNode(
+          Object.keys(d.schematic ?? {}).length > 0 ? d : baseNodes.reduce((placed, n) => placeNode(placed, n.id, n.position.x, n.position.y), d),
+          node.id, node.position.x, node.position.y))
       }}
       onNodeClick={(_e, node) => onSelect({ kind: 'part', id: node.id })}
       onEdgeClick={(_e, edge) => onSelect({ kind: 'wire', id: edge.id })}
@@ -410,7 +447,7 @@ const PartNode = memo(function PartNode({ data, selected }: NodeProps<Node<PartN
     <div
       data-testid="schematic-node"
       data-name={part.name}
-      className={cn('min-w-[200px] rounded-[var(--radius-md)] border bg-raised text-caption shadow-md', selected ? 'border-accent' : 'border-line-strong')}
+      className={cn('min-w-[200px] rounded-[var(--radius-md)] border bg-panel text-caption shadow-md', selected ? 'border-accent' : 'border-line-strong')}
     >
       <div className="border-b border-line px-2.5 py-1.5">
         <div className="truncate text-label font-semibold text-fg">{part.name}</div>
@@ -502,7 +539,7 @@ function AddWire({ parts, index }: { parts: WiringPart[]; index: PortIndex }) {
 function WireList({ wires, index, selected, onSelect }: { wires: Wire[]; index: PortIndex; selected: string | null; onSelect: (id: string) => void }) {
   if (wires.length === 0) return <p className="border-t border-line py-3 text-label text-fg-subtle">No wires. Use Auto-wire, or drag from one port to another.</p>
   return (
-    <ul className="border-t border-line">
+    <ul className="border-t border-line pt-1">
       {wires.map((w) => (
         <li key={w.id}>
           <button
@@ -510,7 +547,10 @@ function WireList({ wires, index, selected, onSelect }: { wires: Wire[]; index: 
             data-testid="wire-row"
             aria-pressed={w.id === selected}
             onClick={() => onSelect(w.id)}
-            className={cn('w-full border-b border-line/60 py-1.5 text-left text-label hover:bg-hover/50', w.id === selected ? 'text-fg' : 'text-fg-muted')}
+            className={cn(
+              '-mx-2 w-[calc(100%+1rem)] rounded-sm px-2 py-1.5 text-left text-label hover:bg-hover',
+              w.id === selected ? 'bg-selected text-fg hover:bg-selected' : 'text-fg-muted',
+            )}
           >
             {index.label(w.from)} → {index.label(w.to)}
           </button>
@@ -531,7 +571,7 @@ function WireInspector({ wire, index, onDone }: { wire?: Wire; index: PortIndex;
   const set = (label: string, patch: Partial<Wire>) => edit(label, (d) => updateWire(d, wire.id, patch))
   return (
     <Section title="Wire" testId="wire-inspector">
-      <div className="border-t border-line">
+      <div className="border-t border-line pt-1">
         {ends.map(({ end, part, ports, current }) => (
           <Row key={end} label={part?.name ?? 'Removed part'}>
             <Select
@@ -619,7 +659,7 @@ function NumberInput({ label, testId, value, min, max, onCommit }: { label: stri
         onChange={(e) => setText(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        className={cn('num h-7 w-[90px] rounded-[var(--radius-sm)] border bg-chrome px-2 text-right text-label text-fg outline-none focus:border-accent', error ? 'border-fault' : 'border-field-line')}
+        className={cn(fieldClass, 'num w-[90px] text-right')}
       />
       {error && (
         <span role="alert" className="text-caption text-fault">
@@ -634,11 +674,11 @@ function PartPorts({ part, wires, index, onSelectWire }: { part?: WiringPart; wi
   if (!part) return null
   return (
     <Section title={part.name} testId="part-ports">
-      <ul className="border-t border-line">
+      <ul className="border-t border-line pt-1">
         {index.ports(part.id).map((port) => {
           const at = wires.filter((w) => (w.from.partId === part.id && w.from.port === port.id) || (w.to.partId === part.id && w.to.port === port.id))
           return (
-            <li key={port.id} className="flex items-baseline justify-between gap-2 border-b border-line/60 py-1.5 text-label">
+            <li key={port.id} className="flex items-baseline justify-between gap-2 py-1.5 text-label">
               <span className="text-fg-muted">
                 {port.label} <span className="text-fg-subtle">· {PORT_KIND_LABELS[port.kind]}</span>
               </span>
@@ -677,7 +717,7 @@ const Diagnostics = memo(function Diagnostics({ doc, geo, onSelect }: { doc: Ass
       {findings.length === 0 ? (
         <p className="border-t border-line py-3 text-label text-fg-subtle">No errors or warnings.</p>
       ) : (
-        <ul className="border-t border-line">
+        <ul className="border-t border-line pt-1">
           {findings.map((f) => {
             const s = SEVERITY[f.severity]
             const Icon = s.icon
@@ -689,7 +729,7 @@ const Diagnostics = memo(function Diagnostics({ doc, geo, onSelect }: { doc: Ass
                   data-severity={f.severity}
                   data-rule={f.rule}
                   onClick={() => f.partIds[0] && onSelect(f.partIds[0])}
-                  className="flex w-full gap-2 border-b border-line/60 py-1.5 text-left text-label leading-snug hover:bg-hover/50"
+                  className="-mx-2 flex w-[calc(100%+1rem)] gap-2 rounded-sm px-2 py-1.5 text-left text-label leading-snug hover:bg-hover"
                 >
                   <Icon className={cn('mt-0.5 size-3.5 shrink-0', s.tone)} aria-label={s.label} />
                   <span className="text-fg-muted">{f.message}</span>
@@ -705,7 +745,7 @@ const Diagnostics = memo(function Diagnostics({ doc, geo, onSelect }: { doc: Ass
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-line/60 py-1.5">
+    <div className="flex items-center justify-between gap-3 py-1.5">
       <span className="min-w-0 truncate text-label text-fg-muted">{label}</span>
       {children}
     </div>

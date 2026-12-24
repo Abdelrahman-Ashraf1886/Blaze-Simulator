@@ -1,6 +1,27 @@
-# New Alamein · Research checkpoint 28
+# New Alamein · Research checkpoint 29
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
+
+<a id="checkpoint-29"></a>
+## Checkpoint 29 · New physics on by default, P00 to P08 follow-up · 24 December 2026
+
+The app now flies with ESC timing, rotor airflow, campus airflow and PCB heating on. **Flight → Setup** has a switch for each. A raw engine request without these fields is unchanged, bit for bit.
+
+| Phase | Added and verified | Still open |
+| --- | --- | --- |
+| P03 | ESC delay and ramp in flights, scenarios and step tests. All three ready-made drones pass every scenario they can run. | Values are assumed. Bench calibration. |
+| P04 | [Wall pull and neighbouring rotors](airflow.md#walls-and-neighbouring-rotors). Propeller curve scaled to the fitted propeller. | No effect is validated on the aircraft. |
+| P05 | [RTK receiver and correct GPS accuracy for PX4](sensors.md#time-correlated-gnss-and-stock-px4). The failed seed drifts 0.11 m with RTK, limit 0.20 m. | With an ordinary receiver that seed still fails, 2.25 m against 1.95 m. No physical sensor log. |
+| P07 | [Wind, warm restart and a faster warm-up](gps-cold-start.md#wind-and-a-warm-restart). | Landing without GPS in 6 m/s wind is still 9.7 m away. Hardware handover. |
+| P08 | [Sensitivity on three closed-loop manoeuvres and thirteen parameters](sim-to-real.md). | T08.1 to T08.5 and T08.8 need the aircraft, a bench and a manufactured board. |
+
+Verification on Linux x86-64: 509 tests passed in each of the stock and desktop Rust suites, with nine optional ones ignored. Vitest passed 1,366 tests. The Python suites passed. The desktop flight and scenario tests pass when each check may wait 40 s, because the software renderer here is slow. At the normal 5 s wait some fail, also on the previous revision. Windows and Unreal were not run.
+
+| Before | After |
+| --- | --- |
+| ![P05 before](evidence/P05-round3-before.png) | ![P05 after](evidence/P05-round3-after.png) |
+| ![P04 before](evidence/P04-round3-before.png) | ![P04 after](evidence/P04-round3-after.png) |
+| ![P07 before](evidence/P07-round3-before.png) | ![P07 after](evidence/P07-round3-after.png) |
 
 <a id="checkpoint-28"></a>
 ## Checkpoint 28 · P00 to P08 on 24 December 2026

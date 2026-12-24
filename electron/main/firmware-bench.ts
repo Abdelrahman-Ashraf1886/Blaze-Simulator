@@ -9,7 +9,7 @@ import { MAX_ASSET_BYTES } from '../ipc/contract'
 
 const request = z.strictObject({
   stack: z.enum(['px4', 'esp32', 'custom']), mode: z.literal('SITL'),
-  auxiliary: z.boolean().optional(), build: z.string().max(80).optional(),
+  auxiliary: z.boolean().optional(), rtk: z.boolean().optional(), build: z.string().max(80).optional(),
   port: z.string().max(5), board: z.string().max(80),
 })
 

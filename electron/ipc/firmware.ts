@@ -1,7 +1,7 @@
 // Shared by the Flight panel and the main process. A board name is metadata only.
 export const firmware = {
   px4: { name: 'PX4', version: '1.16.0', transport: 'MAVLink TCP', port: '4560',
-    input: 'P05 reference suite', output: 'PX4 motor mixer', bench: 'Serial MAVLink', clock: '250 Hz' },
+    input: 'P05 suite with a wandering GPS', output: 'PX4 motor mixer', bench: 'Serial MAVLink', clock: '250 Hz' },
   ardupilot: { name: 'ArduCopter', version: 'Windows runtime', transport: 'JSON UDP', port: '9002',
     input: 'JSON state · ArduPilot sensor model', output: 'ArduPilot PWM', bench: 'External JSON build', clock: 'Servo rate' },
   betaflight: { name: 'Betaflight', version: '2025.12.2', transport: 'FDM UDP', port: '9003',
@@ -15,7 +15,7 @@ export const firmware = {
 } as const
 
 export type Stack = keyof typeof firmware
-export type Profile = { stack: Stack; mode: 'SITL' | 'HITL'; board: string; port: string; auxiliary?: boolean; build?: string }
+export type Profile = { stack: Stack; mode: 'SITL' | 'HITL'; board: string; port: string; auxiliary?: boolean; rtk?: boolean; build?: string }
 export type BenchStatus = { running: boolean; message: string }
 export type Motor = { position: readonly number[]; spin: string }
 export type BenchModel = {
@@ -59,7 +59,7 @@ export function planBench(profile: Profile, model?: BenchModel) {
   if (!motorChannels) return 'Quad X required. Front right and rear left spin CCW. The other two spin CW.'
   const auxiliary = Boolean(profile.auxiliary)
   return { auxiliary, adapter: stack === 'px4' ? 'px4-sitl' : 'custom-sitl', endpoint: '127.0.0.1:' + port,
-    motorChannels, sensorSuite: { mode: stack === 'px4' ? 'receiver' : 'calibrated', seed: 42 } }
+    motorChannels, sensorSuite: { mode: stack !== 'px4' ? 'calibrated' : profile.rtk ? 'rtk' : 'receiver', seed: 42 } }
 }
 
 

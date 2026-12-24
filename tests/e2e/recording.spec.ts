@@ -33,7 +33,7 @@ test('a stopped flight is listed on the dashboard and survives restart', async (
     const row = recordedFlight(first.page, project)
     await expect(row).toContainText('Flight Simulator')
     await expect(row).toContainText('completed')
-    await expect(row.getByRole('cell').last()).toHaveText(/^[1-9][\d,]* B$/)
+    await expect(row.getByRole('cell').last()).toHaveText(/^[1-9][\d.]* (KiB|MiB)$/)
     const saved = await row.innerText()
 
     await app.close()

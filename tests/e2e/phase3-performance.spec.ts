@@ -182,11 +182,10 @@ test('200 library components and a 100-wire assembly: library, Electrical Design
   library.search = await timed(page, `search "perf 1" (${matching('perf 1')} rows)`, typeInto(search, 'perf 1'), `${count(rows)} === ${matching('perf 1')}`)
   library.searchNarrow = await timed(page, 'search "perf 123" (1 row)', typeInto(search, 'perf 123'), `${count(rows)} === ${matching('perf 123')}`)
   library.clear = await timed(page, `clear search (${LIBRARY_SIZE} rows)`, typeInto(search, ''), `${count(rows)} === ${LIBRARY_SIZE}`)
-  const batteryFilter = '[role=group][aria-label=Category] button:nth-child(4)'
-  const batteries = await page.locator(batteryFilter).innerText()
-  expect(batteries).toMatch(/^Battery/)
-  library.filter = await timed(page, 'filter by category (Battery)', click(batteryFilter), `document.querySelector(${JSON.stringify(batteryFilter)}).getAttribute('aria-pressed') === 'true' && ${count(rows)} < ${LIBRARY_SIZE}`)
-  library.all = await timed(page, 'filter: All', click('[role=group][aria-label=Category] button:nth-child(1)'), `${count(rows)} === ${LIBRARY_SIZE}`)
+  const categoryFilter = '[data-testid=component-list] select'
+  const choose = (value: string) => `{ const s = document.querySelector('${categoryFilter}'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, '${value}'); s.dispatchEvent(new Event('change', { bubbles: true })) }`
+  library.filter = await timed(page, 'filter by category (Battery)', choose('battery'), `document.querySelector('${categoryFilter}').value === 'battery' && ${count(rows)} < ${LIBRARY_SIZE}`)
+  library.all = await timed(page, 'filter: All', choose('all'), `${count(rows)} === ${LIBRARY_SIZE}`)
   library.select = await timed(page, 'select a component (detail)', click(`${rows}[data-name="Pixhawk 6C"]`), `!!document.querySelector('[data-testid=spec-ports]')`)
   for (const [k, ms] of Object.entries(library)) expect(ms, k).toBeLessThan(INTERACTION_MS)
 

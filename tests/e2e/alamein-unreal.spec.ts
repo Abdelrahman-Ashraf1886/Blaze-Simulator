@@ -17,7 +17,7 @@ test('cooked Alamein streams before local launch with movers and both camera cho
     await page.locator('#flight-world').selectOption('alamein')
     const choice = page.locator('#campus-renderer')
     await expect(choice).toHaveValue('follow')
-    await page.getByRole('checkbox', { name: 'Moving bus and people' }).check()
+    await page.getByLabel('Moving buses and students').selectOption('basic')
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
     const preview = page.getByAltText('Unreal flight view')

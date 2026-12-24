@@ -7,7 +7,7 @@ import { thrustFactorReadout } from '@/domain/thrust-curve'
 import { readDetailedPhysics, readFlightDeviceButtons, readInputCalibration, readPref, readRecordRuns, writeDetailedPhysics, writeFlightDeviceButtons, writePref, writeRecordRuns } from '@/lib/prefs'
 import { runChecks } from '@/domain/checks'
 import { lowestPoint } from '@/domain/collisions'
-import { flightMovers, withMovers } from '@/domain/movers'
+import { flightMovers, unrealShowsTraffic, withMovers, type TrafficLevel } from '@/domain/movers'
 import { terrainHeightAt } from '@/domain/terrain'
 import { isTwinWorldId, TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { getApi } from '@/services/api'
@@ -105,9 +105,9 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const [gustSeed, setGustSeed] = useState<number>()
   const [campusShelter, setCampusShelter] = useState(true)
   const [detailed, setDetailed] = useState(readDetailedPhysics)
-  const [movingActors, setMovingActors] = useState(false)
+  const [traffic, setTraffic] = useState<TrafficLevel>('off')
   const [campusView, setCampusView] = useState<CampusView>('follow')
-  const movers = flightMovers(worldId, movingActors)
+  const movers = flightMovers(worldId, traffic)
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
   const localUnrealAvailable = windowsSitlAvailable
@@ -427,7 +427,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const reason = endReason(frame.ended)
   const openUnreal = useEffectEvent(() => externalActions().openLocalUnreal())
   const showUnreal = !benchActive && localUnrealAvailable && gate.ok && payload.ok && Boolean(aircraftMesh)
-    && !startingSitl && !managedSitl && !externalSession && !(worldId === 'alamein' && campusView === 'preview')
+    && !startingSitl && !managedSitl && !externalSession && !(worldId === 'alamein' && campusView === 'preview') && unrealShowsTraffic(worldId, traffic)
   useEffect(() => {
     if (!showUnreal) return
     let active = true
@@ -525,7 +525,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
           world={{ id: worldId, locked: benchActive || running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed, campusShelter, setCampusShelter,
             campusView: localUnrealAvailable ? campusView : undefined,
             setCampusView: (value) => { setLocalUnrealError(undefined); setCampusView(value) },
-            movingActors, setMovingActors: (value) => { setMovingActors(value); setFrame(idle) },
+            traffic, setTraffic: (value) => { setTraffic(value); setFrame(idle) },
             onChange: (value) => {
               const next = isTwinWorldId(value) ? value : undefined
               setLocalUnrealError(undefined)

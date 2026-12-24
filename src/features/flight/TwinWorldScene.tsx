@@ -9,9 +9,9 @@ import { AlameinActor, AlameinScene } from './AlameinScene'
 /** Movers at the displayed frame's simulation time, so pause and reset stay in step. */
 export function MovingActors({ movers, timeS }: { movers: SimMover[]; timeS: number }) {
   return movers.map((mover) => {
-    if ((mover.type === 'box' && mover.id === 'moving-bus' && mover.halfExtents[0] === 5.975 &&
+    if ((mover.type === 'box' && /^(moving-bus|bus-\d+)$/.test(mover.id) && mover.halfExtents[0] === 5.975 &&
       mover.halfExtents[1] === 1.25 && mover.halfExtents[2] === 1.455) ||
-      (mover.type === 'cylinder' && /^walker-[12]$/.test(mover.id) && mover.radius === 0.25 && mover.height === 1.8)) {
+      (mover.type === 'cylinder' && /^(walker|student)-\d+$/.test(mover.id) && mover.radius < 0.35 && mover.height > 1.4 && mover.height < 2)) {
       return <AlameinActor key={mover.id} mover={mover} timeS={timeS} />
     }
     const { positionM, yawRad } = moverPose(mover, timeS * 1000)

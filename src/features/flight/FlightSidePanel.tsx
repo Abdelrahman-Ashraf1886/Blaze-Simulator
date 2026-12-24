@@ -8,6 +8,7 @@ import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { DetailedPhysics } from '@/domain/detailed-physics'
+import { TRAFFIC, unrealShowsTraffic, type TrafficLevel } from '@/domain/movers'
 import { TWIN_WORLDS, TWIN_WORLD_IDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { LiveGraphs } from '../telemetry/LiveGraphs'
 import { DebugPanel } from './DebugPanel'
@@ -48,7 +49,7 @@ type SidePanelProps = {
     localAir: boolean; setLocalAir: (value: boolean) => void
     campusShelter: boolean; setCampusShelter: (value: boolean) => void
     gustSeed?: number; setGustSeed: (value?: number) => void
-    movingActors: boolean; setMovingActors: (value: boolean) => void
+    traffic: TrafficLevel; setTraffic: (value: TrafficLevel) => void
     campusView?: CampusView; setCampusView: (value: CampusView) => void
   }
   detailed: { value: DetailedPhysics; hasBoard: boolean; locked: boolean; onChange: (value: DetailedPhysics) => void }
@@ -166,10 +167,14 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, det
                     <option value="preview">Lightweight preview</option>
                   </Select>
                 </div>}
-              <Checkbox checked={world.movingActors} onChange={(e) => world.setMovingActors(e.currentTarget.checked)}>
-                Moving bus and people
-              </Checkbox>
-              {world.movingActors && <p>The coach and walkers follow local flight time. SITL and exported models keep the campus static.</p>}
+              <div className="flex items-center gap-2">
+                <label htmlFor="campus-traffic">Moving buses and students</label>
+                <Select id="campus-traffic" value={world.traffic} onChange={(event) => world.setTraffic(event.target.value as TrafficLevel)}>
+                  {Object.entries(TRAFFIC).map(([level, { label }]) => <option key={level} value={level}>{label}</option>)}
+                </Select>
+              </div>
+              {world.traffic !== 'off' && <p>They are solid and show up in range and LiDAR readings. SITL and exported models keep the campus static.</p>}
+              {world.campusView && !unrealShowsTraffic(world.id, world.traffic) && <p>This traffic shows in the lightweight preview only.</p>}
               <Checkbox checked={world.localAir} onChange={(e) => world.setLocalAir(e.currentTarget.checked)}>
                 Campus airflow
               </Checkbox>

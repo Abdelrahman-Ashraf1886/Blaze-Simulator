@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline'
 import { describe, expect, it } from 'vitest'
 import { EnvironmentSchema } from '../../electron/main/engine/protocol'
 import { simEnvironment } from '../../src/domain/environment'
-import { ALAMEIN_MOVERS, flightMovers, moverPose, withMovers, type SimMover } from '../../src/domain/movers'
+import { ALAMEIN_MOVERS, TRAFFIC, flightMovers, moverHeading, moverPose, unrealShowsTraffic, withMovers, type SimMover } from '../../src/domain/movers'
 import { TWIN_WORLDS } from '../../src/domain/twin-worlds'
 
 const mover = (loop: boolean): SimMover => ({
@@ -40,10 +40,10 @@ describe('Alamein movers', () => {
   const input = { environment: exported.environment }
 
   it('leaves the request unchanged when off or outside Alamein', () => {
-    for (const movers of [flightMovers('alamein', false), flightMovers('forest', true), flightMovers(undefined, true)]) {
+    for (const movers of [flightMovers('alamein', 'off'), flightMovers('forest', 'busy'), flightMovers(undefined, 'basic')]) {
       expect(withMovers(input, movers)).toBe(input)
     }
-    expect(withMovers(input, flightMovers('alamein', true)).environment).toEqual({ ...exported.environment, movers: ALAMEIN_MOVERS })
+    expect(withMovers(input, flightMovers('alamein', 'basic')).environment).toEqual({ ...exported.environment, movers: ALAMEIN_MOVERS })
   })
 
   it('passes the protocol schema with closed loops', () => {
@@ -80,6 +80,61 @@ describe('Alamein movers', () => {
     }
   })
 
+  const levels = (['quiet', 'crossing', 'busy'] as const).map((level) => [level, TRAFFIC[level].movers] as const)
+
+  it.each(levels)('%s traffic is valid, closed and within real speeds', (level, movers) => {
+    expect(EnvironmentSchema.safeParse(withMovers(input, movers).environment).success).toBe(true)
+    expect(movers.length).toBeLessThanOrEqual(64)
+    expect(unrealShowsTraffic('alamein', level)).toBe(false)
+    for (const m of movers) {
+      expect({ ...m.path.at(-1)!, timeMs: 0 }).toEqual(m.path[0])
+      const speeds = m.path.slice(1).map((b, i) => Math.hypot(b.positionM[0] - m.path[i]!.positionM[0], b.positionM[1] - m.path[i]!.positionM[1])
+        / (b.timeMs - m.path[i]!.timeMs) * 1000)
+      expect(Math.max(...speeds), m.id).toBeLessThan(m.type === 'box' ? 6.3 : 1.7)
+      if (m.type === 'cylinder') expect(m.path[0]!.positionM[2]).toBeCloseTo(m.height / 2, 3)
+    }
+  })
+
+  it.each(levels)('%s traffic never meets a wall, the launch point or itself', (_, movers) => {
+    const [sx, sy] = TWIN_WORLDS.alamein.spawnXYM!
+    // Each mover as circles of its own width: one for a person, nine along a bus.
+    const circles = (m: SimMover, ms: number) => {
+      const { positionM: [x, y], yawRad } = moverPose(m, ms)
+      if (m.type === 'cylinder') return [[x, y, m.radius] as const]
+      const [a, b] = m.halfExtents
+      return Array.from({ length: 9 }, (_, i) => { const u = (i - 4) / 4 * (a - b); return [x + u * Math.cos(yawRad), y + u * Math.sin(yawRad), b] as const })
+    }
+    const solids = TWIN_WORLDS.alamein.props.filter(({ center, size }) => center[2] - size[2] / 2 < 1.8 && center[2] + size[2] / 2 > 0.25)
+    for (let ms = 0; ms < 280000; ms += 1000) {
+      const now = movers.map((m) => circles(m, ms))
+      now.forEach((own, i) => {
+        for (const [x, y, r] of own) {
+          expect(Math.hypot(x - sx, y - sy)).toBeGreaterThan(r + 1.4)
+          for (const { center, size, obstacle } of solids) {
+            const dx = x - center[0], dy = y - center[1]
+            if (Math.abs(dx) + Math.abs(dy) > size[0] + size[1] + 3) continue
+            const c = Math.cos(obstacle.yaw ?? 0), s = Math.sin(obstacle.yaw ?? 0)
+            const u = Math.max(0, Math.abs(dx * c + dy * s) - size[0] / 2), v = Math.max(0, Math.abs(dy * c - dx * s) - size[1] / 2)
+            if ((obstacle.type === 'cylinder' ? Math.hypot(dx, dy) - size[0] / 2 : Math.hypot(u, v)) < r) throw new Error(`${movers[i]!.id} is inside ${obstacle.name} at ${ms} ms`)
+          }
+          for (let j = 0; j < i; j++) for (const [p, q, w] of now[j]!) {
+            if (Math.hypot(x - p, y - q) < r + w) throw new Error(`${movers[i]!.id} meets ${movers[j]!.id} at ${ms} ms`)
+          }
+        }
+      })
+    }
+  })
+
+  it('faces people where they walk and keeps that direction while they stand', () => {
+    const m: SimMover = { id: 'student-1', type: 'cylinder', radius: 0.25, height: 1.8, friction: 0.5, restitution: 0, loop: true, path: [
+      { timeMs: 0, positionM: [0, 0, 0.9], yawRad: 0 }, { timeMs: 1000, positionM: [0, 1, 0.9], yawRad: 0 },
+      { timeMs: 3000, positionM: [0, 1, 0.9], yawRad: 0 }, { timeMs: 4000, positionM: [0, 0, 0.9], yawRad: 0 },
+    ] }
+    expect(moverHeading(m, 500)).toEqual({ yawRad: Math.PI / 2, moving: true })
+    expect(moverHeading(m, 2000)).toEqual({ yawRad: Math.PI / 2, moving: false })
+    expect(moverHeading(m, 7500)).toEqual({ yawRad: -Math.PI / 2, moving: true })
+  })
+
   const binary = join(__dirname, '../../simulation-engine/target/app', process.platform === 'win32' ? 'drone-engine.exe' : 'drone-engine')
 
   it.skipIf(!existsSync(binary))('is accepted by the built engine', async () => {
@@ -101,11 +156,12 @@ describe('Alamein movers', () => {
           motors: [], totalMassKg: 1, com: [0, 0, 0], inertia: [0.01, 0.01, 0.02, 0, 0, 0], missingMass: [],
         },
       })).toMatchObject({ result: { valid: true } })
-      expect((await request({
-        id: 2, type: 'sim.run', airDensityKgM3: 1.2, durationS: 0.05,
-        startPositionM: [...TWIN_WORLDS.alamein.spawnXYM!, 0.02], environment: withMovers(input, ALAMEIN_MOVERS).environment,
+      let id = 2
+      for (const movers of [ALAMEIN_MOVERS, ...levels.map(([, m]) => m)]) expect((await request({
+        id: id++, type: 'sim.run', airDensityKgM3: 1.2, durationS: 0.05,
+        startPositionM: [...TWIN_WORLDS.alamein.spawnXYM!, 0.02], environment: withMovers(input, movers).environment,
       })).error).toBeUndefined()
-      await request({ id: 3, type: 'shutdown' })
+      await request({ id, type: 'shutdown' })
     } finally {
       child.stdin.end()
       await closed

@@ -1,6 +1,13 @@
-# New Alamein · Research checkpoint 30
+# New Alamein · Research checkpoint 31
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
+
+<a id="checkpoint-31"></a>
+## Checkpoint 31 · Campus kit, moving buses and students · 24 December 2026
+
+- [Campus kit](../../scripts/alamein/world/v9/kit/README.md): 44 repeated parts from facade photos, and the V9 campus built from them in Blender. Not connected to flights, and no Unreal work.
+- [Campus traffic](movers.md#campus-traffic): three repeatable levels with up to 4 buses and 44 students, solid in the engine and seen by range and LiDAR. Shown in the lightweight preview only.
+- Ground truth, scoring and a 40-case benchmark for avoidance. The best built-in policy still collides in 16 of 40, 8 of them with the 10 bus conflicts.
 
 <a id="checkpoint-30"></a>
 ## Checkpoint 30 · What software could still close in P00 to P08 · 24 December 2026

@@ -28,6 +28,7 @@ type Api = {
     setFill(id: string, key: string, spec: unknown): Promise<{ ok: boolean }>
   }
   projects: { list(): Promise<{ ok: true; data: { id: string; name: string }[] }> }
+  tuning: { set(input: { id: string; overrides: Record<string, number> }): Promise<{ ok: boolean }> }
 }
 
 /**
@@ -80,7 +81,7 @@ async function open(page: Page, name: string, route: 'scenarios' | 'flight') {
 }
 
 test('scenarios: the checklist gates the page; a ready build runs balanced hover and it passes', async () => {
-  test.setTimeout(240_000)
+  test.setTimeout(300_000)
   const { app, page } = await launchApp(userData)
   running.push(app)
   const errors = trackErrors(page)
@@ -161,6 +162,13 @@ test('scenarios: the checklist gates the page; a ready build runs balanced hover
   await expect(page.getByTestId('scenario-summary-balanced_hover')).toContainText('Time flown')
   await expect(page.getByTestId('scenario-summary-balanced_hover')).toContainText('20 s')
   await expect(page.getByTestId('scenario-summary-balanced_hover')).toContainText('Flew the full duration')
+  // A passed run starts folded.
+  const toggle = page.getByTestId('scenario-toggle-balanced_hover')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByTestId('scenario-result-balanced_hover')).toBeHidden()
+  await toggle.click()
+  await expect(toggle).toHaveText('Hide checks')
+  await expect(page.getByTestId('scenario-result-balanced_hover')).toBeVisible()
   await page.screenshot({ path: shot('balanced-hover') })
 
   // A scenario with a parameter says what it needs, and runs once it is entered.
@@ -177,9 +185,10 @@ test('scenarios: the checklist gates the page; a ready build runs balanced hover
   await page.getByTestId('scenario-run-all').click()
   await expect(page.getByTestId('scenario-run-all')).toBeEnabled({ timeout: 120_000 })
   for (const name of ['balanced_hover', 'payload', 'overweight_payload', 'com_offset_beyond_authority']) {
-    await expect(page.getByTestId(`scenario-result-${name}`)).toBeVisible()
+    await expect(page.getByTestId(`scenario-verdict-${name}`)).toBeVisible()
   }
-  await expect(page.getByTestId('scenario-result-takeoff_hold_land')).toBeVisible()
+  await expect(page.getByTestId('scenario-verdict-takeoff_hold_land')).toBeVisible()
+  await expect(page.getByTestId('scenario-progress')).toContainText('Finished')
   for (const id of ['wind_hold', 'gust', 'terrain']) {
     await expect(page.getByTestId(`scenario-result-${id}`)).toHaveCount(0)
   }
@@ -198,6 +207,40 @@ test('scenarios: the checklist gates the page; a ready build runs balanced hover
   await expect(page.getByTestId('scenario-changes-com_offset')).toContainText('Moved part')
   expect(await page.getByTestId('scenario-check-com_offset').count()).toBeGreaterThanOrEqual(5)
   await page.screenshot({ path: shot('all'), fullPage: true })
+
+  // Stop after this one: the current scenario finishes, the later ones never start.
+  await page.getByTestId('scenario-run-all').click()
+  await expect(page.getByTestId('scenario-progress')).toContainText('Running 1 of')
+  await page.getByTestId('scenario-stop').click()
+  await expect(page.getByTestId('scenario-stop')).toBeDisabled()
+  await expect(page.getByTestId('scenario-progress')).toContainText('Stopped after 1 of', { timeout: 60_000 })
+  await expect(page.getByTestId('scenario-takeoff_hold_land')).toContainText('Not run')
+  await page.getByTestId('scenario-run-payload').click()
+  await expect(page.getByTestId('scenario-verdict-payload')).toHaveText('Pass', { timeout: 60_000 })
+
+  // Results survive leaving the page.
+  await open(page, 'Scenario quad', 'flight')
+  await open(page, 'Scenario quad', 'scenarios')
+  await expect(page.getByTestId('scenario-verdict-balanced_hover')).toHaveText('Pass')
+  await expect(page.getByTestId('scenario-verdict-payload')).toHaveText('Pass')
+  await expect(page.getByTestId('scenario-stale')).toHaveCount(0)
+
+  // A changed entry hides its own result only.
+  await commit(page, 'scenario-payload-mass', '300')
+  await expect(page.getByTestId('scenario-result-payload')).toHaveCount(0)
+  await expect(page.getByTestId('scenario-stale')).toContainText('Build or conditions changed since these runs')
+  await expect(page.getByTestId('scenario-verdict-balanced_hover')).toBeVisible()
+
+  // Tuning saved elsewhere hides every kept result.
+  await open(page, 'Scenario quad', 'flight')
+  await page.evaluate(async () => {
+    const api = (window as unknown as { api: Api }).api
+    const id = (await api.projects.list()).data.find((p) => p.name === 'Scenario quad')!.id
+    await api.tuning.set({ id, overrides: { MPC_VEL_MANUAL: 5 } })
+  })
+  await open(page, 'Scenario quad', 'scenarios')
+  await expect(page.getByTestId('scenario-stale')).toBeVisible()
+  await expect(page.getByTestId('scenario-verdict-balanced_hover')).toHaveCount(0)
 
   expect(errors).toEqual([])
 })

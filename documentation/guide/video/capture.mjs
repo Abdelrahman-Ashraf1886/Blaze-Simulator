@@ -96,7 +96,7 @@ async function capture() {
                 }
                 else if (s.id.includes('scenario-clip')) {
                     await open(page, 'scenarios');
-                    action = async () => { await page.getByTestId('scenario-run-balanced_hover').click(); await expect(page.getByTestId('scenario-verdict-balanced_hover')).toHaveText('Pass', { timeout: 60000 }); await page.getByTestId('scenario-result-balanced_hover').scrollIntoViewIfNeeded(); };
+                    action = async () => { await page.getByTestId('scenario-run-balanced_hover').click(); await expect(page.getByTestId('scenario-verdict-balanced_hover')).toHaveText('Pass', { timeout: 60000 }); await page.getByTestId('scenario-toggle-balanced_hover').click(); await page.getByTestId('scenario-result-balanced_hover').scrollIntoViewIfNeeded(); };
                 }
                 else if (s.id.includes('tuning-clip')) {
                     await open(page, 'tuning');

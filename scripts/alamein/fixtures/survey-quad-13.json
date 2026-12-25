@@ -1,0 +1,295 @@
+{
+  "source": "Ready-made 13-inch survey quad with the app's default detailed physics. Parts are merged into one body with the same mass, centre and inertia, because these runs never touch anything.",
+  "vehicle": {
+    "version": 1,
+    "parts": [
+      {
+        "partId": "body",
+        "massKg": 1.361499999999999,
+        "com": [
+          -7.963291755310357e-20,
+          -1.5926583510620715e-19,
+          0.005436256115820486
+        ],
+        "inertia": [
+          0.01992687811890103,
+          0.020641101812130525,
+          0.038651977317939415,
+          7.1290946206952315e-06,
+          0.00029383674631903143,
+          1.4214271186439813e-06
+        ],
+        "pose": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        "shape": {
+          "type": "box",
+          "halfExtents": [
+            0.05,
+            0.05,
+            0.02
+          ]
+        }
+      }
+    ],
+    "motors": [
+      {
+        "partId": "part-1",
+        "position": [
+          0.19445436482630057,
+          -0.19445436482630057,
+          0.036500000000000005
+        ],
+        "thrustAxis": [
+          0,
+          0,
+          1
+        ],
+        "spin": "ccw"
+      },
+      {
+        "partId": "part-3",
+        "position": [
+          -0.19445436482630057,
+          0.19445436482630057,
+          0.036500000000000005
+        ],
+        "thrustAxis": [
+          0,
+          0,
+          1
+        ],
+        "spin": "ccw"
+      },
+      {
+        "partId": "part-5",
+        "position": [
+          0.19445436482630057,
+          0.19445436482630057,
+          0.036500000000000005
+        ],
+        "thrustAxis": [
+          0,
+          0,
+          1
+        ],
+        "spin": "cw"
+      },
+      {
+        "partId": "part-7",
+        "position": [
+          -0.19445436482630057,
+          -0.19445436482630057,
+          0.036500000000000005
+        ],
+        "thrustAxis": [
+          0,
+          0,
+          1
+        ],
+        "spin": "cw"
+      }
+    ],
+    "totalMassKg": 1.361499999999999,
+    "com": [
+      -7.963291755310357e-20,
+      -1.5926583510620715e-19,
+      0.005436256115820486
+    ],
+    "inertia": [
+      0.01992687811890103,
+      0.020641101812130525,
+      0.038651977317939415,
+      7.1290946206952315e-06,
+      0.00029383674631903143,
+      1.4214271186439813e-06
+    ],
+    "missingMass": []
+  },
+  "propulsion": {
+    "version": 1,
+    "motors": [
+      {
+        "partId": "part-1",
+        "kvRadPerSV": 49.21828490624009,
+        "resistanceOhm": 0.135,
+        "noLoadCurrentA": 0.3,
+        "thrustCoefNs2": 2.2944882508051045e-05,
+        "torqueCoefNms2": 4.085059393313488e-07,
+        "inertiaKgM2": 8.23e-05,
+        "referenceDensityKgM3": 1.225,
+        "throttleMap": [
+          [
+            0.5,
+            0.49305228460475387
+          ],
+          [
+            0.65,
+            0.6136884938460597
+          ],
+          [
+            0.75,
+            0.7064888135791717
+          ],
+          [
+            0.85,
+            0.7866718753499539
+          ],
+          [
+            1,
+            0.8394958740236953
+          ]
+        ]
+      },
+      {
+        "partId": "part-3",
+        "kvRadPerSV": 49.21828490624009,
+        "resistanceOhm": 0.135,
+        "noLoadCurrentA": 0.3,
+        "thrustCoefNs2": 2.2944882508051045e-05,
+        "torqueCoefNms2": 4.085059393313488e-07,
+        "inertiaKgM2": 8.23e-05,
+        "referenceDensityKgM3": 1.225,
+        "throttleMap": [
+          [
+            0.5,
+            0.49305228460475387
+          ],
+          [
+            0.65,
+            0.6136884938460597
+          ],
+          [
+            0.75,
+            0.7064888135791717
+          ],
+          [
+            0.85,
+            0.7866718753499539
+          ],
+          [
+            1,
+            0.8394958740236953
+          ]
+        ]
+      },
+      {
+        "partId": "part-5",
+        "kvRadPerSV": 49.21828490624009,
+        "resistanceOhm": 0.135,
+        "noLoadCurrentA": 0.3,
+        "thrustCoefNs2": 2.2944882508051045e-05,
+        "torqueCoefNms2": 4.085059393313488e-07,
+        "inertiaKgM2": 8.23e-05,
+        "referenceDensityKgM3": 1.225,
+        "throttleMap": [
+          [
+            0.5,
+            0.49305228460475387
+          ],
+          [
+            0.65,
+            0.6136884938460597
+          ],
+          [
+            0.75,
+            0.7064888135791717
+          ],
+          [
+            0.85,
+            0.7866718753499539
+          ],
+          [
+            1,
+            0.8394958740236953
+          ]
+        ]
+      },
+      {
+        "partId": "part-7",
+        "kvRadPerSV": 49.21828490624009,
+        "resistanceOhm": 0.135,
+        "noLoadCurrentA": 0.3,
+        "thrustCoefNs2": 2.2944882508051045e-05,
+        "torqueCoefNms2": 4.085059393313488e-07,
+        "inertiaKgM2": 8.23e-05,
+        "referenceDensityKgM3": 1.225,
+        "throttleMap": [
+          [
+            0.5,
+            0.49305228460475387
+          ],
+          [
+            0.65,
+            0.6136884938460597
+          ],
+          [
+            0.75,
+            0.7064888135791717
+          ],
+          [
+            0.85,
+            0.7866718753499539
+          ],
+          [
+            1,
+            0.8394958740236953
+          ]
+        ]
+      }
+    ],
+    "battery": {
+      "openCircuitVoltageV": 14.8,
+      "internalResistanceOhm": 0.012,
+      "capacityC": 18720
+    }
+  },
+  "aero": {
+    "cdBody": [
+      1.1,
+      1.1,
+      1.1
+    ],
+    "areaM2": [
+      0.008896000000000001,
+      0.01228625,
+      0.034487250000000004
+    ]
+  },
+  "esc": {
+    "delayTicks": 3,
+    "idle": 0.06,
+    "risePerS": 20,
+    "fallPerS": 35
+  },
+  "rotorAero": {
+    "radiusM": 0.1651,
+    "advanceRatio": "apc-sf-10x4.7",
+    "pitchToDiameter": 0.3384615384615385,
+    "blade": {
+      "solidity": 0.125,
+      "liftSlopePerRad": 5.73
+    },
+    "dynamicInflow": true,
+    "descent": true,
+    "coaxial": true,
+    "ceiling": true,
+    "wall": true,
+    "interaction": true
+  },
+  "airDensityKgM3": 1.2249991558877122,
+  "cutoff": {
+    "type": "chargeMah",
+    "value": 4160
+  }
+}

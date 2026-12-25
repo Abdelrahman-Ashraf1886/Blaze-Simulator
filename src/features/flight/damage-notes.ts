@@ -245,7 +245,7 @@ export function impactReportRows(
       : `${fmt(contact.normalSpeedMps)} m/s`
     return {
       part: names.get(contact.partId) ?? contact.partId,
-      partner: contactLabel(contact.with),
+      partner: contactLabel(contact.with) + (contact.impulseOnly ? ' · Solver impulse only' : ''),
       time,
       speed,
       impulse: `${fmt(contact.impulseNs)} N·s`,

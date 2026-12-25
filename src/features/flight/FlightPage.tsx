@@ -6,10 +6,10 @@ import { cn } from '@/lib/utils'
 import type { FlightSensorsDoc } from '../../../electron/ipc/contract'
 import type { TuningOverrides } from '@/domain/controller-params'
 import { thrustFactorReadout } from '@/domain/thrust-curve'
-import { readFlightDeviceButtons, readInputCalibration, readPref, readRecordRuns, writeFlightDeviceButtons, writePref, writeRecordRuns } from '@/lib/prefs'
+import { readDetailedPhysics, readFlightDeviceButtons, readInputCalibration, readPref, readRecordRuns, writeDetailedPhysics, writeFlightDeviceButtons, writePref, writeRecordRuns } from '@/lib/prefs'
 import { runChecks } from '@/domain/checks'
 import { lowestPoint } from '@/domain/collisions'
-import { flightMovers, withMovers } from '@/domain/movers'
+import { flightMovers, unrealShowsTraffic, withMovers, type TrafficLevel } from '@/domain/movers'
 import { terrainHeightAt } from '@/domain/terrain'
 import { isTwinWorldId, TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { getApi } from '@/services/api'
@@ -32,7 +32,7 @@ import { FlightProject, type FlightBuild } from './FlightProject'
 import { FlightToolbar, FlightRunStrip } from './FlightToolbar'
 import { FlightAlerts, UnrealUnverifiedNote } from './FlightAlerts'
 import { useFlightFullScreen } from './use-flight-full-screen'
-import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type FlightPanelTab } from './FlightSidePanel'
+import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type CampusView, type FlightPanelTab } from './FlightSidePanel'
 import { UnrealAssembly } from './UnrealAssembly'
 import { FlightView } from './FlightView'
 import { flightExternalActions, pollLocalUnreal, pollSitlUnreal, pollTwinSession } from './flight-external'
@@ -110,10 +110,13 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     const saved = readPref<unknown>(worldPref, navigator.userAgent.includes('Windows') ? 'forest' : null)
     return isTwinWorldId(saved) ? saved : undefined
   })
-  const [localAir, setLocalAir] = useState(false)
+  const [localAir, setLocalAir] = useState(true)
   const [gustSeed, setGustSeed] = useState<number>()
-  const [movingActors, setMovingActors] = useState(false)
-  const movers = flightMovers(worldId, movingActors)
+  const [campusShelter, setCampusShelter] = useState(true)
+  const [detailed, setDetailed] = useState(readDetailedPhysics)
+  const [traffic, setTraffic] = useState<TrafficLevel>('off')
+  const [campusView, setCampusView] = useState<CampusView>('follow')
+  const movers = flightMovers(worldId, traffic)
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
   const localUnrealAvailable = windowsSitlAvailable
@@ -136,9 +139,9 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const payload = useMemo(() => enginePayload(simulationDoc, geo, components, assets, {
     terrain, spawnXYM: world?.spawnXYM,
     airflow: worldId === 'alamein' && localAir
-      ? { profile: 'alamein-v1', ...(gustSeed !== undefined && { gustSeed }) }
+      ? { profile: campusShelter ? 'alamein-v2' : 'alamein-v1', ...(gustSeed !== undefined && { gustSeed }) }
       : undefined,
-  }), [simulationDoc, geo, components, assets, terrain, world, worldId, localAir, gustSeed])
+  }, detailed), [simulationDoc, geo, components, assets, terrain, world, worldId, localAir, gustSeed, campusShelter, detailed])
   const landingWarning = useMemo(() => terrainLandingWarning(payload), [payload])
   const gate = useMemo(() => flightGate(payload, conditions), [payload, conditions])
   const engineBlock = engineState === 'connected' ? null : 'The engine is not connected.'
@@ -427,7 +430,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     'Instability': instabilityIndicator(history),
   }
   const externalActions = () => flightExternalActions({
-    projectId: project.id, doc, geo, components, assets, payload, gate, worldId, aircraftMesh, autopilotSensors, exporting: exportPending, startingSitl,
+    projectId: project.id, doc, geo, components, assets, payload, gate, worldId, movers, campusView, aircraftMesh, autopilotSensors, exporting: exportPending, startingSitl,
     ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
     setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError,
   })
@@ -435,7 +438,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const reason = endReason(frame.ended)
   const openUnreal = useEffectEvent(() => externalActions().openLocalUnreal())
   const showUnreal = !benchActive && localUnrealAvailable && gate.ok && payload.ok && Boolean(aircraftMesh)
-    && !startingSitl && !managedSitl && !externalSession && !movers
+    && !startingSitl && !managedSitl && !externalSession && !(worldId === 'alamein' && campusView === 'preview') && unrealShowsTraffic(worldId, traffic)
   useEffect(() => {
     if (!showUnreal) return
     let active = true
@@ -451,7 +454,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
         setUnrealPreview(undefined)
       }).catch(console.error)
     }
-  }, [project.id, showUnreal, worldId, aircraftMesh])
+  }, [project.id, showUnreal, worldId, aircraftMesh, movers, campusView])
 
   if (managedSitl || externalSession) {
     return <div className="flex h-full min-h-0 flex-col">
@@ -517,7 +520,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
           {screen.panelHidden && alerts}
           <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} movers={movers} frame={frame} idle={idle}
             running={running} mode={mode} device={device !== null} pressed={pressed} heldHeading={heldHeading}
-            unrealOpen={localUnrealOpen || openingLocalUnreal} unrealPreview={unrealPreview} region={sticksRegion} onBlur={clearKeys}
+            unrealOpen={showUnreal && !localUnrealError && (localUnrealOpen || openingLocalUnreal)} unrealPreview={unrealPreview} region={sticksRegion} onBlur={clearKeys}
             onKeyDown={(event) => {
               if (event.target !== event.currentTarget || !running || device || inputStatus.paused || !STICK_KEYS.includes(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
               event.preventDefault(); keys.current.add(event.code); setPressed(new Set(keys.current))
@@ -543,20 +546,26 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             sensorSources: sources, sensorMountOf: (partId) =>
               // Match the pose relative to the airframe origin used in mass-input.ts.
               new Vector3().setFromMatrixPosition(worldMatrix(doc, geo, partId)).toArray() }}
-          world={{ id: worldId, locked: benchActive || running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed,
-            movingActors, setMovingActors: (value) => { setMovingActors(value); setFrame(idle) }, onChange: (value) => {
-            const next = isTwinWorldId(value) ? value : undefined
-            writePref(worldPref, next ?? null)
-            setWorldId(next)
-            setFrame(idle)
-          } }}
+          world={{ id: worldId, locked: benchActive || running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed, campusShelter, setCampusShelter,
+            campusView: localUnrealAvailable ? campusView : undefined,
+            setCampusView: (value) => { setLocalUnrealError(undefined); setCampusView(value) },
+            traffic, setTraffic: (value) => { setTraffic(value); setFrame(idle) },
+            onChange: (value) => {
+              const next = isTwinWorldId(value) ? value : undefined
+              setLocalUnrealError(undefined)
+              writePref(worldPref, next ?? null)
+              setWorldId(next)
+              setFrame(idle)
+            } }}
+          detailed={{ value: detailed, hasBoard: !!doc.boardFeed, locked: benchActive || running || startingSitl,
+            onChange: (value) => { writeDetailedPhysics(value); setDetailed(value) } }}
           thrustFactor={saved !== null && gate.ok ? thrustFactorReadout(gate.thrustFit, saved) : undefined}
           bench={{ active: benchActive, onActive: onBenchActive, blocked: running || startingSitl || exportPending,
             getModel: () => externalActions().autopilotModel(),
             model: gate.ok && payload.ok ? { vehicleLoad: payload.payload, twinWorldId: worldId, sensorProfile: autopilotSensors } : undefined }}
           autopilot={{ sensors: autopilotSensors, exportDisabled: !gate.ok || running || exportPending, onExport: () => void externalActions().exportAutopilotModel(),
             onSensorChange: (key, checked) => setAutopilotSensorOverrides((previous) => ({ ...previous, [key]: checked })) }}
-          recording={{ enabled: recordRuns, runBytes, totalBytes, graphs: { source: liveTelemetry.source, needsNewFlight: running && !samplesEnabled },
+          recording={{ enabled: recordRuns, runBytes, totalBytes, graphs: { source: liveTelemetry.source, hasBoard: !!doc.boardFeed, needsNewFlight: running && !samplesEnabled },
             onChange: (enabled) => { writeRecordRuns(enabled); setRecordRuns(enabled) } }}
           debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode), partNames }} />
       </div>

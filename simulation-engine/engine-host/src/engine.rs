@@ -140,11 +140,13 @@ pub struct Engine {
     aero: Option<BodyDrag>,
     /// The live flight session (4.8 part B, `flight_session.rs`), at most one.
     session: Option<crate::flight_session::Session>,
+    /// Highest `sessionId` a client has opened a session with. Survives session end.
+    last_session_id: Option<u64>,
 }
 
 impl Engine {
     pub fn new() -> Self {
-        Engine { started: Instant::now(), vehicle: None, propulsion: None, aero: None, session: None }
+        Engine { started: Instant::now(), vehicle: None, propulsion: None, aero: None, session: None, last_session_id: None }
     }
 
     /// Handles one request; the flag is true when the engine should exit.
@@ -168,11 +170,15 @@ impl Engine {
             ),
             Command::Shutdown => (Response::ok(id, serde_json::json!({})), true),
             Command::FlightSessionStart { params } => (
-                crate::flight_session::start(id, params, line, &mut self.session, self.vehicle.as_ref(), self.propulsion.as_ref(), self.aero),
+                // A stale start is refused before `start` drops the live session.
+                match crate::flight_session::admit(id, &params, &mut self.last_session_id) {
+                    Ok(()) => crate::flight_session::start(id, params, line, &mut self.session, self.vehicle.as_ref(), self.propulsion.as_ref(), self.aero),
+                    Err(response) => response,
+                },
                 false,
             ),
             Command::FlightSessionStep { params } => (crate::flight_session::step(id, params, line, &mut self.session), false),
-            Command::FlightSessionEnd => (crate::flight_session::end(id, &mut self.session), false),
+            Command::FlightSessionEnd { session_id } => (crate::flight_session::end(id, session_id, &mut self.session), false),
             Command::FlightSessionLog { params } => (crate::flight_session::log(id, params, self.session.as_ref()), false),
             Command::ScenarioRun { params } => (crate::scenario_run::handle(id, params, self.vehicle.as_ref(), self.propulsion.as_ref(), self.aero), false),
             Command::StepTestRun { params } => (crate::step_test_run::handle(id, params, self.vehicle.as_ref(), self.propulsion.as_ref(), self.aero), false),

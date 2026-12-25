@@ -1,0 +1,1126 @@
+{
+  "schema": "blaze.alamein.engineering-probes/2",
+  "scope": "Blender FBX versus desktop sidecar",
+  "unrealChecked": false,
+  "surveyChecked": false,
+  "toleranceM": 0.02,
+  "geometrySHA256": "f47f8c08fd4c613bd6bc07085dee292532dcd10762e79880610d08b38437fb62",
+  "stageSHA256": "ac02eba9047ca91bb6dba93cc1652316d316fc35e0f137a3800c8ab4ad1247e7",
+  "groups": 21,
+  "rays": {
+    "doorCentre": {
+      "originM": [
+        0,
+        -1.3,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 3.0,
+      "expectedRow": null,
+      "physicalM": null,
+      "visualM": null,
+      "mesh": null,
+      "errorM": null,
+      "status": "open"
+    },
+    "leftGlass": {
+      "originM": [
+        -1.99,
+        -1.3,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 2.0,
+      "expectedRow": 329,
+      "physicalM": 1.17518,
+      "visualM": 1.17518,
+      "mesh": "B1_Entrance",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "rightGlass": {
+      "originM": [
+        1.99,
+        -1.3,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 2.0,
+      "expectedRow": 334,
+      "physicalM": 1.17518,
+      "visualM": 1.17518,
+      "mesh": "B1_Entrance",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "frame": {
+      "originM": [
+        1.03,
+        -1.3,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 2.0,
+      "expectedRow": 334,
+      "physicalM": 1.17518,
+      "visualM": 1.166678,
+      "mesh": "B1_CurtainWall",
+      "errorM": 0.008502,
+      "status": "within"
+    },
+    "doorLeft": {
+      "originM": [
+        0,
+        -0.093,
+        2.19
+      ],
+      "azimuthDeg": 240,
+      "lengthM": 1.5,
+      "expectedRow": 329,
+      "physicalM": 0.990146,
+      "visualM": 0.990146,
+      "mesh": "B1_Entrance",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "doorRight": {
+      "originM": [
+        0,
+        -0.127,
+        2.19
+      ],
+      "azimuthDeg": 60,
+      "lengthM": 1.5,
+      "expectedRow": 334,
+      "physicalM": 0.990156,
+      "visualM": 0.990151,
+      "mesh": "B1_CurtainWall",
+      "errorM": 5e-06,
+      "status": "within"
+    },
+    "entryPier": {
+      "originM": [
+        5.71,
+        -5.7,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 3.0,
+      "expectedRow": 331,
+      "physicalM": 1.735266,
+      "visualM": 1.735266,
+      "mesh": "B1_Entrance",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "hallGlass": {
+      "originM": [
+        -14,
+        29.32,
+        2.19
+      ],
+      "azimuthDeg": 240,
+      "lengthM": 2.1,
+      "expectedRow": 417,
+      "physicalM": 1.576235,
+      "visualM": 1.576234,
+      "mesh": "B1_HallGlass",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "column": {
+      "originM": [
+        -6.5,
+        18.55,
+        2.19
+      ],
+      "azimuthDeg": 150,
+      "lengthM": 2.6,
+      "expectedRow": 423,
+      "physicalM": 1.551002,
+      "visualM": 1.552015,
+      "mesh": "B1_RibbedColumns",
+      "errorM": 0.001014,
+      "status": "within"
+    },
+    "columnLeft": {
+      "originM": [
+        -9.25,
+        20.58,
+        2.19
+      ],
+      "azimuthDeg": 240,
+      "lengthM": 3.0,
+      "expectedRow": 422,
+      "physicalM": 2.271981,
+      "visualM": 2.272941,
+      "mesh": "B1_RibbedColumns",
+      "errorM": 0.00096,
+      "status": "within"
+    },
+    "columnRight": {
+      "originM": [
+        -9.25,
+        20.58,
+        2.19
+      ],
+      "azimuthDeg": 60,
+      "lengthM": 3.0,
+      "expectedRow": 423,
+      "physicalM": 2.271991,
+      "visualM": 2.272951,
+      "mesh": "B1_RibbedColumns",
+      "errorM": 0.000959,
+      "status": "within"
+    },
+    "passageLeft": {
+      "originM": [
+        -6.1,
+        14.17,
+        2.19
+      ],
+      "azimuthDeg": 240,
+      "lengthM": 3.0,
+      "expectedRow": 432,
+      "physicalM": 2.110316,
+      "visualM": 2.110316,
+      "mesh": "B1_Reception",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "passageRight": {
+      "originM": [
+        -6.1,
+        14.17,
+        2.19
+      ],
+      "azimuthDeg": 60,
+      "lengthM": 4.0,
+      "expectedRow": 430,
+      "physicalM": 3.600554,
+      "visualM": 3.600554,
+      "mesh": "B1_Reception",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "floor": {
+      "originM": [
+        0.45,
+        1.25,
+        2.19
+      ],
+      "azimuthDeg": null,
+      "lengthM": 2.0,
+      "expectedRow": 346,
+      "physicalM": 1.403,
+      "visualM": 1.3915,
+      "mesh": "B1_Terrazzo",
+      "errorM": 0.0115,
+      "status": "within"
+    },
+    "wingLeadingEdge": {
+      "originM": [
+        -6.430577,
+        30.615567,
+        1.46
+      ],
+      "azimuthDeg": 280,
+      "lengthM": 2.0,
+      "expectedRow": 448,
+      "physicalM": 1.335437,
+      "visualM": 1.335438,
+      "mesh": "B1_Aircraft",
+      "errorM": 1e-06,
+      "status": "within"
+    },
+    "wingUpperSurface": {
+      "originM": [
+        -7.973069,
+        29.342493,
+        2.65
+      ],
+      "azimuthDeg": null,
+      "lengthM": 1.6,
+      "expectedRow": 448,
+      "physicalM": 1.135,
+      "visualM": 1.135,
+      "mesh": "B1_Aircraft",
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "belowWing": {
+      "originM": [
+        -6.430577,
+        30.615567,
+        1.19
+      ],
+      "azimuthDeg": 280,
+      "lengthM": 2.0,
+      "expectedRow": null,
+      "physicalM": null,
+      "visualM": null,
+      "mesh": null,
+      "errorM": null,
+      "status": "open"
+    }
+  },
+  "dimensions": {
+    "doorWidth": {
+      "physicalM": 1.98,
+      "visualM": 1.979995,
+      "errorM": 5e-06,
+      "status": "within"
+    },
+    "passageWidth": {
+      "physicalM": 5.71,
+      "visualM": 5.71,
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "floorHeight": {
+      "physicalM": 0.787,
+      "visualM": 0.7985,
+      "errorM": 0.0115,
+      "status": "within"
+    },
+    "wingUpperSurfaceHeight": {
+      "physicalM": 1.515,
+      "visualM": 1.515,
+      "errorM": 0.0,
+      "status": "within"
+    },
+    "columnGap": {
+      "physicalM": 4.54328,
+      "visualM": 4.5452,
+      "errorM": 0.00192,
+      "status": "within"
+    }
+  },
+  "hoverMs": 12000,
+  "approachSpeedLimitMps": 0.8,
+  "contacts": {
+    "doorCentre": {
+      "contactRow": null,
+      "arrivedByMs": 16400
+    },
+    "leftGlass": {
+      "contactRow": 329,
+      "observedByMs": 13900,
+      "checkedThroughMs": 14050,
+      "maxProgressM": 1.106537
+    },
+    "frame": {
+      "contactRow": 334,
+      "observedByMs": 13900,
+      "checkedThroughMs": 14050,
+      "maxProgressM": 1.106537
+    },
+    "entryPier": {
+      "contactRow": 331,
+      "observedByMs": 14600,
+      "checkedThroughMs": 14750,
+      "maxProgressM": 1.666348
+    },
+    "hallGlass": {
+      "contactRow": 417,
+      "observedByMs": 14400,
+      "checkedThroughMs": 14550,
+      "maxProgressM": 1.50679
+    },
+    "column": {
+      "contactRow": 423,
+      "observedByMs": 14400,
+      "checkedThroughMs": 14550,
+      "maxProgressM": 1.481677
+    },
+    "wingLeadingEdge": {
+      "contactRow": 448,
+      "observedByMs": 14150,
+      "checkedThroughMs": 14300,
+      "maxProgressM": 1.282671
+    }
+  },
+  "wingStress": {
+    "approachSpeedLimitMps": 1.5,
+    "targetDistanceM": 2.0,
+    "abortOnImpact": true,
+    "observedByMs": 13450,
+    "firstImpact": {
+      "endS": 13.425,
+      "energyLostJ": 0.5595332687431279,
+      "impulseNs": 1.0616120687216144,
+      "impulseOnly": true,
+      "normalSpeedMps": 1.1048174886770388,
+      "normalWorld": [
+        -0.14839876407866814,
+        0.9889264501800329,
+        -0.001510944818061466
+      ],
+      "partId": "body",
+      "pointM": [
+        396.30981127796076,
+        116.22729125448504,
+        1.4483359856088613
+      ],
+      "startS": 13.424,
+      "tangentialSpeedMps": 0.028839869316536166,
+      "with": "obstacle:7ca1227be82636e7f15e64adf6eaeaaf4038bc483ecc750b98d7bd5ebfec59a2"
+    },
+    "contactReports": 1,
+    "edgeM": 1.335437,
+    "wingTopM": 1.515,
+    "firstCrossingHeightM": null,
+    "maxProgressM": 1.277948,
+    "finalClosingSpeedMps": -0.852298,
+    "stopConfirmed": true,
+    "traceMsProgressMHeightM": [
+      [
+        12050,
+        8.3e-05,
+        1.464
+      ],
+      [
+        12100,
+        0.001284,
+        1.46593
+      ],
+      [
+        12150,
+        0.005391,
+        1.468732
+      ],
+      [
+        12200,
+        0.01378,
+        1.471728
+      ],
+      [
+        12250,
+        0.027268,
+        1.47442
+      ],
+      [
+        12300,
+        0.046245,
+        1.476535
+      ],
+      [
+        12350,
+        0.070803,
+        1.477977
+      ],
+      [
+        12400,
+        0.100831,
+        1.478763
+      ],
+      [
+        12450,
+        0.136083,
+        1.478973
+      ],
+      [
+        12500,
+        0.176221,
+        1.478713
+      ],
+      [
+        12550,
+        0.220859,
+        1.478093
+      ],
+      [
+        12600,
+        0.269582,
+        1.477216
+      ],
+      [
+        12650,
+        0.321971,
+        1.476164
+      ],
+      [
+        12700,
+        0.377593,
+        1.474993
+      ],
+      [
+        12750,
+        0.435991,
+        1.473752
+      ],
+      [
+        12800,
+        0.496688,
+        1.472491
+      ],
+      [
+        12850,
+        0.5592,
+        1.471253
+      ],
+      [
+        12900,
+        0.62305,
+        1.470076
+      ],
+      [
+        12950,
+        0.687778,
+        1.468985
+      ],
+      [
+        13000,
+        0.75295,
+        1.467999
+      ],
+      [
+        13050,
+        0.818161,
+        1.467124
+      ],
+      [
+        13100,
+        0.883043,
+        1.466361
+      ],
+      [
+        13150,
+        0.947259,
+        1.465707
+      ],
+      [
+        13200,
+        1.010512,
+        1.465151
+      ],
+      [
+        13250,
+        1.072537,
+        1.464683
+      ],
+      [
+        13300,
+        1.133106,
+        1.464292
+      ],
+      [
+        13350,
+        1.192022,
+        1.463965
+      ],
+      [
+        13400,
+        1.249118,
+        1.463689
+      ],
+      [
+        13450,
+        1.277662,
+        1.465301
+      ],
+      [
+        13500,
+        1.277775,
+        1.472639
+      ],
+      [
+        13550,
+        1.275767,
+        1.485707
+      ],
+      [
+        13600,
+        1.270809,
+        1.502172
+      ],
+      [
+        13650,
+        1.26218,
+        1.52027
+      ],
+      [
+        13700,
+        1.249438,
+        1.538758
+      ],
+      [
+        13750,
+        1.232416,
+        1.556703
+      ],
+      [
+        13800,
+        1.211178,
+        1.573386
+      ],
+      [
+        13850,
+        1.185962,
+        1.588269
+      ],
+      [
+        13900,
+        1.157129,
+        1.600981
+      ],
+      [
+        13950,
+        1.125108,
+        1.611288
+      ],
+      [
+        14000,
+        1.090351,
+        1.619076
+      ],
+      [
+        14050,
+        1.053308,
+        1.624315
+      ],
+      [
+        14100,
+        1.014398,
+        1.627054
+      ],
+      [
+        14150,
+        0.97401,
+        1.627402
+      ],
+      [
+        14200,
+        0.932497,
+        1.625529
+      ],
+      [
+        14250,
+        0.890181,
+        1.621646
+      ]
+    ]
+  },
+  "wingUnassisted": {
+    "approachSpeedLimitMps": 1.5,
+    "targetDistanceM": 2.0,
+    "abortOnImpact": false,
+    "observedByMs": 13450,
+    "firstImpact": {
+      "endS": 13.425,
+      "energyLostJ": 0.5595332687431279,
+      "impulseNs": 1.0616120687216144,
+      "impulseOnly": true,
+      "normalSpeedMps": 1.1048174886770388,
+      "normalWorld": [
+        -0.14839876407866814,
+        0.9889264501800329,
+        -0.001510944818061466
+      ],
+      "partId": "body",
+      "pointM": [
+        396.30981127796076,
+        116.22729125448504,
+        1.4483359856088613
+      ],
+      "startS": 13.424,
+      "tangentialSpeedMps": 0.028839869316536166,
+      "with": "obstacle:7ca1227be82636e7f15e64adf6eaeaaf4038bc483ecc750b98d7bd5ebfec59a2"
+    },
+    "contactReports": 1,
+    "edgeM": 1.335437,
+    "wingTopM": 1.515,
+    "firstCrossingHeightM": 1.613625,
+    "maxProgressM": 1.440717,
+    "finalClosingSpeedMps": 0.435224,
+    "stopConfirmed": false,
+    "traceMsProgressMHeightM": [
+      [
+        12050,
+        8.3e-05,
+        1.464
+      ],
+      [
+        12100,
+        0.001284,
+        1.46593
+      ],
+      [
+        12150,
+        0.005391,
+        1.468732
+      ],
+      [
+        12200,
+        0.01378,
+        1.471728
+      ],
+      [
+        12250,
+        0.027268,
+        1.47442
+      ],
+      [
+        12300,
+        0.046245,
+        1.476535
+      ],
+      [
+        12350,
+        0.070803,
+        1.477977
+      ],
+      [
+        12400,
+        0.100831,
+        1.478763
+      ],
+      [
+        12450,
+        0.136083,
+        1.478973
+      ],
+      [
+        12500,
+        0.176221,
+        1.478713
+      ],
+      [
+        12550,
+        0.220859,
+        1.478093
+      ],
+      [
+        12600,
+        0.269582,
+        1.477216
+      ],
+      [
+        12650,
+        0.321971,
+        1.476164
+      ],
+      [
+        12700,
+        0.377593,
+        1.474993
+      ],
+      [
+        12750,
+        0.435991,
+        1.473752
+      ],
+      [
+        12800,
+        0.496688,
+        1.472491
+      ],
+      [
+        12850,
+        0.5592,
+        1.471253
+      ],
+      [
+        12900,
+        0.62305,
+        1.470076
+      ],
+      [
+        12950,
+        0.687778,
+        1.468985
+      ],
+      [
+        13000,
+        0.75295,
+        1.467999
+      ],
+      [
+        13050,
+        0.818161,
+        1.467124
+      ],
+      [
+        13100,
+        0.883043,
+        1.466361
+      ],
+      [
+        13150,
+        0.947259,
+        1.465707
+      ],
+      [
+        13200,
+        1.010512,
+        1.465151
+      ],
+      [
+        13250,
+        1.072537,
+        1.464683
+      ],
+      [
+        13300,
+        1.133106,
+        1.464292
+      ],
+      [
+        13350,
+        1.192022,
+        1.463965
+      ],
+      [
+        13400,
+        1.249118,
+        1.463689
+      ],
+      [
+        13450,
+        1.277662,
+        1.465301
+      ],
+      [
+        13500,
+        1.277903,
+        1.47226
+      ],
+      [
+        13550,
+        1.277396,
+        1.484337
+      ],
+      [
+        13600,
+        1.277304,
+        1.499812
+      ],
+      [
+        13650,
+        1.27847,
+        1.517136
+      ],
+      [
+        13700,
+        1.281427,
+        1.535105
+      ],
+      [
+        13750,
+        1.286473,
+        1.552781
+      ],
+      [
+        13800,
+        1.293734,
+        1.569436
+      ],
+      [
+        13850,
+        1.303213,
+        1.584508
+      ],
+      [
+        13900,
+        1.314823,
+        1.597575
+      ],
+      [
+        13950,
+        1.328414,
+        1.608345
+      ],
+      [
+        14000,
+        1.343801,
+        1.616638
+      ],
+      [
+        14050,
+        1.360785,
+        1.622376
+      ],
+      [
+        14100,
+        1.379161,
+        1.625574
+      ],
+      [
+        14150,
+        1.398733,
+        1.626324
+      ],
+      [
+        14200,
+        1.419311,
+        1.624786
+      ],
+      [
+        14250,
+        1.440717,
+        1.621172
+      ]
+    ]
+  },
+  "wingFast": {
+    "approachSpeedLimitMps": 2.0,
+    "targetDistanceM": 4.0,
+    "abortOnImpact": true,
+    "observedByMs": 13200,
+    "firstImpact": {
+      "endS": 13.162,
+      "energyLostJ": 1.6288393763236209,
+      "impulseNs": 1.8085137585535491,
+      "normalSpeedMps": 1.8915462710524267,
+      "normalWorld": [
+        -0.14839863746570686,
+        0.9889266374978192,
+        -0.0013964403242165621
+      ],
+      "partId": "body",
+      "pointM": [
+        396.30990029081363,
+        116.22713935322824,
+        1.4860894094368806
+      ],
+      "startS": 13.161,
+      "tangentialSpeedMps": 0.05331619114577354,
+      "with": "obstacle:7ca1227be82636e7f15e64adf6eaeaaf4038bc483ecc750b98d7bd5ebfec59a2"
+    },
+    "contactReports": 2,
+    "edgeM": 1.335437,
+    "wingTopM": 1.515,
+    "firstCrossingHeightM": null,
+    "maxProgressM": 1.283301,
+    "finalClosingSpeedMps": -0.784009,
+    "stopConfirmed": true,
+    "traceMsProgressMHeightM": [
+      [
+        12050,
+        0.0001,
+        1.464237
+      ],
+      [
+        12100,
+        0.00155,
+        1.466994
+      ],
+      [
+        12150,
+        0.00649,
+        1.471017
+      ],
+      [
+        12200,
+        0.016597,
+        1.475453
+      ],
+      [
+        12250,
+        0.032958,
+        1.479707
+      ],
+      [
+        12300,
+        0.056199,
+        1.483358
+      ],
+      [
+        12350,
+        0.08657,
+        1.486114
+      ],
+      [
+        12400,
+        0.124039,
+        1.487878
+      ],
+      [
+        12450,
+        0.168384,
+        1.488701
+      ],
+      [
+        12500,
+        0.219247,
+        1.488709
+      ],
+      [
+        12550,
+        0.27618,
+        1.488061
+      ],
+      [
+        12600,
+        0.338686,
+        1.486918
+      ],
+      [
+        12650,
+        0.406246,
+        1.485428
+      ],
+      [
+        12700,
+        0.478335,
+        1.483716
+      ],
+      [
+        12750,
+        0.554447,
+        1.481881
+      ],
+      [
+        12800,
+        0.634098,
+        1.480002
+      ],
+      [
+        12850,
+        0.71684,
+        1.478136
+      ],
+      [
+        12900,
+        0.802261,
+        1.476323
+      ],
+      [
+        12950,
+        0.889989,
+        1.474589
+      ],
+      [
+        13000,
+        0.979692,
+        1.472951
+      ],
+      [
+        13050,
+        1.071076,
+        1.471416
+      ],
+      [
+        13100,
+        1.163883,
+        1.469987
+      ],
+      [
+        13150,
+        1.257889,
+        1.468662
+      ],
+      [
+        13200,
+        1.281119,
+        1.463663
+      ],
+      [
+        13250,
+        1.281325,
+        1.465487
+      ],
+      [
+        13300,
+        1.274751,
+        1.477525
+      ],
+      [
+        13350,
+        1.265557,
+        1.498516
+      ],
+      [
+        13400,
+        1.253356,
+        1.524395
+      ],
+      [
+        13450,
+        1.237927,
+        1.552406
+      ],
+      [
+        13500,
+        1.21932,
+        1.579239
+      ],
+      [
+        13550,
+        1.197542,
+        1.602985
+      ],
+      [
+        13600,
+        1.172478,
+        1.623502
+      ],
+      [
+        13650,
+        1.144056,
+        1.641389
+      ],
+      [
+        13700,
+        1.112345,
+        1.65736
+      ],
+      [
+        13750,
+        1.07757,
+        1.67202
+      ],
+      [
+        13800,
+        1.04009,
+        1.685828
+      ],
+      [
+        13850,
+        1.000353,
+        1.69912
+      ],
+      [
+        13900,
+        0.95886,
+        1.712157
+      ],
+      [
+        13950,
+        0.916143,
+        1.725085
+      ],
+      [
+        14000,
+        0.872759,
+        1.737294
+      ],
+      [
+        14050,
+        0.829242,
+        1.747736
+      ],
+      [
+        14100,
+        0.786069,
+        1.755915
+      ],
+      [
+        14150,
+        0.743655,
+        1.761971
+      ],
+      [
+        14200,
+        0.702348,
+        1.766366
+      ],
+      [
+        14250,
+        0.662407,
+        1.769622
+      ]
+    ]
+  },
+  "failedComparisons": []
+}

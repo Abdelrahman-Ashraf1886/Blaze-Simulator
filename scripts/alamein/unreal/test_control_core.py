@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import random
@@ -86,7 +87,7 @@ class ControlCoreTests(unittest.TestCase):
     def test_protocol_core(self):
         result = subprocess.run([str(self.program)], capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, "\n" + result.stdout + result.stderr)
-        self.assertEqual(result.stdout.count("ok "), 13, result.stdout)
+        self.assertEqual(result.stdout.count("ok "), 14, result.stdout)
 
     def test_shared_digest_vector(self):
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
@@ -99,6 +100,26 @@ class ControlCoreTests(unittest.TestCase):
 
     def test_empty_list_hashes_the_empty_string(self):
         self.assertEqual(self.digest_text([]), b"")
+
+    def test_campus_source_tag_and_cook(self):
+        source = ROOT / "src/domain/alamein-colliders.json"
+        rows = json.loads(source.read_text(encoding="utf-8"))
+        self.assertEqual(len(rows), 1240)
+        for row in rows:
+            yaw = row.get("yaw", 0)
+            row["quaternion"] = [0, 0, math.sin(yaw / 2), math.cos(yaw / 2)]
+            if row["type"] == "box":
+                row["halfExtents"] = [v / 2 for v in row["size"]]
+        digest = hashlib.sha1(self.digest_text(rows)).hexdigest()
+        self.assertEqual(digest, "86f8e44877dce6b95539d81c4654383f62e06be6")
+        # Preserve the original digest above, then verify the active exhibit registration.
+        wing = json.loads((source.parent / "alamein-registration.json").read_text())
+        item = rows[wing["row"]]
+        self.assertEqual(item["id"], wing["name"])
+        item.update(center=wing["center"], halfExtents=[x / 2 for x in wing["size"]])
+        self.assertEqual(hashlib.sha1(self.digest_text(rows)).hexdigest(), wing["revision"])
+        settings = (ROOT / "unreal-renderer/Config/DefaultGame.ini").read_text(encoding="utf-8")
+        self.assertIn('+MapsToCook=(FilePath="/Game/Blaze/Worlds/Alamein")', settings.splitlines())
 
 
 if __name__ == "__main__":

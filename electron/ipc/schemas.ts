@@ -1,5 +1,6 @@
 /** zod validation for IPC request payloads. Main process only. */
 import { z } from 'zod'
+import { validPorts } from '../../src/domain/board-matrix'
 import { validateOverrides } from '../../src/domain/controller-params'
 import { overridableField, type SpecValue } from './component-fields'
 import { userSpecSchema } from './component-schemas'
@@ -22,6 +23,7 @@ import {
   type ArmDamage,
   type BladeStation,
   type ContactEvent,
+  type AssistantChatInput,
   type CreateProjectInput,
   type DamageConfig,
   type DamageEvent,
@@ -353,6 +355,25 @@ export const flightConditionsDocSchema = z
 /** One axis of the body drag coefficient; null = not entered. */
 const bodyCd = z.number().positive('C_d must be more than 0').max(10, 'C_d must be at most 10').nullable()
 
+const padId = z.string().min(1).max(512)
+const feedBase = {
+  partId: z.uuid(), assetId: assetIdSchema, tempC: z.number().min(-50).max(150),
+  positivePad: padId, returnPad: padId,
+}
+const boardFeedSchema = z.union([
+  z.strictObject({ ...feedBase, resistanceOhm: z.number().positive(), outputPositivePad: padId, outputReturnPad: padId }),
+  z.strictObject({
+    ...feedBase,
+    portsOhm: z.array(z.array(z.number()).max(8)).max(8),
+    outputs: z.array(z.strictObject({
+      mountId: z.string().regex(/^motor-[1-8]$/), positivePad: padId, returnPad: padId,
+    })).min(2).max(8),
+  }).refine(f => validPorts(f.portsOhm, f.outputs.length) &&
+    new Set(f.outputs.map(o => o.mountId)).size === f.outputs.length &&
+    new Set(f.outputs.map(o => JSON.stringify([o.positivePad, o.returnPad]))).size === f.outputs.length,
+  'Each motor needs a distinct passive ESC feed'),
+])
+
 export const saveAssemblySchema = z
   .object({
     projectId: z.uuid(),
@@ -377,6 +398,7 @@ export const saveAssemblySchema = z
       }
     }),
     parts: z.array(partSchema).max(MAX_PARTS, `An assembly can hold at most ${MAX_PARTS} parts`),
+    boardFeed: boardFeedSchema.optional(),
     wires: z.array(wireSchema).max(MAX_WIRES, `A project can hold at most ${MAX_WIRES} wires`).optional(),
     schematic: z
       .record(z.uuid(), z.object({ x: z.number().min(-1e5).max(1e5), y: z.number().min(-1e5).max(1e5) }).strict())
@@ -399,6 +421,19 @@ export const saveAssemblySchema = z
   })
   .superRefine((doc, ctx) => {
     const byId = new Map(doc.parts.map((p) => [p.id, p]))
+    if (doc.boardFeed) {
+      const { partId, assetId, positivePad, returnPad } = doc.boardFeed
+      const shape = byId.get(partId)?.shape
+      if (shape?.type !== 'model' || shape.assetId !== assetId) {
+        ctx.addIssue({ code: 'custom', message: 'The ESC feed must reference its mounted board' })
+      }
+      const outputs = 'outputs' in doc.boardFeed ? doc.boardFeed.outputs
+        : [{ positivePad: doc.boardFeed.outputPositivePad, returnPad: doc.boardFeed.outputReturnPad }]
+      const returns = new Set([returnPad, ...outputs.map(o => o.returnPad)])
+      if (returns.has(positivePad) || outputs.some(o => returns.has(o.positivePad))) {
+        ctx.addIssue({ code: 'custom', message: 'The ESC supply and return must be separate' })
+      }
+    }
     const wireIds = new Set<string>()
     for (const w of doc.wires ?? []) {
       if (wireIds.has(w.id)) ctx.addIssue({ code: 'custom', message: 'Wire ids must be unique' })
@@ -546,6 +581,7 @@ export const damageConfigSchema = z.strictObject({
 
 export const contactEventSchema = z
   .strictObject({
+    impulseOnly: z.literal(true).optional(),
     partId: z.string().min(1),
     with: z.string().min(1),
     startS: finite.nonnegative(),
@@ -558,6 +594,9 @@ export const contactEventSchema = z
     normalWorld: vec3,
   })
   .superRefine((c, ctx) => {
+    if (c.impulseOnly && (!c.with.startsWith('obstacle:') || c.endS === null || c.endS <= c.startS || c.impulseNs <= 0)) {
+      ctx.addIssue({ code: 'custom', path: ['impulseOnly'], message: 'An obstacle impulse requires a positive load and a closed interval' })
+    }
     if (c.endS !== null && c.endS < c.startS) {
       ctx.addIssue({ code: 'custom', path: ['endS'], message: 'Contact end time cannot precede start time' })
     }
@@ -581,9 +620,32 @@ export const detachedPoseSchema = z.strictObject({
   quaternion,
 })
 
+const toolArguments = z.record(z.string().max(100), z.unknown())
+export const assistantChatSchema = z.strictObject({
+  model: z.string().min(1).max(200),
+  messages: z.array(z.strictObject({
+    role: z.enum(['system', 'user', 'assistant', 'tool']),
+    content: z.string().max(100_000),
+    toolCalls: z.array(z.strictObject({ name: z.string().max(100), arguments: toolArguments })).max(4).optional(),
+    toolName: z.string().max(100).optional(),
+  })).min(1).max(60),
+  tools: z.array(z.strictObject({ name: z.string().max(100), description: z.string().max(1000), inputSchema: z.record(z.string(), z.unknown()) })).max(20),
+})
+/** Replies from Ollama. Unknown fields are ignored, because it adds more with each version. */
+export const ollamaTagsSchema = z.object({
+  models: z.array(z.object({ name: z.string().min(1).max(200), remote_host: z.string().optional(), remote_model: z.string().optional() })),
+})
+export const assistantChatReplySchema = z.object({
+  message: z.object({
+    content: z.string().default(''),
+    tool_calls: z.array(z.object({ function: z.object({ name: z.string().max(100), arguments: toolArguments.default({}) }) })).optional(),
+  }),
+})
+
 // Compile-time guarantee that schemas and contract types agree.
 type Assert<T extends true> = T
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+export type _AssistantChatMatches = Assert<Same<z.infer<typeof assistantChatSchema>, AssistantChatInput>>
 export type _CreateMatches = Assert<Same<z.infer<typeof createProjectSchema>, CreateProjectInput>>
 export type _RenameMatches = Assert<Same<z.infer<typeof renameProjectSchema>, RenameProjectInput>>
 export type _SaveAssemblyMatches = Assert<Same<z.infer<typeof saveAssemblySchema>, SaveAssemblyInput>>

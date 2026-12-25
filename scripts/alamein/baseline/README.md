@@ -65,6 +65,17 @@ outputs from the closed loop. Replaying a prerecorded open-loop motor input
 sequence requires a separate runner. The result supplies no evidence of PX4,
 ArduPilot, V8 flight, GPU rendering or physical flight accuracy.
 
+## A00.1 · Version manifest
+
+```sh
+python3 -B "$TOOLS/baseline.py" manifest --repo . > "$OUT/manifest.json"
+```
+
+Each component is `present` (detected on this machine), `pinned-elsewhere`
+(not detected, but a repository file names the version) or `absent`. None of
+the three is a test result. EGM96 height offset: `geoid_egm96.py`. Contact
+rebound and wing-stop status: `known_issues.py`.
+
 ## Compare existing traces
 
 `baseline.py compare BEFORE AFTER` reads one sampled `scenario.run` response per

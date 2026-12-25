@@ -1,0 +1,131 @@
+{
+  "schema": "blaze.alamein.survey/1",
+  "geometrySHA256": "f47f8c08fd4c613bd6bc07085dee292532dcd10762e79880610d08b38437fb62",
+  "targetM": 2.0,
+  "status": "model only",
+  "points": {
+    "gate_ne_pier": {
+      "rows": [
+        979
+      ],
+      "role": "control",
+      "modelEnuM": [
+        12.087801,
+        22.602732
+      ],
+      "horizontalErrorM": null
+    },
+    "engineering_tower": {
+      "rows": [
+        342
+      ],
+      "role": "control",
+      "modelEnuM": [
+        430.624971,
+        116.82036
+      ],
+      "horizontalErrorM": null
+    },
+    "medical_column": {
+      "rows": [
+        1036
+      ],
+      "role": "control",
+      "modelEnuM": [
+        209.204359,
+        213.722327
+      ],
+      "horizontalErrorM": null
+    },
+    "gate": {
+      "rows": [
+        980
+      ],
+      "role": "holdout",
+      "modelEnuM": [
+        -6.371164,
+        -8.118144
+      ],
+      "horizontalErrorM": null
+    },
+    "engineering": {
+      "rows": [
+        329,
+        334
+      ],
+      "role": "holdout",
+      "modelEnuM": [
+        425.660885,
+        107.23844199999999
+      ],
+      "horizontalErrorM": null
+    },
+    "mosque": {
+      "rows": [
+        973
+      ],
+      "role": "holdout",
+      "modelEnuM": [
+        167.41104,
+        15.339904
+      ],
+      "horizontalErrorM": null
+    },
+    "pitch": {
+      "rows": [
+        1189,
+        1192
+      ],
+      "role": "holdout",
+      "modelEnuM": [
+        159.51930900000002,
+        235.6616755
+      ],
+      "horizontalErrorM": null
+    }
+  },
+  "distances": [
+    {
+      "points": [
+        "gate",
+        "engineering"
+      ],
+      "modelM": 447.167567
+    },
+    {
+      "points": [
+        "gate",
+        "mosque"
+      ],
+      "modelM": 175.358303
+    },
+    {
+      "points": [
+        "gate",
+        "pitch"
+      ],
+      "modelM": 294.869886
+    },
+    {
+      "points": [
+        "engineering",
+        "mosque"
+      ],
+      "modelM": 274.113706
+    },
+    {
+      "points": [
+        "engineering",
+        "pitch"
+      ],
+      "modelM": 295.506117
+    },
+    {
+      "points": [
+        "mosque",
+        "pitch"
+      ],
+      "modelM": 220.463064
+    }
+  ]
+}

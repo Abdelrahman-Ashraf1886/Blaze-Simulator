@@ -18,6 +18,7 @@ electronFuses:
 files:
   - &appOutput 'out/**'
   - &appMetadata 'package.json'
+  - &excludeMcp '!out/mcp/**'
   - &excludeMaps '!**/*.map'
   - &excludeDevDirs '!**/{test,tests,__tests__,scripts,docs,documentation,src}/**'
   - &excludeSpecs '!**/*.{test,spec}.{js,cjs,mjs,ts,cts,mts}'
@@ -27,6 +28,9 @@ extraResources:
   - from: scripts/alamein/boards
     to: boards
     filter: [import_board.py, blender_board.py, board_mcp.py]
+  - from: out/mcp
+    to: mcp
+    filter: [blaze-mcp.mjs]
   - from: build/notices/THIRD-PARTY-NOTICES.txt
     to: notices/THIRD-PARTY-NOTICES.txt
   - from: scripts/release/fixtures/self-check.json
@@ -36,6 +40,7 @@ win:
   files:
     - *appOutput
     - *appMetadata
+    - *excludeMcp
     - *excludeMaps
     - *excludeDevDirs
     - *excludeSpecs
@@ -73,6 +78,7 @@ linux:
   files:
     - *appOutput
     - *appMetadata
+    - *excludeMcp
     - *excludeMaps
     - *excludeDevDirs
     - *excludeSpecs

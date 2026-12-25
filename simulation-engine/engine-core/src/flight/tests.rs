@@ -52,6 +52,9 @@ fn quad(mass: f64) -> Vehicle {
 
 fn propulsion(v: &Vehicle) -> Propulsion {
     let def = PropulsionDefinition {
+        board_resistance_ohm: None,
+        board_ports_ohm: None,
+        board_thermal: None,
         version: 1,
         motors: v.definition.motors.iter().map(|m| motor(&m.part_id)).collect(),
         battery: BatteryParams { open_circuit_voltage_v: 10.0, internal_resistance_ohm: 0.01, capacity_c: 18_720.0 },
@@ -237,6 +240,28 @@ fn battery_sags_with_current_and_counts_charge() {
     assert!(b.current_a > 1.0, "hover draws current ({} A)", b.current_a);
     close(b.charge_used_c, b.current_a * 1.0, 1e-9 * b.current_a, "charge = I t");
     close(b.state_of_charge, 1.0 - b.charge_used_c / 18_720.0, 1e-15, "state of charge");
+}
+
+#[test]
+fn board_loss_is_zero_at_rest_and_positive_under_regenerative_braking() {
+    let v = quad(1.0);
+    let mut p = propulsion(&v);
+    p.definition.board_resistance_ohm = Some(0.02);
+    let mut f = Flight::new(&v, p, None, None).unwrap();
+    let rest = f.battery();
+    assert_eq!(rest.bus_voltage_v, Some(10.0));
+    assert_eq!(rest.board_loss_w, Some(0.0));
+    assert_eq!(rest.current_a, 0.0);
+
+    f.set_rotor_speeds(&[800.0; 4]).unwrap();
+    f.step(&mut sim(&v), &[0.25; 4]);
+    let b = f.battery();
+    let bus = b.bus_voltage_v.unwrap();
+    assert!(b.current_a < 0.0 && b.voltage_v > 10.0 && bus > b.voltage_v);
+    assert!(b.board_loss_w.unwrap() > 0.0);
+    close(b.voltage_v, 10.0 - 0.01 * b.current_a, 1e-12, "pack voltage");
+    close(bus, b.voltage_v - 0.02 * b.current_a, 1e-12, "bus voltage");
+    close(b.board_loss_w.unwrap(), (b.voltage_v - bus) * b.current_a, 1e-10, "board loss");
 }
 
 /// One motor working harder than the others pitches/rolls the quad the way
@@ -840,3 +865,4 @@ fn ground_effect_skips_inverted_rotors_and_free_space() {
 }
 
 mod p04;
+mod rotor_aero;

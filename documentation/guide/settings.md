@@ -1,6 +1,6 @@
 # Settings, backups and diagnostics
 
-Open **Settings** from the sidebar. [Settings sections](../../src/features/settings/SettingsPage.tsx#L115)
+Open **Settings** from the sidebar. [Settings sections](../../src/features/settings/SettingsPage.tsx#L116)
 
 ![Graphics preferences and the active drawing card in Settings](../screenshots/guide/settings.png)
 
@@ -17,6 +17,10 @@ Under **Graphics**, check **Drawing card** and **Power source**. **High performa
 ## Logs and diagnostics
 
 Under **Logs and diagnostics**, click **Open log folder** to see the local logs. Choose **Preview diagnostics** to see what a diagnostic zip will contain. Leave **Include database** clear unless you want to include its data. Click **Save diagnostics** and choose the destination. The app saves the file locally for you to share. [Diagnostics controls](../../src/features/settings/SettingsSections.tsx#L153) · [Local logging decision](../plans/phase-8-quality.md#L58)
+
+## Assistant
+
+Under **Assistant**, copy the settings another AI app needs to read your projects. See [Assistant and MCP server](assistant.md).
 
 ## Self-check and versions
 

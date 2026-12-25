@@ -63,8 +63,10 @@ def read_segment(archive, key):
         return rows
 
 
-def specific_force_check(rows):
-    """Check body-z convention on calibration only, using Eq. 1 and its 9.81 m/s²."""
+def kinematic_rmse(rows):
+    """Compare the interior central difference with logged FLU specific force."""
+    if len(rows) < 3:
+        raise ValueError("Need at least three samples to differentiate")
     errors = []
     for before, r, after in zip(rows, rows[1:], rows[2:]):
         dvz = (after[16] - before[16]) / (after[0] - before[0])
@@ -72,6 +74,14 @@ def specific_force_check(rows):
         gravity = 9.81 * (1 - 2 * (r[7] ** 2 + r[8] ** 2))  # qx, qy
         errors.append((dvz + cross_z + gravity - r[13]) ** 2)
     rms = math.sqrt(fmean(errors))
+    if not math.isfinite(rms):
+        raise ValueError("Nonfinite kinematic residual")
+    return rms
+
+
+def specific_force_check(rows):
+    """Check body-z convention on calibration only, using Eq. 1 and its 9.81 m/s²."""
+    rms = kinematic_rmse(rows)
     if not rms < 0.2:
         raise ValueError("Check FLU specific force, gravity and body velocity conventions")
     return rms

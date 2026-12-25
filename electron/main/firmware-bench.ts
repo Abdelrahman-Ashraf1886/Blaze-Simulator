@@ -4,12 +4,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { benchRecord, planBench, type BenchStatus } from '../ipc/firmware'
+import { ALAMEIN_HOME, benchRecord, planBench, type BenchStatus } from '../ipc/firmware'
 import { MAX_ASSET_BYTES } from '../ipc/contract'
 
 const request = z.strictObject({
   stack: z.enum(['px4', 'esp32', 'custom']), mode: z.literal('SITL'),
-  auxiliary: z.boolean().optional(), build: z.string().max(80).optional(),
+  auxiliary: z.boolean().optional(), rtk: z.boolean().optional(), build: z.string().max(80).optional(),
   port: z.string().max(5), board: z.string().max(80),
 })
 
@@ -38,7 +38,7 @@ export class FirmwareBench {
     const file = join(dir, 'model.json')
     const cleanup = () => rmSync(dir, { recursive: true, force: true, maxRetries: 2 })
     try {
-      writeFileSync(file, JSON.stringify({ ...model, motorChannels: plan.motorChannels, sensorSuite: plan.sensorSuite }))
+      writeFileSync(file, JSON.stringify({ ...model, home: ALAMEIN_HOME, motorChannels: plan.motorChannels, sensorSuite: plan.sensorSuite }))
       const record = benchRecord(selection, model, plan)
       const manifest = this.history && join(this.history, randomUUID() + '.json')
       if (manifest && this.history) {

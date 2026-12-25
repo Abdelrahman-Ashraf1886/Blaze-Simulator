@@ -308,7 +308,7 @@ fn p05_measurements_do_not_change_with_a_lidar() {
     for mode in [p05::Mode::Ideal, p05::Mode::Calibrated, p05::Mode::Reference, p05::Mode::Faulted] {
         let run = |lidar: Option<Profile>| {
             let mut sim = world(&ROOM, below(Profile::Scan16));
-            let mut suite = p05::Suite::new(p05::Config { mode, seed: 42 }, 0.);
+            let mut suite = p05::Suite::new(p05::Config::new(mode, 42), 0.);
             let mut scanner = lidar.map(|profile| Scanner::new(Config { profile }));
             let (mut events, mut scans) = (Vec::new(), 0);
             for _ in 0..310 {

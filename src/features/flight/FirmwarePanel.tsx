@@ -87,6 +87,11 @@ export function FirmwarePanel({ model, getModel, blocked, active, onActive }: Pr
           Include slow sensors (requires Blaze Aux)
         </Checkbox>
       </div>}
+      {profile.stack === 'px4' && !hardware && <div className="col-span-2">
+        <Checkbox checked={profile.rtk ?? false} onChange={(e) => update({ rtk: e.target.checked })}>
+          RTK GPS (centimetre position)
+        </Checkbox>
+      </div>}
       <label className="col-span-2 flex items-center justify-between gap-2">
         {hardware ? stack.bench : stack.transport + ' · 127.0.0.1'}
         <input className={cn(fieldClass, 'num w-28')}

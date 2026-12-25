@@ -1,0 +1,142 @@
+{
+  "target": "ESP32 emulated by QEMU, not hardware",
+  "channelTolerance": 0.0001,
+  "probe": {
+    "frames": 51,
+    "hostFrames": 51,
+    "bitIdentical": 51,
+    "maxChannelDifference": 0.0,
+    "sameOrderTickState": true,
+    "pass": true,
+    "emulatedRoundTripUs": {
+      "p50": 569.9,
+      "p95": 813.7,
+      "p99": 5159.1,
+      "max": 5159.1,
+      "count": 50
+    }
+  },
+  "example-roll": {
+    "frames": 1751,
+    "hostFrames": 1751,
+    "bitIdentical": 1751,
+    "maxChannelDifference": 0.0,
+    "sameOrderTickState": true,
+    "pass": true,
+    "emulatedRoundTripUs": {
+      "p50": 590.5,
+      "p95": 886.5,
+      "p99": 980.6,
+      "max": 3618.6,
+      "count": 1750
+    },
+    "flight": {
+      "startTiltDeg": 15.003068796684218,
+      "settledAfterMs": 312,
+      "holdTiltMaxDeg": 0.0638801595651579,
+      "holdRateMaxDps": 0.026503505001785083,
+      "heightGainMinM": 0.8618856417501836,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": true,
+        "held": true,
+        "airborne": true,
+        "ranToEnd": true
+      },
+      "pass": true
+    }
+  },
+  "example-pitch": {
+    "frames": 1751,
+    "hostFrames": 1751,
+    "bitIdentical": 1751,
+    "maxChannelDifference": 0.0,
+    "sameOrderTickState": true,
+    "pass": true,
+    "emulatedRoundTripUs": {
+      "p50": 609.8,
+      "p95": 893.0,
+      "p99": 1060.9,
+      "max": 4119.2,
+      "count": 1750
+    },
+    "flight": {
+      "startTiltDeg": 15.003068539699564,
+      "settledAfterMs": 316,
+      "holdTiltMaxDeg": 0.06574497007449061,
+      "holdRateMaxDps": 0.026749965746743747,
+      "heightGainMinM": 0.8636357739339793,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": true,
+        "held": true,
+        "airborne": true,
+        "ranToEnd": true
+      },
+      "pass": true
+    }
+  },
+  "example-diagonal": {
+    "frames": 1751,
+    "hostFrames": 1751,
+    "bitIdentical": 1751,
+    "maxChannelDifference": 0.0,
+    "sameOrderTickState": true,
+    "pass": true,
+    "emulatedRoundTripUs": {
+      "p50": 608.7,
+      "p95": 892.4,
+      "p99": 1011.0,
+      "max": 4035.0,
+      "count": 1750
+    },
+    "flight": {
+      "startTiltDeg": 15.003068091227359,
+      "settledAfterMs": 324,
+      "holdTiltMaxDeg": 0.06545765375179316,
+      "holdRateMaxDps": 0.026686189497162942,
+      "heightGainMinM": 0.8972909390214903,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": true,
+        "held": true,
+        "airborne": true,
+        "ranToEnd": true
+      },
+      "pass": true
+    }
+  },
+  "arduino-sketch": {
+    "frames": 51,
+    "hostFrames": 51,
+    "bitIdentical": 51,
+    "maxChannelDifference": 0.0,
+    "sameOrderTickState": true,
+    "pass": true,
+    "emulatedRoundTripUs": {
+      "p50": 1710.9,
+      "p95": 5838.6,
+      "p99": 8541.3,
+      "max": 8541.3,
+      "count": 50
+    }
+  },
+  "strictSerial": [
+    {
+      "exitCode": 1,
+      "message": "Autopilot simulation: Operation timed out"
+    },
+    {
+      "exitCode": 0,
+      "message": "Custom simulation stopped at 200 ms, maximum round trip 2.344316ms"
+    },
+    {
+      "exitCode": 0,
+      "message": "Custom simulation stopped at 200 ms, maximum round trip 3.765432ms"
+    }
+  ],
+  "pass": true
+}

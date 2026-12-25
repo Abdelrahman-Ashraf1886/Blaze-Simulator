@@ -171,18 +171,37 @@ def verify_flight(document, model):
                 raise ValueError(f"{name} {field} mismatch")
 
 
+def registered():
+    # V8 stays reproducible, including the old display aircraft. Only the
+    # active level takes the registered wing and its new content identity.
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "world"))
+    from campus_mesh import load_revision
+    rows, ids = load_revision()
+    doc = manifest(rows)
+    if ids != [doc["legacy_to_entity"][r["id"]] for r in rows]:
+        raise ValueError("Registered collider identity mismatch")
+    return rows, doc
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("create", "check", "ids"))
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--colliders", type=Path, default=SOURCE)
+    parser.add_argument("--registered", action="store_true", help="Use the active campus including the exhibit correction")
     parser.add_argument("--flight-model", type=Path, help="Check the obstacles in a Blaze Alamein flight export")
     args = parser.parse_args()
     if args.flight_model and args.action != "check":
         parser.error("--flight-model requires check")
     try:
-        rows = load(args.colliders)
-        document = manifest(rows)
+        if args.registered:
+            if args.colliders != SOURCE:
+                parser.error("--registered expects the pinned baseline")
+            rows, document = registered()
+        else:
+            rows = load(args.colliders)
+            document = manifest(rows)
         entities = document["entities"]
         boxes = sum(document["collision_assets"][e["asset_id"]]["type"] == "box" for e in entities)
         if (len(entities), boxes) != (1240, 1075):

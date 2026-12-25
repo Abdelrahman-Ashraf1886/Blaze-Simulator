@@ -18,14 +18,12 @@ fn validate_models(v: &Vehicle, p: &Propulsion) -> Result<(), String> {
     }
     Ok(())
 }
-/// Equal-command steady total thrust, including mapped duty and shared battery
-/// sag. `p` is the propulsion at the flight's air density (`scaled_propulsion`).
-/// Bisection solves V + Rint sum(e Im(steady_omega(e V))) = Voc.
-pub fn steady_thrust(v: &Vehicle, p: &Propulsion, throttle: f64) -> Result<f64, String> {
-    validate_models(v, p)?;
-    if !throttle.is_finite() || !(0.0..=1.0).contains(&throttle) {
-        return Err("throttle must be in [0,1]".into());
+/// Bisection solves V + (Rint + Rboard) sum(e Im(steady_omega(e V))) = Voc.
+pub(crate) fn steady_bus_voltage(p: &Propulsion, throttle: f64) -> Result<Vec<f64>, String> {
+    if let Some(z) = &p.definition.board_ports_ohm {
+        return p.steady_ports(z, throttle);
     }
+    let resistance = p.supply_resistance_ohm();
     let (mut lo, mut hi) = (0.0, p.battery.open_circuit_voltage_v);
     for _ in 0..80 {
         let voltage = (lo + hi) / 2.0;
@@ -38,16 +36,25 @@ pub fn steady_thrust(v: &Vehicle, p: &Propulsion, throttle: f64) -> Result<f64, 
                 e * m.motor_current(w, e * voltage).max(0.0)
             })
             .sum::<f64>();
-        if voltage + p.battery.internal_resistance_ohm * current > p.battery.open_circuit_voltage_v
-        {
+        if voltage + resistance * current > p.battery.open_circuit_voltage_v {
             hi = voltage;
         } else {
             lo = voltage;
         }
     }
+    Ok(vec![(lo + hi) / 2.0; p.motors.len()])
+}
+/// Equal-command steady total thrust, including mapped duty and shared supply
+/// sag. `p` is the propulsion at the flight's air density (`scaled_propulsion`).
+pub fn steady_thrust(v: &Vehicle, p: &Propulsion, throttle: f64) -> Result<f64, String> {
+    validate_models(v, p)?;
+    if !throttle.is_finite() || !(0.0..=1.0).contains(&throttle) {
+        return Err("throttle must be in [0,1]".into());
+    }
+    let bus_v = steady_bus_voltage(p, throttle)?;
     Ok(p.motors
         .iter()
-        .map(|m| m.thrust(m.steady_omega(m.effective_duty(throttle) * (lo + hi) / 2.0, 0.0)))
+        .zip(bus_v).map(|(m, v)| m.thrust(m.steady_omega(m.effective_duty(throttle) * v, 0.0)))
         .sum())
 }
 /// Inverts the 4.5 steady-state solver, not a sqrt(throttle) approximation.
@@ -195,11 +202,14 @@ pub fn overweight_payload(v: &Vehicle, p: &Propulsion, config: &ScenarioConfig) 
 /// solve A F=[mg*c_y,-mg*c_x,0,mg], A_i=[y_i,-x_i,s_i*kQ/kT,1].
 /// A+ gives the minimum-norm static thrust; positive/headroom feasibility must
 /// also be checked. An X quad at +/-arm gives Ffront-Frear=mg*d/arm.
-/// Convert each F to omega, Im and Vm, solve V²-Voc V+Rint sum(Vm Im)=0,
+/// Convert each F to omega, Im and Vm, solve V²-Voc V+(Rint+Rboard) sum(Vm Im)=0,
 /// invert the duty map; normalized B times these commands predicts PID trim.
 pub fn com_offset(v: &Vehicle, p: &Propulsion, config: &ScenarioConfig, offset_m: f64) -> Result<Scenario, String> {
     let p = &scaled_propulsion(v, p, config.air_density_kg_m3)?;
     validate_models(v, p)?;
+    if p.definition.board_ports_ohm.is_some() {
+        return Err("the CoM offset trim oracle requires a common ESC bus".into());
+    }
     if !offset_m.is_finite() {
         return Err("CoM offset must be finite".into());
     }
@@ -270,7 +280,7 @@ pub fn com_offset(v: &Vehicle, p: &Propulsion, config: &ScenarioConfig, offset_m
     }
     let power = electrical.iter().map(|(vm, i)| vm * i).sum::<f64>();
     let discriminant =
-        p.battery.open_circuit_voltage_v.powi(2) - 4.0 * p.battery.internal_resistance_ohm * power;
+        p.battery.open_circuit_voltage_v.powi(2) - 4.0 * p.supply_resistance_ohm() * power;
     if discriminant < 0.0 {
         return Err("offset exceeds electrical authority".into());
     }

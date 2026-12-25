@@ -3,11 +3,13 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "BlazeControlClient.h"
+#include "BlazeCampusPath.h"
 #include "BlazeRenderGameMode.generated.h"
 
 class ACameraActor;
 class FJsonObject;
 class FSocket;
+class ULevel;
 class UMaterialInterface;
 class USceneCaptureComponent2D;
 class UStaticMesh;
@@ -28,6 +30,12 @@ protected:
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
+    bool LoadCampus(ULevel* LoadedCampus, const FJsonObject& Model);
+    void MoveCampus(double TimeS);
+    // Coach, walker 1 and walker 2. Empty for static flights.
+    UPROPERTY() TArray<TObjectPtr<AActor>> CampusActors;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> WalkerLimbs;
+    BlazeCampus::FPath CampusPaths[3];
     bool DrawHull(const FJsonObject& Obstacle, FVector Center, FQuat Rotation, FLinearColor Color);
     bool CreateTerrain(const FJsonObject& Terrain, FLinearColor Color);
     bool LoadWorld(const TSharedPtr<FJsonObject>& Model);

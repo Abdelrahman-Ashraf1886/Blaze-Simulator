@@ -1,8 +1,10 @@
 //! Optional, fixed-tick ESC input conditioning. Feed the result into
 //! `Propulsion::step` once per tick. Rotor inertia stays in that model.
+use serde::Deserialize;
 use std::collections::VecDeque;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct EscConfig {
     /// An input at tick k becomes eligible at k + delay_ticks.
     pub delay_ticks: usize,
@@ -42,6 +44,18 @@ impl Esc {
             fall,
             output: 0.,
         })
+    }
+
+    /// Output and pending commands, for replay hashes.
+    pub(crate) fn hash_words(&self) -> impl Iterator<Item = u64> + '_ {
+        std::iter::once(self.output).chain(self.queue.iter().copied()).map(f64::to_bits)
+    }
+
+    /// Start in flight: the ESC has been holding `command` for longer than its delay.
+    pub(crate) fn hold(&mut self, command: f64) {
+        let held = command.clamp(self.idle, 1.);
+        self.output = held;
+        self.queue.iter_mut().for_each(|c| *c = held);
     }
 
     /// Disarm bypasses delay and clears queued commands. On arming the idle

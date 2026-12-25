@@ -7,6 +7,8 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import type { DetailedPhysics } from '@/domain/detailed-physics'
+import { TRAFFIC, unrealShowsTraffic, type TrafficLevel } from '@/domain/movers'
 import { TWIN_WORLDS, TWIN_WORLD_IDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { formatBytes } from '@/lib/utils'
 import { LiveGraphs } from '../telemetry/LiveGraphs'
@@ -18,6 +20,7 @@ import { PixhawkFirmware } from './PixhawkFirmware'
 
 const panelTabs = { setup: 'Setup', autopilot: 'Autopilot', recording: 'Recording', debug: 'Debug' } as const
 export type FlightPanelTab = keyof typeof panelTabs
+export type CampusView = 'follow' | 'onboard' | 'preview'
 export const isFlightPanelTab = (value: unknown): value is FlightPanelTab => typeof value === 'string' && Object.hasOwn(panelTabs, value)
 
 const autopilotSensorLabels = {
@@ -27,6 +30,11 @@ const autopilotSensorLabels = {
   gps: 'GPS',
   positionEstimator: 'Position estimation',
 } as const
+const detailedLabels = {
+  escResponse: 'ESC delay and ramp',
+  rotorAirflow: 'Rotor airflow',
+  boardHeating: 'PCB heating',
+} as const satisfies Record<keyof DetailedPhysics, string>
 export type AutopilotSensors = Record<keyof typeof autopilotSensorLabels, boolean>
 
 type SidePanelProps = {
@@ -37,9 +45,12 @@ type SidePanelProps = {
   world: {
     id?: TwinWorldId; locked: boolean; onChange: (value: string) => void
     localAir: boolean; setLocalAir: (value: boolean) => void
+    campusShelter: boolean; setCampusShelter: (value: boolean) => void
     gustSeed?: number; setGustSeed: (value?: number) => void
-    movingActors: boolean; setMovingActors: (value: boolean) => void
+    traffic: TrafficLevel; setTraffic: (value: TrafficLevel) => void
+    campusView?: CampusView; setCampusView: (value: CampusView) => void
   }
+  detailed: { value: DetailedPhysics; hasBoard: boolean; locked: boolean; onChange: (value: DetailedPhysics) => void }
   thrustFactor?: string
   bench: ComponentProps<typeof FirmwarePanel>
   autopilot: {
@@ -59,7 +70,7 @@ type SidePanelProps = {
   alerts: ReactNode
 }
 
-export function FlightSidePanel({ hidden, tab, onTabChange, setup, world, thrustFactor, bench, autopilot, recording, debug, alerts }: SidePanelProps) {
+export function FlightSidePanel({ hidden, tab, onTabChange, setup, world, detailed, thrustFactor, bench, autopilot, recording, debug, alerts }: SidePanelProps) {
   return (
     <aside id={flightPanelId} aria-label="Flight panel" className={hidden ? 'hidden' : 'relative min-h-0 min-w-0 shrink-0 scroll-pt-16 border-t border-line bg-panel px-4 py-3 @min-[800px]:col-start-2 @min-[800px]:row-start-1 @min-[800px]:row-end-3 @min-[800px]:overflow-y-auto @min-[800px]:border-l @min-[800px]:border-t-0'}>
       {alerts}
@@ -78,15 +89,32 @@ export function FlightSidePanel({ hidden, tab, onTabChange, setup, world, thrust
             </div>
             {world.id && <p>{TWIN_WORLDS[world.id].description}</p>}
             {world.id === 'alamein' && <fieldset disabled={world.locked} className="min-w-0 space-y-1">
-              <Checkbox checked={world.movingActors} onChange={(e) => world.setMovingActors(e.currentTarget.checked)}>
-                Moving bus and people
-              </Checkbox>
-              {world.movingActors && <p>Open World overview to see them all. Built-in 3D view only, so local Unreal stays closed. SITL flights leave them out.</p>}
+              {world.campusView === undefined
+                ? <p>The embedded Unreal campus requires the Windows viewer. This device uses the lightweight preview.</p>
+                : <div className="flex items-center gap-2">
+                  <label htmlFor="campus-renderer">Local view</label>
+                  <Select id="campus-renderer" value={world.campusView} onChange={(event) => world.setCampusView(event.target.value as CampusView)}>
+                    <option value="follow">Unreal · Follow</option>
+                    <option value="onboard">Unreal · Onboard</option>
+                    <option value="preview">Lightweight preview</option>
+                  </Select>
+                </div>}
+              <div className="flex items-center gap-2">
+                <label htmlFor="campus-traffic">Moving buses and students</label>
+                <Select id="campus-traffic" value={world.traffic} onChange={(event) => world.setTraffic(event.target.value as TrafficLevel)}>
+                  {Object.entries(TRAFFIC).map(([level, { label }]) => <option key={level} value={level}>{label}</option>)}
+                </Select>
+              </div>
+              {world.traffic !== 'off' && <p>They are solid and show up in range and LiDAR readings. SITL and exported models keep the campus static.</p>}
+              {world.campusView && !unrealShowsTraffic(world.id, world.traffic) && <p>This traffic shows in the lightweight preview only.</p>}
               <Checkbox checked={world.localAir} onChange={(e) => world.setLocalAir(e.currentTarget.checked)}>
-                Local airflow (experimental)
+                Campus airflow
               </Checkbox>
               {world.localAir && <>
-                <p>Set Wind for shelter around Engineering. Enable Ground effect for raised surfaces. Applies to this session only.</p>
+                <p>Needs Wind to be set. Buildings shelter what is behind them. Turn on Ground effect for raised surfaces.</p>
+                <Checkbox checked={world.campusShelter} onChange={(e) => world.setCampusShelter(e.currentTarget.checked)}>
+                  Shelter behind the other campus buildings too
+                </Checkbox>
                 <NumberField<number | undefined> id="flight-local-gust-seed" key={world.gustSeed ?? 'off'}
                   label="Extra gust seed" placeholder="Off" width={110} initial={String(world.gustSeed ?? '')}
                   parse={(text) => {
@@ -99,6 +127,17 @@ export function FlightSidePanel({ hidden, tab, onTabChange, setup, world, thrust
             </fieldset>}
           </div>
           <FlightSetup {...setup} />
+          <Section title="Detailed physics" actions={<HelpTip topic="Detailed physics">
+            On by default. Also used by Scenarios and Tuning. ESC timing, blade shape and board cooling are typical values, not measured on your parts.
+          </HelpTip>}>
+            <fieldset disabled={detailed.locked} className="flex flex-wrap gap-x-3 gap-y-1 text-label text-fg-muted">
+              <legend className="sr-only">Detailed physics</legend>
+              {(Object.keys(detailedLabels) as (keyof DetailedPhysics)[]).map((key) => (
+                <Checkbox key={key} labelClassName="gap-1.5" checked={detailed.value[key]} disabled={key === 'boardHeating' && !detailed.hasBoard}
+                  onChange={(event) => detailed.onChange({ ...detailed.value, [key]: event.target.checked })}>{detailedLabels[key]}</Checkbox>
+              ))}
+            </fieldset>
+          </Section>
           {thrustFactor && <ThrustFactorReadout value={thrustFactor} testId="thrust-factor" />}
         </TabsContent>
         <TabsContent value="autopilot" forceMount className="space-y-3 pt-3 text-label text-fg-muted data-[state=inactive]:hidden">

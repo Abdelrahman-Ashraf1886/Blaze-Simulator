@@ -94,7 +94,7 @@ test('the survey preset hits an obstacle at 5 m/s and reports propeller damage',
       if (!started.ok) throw new Error(started.error.message)
       try {
         for (const line of requests.data.lines) {
-          const { id: _stepId, type: _stepType, ...step } = JSON.parse(line)
+          const { id: _stepId, type: _stepType, sessionId: _recordedSession, ...step } = JSON.parse(line)
           const result = await api.engine.flightStep(step)
           if (!result.ok) throw new Error(result.error.message)
           const contact = result.data.contacts.find((entry) => entry.with === 'obstacle:crash-wall' && entry.impulseNs > 0)

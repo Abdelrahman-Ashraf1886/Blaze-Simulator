@@ -16,6 +16,7 @@ use engine_core::aero::BodyDrag;
 use engine_core::auto_modes::ReturnParams;
 use engine_core::closed_loop::{ClosedLoop, ControlDiagnostic};
 use engine_core::damage::DamageConfig;
+use engine_core::esc::EscConfig;
 use engine_core::flight::{BatteryReading, Cutoff, EndReason, Flight, MotorReading, RotorGroundEffect, StepLoads};
 use engine_core::flight_loop::FlightLoop;
 use engine_core::flight_modes::FlightCommand;
@@ -31,6 +32,8 @@ use serde_json::{json, Map, Value};
 pub const MAX_SESSION_STEPS: u64 = 100;
 
 pub struct Session {
+    /// Client-chosen identity (opt-in). Steps and end must then repeat it.
+    session_id: Option<u64>,
     sim: Simulation,
     controller: SessionController,
     air_density_kg_m3: f64,
@@ -91,6 +94,11 @@ struct StartParams {
     sensors: Option<Value>,
     #[serde(default)]
     damage: Option<DamageConfig>,
+    /// Opt-in ESC delay, slew and idle. An external autopilot owns its own idle, so it is refused there.
+    #[serde(default, deserialize_with = "present")]
+    esc: Option<EscConfig>,
+    #[serde(default, deserialize_with = "present")]
+    session_id: Option<u64>,
 }
 
 #[derive(Deserialize)]
@@ -114,6 +122,8 @@ enum CutoffRequest {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct StepParams {
     steps: u64,
+    #[serde(default, deserialize_with = "present")]
+    session_id: Option<u64>,
     /// The held setpoint, with an optional mode change for FlightLoop sessions.
     setpoint: Map<String, Value>,
 }
@@ -239,6 +249,33 @@ fn end_reason(s: &Session) -> Option<&'static str> {
     })
 }
 
+/// With a `sessionId`, a start must exceed every id seen so far, so a delayed
+/// or replayed start cannot replace a newer session.
+pub fn admit(id: u64, params: &Map<String, Value>, last: &mut Option<u64>) -> Result<(), Response> {
+    // A malformed value is rejected by `start`'s own parsing.
+    let Some(next) = params.get("sessionId").and_then(Value::as_u64) else { return Ok(()) };
+    if let Some(seen) = *last {
+        if next <= seen {
+            return Err(Response::err(
+                Some(id),
+                ErrorCode::StaleSession,
+                format!("sessionId {next} is not newer than {seen}"),
+            ));
+        }
+    }
+    *last = Some(next);
+    Ok(())
+}
+
+fn stale(id: u64, live: Option<u64>, sent: Option<u64>) -> Response {
+    let name = |v: Option<u64>| v.map_or_else(|| "none".to_owned(), |v| v.to_string());
+    Response::err(
+        Some(id),
+        ErrorCode::StaleSession,
+        format!("request names sessionId {}, the live session is {}", name(sent), name(live)),
+    )
+}
+
 /// Replaces any previous session; a refused start leaves none.
 pub fn start(
     id: u64,
@@ -308,6 +345,7 @@ pub fn start(
     let sampling = Sampling::new(p.sample_every_steps, sensors, vehicle, propulsion, kind)
         .map(|s| if p.include_sensor_timing { s.with_sensor_timing() } else { s });
     let mut session = Session {
+        session_id: p.session_id,
         sim, controller, air_density_kg_m3: rho, start_request: line, step_requests: Vec::new(), sampling,
     };
     let result = json!({
@@ -369,6 +407,11 @@ fn build_plant(
     if let Err(e) = flight.set_cutoff(cutoff) {
         return bad(format!("cutoff: {e}"));
     }
+    if let Some(esc) = p.esc {
+        if let Err(e) = flight.set_esc(esc, DEFAULT_DT_S) {
+            return bad(format!("esc: {e}"));
+        }
+    }
     if let Some(damage) = &p.damage {
         if let Err(e) = flight.set_damage(damage.clone()) {
             return bad(format!("damage: {e}"));
@@ -385,7 +428,7 @@ pub(crate) fn external_plant(
     aero: Option<BodyDrag>,
 ) -> Result<(Simulation, Flight, f64), String> {
     let params: StartParams = serde_json::from_value(params).map_err(|error| error.to_string())?;
-    if params.controller.is_some() || params.gains.is_some()
+    if params.controller.is_some() || params.gains.is_some() || params.session_id.is_some() || params.esc.is_some()
         || params.sample_every_steps.is_some() || params.sensors.is_some() {
         return Err("external simulation accepts physics settings only".into());
     }
@@ -403,6 +446,9 @@ pub fn step(id: u64, mut params: Map<String, Value>, line: String, slot: &mut Op
         Ok(p) => p,
         Err(e) => return bad(e.to_string()),
     };
+    if p.session_id != session.session_id {
+        return stale(id, session.session_id, p.session_id);
+    }
     if p.steps == 0 || p.steps > MAX_SESSION_STEPS {
         return bad(format!("steps must be 1..={MAX_SESSION_STEPS}"));
     }
@@ -562,7 +608,19 @@ pub fn log(id: u64, mut params: Map<String, Value>, session: Option<&Session>) -
     Response::session_log(id, &session.start_request, &session.step_requests)
 }
 
-pub fn end(id: u64, slot: &mut Option<Session>) -> Response {
+pub fn end(id: u64, sent: Option<Value>, slot: &mut Option<Session>) -> Response {
+    if let Some(live) = slot.as_ref().map(|s| s.session_id) {
+        let sent = match &sent {
+            None => None,
+            Some(value) => match value.as_u64() {
+                Some(v) => Some(v),
+                None => return Response::err(Some(id), ErrorCode::InvalidParams, "sessionId must be a nonnegative integer"),
+            },
+        };
+        if sent != live {
+            return stale(id, live, sent);
+        }
+    }
     Response::ok(id, json!({ "ended": slot.take().is_some() }))
 }
 

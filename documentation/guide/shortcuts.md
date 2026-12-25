@@ -15,13 +15,13 @@ The question mark beside **View** shows these keys in the app.
 | **Delete** or **Backspace** | Delete the selected part |
 | **Ctrl+Z**, **Ctrl+Y** or **Ctrl+Shift+Z**, **Ctrl+D** | Undo, redo, duplicate the selected part |
 
-Workshop shortcuts are ignored while editing a text input. Electrical Designer also uses **Ctrl+Z** for undo and **Ctrl+Y** or **Ctrl+Shift+Z** for redo. [Preset order](../../src/features/workshop/WorkshopPage.tsx#L74) · [View and history keys](../../src/features/workshop/WorkshopPage.tsx#L260) · [Part keys](../../src/features/workshop/WorkshopPage.tsx#L686) · [Electrical keys](../../src/features/electrical/ElectricalPage.tsx#L117)
+Workshop shortcuts are ignored while editing a text input. Electrical Designer also uses **Ctrl+Z** for undo and **Ctrl+Y** or **Ctrl+Shift+Z** for redo. [Preset order](../../src/features/workshop/WorkshopPage.tsx#L75) · [View and history keys](../../src/features/workshop/WorkshopPage.tsx#L261) · [Part keys](../../src/features/workshop/WorkshopPage.tsx#L688) · [Electrical keys](../../src/features/electrical/ElectricalPage.tsx#L117)
 
 Letter and digit shortcuts can be turned off in **Settings › Keyboard**, for example when using speech input. Ctrl shortcuts, **Esc**, **Delete**, the arrow keys and **Page Up**/**Page Down** keep working.
 
 ## Flight Simulator
 
-Click or tab to the flight view during a keyboard run. Use **W/S** for throttle up/down, **A/D** for yaw left/right, **↑/↓** for forward/back, and **←/→** for left/right. Release the keys to centre them. Focus loss clears them. [Flight keys](../../src/features/flight/FlightPage.tsx#L496)
+Click or tab to the flight view during a keyboard run. Use **W/S** for throttle up/down, **A/D** for yaw left/right, **↑/↓** for forward/back, and **←/→** for left/right. Release the keys to centre them. Focus loss clears them. [Flight keys](../../src/features/flight/FlightPage.tsx#L499)
 
 ## Telemetry and menu
 

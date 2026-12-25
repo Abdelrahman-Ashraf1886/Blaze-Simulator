@@ -64,8 +64,8 @@ test('capture the user guide in the unpackaged app', async () => {
       await open(page, 'flight')
       // This world with moving traffic uses the built-in 3D view, so the picture does not depend on the Unreal renderer.
       await page.getByLabel('World', { exact: true }).selectOption('alamein')
-      const moving = page.getByRole('checkbox', { name: 'Moving bus and people' })
-      if (!(await moving.isChecked())) await moving.check()
+      await page.getByLabel('Local view').selectOption('preview')
+      await page.getByLabel('Moving buses and students').selectOption('basic')
       // Same recording conditions and elapsed time as recording.spec.ts:22–29.
       await commit(page, 'flight-altitude', '0')
       await commit(page, 'flight-cutoff-value', '12')

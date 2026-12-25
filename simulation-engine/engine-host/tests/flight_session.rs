@@ -109,6 +109,112 @@ fn sim_run(duration_s: f64, rate: f64, rho: f64) -> Value {
 }
 
 #[test]
+fn board_omission_preserves_release_hashes_and_sample_layout() {
+    let fixture: Value = serde_json::from_str(include_str!(
+        "../../../scripts/release/fixtures/self-check.json"
+    )).unwrap();
+    for case in ["flight", "stepTest", "scenario"] {
+        let mut e = Engine::start();
+        assert_eq!(e.ok(fixture["vehicleLoad"].clone())["valid"], true);
+        let mut result = Value::Null;
+        for request in fixture[case]["requests"].as_array().unwrap() {
+            result = e.ok(request.clone());
+            if let Some(channels) = result["channels"].as_array() {
+                assert!(!channels.iter().any(|c| c.as_str().unwrap().starts_with("board.")));
+            }
+            if let Some(battery) = result["diagnostic"].get("battery") {
+                assert!(battery.get("busVoltageV").is_none());
+                assert!(battery.get("boardLossW").is_none());
+            }
+        }
+        assert_eq!(result["stateHash"], fixture[case]["expectedHash"], "{case}");
+    }
+}
+
+#[test]
+fn board_flight_session_reports_bus_voltage_winding_currents_and_signed_power_balance() {
+    let mut e = Engine::start();
+    let mut request = load();
+    request["propulsion"]["boardResistanceOhm"] = json!(0.02);
+    assert_eq!(e.ok(request)["valid"], true);
+    let mut request = start();
+    request["sampleEverySteps"] = json!(1);
+    let initial = e.ok(request);
+    let columns = initial["channels"].as_array().unwrap();
+    let index = |name: &str| columns.iter().position(|c| c == name).unwrap();
+    assert_eq!(index("board.busVoltage"), index("pack.chargeUsed") + 1);
+    assert_eq!(index("board.loss"), index("board.busVoltage") + 1);
+    assert_eq!(initial["diagnostic"]["battery"]["boardLossW"], 0.0);
+    let response = e.ok(step(12, climb(0.8)));
+    let rows = response["samples"]["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 12);
+    for row in rows {
+        assert_eq!(row.as_array().unwrap().len(), columns.len());
+        let value = |name: &str| row[index(name)].as_f64().unwrap();
+        let pack = value("pack.voltage");
+        let bus = value("board.busVoltage");
+        let current = value("pack.current");
+        let loss = value("board.loss");
+        assert!((pack - (10.0 - 0.01 * current)).abs() < 1e-12);
+        assert!((bus - (pack - 0.02 * current)).abs() < 1e-12);
+        assert!((loss - 0.02 * current * current).abs() < 1e-10);
+        let mut motor_power = 0.0;
+        for i in 0..4 {
+            let voltage = value(&format!("motor.{i}.throttle")) * bus;
+            let speed = value(&format!("motor.{i}.speed"));
+            let winding = value(&format!("motor.{i}.current"));
+            assert!((winding - (voltage - speed / 100.0) / 0.1).abs() < 1e-10);
+            motor_power += winding * voltage;
+        }
+        assert!((pack * current - loss - motor_power).abs() < 1e-9);
+    }
+    let battery = &response["diagnostic"]["battery"];
+    assert!(battery["boardLossW"].as_f64().unwrap() > 0.0);
+    assert_eq!(battery["busVoltageV"], rows.last().unwrap()[index("board.busVoltage")]);
+    assert_eq!(battery["boardLossW"], rows.last().unwrap()[index("board.loss")]);
+}
+
+#[test]
+fn board_ports_live_motor_order_minimum_voltage_and_heat() {
+    let mut e = Engine::start();
+    let mut request = load();
+    let z: Vec<Vec<f64>> = (0..4).map(|i| (0..4).map(|j|
+        if i == j { 0.01 + 0.005 * i as f64 } else { 0.004 }).collect()).collect();
+    request["propulsion"]["boardPortsOhm"] = json!(z);
+    // A different motor list order must preserve tap identity.
+    request["propulsion"]["motors"].as_array_mut().unwrap().reverse();
+    assert_eq!(e.ok(request)["valid"], true);
+    let mut request = start();
+    request["sampleEverySteps"] = json!(1);
+    let initial = e.ok(request);
+    let columns = initial["channels"].as_array().unwrap();
+    let index = |name: &str| columns.iter().position(|c| c == name).unwrap();
+    let response = e.ok(step(12, climb(0.8)));
+    let rows = response["samples"]["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 12);
+    for row in rows {
+        let value = |name: &str| row[index(name)].as_f64().unwrap();
+        let motor = |i: usize, field: &str| value(&format!("motor.{i}.{field}"));
+        let current = (0..4).map(|i| motor(i, "current") * motor(i, "throttle")).collect::<Vec<_>>();
+        let total: f64 = current.iter().sum();
+        let pack = 10.0 - 0.01 * total;
+        let mut minimum = f64::INFINITY;
+        let mut loss = 0.;
+        for i in 0..4 {
+            let drop: f64 = (0..4).map(|j| z[3-i][3-j] * current[j]).sum();
+            let voltage = pack - drop;
+            minimum = minimum.min(voltage);
+            loss += drop * current[i];
+            let winding = (voltage * motor(i, "throttle") - motor(i, "speed") / 100.) / 0.1;
+            assert!((motor(i, "current") - winding).abs() < 1e-10);
+        }
+        assert!((value("pack.current") - total).abs() < 1e-10);
+        assert!((value("board.busVoltage") - minimum).abs() < 1e-10);
+        assert!((value("board.loss") - loss).abs() < 1e-9);
+    }
+}
+
+#[test]
 fn start_step_end() {
     let mut e = Engine::loaded();
     let started = e.ok(start());
@@ -555,5 +661,227 @@ fn alamein_gps_timing_survives_display_rate_changes_and_rejects_old_sessions() {
     assert_eq!(clock.sensor_stamps(41, 801, 871), Err(Error::WrongSession));
     for (taken, ready) in [(0, 0), (10, 9), (901, 1001)] {
         assert_eq!(clock.sensor_stamps(42, taken, ready), Err(Error::WrongTick));
+    }
+}
+
+/// Seeded noisy sensors with different rates and delays, all observed only.
+#[cfg(feature = "autopilot")]
+fn noisy_start(seed: i64) -> Value {
+    let imu = |sigma: f64| json!({"noiseSigma": sigma, "vibrationSigma": 0, "bias": null, "randomWalk": 0, "delaySteps": 2, "range": null});
+    let mut accelerometer = imu(0.05);
+    accelerometer["mountPositionM"] = json!([0.0, 0.0, 0.0]);
+    let mut request = start();
+    request["sampleEverySteps"] = json!(1);
+    request["sensors"] = json!({
+        "seed": seed, "gyro": imu(0.002), "accelerometer": accelerometer,
+        "barometer": {"referenceAltitudeM": 0, "referenceTemperatureK": null, "sigmaPa": 0.3, "biasPa": null, "periodSteps": 40, "delaySteps": 16},
+        "gps": {"positionSigmaHorizontalM": 0.1, "positionSigmaVerticalM": 0.2, "velocitySigmaMps": 0.05, "periodSteps": 200, "delaySteps": 70},
+    });
+    request
+}
+
+/// Step the live session to `total`, one request per display frame at `fps`
+/// (at most 100 steps). The command changes at tick 2,000 whatever the frames.
+#[cfg(feature = "autopilot")]
+fn fly_frames(e: &mut Engine, session: Option<u64>, seed: i64, fps: u64, total: u64,
+              mut row: impl FnMut(&Value)) -> Value {
+    let mut request = noisy_start(seed);
+    if let Some(id) = session {
+        request["sessionId"] = json!(id);
+    }
+    let initial = e.ok(request);
+    assert_eq!(initial["channels"].as_array().unwrap()[..2], [json!("time"), json!("step")]);
+    let (mut tick, mut frame, mut hash) = (0, 1, Value::Null);
+    while tick < total {
+        let deadline = (frame * 1000_u64).div_ceil(fps);
+        if deadline <= tick {
+            frame += 1;
+            continue;
+        }
+        let command_change = if tick < 2000 { 2000 } else { total };
+        let n = (deadline - tick).min(100).min(total - tick).min(command_change - tick);
+        let mut request = step(n, climb(if tick < 2000 { 0.8 } else { 0.0 }));
+        if let Some(id) = session {
+            request["sessionId"] = json!(id);
+        }
+        let response = e.ok(request);
+        assert_eq!(response["stepsRun"], n);
+        let rows = response["samples"]["rows"].as_array().unwrap();
+        assert_eq!(rows.len() as u64, n);
+        rows.iter().for_each(&mut row);
+        tick += n;
+        hash = response["stateHash"].clone();
+    }
+    hash
+}
+
+// T01.3 on the real engine session: 60 s of physics at 1 kHz with a capture
+// schedule on (0, 60]. The integer clock is driven by the engine's own rows and
+// checked against deadlines computed here in exact integer arithmetic.
+// `--nocapture` prints the data for scripts/alamein/benchmarks/p01_capture.py.
+#[cfg(feature = "autopilot")]
+#[test]
+fn alamein_t01_3_sixty_seconds_of_engine_time_keep_the_capture_grid() {
+    use alamein_contract::clock::{Clock, DEFAULT_STEP_NS};
+
+    let mut e = Engine::loaded();
+    let mut clock = Clock::new(1, DEFAULT_STEP_NS).unwrap();
+    // (rate numerator, rate denominator, expected requests in (0, 60]).
+    let rates: [(u32, u32, u64); 2] = [(30, 1, 1800), (30_000, 1001, 1798)];
+    let mut counts = [0_u64; 2];
+    let mut times = vec![0.0]; // Engine time of each committed step.
+    fly_frames(&mut e, None, 721, 30, 60_000, |row| {
+        let now = clock.advance().unwrap();
+        assert_eq!(row[1].as_f64(), Some(now.tick as f64));
+        let time_s = row[0].as_f64().unwrap();
+        // The engine's time carries no accumulated sum: it equals tick * 1 ms.
+        assert!((time_s - now.tick as f64 / 1000.0).abs() < 1e-9, "{time_s} at {}", now.tick);
+        times.push(time_s);
+        for (i, &(num, den, _)) in rates.iter().enumerate() {
+            if let Some(k) = clock.due(num, den).unwrap() {
+                counts[i] += 1;
+                assert_eq!(k, counts[i]);
+                // First engine step at or after k*den/num seconds.
+                let expected = (k * u64::from(den) * 1000).div_ceil(u64::from(num));
+                assert_eq!(now.tick, expected, "request {k} at {num}/{den} Hz");
+                let late_s = time_s - (k as f64 * f64::from(den) / f64::from(num));
+                assert!((-1e-9..0.001).contains(&late_s), "request {k} late by {late_s} s");
+            }
+        }
+    });
+    assert_eq!(clock.stamp().tick, 60_000);
+    assert_eq!(clock.stamp().time_ns, 60_000_000_000);
+    assert_eq!(counts, [rates[0].2, rates[1].2]);
+    // For the report. The second schedule is a counterfactual the engine never
+    // used: one request every round(1000/30) = 33 steps.
+    for k in 1..=1800_u64 {
+        let (grid, naive) = ((k * 1000).div_ceil(30), 33 * k);
+        println!("P01_CAPTURE,{k},{grid},{},{naive},{}", times[grid as usize], times[naive as usize]);
+    }
+}
+
+// T01.4. Same seed and commands, different display rates: identical rows and
+// final hash. A session identity does not enter the physics.
+#[cfg(feature = "autopilot")]
+#[test]
+fn alamein_t01_4_frame_rate_does_not_change_the_trace_or_hash() {
+    let run = |session, seed, fps| {
+        let mut e = Engine::loaded();
+        let mut rows = Vec::new();
+        let hash = fly_frames(&mut e, session, seed, fps, 5000, |row| rows.push(row.clone()));
+        assert!(hash.is_string());
+        (rows, hash)
+    };
+    let reference = run(None, 721, 30);
+    assert_eq!(reference.0.len(), 5000);
+    for (session, fps) in [(None, 144), (None, 7), (Some(9), 60)] {
+        let other = run(session, 721, fps);
+        assert_eq!(other.1, reference.1, "{fps} fps");
+        assert!(other.0 == reference.0, "rows differ at {fps} fps");
+    }
+    let reseeded = run(None, 722, 30);
+    assert!(reseeded.0 != reference.0 && reseeded.1 != reference.1, "the seed must reach the trace");
+}
+
+// A01.5. A caller-stepped session is paused while nobody asks: wall-clock time
+// between requests changes nothing, and a one-step request advances one tick.
+#[test]
+fn alamein_pause_is_not_stepping_and_single_step_is_one_tick() {
+    let fly = |pause_ms: u64| {
+        let mut e = Engine::loaded();
+        e.ok(start());
+        e.ok(step(50, climb(2.0)));
+        let mut seen = Vec::new();
+        for tick in 51..=60 {
+            std::thread::sleep(std::time::Duration::from_millis(pause_ms));
+            let r = e.ok(step(1, climb(2.0)));
+            assert_eq!(r["stepsRun"], 1);
+            assert_eq!(r["diagnostic"]["state"]["steps"], tick);
+            assert!((r["diagnostic"]["state"]["timeS"].as_f64().unwrap() - tick as f64 * 0.001).abs() < 1e-12);
+            seen.push((r["stateHash"].clone(), r["diagnostic"]["state"].clone()));
+        }
+        seen
+    };
+    assert_eq!(fly(0), fly(150));
+}
+
+// T01.4 / A01.5. Requests from a previous session are refused and leave the
+// live one untouched.
+#[test]
+fn alamein_requests_from_a_previous_session_are_refused() {
+    let tagged = |mut request: Value, id: u64| {
+        request["sessionId"] = json!(id);
+        request
+    };
+    let end = json!({"type": "flight.session.end"});
+    let mut control = Engine::loaded();
+    control.ok(tagged(start(), 2));
+    control.ok(tagged(step(20, climb(2.0)), 2));
+    let expected = control.ok(tagged(step(20, climb(2.0)), 2))["stateHash"].clone();
+
+    let mut e = Engine::loaded();
+    e.ok(tagged(start(), 1));
+    e.ok(tagged(step(20, climb(0.5)), 1));
+    e.ok(tagged(start(), 2));
+    e.ok(tagged(step(20, climb(2.0)), 2));
+    // A step, an untagged step, an end and a replayed start from before.
+    e.refused(tagged(step(100, climb(-2.0)), 1), "STALE_SESSION", "sessionId 1");
+    e.refused(step(100, climb(-2.0)), "STALE_SESSION", "sessionId none");
+    e.refused(tagged(end.clone(), 1), "STALE_SESSION", "sessionId 1");
+    e.refused(end.clone(), "STALE_SESSION", "sessionId none");
+    e.refused(tagged(start(), 1), "STALE_SESSION", "not newer");
+    e.refused(tagged(start(), 2), "STALE_SESSION", "not newer");
+    let after = e.ok(tagged(step(20, climb(2.0)), 2));
+    assert_eq!(after["diagnostic"]["state"]["steps"], 40);
+    assert_eq!(after["stateHash"], expected);
+    assert_eq!(e.ok(tagged(end.clone(), 2))["ended"], true);
+    // Ending does not free the id.
+    e.refused(tagged(start(), 2), "STALE_SESSION", "not newer");
+    // Clients that never send an id behave as before, and a tagged request
+    // cannot act on their session.
+    e.ok(start());
+    e.refused(tagged(step(1, climb(0.0)), 2), "STALE_SESSION", "live session is none");
+    assert_eq!(e.ok(step(1, climb(0.0)))["stepsRun"], 1);
+    assert_eq!(e.ok(end)["ended"], true);
+}
+
+/// P03 in flight. The motor model must receive exactly the conditioned command, once.
+#[test]
+fn esc_conditioning_delays_slews_and_idles_the_live_session_once() {
+    let fly = |esc: Option<Value>| {
+        let mut e = Engine::loaded();
+        let mut request = start();
+        if let Some(esc) = esc {
+            request["esc"] = esc;
+        }
+        e.ok(request);
+        let mut rows = Vec::new();
+        for _ in 0..60 {
+            let r = e.ok(step(1, climb(1.0)));
+            let motor = &r["diagnostic"]["motors"][0];
+            rows.push((motor["throttle"].as_f64().unwrap(), motor["rpm"].as_f64().unwrap()));
+        }
+        let hash = e.ok(step(1, climb(1.0)))["stateHash"].clone();
+        (rows, hash)
+    };
+    let (plain, plain_hash) = fly(None);
+    // No delay, no idle and limits above any step of the command change nothing physical.
+    let (open, _) = fly(Some(json!({"delayTicks": 0, "idle": 0.0, "risePerS": 1e6, "fallPerS": 1e6})));
+    assert_eq!(plain, open);
+    let (slow, hash) = fly(Some(json!({"delayTicks": 3, "idle": 0.06, "risePerS": 20.0, "fallPerS": 35.0})));
+    assert_ne!(plain_hash, hash);
+    // The queue starts at idle for exactly three ticks, then rises by 0.02 per tick.
+    assert_eq!(slow[..3].iter().map(|r| r.0).collect::<Vec<_>>(), [0.06; 3]);
+    assert!((slow[3].0 - 0.08).abs() < 1e-12, "{}", slow[3].0);
+    assert!(slow.windows(2).all(|w| w[1].0 - w[0].0 <= 0.02 + 1e-12 && w[0].0 - w[1].0 <= 0.035 + 1e-12));
+    assert!(slow[20].1 < plain[20].1, "the rotor lags with the command");
+    // Repeatable, including the pending commands.
+    assert_eq!(hash, fly(Some(json!({"delayTicks": 3, "idle": 0.06, "risePerS": 20.0, "fallPerS": 35.0}))).1);
+    let mut e = Engine::loaded();
+    for bad in [json!(null), json!({"delayTicks": 3}), json!({"delayTicks": 0, "idle": 1.0, "risePerS": 1.0, "fallPerS": 1.0}),
+                json!({"delayTicks": 0, "idle": 0.0, "risePerS": 0.0, "fallPerS": 1.0})] {
+        let mut request = start();
+        request["esc"] = bad;
+        assert_eq!(e.call(request)["error"]["code"], "INVALID_PARAMS");
     }
 }

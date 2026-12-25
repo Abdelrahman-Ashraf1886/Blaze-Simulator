@@ -150,6 +150,8 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
           <Readout label="Pack voltage" value={value(frame.packVoltageV, 'V')} unit="V" />
           <Readout label="Pack current" value={value(frame.packCurrentA, 'A')} unit="A" />
           <Readout label="Charge used" value={value(toSI(frame.chargeUsedMah, 'mAh'), 'mAh')} unit="mAh" />
+          {frame.boardLossW !== undefined && <Readout label="PCB copper loss" value={frame.boardLossW.toFixed(2)} unit="W" />}
+          {frame.boardTempC !== undefined && <Readout label="PCB temperature" value={frame.boardTempC.toFixed(1)} unit="°C" />}
           <Readout label="Air density" value={value(frame.densityKgM3, 'kg/m³')} unit="kg/m³" />
         </Readouts>
       </Section>
@@ -157,7 +159,7 @@ export function DebugPanel({ frame, mass, indicators, source = 'demo', rateLoop 
         summary={<span className="num">{frame.contacts.length}</span>}>
         <ul className="border-t border-line">
           {frame.contacts.length === 0 && <li className="py-2 text-fg-subtle">No contacts.</li>}
-          {frame.contacts.map((contact, i) => <li key={i} className="break-words py-2">{contact.part} → {contactLabel(contact.object)}<div className="num">{value(contact.startS, 's')} s → {contact.endS === null ? 'active' : `${value(contact.endS, 's')} s`}</div></li>)}
+          {frame.contacts.map((contact, i) => <li key={i} className="break-words py-2">{contact.part} → {contactLabel(contact.object)}{contact.impulseOnly && ' · Solver impulse only'}<div className="num">{value(contact.startS, 's')} s → {contact.endS === null ? 'active' : `${value(contact.endS, 's')} s`}</div></li>)}
         </ul>
       </Section>
       {damage && damage.length > 0 && (

@@ -20,10 +20,12 @@ import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/field'
 import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
+import { formatUsd, priceUsd } from '@/domain/build-cost'
 import { cn } from '@/lib/utils'
 import { formatTimestamp } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
 import { ComponentEditor, InactiveSpecs, ReferenceMarker } from './ComponentEditor'
+import { PriceStatus } from './PriceStatus'
 import { UserValueEditor } from './UserValueEditor'
 import { SOURCE_LABELS, collectReferences, formatNumber, formatValue, matches, provenanceSummary, referenceKey, type NumberedReference } from './spec-format'
 
@@ -38,6 +40,12 @@ export function ComponentsPage() {
   // component and highlights one of its fields.
   const [params] = useSearchParams()
   const [selectedId, setSelectedId] = useState<string | null>(params.get('id'))
+  const [linkedId, setLinkedId] = useState(params.get('id'))
+  // A link followed while this page is already open, for example from the assistant.
+  if (params.get('id') !== linkedId) {
+    setLinkedId(params.get('id'))
+    if (params.get('id')) setSelectedId(params.get('id'))
+  }
   const highlight = selectedId !== null && selectedId === params.get('id') ? params.get('field') : null
   const [editing, setEditing] = useState<{ component: Component | null } | null>(null)
   const [deleting, setDeleting] = useState<Component | null>(null)
@@ -106,6 +114,7 @@ export function ComponentsPage() {
             {note.text}
           </p>
         )}
+        <PriceStatus className="mb-4" />
         <div className="@container">
           <div className="grid gap-8 @min-[960px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <Section
@@ -154,6 +163,7 @@ export function ComponentsPage() {
                     <tr>
                       <Th className="w-full">Name</Th>
                       <Th className="hidden @min-[520px]:table-cell">Category</Th>
+                      <Th className="text-right">Price</Th>
                       <Th>Values</Th>
                       <Th className="hidden @min-[640px]:table-cell">Origin</Th>
                     </tr>
@@ -177,7 +187,8 @@ export function ComponentsPage() {
                             </button>
                           </Td>
                           <Td className="hidden text-fg-muted @min-[520px]:table-cell">{CATEGORY_LABELS[c.category]}</Td>
-                          <Td className="num whitespace-nowrap text-fg-muted" title={`${p.values} values, ${p.cited} from manufacturer documents`}>
+                          <Td className="num whitespace-nowrap text-right text-fg-muted">{formatUsd(priceUsd(c))}</Td>
+                          <Td className="num whitespace-nowrap text-fg-muted" title={`${p.values} values, ${p.cited} from manufacturer or shop pages`}>
                             {p.values}
                             <span className="text-fg-subtle"> · {p.cited} cited</span>
                           </Td>
@@ -376,7 +387,7 @@ function ComponentDetail({
   )
 }
 
-const SOURCE_TONE = { manufacturer: 'text-accent', measured: 'text-ok', user: 'text-fg-muted' } as const
+const SOURCE_TONE = { manufacturer: 'text-accent', shop: 'text-accent', measured: 'text-ok', user: 'text-fg-muted' } as const
 
 function SpecRow({
   field,

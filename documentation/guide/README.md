@@ -1,6 +1,6 @@
 # Blaze UAV user guide
 
-Blaze UAV lets you design a hobby multicopter and fly the model on your PC. Start with an assembly and enter the values you have for your design. The app lists the missing inputs that block a run. [Workshop panels](../../src/features/workshop/WorkshopPage.tsx#L603) · [Flight setup](../../src/features/flight/FlightSetup.tsx#L97)
+Blaze UAV lets you design a hobby multicopter and fly the model on your PC. Start with an assembly and enter the values you have for your design. The app lists the missing inputs that block a run. [Workshop panels](../../src/features/workshop/WorkshopPage.tsx#L605) · [Flight setup](../../src/features/flight/FlightSetup.tsx#L97)
 
 The screenshots show a test quad and a simulated gamepad. Use your own build data and flight conditions. [Test build](../../tests/e2e/helpers.ts#L63) · [Simulated input](../../tests/e2e/helpers.ts#L113)
 
@@ -24,6 +24,7 @@ The screenshots show a test quad and a simulated gamepad. Use your own build dat
 
 ## Keep the workspace running
 
+- [Assistant and MCP server](assistant.md)
 - [Settings, backups and diagnostics](settings.md)
 - [Troubleshooting](troubleshooting.md)
 - [Keyboard shortcuts](shortcuts.md)

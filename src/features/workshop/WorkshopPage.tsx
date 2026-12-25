@@ -45,6 +45,7 @@ import {
 } from './PartPanels'
 import { effectiveMass, effectiveShape, resolveLinks } from './links'
 import { useComponents } from '@/stores/components'
+import { CostPanel } from './CostPanel'
 import { ComDropLine, ComMarker, MassPanel } from './MassPanel'
 import { CollisionShapes, CollisionStatus } from './CollisionView'
 import { InterferencePanel } from './InterferencePanel'
@@ -337,7 +338,7 @@ function Workshop({ project }: { project: Project }) {
           id="project"
           panelRef={leftRef}
           defaultSize="240px"
-          minSize="200px"
+          minSize="232px"
           maxSize="420px"
           collapsible
           collapsedSize="0px"
@@ -565,6 +566,7 @@ function ProjectPanel({
             <ChecksPanel doc={doc} geo={geo} projectName={project.name} />
             <PropulsionSections doc={doc} geo={geo} />
             <MassPanel doc={doc} geo={geo} />
+            <CostPanel doc={doc} />
             <InterferencePanel doc={doc} geo={geo} />
             <EnvironmentPanel doc={doc} geo={geo} />
           </>

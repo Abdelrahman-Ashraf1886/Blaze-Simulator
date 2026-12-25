@@ -32,6 +32,9 @@ export interface FlightFrame {
   packVoltageV: number
   packCurrentA: number
   chargeUsedMah: number
+  /** Only with a PCB feed: heat made in its copper, W, and with PCB heating its temperature, °C. */
+  boardLossW?: number
+  boardTempC?: number
   densityKgM3: number
   control: {
     torqueDemand: Vec3
@@ -43,7 +46,7 @@ export interface FlightFrame {
     requestedMode: FlightStepInput['setpoint']['mode']
   }) | null
   ended: 'voltageCutoff' | 'chargeCutoff' | null
-  contacts: { part: string; object: string; startS: number; endS: number | null }[]
+  contacts: { impulseOnly?: true; part: string; object: string; startS: number; endS: number | null }[]
   damage?: DamageEvent[]
   damageDropped?: number
   detached?: DetachedPose[]

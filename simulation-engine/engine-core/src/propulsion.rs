@@ -18,13 +18,19 @@
 //!   drag torque Q = k_Q ω².
 //!   I₀ is a loss (friction, iron), so it can only stop the rotor, never drive
 //!   it backwards: at ω = 0 a negative net torque leaves the rotor at rest.
-//! - Battery: V = V_oc − R_int·I with I = Σ I_s over the motors;
-//!   charge used = ∫ I dt.
-//!   With I_m,i = (d_i V − ω_i/K_v,i)/R_i the pack voltage is linear in V and is
-//!   solved exactly at every evaluation:
-//!   V = (V_oc + R_int Σ d_i ω_i/(K_v,i R_i)) / (1 + R_int Σ d_i²/R_i).
+//! - Battery terminal V_pack = V_oc − R_int·I with I = Σ I_s over the motors.
+//!   Charge used = ∫ I dt. The optional direct distribution board is a shared
+//!   supply and return path between the pack terminals and all ESCs.
+//!   V = V_pack − R_board·I at the ESCs, with R = R_int + R_board.
+//!   Solve the linear bus equation at every evaluation, including braking:
+//!   V = (V_oc + R Σ e_i ω_i/(K_v,i R_i)) / (1 + R Σ e_i²/R_i).
 //! - Integration: classic RK4 on (ω₁…ω_n, charge) with the throttles held over
-//!   the step.
+//!   the step. The optional board heating is advanced once per step (`thermal`).
+
+mod ports;
+mod thermal;
+
+pub use thermal::{BoardHeat, BoardThermal, COPPER_ALPHA_20C};
 
 use crate::vehicle::{VehicleDefinition, VehicleError};
 use serde::{Deserialize, Serialize};
@@ -77,6 +83,28 @@ pub struct PropulsionDefinition {
     pub version: u32,
     pub motors: Vec<MotorPropulsion>,
     pub battery: BatteryParams,
+    /// Total positive and return loop resistance shared by every ESC (Ω).
+    #[serde(default, deserialize_with = "board_resistance", skip_serializing_if = "Option::is_none")]
+    pub board_resistance_ohm: Option<f64>,
+    /// Per-tap transfer matrix, mutually exclusive with a shared loop.
+    #[serde(default, deserialize_with = "ports::deserialize", skip_serializing_if = "Option::is_none")]
+    pub board_ports_ohm: Option<Vec<Vec<f64>>>,
+    /// Opt-in copper heating of that feed. Absent: fixed copper temperature.
+    #[serde(default, deserialize_with = "thermal::deserialize", skip_serializing_if = "Option::is_none")]
+    pub board_thermal: Option<BoardThermal>,
+}
+
+// Only omission disables board feedback. Reject explicit null like the TS schema.
+fn board_resistance<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
+    f64::deserialize(d).map(Some)
+}
+
+pub(crate) struct Supply {
+    pub bus_v: f64,
+    pub pack_v: f64,
+    pub current_a: f64,
+    pub ports_v: Option<[f64; 8]>,
+    pub loss_w: Option<f64>,
 }
 
 /// The motor model in SI, ready to evaluate.
@@ -189,6 +217,8 @@ pub struct Propulsion {
 pub struct PropulsionState {
     pub omega: Vec<f64>,
     pub charge_used_c: f64,
+    /// Present only with `boardThermal`.
+    pub board: Option<BoardHeat>,
 }
 
 fn error(path: impl Into<String>, message: impl Into<String>) -> VehicleError {
@@ -258,6 +288,24 @@ impl Propulsion {
         positive(&mut errors, "propulsion.battery.openCircuitVoltageV".into(), b.open_circuit_voltage_v);
         positive(&mut errors, "propulsion.battery.internalResistanceOhm".into(), b.internal_resistance_ohm);
         positive(&mut errors, "propulsion.battery.capacityC".into(), b.capacity_c);
+        if let Some(r) = def.board_resistance_ohm {
+            positive(&mut errors, "propulsion.boardResistanceOhm".into(), r);
+            if r.is_finite() && b.internal_resistance_ohm.is_finite() && (r + b.internal_resistance_ohm).is_infinite() {
+                errors.push(error("propulsion.boardResistanceOhm", "total supply resistance must be finite"));
+            }
+        }
+        if let Some(z) = &def.board_ports_ohm {
+            if def.board_resistance_ohm.is_some() || !ports::valid(z, def.motors.len()) ||
+                z.iter().flatten().any(|v| !(v + b.internal_resistance_ohm).is_finite()) {
+                errors.push(error("propulsion.boardPortsOhm", "expected one passive reciprocal port per motor, without a shared feed"));
+            }
+        }
+        if let Some(t) = &def.board_thermal {
+            if (def.board_resistance_ohm.is_none() && def.board_ports_ohm.is_none()) || !t.valid() {
+                errors.push(error("propulsion.boardThermal",
+                    "needs a board feed, temperatures in [-50, 150] °C and a positive thermal resistance and heat capacity"));
+            }
+        }
         if !errors.is_empty() {
             return Err(errors);
         }
@@ -272,7 +320,8 @@ impl Propulsion {
     }
 
     pub fn rest(&self) -> PropulsionState {
-        PropulsionState { omega: vec![0.0; self.motors.len()], charge_used_c: 0.0 }
+        let board = self.definition.board_thermal.map(|t| BoardHeat::at(t.ambient_c));
+        PropulsionState { omega: vec![0.0; self.motors.len()], charge_used_c: 0.0, board }
     }
 
     /// Effective duty of each motor for the throttle commands (clamped to [0, 1]).
@@ -285,6 +334,11 @@ impl Propulsion {
         self.pack_voltage_at(omega, &self.duties(throttle))
     }
 
+    /// Lowest ESC supply voltage, or the common voltage for a shared bus.
+    pub fn bus_voltage(&self, omega: &[f64], throttle: &[f64]) -> f64 {
+        self.supply_at(omega, &self.duties(throttle)).bus_v
+    }
+
     /// Supply current drawn from the pack, Σ e_i I_m,i, for throttle commands.
     pub fn pack_current(&self, omega: &[f64], throttle: &[f64]) -> f64 {
         let e = self.duties(throttle);
@@ -292,24 +346,66 @@ impl Propulsion {
     }
 
     pub(crate) fn pack_current_at(&self, omega: &[f64], duties: &[f64]) -> f64 {
-        let v = self.pack_voltage_at(omega, duties);
-        self.motors.iter().zip(omega).zip(duties).map(|((m, &w), &d)| d * m.motor_current(w, d * v)).sum()
+        self.supply_at(omega, duties).current_a
     }
 
-    /// Pack voltage for effective duties (header formula with d → e).
-    pub(crate) fn pack_voltage_at(&self, omega: &[f64], throttle: &[f64]) -> f64 {
-        let r_int = self.battery.internal_resistance_ohm;
+    pub(crate) fn pack_voltage_at(&self, omega: &[f64], duties: &[f64]) -> f64 {
+        self.supply_at(omega, duties).pack_v
+    }
+
+    pub(crate) fn supply_at(&self, omega: &[f64], duties: &[f64]) -> Supply {
+        self.supply_scaled(omega, duties, 1.0)
+    }
+
+    /// `supply_at` with the board copper resistance multiplied by `copper`
+    /// (1 = the temperature the feed was solved at).
+    pub(crate) fn supply_scaled(&self, omega: &[f64], duties: &[f64], copper: f64) -> Supply {
+        if let Some(z) = &self.definition.board_ports_ohm {
+            return self.coupled(z, omega, duties, copper);
+        }
+        let bus_v = self.bus_voltage_at(omega, duties, copper);
+        let current_a = self.motors.iter().zip(omega).zip(duties)
+            .map(|((m, &w), &d)| d * m.motor_current(w, d * bus_v)).sum::<f64>();
+        // Preserve the original direct-bus result bit for bit without a board.
+        let pack_v = if self.definition.board_resistance_ohm.is_some() {
+            self.battery.open_circuit_voltage_v - self.battery.internal_resistance_ohm * current_a
+        } else {
+            bus_v
+        };
+        Supply { bus_v, pack_v, current_a, ports_v: None,
+            loss_w: self.definition.board_resistance_ohm.map(|r| current_a * current_a * (r * copper)) }
+    }
+
+    pub(crate) fn supply_resistance_ohm(&self) -> f64 {
+        self.resistance_scaled(1.0)
+    }
+
+    fn resistance_scaled(&self, copper: f64) -> f64 {
+        self.battery.internal_resistance_ohm + self.definition.board_resistance_ohm.unwrap_or(0.0) * copper
+    }
+
+    /// ESC input voltage for already mapped effective duties.
+    fn bus_voltage_at(&self, omega: &[f64], throttle: &[f64], copper: f64) -> f64 {
+        let r = self.resistance_scaled(copper);
         let (mut num, mut den) = (self.battery.open_circuit_voltage_v, 1.0);
         for ((m, &w), &d) in self.motors.iter().zip(omega).zip(throttle) {
-            num += r_int * d * w / (m.kv * m.r);
-            den += r_int * d * d / m.r;
+            num += r * d * w / (m.kv * m.r);
+            den += r * d * d / m.r;
         }
         num / den
     }
 
-    /// `throttle` here holds effective duties.
-    fn derivative(&self, omega: &[f64], throttle: &[f64]) -> (Vec<f64>, f64) {
-        let v = self.pack_voltage_at(omega, throttle);
+    /// `throttle` here holds effective duties. Returns dω/dt, the pack current
+    /// and the board copper loss (W, 0 without a board).
+    fn derivative(&self, omega: &[f64], throttle: &[f64], copper: f64) -> (Vec<f64>, f64, f64) {
+        if let Some(z) = &self.definition.board_ports_ohm {
+            let supply = self.coupled(z, omega, throttle, copper);
+            let voltages = supply.ports_v.expect("coupled ESC supply");
+            let dw = self.motors.iter().zip(omega).zip(throttle).zip(voltages)
+                .map(|(((m, &w), &d), v)| m.omega_dot(w, d * v)).collect();
+            return (dw, supply.current_a, supply.loss_w.unwrap_or(0.0));
+        }
+        let v = self.bus_voltage_at(omega, throttle, copper);
         let mut current = 0.0;
         let dw = self
             .motors
@@ -321,7 +417,8 @@ impl Propulsion {
                 m.omega_dot(w, d * v)
             })
             .collect();
-        (dw, current)
+        let loss = self.definition.board_resistance_ohm.map_or(0.0, |r| current * current * (r * copper));
+        (dw, current, loss)
     }
 
     /// Advances the rotors and the drawn charge by `dt` (RK4), throttles held
@@ -333,14 +430,23 @@ impl Propulsion {
     pub(crate) fn step_duties(&self, state: &mut PropulsionState, d: &[f64], dt: f64) {
         let w0 = state.omega.clone();
         let add = |w: &[f64], k: &[f64], h: f64| -> Vec<f64> { w.iter().zip(k).map(|(a, b)| (a + h * b).max(0.0)).collect() };
-        let (k1, i1) = self.derivative(&w0, d);
-        let (k2, i2) = self.derivative(&add(&w0, &k1, dt / 2.0), d);
-        let (k3, i3) = self.derivative(&add(&w0, &k2, dt / 2.0), d);
-        let (k4, i4) = self.derivative(&add(&w0, &k3, dt), d);
+        // The copper temperature is held over the step (it moves over seconds).
+        let copper = self.copper_scale(state.board);
+        let (k1, i1, p1) = self.derivative(&w0, d, copper);
+        let (k2, i2, p2) = self.derivative(&add(&w0, &k1, dt / 2.0), d, copper);
+        let (k3, i3, p3) = self.derivative(&add(&w0, &k2, dt / 2.0), d, copper);
+        let (k4, i4, p4) = self.derivative(&add(&w0, &k3, dt), d, copper);
         for i in 0..w0.len() {
             state.omega[i] = (w0[i] + dt / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])).max(0.0);
         }
         state.charge_used_c += dt / 6.0 * (i1 + 2.0 * i2 + 2.0 * i3 + i4);
+        if let (Some(t), Some(heat)) = (self.definition.board_thermal, state.board.as_mut()) {
+            heat.advance(&t, (p1 + 2.0 * p2 + 2.0 * p3 + p4) / 6.0, copper, dt);
+        }
+    }
+
+    pub(crate) fn copper_scale(&self, heat: Option<BoardHeat>) -> f64 {
+        self.definition.board_thermal.zip(heat).map_or(1.0, |(t, h)| t.scale(h.temp_c))
     }
 }
 
@@ -377,6 +483,9 @@ mod tests {
         let ids: Vec<String> = (1..=n).map(|i| format!("m{i}")).collect();
         let refs: Vec<&str> = ids.iter().map(String::as_str).collect();
         let def = PropulsionDefinition {
+            board_resistance_ohm: None,
+            board_ports_ohm: None,
+            board_thermal: None,
             version: 1,
             motors: ids.iter().map(|id| motor(id)).collect(),
             battery: BatteryParams { open_circuit_voltage_v: 10.0, internal_resistance_ohm: r_int, capacity_c: 18_720.0 },
@@ -391,6 +500,56 @@ mod tests {
     fn run(p: &Propulsion, s: &mut PropulsionState, d: &[f64], t: f64, dt: f64) {
         for _ in 0..(t / dt).round() as usize {
             p.step(s, d, dt);
+        }
+    }
+
+    #[test]
+    fn board_ports_reject_invalid_maps_or_double_counted_loops() {
+        let v = vehicle(&["m1", "m2"]);
+        let mut raw = serde_json::to_value(propulsion(2, 0.01).definition).unwrap();
+        for bad in [
+            json!(null), json!([]), json!([[0.01]]), json!([[0.02, 0.01], [0.02, 0.02]]),
+            json!([[0.01, -0.001], [-0.001, 0.02]]), json!([[0.01, 0.01], [0.01, 0.01]]),
+        ] {
+            raw["boardPortsOhm"] = bad;
+            assert!(Propulsion::from_json(raw.clone(), &v).is_err());
+        }
+        raw["boardPortsOhm"] = json!([[0.02, 0.005], [0.005, 0.03]]);
+        assert!(Propulsion::from_json(raw.clone(), &v).is_ok());
+        raw["boardResistanceOhm"] = json!(0.01);
+        assert!(Propulsion::from_json(raw, &v).is_err());
+    }
+
+    #[test]
+    fn board_ports_regeneration_and_idle_close_kirchhoff_and_signed_power() {
+        let mut p = propulsion(2, 0.01);
+        p.definition.board_ports_ohm = Some(vec![vec![0.02, 0.005], vec![0.005, 0.03]]);
+        for duty in [[0.8, 0.3], [0.0, 0.3], [0.8, 0.0], [0.0, 0.0]] {
+            let w = [200., 800.];
+            let s = p.supply_at(&w, &duty);
+            let v = s.ports_v.unwrap();
+            let i = [0, 1].map(|k| duty[k] * (duty[k] * v[k] - w[k] / 100.) / 0.1);
+            assert!((s.pack_v - (10. - 0.01 * (i[0] + i[1]))).abs() < 1e-12);
+            assert!((s.current_a - i[0] - i[1]).abs() < 1e-12);
+            assert!((s.pack_v - v[0] - 0.02 * i[0] - 0.005 * i[1]).abs() < 1e-12);
+            assert!((s.pack_v - v[1] - 0.005 * i[0] - 0.03 * i[1]).abs() < 1e-12);
+            let loss = s.loss_w.unwrap();
+            assert!(loss >= 0.);
+            assert!((s.pack_v * s.current_a - loss - v[0] * i[0] - v[1] * i[1]).abs() < 1e-10);
+        }
+    }
+
+    #[test]
+    fn board_ports_dynamic_spin_converges_to_independent_equilibrium() {
+        let mut p = propulsion(2, 0.01);
+        let z = vec![vec![0.02, 0.005], vec![0.005, 0.03]];
+        p.definition.board_ports_ohm = Some(z.clone());
+        let mut state = p.rest();
+        run(&p, &mut state, &[0.8; 2], 2., 0.001);
+        let v = p.steady_ports(&z, 0.8).unwrap();
+        assert!(state.omega[0] > state.omega[1]);
+        for (i, voltage) in v.iter().enumerate() {
+            assert!((state.omega[i] - p.motors[i].steady_omega(0.8 * voltage, 0.)).abs() < 1e-8);
         }
     }
 
@@ -445,6 +604,57 @@ mod tests {
     }
 
     #[test]
+    fn board_resistance_is_optional_but_must_be_a_positive_number() {
+        let v = vehicle(&["m1"]);
+        let mut def = propulsion(1, 0.01).definition;
+        let mut input = serde_json::to_value(&def).unwrap();
+        assert!(input.get("boardResistanceOhm").is_none());
+        for value in [json!(null), json!("0.02"), json!(0.0), json!(-0.02)] {
+            input["boardResistanceOhm"] = value;
+            assert!(Propulsion::from_json(input.clone(), &v).is_err());
+        }
+        for resistance in [f64::NAN, f64::INFINITY, 0.0, -0.01] {
+            def.board_resistance_ohm = Some(resistance);
+            let errors = Propulsion::from_definition(def.clone(), &v).unwrap_err();
+            assert_eq!(errors[0].path, "propulsion.boardResistanceOhm");
+        }
+        input["boardResistanceOhm"] = json!(0.02);
+        let parsed = Propulsion::from_json(input.clone(), &v).unwrap();
+        assert_eq!(serde_json::to_value(parsed.definition).unwrap(), input);
+    }
+
+    #[test]
+    fn board_sag_uses_one_loop_for_mapped_duties_and_every_rk_stage() {
+        let mut def = propulsion(2, 0.01).definition;
+        def.motors[0].throttle_map = Some(vec![[0.8, 0.5]]);
+        let v = vehicle(&["m1", "m2"]);
+        let direct = Propulsion::from_definition(def.clone(), &v).unwrap();
+        def.board_resistance_ohm = Some(0.02);
+        let board = Propulsion::from_definition(def, &v).unwrap();
+        let throttle = [0.8, 0.5];
+        let mut state = board.rest();
+        // At rest, two half-duty ESCs reflect a conductance of 5 S onto the bus.
+        let expected_bus = 10.0 / (1.0 + 0.03 * 5.0);
+        let expected_current = expected_bus * 5.0;
+        assert!((board.bus_voltage(&state.omega, &throttle) - expected_bus).abs() < 1e-12);
+        assert!((board.pack_current(&state.omega, &throttle) - expected_current).abs() < 1e-12);
+        assert!((board.pack_voltage(&state.omega, &throttle) - expected_bus - 0.02 * expected_current).abs() < 1e-12);
+
+        // At every RK stage a single 30 mΩ source must drive the same load.
+        let mut lumped = direct.clone();
+        lumped.battery.internal_resistance_ohm += 0.02;
+        let (mut baseline, mut equivalent) = (direct.rest(), lumped.rest());
+        for _ in 0..20 {
+            direct.step(&mut baseline, &throttle, 0.001);
+            lumped.step(&mut equivalent, &throttle, 0.001);
+            board.step(&mut state, &throttle, 0.001);
+            assert_eq!(state, equivalent);
+            assert!(state.omega[0] < baseline.omega[0]);
+            assert!(state.charge_used_c < baseline.charge_used_c);
+        }
+    }
+
+    #[test]
     fn battery_sag_matches_the_series_resistance_solution() {
         // n identical motors at throttle d on a pack with R_int: in steady state each
         // sees V_m = d·V_oc − n·d²·R_int·I_m, i.e. R → R + n·d²·R_int.
@@ -471,7 +681,7 @@ mod tests {
         // Held at its steady speed, the pack current is constant: charge = I·t.
         let p = propulsion(1, 0.02);
         let w = p.motors[0].steady_omega(0.5 * 10.0, 0.25 * 0.02);
-        let mut s = PropulsionState { omega: vec![w], charge_used_c: 0.0 };
+        let mut s = PropulsionState { omega: vec![w], charge_used_c: 0.0, board: None };
         let i = p.pack_current(&s.omega, &[0.5]);
         run(&p, &mut s, &[0.5], 3.0, 1e-3);
         assert!((s.charge_used_c - i * 3.0).abs() < 1e-9 * i * 3.0);

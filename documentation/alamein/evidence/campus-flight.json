@@ -1,0 +1,332 @@
+{
+  "schema": "blaze.alamein.desktop-traversal/1",
+  "geometrySHA256": "f47f8c08fd4c613bd6bc07085dee292532dcd10762e79880610d08b38437fb62",
+  "vehicleFixtureSHA256": "1bcf31772cc6ed7a173a99745302f7af67f9c087b5c6bff6dc8517d4ac278be0",
+  "obstacles": 1240,
+  "portal": {
+    "waypoints": [
+      "Landing",
+      "Banner",
+      "Gallery",
+      "Passage",
+      "Foyer",
+      "Court",
+      "Court_centerline"
+    ],
+    "samples": 1157,
+    "source": "estimated from V8 colliders",
+    "sha256": "eb05b334f4726bcce6c793c2266da00328fbab68620fd742fb15594ce6992756",
+    "landingFloorM": 0.98
+  },
+  "flight": {
+    "waypoints": [
+      [
+        "Takeoff",
+        2000,
+        0.0,
+        -14.2,
+        2.27
+      ],
+      [
+        "Engineering",
+        11000,
+        0.001,
+        1.988,
+        2.307
+      ],
+      [
+        "Clear canopy",
+        17100,
+        -0.001,
+        -7.992,
+        2.301
+      ],
+      [
+        "East road",
+        27950,
+        33.965,
+        -8.0,
+        13.828
+      ],
+      [
+        "Medical perimeter",
+        67100,
+        33.998,
+        261.053,
+        13.981
+      ],
+      [
+        "Approach",
+        81400,
+        -40.167,
+        260.999,
+        13.981
+      ],
+      [
+        "Medical steps",
+        93450,
+        -40.11,
+        261.0,
+        2.68
+      ],
+      [
+        "Landing",
+        101350,
+        -40.111,
+        247.02,
+        2.504
+      ],
+      [
+        "Banner",
+        104500,
+        -40.111,
+        242.873,
+        2.497
+      ],
+      [
+        "Gallery",
+        108450,
+        -40.111,
+        237.019,
+        2.497
+      ],
+      [
+        "Passage",
+        113450,
+        -40.111,
+        229.012,
+        2.499
+      ],
+      [
+        "Foyer",
+        117950,
+        -40.111,
+        222.018,
+        2.499
+      ],
+      [
+        "Court",
+        125600,
+        -40.111,
+        208.447,
+        2.502
+      ],
+      [
+        "Court_centerline",
+        135850,
+        -58.972,
+        208.431,
+        2.503
+      ],
+      [
+        "Exit Court",
+        146200,
+        -40.119,
+        208.429,
+        2.502
+      ],
+      [
+        "Exit Foyer",
+        153900,
+        -40.108,
+        221.979,
+        2.502
+      ],
+      [
+        "Exit Passage",
+        158400,
+        -40.109,
+        228.982,
+        2.499
+      ],
+      [
+        "Exit Gallery",
+        163400,
+        -40.109,
+        236.988,
+        2.499
+      ],
+      [
+        "Exit Banner",
+        167350,
+        -40.109,
+        242.84,
+        2.498
+      ],
+      [
+        "Exit Landing",
+        170500,
+        -40.109,
+        246.987,
+        2.495
+      ],
+      [
+        "Apron",
+        177900,
+        -40.109,
+        259.99,
+        2.501
+      ],
+      [
+        "Outside gate",
+        186400,
+        -42.987,
+        274.991,
+        1.503
+      ],
+      [
+        "Inside gate",
+        194750,
+        -42.989,
+        289.987,
+        1.502
+      ],
+      [
+        "Pitch",
+        204000,
+        -27.001,
+        294.995,
+        1.502
+      ],
+      [
+        "Clear net",
+        212050,
+        -26.99,
+        295.0,
+        9.824
+      ],
+      [
+        "Return road",
+        226750,
+        42.042,
+        259.977,
+        13.98
+      ],
+      [
+        "Return turn",
+        266600,
+        42.002,
+        -14.248,
+        13.981
+      ],
+      [
+        "Home",
+        277150,
+        -0.014,
+        -14.201,
+        4.174
+      ],
+      [
+        "Touchdown",
+        282500,
+        -0.0,
+        -14.2,
+        0.02
+      ]
+    ],
+    "steps": 282500,
+    "distanceM": 1041.134,
+    "visualSweeps": 5606,
+    "maxSampleDisplacementM": 0.07939,
+    "maxTiltDeg": 19.104,
+    "envelopeRadiusM": 0.44,
+    "minSweptMarginM": 0.5239,
+    "touchdownErrorM": 0.00026,
+    "obstacleContacts": 0,
+    "stateHash": "1187367edcd33cbf"
+  },
+  "fence": [
+    [
+      "alm-F-1193",
+      "inside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1193",
+      "outside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1194",
+      "inside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1194",
+      "outside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1195",
+      "inside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1195",
+      "outside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1196",
+      "inside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1196",
+      "outside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1197",
+      "inside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1197",
+      "outside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1199",
+      "inside",
+      1.26947,
+      1350
+    ],
+    [
+      "alm-F-1199",
+      "outside",
+      1.26947,
+      1350
+    ]
+  ],
+  "net": {
+    "alm-F-1193": {
+      "projectedOpenFraction": 0.91846
+    },
+    "alm-F-1194": {
+      "projectedOpenFraction": 0.91721
+    },
+    "alm-F-1195": {
+      "projectedOpenFraction": 0.91846
+    },
+    "alm-F-1196": {
+      "projectedOpenFraction": 0.9182
+    },
+    "alm-F-1197": {
+      "projectedOpenFraction": 0.91842
+    },
+    "alm-F-1199": {
+      "projectedOpenFraction": 0.8996
+    }
+  }
+}

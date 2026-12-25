@@ -32,6 +32,10 @@
 //! - A contact event runs from the first state found touching to the first
 //!   found apart; each is timed at that state (the start of the step whose
 //!   narrow phase saw it), so within one step after the true instant.
+//! - An obstacle can exchange momentum and separate before the next
+//!   narrow phase ever sees touching. Emit that impulse interval separately
+//!   as `impulseOnly` on separation. It never indicates geometric support.
+//!   Do not alter ground/terrain landing timing or count prediction-only pairs.
 //! - At most [`MAX_CONTACT_EVENTS`] events are kept per run; later ones are
 //!   counted as dropped.
 //!
@@ -52,6 +56,7 @@ mod movers;
 pub use movers::{Mover, MoverState};
 pub use rotor_surface::RotorFootprint;
 use crate::airflow::Airflow;
+use crate::rotor_aero::RotorAero;
 use crate::sim::{ALLOWED_LINEAR_ERROR_M, START_PENETRATION_TOLERANCE_M};
 use rapier3d_f64::math::{Pose, Rotation, Vector};
 
@@ -112,10 +117,18 @@ pub struct Terrain {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Environment {
     pub airflow: Option<Airflow>,
+    pub rotor_aero: Option<RotorAero>,
     pub ground: Option<Surface>,
     pub terrain: Option<Terrain>,
     pub obstacles: Vec<Obstacle>,
     pub movers: Vec<Mover>,
+}
+
+impl Environment {
+    /// Anything the vehicle could touch.
+    pub fn has_surfaces(&self) -> bool {
+        self.ground.is_some() || self.terrain.is_some() || !self.obstacles.is_empty() || !self.movers.is_empty()
+    }
 }
 
 /// One reason an environment was refused; `path` points into the JSON.
@@ -403,13 +416,19 @@ impl Environment {
         let Value::Object(root) = value else {
             return Err(vec![err("environment", "must be an object with ground or terrain, and obstacles")]);
         };
-        unknown_keys(root, "environment", &["ground", "terrain", "obstacles", "airflow", "movers"], &mut errors);
+        unknown_keys(root, "environment", &["ground", "terrain", "obstacles", "airflow", "movers", "rotorAero"], &mut errors);
         let airflow = root.get("airflow").and_then(|v| match serde_json::from_value(v.clone()) {
             Ok(field) => Some(field),
             Err(e) => {
                 errors.push(err("environment.airflow", e.to_string()));
                 None
             }
+        });
+        let rotor_aero = root.get("rotorAero").and_then(|v| {
+            let parsed = serde_json::from_value::<RotorAero>(v.clone()).map_err(|e| e.to_string());
+            parsed.and_then(|r| r.validate().map(|()| r))
+                .map_err(|e| errors.push(err("environment.rotorAero", e)))
+                .ok()
         });
         let terrain = match root.get("terrain") {
             None | Some(Value::Null) => None,
@@ -480,7 +499,7 @@ impl Environment {
         }
         let movers = movers::parse(root.get("movers"), &mut obstacles, &mut errors);
         if errors.is_empty() {
-            Ok(Environment { ground, terrain, obstacles, airflow, movers })
+            Ok(Environment { ground, terrain, obstacles, airflow, movers, rotor_aero })
         } else {
             Err(errors)
         }
@@ -550,6 +569,10 @@ pub struct ContactImpulse {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ContactEvent {
+    /// A resolved obstacle impulse with no geometric contact sample.
+    /// Always closed and only reported once the pair separates.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub impulse_only: bool,
     pub part_id: String,
     /// "ground" or "obstacle:<id>".
     pub with: String,
@@ -649,6 +672,7 @@ fn new_open_contact(sample: &StepSample, motion: &BodyStep, start_s: f64) -> Ope
 pub struct Placed {
     pub(crate) movers: Vec<movers::PlacedMover>,
     pub(crate) airflow: Option<Airflow>,
+    pub(crate) rotor_aero: Option<RotorAero>,
     rotor_surfaces: Option<rotor_surface::SurfaceIndex>,
     /// Environment colliders in insertion order (a few; looked up linearly).
     /// The ground entry also retains the terrain grid when present.
@@ -800,7 +824,8 @@ impl Placed {
             let h = world.colliders.insert_with_parent(with(o.shape.collider(), &o.surface), body, &mut world.bodies);
             objects.push((h, Object::Obstacle(o.id.clone()), None));
         }
-        let rotor_surfaces = env.airflow.map(|_| rotor_surface::index(world, &objects));
+        let rotor_surfaces = (env.airflow.is_some() || env.rotor_aero.is_some_and(|r| r.ceiling || r.wall))
+            .then(|| rotor_surface::index(world, &objects));
         let mut movers = Vec::new();
         for mover in &env.movers {
             let pose = mover.sample(0.).pose();
@@ -812,6 +837,7 @@ impl Placed {
         Placed {
             movers,
             airflow: env.airflow,
+            rotor_aero: env.rotor_aero,
             rotor_surfaces,
             objects,
             part_ids,
@@ -1046,7 +1072,10 @@ impl Placed {
             let energy_lost_j = clean_zero(contact.kinetic_energy_start_j - motion.kinetic_energy_before_j);
             self.push(&key, contact, Some(time_s), energy_lost_j);
         }
-        self.pending.retain(|k, _| active.contains_key(k));
+        // A fast glancing hit may reverse the normal velocity within a
+        // single step, before the next geometric sample. A pending pair
+        // that actually touches is still folded into its ordinary event.
+        self.finish_impulses(&active, time_s, motion.kinetic_energy_before_j);
         for (key, sample) in &active {
             if sample.touching {
                 if let Some(open) = self.open.get_mut(key) {
@@ -1068,16 +1097,34 @@ impl Placed {
         self.last_kinetic_energy_j = motion.kinetic_energy_after_j;
     }
 
+    fn finish_impulses(&mut self, active: &BTreeMap<(usize, Object), StepSample>, time_s: f64, energy_j: f64) {
+        let expired: Vec<_> = self.pending.keys().filter(|key| !active.contains_key(*key)).cloned().collect();
+        for key in expired {
+            let contact = self.pending.remove(&key).expect("listed above");
+            if matches!(key.1, Object::Obstacle(_)) && contact.impulse_ns > 0.0 {
+                let lost = clean_zero(contact.kinetic_energy_start_j - energy_j);
+                let mut event = self.build_event(key.0, &key.1, contact, Some(time_s), lost);
+                event.impulse_only = true;
+                self.store_event(event);
+            }
+        }
+    }
+
     fn push(&mut self, (part, object): &(usize, Object), contact: OpenContact, end_s: Option<f64>, energy_lost_j: f64) {
+        self.store_event(self.build_event(*part, object, contact, end_s, energy_lost_j));
+    }
+
+    fn store_event(&mut self, event: ContactEvent) {
         if self.events.len() >= MAX_CONTACT_EVENTS {
             self.dropped += 1;
-            return;
+        } else {
+            self.events.push(event);
         }
-        self.events.push(self.build_event(*part, object, contact, end_s, energy_lost_j));
     }
 
     fn build_event(&self, part: usize, object: &Object, contact: OpenContact, end_s: Option<f64>, energy_lost_j: f64) -> ContactEvent {
         ContactEvent {
+            impulse_only: false,
             part_id: self.part_ids[part].clone(),
             with: object.label(),
             start_s: contact.start_s,

@@ -24,7 +24,7 @@ const flag = { kind: 'flag' } as const
 const enumeration = (...values: string[]): ChannelKind => ({ kind: 'enum', values })
 
 export function telemetryChannels(
-  motorCount: number, controller: TelemetryControllerKind, sensors = false, flyOnGyro = false,
+  motorCount: number, controller: TelemetryControllerKind, sensors = false, flyOnGyro = false, board = false,
 ): TelemetryChannel[] {
   const columns: TelemetryChannel[] = []
   const add = (
@@ -62,6 +62,10 @@ export function telemetryChannels(
   add('pack.voltage', 'Pack terminal voltage', 'V', 'battery', 'Held throttle')
   add('pack.current', 'Pack current', 'A', 'battery', 'Held throttle')
   add('pack.chargeUsed', 'Pack charge used', 'C', 'battery', 'Integrated from run start')
+  if (board) {
+    add('board.busVoltage', 'ESC bus voltage', 'V', 'battery', 'Lowest ESC voltage after board copper drop')
+    add('board.loss', 'Board copper loss', 'W', 'battery', 'Combined positive and return copper')
+  }
 
   // StepLoads (flight.rs:128-178).
   vector('loads.thrust', 'Applied rotor thrust', 'N', 'loads', body)

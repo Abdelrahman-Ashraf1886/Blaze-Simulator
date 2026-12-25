@@ -16,7 +16,8 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { FlightStartInput, FlightStepInput, FlightStepResult, IpcResult, RecordingOptions } from '../../electron/ipc/contract'
-import { flightEnd, flightStart, flightStep, type EngineForFlight } from '../../electron/main/engine/flight-session'
+import type { CaptureRequestLine } from '../../electron/main/engine/supervisor'
+import { flightEnd, flightStart, flightStartSchema, flightStep, type EngineForFlight } from '../../electron/main/engine/flight-session'
 import {
   FlightDiagnosticSchema, FlightSessionLogRequestSchema, FlightSessionLogResultSchema, FlightSessionStartParamsSchema,
   FlightSessionStartResultSchema, FlightSessionStepParamsSchema, FlightSessionStepResultSchema, MAX_SESSION_STEPS,
@@ -445,6 +446,32 @@ describe('EngineFlightSource', () => {
     expect(h.errors).toEqual(['NO_SESSION: start a flight session first'])
   })
 
+  it('repeats its sessionId, and stops quietly, without ending, once another flight replaced it', async () => {
+    let calls = 0
+    const h = harness(() => calls++ === 0 ? ok(stepResult())
+      : { ok: false, error: { code: 'VALIDATION', message: 'STALE_SESSION: request names sessionId 5, the live session is 6' } })
+    const start = h.api.flightStart.getMockImplementation()!
+    h.api.flightStart.mockImplementation(async () => { const r = await start() as Extract<Awaited<ReturnType<typeof start>>, { ok: true }>; return ok({ ...r.data, sessionId: 5 }) })
+    h.source.start(() => mapSticks(new Set()))
+    await flush()
+    await h.frame(16)
+    expect(h.api.flightStep.mock.lastCall![0].sessionId).toBe(5)
+    await h.frame(16)
+    expect(h.errors).toEqual([])
+    expect(h.api.flightEnd).not.toHaveBeenCalled()
+    expect(h.hasPendingFrame()).toBe(false)
+  })
+
+  it('ends its own flight by sessionId', async () => {
+    const h = harness()
+    const start = h.api.flightStart.getMockImplementation()!
+    h.api.flightStart.mockImplementation(async () => { const r = await start() as Extract<Awaited<ReturnType<typeof start>>, { ok: true }>; return ok({ ...r.data, sessionId: 7 }) })
+    h.source.start(() => mapSticks(new Set()))
+    await flush()
+    h.source.stop()
+    expect(h.api.flightEnd).toHaveBeenCalledWith(7)
+  })
+
   it('stop ends the session and silences the source; a stop during start leaves no session behind', async () => {
     const h = harness()
     h.source.start(() => mapSticks(new Set()))
@@ -770,6 +797,27 @@ describe('6.5 on the real NDJSON engine', () => {
   })
   const getLog = FlightSessionLogRequestSchema.parse({ type: 'flight.session.log' })
   const rates = { mode: 'rates', bodyRadps: v3(0, 0, 0), collective: 0.5 } as const
+
+  it('measures voltage and copper loss on each live step with a shared board feed', async () => withProtocol(async ({ result }) => {
+    const resistance = 0.014778
+    await result({ ...load, propulsion: { ...quad.propulsion, boardResistanceOhm: resistance } })
+    const initial = FlightSessionStartResultSchema.parse(await result(start({ ...baseStart, sampleEverySteps: 1 })))
+    const columns = telemetryChannels(4, 'flightLoop', false, false, true).map(({ name }) => name)
+    expect(initial.channels).toEqual(columns)
+    const advanced = FlightSessionStepResultSchema.parse(await result(step(16, rates)))
+    expect(advanced.samples?.rows).toHaveLength(16)
+    for (const row of advanced.samples!.rows) {
+      const read = (name: string) => row[columns.indexOf(name)]!
+      const current = read('pack.current')
+      expect(read('pack.voltage')).toBeCloseTo(10 - 0.01 * current, 8)
+      expect(read('board.busVoltage')).toBeCloseTo(read('pack.voltage') - resistance * current, 8)
+      expect(read('board.loss')).toBeCloseTo(resistance * current ** 2, 8)
+    }
+    const battery = advanced.diagnostic.battery
+    expect(battery.currentA).toBeGreaterThan(0)
+    expect(battery.busVoltageV).toBeCloseTo(battery.voltageV - resistance * battery.currentA, 8)
+    expect(battery.boardLossW).toBeCloseTo(resistance * battery.currentA ** 2, 8)
+  }))
 
   it('samples the same steps and diagnostics across chunking, sampling rates and replay', async () => withProtocol(async ({ result, request }) => {
     await result(load)
@@ -1947,7 +1995,10 @@ describe('main recording with a fake engine transport', () => {
       expect(saved.summary.sampleCount).toBe(2)
       const steps = wire.filter((line) => JSON.parse(line).type === 'flight.session.step')
       expect(steps).toHaveLength(3)
-      expect(steps.map((line) => JSON.stringify({ ...JSON.parse(line), id: 0 }))).toEqual(Array(3).fill(JSON.stringify({ ...JSON.parse(steps[0]!), id: 0 })))
+      // Two flights: the first two steps name one session and the third the next. Nothing else may differ.
+      const [a, b, c] = steps.map((line) => JSON.parse(line).sessionId)
+      expect([b - a, c - a]).toEqual([0, 1])
+      expect(steps.map((line) => JSON.stringify({ ...JSON.parse(line), id: 0, sessionId: 0 }))).toEqual(Array(3).fill(JSON.stringify({ ...JSON.parse(steps[0]!), id: 0, sessionId: 0 })))
       expect(steps.every((line) => !line.includes('"live"'))).toBe(true)
     })
   })
@@ -2402,4 +2453,112 @@ describe('a real engine session', () => {
     await expect(sup.stepFlightSession({ steps, setpoint })).rejects.toThrow(/NO_SESSION/)
     await expect(sup.runSim({ ...air, durationS, controller: { mode, ...setpoint, gains } })).rejects.toThrow(failure)
   })
+})
+
+// ---- flight identity (plan A01.5) through the real supervisor and engine ----------------------------------
+
+describe('flight session identity', () => {
+  const own = new EngineSupervisor({ binaryPath, backoffMs: [50] })
+  const connected = () => vi.waitFor(() => expect(own.status.state).toBe('connected'), 8000)
+  beforeAll(async () => { own.start(); await connected() }, 10000)
+  afterAll(async () => { await own.stop() })
+
+  const hover = (sessionId?: number) => ({ ...recordStep(MAX_SESSION_STEPS), ...(sessionId === undefined ? {} : { sessionId }) })
+  const identityStart = () => {
+    const { vehicle, propulsion, aero, ...params } = flightStartSchema.parse(startInput()) // startInput records nothing
+    return { vehicle, propulsion, aero, params }
+  }
+  const staleMessage = (sessionId: number) => new RegExp(`^STALE_SESSION: request names sessionId ${sessionId},`)
+
+  it('refuses a late step and end of the previous flight without touching the new flight or its recording', async () =>
+    withRecordingStore(own, async ({ store, recorder, recording }) => {
+      const first = unwrap(await flightStart(own, { ...startInput(), recording }, recorder))
+      unwrap(await flightStep(own, hover(first.sessionId), recorder))
+      const second = unwrap(await flightStart(own, { ...startInput(), recording }, recorder))
+      expect(second.sessionId).toBeGreaterThan(first.sessionId!)
+      expect(err(await flightStep(own, hover(first.sessionId), recorder))?.message).toMatch(staleMessage(first.sessionId!))
+      expect(err(await flightEnd(own, recorder, first.sessionId))?.message).toMatch(staleMessage(first.sessionId!))
+      const last = unwrap(await flightStep(own, hover(second.sessionId), recorder))
+      expect(last.diagnostic.state.steps).toBe(MAX_SESSION_STEPS)
+      unwrap(await flightEnd(own, recorder, second.sessionId))
+
+      const { summary, requests } = await getRecording(store, second.recordingId!)
+      expect(summary.end).toMatchObject({ status: 'completed', finalStateHash: last.stateHash })
+      expect([summary.header!.startRequest, ...requests].map((line) => JSON.parse(line).sessionId))
+        .toEqual([second.sessionId, second.sessionId])
+    }))
+
+  it('refuses a step of the previous flight that is in the pipe behind the new start', async () => {
+    const { vehicle, propulsion, aero, params } = identityStart()
+    await own.loadVehicle(vehicle, { propulsion, aero })
+    const first = await own.startFlightSession(params)
+    const [second, late, next] = await Promise.allSettled([
+      own.startFlightSession(params), own.stepFlightSession(hover(first.sessionId) as never), own.stepFlightSession(hover() as never),
+    ])
+    expect(second.status).toBe('fulfilled')
+    expect(late.status === 'rejected' && late.reason.message).toMatch(staleMessage(first.sessionId!))
+    expect(next.status === 'fulfilled' && next.value.diagnostic.state.steps).toBe(MAX_SESSION_STEPS)
+  })
+
+  it('keeps ids increasing across an engine restart, and refuses the previous process\'s flight', async () => {
+    const { vehicle, propulsion, aero, params } = identityStart()
+    await own.loadVehicle(vehicle, { propulsion, aero })
+    const before = await own.startFlightSession(params)
+    const pid = own.pid!
+    process.kill(pid) // the engine this test started
+    await vi.waitFor(() => { expect(own.pid).not.toBe(pid); expect(own.status.state).toBe('connected') }, 8000)
+    await own.loadVehicle(vehicle, { propulsion, aero })
+    const after = await own.startFlightSession(params)
+    expect(after.sessionId).toBeGreaterThan(before.sessionId!)
+    await expect(own.stepFlightSession(hover(before.sessionId) as never)).rejects.toThrow(staleMessage(before.sessionId!))
+    expect((await own.stepFlightSession(hover(after.sessionId) as never)).diagnostic.state.steps).toBe(MAX_SESSION_STEPS)
+  }, 20000)
+
+  it('leaves the trace and state hash unchanged, and replays recorded requests with and without ids', async () =>
+    withRecordingStore(own, async ({ store, recorder, recording }) => {
+      const fly = async (engine: EngineForFlight) => {
+        const started = unwrap(await flightStart(engine, { ...startInput(), recording }, recorder))
+        const last = unwrap(await flightStep(engine, hover(), recorder))
+        unwrap(await flightEnd(engine, recorder))
+        return { ...(await getRecording(store, started.recordingId!)), id: started.recordingId!, hash: last.stateHash }
+      }
+      // The same flight as an app without ids recorded it: the field is removed from each captured line.
+      const untag = (capture?: CaptureRequestLine) => capture && ((line: string) => capture(line.replace(/"sessionId":\d+,/, '')))
+      const tagged = await fly(own)
+      const untagged = await fly({
+        loadVehicle: (v, e, c) => own.loadVehicle(v, e, c),
+        startFlightSession: (p, c) => own.startFlightSession(p, untag(c)),
+        stepFlightSession: (p, c) => own.stepFlightSession(p, untag(c)),
+        endFlightSession: (id) => own.endFlightSession(id),
+      })
+      const lines = (run: typeof tagged) => [run.summary.header!.startRequest, ...run.requests]
+      expect(lines(tagged).every((line) => JSON.parse(line).sessionId > 0)).toBe(true)
+      expect(lines(untagged).some((line) => 'sessionId' in JSON.parse(line))).toBe(false)
+      expect(untagged.hash).toBe(tagged.hash)
+      expect(untagged.series).toEqual(tagged.series)
+      for (const run of [tagged, untagged]) {
+        await expect(store.read(run.id, (reader) => verifyRecording(reader, binaryPath, new AbortController().signal, vi.fn())))
+          .resolves.toEqual({ status: 'same', step: MAX_SESSION_STEPS })
+      }
+
+      // On one engine: through the supervisor the recorded parameters get a new id each time.
+      const params = (line: string, drop: readonly string[]) =>
+        Object.fromEntries(Object.entries(JSON.parse(line)).filter(([key]) => !drop.includes(key))) as never
+      const start = params(tagged.summary.header!.startRequest, ['id', 'type'])
+      const step = params(tagged.requests[0]!, ['id', 'type', 'sessionId'])
+      for (let i = 0; i < 2; i++) {
+        await own.startFlightSession(start)
+        expect((await own.stepFlightSession(step)).stateHash).toBe(tagged.hash)
+      }
+      // Sent verbatim, a used id is refused by the same process: that is the stale protection itself.
+      await withProtocol(async ({ sendLine }) => {
+        const replay = async () => {
+          const replies = []
+          for (const line of [tagged.summary.header!.vehicleLoad, ...lines(tagged)]) replies.push(await sendLine(line))
+          return replies
+        }
+        expect((await replay()).every((reply) => reply.ok)).toBe(true)
+        expect((await replay())[1]).toMatchObject({ ok: false, error: { code: 'STALE_SESSION' } })
+      })
+    }))
 })

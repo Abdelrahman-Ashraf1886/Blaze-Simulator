@@ -180,6 +180,15 @@ impl Simulation {
         sim.world.integration_parameters.normalized_allowed_linear_error = ALLOWED_LINEAR_ERROR_M;
         // Contact distances must be current every step for the contact log (environment.rs).
         sim.world.integration_parameters.contact_recycling = false;
+        // P02 contact sweep. These are Rapier integration substeps, separate
+        // from restitution passes. Keep the public clock, command hold and
+        // sensor schedules unchanged. Additional iterations can destabilize
+        // an oblique landing, so only use the two measured presets.
+        if sim.config.dt_s == 1.0 / 250.0 {
+            sim.world.integration_parameters.num_solver_iterations = 8;
+        } else if sim.config.dt_s == 1.0 / 2000.0 {
+            sim.world.integration_parameters.num_solver_iterations = 6;
+        }
         let rb = &mut sim.world.bodies[sim.body];
         rb.set_translation(Vector::new(start_m[0], start_m[1], start_m[2]), true);
         let ids = vehicle.definition.parts.iter().map(|p| p.part_id.clone()).collect();
@@ -235,6 +244,23 @@ impl Simulation {
 
     pub fn airflow(&self) -> Option<crate::airflow::Airflow> {
         self.env.as_ref()?.airflow
+    }
+
+    /// Opt-in rotor aerodynamics of this world, if any.
+    pub fn rotor_aero(&self) -> Option<crate::rotor_aero::RotorAero> {
+        self.env.as_ref()?.rotor_aero
+    }
+
+    /// Horizontal wall distances from a hub, up to `range_m` (see `rotor_aero`).
+    pub(crate) fn rotor_walls(&self, hub: Vector, range_m: f64) -> Option<[Option<f64>; crate::rotor_aero::WALL_RAYS]> {
+        if !hub.is_finite() { return None; }
+        self.env.as_ref()?.walls(&self.world, hub, range_m)
+    }
+
+    /// Ceiling distances over a rotor disc, up to `range_m` (see `rotor_aero`).
+    pub(crate) fn rotor_ceiling(&self, hub: Vector, radius_m: f64, range_m: f64) -> Option<[Option<f64>; 32]> {
+        if !hub.is_finite() { return None; }
+        self.env.as_ref()?.ceiling(&self.world, hub, radius_m, range_m)
     }
 
     /// Available in a world with local airflow enabled. Excludes all vehicle

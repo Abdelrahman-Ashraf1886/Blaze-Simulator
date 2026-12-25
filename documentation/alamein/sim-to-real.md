@@ -1,6 +1,6 @@
 # P08 · What the flight data supports
 
-**Field qualification is open · غير متحقق ميدانيًا.** Only 3 of 13 held-out flights met both provisional limits for the speed-to-force check. A separate motor table showed up to 33.23% error at a different voltage. Keep the simulator defaults unchanged. A short software replay cannot establish the accuracy of a specific aircraft.
+**Field qualification is open · غير متحقق ميدانيًا.** The quadratic speed-to-force baseline met both provisional limits on 3 of 13 flights. The [optional airflow and rotor history fit](rotor-calibration.md) passed 7 of 13 with measured shaft speeds, velocity and angular rates. A separate motor table showed up to 33.23% error at a different voltage. Keep the simulator defaults unchanged. A short software replay cannot establish the accuracy of a specific aircraft.
 
 [Phase plan](Blaze_Alamein_Final_Plan.md#p08) · [Flight results](evidence/P08/neurobem.json) · [Raw telemetry](evidence/P08/neurobem-raw.json) · [Static bench](evidence/P08/static.json) · [Open loop](evidence/P08/sensitivity.json) · [Closed loop](evidence/P08/closed-loop.json)
 
@@ -13,7 +13,7 @@ The [P08 PCB and power distribution extension](board-power.md) adds a separate d
 | T08.1 · hover ≤5% | 19 near-hover windows in two measured sessions. The comparison tool integrates normalized command over a fixed interval. | No Blaze counterpart at matched weight, voltage, controller and ESC mapping. |
 | T08.2 · rise ≤10% | Ten manufacturer thrust points and a tested 10–90% interpolator. | No independent stand sessions, saturation boundary or measured transient on the chosen aircraft. |
 | T08.3 · each rate NRMSE ≤10% | Six simulated rate steps and a scorer for overshoot, settling and yaw drift. | Need real and simulated responses with the same setpoints, controller build and gains. |
-| T08.4 · charge ≤10% | Two raw current and voltage records integrated on their own clocks. Paired scoring retains voltage curves. | Current calibration and pack state unknown. No matched simulated discharge. |
+| T08.4 · charge ≤10% | [13 of 13 complete evaluation logs](external-power.md) met the charge target with the Rust electrical replay. Mean absolute error 2.976%. | Current calibration and pack state unknown. A different aircraft needs a new comparison. |
 | T08.5 · mission limit fixed in advance | Independent Vicon data exists. The tool distinguishes an EKF comparison and reports peak times. | Need an unseen payload or wind condition, calibrated external reference, surveyed sensor offset, initial state, matched simulation and uncertainty across repeated flights. |
 
 ## Measured aircraft and independent split
@@ -42,11 +42,16 @@ Ten flights missed one or both limits. The worst RMSE was 0.53041 g on `2021-02-
 
 Vicon selected windows above 0.8 m with speed under 0.25 m/s, angular speed under 0.20 rad/s and tilt up to 10°. Shifting the whole map by ±50 ms changed any window's mean code by at most 0.002002. The DShot endpoints are 158 and 2047. Converting code to physical duty requires an ESC calibration. These observations do not identify a voltage-matched duty curve. No raw data is redistributed.
 
+## Independent motion consistency check
+
+The [consistency report](evidence/P08/neurobem-consistency.json) compares the recorded body-Z acceleration to a central difference of body-Z velocity, including the rotational and gravity terms. It uses each interior sample and the release timestamps. The first calibration segment gives 0.033681 m/s² RMS disagreement. Across the thirteen evaluation segments the range is 0.075620–3.282658 m/s². The highest disagreement occurs in the same figure eight as the largest motor-model error. Differentiation, filtering and timing differences may contribute. This check cannot identify the cause or give a lower bound on model error. No sample was dropped from the motor evaluation and the diagnostic never feeds a prediction.
+
 ## Bench and simulation controls
 
 - **Static transfer.** MN3110 KV700 and T-MOTOR12*4CF, one manufacturer table. Fit five points at 11.1 V and evaluate all five at 14.8 V. The 14.8 V RMSE was 0.942695 N and the largest error was +33.23% at 4,800 rpm, inside the fit range. Three points exceeded the fitted speed range. Session IDs and uncertainty are absent. The last sample is 100% command, with no proof of physical saturation.
 - **Open loop.** The [Rust example](../../simulation-engine/engine-core/examples/p08_replay.rs) uses Flight, Rapier in free space, and the P03 armed ESC at 1 kHz. Start level and stationary at 1.225 kg/m³ with no ground or wind. Idle is 6%, delay 3 ticks, slew +20/−35 per second. Replay of the same 1,000 commands was identical, including after CSV reimport. A low command still requests armed idle. Do not use disarm or in-flight restarts as initial conditions.
 - **Sensitivity A08.6.** For that one-second pulse sequence, change one parameter at a time. Average the low/high 3D position RMSE against nominal. The top three were mass (±5%, 100.33 mm), thrust coefficient (±5%, 99.93 mm) and lumped inertia (±5%, 5.26 mm). ESC delay (±1 ms) gave 4.79 mm. The ranking depends on the output, perturbation sizes and window. Body-rate errors are also in the evidence.
+- **Wider sensitivity.** The [second study](../../scripts/alamein/benchmarks/p08_maneuvers.py) flies the ready-made survey quad closed loop with the default detailed physics and thirteen parameters ([table](evidence/P08/P08-manoeuvres.csv)). The changes are assumed bench uncertainties. Largest effect on motion: a 3 m climb depends on motor kV, thrust coefficient and mass; a ±20° roll doublet on ESC slew, inertia and winding resistance; a yaw step on torque coefficient, rotor inertia and body inertia. Battery charge depends on torque coefficient, thrust coefficient and mass in all three. Halving every change keeps the top three for climb and yaw. In roll five parameters lie within 11.3 to 16.1 mrad/s, so their order is not settled. Measure thrust, torque and kV first, then ESC timing.
 - **Closed loop.** The desktop engine used its own controller and identical gains for nominal and +5% inertia. Separate roll, pitch and yaw commands stepped to 10°/s at 0.2 s. NRMSE against nominal over 1.2 s was 0.193%, 0.193% and 1.002%. Settling time uses the window origin and a ±2% band about the nominal final decile. No real Betaflight loop was reproduced here.
 
 ## Reproduction
@@ -62,6 +67,7 @@ python3 -B "$bench/p08_replay.py" --out ../pulse
 python3 -B "$bench/p08_replay.py" --commands ../pulse/commands.csv --vehicle scripts/release/fixtures/self-check.json --out ../repeat
 cmp ../pulse/replay.csv ../repeat/replay.csv
 python3 -B "$bench/p08_closed_loop.py" --out ../closed
+python3 -B "$bench/neurobem_consistency.py" --archive ../processed_data.zip --testset ../testset.txt > ../consistency.json
 python3 -B "$bench/neurobem.py" --archive ../processed_data.zip --testset ../testset.txt --out ../flight.json
 ```
 

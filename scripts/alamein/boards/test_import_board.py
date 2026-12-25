@@ -11,6 +11,7 @@ import import_board as importer
 from import_board import pcb
 
 DEMO = Path(__file__).with_name("demo.kicad_pcb").resolve()
+MULTILAYER = DEMO.with_name("multilayer.kicad_pcb")
 
 
 class ImportBoard(unittest.TestCase):
@@ -52,7 +53,46 @@ class ImportBoard(unittest.TestCase):
         report = json.loads((self.job / "report.json").read_bytes())
         self.assertGreater(report["drc"]["unconnected"], 0)
 
-    def test_via_excludes_only_affected_net(self):
+    def test_stack_depths_vias_and_saved_thermal_reliefs(self):
+        self.source.write_bytes(MULTILAYER.read_bytes())
+        board = self.convert()
+        self.assertEqual(board["unsupportedNets"], [])
+        self.assertEqual([(l["name"], l["zMm"], l["copperUm"]) for l in board["layers"]],
+                         [("F.Cu", .0175, 35), ("B.Cu", 1.5825, 35)])
+        self.assertEqual(sorted(v["x"] for v in board["vias"]), [-4, 4])
+        for v in board["vias"]:
+            self.assertEqual((v["net"], v["drillMm"], v["diameterMm"], v["layers"]),
+                             ("VBAT", .4, 1.4, ["F.Cu", "B.Cu"]))
+        self.assertEqual({(p["contactMm"], p["drillMm"]) for p in board["pads"]}, {(2, 0)})
+        pour, = board["pours"]
+        self.assertEqual((pour["net"], pour["layer"]), ("GND", "F.Cu"))
+        self.assertGreater(len(pour["outer"]), 4)
+        self.assertEqual(len(pour["holes"]), 7)
+        # KiCad can insert an extra collinear vertex when linking hole contours.
+        corners = {(-1, -2), (-1, -4), (1, -2), (1, -4)}
+        self.assertTrue(any(corners <= set(map(tuple, ring)) for ring in pour["holes"]))
+
+    def test_unfilled_outline_never_becomes_a_plane(self):
+        self.source.write_text(MULTILAYER.read_text().split("(filled_polygon")[0] + "))")
+        board = self.extract_normalized()
+        self.assertEqual(board["pours"], [])
+        self.assertEqual(board["unsupportedNets"], ["GND"])
+
+    def extract_normalized(self):
+        path = self.root / "normalized.kicad_pcb"
+        raw = self.load()
+        self.assertTrue(pcb.SaveBoard(str(path), raw, True))
+        return importer.extract(raw, "test", path)[0]
+
+    def test_subtracts_same_net_barrel_from_saved_plane(self):
+        self.source.write_text(MULTILAYER.read_text().rstrip()[:-1] +
+                               '(via (at 106 90) (size 1) (drill 0.5) (layers "F.Cu" "B.Cu") (net 2)))')
+        board = self.extract_normalized()
+        # A bore must be cut even if it was absent in the saved GND fill.
+        self.assertTrue(any(all(abs(x + 4) <= .26 and abs(y + 3) <= .26 for x, y in h)
+                            for h in board["pours"][0]["holes"]))
+
+    def test_off_junction_via_excludes_only_affected_net(self):
         self.source.write_text(DEMO.read_text().rstrip()[:-1] +
                                '(via (at 115 87) (size 1) (drill 0.5) (layers "F.Cu" "B.Cu") (net 1)))')
         board, _, _ = importer.extract(self.load(), "test")

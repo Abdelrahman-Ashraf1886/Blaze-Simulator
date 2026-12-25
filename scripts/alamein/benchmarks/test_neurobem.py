@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
+from neurobem import kinematic_rmse, specific_force_check
 from neurobem import G0, HEADER, PREFIX, bootstrap, evaluate, read_segment, score, split, verify
 
 CAL = "2021-02-03-12-00-00_seg_1"
@@ -33,6 +34,18 @@ def archive(calibration, held_out):
 
 
 class NeuroBEM(unittest.TestCase):
+    def test_motion_check_keeps_cross_term_and_does_not_gate_holdouts(self):
+        with archive(fixture(), fixture(force_z=11.81)) as data:
+            rows = [list(r) for r in read_segment(data, HOLD)]
+            self.assertAlmostEqual(kinematic_rmse(rows), 2)
+            with self.assertRaisesRegex(ValueError, "FLU"):
+                specific_force_check(rows)
+            rows[1][4], rows[1][15] = 0.5, 2
+            rows[2][16] = 0.005
+            self.assertAlmostEqual(kinematic_rmse(rows), 0)
+            with self.assertRaisesRegex(ValueError, "three"):
+                kinematic_rmse(rows[:2])
+
     def test_known_fit_without_holdout_leakage(self):
         for force, passes in [(9.81, True), (15.0, False)]:
             with archive(fixture(), fixture(force_z=force)) as data:

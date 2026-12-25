@@ -536,7 +536,7 @@ fn obstacle_shape_validation_reports_paths() {
 #[test]
 fn open_ground_contact_survives_a_full_event_log() {
     let mut placed = Placed {
-        airflow: None, rotor_surfaces: None, movers: Vec::new(),
+        airflow: None, rotor_aero: None, rotor_surfaces: None, movers: Vec::new(),
         objects: Vec::new(), part_ids: vec!["brick".into()], open: BTreeMap::new(),
         pending: BTreeMap::new(), last_kinetic_energy_j: 0.0,
         events: Vec::new(), dropped: 0,
@@ -614,6 +614,9 @@ fn no_contact_output_unchanged() {
         thrust_coef_ns2: 2e-5, torque_coef_nms2: 1e-7, inertia_kg_m2: 2e-5, throttle_map: None, reference_density_kg_m3: None,
     }).collect();
     let p = Propulsion::from_definition(PropulsionDefinition {
+        board_resistance_ohm: None,
+        board_ports_ohm: None,
+        board_thermal: None,
         version: 1, motors, battery: BatteryParams { open_circuit_voltage_v: 10.0, internal_resistance_ohm: 0.01, capacity_c: 18_720.0 },
     }, &vehicle.definition).unwrap();
     // Hover trim: sum(kT omega?) = mg. Use the scenario runner's steady-thrust inversion.
@@ -627,4 +630,41 @@ fn no_contact_output_unchanged() {
     // Captured before E1 at a68d4ee (engine source identical to 162bb9a).
     assert_eq!(flight.hash_words(), [0x407ef24851e122f3, 0x407ef24851e122f3, 0x4008dae79208d231]);
     assert_eq!(sim.state_hash_with(&flight.hash_words()), 0x8192b3f93b738014);
+}
+
+#[test]
+fn separating_obstacle_impulse_is_reported_once_without_declaring_support() {
+    // An off-centre impact may separate between geometric samples.
+    let mut placed = Placed {
+        airflow: None, rotor_aero: None, rotor_surfaces: None, movers: Vec::new(), objects: Vec::new(),
+        part_ids: vec!["body".into()], open: BTreeMap::new(), pending: BTreeMap::new(),
+        last_kinetic_energy_j: 0.0, events: Vec::new(), dropped: 0,
+    };
+    let key = (0, Object::Obstacle("edge".into()));
+    let sample = OpenContact {
+        start_s: 0.1, normal_speed_mps: 1.1, impulse_ns: 1.05, kinetic_energy_start_j: 0.7,
+        ..OpenContact::default()
+    };
+    placed.pending.insert(key.clone(), sample);
+    placed.pending.insert((0, Object::Ground), sample);
+    placed.pending.insert((0, Object::Obstacle("nearby".into())), OpenContact::default());
+    // An active pair remains available for the ordinary contact path.
+    let active = BTreeMap::from([(key, StepSample {
+        touching: false, impulse_ns: 0.05, rank: (true, 0.05),
+        surface_velocity: Vector::ZERO, arm: Vector::ZERO, normal: Vector::X,
+    })]);
+    placed.finish_impulses(&active, 0.101, 0.2);
+    assert!(placed.events().0.is_empty());
+    assert_eq!(placed.pending.len(), 1);
+    placed.finish_impulses(&BTreeMap::new(), 0.102, 0.2);
+    placed.finish_impulses(&BTreeMap::new(), 0.103, 0.2);
+    let (events, dropped) = placed.events();
+    assert_eq!((events.len(), dropped), (1, 0));
+    let hit = &events[0];
+    assert_eq!(hit.with, "obstacle:edge");
+    assert_eq!((hit.start_s, hit.end_s, hit.impulse_ns), (0.1, Some(0.102), 1.05));
+    assert!((hit.energy_lost_j - 0.5).abs() < 1e-12);
+    assert_eq!(serde_json::to_value(hit).unwrap()["impulseOnly"], true);
+    assert!(!placed.touching_ground());
+    assert!(serde_json::to_value(apex_impact()).unwrap().get("impulseOnly").is_none());
 }

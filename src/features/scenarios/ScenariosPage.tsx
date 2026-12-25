@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { getApi } from '@/services/api'
 import { useComponents } from '@/stores/components'
 import { useProjects } from '@/stores/projects'
-import { readRecordRuns } from '@/lib/prefs'
+import { readDetailedPhysics, readRecordRuns } from '@/lib/prefs'
 import { useSystem } from '@/stores/system'
 import { useTerrainGrid } from '../workshop/environment/terrain-preview'
 import { buildFrame } from '@/three/frame-geometry'
@@ -87,7 +87,8 @@ function Scenarios({ project, doc }: { project: Project; doc: AssemblyDocument }
   const conditions = conditionsOf(doc)
   const terrainId = doc.environment?.terrain?.assetId
   const terrain = useTerrainGrid(terrainId)
-  const payload = useMemo(() => enginePayload(doc, geo, components, assets, { terrain }), [doc, geo, components, assets, terrain])
+  const [detailed] = useState(readDetailedPhysics)
+  const payload = useMemo(() => enginePayload(doc, geo, components, assets, { terrain }, detailed), [doc, geo, components, assets, terrain, detailed])
   const gate = useMemo(() => flightGate(payload, conditions), [payload, conditions])
   const landingWarning = useMemo(() => terrainLandingWarning(payload), [payload])
   const engineBlock = engineState === 'connected' ? null : 'The engine is not connected.'

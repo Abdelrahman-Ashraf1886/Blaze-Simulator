@@ -1,0 +1,12 @@
+{
+  "test": "T04.5 advance-ratio thrust, APC Slow Flyer 10x4.7 (UIUC volume 1)",
+  "calibration": ["apcsf_10x4.7_static_kt0835.txt", "apcsf_10x4.7_kt0837_5018.txt", "apcsf_10x4.7_rd0838_4997.txt"],
+  "heldOut": ["apcsf_10x4.7_kt0836_4014.txt", "apcsf_10x4.7_rd0839_6023.txt", "apcsf_10x4.7_rd0840_6020.txt", "apcsf_10x4.7_rd0841_6512.txt", "apcsf_10x4.7_rd0842_6513.txt"],
+  "quantity": "C_T = T / (rho n^2 D^4) at each held-out row, J clamped to the calibration table",
+  "baseline": "static law: C_T held at the calibration value at J = 0",
+  "acceptance": {
+    "everyRunRmseAtMostFractionOfStatic": 0.5,
+    "everyRunRmseCtAtMost": 0.008
+  },
+  "disclosure": "Frozen before any score was computed. The raw data files had already been displayed. Held-out runs share the propeller, rig and facility with the calibration runs, so this tests transfer across rotational speed only, not across propellers or to flight."
+}

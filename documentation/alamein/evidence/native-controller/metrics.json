@@ -1,0 +1,151 @@
+{
+  "limits": {
+    "tiltDeg": 15.0,
+    "settleDeg": 3.0,
+    "settleMs": 3000,
+    "holdRateDps": 10.0,
+    "airborneM": 0.3
+  },
+  "runs": {
+    "roll-c99": {
+      "startTiltDeg": 15.003068796684218,
+      "settledAfterMs": 312,
+      "holdTiltMaxDeg": 0.0638801595651579,
+      "holdRateMaxDps": 0.026503505001785083,
+      "heightGainMinM": 0.8618856417501836,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": true,
+        "held": true,
+        "airborne": true,
+        "ranToEnd": true
+      },
+      "pass": true,
+      "repeatIdentical": true
+    },
+    "roll-cxx11": {
+      "startTiltDeg": 15.003068796684218,
+      "settledAfterMs": 312,
+      "holdTiltMaxDeg": 0.0638801595651579,
+      "holdRateMaxDps": 0.026503505001785083,
+      "heightGainMinM": 0.8618856417501836,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": true,
+        "held": true,
+        "airborne": true,
+        "ranToEnd": true
+      },
+      "pass": true,
+      "repeatIdentical": true
+    },
+    "pitch-c99": {
+      "startTiltDeg": 15.003068539699564,
+      "settledAfterMs": 316,
+      "holdTiltMaxDeg": 0.06574497007449061,
+      "holdRateMaxDps": 0.026749965746743747,
+      "heightGainMinM": 0.8636357739339793,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": true,
+        "held": true,
+        "airborne": true,
+        "ranToEnd": true
+      },
+      "pass": true,
+      "repeatIdentical": true
+    },
+    "pitch-cxx11": {
+      "startTiltDeg": 15.003068539699564,
+      "settledAfterMs": 316,
+      "holdTiltMaxDeg": 0.06574497007449061,
+      "holdRateMaxDps": 0.026749965746743747,
+      "heightGainMinM": 0.8636357739339793,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": true,
+        "held": true,
+        "airborne": true,
+        "ranToEnd": true
+      },
+      "pass": true,
+      "repeatIdentical": true
+    },
+    "diagonal-c99": {
+      "startTiltDeg": 15.003068091227359,
+      "settledAfterMs": 324,
+      "holdTiltMaxDeg": 0.06545765375179316,
+      "holdRateMaxDps": 0.026686189497162942,
+      "heightGainMinM": 0.8972909390214903,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": true,
+        "held": true,
+        "airborne": true,
+        "ranToEnd": true
+      },
+      "pass": true,
+      "repeatIdentical": true
+    },
+    "diagonal-cxx11": {
+      "startTiltDeg": 15.003068091227359,
+      "settledAfterMs": 324,
+      "holdTiltMaxDeg": 0.06545765375179316,
+      "holdRateMaxDps": 0.026686189497162942,
+      "heightGainMinM": 0.8972909390214903,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": true,
+        "held": true,
+        "airborne": true,
+        "ranToEnd": true
+      },
+      "pass": true,
+      "repeatIdentical": true
+    }
+  },
+  "flipped": {
+    "roll": {
+      "startTiltDeg": 15.003068796684218,
+      "settledAfterMs": 5004,
+      "holdTiltMaxDeg": 176.14432876764062,
+      "holdRateMaxDps": 2709.335831350232,
+      "heightGainMinM": -0.5838614621200195,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": false,
+        "held": false,
+        "airborne": false,
+        "ranToEnd": true
+      },
+      "pass": false
+    },
+    "pitch": {
+      "startTiltDeg": 15.003068539699564,
+      "settledAfterMs": 5004,
+      "holdTiltMaxDeg": 174.2816703664632,
+      "holdRateMaxDps": 2939.767078832321,
+      "heightGainMinM": -0.587852450889649,
+      "endMs": 7000,
+      "checks": {
+        "startedTilted": true,
+        "settled": false,
+        "held": false,
+        "airborne": false,
+        "ranToEnd": true
+      },
+      "pass": false
+    }
+  },
+  "cAndCxxIdentical_roll": true,
+  "cAndCxxIdentical_pitch": true,
+  "cAndCxxIdentical_diagonal": true,
+  "pass": true
+}

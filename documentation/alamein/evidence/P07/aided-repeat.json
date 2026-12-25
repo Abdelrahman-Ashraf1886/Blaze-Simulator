@@ -1,0 +1,85 @@
+{
+  "purpose": "Linux SITL diagnostic only. Fix-triggered EKF source set 2. No physical sensors.",
+  "firmwareSha256": "37e8502e9dd7ed19f4e825c37e2992f4128d41f1cc92837c1dc07a172b62cb1e",
+  "engineSha256": "1099708ca949b975d96acf99522c46ea6ade357335cc8c0edd9ea097fb612cd4",
+  "dataFlashSha256": "77a77f008d047f203e09117b124829f175566ea515034274c0528ff099872961",
+  "traceSha256": "a9697bdffddecb3afea199d1204861d43d2d1f1487361a3b50221b66e3586ef8",
+  "matchedFrames": 82592,
+  "drift": {
+    "simDriftSpeed": 0.05,
+    "groundImuSamples": 875,
+    "groundGyroXYZDegPerSecPerMin": [
+      0.049173,
+      0.049691,
+      0.050155
+    ]
+  },
+  "switch": {
+    "noFixS": 61.289,
+    "gpsRawFix": 1,
+    "sentS": 61.345,
+    "ackS": 61.345,
+    "firstBank2S": 61.429,
+    "fixRestoredS": 79.289,
+    "gpsNoFixSamples": 90,
+    "aidingDuringLoss": {
+      "VISP": {
+        "samples": 456,
+        "maxGapMs": 124
+      },
+      "VISV": {
+        "samples": 456,
+        "maxGapMs": 124
+      }
+    }
+  },
+  "route": {
+    "routeRmseM": 0.1261,
+    "hoverAndCornerRmseM": [
+      0.08364,
+      0.11229,
+      0.10308,
+      0.09093,
+      0.10421
+    ],
+    "estimateRmseM": 0.02337,
+    "outageRmseM": 0.08536,
+    "outageMaxHorizontalErrorM": 0.11615
+  },
+  "landModeS": 146.013,
+  "landReason": 2,
+  "disarmedS": 154.329,
+  "touchdownS": 152.593,
+  "touchdownOffsetM": 0.0026,
+  "electrical": {
+    "blazeCapacityMah": 5200.0,
+    "firmwareCapacityMah": 5200.0,
+    "capacityMatched": true,
+    "batSamples": 1075,
+    "jsonLagMs": 2,
+    "integrationWindowS": [
+      46.927,
+      154.327
+    ],
+    "maxAbsVoltageErrorV": 4.77e-07,
+    "maxAbsCurrentErrorA": 6.22e-07,
+    "minJsonV": 9.8832,
+    "maxJsonV": 10.07312,
+    "minJsonA": -7.31156,
+    "maxJsonA": 11.68042,
+    "chargeMah": {
+      "json500Hz": 100.4669054,
+      "json10Hz": 101.4851689,
+      "firmware": 101.4933014,
+      "firmwareVs500HzPct": 1.02163,
+      "firmwareVs10HzPct": 0.00801
+    },
+    "energyWh": {
+      "json500Hz": 1.0002663,
+      "json10Hz": 1.0102841,
+      "firmware": 1.010365,
+      "firmwareVs500HzPct": 1.0096,
+      "firmwareVs10HzPct": 0.00801
+    }
+  }
+}

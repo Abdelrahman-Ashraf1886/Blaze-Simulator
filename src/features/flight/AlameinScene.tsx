@@ -1,7 +1,7 @@
 import { memo, useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, InstancedMesh, Matrix4, Object3D } from 'three'
 import { alameinLook, coach, pitch, walkerParts, type Part, type Placement } from '@/domain/alamein-look'
-import { moverPose, type SimMover } from '@/domain/movers'
+import { moverHeading, moverPose, type SimMover } from '@/domain/movers'
 
 type Instance = { matrix: Matrix4; color: string }
 type Group = { key: string; shape: Part['shape']; recess: number; items: Instance[] }
@@ -72,11 +72,13 @@ function local(parts: Part[]): Placement[] {
   return [{ center: [0, 0, 0], yaw: 0, parts }]
 }
 
+const SHIRTS = ['#b85f36', '#34718c', '#e8e4da', '#2b2d33', '#7d8f5a', '#c9a24b', '#6b4a78']
+
 function actorModels(mover: SimMover) {
   if (mover.type === 'box') {
     return { body: local(coach(mover.halfExtents.map(v => 2 * v) as Part['size'], mover.path[0]!.positionM[2])), legs: [] }
   }
-  const { torso, legs } = walkerParts(mover.id === 'walker-1' ? '#b85f36' : '#34718c')
+  const { torso, legs } = walkerParts(SHIRTS[(Number(mover.id.split('-').at(-1)) - 1) % SHIRTS.length]!)
   return { body: local(torso), legs: legs.map(local) }
 }
 
@@ -84,16 +86,14 @@ export function AlameinActor({ mover, timeS }: { mover: SimMover; timeS: number 
   const { body, legs } = useMemo(() => actorModels(mover), [mover])
   const ms = timeS * 1000
   const { positionM, yawRad } = moverPose(mover, ms)
-  let facing = yawRad
-  if (mover.type === 'cylinder') {
-    const next = moverPose(mover, ms + 1).positionM
-    facing = Math.atan2(next[1] - positionM[1], next[0] - positionM[0])
-  }
-  return <group position={positionM} rotation-z={facing}>
+  // People have no heading of their own: they face where they walk, and stand still when they stop.
+  const walk = mover.type === 'cylinder' ? moverHeading(mover, ms) : undefined
+  const scale = mover.type === 'cylinder' ? mover.height / 1.8 : 1
+  return <group position={positionM} rotation-z={walk?.yawRad ?? yawRad} scale={scale}>
     <Model placements={body} />
     {legs.map((placements, i) => {
       const phase = Math.PI * (timeS * 2 + i)
-      return <group key={i} position={[0.055 * Math.sin(phase), 0, 0.045 * Math.max(0, Math.cos(phase))]}>
+      return <group key={i} position={walk?.moving ? [0.055 * Math.sin(phase), 0, 0.045 * Math.max(0, Math.cos(phase))] : [0, 0, 0]}>
         <Model placements={placements} />
       </group>
     })}

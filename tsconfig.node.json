@@ -18,6 +18,7 @@
     "electron/**/*.ts",
     "tests/unit/**/*.ts",
     "electron.vite.config.ts",
+    "vite.mcp.config.ts",
     "vitest.config.mts",
     "playwright.config.ts"
   ]

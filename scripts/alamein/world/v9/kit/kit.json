@@ -1,0 +1,2465 @@
+{
+ "schema": "blaze.campus-kit/1",
+ "units": "m, z up. Facades face -y, vehicles and people face +x",
+ "materials": {
+  "stucco": {
+   "color": "d3c8b6",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "stucco_dark": {
+   "color": "5c5f66",
+   "roughness": 0.85,
+   "metallic": 0
+  },
+  "band": {
+   "color": "b9ad9a",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "trim": {
+   "color": "747a80",
+   "roughness": 0.6,
+   "metallic": 0
+  },
+  "glass": {
+   "color": "16303a",
+   "roughness": 0.08,
+   "metallic": 0
+  },
+  "glass_bus": {
+   "color": "1c3a3d",
+   "roughness": 0.08,
+   "metallic": 0
+  },
+  "frame": {
+   "color": "23282d",
+   "roughness": 0.5,
+   "metallic": 0.3
+  },
+  "louvre": {
+   "color": "3c3f43",
+   "roughness": 0.7,
+   "metallic": 0
+  },
+  "concrete": {
+   "color": "a19c93",
+   "roughness": 0.95,
+   "metallic": 0
+  },
+  "dark": {
+   "color": "0d0e10",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "paving": {
+   "color": "aaa092",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "kerb": {
+   "color": "8f8c86",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "metal": {
+   "color": "b9bec2",
+   "roughness": 0.35,
+   "metallic": 0.8
+  },
+  "white": {
+   "color": "eef0ee",
+   "roughness": 0.35,
+   "metallic": 0
+  },
+  "navy": {
+   "color": "22386e",
+   "roughness": 0.35,
+   "metallic": 0
+  },
+  "gold": {
+   "color": "d4a546",
+   "roughness": 0.4,
+   "metallic": 0.2
+  },
+  "red": {
+   "color": "b5261e",
+   "roughness": 0.4,
+   "metallic": 0
+  },
+  "amber": {
+   "color": "e08a1e",
+   "roughness": 0.4,
+   "metallic": 0
+  },
+  "lamp": {
+   "color": "fff6dc",
+   "roughness": 0.3,
+   "metallic": 0
+  },
+  "silver": {
+   "color": "a9aeb3",
+   "roughness": 0.3,
+   "metallic": 0.5
+  },
+  "rubber": {
+   "color": "17181a",
+   "roughness": 0.95,
+   "metallic": 0
+  },
+  "leaf": {
+   "color": "6d8a3a",
+   "roughness": 0.8,
+   "metallic": 0
+  },
+  "leaf_dark": {
+   "color": "3f5a2c",
+   "roughness": 0.85,
+   "metallic": 0
+  },
+  "bark": {
+   "color": "6b5138",
+   "roughness": 0.95,
+   "metallic": 0
+  },
+  "soil": {
+   "color": "4a3a2a",
+   "roughness": 1,
+   "metallic": 0
+  },
+  "terracotta": {
+   "color": "a65a38",
+   "roughness": 0.85,
+   "metallic": 0
+  },
+  "orange": {
+   "color": "c4562c",
+   "roughness": 0.6,
+   "metallic": 0
+  },
+  "net": {
+   "color": "c9ced2",
+   "roughness": 0.7,
+   "metallic": 0
+  },
+  "skin": {
+   "color": "b98563",
+   "roughness": 0.6,
+   "metallic": 0
+  },
+  "skin_dark": {
+   "color": "8a5a3e",
+   "roughness": 0.6,
+   "metallic": 0
+  },
+  "hair": {
+   "color": "1d1714",
+   "roughness": 0.7,
+   "metallic": 0
+  },
+  "cloth_white": {
+   "color": "e9e6df",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "cloth_black": {
+   "color": "1f2023",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "cloth_blue": {
+   "color": "5f8fae",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "denim": {
+   "color": "3d4f69",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "cloth_olive": {
+   "color": "6f7a50",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "cloth_yellow": {
+   "color": "d9a92e",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "cloth_rose": {
+   "color": "b98a8a",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "cloth_grey": {
+   "color": "7b7d80",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "cloth_brown": {
+   "color": "6d5240",
+   "roughness": 0.9,
+   "metallic": 0
+  },
+  "banner_red": {
+   "color": "c23a35",
+   "roughness": 0.6,
+   "metallic": 0
+  },
+  "banner_yellow": {
+   "color": "e2b430",
+   "roughness": 0.6,
+   "metallic": 0
+  },
+  "banner_green": {
+   "color": "3f9a63",
+   "roughness": 0.6,
+   "metallic": 0
+  },
+  "banner_teal": {
+   "color": "2a9bb0",
+   "roughness": 0.6,
+   "metallic": 0
+  },
+  "banner_orange": {
+   "color": "dd7d2c",
+   "roughness": 0.6,
+   "metallic": 0
+  },
+  "livery_academy": {
+   "color": "ffffff",
+   "roughness": 0.35,
+   "metallic": 0
+  },
+  "livery_white": {
+   "color": "ffffff",
+   "roughness": 0.35,
+   "metallic": 0
+  },
+  "livery_striped": {
+   "color": "ffffff",
+   "roughness": 0.35,
+   "metallic": 0
+  }
+ },
+ "parts": {
+  "wall_blank": {
+   "label": "building",
+   "triangles": 8,
+   "min": [
+    -1.8,
+    -0.02,
+    0.0
+   ],
+   "max": [
+    1.8,
+    0.0,
+    4.2
+   ],
+   "width": 3.6,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.175,
+      2.1
+     ],
+     "size": [
+      3.6,
+      0.35,
+      4.2
+     ]
+    }
+   ]
+  },
+  "wall_dark": {
+   "label": "building",
+   "triangles": 2,
+   "min": [
+    -1.8,
+    0.0,
+    0.0
+   ],
+   "max": [
+    1.8,
+    0.0,
+    4.2
+   ],
+   "width": 3.6,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.175,
+      2.1
+     ],
+     "size": [
+      3.6,
+      0.35,
+      4.2
+     ]
+    }
+   ]
+  },
+  "window_pair": {
+   "label": "building",
+   "triangles": 112,
+   "min": [
+    -1.8,
+    -0.02,
+    0.0
+   ],
+   "max": [
+    1.8,
+    0.22,
+    4.2
+   ],
+   "width": 3.6,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.175,
+      2.1
+     ],
+     "size": [
+      3.6,
+      0.35,
+      4.2
+     ]
+    }
+   ]
+  },
+  "louvre_pair": {
+   "label": "building",
+   "triangles": 184,
+   "min": [
+    -1.8,
+    -0.02,
+    0.0
+   ],
+   "max": [
+    1.8,
+    0.22,
+    4.2
+   ],
+   "width": 3.6,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.175,
+      2.1
+     ],
+     "size": [
+      3.6,
+      0.35,
+      4.2
+     ]
+    }
+   ]
+  },
+  "window_ribbon": {
+   "label": "building",
+   "triangles": 96,
+   "min": [
+    -3.6,
+    -0.12,
+    0.0
+   ],
+   "max": [
+    3.6,
+    0.3,
+    4.2
+   ],
+   "width": 7.2,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.175,
+      2.1
+     ],
+     "size": [
+      7.2,
+      0.35,
+      4.2
+     ]
+    }
+   ]
+  },
+  "window_balcony": {
+   "label": "building",
+   "triangles": 204,
+   "min": [
+    -3.6,
+    -0.45,
+    0.0
+   ],
+   "max": [
+    3.6,
+    0.55,
+    4.2
+   ],
+   "width": 7.2,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.175,
+      2.1
+     ],
+     "size": [
+      7.2,
+      0.35,
+      4.2
+     ]
+    }
+   ]
+  },
+  "window_strip": {
+   "label": "building",
+   "triangles": 66,
+   "min": [
+    -0.9,
+    -0.1,
+    0.0
+   ],
+   "max": [
+    0.9,
+    0.2,
+    4.2
+   ],
+   "width": 1.8,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.175,
+      2.1
+     ],
+     "size": [
+      1.8,
+      0.35,
+      4.2
+     ]
+    }
+   ]
+  },
+  "curtain_wall": {
+   "label": "building",
+   "triangles": 72,
+   "min": [
+    -3.6,
+    0.0,
+    0.0
+   ],
+   "max": [
+    3.6,
+    0.3,
+    4.2
+   ],
+   "width": 7.2,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.175,
+      2.1
+     ],
+     "size": [
+      7.2,
+      0.35,
+      4.2
+     ]
+    }
+   ]
+  },
+  "ground_glazing": {
+   "label": "building",
+   "triangles": 72,
+   "min": [
+    -3.6,
+    -0.05,
+    0.0
+   ],
+   "max": [
+    3.6,
+    0.6,
+    4.2
+   ],
+   "width": 7.2,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.175,
+      2.1
+     ],
+     "size": [
+      7.2,
+      0.35,
+      4.2
+     ]
+    }
+   ]
+  },
+  "entrance": {
+   "label": "building",
+   "triangles": 194,
+   "min": [
+    -5.4,
+    -0.1,
+    0.0
+   ],
+   "max": [
+    5.4,
+    3.0,
+    4.2
+   ],
+   "width": 10.8,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      -5.1,
+      1.5,
+      2.1
+     ],
+     "size": [
+      0.6,
+      3,
+      4.2
+     ]
+    },
+    {
+     "type": "box",
+     "center": [
+      5.1,
+      1.5,
+      2.1
+     ],
+     "size": [
+      0.6,
+      3,
+      4.2
+     ]
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      1.5,
+      3.575
+     ],
+     "size": [
+      9.6,
+      3,
+      1.25
+     ]
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      3.025,
+      1.475
+     ],
+     "size": [
+      9.6,
+      0.15,
+      2.95
+     ]
+    }
+   ]
+  },
+  "parapet": {
+   "label": "building",
+   "triangles": 14,
+   "min": [
+    -1.8,
+    -0.05,
+    0.0
+   ],
+   "max": [
+    1.8,
+    0.27,
+    0.9
+   ],
+   "width": 3.6,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.1,
+      0.45
+     ],
+     "size": [
+      3.6,
+      0.3,
+      0.9
+     ]
+    }
+   ]
+  },
+  "round_tower": {
+   "label": "building",
+   "triangles": 112,
+   "min": [
+    -2.215,
+    -2.215,
+    0.0
+   ],
+   "max": [
+    2.215,
+    2.215,
+    4.2
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      2.1
+     ],
+     "radius": 2.2,
+     "height": 4.2
+    }
+   ]
+  },
+  "round_tower_cap": {
+   "label": "building",
+   "triangles": 194,
+   "min": [
+    -2.2,
+    -2.2,
+    0.0
+   ],
+   "max": [
+    2.2,
+    2.2,
+    1.4
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.7
+     ],
+     "radius": 2.2,
+     "height": 1.4
+    }
+   ]
+  },
+  "drum_sector": {
+   "label": "building",
+   "triangles": 50,
+   "min": [
+    9.657,
+    -1.305,
+    0.0
+   ],
+   "max": [
+    9.99,
+    1.45,
+    4.2
+   ],
+   "note": "Unit radius 10 m; scale x and y by radius / 10. Turn by 15 degrees.",
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      9.707,
+      0.0,
+      2.1
+     ],
+     "size": [
+      0.586,
+      2.611,
+      4.2
+     ]
+    }
+   ]
+  },
+  "frame_bay": {
+   "label": "building",
+   "triangles": 40,
+   "min": [
+    -3.0,
+    -0.1,
+    0.0
+   ],
+   "max": [
+    3.0,
+    1.5,
+    4.8
+   ],
+   "width": 6,
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      -2.775,
+      0.225,
+      1.8
+     ],
+     "size": [
+      0.45,
+      0.45,
+      3.6
+     ]
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.75,
+      3.9
+     ],
+     "size": [
+      6,
+      1.5,
+      0.6
+     ]
+    }
+   ]
+  },
+  "kerb": {
+   "label": "ground",
+   "triangles": 10,
+   "min": [
+    -1.49,
+    -0.15,
+    0.0
+   ],
+   "max": [
+    1.49,
+    0.15,
+    0.16
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.0,
+      0.08
+     ],
+     "size": [
+      3.0,
+      0.3,
+      0.16
+     ]
+    }
+   ]
+  },
+  "steps": {
+   "label": "ground",
+   "triangles": 50,
+   "min": [
+    -1.8,
+    0.0,
+    0.0
+   ],
+   "max": [
+    1.8,
+    1.75,
+    0.75
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.875,
+      0.075
+     ],
+     "size": [
+      3.6,
+      1.75,
+      0.15
+     ]
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      1.05,
+      0.225
+     ],
+     "size": [
+      3.6,
+      1.4,
+      0.15
+     ]
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      1.225,
+      0.375
+     ],
+     "size": [
+      3.6,
+      1.05,
+      0.15
+     ]
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      1.4,
+      0.525
+     ],
+     "size": [
+      3.6,
+      0.7,
+      0.15
+     ]
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      1.575,
+      0.675
+     ],
+     "size": [
+      3.6,
+      0.35,
+      0.15
+     ]
+    }
+   ]
+  },
+  "handrail": {
+   "label": "fence",
+   "triangles": 100,
+   "min": [
+    -0.022,
+    -0.008,
+    0.193
+   ],
+   "max": [
+    0.022,
+    1.808,
+    1.742
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.9,
+      0.975
+     ],
+     "size": [
+      0.08,
+      1.8,
+      1.55
+     ]
+    }
+   ]
+  },
+  "street_light": {
+   "label": "pole",
+   "triangles": 116,
+   "min": [
+    -0.92,
+    -0.35,
+    0.0
+   ],
+   "max": [
+    0.92,
+    0.35,
+    8.5
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.0,
+      0.15
+     ],
+     "size": [
+      0.7,
+      0.7,
+      0.3
+     ]
+    },
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      4.3
+     ],
+     "radius": 0.09,
+     "height": 8
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.0,
+      8.25
+     ],
+     "size": [
+      1.9,
+      0.4,
+      0.5
+     ]
+    }
+   ]
+  },
+  "warning_sign": {
+   "label": "pole",
+   "triangles": 31,
+   "min": [
+    -0.433,
+    -0.045,
+    0.0
+   ],
+   "max": [
+    0.433,
+    0.035,
+    2.75
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      1.3
+     ],
+     "radius": 0.04,
+     "height": 2.6
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.0,
+      2.35
+     ],
+     "size": [
+      0.9,
+      0.1,
+      0.8
+     ]
+    }
+   ]
+  },
+  "campus_wall": {
+   "label": "fence",
+   "triangles": 20,
+   "min": [
+    -2.0,
+    -0.16,
+    0.0
+   ],
+   "max": [
+    2.0,
+    0.16,
+    2.3
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.0,
+      1.15
+     ],
+     "size": [
+      4,
+      0.3,
+      2.3
+     ]
+    }
+   ]
+  },
+  "net_post": {
+   "label": "fence",
+   "triangles": 28,
+   "min": [
+    -0.05,
+    -0.05,
+    0.0
+   ],
+   "max": [
+    0.05,
+    0.05,
+    6.0
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      3.0
+     ],
+     "radius": 0.05,
+     "height": 6
+    }
+   ]
+  },
+  "net_panel": {
+   "label": "fence",
+   "triangles": 92,
+   "min": [
+    -2.504,
+    0.0,
+    -0.004
+   ],
+   "max": [
+    2.504,
+    0.0,
+    6.004
+   ],
+   "note": "Cords are real strips, so depth and LiDAR see holes, as they would on site.",
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.0,
+      3.0
+     ],
+     "size": [
+      5.0,
+      0.04,
+      6
+     ]
+    }
+   ]
+  },
+  "cafe_set": {
+   "label": "furniture",
+   "triangles": 240,
+   "min": [
+    -1.05,
+    -0.42,
+    0.0
+   ],
+   "max": [
+    1.05,
+    1.05,
+    0.86
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.375
+     ],
+     "radius": 0.42,
+     "height": 0.75
+    },
+    {
+     "type": "box",
+     "center": [
+      0.85,
+      0.0,
+      0.425
+     ],
+     "size": [
+      0.44,
+      0.44,
+      0.85
+     ]
+    },
+    {
+     "type": "box",
+     "center": [
+      -0.85,
+      0.0,
+      0.425
+     ],
+     "size": [
+      0.44,
+      0.44,
+      0.85
+     ]
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.85,
+      0.425
+     ],
+     "size": [
+      0.44,
+      0.44,
+      0.85
+     ]
+    }
+   ]
+  },
+  "planter": {
+   "label": "vegetation",
+   "triangles": 504,
+   "min": [
+    -0.425,
+    -0.41,
+    0.0
+   ],
+   "max": [
+    0.43,
+    0.397,
+    1.281
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.6
+     ],
+     "radius": 0.32,
+     "height": 1.2
+    }
+   ]
+  },
+  "shade_canopy": {
+   "label": "building",
+   "triangles": 156,
+   "min": [
+    -3.0,
+    -2.0,
+    0.0
+   ],
+   "max": [
+    3.0,
+    2.0,
+    3.15
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      -2.7,
+      -1.7,
+      1.45
+     ],
+     "radius": 0.1,
+     "height": 2.9
+    },
+    {
+     "type": "cylinder",
+     "center": [
+      -2.7,
+      1.7,
+      1.45
+     ],
+     "radius": 0.1,
+     "height": 2.9
+    },
+    {
+     "type": "cylinder",
+     "center": [
+      2.7,
+      -1.7,
+      1.45
+     ],
+     "radius": 0.1,
+     "height": 2.9
+    },
+    {
+     "type": "cylinder",
+     "center": [
+      2.7,
+      1.7,
+      1.45
+     ],
+     "radius": 0.1,
+     "height": 2.9
+    },
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.0,
+      3.025
+     ],
+     "size": [
+      6,
+      4,
+      0.25
+     ]
+    }
+   ]
+  },
+  "roof_unit": {
+   "label": "building",
+   "triangles": 68,
+   "min": [
+    -1.005,
+    -0.75,
+    0.15
+   ],
+   "max": [
+    1.005,
+    0.75,
+    1.33
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.0,
+      0.65
+     ],
+     "size": [
+      2,
+      1.5,
+      1.3
+     ]
+    }
+   ]
+  },
+  "fan_palm_low": {
+   "label": "vegetation",
+   "triangles": 1404,
+   "min": [
+    -1.431,
+    -1.529,
+    0.0
+   ],
+   "max": [
+    1.644,
+    1.463,
+    2.244
+   ],
+   "note": "The crown collider is a bounding cylinder: leaves are not solid.",
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.475
+     ],
+     "radius": 0.204,
+     "height": 0.95
+    },
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      1.35
+     ],
+     "radius": 1.1,
+     "height": 1.1
+    }
+   ]
+  },
+  "fan_palm_tall": {
+   "label": "vegetation",
+   "triangles": 2018,
+   "min": [
+    -1.639,
+    -1.676,
+    0.0
+   ],
+   "max": [
+    1.673,
+    1.679,
+    6.114
+   ],
+   "note": "The crown collider is a bounding cylinder: leaves are not solid.",
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      2.3
+     ],
+     "radius": 0.24,
+     "height": 4.6
+    },
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      5.0
+     ],
+     "radius": 1.1,
+     "height": 1.1
+    }
+   ]
+  },
+  "casuarina": {
+   "label": "vegetation",
+   "triangles": 2344,
+   "min": [
+    -1.781,
+    -1.47,
+    0.0
+   ],
+   "max": [
+    1.613,
+    1.772,
+    6.696
+   ],
+   "note": "Feathery roadside tree behind the parked coaches.",
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      3.25
+     ],
+     "radius": 0.14,
+     "height": 6.5
+    },
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      3.8
+     ],
+     "radius": 1.2,
+     "height": 5
+    }
+   ]
+  },
+  "shrub": {
+   "label": "vegetation",
+   "triangles": 932,
+   "min": [
+    -0.704,
+    -0.701,
+    -0.095
+   ],
+   "max": [
+    0.719,
+    0.668,
+    1.183
+   ],
+   "pieces": {},
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.575
+     ],
+     "radius": 0.65,
+     "height": 1.15
+    }
+   ]
+  },
+  "bus_academy": {
+   "label": "vehicle",
+   "triangles": 2064,
+   "min": [
+    -6.075,
+    -1.64,
+    0.005
+   ],
+   "max": [
+    5.987,
+    1.64,
+    3.395
+   ],
+   "pieces": {
+    "wheel_FR": {
+     "pivot": [
+      3.55,
+      -1.13,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_FL": {
+     "pivot": [
+      3.55,
+      1.13,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_RR": {
+     "pivot": [
+      -2.35,
+      -1.13,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_RL": {
+     "pivot": [
+      -2.35,
+      1.13,
+      0.5
+     ],
+     "parent": "body"
+    }
+   },
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0,
+      0,
+      1.775
+     ],
+     "size": [
+      11.95,
+      2.5,
+      2.91
+     ]
+    }
+   ]
+  },
+  "bus_white": {
+   "label": "vehicle",
+   "triangles": 2064,
+   "min": [
+    -6.075,
+    -1.64,
+    0.005
+   ],
+   "max": [
+    5.987,
+    1.64,
+    3.395
+   ],
+   "pieces": {
+    "wheel_FR": {
+     "pivot": [
+      3.55,
+      -1.13,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_FL": {
+     "pivot": [
+      3.55,
+      1.13,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_RR": {
+     "pivot": [
+      -2.35,
+      -1.13,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_RL": {
+     "pivot": [
+      -2.35,
+      1.13,
+      0.5
+     ],
+     "parent": "body"
+    }
+   },
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0,
+      0,
+      1.775
+     ],
+     "size": [
+      11.95,
+      2.5,
+      2.91
+     ]
+    }
+   ]
+  },
+  "bus_striped": {
+   "label": "vehicle",
+   "triangles": 2064,
+   "min": [
+    -6.075,
+    -1.64,
+    0.005
+   ],
+   "max": [
+    5.987,
+    1.64,
+    3.395
+   ],
+   "pieces": {
+    "wheel_FR": {
+     "pivot": [
+      3.55,
+      -1.13,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_FL": {
+     "pivot": [
+      3.55,
+      1.13,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_RR": {
+     "pivot": [
+      -2.35,
+      -1.13,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_RL": {
+     "pivot": [
+      -2.35,
+      1.13,
+      0.5
+     ],
+     "parent": "body"
+    }
+   },
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0,
+      0,
+      1.775
+     ],
+     "size": [
+      11.95,
+      2.5,
+      2.91
+     ]
+    }
+   ]
+  },
+  "minibus": {
+   "label": "vehicle",
+   "triangles": 2008,
+   "min": [
+    -3.9,
+    -1.54,
+    0.005
+   ],
+   "max": [
+    3.812,
+    1.54,
+    3.015
+   ],
+   "pieces": {
+    "wheel_FR": {
+     "pivot": [
+      2.35,
+      -1.03,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_FL": {
+     "pivot": [
+      2.35,
+      1.03,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_RR": {
+     "pivot": [
+      -1.85,
+      -1.03,
+      0.5
+     ],
+     "parent": "body"
+    },
+    "wheel_RL": {
+     "pivot": [
+      -1.85,
+      1.03,
+      0.5
+     ],
+     "parent": "body"
+    }
+   },
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0,
+      0,
+      1.575
+     ],
+     "size": [
+      7.6,
+      2.3,
+      2.55
+     ]
+    }
+   ]
+  },
+  "car": {
+   "label": "vehicle",
+   "triangles": 600,
+   "min": [
+    -2.21,
+    -1.07,
+    0.0
+   ],
+   "max": [
+    2.2,
+    1.07,
+    1.48
+   ],
+   "pieces": {
+    "wheel_FR": {
+     "pivot": [
+      1.35,
+      -0.8,
+      0.32
+     ],
+     "parent": "body"
+    },
+    "wheel_FL": {
+     "pivot": [
+      1.35,
+      0.8,
+      0.32
+     ],
+     "parent": "body"
+    },
+    "wheel_RR": {
+     "pivot": [
+      -1.3,
+      -0.8,
+      0.32
+     ],
+     "parent": "body"
+    },
+    "wheel_RL": {
+     "pivot": [
+      -1.3,
+      0.8,
+      0.32
+     ],
+     "parent": "body"
+    }
+   },
+   "collision": [
+    {
+     "type": "box",
+     "center": [
+      0.0,
+      0.0,
+      0.825
+     ],
+     "size": [
+      4.4,
+      1.76,
+      1.25
+     ]
+    }
+   ]
+  },
+  "student_1": {
+   "label": "person",
+   "triangles": 1396,
+   "min": [
+    -0.13,
+    -0.273,
+    0.0
+   ],
+   "max": [
+    0.18,
+    0.273,
+    1.773
+   ],
+   "pieces": {
+    "thigh_L": {
+     "pivot": [
+      0,
+      0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_L": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_L"
+    },
+    "arm_L": {
+     "pivot": [
+      0,
+      0.2,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_L": {
+     "pivot": [
+      0,
+      0.03,
+      -0.27
+     ],
+     "parent": "arm_L"
+    },
+    "thigh_R": {
+     "pivot": [
+      0,
+      -0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_R": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_R"
+    },
+    "arm_R": {
+     "pivot": [
+      0,
+      -0.2,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_R": {
+     "pivot": [
+      0,
+      -0.03,
+      -0.27
+     ],
+     "parent": "arm_R"
+    }
+   },
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.875
+     ],
+     "radius": 0.25,
+     "height": 1.75
+    }
+   ]
+  },
+  "student_2": {
+   "label": "person",
+   "triangles": 1596,
+   "min": [
+    -0.275,
+    -0.273,
+    0.0
+   ],
+   "max": [
+    0.18,
+    0.273,
+    1.773
+   ],
+   "pieces": {
+    "thigh_L": {
+     "pivot": [
+      0,
+      0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_L": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_L"
+    },
+    "arm_L": {
+     "pivot": [
+      0,
+      0.2,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_L": {
+     "pivot": [
+      0,
+      0.03,
+      -0.27
+     ],
+     "parent": "arm_L"
+    },
+    "thigh_R": {
+     "pivot": [
+      0,
+      -0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_R": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_R"
+    },
+    "arm_R": {
+     "pivot": [
+      0,
+      -0.2,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_R": {
+     "pivot": [
+      0,
+      -0.03,
+      -0.27
+     ],
+     "parent": "arm_R"
+    }
+   },
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.875
+     ],
+     "radius": 0.25,
+     "height": 1.75
+    }
+   ]
+  },
+  "student_3": {
+   "label": "person",
+   "triangles": 1396,
+   "min": [
+    -0.13,
+    -0.273,
+    0.0
+   ],
+   "max": [
+    0.18,
+    0.273,
+    1.773
+   ],
+   "pieces": {
+    "thigh_L": {
+     "pivot": [
+      0,
+      0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_L": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_L"
+    },
+    "arm_L": {
+     "pivot": [
+      0,
+      0.2,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_L": {
+     "pivot": [
+      0,
+      0.03,
+      -0.27
+     ],
+     "parent": "arm_L"
+    },
+    "thigh_R": {
+     "pivot": [
+      0,
+      -0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_R": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_R"
+    },
+    "arm_R": {
+     "pivot": [
+      0,
+      -0.2,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_R": {
+     "pivot": [
+      0,
+      -0.03,
+      -0.27
+     ],
+     "parent": "arm_R"
+    }
+   },
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.875
+     ],
+     "radius": 0.25,
+     "height": 1.75
+    }
+   ]
+  },
+  "student_4": {
+   "label": "person",
+   "triangles": 1396,
+   "min": [
+    -0.13,
+    -0.273,
+    0.0
+   ],
+   "max": [
+    0.18,
+    0.273,
+    1.773
+   ],
+   "pieces": {
+    "thigh_L": {
+     "pivot": [
+      0,
+      0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_L": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_L"
+    },
+    "arm_L": {
+     "pivot": [
+      0,
+      0.2,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_L": {
+     "pivot": [
+      0,
+      0.03,
+      -0.27
+     ],
+     "parent": "arm_L"
+    },
+    "thigh_R": {
+     "pivot": [
+      0,
+      -0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_R": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_R"
+    },
+    "arm_R": {
+     "pivot": [
+      0,
+      -0.2,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_R": {
+     "pivot": [
+      0,
+      -0.03,
+      -0.27
+     ],
+     "parent": "arm_R"
+    }
+   },
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.875
+     ],
+     "radius": 0.25,
+     "height": 1.75
+    }
+   ]
+  },
+  "student_5": {
+   "label": "person",
+   "triangles": 1384,
+   "min": [
+    -0.19,
+    -0.261,
+    0.0
+   ],
+   "max": [
+    0.19,
+    0.261,
+    1.773
+   ],
+   "pieces": {
+    "thigh_L": {
+     "pivot": [
+      0,
+      0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_L": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_L"
+    },
+    "arm_L": {
+     "pivot": [
+      0,
+      0.188,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_L": {
+     "pivot": [
+      0,
+      0.03,
+      -0.27
+     ],
+     "parent": "arm_L"
+    },
+    "thigh_R": {
+     "pivot": [
+      0,
+      -0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_R": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_R"
+    },
+    "arm_R": {
+     "pivot": [
+      0,
+      -0.188,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_R": {
+     "pivot": [
+      0,
+      -0.03,
+      -0.27
+     ],
+     "parent": "arm_R"
+    }
+   },
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.875
+     ],
+     "radius": 0.25,
+     "height": 1.75
+    }
+   ]
+  },
+  "student_6": {
+   "label": "person",
+   "triangles": 1580,
+   "min": [
+    -0.275,
+    -0.261,
+    0.0
+   ],
+   "max": [
+    0.18,
+    0.261,
+    1.773
+   ],
+   "pieces": {
+    "thigh_L": {
+     "pivot": [
+      0,
+      0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_L": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_L"
+    },
+    "arm_L": {
+     "pivot": [
+      0,
+      0.188,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_L": {
+     "pivot": [
+      0,
+      0.03,
+      -0.27
+     ],
+     "parent": "arm_L"
+    },
+    "thigh_R": {
+     "pivot": [
+      0,
+      -0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_R": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_R"
+    },
+    "arm_R": {
+     "pivot": [
+      0,
+      -0.188,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_R": {
+     "pivot": [
+      0,
+      -0.03,
+      -0.27
+     ],
+     "parent": "arm_R"
+    }
+   },
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.875
+     ],
+     "radius": 0.25,
+     "height": 1.75
+    }
+   ]
+  },
+  "student_7": {
+   "label": "person",
+   "triangles": 1596,
+   "min": [
+    -0.275,
+    -0.273,
+    0.0
+   ],
+   "max": [
+    0.18,
+    0.273,
+    1.773
+   ],
+   "pieces": {
+    "thigh_L": {
+     "pivot": [
+      0,
+      0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_L": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_L"
+    },
+    "arm_L": {
+     "pivot": [
+      0,
+      0.2,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_L": {
+     "pivot": [
+      0,
+      0.03,
+      -0.27
+     ],
+     "parent": "arm_L"
+    },
+    "thigh_R": {
+     "pivot": [
+      0,
+      -0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_R": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_R"
+    },
+    "arm_R": {
+     "pivot": [
+      0,
+      -0.2,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_R": {
+     "pivot": [
+      0,
+      -0.03,
+      -0.27
+     ],
+     "parent": "arm_R"
+    }
+   },
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.875
+     ],
+     "radius": 0.25,
+     "height": 1.75
+    }
+   ]
+  },
+  "student_8": {
+   "label": "person",
+   "triangles": 1584,
+   "min": [
+    -0.275,
+    -0.261,
+    0.0
+   ],
+   "max": [
+    0.19,
+    0.261,
+    1.773
+   ],
+   "pieces": {
+    "thigh_L": {
+     "pivot": [
+      0,
+      0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_L": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_L"
+    },
+    "arm_L": {
+     "pivot": [
+      0,
+      0.188,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_L": {
+     "pivot": [
+      0,
+      0.03,
+      -0.27
+     ],
+     "parent": "arm_L"
+    },
+    "thigh_R": {
+     "pivot": [
+      0,
+      -0.085,
+      0.9
+     ],
+     "parent": "body"
+    },
+    "shin_R": {
+     "pivot": [
+      0,
+      0,
+      -0.44
+     ],
+     "parent": "thigh_R"
+    },
+    "arm_R": {
+     "pivot": [
+      0,
+      -0.188,
+      1.385
+     ],
+     "parent": "body"
+    },
+    "fore_R": {
+     "pivot": [
+      0,
+      -0.03,
+      -0.27
+     ],
+     "parent": "arm_R"
+    }
+   },
+   "collision": [
+    {
+     "type": "cylinder",
+     "center": [
+      0,
+      0,
+      0.875
+     ],
+     "radius": 0.25,
+     "height": 1.75
+    }
+   ]
+  }
+ }
+}

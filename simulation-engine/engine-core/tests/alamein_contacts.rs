@@ -470,7 +470,31 @@ fn campus() -> Environment {
 // by the recorded ENU heading. The zero-load tick populates the query pipeline.
 #[test]
 fn engineering_door_and_hall_ranges() {
-    let env = campus();
+    engineering_ranges(&campus(), false);
+}
+
+#[test]
+fn registered_engineering_door_and_hall_ranges() {
+    #[derive(serde::Deserialize)]
+    struct Wing {
+        name: String,
+        center: [f64; 3],
+        size: [f64; 3],
+    }
+    let wing: Wing = serde_json::from_str(include_str!(
+        "../../../src/domain/alamein-registration.json"
+    ))
+    .unwrap();
+    let mut env = campus();
+    let exhibit = env.obstacles.iter_mut().find(|o| o.id == wing.name).unwrap();
+    exhibit.center = wing.center;
+    exhibit.shape = ObstacleShape::Box {
+        half_extents: wing.size.map(|v| v / 2.),
+    };
+    engineering_ranges(&env, true);
+}
+
+fn engineering_ranges(env: &Environment, registered: bool) {
     let v = vehicle(vec![body()]);
     // Coordinates and yaw from Checks/Engineering_route.csv. The final
     // duplicate location has a deliberately lower sensor height.
@@ -526,7 +550,9 @@ fn engineering_door_and_hall_ranges() {
         ),
         ("Hall", 404.33161, 115.38783, 1.029744, 1.70, &[(36, 0.895)]),
     ] {
-        let mut sim = Simulation::with_environment(&v, ZERO_G, &env, [x, y, z]).unwrap();
+        // Row 448 now spans 1.405–1.515 m. Preserve the historical 1.70 m
+        // and 1.79 m checks and sample at the registered wing centre as well.
+        let mut sim = Simulation::with_environment(&v, ZERO_G, env, [x, y, z]).unwrap();
         sim.step(&BodyInput::default());
         assert_eq!(sim.state().position_m, [x, y, z]);
         let down = sim.external_range_m([0., 0., -1.], 40.).unwrap();
@@ -537,15 +563,30 @@ fn engineering_door_and_hall_ranges() {
             z - down
         );
         if place == "Hall" && z > 1.78 {
-            // A beam aimed left and 4° below the horizontal must pick up the
+            // A left beam pitched down 4° in V8 or 21° after registration sees the
             // wing that even 720 horizontal beams miss at this height.
             let (s, c) = (yaw + std::f64::consts::FRAC_PI_2).sin_cos();
-            let (sv, cv) = (-4_f64).to_radians().sin_cos();
+            let angle: f64 = if registered { -21. } else { -4. };
+            let (sv, cv) = angle.to_radians().sin_cos();
             let distance = sim.external_range_m([c * cv, s * cv, sv], 40.).unwrap();
-            println!("P02_TILT,{place},pitch_deg,-4,range_m,{distance:.6}");
-            assert!((distance * cv - 0.895).abs() < 0.01);
+            // At 21 degrees the ray enters the side of the thin wing at
+            // 0.54993538 / cos(yaw + pi/2 - 1.719744259) horizontally.
+            let target = if registered { 0.863948 } else { 0.895 };
+            println!("P02_TILT,{place},pitch_deg,{angle},range_m,{distance:.6}");
+            assert!((distance * cv - target).abs() < 0.01);
+            if registered {
+                let mut low = Simulation::with_environment(&v, ZERO_G, env, [x, y, 1.46]).unwrap();
+                low.step(&BodyInput::default());
+                let lateral = low.external_range_m([c, s, 0.], 40.).unwrap();
+                assert!((lateral - target).abs() < 0.01);
+            }
         }
         for &(count, expected) in cases {
+            let expected = if registered && place == "Hall" && z == 1.70 {
+                2.655
+            } else {
+                expected
+            };
             let actual = (0..count)
                 .filter_map(|i| {
                     let (s, c) =
@@ -717,7 +758,7 @@ fn p05_mounted_range_on_v8_and_control_surfaces() {
     let v = vehicle(vec![body()]);
     let measure = |env: &Environment, position| {
         let mut sim = Simulation::with_environment(&v, ZERO_G, env, position).unwrap();
-        let mut suite = Suite::new(Config { mode: Mode::Ideal, seed: 42 }, 0.);
+        let mut suite = Suite::new(Config::new(Mode::Ideal, 42), 0.);
         let mut data = Vec::new();
         for _ in 0..40 {
             let before = sim.state();

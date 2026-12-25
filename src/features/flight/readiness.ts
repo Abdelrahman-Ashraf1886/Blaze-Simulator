@@ -1,3 +1,4 @@
+import { feedModel } from '../../domain/board-ports'
 /**
  * What the live flight needs before it can start, and the engine payload built from the assembly.
  *
@@ -11,6 +12,7 @@ import { Quaternion, Vector3 } from 'three'
 import physics from '../../../database/reference/physics.v1.json'
 import { airDensity, isaConstants } from '../../domain/atmosphere'
 import { lowestPoint } from '../../domain/collisions'
+import { boardThermal, ESC_RESPONSE, rotorAero, type DetailedPhysics } from '../../domain/detailed-physics'
 import { simGroundEffect, type MissingValue, type SimEnvironment, type SimFlightEnvironment } from '../../domain/environment'
 import { vehicleDefinition, type VehicleDefinition } from '../../domain/mass'
 import { propulsionDefinition, type PropulsionDefinition, type ReadyLink } from '../../domain/propulsion'
@@ -20,7 +22,7 @@ import { terrainLandingSlope } from '../../domain/terrain'
 import { simWind } from '../../domain/wind'
 import type { FrameGeometry } from '../../three/frame-geometry'
 import { bodyAreas } from '../workshop/aero-input'
-import type { AssetBounds } from '../workshop/assembly-ops'
+import { shapeExtent, type AssetBounds } from '../workshop/assembly-ops'
 import { linkedComponent, type ComponentIndex } from '../workshop/links'
 import { massState } from '../workshop/mass-input'
 import { motorSlots, propulsionState } from '../workshop/propulsion-input'
@@ -103,6 +105,8 @@ export interface EnginePayload extends SimFlightEnvironment {
   startPositionM: [number, number, number]
   startClearanceM?: number
   sensors?: FlightSessionStartParams['sensors']
+  /** Not for an external autopilot: its own ESC timing applies there. */
+  esc?: FlightSessionStartParams['esc']
 }
 
 export type PayloadResult = { ok: true; payload: EnginePayload } | { ok: false; blockers: FlightBlocker[] }
@@ -135,6 +139,7 @@ const environmentControls: Record<string, string> = {
 export function enginePayload(
   doc: AssemblyDocument, geo: FrameGeometry, components: ComponentIndex, assets: AssetBounds,
   environmentInput?: { terrain?: GridRead; spawnXYM?: [number, number]; airflow?: SimEnvironment['airflow'] },
+  detailed?: DetailedPhysics,
 ): PayloadResult {
   const [startX, startY] = environmentInput?.spawnXYM ?? [0, 0]
   const { mp, motors } = massState(doc, geo, components, assets)
@@ -176,6 +181,20 @@ export function enginePayload(
   const battery = doc.parts.find((p) => p.kind === 'battery')
   const vehicle = vehicleDefinition(mp, motors)
   const definition = propulsionDefinition(propulsion.motors, battery ? linkedComponent(battery, components) : null)
+  const feed = doc.boardFeed
+  if (feed) {
+    const shape = doc.parts.find((part) => part.id === feed.partId)?.shape
+    const model = definition && feedModel(feed, doc, definition)
+    if (shape?.type !== 'model' || shape.assetId !== feed.assetId || !definition || !model) {
+      return { ok: false, blockers: [{ id: 'board', label: 'Invalid ESC feed', detail: 'Open PCB to remove or replace the flight feed.', link: null }] }
+    }
+    Object.assign(definition, model)
+    const size = detailed?.boardHeating ? shapeExtent(shape, assets) : null
+    const thermal = size && boardThermal(size, feed.tempC, conditions.temperatureC
+      ?? ISA.t0 + ISA.lapseRate * (conditions.ambientAltitudeM ?? 0) - 273.15)
+    if (thermal) definition.boardThermal = thermal
+  }
+  const rotors = detailed?.rotorAirflow ? rotorAero(motorSlots(doc, geo, components)) : undefined
   const cd = doc.bodyDrag?.cd
   const area = bodyAreas(doc, geo, components, assets).area
   if (!vehicle || !definition || !cd || cd.some((v) => v === null) || !env.ok || area.some((a) => !(a > 0))) {
@@ -188,11 +207,17 @@ export function enginePayload(
       vehicle,
       propulsion: definition,
       // Fixed sea-level ISA reference from the 4.9 baseline (scenarios.spec.ts:104).
-      thrustFit: fitBuildThrustCurve(propulsion.motors, definition.battery, airDensityFor(0, null)),
+      thrustFit: fitBuildThrustCurve(propulsion.motors, {
+        ...definition.battery,
+        internalResistanceOhm: definition.battery.internalResistanceOhm + (definition.boardResistanceOhm ?? 0),
+      }, airDensityFor(0, null), definition.boardPortsOhm),
       aero: { cdBody: cd as [number, number, number], areaM2: area },
-      environment: environmentInput?.airflow
-        ? { ...env.environment, airflow: environmentInput.airflow }
-        : env.environment,
+      environment: {
+        ...env.environment,
+        ...(environmentInput?.airflow && { airflow: environmentInput.airflow }),
+        ...(rotors && { rotorAero: rotors }),
+      },
+      ...(detailed?.escResponse && { esc: ESC_RESPONSE }),
       ...(sensors?.payload === undefined ? {} : { sensors: sensors.payload }),
       ...(wind.wind === undefined ? {} : { wind: wind.wind }),
       ...(groundEffect.radiiM === undefined ? {} : { groundEffect: groundEffect.radiiM }),
@@ -268,6 +293,7 @@ export function flightGate(result: PayloadResult, c: FlightConditions): FlightGa
       aero: payload.aero,
       environment: payload.environment,
       ...(payload.sensors === undefined ? {} : { sensors: payload.sensors }),
+      ...(payload.esc === undefined ? {} : { esc: payload.esc }),
       ...(payload.wind === undefined ? {} : { wind: payload.wind }),
       ...(payload.groundEffect === undefined ? {} : { groundEffect: payload.groundEffect }),
       airDensityKgM3: airDensityFor(c.ambientAltitudeM, c.temperatureC),

@@ -1,5 +1,6 @@
 /** Timed movers (documentation/alamein/movers.md): the Alamein preset and the engine's path sampling. */
 
+import traffic from './campus-traffic.json'
 import { TWIN_WORLDS, type TwinWorldId } from './twin-worlds'
 
 type Vec3 = [number, number, number]
@@ -74,9 +75,38 @@ export const ALAMEIN_MOVERS: SimMover[] = [
   walker('walker-2', [[4, -4], [8, -4], [8, -10], [4, -10]]),
 ]
 
+/** What moves on the campus. `basic` is the short preset the Unreal viewer knows. The rest come from scripts/alamein/scenarios/traffic.py. */
+export const TRAFFIC = {
+  off: { label: 'Nothing moves', movers: undefined },
+  basic: { label: '1 bus and 2 people beside the launch point', movers: ALAMEIN_MOVERS },
+  quiet: { label: 'Quiet · 1 bus, 10 students', movers: traffic.levels.quiet as SimMover[] },
+  crossing: { label: 'Crossing · 1 bus, 14 students near the launch point', movers: traffic.levels.crossing as SimMover[] },
+  busy: { label: 'Busy · 4 buses, 44 students', movers: traffic.levels.busy as SimMover[] },
+} satisfies Record<string, { label: string; movers: SimMover[] | undefined }>
+export type TrafficLevel = keyof typeof TRAFFIC
+
 /** The movers of this session's flight. Only the Alamein world has any. */
-export const flightMovers = (worldId: TwinWorldId | undefined, enabled: boolean): SimMover[] | undefined =>
-  worldId === 'alamein' && enabled ? ALAMEIN_MOVERS : undefined
+export const flightMovers = (worldId: TwinWorldId | undefined, level: TrafficLevel): SimMover[] | undefined =>
+  worldId === 'alamein' ? TRAFFIC[level].movers : undefined
+
+/** The Unreal viewer checks for the basic preset and refuses any other set of movers. */
+export const unrealShowsTraffic = (worldId: TwinWorldId | undefined, level: TrafficLevel) =>
+  worldId !== 'alamein' || level === 'off' || level === 'basic'
+
+/** Which way a mover without its own heading faces, and whether it is walking. A pause keeps the last direction. */
+export function moverHeading({ path, loop }: SimMover, timeMs: number): { yawRad: number; moving: boolean } {
+  const end = path[path.length - 1]!.timeMs
+  const ms = loop && end > 0 ? timeMs % end : Math.min(timeMs, end)
+  let i = 0
+  while (i < path.length - 2 && path[i + 1]!.timeMs <= ms) i++
+  for (let back = 0; back < path.length - 1; back++) {
+    const k = (i - back + path.length - 1) % (path.length - 1)
+    const [ax, ay] = path[k]!.positionM
+    const [bx, by] = path[k + 1]!.positionM
+    if (Math.hypot(bx - ax, by - ay) > 1e-3) return { yawRad: Math.atan2(by - ay, bx - ax), moving: back === 0 && (loop || timeMs < end) }
+  }
+  return { yawRad: 0, moving: false }
+}
 
 /** Adds movers to a flight start request. Without movers the request is returned unchanged. */
 export const withMovers = <T extends { environment: unknown }>(input: T, movers: SimMover[] | undefined): T =>

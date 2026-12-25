@@ -5,6 +5,7 @@ import type { AssetInfo } from './contract'
 const label = z.string().max(512)
 const coord = z.number().min(-5000).max(5000)
 const positive = z.number().positive().max(5000)
+const ring = z.array(z.tuple([coord, coord])).min(3).max(100000)
 export const boardDesignSchema = z.strictObject({
   name: label.min(1),
   sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
@@ -21,10 +22,22 @@ export const boardDesignSchema = z.strictObject({
   })).max(10000),
   pads: z.array(z.strictObject({
     id: label.min(1), net: label, x: coord, y: coord, layers: z.array(label).min(1).max(64),
+    contactMm: positive.optional(), drillMm: z.number().min(0).max(5000).optional(),
   })).max(50000),
   tracks: z.array(z.strictObject({
     net: label, layer: label, x1: coord, y1: coord, x2: coord, y2: coord, lengthMm: positive, widthMm: positive,
   })).max(50000),
+  // Optional for saved imports that predate the multilayer network.
+  layers: z.array(z.strictObject({
+    name: label.min(1), zMm: coord, copperUm: positive.optional(),
+  })).min(2).max(64).optional(),
+  vias: z.array(z.strictObject({
+    net: label, x: coord, y: coord, drillMm: positive, diameterMm: positive,
+    layers: z.array(label.min(1)).min(2).max(64),
+  })).max(20000).optional(),
+  pours: z.array(z.strictObject({
+    net: label, layer: label.min(1), outer: ring, holes: z.array(ring).max(10000),
+  })).max(10000).optional(),
   unsupportedNets: z.array(label).max(50000),
 })
 

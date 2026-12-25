@@ -38,6 +38,8 @@ it('distinguishes IMU-only host builds from PX4 navigation and native idle probe
   expect(planBench({ ...profile, stack: 'ardupilot' }, input)).toMatch(/Windows/)
   expect(planBench({ ...profile, stack: 'esp32' }, imu)).toMatchObject({ adapter: 'custom-sitl' })
   expect(planBench(profile, input)).toMatchObject({ adapter: 'px4-sitl', endpoint: '127.0.0.1:4560' })
+  expect(planBench(profile, input)).toMatchObject({ sensorSuite: { mode: 'receiver' } })
+  expect(planBench({ ...profile, rtk: true }, input)).toMatchObject({ sensorSuite: { mode: 'rtk' } })
 })
 
 const exe = resolve('simulation-engine/target/app/drone-engine' + (process.platform === 'win32' ? '.exe' : ''))

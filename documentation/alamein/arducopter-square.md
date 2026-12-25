@@ -1,5 +1,8 @@
 # P07 · ArduCopter on the Blaze Quad X
 
+**GPS-loss follow-up.** The [opt-in cold-start study](gps-cold-start.md) preserves the 18 s outage and default simulated gyro drift. It compares a frozen stationary calibration with matched control flights. The baseline below remains the default profile.
+
+
 **Linux SITL passed the P07 checks on ArduCopter 4.7.3.** Both navigation sources completed the 96 s square. The largest hold RMSE was 0.151 m against a 0.50 m limit. In a separate GPS outage, the vehicle entered LAND automatically and drifted 10.10 m from launch before touching down. That result warrants a separate investigation before relying on landing accuracy without GPS.
 
 [Full-rate scores and build hashes](evidence/P07/metrics.json) · [Flight runner](../../scripts/alamein/benchmarks/arducopter_square.py) · [Scoring code](../../scripts/alamein/benchmarks/arducopter_score.py) · [Offline checks](../../scripts/alamein/benchmarks/test_arducopter_score.py)
@@ -18,6 +21,24 @@ On Linux x86-64 at `b26d797`, Rust 1.100.1, Python 3.12.16, pymavlink 2.4.50 and
 | JSON loss / cold start | Engine stopped after 2.059 s. All 3,094 new samples were idle. |
 
 [Full-rate scores and build digests](evidence/P07/recheck.json) retain the second run separately. The logs, plots and sampled traces below belong to the original run. No hardware qualification or GPS-loss landing accuracy claim follows from either run.
+
+## Battery and failsafe audit · 22 December 2026
+
+The earlier logs used ArduCopter's 3,300 mAh default with a 5,200 mAh simulated pack. The square runner now derives `BATT_CAPACITY` from the model's coulombs divided by 3.6. The [new audit](evidence/P07/electrical.json) confirms 5,200 mAh in DataFlash for all three trials. Earlier records remain available above.
+
+The [electrical replay](../../scripts/alamein/benchmarks/arducopter_electrical.py) replays every recorded PWM command through the exact same engine build. It requires matching timestamps and identical positions and velocities before comparing electrical data. Each healthy BAT sample is compared to the JSON value from one 2 ms interval earlier. The fixed delay applies to all signals and flights. Across 186,268 frames and 1,685 battery observations, maximum voltage and current differences were each below 0.5 µV and 0.5 µA respectively.
+
+| Run | 500 Hz energy | Firmware energy | Difference | Minimum JSON voltage |
+| --- | ---: | ---: | ---: | ---: |
+| Square | 0.72480 Wh | 0.72525 Wh | +0.063% | 9.868 V |
+| GPS loss | 0.21091 Wh | 0.21117 Wh | +0.121% | 9.930 V |
+| Undervoltage | 0.14961 Wh | 0.14799 Wh | −1.086% | 8.778 V |
+
+Each integral covers the BAT samples bracketing arming and disarming. The audit compares the firmware's accumulated mAh and Wh to right-endpoint integration of the same samples at 10 Hz, with a relative error limit of 0.1%. All six comparisons were within 0.009%. The 500 Hz column includes rapid transients and signed current during spin-down. This checks the simulated load line and firmware accounting. Real pack discharge curves, recharge acceptance and sensor calibration still need bench data.
+
+For the separate undervoltage trial the synthetic pack resistance increases from 10 to 250 mΩ at the same 10 V open circuit. The first BAT sample below 9.6 V occurred at 50.325 s. After 10.100 s of sustained low voltage, ArduCopter logged a battery failsafe and entered LAND with reason 4. The pilot sent no LAND command. Touchdown occurred at 71.085 s and disarming at 72.801 s. The 10 s timer, threshold and simulated fault apply only to this trial.
+
+The new GPS-loss flight still touched down 10.085 m from launch. At LAND entry the offset was 1.096 m. At the first restored fix the vehicle was moving horizontally at 1.418 m/s and had only 0.366 s before touchdown. Between those events the mean true tilt was 0.662° and the EKF3 mean tilt was 0.009°. Integrating the horizontal thrust direction under a weight-balance assumption, plus entry velocity, leaves a 0.144 m displacement residual. The approximation omits drag and vertical acceleration.
 
 ## Flight records
 
@@ -76,7 +97,7 @@ The horizontal difference between the estimated and simulated positions peaked a
 
 ![Tilt error and distance from the hover point after GPS loss](evidence/P07/gps/drift-cause.png)
 
-The likely source is a gyro drift that ArduPilot SITL adds by default, `SIM_DRIFT_SPEED=0.05` degrees per second per minute. The logged gyro on the ground rises at 0.0505. The estimator lags behind this drift. Its tilt error was 0.27 degrees when GPS was lost and 0.76 degrees at 79 s. The controller levels the estimated attitude, so the real vehicle stays slightly tilted and speeds up sideways.
+ArduPilot SITL adds gyro drift by default, `SIM_DRIFT_SPEED=0.05` degrees per second per minute. In the original flight the logged X gyro on the ground rose at 0.0505 in those units. The estimator lagged behind this drift. Its tilt error was 0.27 degrees when GPS was lost and 0.76 degrees at 79 s. The controller leveled the estimated attitude, so the simulated vehicle stayed slightly tilted and sped up sideways.
 
 | Moment | Time | Distance from the hover point |
 |---|---:|---:|
@@ -85,9 +106,20 @@ The likely source is a gyro drift that ArduPilot SITL adds by default, `SIM_DRIF
 | Descent starts | 73.5 s | 3.38 m |
 | Just before contact | 78.9 s | 9.04 m |
 
-About 88% of the drift builds up after landing mode starts. It includes a wait of about 4.5 s before the descent. A second source of horizontal velocity, such as optical flow or VIO, would limit it. An earlier failsafe or a shorter descent would reduce it. This is a log analysis. Confirm the cause by repeating the flight with `SIM_DRIFT_SPEED=0`.
+About 88% of the drift built up after landing mode started, including a wait of about 4.5 s before descent. Recreate the historical plot with `python scripts/alamein/benchmarks/gps_drift.py`.
 
-Repeat with `python scripts/alamein/benchmarks/gps_drift.py`.
+#### Controlled gyro comparison
+
+[Four new flights](evidence/P07/gyro-drift-control.json) repeated the GPS outage with the corrected 5,200 mAh profile. The [comparison runner](../../scripts/alamein/benchmarks/arducopter_drift.py) reverses the order in the second pair and starts each flight with fresh SITL state. All 1,368 other logged startup parameters matched. The first lost fix, autonomous LAND (reason 6) and restored fix occurred at 61.285 s, 69.025 s and 79.285 s in all four runs.
+
+| SITL gyro setting | Ground X rate slope (°/s/min) | Mean true tilt during LAND before fix | Contact offsets from launch | Mean offset |
+|---|---:|---:|---:|---:|
+| Default 0.05 | 0.05047 | 0.6615° | 10.08557 m, 10.09951 m | 10.09254 m |
+| Diagnostic control 0 | 0.000477 | 0.06544° | 0.77562 m, 0.75908 m | 0.76735 m |
+
+For each run the scorer requires 875 healthy, continuous 25 Hz IMU samples over 5–40 s, no DataFlash drops, the original GPS fault and mode checks, and normal disarm. Replay matched position, velocity and timing across 222,390 frames at 500 Hz and checked 1,390 BAT samples. The JSON records log and trace hashes. Fresh captures can vary slightly.
+
+Removing simulated gyro drift reduced the mean offset by 9.32519 m (92.397%). This identifies a dominant cause in this model. The two pairs do not establish real-world accuracy. **The default still drifts about 10 m.** The normal GPS scorer rejects zero-drift logs. A separate [aided outage](gps-aided.md) now tests a simulated Vicon handover. The control’s residual offset remains unexplained.
 
 [GPS trace](evidence/P07/gps/trace.csv) · [DataFlash](evidence/P07/gps/flight.BIN.xz) · [Parameter acknowledgements and events](evidence/P07/gps/run.json)
 
@@ -116,19 +148,30 @@ chmod +x ../arducopter
 bench=scripts/alamein/benchmarks
 python3 -B "$bench/arducopter_link.py" --copter ../arducopter --out ../p07-idle
 python3 -B "$bench/arducopter_square.py" --copter ../arducopter --runs ../p07-runs
+python3 -B "$bench/arducopter_square.py" --copter ../arducopter --runs ../p07-runs --case undervoltage
 python3 -B "$bench/arducopter_score.py" --runs ../p07-runs --out ../p07-results
+python3 -B "$bench/arducopter_electrical.py" --runs ../p07-runs --out ../p07-results/electrical.json
+python3 -B "$bench/arducopter_drift.py" --copter ../arducopter --runs ../p07-gyro --out ../p07-results/gyro-drift-control.json
 python3 -B "$bench/plot_arducopter.py" ../p07-results
 ```
 
-The runner verifies the executable digest before launch. Its six independent cases are `square`, `gps`, `compass`, `external`, `disconnect` and `restart`. Run an isolated case with `--case` and a fresh destination. Preserve the full local run folders for scoring. Each summary includes the engine and firmware digests. Scores and timing can vary between runs.
+The runner verifies the executable digest before launch. Its six baseline cases are `square`, `gps`, `compass`, `external`, `disconnect` and `restart`. Run the additional `undervoltage` case under the same root. Each case needs its own fresh subdirectory. Preserve the full local runs and the exact engine binary until the electrical audit finishes. The published 10 Hz traces alone cannot reconstruct the 500 Hz PWM inputs. Scores and timing can vary between runs.
+
+The electrical audit uses `square`, `gps` and `undervoltage` by default. Pass `--case` to replay a single case. Use `--legacy-capacity` only with original 3,300 mAh firmware logs and their matching engine. The report flags the capacity mismatch and excludes the later undervoltage trial.
+
+The gyro diagnostic needs its own fresh directory. Omit `--copter` on a subsequent invocation to rescore those four captures without launching SITL.
 
 The offline audit reads the four published logs, checks their decompressed SHA-256 values, verifies the source and flight events, and tests rejection of corrupted traces. The plotter uses the published CSV samples and metrics. For a clean working tree, copy the evidence directory before plotting.
 
 ```sh
 python3 -B scripts/alamein/benchmarks/test_arducopter_score.py -v
+python3 -B scripts/alamein/benchmarks/test_arducopter_electrical.py -v
+python3 -B scripts/alamein/benchmarks/test_arducopter_drift.py -v
 cp -R documentation/alamein/evidence/P07 ../p07-charts
 python3 -B scripts/alamein/benchmarks/plot_arducopter.py ../p07-charts
 cargo test --manifest-path simulation-engine/Cargo.toml --locked -p engine-host --features autopilot
 ```
 
 [Support matrix](firmware-support.md#arducopter-json) · [Phase plan](Blaze_Alamein_Final_Plan.md#p07) · [Guided commands](https://ardupilot.org/dev/docs/copter-commands-in-guided-mode.html) · [External navigation](https://ardupilot.org/dev/docs/mavlink-nongps-position-estimation.html) · [Vicon simulator source](https://github.com/ArduPilot/ardupilot/blob/d9c5097c3d8333435712ffed86bca8ce00c4bb46/libraries/SITL/SIM_Vicon.cpp)
+
+The [rebuilt-engine repetition](evidence/P07/gyro-drift-repeat.json) gave 10.09789 m at default drift and 0.78041 m in the idealized control.

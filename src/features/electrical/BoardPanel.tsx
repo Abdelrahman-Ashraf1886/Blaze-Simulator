@@ -2,7 +2,7 @@ import { Box, CircuitBoard, Download, FileUp } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { BoardImport } from '../../../electron/ipc/board'
-import type { AssemblyDocument } from '../../../electron/ipc/contract'
+import type { AssemblyDocument, BoardFeed } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Select } from '@/components/ui/select'
@@ -44,6 +44,15 @@ export function BoardPanel({ projectId, doc, geo, parts }: Props) {
   const available = mounted ? doc.parts.filter((p) => p.kind !== 'motor' && p.kind !== 'propeller' &&
     p.parentId !== mounted.id && !subtreeIds(doc, p.id).has(mounted.id)) : []
   const selected = available.find((p) => p.id === hardware)
+
+  function setFeed(boardFeed?: BoardFeed) {
+    useAssembly.getState().edit(boardFeed ? 'Set flight ESC feed' : 'Remove flight ESC feed', (current) => {
+      const next = { ...current }
+      if (boardFeed) next.boardFeed = boardFeed
+      else delete next.boardFeed
+      return next
+    })
+  }
 
   const perform = async (status: string, action: () => Promise<void>) => {
     setBusy(status)
@@ -119,11 +128,20 @@ export function BoardPanel({ projectId, doc, geo, parts }: Props) {
   return (
     <>
       <Button size="sm" variant="ghost" aria-pressed={open} title="PCB and power distribution" data-testid="board-open" onClick={() => setOpen(true)}>
-        <CircuitBoard /> <span className="sr-only @min-[460px]:not-sr-only">PCB</span>
+        <CircuitBoard /> <span className="sr-only @min-[460px]:not-sr-only">PCB</span>{doc.boardFeed && <span className="text-accent">ESC feed active</span>}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent wide title="PCB and power distribution" description="Inspect copper routes under load and mount a labeled 3D model on this aircraft.">
           <div className="space-y-3 text-label [overflow-wrap:anywhere]">
+            {doc.boardFeed && <div className="space-y-1 rounded border border-line p-2" data-testid="board-active">
+              <p>Active flight feed · {doc.parts.find((p) => p.id === doc.boardFeed?.partId)?.name} · {doc.boardFeed.tempC} °C</p>
+              <p>Input · {doc.boardFeed.positivePad} / {doc.boardFeed.returnPad}</p>
+              {'outputs' in doc.boardFeed
+                ? doc.boardFeed.outputs.map(o => <p key={o.mountId}>{o.mountId} · {o.positivePad} / {o.returnPad}</p>)
+                : <p>Shared · {doc.boardFeed.outputPositivePad} / {doc.boardFeed.outputReturnPad} · {(doc.boardFeed.resistanceOhm * 1000).toFixed(3)} mΩ</p>}
+              <p className="text-caption text-fg-muted">Saved snapshot. Reapply after editing the study to change the flight model.</p>
+              <Button size="sm" disabled={!!busy || conflict} data-testid="board-clear" onClick={() => setFeed()}>Remove flight feed</Button>
+            </div>}
             <div className="flex flex-wrap items-center gap-2">
               <Button variant={source ? 'secondary' : 'primary'} size="sm" data-testid="board-import" onClick={() => void load()} disabled={!!busy}>
                 <FileUp /> Import board…
@@ -180,7 +198,8 @@ export function BoardPanel({ projectId, doc, geo, parts }: Props) {
                     </>}
                   </div>
                 )}
-                <BoardStudy key={source.asset.id} source={source} study={study} onChange={setStudy} wires={doc.wires ?? []} parts={parts} />
+                <BoardStudy mounts={geo.motors.map(m => m.id)} key={source.asset.id} source={source} study={study} onChange={setStudy} wires={doc.wires ?? []} parts={parts}
+                  onApply={mounted && !busy && !conflict ? (feed) => setFeed({ ...feed, partId: mounted.id, assetId: source.asset.id }) : undefined} />
               </div>
             )}
           </div>

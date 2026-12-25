@@ -1,13 +1,14 @@
 import { quadChannels } from '../../../electron/ipc/firmware'
 import type { RefObject } from 'react'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
+import { withMovers, type SimMover } from '@/domain/movers'
 import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { getApi, unwrap } from '@/services/api'
 import type { FrameGeometry } from '@/three/frame-geometry'
 import type { AssetBounds } from '../workshop/assembly-ops'
 import type { ComponentIndex } from '../workshop/links'
 import { damageForFlight } from './EngineFlightSource'
-import type { AutopilotSensors } from './FlightSidePanel'
+import type { AutopilotSensors, CampusView } from './FlightSidePanel'
 import { cameraMount } from './camera-view'
 import type { flightGate, PayloadResult } from './readiness'
 
@@ -20,6 +21,8 @@ type ExternalActionState = {
   payload: PayloadResult
   gate: ReturnType<typeof flightGate>
   worldId?: TwinWorldId
+  movers?: SimMover[]
+  campusView?: CampusView
   aircraftMesh?: string
   autopilotSensors: AutopilotSensors
   exporting: boolean
@@ -36,7 +39,7 @@ type ExternalActionState = {
   setLocalUnrealError: (error: string | undefined) => void
 }
 
-export function flightExternalActions({ projectId, doc, geo, components, assets, payload, gate, worldId, aircraftMesh, autopilotSensors, exporting, startingSitl,
+export function flightExternalActions({ projectId, doc, geo, components, assets, payload, gate, worldId, movers, campusView, aircraftMesh, autopilotSensors, exporting, startingSitl,
   ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
   setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError }: ExternalActionState) {
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
@@ -114,7 +117,11 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
     setOpeningLocalUnreal(true)
     ownsLocalUnreal.current = true
     try {
-      const opened = unwrap(await getApi().viewport.openUnreal(false, JSON.stringify({ ...model, twinWorldId: worldId ?? 'project' })))
+      // Match the local flight's simulation-time movers. SITL and exported models stay static.
+      const opened = unwrap(await getApi().viewport.openUnreal(false, JSON.stringify({
+        ...model, flightStart: withMovers(model.flightStart, movers), twinWorldId: worldId ?? 'project',
+        ...(worldId === 'alamein' && { visualization: { ...model.visualization, campusView } }),
+      })))
       if (opened && !ownsLocalUnreal.current) void getApi().viewport.closeLocalUnreal()
       else setLocalUnrealOpen(opened)
     } catch (error) {
@@ -137,7 +144,7 @@ export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error
       onOpen(status.open)
       onError(status.error)
       onUnverified(status.open && status.world === 'unverified')
-      if (status.preview || !status.open) onPreview(status.preview)
+      if (status.preview || !status.open || status.error || status.world === 'checking') onPreview(status.preview)
     }).catch((error) => { if (active) onError(String(error)) }).finally(() => {
       if (active) timer = setTimeout(poll, 70)
     })

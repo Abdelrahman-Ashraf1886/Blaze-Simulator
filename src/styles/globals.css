@@ -106,7 +106,7 @@
 }
 
 /* Outside the cascade layers so the shell's flex utilities cannot override it. */
-:root[data-flight-fullscreen] :is(#sidebar, footer[data-testid="status-bar"]) {
+:root[data-flight-fullscreen] :is(#sidebar, footer[data-testid="status-bar"], aside[data-testid="assistant"]) {
   display: none;
 }
 

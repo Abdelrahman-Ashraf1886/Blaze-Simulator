@@ -1,0 +1,77 @@
+{
+  "scope": "Diagnostic only. No fit, sample selection or threshold changes.",
+  "archive_sha256": "a3e2e83d156b48a95c346c4fd9b3ded0b62781331dc613f1cb9ab285be2b36a8",
+  "testset_sha256": "d59cd589105cf4cd3fcfe0a34a0b4824d6ae2560db13d34b9a7acd169deeb367",
+  "calibration_reference": {
+    "segment": "2021-02-03-13-43-38_seg_1",
+    "interior_samples": 1006,
+    "rms_m_s2": 0.033681
+  },
+  "evaluation": [
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "interior_samples": 16795,
+      "rms_m_s2": 0.349581
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "interior_samples": 15994,
+      "rms_m_s2": 1.536069
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "interior_samples": 14304,
+      "rms_m_s2": 0.136243
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "interior_samples": 12722,
+      "rms_m_s2": 0.564964
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "interior_samples": 10450,
+      "rms_m_s2": 1.675563
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "interior_samples": 15624,
+      "rms_m_s2": 0.489636
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "interior_samples": 11747,
+      "rms_m_s2": 0.07562
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "interior_samples": 11429,
+      "rms_m_s2": 0.224174
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "interior_samples": 14782,
+      "rms_m_s2": 1.718056
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "interior_samples": 9398,
+      "rms_m_s2": 3.282658
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "interior_samples": 23388,
+      "rms_m_s2": 0.727195
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "interior_samples": 42263,
+      "rms_m_s2": 0.624545
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "interior_samples": 16907,
+      "rms_m_s2": 0.938718
+    }
+  ]
+}

@@ -81,6 +81,7 @@ const api: DesktopApiWithRecordings = {
     setFill: (id, key, spec) => ipcRenderer.invoke('components:setFill', { id, key, spec }),
     exportPack: (ids, name) => ipcRenderer.invoke('components:exportPack', { ids, name }),
     importPack: () => ipcRenderer.invoke('components:importPack'),
+    refreshPrices: (force) => ipcRenderer.invoke('components:refreshPrices', { force }),
   },
   viewport: {
     savePng: (input) => ipcRenderer.invoke('viewport:savePng', input),
@@ -112,9 +113,15 @@ const api: DesktopApiWithRecordings = {
     dropTest: (input) => ipcRenderer.invoke('engine:dropTest', input),
     flightStart: (input) => ipcRenderer.invoke('engine:flightStart', input),
     flightStep: (input) => ipcRenderer.invoke('engine:flightStep', input),
-    flightEnd: () => ipcRenderer.invoke('engine:flightEnd'),
+    flightEnd: (sessionId) => ipcRenderer.invoke('engine:flightEnd', sessionId),
     scenarioRun: (input) => ipcRenderer.invoke('engine:scenarioRun', input),
     stepTest: (input) => ipcRenderer.invoke('engine:stepTest', input),
+  },
+  assistant: {
+    models: () => ipcRenderer.invoke('assistant:models'),
+    chat: (input) => ipcRenderer.invoke('assistant:chat', input),
+    cancel: () => ipcRenderer.invoke('assistant:cancel'),
+    mcp: () => ipcRenderer.invoke('assistant:mcp'),
   },
   // Main adds this argument only when started for end-to-end tests (BLAZE_UAV_TEST_HOOKS=1).
   testHooks: process.argv.includes('--blaze-test-hooks'),

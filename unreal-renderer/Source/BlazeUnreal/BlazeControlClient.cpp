@@ -129,10 +129,9 @@ FInbound Decode(const std::string& Line)
     else if (Type == "snapshot")
     {
         const TSharedPtr<FJsonObject> State = StrictObject(*Object, TEXT("state"));
-        double TimeS = 0;
         if (!State.IsValid() || !StrictString(*Object, TEXT("sessionId"), Message.SessionId)
             || !StrictInteger(*State, TEXT("steps"), Message.Step) || Message.Step < 0
-            || !StrictNumber(State->TryGetField(TEXT("timeS")), TimeS) || TimeS < 0
+            || !StrictNumber(State->TryGetField(TEXT("timeS")), Message.TimeS) || Message.TimeS < 0
             || !StrictNumbers(State->TryGetField(TEXT("positionM")), Message.PositionM)
             || !StrictNumbers(State->TryGetField(TEXT("quaternion")), Message.Quaternion)) return Invalid;
         double Norm = 0;
@@ -432,6 +431,8 @@ std::string FBlazeControlClient::Encode(const BlazeControl::FOutbound& Message) 
         Versions.Add(MakeShared<FJsonValueNumber>(static_cast<double>(ProtocolVersion)));
         Capabilities.Add(MakeShared<FJsonValueString>(TEXT("pose-udp-v1")));
         Capabilities.Add(MakeShared<FJsonValueString>(TEXT("collision-check")));
+        if (Config.Level == "/Game/Blaze/Worlds/Alamein")
+            Capabilities.Add(MakeShared<FJsonValueString>(TEXT("alamein-v8")));
         SetText(TEXT("type"), "hello");
         Object->SetArrayField(TEXT("protocolVersions"), Versions);
         SetText(TEXT("token"), Config.Token);

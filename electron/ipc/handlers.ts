@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Component } from './component-fields'
 import { MAX_TERRAIN_CELLS } from '../../src/domain/terrain'
 import { CONTROLLER_PARAMS, effectiveParams } from '../../src/domain/controller-params'
 import type { IpcMainEvent, IpcMainInvokeEvent, WebContents } from 'electron'
@@ -348,11 +349,14 @@ export async function importTerrain(
 export function createHandlers(
   repos: Repositories,
   getSystemStatus: () => Omit<SystemStatus, 'componentCount'>,
+  /** Lays the live shop price over a built-in record. */
+  withLivePrice: (c: Component) => Component = (c) => c,
 ): Record<string, (payload: unknown) => IpcResult<unknown>> {
   const tuningSettings = (id: string) => {
     const overrides = repos.tuning.get(id)
     return { table: CONTROLLER_PARAMS, overrides, effective: effectiveParams(overrides) }
   }
+  const withFill = (...args: Parameters<typeof repos.components.setFill>) => withLivePrice(repos.components.setFill(...args))
   return {
     [Channels.projectsList]: () => run(() => repos.projects.list()),
     [Channels.projectsCreate]: (p) => validated(createProjectSchema, p, (i) => repos.projects.create(i)),
@@ -387,8 +391,8 @@ export function createHandlers(
       return tuningSettings(i.id)
     }),
     [Channels.assetsList]: () => run(() => repos.assets.list()),
-    [Channels.componentsList]: (p) => componentValidated(listComponentsSchema, p, (i) => repos.components.list(i.category)),
-    [Channels.componentsGet]: (p) => componentValidated(componentIdSchema, p, (i) => repos.components.get(i.id)),
+    [Channels.componentsList]: (p) => componentValidated(listComponentsSchema, p, (i) => repos.components.list(i.category).map(withLivePrice)),
+    [Channels.componentsGet]: (p) => componentValidated(componentIdSchema, p, (i) => withLivePrice(repos.components.get(i.id))),
     [Channels.componentsCreate]: (p) =>
       componentValidated(componentInputSchema, p, (i) => repos.components.create(i)),
     [Channels.componentsUpdate]: (p) =>
@@ -401,12 +405,12 @@ export function createHandlers(
     [Channels.componentsDuplicate]: (p) => componentValidated(componentIdSchema, p, (i) => repos.components.duplicate(i.id)),
     [Channels.componentsSetFill]: (p) =>
       componentValidated(setFillSchema, p, (i) => {
-        if (i.spec === null) return repos.components.setFill(i.id, i.key, null)
+        if (i.spec === null) return withFill(i.id, i.key, null)
         const f = fieldDef(repos.components.get(i.id).category, i.key)
-        if (!isOverridable(f)) return repos.components.setFill(i.id, i.key, i.spec as SpecValue) // refused there, with the reason
+        if (!isOverridable(f)) return withFill(i.id, i.key, i.spec as SpecValue) // refused there, with the reason
         const parsed = userSpecSchema(f).safeParse(i.spec)
         if (!parsed.success) throw new ValidationError(`${f.label}: ${parsed.error.issues.map((x) => x.message).join('; ')}`)
-        return repos.components.setFill(i.id, i.key, parsed.data as SpecValue)
+        return withFill(i.id, i.key, parsed.data as SpecValue)
       }),
   }
 }

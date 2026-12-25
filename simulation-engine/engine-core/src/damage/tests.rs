@@ -184,6 +184,9 @@ fn single_prop_vehicle() -> (Vehicle, Propulsion) {
     let vehicle = Vehicle::from_definition(def).unwrap();
     let propulsion = Propulsion::from_definition(
         PropulsionDefinition {
+            board_resistance_ohm: None,
+            board_ports_ohm: None,
+            board_thermal: None,
             version: 1,
             motors: vec![MotorPropulsion {
                 part_id: "m1".into(),
@@ -387,6 +390,9 @@ fn damage_on_without_contact_keeps_hash() {
         .collect();
     let p = Propulsion::from_definition(
         PropulsionDefinition {
+            board_resistance_ohm: None,
+            board_ports_ohm: None,
+            board_thermal: None,
             version: 1,
             motors,
             battery: BatteryParams { open_circuit_voltage_v: 10.0, internal_resistance_ohm: 0.01, capacity_c: 18_720.0 },
@@ -967,7 +973,7 @@ fn tip_load_includes_motor_and_propeller_mass() {
     let ids = ["arm".into(), "motor".into(), "prop-1".into()];
     let mut damage = DamageState::new(config, &ids, 1).unwrap();
     damage.bind_structure(&ids, &[140.0 / 33.0, 2.5, 0.5], &["motor"]);
-    let mut hit = ContactEvent { part_id: "prop-1".into(), with: "ground".into(), start_s: 0.0, end_s: None,
+    let mut hit = ContactEvent { impulse_only: false, part_id: "prop-1".into(), with: "ground".into(), start_s: 0.0, end_s: None,
         normal_speed_mps: 1.5, tangential_speed_mps: 0.0, impulse_ns: 0.0, energy_lost_j: 0.0,
         point_m: [1.0, 0.15, 0.0], normal_world: [0.0, 0.0, 1.0] };
     let mut events = Vec::new();

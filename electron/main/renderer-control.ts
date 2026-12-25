@@ -134,9 +134,24 @@ interface Connection {
 export interface RendererControlOptions {
   projectId: string
   manifest: WorldManifest
+  requiredLevel?: string
   sessionId: string
   onWorld: (world: WorldState, error?: string) => void
   timings?: Partial<RendererTimings>
+}
+
+// Kept off the wire so existing protocol 2 peers can use the same manifest.
+// An older viewer may silently substitute a collision-only scene for this map.
+export function requiredLevel(worldId: string, model: { visualization?: { authoredWorld?: boolean } }) {
+  return worldId === 'alamein' && model.visualization?.authoredWorld === true
+    ? '/Game/Blaze/Worlds/Alamein' : undefined
+}
+
+export function viewerExitMessage(code: number, worldId?: string) {
+  if (worldId === 'alamein' && code === 42) {
+    return 'Unreal could not load the matching Alamein campus. Rebuild the level and cook it with the viewer.'
+  }
+  return `The Unreal viewer stopped (exit ${code}).`
 }
 
 /** The `worldManifest` of a flight model, as written to the viewer's model file. */
@@ -265,6 +280,15 @@ export class RendererControl {
       if (!this.current) this.options.onWorld('refused', reason)
       return
     }
+    if (this.options.requiredLevel && !message.capabilities.includes('alamein-v8')) {
+      const reason = 'The viewer lacks the Alamein campus check. Cook and install the updated viewer.'
+      this.fail(connection, 'unsupported-version', reason)
+      if (!this.current) {
+        clearTimeout(this.connectDeadline)
+        this.options.onWorld('refused', reason)
+      }
+      return
+    }
     clearTimeout(connection.deadline)
     if (this.current) this.drop(this.current)
     this.current = connection
@@ -287,6 +311,10 @@ export class RendererControl {
       .filter((field) => status[field] !== manifest[field])
       .map((field) => `${field} is ${status[field]}, expected ${manifest[field]}`)
     const error = status.maxPlacementErrorCm
+    const level = this.options.requiredLevel
+    if (level && (status.geometry !== 'authored' || status.level !== level)) {
+      differences.push(`expected authored level ${level}, received ${status.level ?? status.geometry}. Rebuild and cook the campus.`)
+    }
     if (error !== null && error > MAX_PLACEMENT_ERROR_CM) {
       differences.push(`maxPlacementErrorCm is ${error}, limit ${MAX_PLACEMENT_ERROR_CM}`)
     }

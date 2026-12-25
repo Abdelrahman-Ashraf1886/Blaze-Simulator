@@ -3,7 +3,7 @@ use crate::math::STANDARD_GRAVITY as G;
 use std::f64::consts::{FRAC_PI_2, PI};
 
 fn new(mode: Mode) -> Suite {
-    Suite::new(Config { mode, seed: 42 }, 0.)
+    Suite::new(Config::new(mode, 42), 0.)
 }
 fn state(t: u64) -> SimState {
     SimState {
@@ -351,4 +351,172 @@ fn moving_receiver_crosses_the_envelope_and_recovers() {
         (record[0], record[first - 1], record[last + 1], record[119]),
         (12, 5, 5, 12)
     );
+}
+
+/// Digest of every event over a path that passes the Engineering door, the hall,
+/// a campus building outside the Engineering proxy and an outage.
+fn legacy_digest(mode: Mode) -> u64 {
+    let mut suite = new(mode);
+    if mode != Mode::Ideal {
+        suite.set_gnss_outage([9000, 10000, 11000]).unwrap();
+    }
+    let places = [
+        [437.76407, 99.96612, 1.79],
+        [425.59231, 107.27964, 1.79],
+        [404.33161, 115.38783, 1.79],
+        [135.842434, -62.209589, 1.79],
+        [0., 0., 1.79],
+    ];
+    let mut hash = 0xcbf2_9ce4_8422_2325_u64;
+    let mut events = Vec::new();
+    for t in 1..=15000 {
+        let mut s = state(t);
+        s.position_m = places[((t - 1) / 3000) as usize];
+        s.com_m = s.position_m;
+        suite.observe(s, s, SimConfig::default(), 3., Some(2.));
+        suite.drain(t, &mut events);
+        for e in events.drain(..) {
+            for byte in serde_json::to_vec(&e).unwrap() {
+                hash = (hash ^ u64::from(byte)).wrapping_mul(0x100_0000_01b3);
+            }
+        }
+    }
+    hash
+}
+
+// Recorded from tag before-p00-p08, before the receiver mode existed.
+// libm results differ between platforms, so the pin is for the host that made it.
+#[test]
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+fn existing_modes_are_bit_identical() {
+    let digests = [Mode::Ideal, Mode::Calibrated, Mode::Reference, Mode::Faulted].map(legacy_digest);
+    assert_eq!(digests, [
+        14924069104374679006, 11167555562989435558, 4451767067072135355, 4877466379912892645,
+    ]);
+}
+
+fn horizontal_errors(seed: u32, fixes: u64, hz_skip: u64) -> Vec<[f64; 3]> {
+    let mut suite = Suite::new(Config::new(Mode::Receiver, seed), 0.);
+    let open = Vector::new(-150., 100., 0.1);
+    (1..=fixes)
+        .filter_map(|k| match suite.gnss(k * 100, open, Vector::ZERO) {
+            Reading::Gnss { fix: Some(f), .. } => (k % hz_skip == 0)
+                .then(|| std::array::from_fn(|i| f.position_enu_m[i] - open[i])),
+            _ => panic!("open sky lost the fix"),
+        })
+        .collect()
+}
+
+// Ensemble over independent sessions: one record is far shorter than needed.
+#[test]
+fn receiver_error_has_the_datasheet_cep_and_the_measured_correlation_time() {
+    let (runs, per_run) = (400_u32, 12_600_u64); // 1260 s each
+    let (mut radial, mut var, mut lagged) = (Vec::new(), 0., [0.; 2]);
+    let mut steps = 0.;
+    for seed in 0..runs {
+        let e = horizontal_errors(seed, per_run, 1);
+        radial.push(e[0][0].hypot(e[0][1]));
+        for i in 0..2 {
+            var += e[0][i] * e[0][i];
+            lagged[0] += e[0][i] * e[6295][i]; // half of τ
+            lagged[1] += e[0][i] * e[12_590][i]; // τ
+        }
+        steps += (1..200).map(|k| (e[k][0] - e[k - 1][0]).powi(2)).sum::<f64>() / 199.;
+    }
+    let n = 2. * f64::from(runs);
+    radial.sort_by(f64::total_cmp);
+    let sigma = 2. / (2. * LN_2).sqrt();
+    // Three standard errors: √(2/n) of the variance, about 1.25 σ_r/√runs of the median.
+    assert!((var / n / (sigma * sigma) - 1.).abs() < 3. * (2. / n).sqrt());
+    assert!((radial[radial.len() / 2] - 2.).abs() < 0.25, "CEP {}", radial[radial.len() / 2]);
+    for (c, lag) in lagged.iter().zip([0.5_f64, 1.]) {
+        let rho = c / n / (sigma * sigma);
+        assert!((rho - (-lag).exp()).abs() < 3. * (2. / n).sqrt(), "lag {lag} τ: {rho}");
+    }
+    // Fix to fix: 2 σ² dt/τ of wander, 2 j² of jitter and the 1 mm quantum.
+    let step = (steps / f64::from(runs)).sqrt();
+    let expected = (2. * sigma * sigma * 0.1 / 1259. + 2. * 0.02_f64.powi(2)).sqrt();
+    assert!((step / expected - 1.).abs() < 0.02, "{step} vs {expected}");
+    assert_ne!(horizontal_errors(1, 5, 1), horizontal_errors(2, 5, 1));
+}
+
+#[test]
+fn receiver_is_shadowed_by_every_registered_building() {
+    let read = |mode, p| match new(mode).gnss(100, p, Vector::ZERO) {
+        Reading::Gnss { satellites, fix } => (satellites, fix.is_some()),
+        _ => unreachable!(),
+    };
+    // Inside the large hall in the middle of the campus, not Engineering.
+    let hall = Vector::new(135.842434, -62.209589, 1.79);
+    assert_eq!(read(Mode::Calibrated, hall), (12, true));
+    assert_eq!(read(Mode::Receiver, hall), (0, false));
+    let engineering = Vector::new(404.33161, 115.38783, 1.79);
+    assert_eq!(read(Mode::Receiver, engineering), (0, false));
+    // The distance is continuous on a walk through several buildings.
+    let mut last = campus_distance_m(Vector::new(-150., -120., 1.79));
+    for k in 1..=60_000 {
+        let d = campus_distance_m(Vector::new(-150. + 0.01 * f64::from(k), -120. + 0.004 * f64::from(k), 1.79));
+        assert!((d - last).abs() <= 0.0108 + 1e-9);
+        last = d;
+    }
+}
+
+#[test]
+fn rtk_has_centimetre_error_and_the_same_building_shadow() {
+    let open = Vector::new(-150., 100., 0.1);
+    let (mut radial, mut vertical) = (Vec::new(), 0.);
+    for seed in 0..1000 {
+        let mut suite = Suite::new(Config::new(Mode::Rtk, seed), 0.);
+        let Reading::Gnss { fix: Some(f), .. } = suite.gnss(100, open, Vector::ZERO) else { panic!("open sky lost the fix") };
+        let e: [f64; 3] = std::array::from_fn(|i| f.position_enu_m[i] - open[i]);
+        radial.push(e[0].hypot(e[1]));
+        vertical += e[2] * e[2] / 1000.;
+        assert!(f.variance_m2[0] > 7e-5 && f.variance_m2[0] < 1e-4);
+    }
+    radial.sort_by(f64::total_cmp);
+    // 0.01 m CEP, plus 3 mm of jitter in quadrature and the 1 mm quantum.
+    let expected = 0.01 * (1. + (0.003_f64 * (2. * LN_2).sqrt() / 0.01).powi(2)).sqrt();
+    assert!((radial[500] / expected - 1.).abs() < 0.1, "CEP {}", radial[500]);
+    assert!((vertical.sqrt() / 0.0148_f64.hypot(0.003) - 1.).abs() < 0.08, "{}", vertical.sqrt());
+    let hall = Vector::new(135.842434, -62.209589, 1.79);
+    assert!(matches!(new(Mode::Rtk).gnss(100, hall, Vector::ZERO), Reading::Gnss { satellites: 0, fix: None }));
+}
+
+#[test]
+fn camera_frames_follow_cumulative_deadlines_at_rates_that_do_not_divide_a_kilohertz() {
+    // (rate, frames in (0, 60] s)
+    for (rate, frames) in [([30, 1], 1800), ([30_000, 1001], 1798), ([1000, 1], 60_000), ([1, 7], 8)] {
+        let camera = CameraRate::try_from(rate).unwrap();
+        let [num, den] = rate.map(u64::from);
+        let mut count = 0;
+        assert_eq!(camera.due(0), None);
+        for step in 1..=60_000 {
+            if let Some((frame, late_us)) = camera.due(step) {
+                count += 1;
+                assert_eq!(frame, count);
+                assert_eq!(step, (frame * den * 1000).div_ceil(num), "{rate:?} frame {frame}");
+                assert!(late_us < 1000 || (late_us == 1000 && !(frame * den * 1_000_000).is_multiple_of(num)));
+            }
+        }
+        assert_eq!(count, frames, "{rate:?}");
+    }
+    for bad in [[0, 1], [30, 0], [1001, 1]] {
+        assert!(CameraRate::try_from(bad).is_err());
+    }
+}
+
+#[test]
+fn each_entity_has_its_own_noise_and_entity_zero_is_unchanged() {
+    let fixes = |entity| {
+        let mut suite = Suite::new(Config { entity, ..Config::new(Mode::Calibrated, 42) }, 0.);
+        (1..=20).map(|k| match suite.gnss(k * 100, Vector::ZERO, Vector::ZERO) {
+            Reading::Gnss { fix: Some(f), .. } => f.position_enu_m,
+            _ => panic!("open sky"),
+        }).collect::<Vec<_>>()
+    };
+    let mut plain = Suite::new(Config::new(Mode::Calibrated, 42), 0.);
+    let Reading::Gnss { fix: Some(first), .. } = plain.gnss(100, Vector::ZERO, Vector::ZERO) else { panic!() };
+    assert_eq!(fixes(0)[0], first.position_enu_m);
+    assert_eq!(fixes(1), fixes(1));
+    assert!(fixes(0) != fixes(1) && fixes(1) != fixes(2));
 }

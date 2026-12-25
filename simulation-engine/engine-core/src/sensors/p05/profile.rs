@@ -86,6 +86,13 @@ pub struct Gnss {
     pub resolution_m: f64,
     pub resolution_mps: f64,
     pub cep_m: f64,
+    /// `receiver` mode only. Slow error e-folding time and white jitter per axis.
+    pub correlation_time_s: f64,
+    pub jitter_m: f64,
+    /// `rtk` mode only.
+    pub rtk_cep_m: f64,
+    pub rtk_vertical_sigma_m: f64,
+    pub rtk_jitter_m: f64,
     pub vertical_sigma_m: f64,
     pub speed_sigma_mps: f64,
     pub facade_m: f64,
@@ -149,5 +156,6 @@ pub static S: LazyLock<Profiles> = LazyLock::new(|| {
     assert_eq!(p.range.unit, "m");
     assert!((p.range.mount.rotation() * Vector::X + Vector::Z).length() < 1e-9);
     assert!(p.range.fault_drop_every > 0);
+    assert!(p.gnss.correlation_time_s > 0. && p.gnss.jitter_m >= 0.);
     p
 });

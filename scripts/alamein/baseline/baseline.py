@@ -80,6 +80,48 @@ def environment(repo, overrides):
             "tool_sha256": digest(Path(__file__))}
 
 
+# Versions the repository names for tools that may not be on this machine:
+# (label, pinned version as written, file that states it).
+PINS = {
+    "unreal": ("5.6", "5.6", "unreal-renderer/BlazeUnreal.uproject"),
+    "blender": ("4.3.2", "Blender 4.3.2", "documentation/alamein/lighting-pass.md"),
+    "px4": ("v1.16.0", "v1.16.0", "documentation/alamein/px4-square.md"),
+    "arducopter": ("4.7.3 (d9c5097c)", "d9c5097c", "documentation/alamein/gps-cold-start.md"),
+    "betaflight": ("2025.12.2", "2025.12.2", "documentation/alamein/firmware-support.md"),
+    "inav": ("9.0.1", "9.0.1", "documentation/alamein/firmware-support.md"),
+    "esp_idf": ("5.4.2", "5.4.2", "documentation/alamein/firmware-support.md"),
+}
+
+
+def manifest(repo, overrides):
+    """A00.1. Every component is present, pinned-elsewhere or absent on this machine.
+    None of these states is a test result."""
+    record = environment(repo, overrides)
+    versions = record["versions"]
+    gpu = probe("nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader")
+    found = {
+        "rustc": versions["rustc"], "cargo": versions["cargo"], "node": versions["node"],
+        "python": versions["python"], "os": f"{versions['os']} {versions['os_release']} {versions['cpu_arch']}",
+        "rapier": " ".join("=".join(pair) for pair in versions["rapier"] or []) or None,
+        "gpu": gpu, "blender": versions["blender"], "ros2": versions["ros2"],
+        "unreal": None, "px4": None, "arducopter": None, "betaflight": None, "inav": None,
+        "esp_idf": probe("idf.py", "--version"),
+    }
+    components = {}
+    for name, detected in found.items():
+        entry = {"status": "present" if detected else "absent", "detected": detected}
+        if name in PINS:
+            version, text, source = PINS[name]
+            path = repo / source
+            if path.is_file() and text in path.read_text(encoding="utf-8"):
+                entry.update(pinned=version, pinned_in=source)
+                if not detected:
+                    entry["status"] = "pinned-elsewhere"
+        components[name] = entry
+    return {"git": record["git"], "components": components,
+            "lockfiles_sha256": record["lockfiles_sha256"], "tool_sha256": record["tool_sha256"]}
+
+
 def finite(value):
     return type(value) in (float, int) and math.isfinite(value)
 
@@ -324,6 +366,8 @@ def run():
     kit.add_argument("--evidence", type=Path, action="append", default=[], help="Repeat for each log")
     kit.add_argument("--declare", action="append", default=[], metavar="KEY=VALUE",
                      help="Manual version declarations, e.g. unreal=5.6")
+    listing = commands.add_parser("manifest", help="Record tool versions and pins for this checkout")
+    listing.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[3])
     diff = commands.add_parser("compare", help="Locate the first divergence in two saved traces")
     diff.add_argument("before", type=Path)
     diff.add_argument("after", type=Path)
@@ -344,6 +388,9 @@ def run():
             result["vehicle"] = identity(args.vehicle) if args.vehicle else None
             result["evidence"] = [identity(p) for p in args.evidence]
             result["status"] = "static_assets_passed"
+        elif args.command == "manifest":
+            result.update(manifest(args.repo, {}))
+            result["status"] = "recorded"
         else:
             result["source"] = "synthetic" if args.synthetic else "provided_unverified"
             result["commands"] = identity(args.commands) if args.commands else None

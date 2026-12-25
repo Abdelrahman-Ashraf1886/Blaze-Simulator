@@ -12,7 +12,7 @@ impl SensorProfile {
             Reading::Mag { .. } => self.compass,
             Reading::Baro { .. } => self.barometer,
             Reading::Gnss { .. } => self.waypoint_aiding(),
-            Reading::Range { .. } => true,
+            Reading::Range { .. } | Reading::Camera { .. } => true,
         }
     }
 }
@@ -26,7 +26,7 @@ impl Home {
         [
             lat,
             (lon + 180.).rem_euclid(360.) - 180.,
-            self.altitude_m + up,
+            self.origin_amsl_m() + up,
         ]
     }
 }
@@ -39,6 +39,9 @@ impl Plant {
                 json!({"event":e,"receipt_ms":receipt_ms,"host_receipt_us":host_receipt_us});
             if let Reading::Gnss { fix: Some(fix), .. } = e.reading {
                 obj["lla_deg_deg_amsl_m"] = json!(self.home.geodetic(fix.position_enu_m));
+                if let Some(n) = self.home.geoid_undulation_m {
+                    obj["geoid_undulation_m"] = json!(n);
+                }
             }
             serde_json::to_writer(&mut out, &obj)?;
             writeln!(out)?;

@@ -13,7 +13,9 @@
       "sources": [
         "https://www.google.com/maps/@30.82933313551962,28.88463194727794,20z/data=!3m1!1e3",
         "Engineering_route.csv",
-        "Engineering_V8.html"
+        "Engineering_V8.html",
+        "documentation/alamein/unreal-campus.md (nine Engineering photo references)",
+        "https://aast.edu/en/news/news-details.php?event_type_id=1&language=1&news_id=486105550&unit_id=656&view=1"
       ],
       "last_reviewed": null,
       "note": "Exact boundary with LOG, use of unphotographed rooms, and field-measured floor and tower heights are not confirmed."
@@ -103,7 +105,7 @@
       "interior": "none",
       "state": "built",
       "confidence": "v8-assumption",
-      "sources": [],
+      "sources": ["https://www.youtube.com/watch?v=FN3M4FSZXkQ"],
       "last_reviewed": null,
       "note": "Exact facade details, minaret height, and day and night appearance are not confirmed against reference photos."
     },
@@ -114,7 +116,7 @@
       "interior": "none",
       "state": "built",
       "confidence": "v8-assumption",
-      "sources": [],
+      "sources": ["https://www.youtube.com/watch?v=eL9BQqDeSRY&t=240s"],
       "last_reviewed": null,
       "note": "Exact gate geometry, canopy height, and roadway clearances are not confirmed."
     },

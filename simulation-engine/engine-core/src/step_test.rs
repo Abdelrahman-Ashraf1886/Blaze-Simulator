@@ -1,13 +1,15 @@
 //! Perfect-state hover step tests on the manual flight controller.
 use crate::{
     aero::BodyDrag,
+    environment::Environment,
     flight::{Cutoff, EndReason, Flight},
     flight_loop::FlightLoop,
     flight_modes::FlightCommand,
     math::STANDARD_GRAVITY,
     position_control::PositionSetpoint,
     propulsion::Propulsion,
-    scenario::{predicted_hover_throttle, scaled_propulsion},
+    rotor_aero::RotorAero,
+    scenario::{predicted_hover_throttle, scaled_propulsion, steady_bus_voltage},
     sim::{hash_hex, SimConfig, SimState, Simulation, DEFAULT_DT_S},
     trace::{Sample, Signal, Trace},
     vehicle::Vehicle,
@@ -128,9 +130,16 @@ pub struct HoverStart {
     flight: Flight,
     collective: f64,
     imbalance_nm: [f64; 3],
+    rotor_aero: Option<RotorAero>,
 }
 
 impl HoverStart {
+    /// The test flies in empty space with these rotor effects.
+    #[must_use]
+    pub fn with_rotor_aero(self, rotor_aero: Option<RotorAero>) -> Self {
+        Self { rotor_aero, ..self }
+    }
+
     pub fn new(
         vehicle: &Vehicle,
         propulsion: &Propulsion,
@@ -148,27 +157,14 @@ impl HoverStart {
         let scaled = scaled_propulsion(vehicle, propulsion, air_density_kg_m3)?;
         let collective = predicted_hover_throttle(vehicle, &scaled, vehicle.totals.mass_kg)?;
 
-        // Same bus-voltage solve as scenario/builtins.rs:23-50. Recover the
-        // individual equilibrium speeds from the shared loaded pack voltage.
-        let (mut lo, mut hi) = (0.0, scaled.battery.open_circuit_voltage_v);
-        for _ in 0..80 {
-            let voltage = (lo + hi) / 2.0;
-            let current = scaled.motors.iter().map(|m| {
-                let duty = m.effective_duty(collective);
-                let omega = m.steady_omega(duty * voltage, 0.0);
-                duty * m.motor_current(omega, duty * voltage).max(0.0)
-            }).sum::<f64>();
-            if voltage + scaled.battery.internal_resistance_ohm * current > scaled.battery.open_circuit_voltage_v {
-                hi = voltage;
-            } else {
-                lo = voltage;
-            }
-        }
+        // Recover the individual equilibrium speeds from the same ESC bus
+        // voltage used by the collective thrust prediction.
+        let bus_v = steady_bus_voltage(&scaled, collective)?;
         let speeds: Vec<_> = vehicle.definition.motors.iter().map(|motor| {
             let i = scaled.definition.motors.iter().position(|m| m.part_id == motor.part_id)
                 .expect("validated propulsion covers every vehicle motor");
             let model = &scaled.motors[i];
-            model.steady_omega(model.effective_duty(collective) * (lo + hi) / 2.0, 0.0)
+            model.steady_omega(model.effective_duty(collective) * bus_v[i], 0.0)
         }).collect();
         let mut flight = Flight::new(vehicle, propulsion.clone(), drag, Some(air_density_kg_m3))?;
         flight.scale_to_air_density(air_density_kg_m3)?;
@@ -182,7 +178,7 @@ impl HoverStart {
         if lift_error.is_nan() || lift_error > 1e-9 {
             return Err("the vehicle has no level hover at equal collective".into());
         }
-        Ok(Self { flight, collective, imbalance_nm: loads.torque_body_nm.to_array() })
+        Ok(Self { flight, collective, imbalance_nm: loads.torque_body_nm.to_array(), rotor_aero: None })
     }
 }
 
@@ -273,7 +269,13 @@ pub fn run_with_sensors<G>(
     controller: impl FnOnce(Flight) -> Result<(FlightLoop, G), String>,
 ) -> Result<(Report, G), String> {
     let (hold, duration) = spec.timing()?;
-    let mut sim = Simulation::new(vehicle, SimConfig::default())?;
+    let mut sim = match hover.rotor_aero {
+        Some(_) => {
+            let env = Environment { rotor_aero: hover.rotor_aero, ..Default::default() };
+            Simulation::with_environment(vehicle, SimConfig::default(), &env, [0.0; 3])?
+        }
+        None => Simulation::new(vehicle, SimConfig::default())?,
+    };
     let (mut flight_loop, gains) = controller(hover.flight)?;
     let hover_collective = flight_loop.relative_thrust(hover.collective);
     let mut trace = Trace::new(duration, spec.decimation_steps, flight_loop.flight().motor_count())?;

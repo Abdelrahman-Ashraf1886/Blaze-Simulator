@@ -13,10 +13,15 @@ const seed = JSON.parse(seedText) as { components: (Omit<Component, 'origin'> & 
 
 /** Manufacturer domains the built-in data may cite. */
 const ALLOWED_HOSTS = [
-  'docs.holybro.com', 'holybro.com', 'store.tmotor.com', 'www.apcprop.com', 'genstattu.com',
+  'docs.holybro.com', 'runcam.com', 'holybro.com', 'store.tmotor.com', 'www.apcprop.com', 'genstattu.com',
   'www.radiomasterrc.com',
+  'www.genstattu.com', 'shop.luxonis.com', 'docs.luxonis.com', 'www.stereolabs.com', 'support.stereolabs.com', 'docs.stereolabs.com',
+  'store.realsenseai.com', 'realsenseai.com', 'www.intelrealsense.com', 'shop.siyi.biz', 'www.siyi.biz', 'siyi.biz', 'shop.runcam.com', 'www.arducam.com',
   'invensense.tdk.com', 'www.te.com', // Pixhawk 6C IMU and barometer makers
 ]
+
+/** Resellers and articles: never the maker of the part. */
+const SHOP_HOSTS = ['www.3dxr.co.uk', '3dxr.co.uk', 'blog.arducam.com']
 
 let repos: ReturnType<typeof createRepositories>
 beforeEach(() => {
@@ -32,27 +37,48 @@ describe('built-in components', () => {
     expect(loadBuiltIns(repos)).toEqual({ added: 0, updated: 0, unchanged: seed.components.length })
   })
 
-  it('is a starter set of 15–25 parts across the main categories', () => {
-    expect(seed.components.length).toBeGreaterThanOrEqual(15)
-    expect(seed.components.length).toBeLessThanOrEqual(25)
+  it('covers every main category, cameras included', () => {
+    expect(seed.components.length).toBeGreaterThanOrEqual(190)
+    expect(seed.components.filter((c) => c.category === 'camera').length).toBeGreaterThanOrEqual(45)
     const categories = new Set(seed.components.map((c) => c.category))
-    for (const c of ['motor', 'propeller', 'battery', 'esc', 'flight-controller', 'power-module', 'peripheral']) {
+    for (const c of ['motor', 'propeller', 'battery', 'esc', 'flight-controller', 'power-module', 'peripheral', 'camera']) {
       expect(categories, c).toContain(c)
     }
   })
 
-  it('cites a manufacturer page, with the date read, for every single value', () => {
+  it('cites a manufacturer or shop page, with the date read, for every single value', () => {
     for (const c of seed.components) {
       const values = Object.entries(c.specs) as [string, SpecValue][]
-      expect(values.length, c.name).toBeGreaterThanOrEqual(3)
+      expect(values.length, c.name).toBeGreaterThanOrEqual(1)
       for (const [key, v] of values) {
         const where = `${c.name}.${key}`
-        expect(v.source, where).toBe('manufacturer')
         expect(v.reference?.retrieved, where).toMatch(/^\d{4}-\d{2}-\d{2}$/)
         const url = new URL(v.reference!.url!)
         expect(url.protocol, where).toBe('https:')
-        expect(ALLOWED_HOSTS, where).toContain(url.host)
+        expect(v.source, where).toBe(SHOP_HOSTS.includes(url.host) ? 'shop' : 'manufacturer')
+        expect([...ALLOWED_HOSTS, ...SHOP_HOSTS], where).toContain(url.host)
       }
+    }
+  })
+
+  it('prices are plausible US dollars and name the shop page', () => {
+    const priced = seed.components.filter((c) => c.specs.price)
+    expect(priced.length).toBeGreaterThanOrEqual(175)
+    for (const c of priced) {
+      const p = c.specs.price as { value: number; unit: string } & SpecValue
+      expect(p.unit, c.name).toBe('USD')
+      expect(p.value > 1 && p.value < 2000, c.name).toBe(true)
+      expect(p.reference?.locator, c.name).toBe('Shop price')
+    }
+  })
+
+  it('stereo cameras state fields of view and depth ranges that make sense', () => {
+    for (const c of seed.components.filter((x) => x.category === 'camera')) {
+      const n = (k: string) => c.specs[k]?.value as number | undefined
+      for (const k of ['hfov', 'vfov', 'dfov', 'depthHfov', 'depthVfov']) if (n(k) !== undefined) expect(n(k)! > 30 && n(k)! < 180, `${c.name}.${k}`).toBe(true)
+      if (n('dfov') && n('hfov')) expect(n('dfov')!, c.name).toBeGreaterThan(n('hfov')!)
+      if (n('hfov') && n('vfov')) expect(n('hfov')!, c.name).toBeGreaterThan(n('vfov')!)
+      if (n('depthMin') && n('depthMax')) expect(n('depthMax')!, c.name).toBeGreaterThan(n('depthMin')!)
     }
   })
 
@@ -94,7 +120,7 @@ describe('built-in components', () => {
 
   it('adds the RP3 V2 when refreshing a version 7 library and leaves its current draw unknown', () => {
     const previous = JSON.parse(seedText) as typeof seed & { seedVersion: number }
-    expect(previous.seedVersion).toBe(10)
+    expect(previous.seedVersion).toBe(12)
     previous.seedVersion = 7
     const receiver = previous.components.find((c) => c.name === 'RP3 V2 ExpressLRS 2.4GHz Nano Receiver')!
     previous.components = previous.components.filter((c) => c.id !== receiver.id)

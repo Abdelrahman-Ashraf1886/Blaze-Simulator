@@ -242,3 +242,93 @@ fn t01_4_render_sampling_does_not_change_sensor_replay() {
     assert_eq!(reference, run(60, 101));
     assert_ne!(reference, run(60, 102));
 }
+
+fn cross([a, b, c]: [f64; 3], [d, e, f]: [f64; 3]) -> [f64; 3] {
+    [b * f - c * e, c * d - a * f, a * e - b * d]
+}
+
+fn multiply(a: [f64; 4], b: [f64; 4]) -> [f64; 4] {
+    let [ax, ay, az, aw] = a;
+    let [bx, by, bz, bw] = b;
+    [
+        aw * bx + ax * bw + ay * bz - az * by,
+        aw * by - ax * bz + ay * bw + az * bx,
+        aw * bz + ax * by - ay * bx + az * bw,
+        aw * bw - ax * bx - ay * by - az * bz,
+    ]
+}
+
+/// Angle of the rotation between two unit quaternions, degrees. q and -q agree.
+fn angle_deg(a: Rotation, b: Rotation) -> f64 {
+    let [x, y, z, w] = a.xyzw();
+    let [dx, dy, dz, dw] = multiply([-x, -y, -z, w], b.xyzw());
+    (2.0 * dx.hypot(dy).hypot(dz).atan2(dw.abs())).to_degrees()
+}
+
+// T01.1 limits stated in the plan: 1 mm and 0.05 degrees, at the origin and
+// 10 m along each axis, for +-90 degrees about each axis and a compound turn.
+#[test]
+fn t01_1_every_boundary_round_trips_within_1_mm_and_0_05_deg() {
+    const MM: f64 = 0.001;
+    let miss = |a: [f64; 3], b: [f64; 3]| (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>().sqrt();
+    let points = [[0.; 3], [10., 0., 0.], [0., 10., 0.], [0., 0., 10.], [-10., 10., -10.]];
+    let quarter = |axis: usize, sign: f64| {
+        let mut q = [0., 0., 0., H];
+        q[axis] = sign * H;
+        q
+    };
+    let mut turns = vec![[0., 0., 0., 1.]];
+    for axis in 0..3 {
+        turns.push(quarter(axis, 1.));
+        turns.push(quarter(axis, -1.));
+    }
+    turns.push(multiply(quarter(2, 1.), multiply(quarter(1, -1.), quarter(0, 1.))));
+    turns.push(multiply(quarter(0, -1.), [0.24, -0.42, 0.3, 0.71]));
+    for xyzw in turns {
+        let q = FluToEnu(Rotation::from_xyzw(xyzw).unwrap());
+        for back in [q.nwu().enu(), q.ned().enu(), q.unreal().enu(), q.nwu().ned().enu()] {
+            assert!(angle_deg(q.0, back.0) < 0.05);
+        }
+        for point in points {
+            for back in [
+                EnuM(point).nwu().enu().0,
+                EnuM(point).ned().enu().0,
+                EnuM(point).unreal().enu().0,
+            ] {
+                assert!(miss(back, point) < MM);
+            }
+            // Camera optical: a point given in the optical frame of a camera
+            // aligned with the body goes to the world and back.
+            let optical = camera_flu_to_optical(point);
+            let world = rotate(q.0, optical_to_camera_flu(optical));
+            let [x, y, z, w] = q.0.xyzw();
+            let local = rotate(Rotation::from_xyzw([-x, -y, -z, w]).unwrap(), world);
+            assert!(miss(camera_flu_to_optical(local), optical) < MM);
+            assert!(miss(optical_to_camera_flu(optical), point) < MM);
+        }
+    }
+    // The optical frame is right, down, forward: z out of the lens, x cross y = z.
+    near(optical_to_camera_flu([0., 0., 1.]), [1., 0., 0.]);
+    near(optical_to_camera_flu(cross([1., 0., 0.], [0., 1., 0.])), [1., 0., 0.]);
+}
+
+// Angular velocity and torque are cross products. Under a mirrored basis they
+// must equal the cross product of the mirrored polar vectors.
+#[test]
+fn t01_1_axial_vectors_keep_their_meaning_under_every_basis_change() {
+    let mirror = |p: [f64; 3]| {
+        let [x, y, z] = EnuM(p).unreal().0;
+        [x / 100., y / 100., z / 100.]
+    };
+    for (r, f) in [([0.3, 0., 0.], [0., 2., 0.]), ([0., 0.2, 0.], [0., 0., 3.]), ([1., -2., 3.], [-4., 5., 6.])] {
+        near(axial_to_unreal_si(cross(r, f)), cross(mirror(r), mirror(f)));
+        // Proper changes of basis treat axial and polar vectors alike.
+        near(flu_to_frd(cross(r, f)), cross(flu_to_frd(r), flu_to_frd(f)));
+        near(camera_flu_to_optical(cross(r, f)), cross(camera_flu_to_optical(r), camera_flu_to_optical(f)));
+        near(EnuM(cross(r, f)).ned().0, cross(EnuM(r).ned().0, EnuM(f).ned().0));
+        near(EnuM(cross(r, f)).nwu().0, cross(EnuM(r).nwu().0, EnuM(f).nwu().0));
+    }
+    // Positive yaw (counter-clockwise from above) is positive in ENU and must
+    // turn the nose from +X toward Unreal -Y, a negative rotation there.
+    near(axial_to_unreal_si([0., 0., 1.]), [0., 0., -1.]);
+}

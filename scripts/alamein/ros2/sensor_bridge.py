@@ -3,6 +3,7 @@ import argparse
 import array
 import json
 import math
+from pathlib import Path
 import struct
 import sys
 import time
@@ -10,6 +11,34 @@ import time
 
 def xyz(values, scale=1.0):
     return dict(zip("xyz", (float(v) * scale for v in values), strict=True))
+
+
+class SensorCursor:
+    """One P05 stream per bridge process. Sample IDs can reorder across devices."""
+
+    def __init__(self):
+        self.latest = {}
+
+    def accept(self, row):
+        event = row["event"]
+        channel = event["sensor"]
+        if channel not in ("imu", "mag", "baro", "range", "gnss", "camera"):
+            raise ValueError(f"Unexpected sensor {channel}")
+        sample, delivery, receipt = event["sample_ms"], event["delivery_ms"], row["receipt_ms"]
+        if (any(type(x) is not int for x in (sample, delivery, receipt))
+                or not 0 < sample <= delivery <= receipt < (1 << 31) * 1000):
+            raise ValueError("Invalid acquisition, delivery or receipt timestamp")
+        if sample <= self.latest.get(channel, 0):
+            return False
+        self.latest[channel] = sample
+        return True
+
+
+def simulation_time_us(row):
+    # Headers retain acquisition time. A delayed fix cannot turn back /clock.
+    if "lidar" in row:
+        return row["lidar"]["start_us"] + row["lidar"]["period_us"]
+    return row["receipt_ms"] * 1000
 
 
 def messages(row, geoid_m=None):
@@ -41,6 +70,12 @@ def messages(row, geoid_m=None):
                               latitude=math.nan, longitude=math.nan, altitude=math.nan)
             return
         lat, lon, amsl = row["lla_deg_deg_amsl_m"]
+        # The sidecar adds this only when the model's home declares a geoid.
+        declared = row.get("geoid_undulation_m")
+        if declared is not None:
+            if geoid_m is not None and geoid_m != declared:
+                raise ValueError(f"--geoid-m {geoid_m} disagrees with the model's {declared}")
+            geoid_m = declared
         east, north, up = fix["variance_m2"]
         yield "fix", dict(header=header("gnss_link"), status=dict(status=0, service=1),
                           latitude=float(lat), longitude=float(lon),
@@ -48,6 +83,9 @@ def messages(row, geoid_m=None):
                           position_covariance=[east, 0., 0., 0., north, 0., 0., 0., up],
                           position_covariance_type=2)
         yield "velocity", dict(header=header("map"), vector=xyz(fix["velocity_enu_mps"]))
+    elif kind == "camera":
+        # The trigger only. An image published for it must carry this same stamp.
+        yield "camera_trigger", header("camera_link")
     else:
         raise ValueError(f"Unexpected sensor {kind}")
 
@@ -127,70 +165,101 @@ def lidar_messages(row):
     )
 
 
+# Topic frames and the P05 profile holding each mount. IMU and magnetometer readings are
+# already rotated to body FLU axes, so only the range beam (+x forward) keeps its rotation.
+_MOUNTS = dict(imu_link="imu", mag_link="magnetometer", baro_link="barometer", range_link="range", gnss_link="gnss")
+_PROFILES = Path(__file__).resolve().parents[3] / "simulation-engine/engine-core/profiles/p05"
+
+
+def mount_transforms():
+    """(child frame, translation in metres, xyzw rotation) from base_link, static."""
+    for frame, name in _MOUNTS.items():
+        mount = json.loads((_PROFILES / f"{name}.json").read_text(encoding="utf-8"))["mount"]
+        rotation = mount["sensor_to_flu_xyzw"] if frame == "range_link" else [0., 0., 0., 1.]
+        yield frame, mount["position_m"], rotation
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--geoid-m", type=float, help="Ellipsoid height minus AMSL at the origin")
+    parser.add_argument("--geoid-m", type=float, help="Ellipsoid height minus AMSL at the origin, if the model's home has none")
     parser.add_argument("--receipt-log", type=argparse.FileType("x"), help="Write a new subscriber timing file")
     parser.add_argument("--clock", action="store_true", help="Publish simulation time on /clock")
-    parser.add_argument("--tf", action="store_true", help="Publish static base_link to lidar_link transform")
+    parser.add_argument("--tf", action="store_true", help="Publish static transforms from base_link to every sensor frame")
+    parser.add_argument("--wait-for", type=int, default=0, metavar="N",
+                        help="Print 'ready' and read input once N subscribers are matched on every topic. "
+                             "Best-effort topics drop everything sent before that")
+    parser.add_argument("--reliable", action="store_true",
+                        help="Offer reliable, transient-local delivery with a 1000 message queue, for recording. "
+                             "The default best-effort sensor QoS loses data when a reader stalls")
     args = parser.parse_args()
+    if args.geoid_m is not None and not math.isfinite(args.geoid_m):
+        parser.error("--geoid-m must be finite")
     import rclpy
-    from rclpy.qos import qos_profile_sensor_data
+    from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
     from sensor_msgs.msg import Imu, MagneticField, FluidPressure, NavSatFix, Range, PointCloud2
     from geometry_msgs.msg import TransformStamped, Vector3Stamped
+    from std_msgs.msg import Header
     from rosidl_runtime_py.set_message import set_message_fields
 
     types = dict(imu=Imu, mag=MagneticField, pressure=FluidPressure, range=Range,
-                 fix=NavSatFix, velocity=Vector3Stamped, points=PointCloud2)
+                 fix=NavSatFix, velocity=Vector3Stamped, points=PointCloud2, camera_trigger=Header)
     rclpy.init(args=[])
     node = rclpy.create_node("blaze_sensor_bridge")
     try:
-        pubs = {key: node.create_publisher(cls, f"blaze/{key}", qos_profile_sensor_data)
+        # Transient local also hands the last 1000 messages to a reader that matches late.
+        kept = QoSProfile(depth=1000, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        qos = kept if args.reliable else qos_profile_sensor_data
+        pubs = {key: node.create_publisher(cls, f"blaze/{key}", qos)
                 for key, cls in types.items()}
         clock_pub = None
         last_clock_us = None
         if args.clock:
             from rosgraph_msgs.msg import Clock
-            clock_pub = node.create_publisher(Clock, "/clock", 10)
+            clock_pub = node.create_publisher(Clock, "/clock", kept if args.reliable else 10)
         tf_broadcaster = None
         tf_sent = False
         if args.tf:
             from tf2_ros import StaticTransformBroadcaster
             tf_broadcaster = StaticTransformBroadcaster(node)
+
+            def transform(child, position, rotation):
+                msg = TransformStamped()
+                msg.header.frame_id, msg.child_frame_id = "base_link", child
+                fields = dict(translation=xyz(position), rotation=dict(zip("xyzw", map(float, rotation), strict=True)))
+                set_message_fields(msg.transform, fields)
+                return msg
+
+            mounts = list(mount_transforms())
+            tf_broadcaster.sendTransform([transform(*m) for m in mounts])
+        if args.wait_for:
+            deadline = time.monotonic() + 30.
+            while min(p.get_subscription_count() for p in [*pubs.values(), *filter(None, [clock_pub])]) < args.wait_for:
+                if time.monotonic() > deadline:
+                    raise SystemExit("Subscribers did not appear within 30 s")
+                rclpy.spin_once(node, timeout_sec=.05)
+            print("ready", flush=True)
+        cursor = SensorCursor()
         for line in sys.stdin:
             receipt = time.monotonic_ns()
             row = json.loads(line)
             is_lidar = "lidar" in row
+            if not is_lidar and not cursor.accept(row):
+                continue
             if args.receipt_log and not is_lidar:
                 print(json.dumps(dict(id=row["event"]["id"], bridge_monotonic_ns=receipt)),
                       file=args.receipt_log)
             items = list(lidar_messages(row) if is_lidar else messages(row, args.geoid_m))
             if tf_broadcaster is not None and is_lidar and not tf_sent:
+                # A static broadcaster latches one message, so resend the whole set.
                 d = row["lidar"]
-                mount = d["mount"]
-                tx, ty, tz = mount["position_m"]
-                qx, qy, qz, qw = mount["sensor_to_flu_xyzw"]
-                sec, us = divmod(d["start_us"], 1_000_000)
-                tf_msg = TransformStamped()
-                tf_msg.header.stamp.sec = sec
-                tf_msg.header.stamp.nanosec = us * 1000
-                tf_msg.header.frame_id = "base_link"
-                tf_msg.child_frame_id = d["frame"]
-                tf_msg.transform.translation.x = float(tx)
-                tf_msg.transform.translation.y = float(ty)
-                tf_msg.transform.translation.z = float(tz)
-                tf_msg.transform.rotation.x = float(qx)
-                tf_msg.transform.rotation.y = float(qy)
-                tf_msg.transform.rotation.z = float(qz)
-                tf_msg.transform.rotation.w = float(qw)
-                tf_broadcaster.sendTransform(tf_msg)
+                mounts.append((d["frame"], d["mount"]["position_m"], d["mount"]["sensor_to_flu_xyzw"]))
+                tf_broadcaster.sendTransform([transform(*m) for m in mounts])
                 tf_sent = True
             if clock_pub is not None:
-                sample_us = (row["lidar"]["start_us"] + row["lidar"]["period_us"]
-                             if is_lidar else row["event"]["sample_ms"] * 1000)
-                if last_clock_us is None or sample_us > last_clock_us:
-                    last_clock_us = sample_us
-                    sec, us = divmod(sample_us, 1_000_000)
+                now_us = simulation_time_us(row)
+                if last_clock_us is None or now_us > last_clock_us:
+                    last_clock_us = now_us
+                    sec, us = divmod(now_us, 1_000_000)
                     clock_msg = Clock()
                     clock_msg.clock.sec = sec
                     clock_msg.clock.nanosec = us * 1000

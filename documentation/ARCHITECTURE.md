@@ -27,6 +27,7 @@
 | Renderer | `src/` | Presentation, interaction, view state | Touch disk, DB or the engine directly; run expensive computation |
 | Preload | `electron/preload/` | Exposes the typed `window.api` (`DesktopApi`) | Import runtime libraries (keeps sandbox bundle tiny) |
 | IPC contract | `electron/ipc/contract.ts` | Channel names, request schemas, result envelope, shared types | — |
+| Assistant | `src/assistant/` | Build report, part suggestions, topic guard, read-only tools; shared by the chat and `electron/mcp/` | Change a project |
 | Main | `electron/main/` | Window/security, SQLite, engine lifecycle | Do simulation math |
 | Engine host | `simulation-engine/engine-host` | Wire protocol, process loop, (later) real-time scheduler | Contain physics |
 | Engine core | `simulation-engine/engine-core` | All physical models | Perform IO |

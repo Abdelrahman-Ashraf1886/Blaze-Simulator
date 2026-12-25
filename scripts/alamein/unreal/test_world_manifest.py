@@ -45,12 +45,12 @@ class WorldManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             manifest = Path(temp) / "manifest.json"
             model = Path(temp) / "flight.json"
-            doc = wm.manifest(wm.load(wm.SOURCE))
+            _, doc = wm.registered()
             manifest.write_text(wm.canonical(doc))
 
             def check():
                 model.write_text(json.dumps({"twinWorldId": "alamein", "flightStart": {"environment": environment}}))
-                return subprocess.run([sys.executable, "-B", wm.__file__, "check", manifest, "--flight-model", model],
+                return subprocess.run([sys.executable, "-B", wm.__file__, "check", manifest, "--registered", "--flight-model", model],
                                       text=True, capture_output=True, timeout=15)
 
             success = check()
@@ -210,7 +210,8 @@ class WorldManifestTests(unittest.TestCase):
 
     def test_cli_ids_writes_committed_entity_ids_in_source_order(self):
         rows = wm.load(wm.SOURCE)
-        expected = [wm.manifest(rows)["legacy_to_entity"][row["id"]] for row in rows]
+        lookup = wm.manifest(rows)["legacy_to_entity"]
+        expected = [lookup[row["id"]] for row in rows]
         committed = ROOT / "src/domain/alamein-entity-ids.json"
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "ids.json"

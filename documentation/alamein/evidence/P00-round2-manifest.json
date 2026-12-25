@@ -1,0 +1,92 @@
+{
+  "components": {
+    "arducopter": {
+      "detected": null,
+      "pinned": "4.7.3 (d9c5097c)",
+      "pinned_in": "documentation/alamein/gps-cold-start.md",
+      "status": "pinned-elsewhere"
+    },
+    "betaflight": {
+      "detected": null,
+      "pinned": "2025.12.2",
+      "pinned_in": "documentation/alamein/firmware-support.md",
+      "status": "pinned-elsewhere"
+    },
+    "blender": {
+      "detected": null,
+      "pinned": "4.3.2",
+      "pinned_in": "documentation/alamein/lighting-pass.md",
+      "status": "pinned-elsewhere"
+    },
+    "cargo": {
+      "detected": "cargo 1.97.0 (c980f4866 2026-06-30)",
+      "status": "present"
+    },
+    "esp_idf": {
+      "detected": null,
+      "pinned": "5.4.2",
+      "pinned_in": "documentation/alamein/firmware-support.md",
+      "status": "pinned-elsewhere"
+    },
+    "gpu": {
+      "detected": null,
+      "status": "absent"
+    },
+    "inav": {
+      "detected": null,
+      "pinned": "9.0.1",
+      "pinned_in": "documentation/alamein/firmware-support.md",
+      "status": "pinned-elsewhere"
+    },
+    "node": {
+      "detected": "v22.24.0",
+      "status": "present"
+    },
+    "os": {
+      "detected": "Linux 6.18.44-fc-v5705 x86_64",
+      "status": "present"
+    },
+    "px4": {
+      "detected": null,
+      "pinned": "v1.16.0",
+      "pinned_in": "documentation/alamein/px4-square.md",
+      "status": "pinned-elsewhere"
+    },
+    "python": {
+      "detected": "3.13.18",
+      "status": "present"
+    },
+    "rapier": {
+      "detected": "rapier3d-f64=0.36.1",
+      "status": "present"
+    },
+    "ros2": {
+      "detected": null,
+      "status": "absent"
+    },
+    "rustc": {
+      "detected": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+      "status": "present"
+    },
+    "unreal": {
+      "detected": null,
+      "pinned": "5.6",
+      "pinned_in": "unreal-renderer/BlazeUnreal.uproject",
+      "status": "pinned-elsewhere"
+    }
+  },
+  "engine_executed": false,
+  "git": {
+    "branch": "agent/frames",
+    "dirty": false,
+    "revision": "8c3e00e9e774dff52e087b3e696ef73f2aafd25b"
+  },
+  "lockfiles_sha256": {
+    "package-lock.json": "3b1dd3c40ec1f0d1d5149fc9ec79ad2bfd3589b817e0bf7a67159b0002e16160",
+    "simulation-engine/Cargo.lock": "36cb64c711fa5d62a3ad78cb96f5890b638320780d69954543d70a2cfcce4611"
+  },
+  "operation": "manifest",
+  "schema": "blaze.alamein.baseline/1",
+  "status": "recorded",
+  "tool_sha256": "7eaab579f7a141b1bd4fe8cebdfd7dda9a0f6244f0ef67c228d0b0dda3737003"
+}

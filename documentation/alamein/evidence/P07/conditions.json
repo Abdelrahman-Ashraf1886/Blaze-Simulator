@@ -1,0 +1,335 @@
+{
+  "firmwareSha256": "1fce6eb1dfcba1bc6065d9c3c2b9c48470fb36efd039ec8c457944194d70c0a7",
+  "pinnedBinary": false,
+  "engineSha256": "b9f6c63bb43ddf7d8a99d41905ebdf0053829a903f8d4a1e07c2566780fdcffe",
+  "corrections": {
+    "clock": {
+      "INS_TCAL1_ENABLE": 1,
+      "INS_TCAL1_TMIN": 25,
+      "INS_TCAL1_TMAX": 35.5,
+      "INS_GYR1_CALTEMP": 25,
+      "INS_TCAL1_GYR1_X": 433.706666,
+      "INS_TCAL1_GYR1_Y": 431.693546,
+      "INS_TCAL1_GYR1_Z": 430.662055,
+      "INS_TCAL1_GYR2_X": 18.774595,
+      "INS_TCAL1_GYR2_Y": 17.962231,
+      "INS_TCAL1_GYR2_Z": 17.882614,
+      "INS_TCAL1_GYR3_X": 0.572616,
+      "INS_TCAL1_GYR3_Y": 0.507131,
+      "INS_TCAL1_GYR3_Z": 0.511513,
+      "EK3_MAG_CAL": 2
+    },
+    "heat": {
+      "INS_TCAL1_ENABLE": 1,
+      "INS_TCAL1_TMIN": 25,
+      "INS_TCAL1_TMAX": 35.5,
+      "INS_GYR1_CALTEMP": 25,
+      "INS_TCAL1_GYR1_X": 436.362555,
+      "INS_TCAL1_GYR1_Y": 432.336384,
+      "INS_TCAL1_GYR1_Z": 430.2736,
+      "INS_TCAL1_GYR2_X": 19.637981,
+      "INS_TCAL1_GYR2_Y": 18.01308,
+      "INS_TCAL1_GYR2_Z": 17.853915,
+      "INS_TCAL1_GYR3_X": 0.637176,
+      "INS_TCAL1_GYR3_Y": 0.506182,
+      "INS_TCAL1_GYR3_Z": 0.514953,
+      "EK3_MAG_CAL": 2
+    }
+  },
+  "landings": {
+    "cold-calm": {
+      "corrected": {
+        "touchdownOffsetM": 0.1633,
+        "northEastM": [
+          -0.0038,
+          -0.1633
+        ],
+        "offsetAtLandM": 0.0236,
+        "landToContactS": 10.66,
+        "windCarryM": 0.0,
+        "limitM": 0.5,
+        "startC": 25.0,
+        "endC": 31.09,
+        "dataFlashSha256": "9b6a2a53443a5d69df1b4054cc8df6c6b526d78a82299df82ffde2f03379c89f",
+        "traceSha256": "22f3f960048ce6b04b5e2bb9fa8d48e125428bf089d817e6a51e3f72b99f7095"
+      },
+      "uncorrected": {
+        "touchdownOffsetM": 10.0956,
+        "northEastM": [
+          7.4613,
+          6.8008
+        ],
+        "offsetAtLandM": 1.0971,
+        "landToContactS": 10.626,
+        "windCarryM": 0.0,
+        "limitM": 0.5,
+        "startC": 25.0,
+        "endC": 31.09,
+        "dataFlashSha256": "3791b4343f568ab0fd4a8ab6b554e0d9d41a075049c474d4012a82f3e2c7058b",
+        "traceSha256": "943cc8c12fe8add411b5599ca9c13fbb6e3c819754bd57f851cea23f5f25763f"
+      },
+      "goalMet": true,
+      "passed": true
+    },
+    "cold-wind3": {
+      "corrected": {
+        "touchdownOffsetM": 2.8501,
+        "northEastM": [
+          -0.0364,
+          -2.8498
+        ],
+        "offsetAtLandM": 0.0235,
+        "landToContactS": 10.66,
+        "windCarryM": 3.1321,
+        "limitM": 3.6321,
+        "startC": 25.0,
+        "endC": 31.09,
+        "dataFlashSha256": "319172c4fd4d374686417ebe84e2c459ebb6a64698f8c972ca9918409ae2036f",
+        "traceSha256": "5ea33f283477db5a5d1d51cb526df04fc7901d06289bbe59cc49220ee9788064"
+      },
+      "uncorrected": {
+        "touchdownOffsetM": 8.1565,
+        "northEastM": [
+          7.4286,
+          3.3682
+        ],
+        "offsetAtLandM": 1.0922,
+        "landToContactS": 10.65,
+        "windCarryM": 3.1262,
+        "limitM": 3.6262,
+        "startC": 25.0,
+        "endC": 31.09,
+        "dataFlashSha256": "563e8fac2fc681d0b92df7e82ca27056deb962ef499c28aff392decb0a470633",
+        "traceSha256": "40817da985f6fd5dd9824281bb3f8918ad69fdfc6bd391fd14d904d1267d55b0"
+      },
+      "goalMet": true,
+      "passed": true
+    },
+    "cold-wind6": {
+      "corrected": {
+        "touchdownOffsetM": 9.7293,
+        "northEastM": [
+          -0.1511,
+          -9.7282
+        ],
+        "offsetAtLandM": 0.0247,
+        "landToContactS": 10.658,
+        "windCarryM": 12.5236,
+        "limitM": 13.0236,
+        "startC": 25.0,
+        "endC": 31.09,
+        "dataFlashSha256": "9e77866a7be8f97dc61e9cede0d4ff0fcba975ec8462198f8e1f4bfdb66a6916",
+        "traceSha256": "4c859195110f607a612067a4b43e97089952887b254416e9e0edef595c0aac16"
+      },
+      "uncorrected": {
+        "touchdownOffsetM": 7.9548,
+        "northEastM": [
+          6.7725,
+          -4.1727
+        ],
+        "offsetAtLandM": 1.0365,
+        "landToContactS": 10.676,
+        "windCarryM": 12.566,
+        "limitM": 13.066,
+        "startC": 25.0,
+        "endC": 31.09,
+        "dataFlashSha256": "24389eed665f3dee924d1cb374e1b32f7bd0580f75af211c604dd4388ade19c6",
+        "traceSha256": "4af164aa98dcef4c35c47437f5fe66845281bbb97dce618c20c85d0492db0a32"
+      },
+      "goalMet": true,
+      "passed": true
+    },
+    "hot-clock": {
+      "corrected": {
+        "touchdownOffsetM": 0.2222,
+        "northEastM": [
+          -0.1158,
+          -0.1897
+        ],
+        "offsetAtLandM": 0.0279,
+        "landToContactS": 10.66,
+        "windCarryM": 0.0,
+        "limitM": 0.5,
+        "startC": 31.0,
+        "endC": 35.26,
+        "dataFlashSha256": "20e7629335a0d798901ad25fb50572e4c2f895f5430ebf02f9a7352302040a77",
+        "traceSha256": "58ee2b15814b709321628883d17382d523defc30c6a2c093185817174e295ea0"
+      },
+      "uncorrected": {
+        "touchdownOffsetM": 10.0914,
+        "northEastM": [
+          7.4421,
+          6.8155
+        ],
+        "offsetAtLandM": 1.0979,
+        "landToContactS": 10.624,
+        "windCarryM": 0.0,
+        "limitM": 0.5,
+        "startC": 31.0,
+        "endC": 35.27,
+        "dataFlashSha256": "8df40774c1d2277b2f481907d97809e52c3ebb875907e41d46893baf6826e068",
+        "traceSha256": "b0a39e8038f55ee648c85e6487931b4e4c0503431e285ceabd9fafc4f3b08948"
+      },
+      "goalMet": true,
+      "passed": true
+    },
+    "heat-cold": {
+      "corrected": {
+        "touchdownOffsetM": 0.1208,
+        "northEastM": [
+          -0.025,
+          -0.1181
+        ],
+        "offsetAtLandM": 0.0189,
+        "landToContactS": 10.652,
+        "windCarryM": 0.0,
+        "limitM": 0.5,
+        "startC": 25.0,
+        "endC": 31.09,
+        "dataFlashSha256": "f6edb47c5a49a972a94ebfa064ecddb63a5513317e163ed0f814f45689521db0",
+        "traceSha256": "bb82b9834cae679a8b0f0565cebe4ea44403f6d6d9834e400d3ade02aa9643a4"
+      },
+      "uncorrected": {
+        "touchdownOffsetM": 10.1093,
+        "northEastM": [
+          7.468,
+          6.8137
+        ],
+        "offsetAtLandM": 1.0978,
+        "landToContactS": 10.626,
+        "windCarryM": 0.0,
+        "limitM": 0.5,
+        "startC": 25.0,
+        "endC": 31.09,
+        "dataFlashSha256": "ef331d0e9833d9013b0ae01c217a173b3a1af935373db410824b28bc857db58a",
+        "traceSha256": "1c9aa22dab8201d117e084aecc7f7c508cf39724b8e54dd7d5f902b2d6e3f6ee"
+      },
+      "goalMet": true,
+      "passed": true
+    },
+    "heat-hot": {
+      "corrected": {
+        "touchdownOffsetM": 0.2407,
+        "northEastM": [
+          -0.0424,
+          -0.237
+        ],
+        "offsetAtLandM": 0.0268,
+        "landToContactS": 10.66,
+        "windCarryM": 0.0,
+        "limitM": 0.5,
+        "startC": 31.0,
+        "endC": 35.26,
+        "dataFlashSha256": "f80907a623a8a1170553857e5f35f1b421974b3c457fd1ed302b42de201a151e",
+        "traceSha256": "ccac6a987fa9b95121fff79b07928cb6f0adbb7591e0f5aacc30426bfdacb4a3"
+      },
+      "uncorrected": {
+        "touchdownOffsetM": 10.1624,
+        "northEastM": [
+          7.468,
+          6.8923
+        ],
+        "offsetAtLandM": 1.1071,
+        "landToContactS": 10.624,
+        "windCarryM": 0.0,
+        "limitM": 0.5,
+        "startC": 31.0,
+        "endC": 35.26,
+        "dataFlashSha256": "e975249e4e34b4dcba3a063571d6faad1524003220a9e6574ad1e64b4a1b7eff",
+        "traceSha256": "726e4002d1d9cff0bd55524ef20a40edf97458da0cc48bf34ab70948c933f451"
+      },
+      "goalMet": true,
+      "passed": true
+    },
+    "heat-hot-wind3": {
+      "corrected": {
+        "touchdownOffsetM": 2.8918,
+        "northEastM": [
+          -0.1014,
+          -2.89
+        ],
+        "offsetAtLandM": 0.0373,
+        "landToContactS": 10.66,
+        "windCarryM": 3.1321,
+        "limitM": 3.6321,
+        "startC": 31.0,
+        "endC": 35.26,
+        "dataFlashSha256": "f06c0aab48001f97fbd2f929b35029b124cdfc6bc5388b6b94bae3970d5fdfa0",
+        "traceSha256": "e7e19868d1e64b0dcfdf0ee6ece43d9e5eae3324f1e74ab52f61b2787d4adf7a"
+      },
+      "uncorrected": {
+        "touchdownOffsetM": 8.2042,
+        "northEastM": [
+          7.4509,
+          3.4342
+        ],
+        "offsetAtLandM": 1.0962,
+        "landToContactS": 10.648,
+        "windCarryM": 3.125,
+        "limitM": 3.625,
+        "startC": 31.0,
+        "endC": 35.26,
+        "dataFlashSha256": "193eb3bb23fb8d583a54b29d9ba1a05be261da9719c9fbfce6e77f9c872a884e",
+        "traceSha256": "0198903ef8c12b0d07c739992b9319121a6480f6ea96d0002faded90dcb2b741"
+      },
+      "goalMet": true,
+      "passed": true
+    },
+    "heat-fast": {
+      "corrected": {
+        "touchdownOffsetM": 0.2247,
+        "northEastM": [
+          -0.0082,
+          -0.2246
+        ],
+        "offsetAtLandM": 0.024,
+        "landToContactS": 10.66,
+        "windCarryM": 0.0,
+        "limitM": 0.5,
+        "startC": 25.0,
+        "endC": 35.33,
+        "dataFlashSha256": "cb925ff327f2a97036e43f921c9dbcb5e4d65e4880deac28d1acd9c2e4319be7",
+        "traceSha256": "5deb692348155d07ab058696e599a9b4b1a27492757859c288000efab9b9103f"
+      },
+      "uncorrected": {
+        "touchdownOffsetM": 20.0836,
+        "northEastM": [
+          14.3667,
+          14.0338
+        ],
+        "offsetAtLandM": 2.2239,
+        "landToContactS": 10.566,
+        "windCarryM": 0.0,
+        "limitM": 0.5,
+        "startC": 25.0,
+        "endC": 35.33,
+        "dataFlashSha256": "51516af89f997e59e7ed37a0885249b72b607f956c0c02747186c859db4eb935",
+        "traceSha256": "35b1451be5bf01f3ca35d7309b4bccb6ecb93727e11e95fca329540572277f0c"
+      },
+      "goalMet": true,
+      "passed": true
+    }
+  },
+  "squares": {
+    "cold-wind3": {
+      "holdRmseM": [
+        0.0854,
+        0.14427,
+        0.09961,
+        0.10339,
+        0.13085
+      ],
+      "passed": true
+    },
+    "cold-wind6": {
+      "holdRmseM": [
+        0.08412,
+        0.1445,
+        0.10052,
+        0.10311,
+        0.13129
+      ],
+      "passed": true
+    }
+  }
+}

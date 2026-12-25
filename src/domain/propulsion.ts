@@ -988,6 +988,11 @@ export function readyToFly(input: ReadyInput): ReadyItem[] {
  */
 export interface PropulsionDefinition {
   version: 1
+  boardResistanceOhm?: number
+  /** Combined positive and return transfer resistances in motor order. */
+  boardPortsOhm?: number[][]
+  /** Opt-in copper heating of the board feed, one temperature for the whole board. */
+  boardThermal?: { solvedTempC: number; ambientC: number; thermalResistanceKPerW: number; heatCapacityJPerK: number }
   motors: {
     partId: string
     /** K_v, rad/(s·V); the engine derives K_t = 1/K_v. */

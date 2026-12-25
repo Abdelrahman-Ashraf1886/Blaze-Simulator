@@ -348,6 +348,7 @@ struct FInbound
     std::string Code;
     std::string Reason;
     std::int64_t Step = 0;
+    double TimeS = 0;
     std::array<double, 3> PositionM{};
     std::array<double, 4> Quaternion{0, 0, 0, 1};
 };

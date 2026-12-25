@@ -1,0 +1,73 @@
+{
+  "profile": "alamein-v2",
+  "buildings": [
+    {"id": "LOG", "parts": [
+      {"floor": "alm-LOG-350", "centerM": [376.908897, 142.364758], "halfExtentsM": [13.5, 20.0], "yawRad": 1.029744259, "roofM": 23.35, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-LOG-351", "centerM": [378.097128, 122.984663], "halfExtentsM": [4.8, 9.0], "yawRad": 1.029744259, "roofM": 23.35, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-LOG-352", "centerM": [361.987547, 140.83071], "halfExtentsM": [11.0, 8.0], "yawRad": 1.029744259, "roofM": 21.2, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "A1", "parts": [
+      {"floor": "alm-A1-198", "centerM": [250.829693, 221.115712], "halfExtentsM": [30.72, 16.0], "yawRad": -0.541052068, "roofM": 20.4, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "A2", "parts": [
+      {"floor": "alm-A2-211", "centerM": [196.799624, 175.929134], "halfExtentsM": [8.32, 39.04], "yawRad": -0.541052068, "roofM": 20.8, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-A2-212", "centerM": [212.934737, 202.782471], "halfExtentsM": [8.32, 7.712], "yawRad": -0.541052068, "roofM": 4.48, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-A2-213", "centerM": [185.451146, 168.225734], "halfExtentsM": [2.56, 26.592], "yawRad": -0.541052068, "roofM": 4.48, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-A2-214", "centerM": [190.423739, 160.347372], "halfExtentsM": [5.76, 22.4], "yawRad": -0.541052068, "roofM": 4.48, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-A2-215", "centerM": [236.297893, 152.196179], "halfExtentsM": [8.32, 39.04], "yawRad": -0.541052068, "roofM": 20.8, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-A2-216", "centerM": [233.359601, 192.040597], "halfExtentsM": [14.72, 6.4], "yawRad": -0.541052068, "roofM": 20.8, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-A2-217", "centerM": [199.737916, 136.084716], "halfExtentsM": [14.72, 6.4], "yawRad": -0.541052068, "roofM": 20.8, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "A4", "parts": [
+      {"floor": "alm-A4-297", "centerM": [179.630829, 102.620904], "halfExtentsM": [30.08, 16.64], "yawRad": -0.541052068, "roofM": 21.3, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "AI", "parts": [
+      {"floor": "alm-AI-310", "centerM": [324.778286, 175.189624], "halfExtentsM": [20.48, 15.36], "yawRad": -0.541052068, "roofM": 18.2, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-AI-311", "centerM": [301.723465, 166.642996], "halfExtentsM": [5.12, 8.32], "yawRad": -0.541052068, "roofM": 16.5, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-AI-314", "centerM": [328.055645, 150.821027], "halfExtentsM": [5.12, 8.32], "yawRad": -0.541052068, "roofM": 16.5, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "M", "parts": [
+      {"floor": "alm-M-968", "centerM": [167.293378, 32.382874], "halfExtentsM": [12.1344, 10.88], "yawRad": -0.785398163, "roofM": 12.4, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "G", "parts": [
+      {"floor": "alm-G-975", "centerM": [12.087801, 22.602732], "halfExtentsM": [3.2, 3.84], "yawRad": -0.541052068, "roofM": 4.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-G-976", "centerM": [-6.371164, -8.118144], "halfExtentsM": [3.2, 3.84], "yawRad": -0.541052068, "roofM": 4.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-G-977", "centerM": [-18.237641, -27.867279], "halfExtentsM": [3.2, 3.84], "yawRad": -0.541052068, "roofM": 4.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "W1", "parts": [
+      {"floor": "alm-W1-739", "centerM": [118.353745, 52.829027], "halfExtentsM": [27.52, 15.36], "yawRad": -0.331612558, "roofM": 13.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "W2", "parts": [
+      {"floor": "alm-W2-744", "centerM": [217.758667, -5.406185], "halfExtentsM": [19.84, 12.8], "yawRad": -0.767944871, "roofM": 10.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "D1", "parts": [
+      {"floor": "alm-D1-749", "centerM": [67.586872, -39.116999], "halfExtentsM": [14.08, 14.08], "yawRad": -0.296705973, "roofM": 8.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "D2", "parts": [
+      {"floor": "alm-D2-755", "centerM": [53.29528, -75.328467], "halfExtentsM": [12.16, 14.08], "yawRad": -0.296705973, "roofM": 8.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "D3", "parts": [
+      {"floor": "alm-D3-760", "centerM": [195.767972, -66.857379], "halfExtentsM": [5.76, 22.4], "yawRad": -0.296705973, "roofM": 7.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "D4", "parts": [
+      {"floor": "alm-D4-766", "centerM": [-18.51562, -120.284279], "halfExtentsM": [30.08, 26.88], "yawRad": -0.750491578, "roofM": 13.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "H", "parts": [
+      {"floor": "alm-H-763", "centerM": [135.842434, -62.209589], "halfExtentsM": [35.2, 49.92], "yawRad": -0.296705973, "roofM": 10.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "S1", "parts": [
+      {"floor": "alm-S1-771", "centerM": [-78.478927, -175.345425], "halfExtentsM": [10.88, 37.12], "yawRad": -0.541052068, "roofM": 18.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "S2", "parts": [
+      {"floor": "alm-S2-776", "centerM": [-7.398095, -243.44104], "halfExtentsM": [36.48, 12.16], "yawRad": -0.541052068, "roofM": 19.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-S2-786", "centerM": [12.158044, -213.379413], "halfExtentsM": [35.84, 13.44], "yawRad": -0.541052068, "roofM": 7.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "S3", "parts": [
+      {"floor": "alm-S3-781", "centerM": [57.12802, -262.799462], "halfExtentsM": [10.88, 35.84], "yawRad": -0.541052068, "roofM": 17.0, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]},
+    {"id": "Medical_4", "parts": [
+      {"floor": "alm-Medical_4-1185", "centerM": [217.678981, 215.648726], "halfExtentsM": [5.76, 5.76], "yawRad": -0.541052068, "roofM": 20.4, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0},
+      {"floor": "alm-Medical_4-1186", "centerM": [170.377884, 136.926481], "halfExtentsM": [5.76, 8.032], "yawRad": -0.541052068, "roofM": 20.4, "blendM": 3.0, "insideFraction": 0.12, "leeFraction": 0.55, "leeLengthM": 24.0}
+    ]}
+  ]
+}

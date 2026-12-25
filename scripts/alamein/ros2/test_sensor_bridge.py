@@ -7,7 +7,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sensor_bridge import lidar_messages, messages
+from sensor_bridge import SensorCursor, lidar_messages, messages, simulation_time_us
 
 
 def sample_lidar_row():
@@ -26,6 +26,59 @@ def sample_lidar_row():
         ranges_m=[2.5, None, None, 10.0, None, 0.1],
         status="HNUHCH",
     ))
+
+
+class DeliveryTests(unittest.TestCase):
+    def test_late_gnss_uses_receipt_clock_and_acquisition_header(self):
+        cursor = SensorCursor()
+        imu = dict(event=dict(sensor="imu", sample_ms=120, delivery_ms=120), receipt_ms=120)
+        row = dict(event=dict(sensor="gnss", sample_ms=100, delivery_ms=180, fix=None),
+                   receipt_ms=185)
+        self.assertTrue(cursor.accept(imu))
+        self.assertTrue(cursor.accept(row))
+        self.assertEqual(simulation_time_us(row), 185000)
+        self.assertEqual(dict(messages(row))["fix"]["header"]["stamp"],
+                         dict(sec=0, nanosec=100000000))
+        self.assertFalse(cursor.accept(row))
+        self.assertFalse(cursor.accept(dict(row, event=dict(row["event"], sample_ms=90))))
+        self.assertTrue(SensorCursor().accept(row))
+        self.assertEqual(simulation_time_us(sample_lidar_row()), 1334567)
+
+    def test_invalid_delivery_cannot_poison_next_sample(self):
+        cursor = SensorCursor()
+        for a, d, r in [(True, 1, 1), (0, 1, 1), (10, 9, 11), (10, 15, 11),
+                        (10, 10, 10.0), (10, 10, (1 << 31) * 1000)]:
+            with self.subTest(a=a, d=d, r=r), self.assertRaises(ValueError):
+                cursor.accept(dict(event=dict(sensor="imu", sample_ms=a, delivery_ms=d),
+                                   receipt_ms=r))
+        self.assertTrue(cursor.accept(dict(event=dict(sensor="imu", sample_ms=1, delivery_ms=1),
+                                           receipt_ms=1)))
+
+
+class CameraTriggerTests(unittest.TestCase):
+    def test_trigger_keeps_the_acquisition_stamp(self):
+        row = dict(event=dict(sensor="camera", sample_ms=1034, delivery_ms=1034, frame=31, late_us=667), receipt_ms=1034)
+        self.assertTrue(SensorCursor().accept(row))
+        self.assertEqual(dict(messages(row)), dict(camera_trigger=dict(
+            stamp=dict(sec=1, nanosec=34_000_000), frame_id="camera_link")))
+
+
+class DatumTests(unittest.TestCase):
+    def fix(self, **extra):
+        event = dict(sensor="gnss", sample_ms=100, delivery_ms=180,
+                     fix=dict(variance_m2=[1, 1, 4], velocity_enu_mps=[0, 0, 0]))
+        return dict(event=event, receipt_ms=180, lla_deg_deg_amsl_m=[30.0, 29.0, 98.08], **extra)
+
+    def altitude(self, row, geoid_m=None):
+        return dict(messages(row, geoid_m))["fix"]["altitude"]
+
+    def test_navsatfix_is_ellipsoidal_and_never_passes_amsl_off_as_it(self):
+        self.assertTrue(math.isnan(self.altitude(self.fix())))
+        self.assertAlmostEqual(self.altitude(self.fix(), 15.0), 113.08)
+        self.assertAlmostEqual(self.altitude(self.fix(geoid_undulation_m=15.0)), 113.08)
+        self.assertAlmostEqual(self.altitude(self.fix(geoid_undulation_m=-20.0), -20.0), 78.08)
+        with self.assertRaises(ValueError):
+            self.altitude(self.fix(geoid_undulation_m=15.0), 14.0)
 
 
 class LidarBridgeTest(unittest.TestCase):

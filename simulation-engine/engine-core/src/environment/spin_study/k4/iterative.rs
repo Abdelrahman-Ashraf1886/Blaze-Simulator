@@ -176,6 +176,12 @@ fn cost(hit: &Impact, inertia: Vector, e: f64, passes: usize, coupled: bool) {
 
 #[test]
 fn k4_iterative_matrix() {
+    // Pick the reference from the build recipe, never from the outcome.
+    let coupled_build = match option_env!("BLAZE_K4_COUPLED_PASSES") {
+        None => false,
+        Some("32") => true,
+        Some(passes) => panic!("unqualified K4 sweep count: {passes}"),
+    };
     let params = engine_parameters();
     let inertia = principal_inertia();
     for h in [0.120, 0.480, 1.920] {
@@ -193,20 +199,37 @@ fn k4_iterative_matrix() {
             assert_eq!(hit.incoming, base.incoming);
             assert_eq!(hit.incoming_spin, base.incoming_spin);
             assert_eq!(hit.points.len(), 4);
-            assert_eq!(hit.outgoing.x, base.outgoing.x);
-            assert_eq!(hit.outgoing.y, base.outgoing.y);
-            let first = solve(&base, inertia, e, 1, false);
-            assert!((first.velocity.z - hit.outgoing.z).abs() < 1e-9);
-            assert!((first.spin - hit.outgoing_spin).length() < 1e-9);
-            for ((a, b), lambda) in base.points.iter().zip(&hit.points).zip(first.impulses) {
+            if !coupled_build {
+                assert_eq!(hit.outgoing.x, base.outgoing.x);
+                assert_eq!(hit.outgoing.y, base.outgoing.y);
+            }
+            let sweeps = if coupled_build { 32 } else { 1 };
+            let reference = solve(&base, inertia, e, sweeps, coupled_build);
+            assert!(
+                (reference.velocity - hit.outgoing).length() < 1e-9,
+                "h={h} e={e} velocity {:?} vs {:?}",
+                reference.velocity,
+                hit.outgoing
+            );
+            assert!(
+                (reference.spin - hit.outgoing_spin).length() < 1e-9,
+                "h={h} e={e} spin {:?} vs {:?}",
+                reference.spin,
+                hit.outgoing_spin
+            );
+            for ((a, b), lambda) in base.points.iter().zip(&hit.points).zip(reference.impulses) {
                 assert_eq!(a.torque, b.torque);
                 assert!(((b.impulse - a.impulse) - (lambda - a.last_impulse)).abs() < 1e-9);
             }
             let ideal = h * e * e;
+            let mut single_pass_height = None;
             for (coupled, passes) in PASSES.map(|n| (false, n)).into_iter().chain([(true, 32)]) {
                 let s = solve(&base, inertia, e, passes, coupled);
                 assert!(s.impulses.iter().all(|j| j.is_finite() && *j >= 0.0));
-                let candidate = (passes != 1).then_some(s);
+                // Preserve the one-pass row as the comparison even when
+                // the live solver is the coupled 32-pass configuration.
+                let live = passes == sweeps && coupled == coupled_build;
+                let candidate = (!live).then_some(s);
                 let Rise {
                     apex,
                     tilt,
@@ -214,7 +237,10 @@ fn k4_iterative_matrix() {
                     peak_mechanical_ratio,
                     lateral_speed,
                 } = rise(h, e, params, &hit, candidate);
-                let (vz, spin) = if passes == 1 {
+                if passes == 1 {
+                    single_pass_height = Some(apex);
+                }
+                let (vz, spin) = if live {
                     assert_eq!(apex, reference_height);
                     (hit.outgoing.z, hit.outgoing_spin)
                 } else {
@@ -232,7 +258,7 @@ fn k4_iterative_matrix() {
                 assert!(apex.is_finite() && tilt.is_finite());
                 if passes == 32 {
                     assert!(error < 1e-6 && spin.length() < 1e-5);
-                    assert!((apex - ideal).abs() < (reference_height - ideal).abs());
+                    assert!((apex - ideal).abs() < (single_pass_height.unwrap() - ideal).abs());
                     assert!((apex / ideal - 1.0).abs() < 0.02);
                     assert!(tilt < 1.0);
                 }

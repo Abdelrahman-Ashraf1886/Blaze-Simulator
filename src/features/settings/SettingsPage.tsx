@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/page-header'
 import { readPref, readRecordRuns, readSingleKeyShortcuts, writeRecordRuns, writeSingleKeyShortcuts } from '@/lib/prefs'
 import { getApi, unwrap } from '@/services/api'
 import { useSystem } from '@/stores/system'
+import { AssistantSection } from './AssistantSection'
 import { GraphicsSection } from './GraphicsSection'
 import {
   AboutSection, DataSection, DatabaseCopiesSection, DiagnosticsSection, RecordingSection, ShortcutsSection,
@@ -138,6 +139,7 @@ export function SettingsPage() {
           />
           <RecordingSection enabled={recordRuns} feedback={recordingFeedback} onChange={updateRecording} />
           <ShortcutsSection enabled={singleKeys} onChange={(enabled) => { writeSingleKeyShortcuts(enabled); setSingleKeys(enabled) }} />
+          <AssistantSection />
           <AboutSection app={app} engine={engine} error={systemError} />
         </div>
       </div>

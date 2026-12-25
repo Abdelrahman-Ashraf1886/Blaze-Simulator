@@ -8,7 +8,7 @@
  */
 import { RoundedBox } from '@react-three/drei'
 import { useMemo } from 'react'
-import { BufferGeometry, Float32BufferAttribute, LatheGeometry, Quaternion, Shape, Vector2, Vector3, type Material } from 'three'
+import { BufferGeometry, Float32BufferAttribute, LatheGeometry, MeshPhysicalMaterial, Quaternion, Shape, Vector2, Vector3, type Material } from 'three'
 import { materials } from './materials'
 import type { Vec3 } from './views'
 import { connectorBasis, connectorFinish, type WireConnector } from './wire-connectors'
@@ -426,6 +426,41 @@ export function CameraModel({ size: [l, w, h] }: { size: Vec3 }) {
     </group>
   )
 }
+
+/**
+ * Stereo camera: a finned metal bar across Y looking along +X, two lenses `baseline` apart
+ * (a stated value, or most of the bar's width). A plain body: no maker's markings.
+ */
+export function StereoCameraModel({ size: [l, w, h], baseline }: { size: Vec3; baseline: number | null }) {
+  const m = materials()
+  const face = l * 0.06
+  const body = l - face * 2
+  const lensR = Math.min(h * 0.3, w * 0.12)
+  const half = Math.min(baseline ?? w * 0.7, w - lensR * 2.4) / 2
+  const front = l / 2 - face
+  const fins = 9
+  return (
+    <group>
+      <RBox size={[body, w, h]} at={[-face, 0, 0]} r={h * 0.2} m={m.anodizedBlack} />
+      <RBox size={[face * 1.6, w * 0.97, h * 0.86]} at={[front - face * 0.3, 0, 0]} r={face * 0.7} m={m.anodizedBlack} />
+      {Array.from({ length: fins }, (_, i) => (
+        <Box key={i} size={[body * 0.66, w * 0.012, h * 0.03]} at={[-face - body * 0.05, (i - (fins - 1) / 2) * w * 0.045, h * 0.5 - h * 0.012]} m={m.aluminiumDark} />
+      ))}
+      {[-1, 1].map((s) => (
+        <group key={s} position={[front, s * half, 0]} rotation-y={Math.PI / 2}>
+          <Lathe z={0} m={m.aluminiumDark} points={[[lensR * 1.2, 0], [lensR * 1.2, face * 0.75], [lensR * 0.92, face * 0.75], [lensR * 0.8, face * 0.25]]} />
+          <Cyl r={lensR * 0.82} h={face * 0.3} x={0} y={0} z={face * 0.18} m={glass()} n={40} />
+          <Cyl r={lensR * 0.34} h={face * 0.1} x={0} y={0} z={face * 0.36} m={m.anodizedBlack} n={32} />
+        </group>
+      ))}
+      <Cyl r={h * 0.05} h={h * 0.02} x={-face} y={w * 0.42} z={h / 2 - h * 0.01} m={m.ledGreen} n={12} />
+    </group>
+  )
+}
+
+let lensGlass: MeshPhysicalMaterial | null = null
+/** Dark coated lens glass, shared by every lens. */
+const glass = () => (lensGlass ??= new MeshPhysicalMaterial({ color: '#23407c', roughness: 0.08, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.03 }))
 
 /**
  * Landing gear: two skids along X joined to the frame by four angled struts and two

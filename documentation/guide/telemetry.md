@@ -4,7 +4,7 @@
 
 1. In **Flight Simulator**, enable **Record runs** before **Start**. Click **Show live graphs** to see channels during flight. **Settings → Recording → Record runs** controls the default for flights, scenarios, and step tests.
 2. End the run. Open **Telemetry** and select the run by its title. Use **Refresh runs** if needed.
-3. In **Replay**, use **Play**, drag the position slider, or use **Previous sample** and **Next sample**. Playback uses saved poses when present. In a wide window the replay stays in view beside the graphs while you scroll. **Recording details** holds the versions, sample period and state hash. An incomplete or damaged file can end at the last intact sample. [Flight recording controls](../../src/features/flight/FlightPage.tsx#L454) · [Recording default](../../src/features/settings/SettingsSections.tsx#L202) · [Run list](../../src/features/telemetry/TelemetryPage.tsx#L238) · [Replay controls](../../src/features/telemetry/ReplayPanel.tsx#L81)
+3. In **Replay**, use **Play**, drag the position slider, or use **Previous sample** and **Next sample**. Playback uses saved poses when present. In a wide window the replay stays in view beside the graphs while you scroll. **Recording details** holds the versions, sample period and state hash. An incomplete or damaged file can end at the last intact sample. [Flight recording controls](../../src/features/flight/FlightPage.tsx#L456) · [Recording default](../../src/features/settings/SettingsSections.tsx#L202) · [Run list](../../src/features/telemetry/TelemetryPage.tsx#L238) · [Replay controls](../../src/features/telemetry/ReplayPanel.tsx#L81)
 
 ![Saved-run details, replay controls, and comparison selector](../screenshots/guide/telemetry.png)
 

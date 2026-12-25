@@ -93,7 +93,8 @@ const toPart = (r: PartRow): AssemblyPart => ({
   ...(r.camera_fov_deg != null ? { cameraFovDeg: r.camera_fov_deg } : {}),
 })
 
-const wiringFields = (w: Pick<Assembly, 'wires' | 'schematic'>) => ({
+const wiringFields = (w: Pick<Assembly, 'wires' | 'schematic' | 'boardFeed'>) => ({
+  ...(w.boardFeed ? { boardFeed: w.boardFeed } : {}),
   ...(w.wires?.length ? { wires: w.wires } : {}),
   ...(w.schematic && Object.keys(w.schematic).length ? { schematic: w.schematic } : {}),
 })
@@ -550,7 +551,7 @@ export function createRepositories(source: Db | (() => Db), now: () => Date = ()
             ? { bodyDrag: { cd: [row.body_cd_x ?? null, row.body_cd_y ?? null, row.body_cd_z ?? null], source: row.body_cd_source } }
             : {}),
           // Omitted when empty, so documents without wiring round-trip unchanged.
-          ...wiringFields(JSON.parse(row.wiring_json) as Pick<Assembly, 'wires' | 'schematic'>),
+          ...wiringFields(JSON.parse(row.wiring_json) as Pick<Assembly, 'wires' | 'schematic' | 'boardFeed'>),
         }
       }),
 

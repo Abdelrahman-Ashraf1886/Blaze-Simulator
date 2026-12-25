@@ -13,7 +13,7 @@ import shutil
 import numpy as np
 from pymavlink import DFReader
 
-from arducopter_square import CASES, EPOCH, FAULTS, FIRMWARE, HOME, reference, require
+from arducopter_square import CASES, EPOCH, FAULTS, FIRMWARE, HOME, LOW_PACK, LOW_PACK_PARAMETERS, reference, require
 from phase6 import model
 
 HOLDS = [(10, 28), (42, 45), (59, 62), (76, 79), (93, 96)]
@@ -43,12 +43,12 @@ def load_trace(folder):
     return ms / 1000, pos - pos[np.searchsorted(ms, 2000)], outputs
 
 
-def dataflash(path):
+def dataflash(path, topics=TOPICS):
     data = defaultdict(list)
     with closing(DFReader.DFReader_binary(str(path))) as reader:
         while (msg := reader.recv_msg()) is not None:
             kind = msg.get_type()
-            if kind in TOPICS and (kind != "MAG" or msg.I == 0):
+            if kind in topics and (kind != "MAG" or msg.I == 0):
                 data[kind].append(msg)
     return data
 
@@ -87,7 +87,37 @@ def check_sources(data, external):
         require(data["GPS"] and not data["VISP"] and not data["VISV"], "Aiding source mismatch")
 
 
-def limits(case, data, meta):
+def low_pack_response(data, landing):
+    """Check the separate SITL fault against actual BAT observations and firmware events."""
+    params = {m.Name: round(m.Value, 6) for m in data["PARM"]}
+    for key, value in dict(LOW_PACK_PARAMETERS, BATT_MONITOR=4, BATT_FS_VOLTSRC=0, BATT_LOW_MAH=0).items():
+        require(params.get(key) == value, f"Unexpected {key}: {params.get(key)}")
+    when = clock(landing)
+    records = [m for m in data["BAT"] if m.Inst == 0 and EPOCH <= clock(m) <= when]
+    first = next((i for i, m in enumerate(records) if m.Volt < params["BATT_LOW_VOLT"]), None)
+    require(first is not None and first > 0 and all(m.H and math.isfinite(m.Volt) for m in records)
+            and all(m.Volt < params["BATT_LOW_VOLT"] for m in records[first:])
+            and all(b.TimeUS-a.TimeUS == 100000 for a, b in zip(records, records[1:]))
+            and when-clock(records[-1]) <= .101,
+            "Expected a sustained drop from healthy voltage")
+    delay = when - clock(records[first])
+    require(abs(delay - params["BATT_LOW_TIMER"]) <= .2 and landing.Rsn == 4 and
+            any(m.Subsys == 6 and m.ECode == 1 and abs(clock(m)-when) < .1 for m in data["ERR"]) and
+            any(m.Message == "Battery Failsafe" and abs(clock(m)-when) < .1 for m in data["MSG"]),
+            "Missing or mistimed autonomous battery LAND")
+    return dict(firstLowBatS=clock(records[first]), lowToLandS=round(delay, 3))
+
+
+def check_gyro_drift(params, zero_gyro_drift):
+    # Never count the idealized control as a GPS acceptance flight.
+    expected = 0. if zero_gyro_drift else .05
+    values = [m.Value for m in params if m.Name == "SIM_DRIFT_SPEED"]
+    require(values and all(math.isclose(x, expected, abs_tol=1e-8) for x in values),
+            f"Expected SIM_DRIFT_SPEED={expected} throughout the GPS run")
+
+
+def limits(case, data, meta, *, zero_gyro_drift=False):
+    require(not zero_gyro_drift or case == "gps", "The zero-drift control is GPS-only")
     messages = [m.Message for m in data["MSG"]]
     external = case == "external"
     expected_source = "using external nav data" if external else "using GPS"
@@ -117,7 +147,7 @@ def limits(case, data, meta):
         require(any(0 <= stamp - EPOCH - at < .5 and key == p and value == x
                     for stamp, p, x in meta["changes"]), f"Missing {key} confirmation")
     landing = modes[-1]
-    require(meta["requestedLand"] == (case != "gps"), "Wrong landing policy")
+    require(meta["requestedLand"] == (case not in ("gps", LOW_PACK)), "Wrong landing policy")
     info = dict(origin=[origin.Lat, origin.Lng, origin.Alt], initialHeadingDeg=yaw, armedS=arm, disarmedS=stop,
                 landModeS=clock(landing), landReason=landing.Rsn, dataFlashDrops=max(m.Dp for m in data["DSF"]),
                 minVoltageV=round(min(m.Volt for m in data["BAT"]), 3), gpsSamples=len(data["GPS"]),
@@ -125,6 +155,7 @@ def limits(case, data, meta):
     if external:
         info["routeAiding"] = vision_coverage(data)
     if case == "gps":
+        check_gyro_drift(data["PARM"], zero_gyro_drift)
         first = next(clock(m) for m in data["GPS"] if clock(m) > 60 and m.Status < 3)
         recovered = next(clock(m) for m in data["GPS"] if clock(m) > first and m.Status >= 3)
         require(any(m.HAcc >= 1.9 for m in data["GPA"] if 58 <= clock(m) < 61), "Missing degradation")
@@ -132,6 +163,8 @@ def limits(case, data, meta):
                 and landing.Rsn == 6 and any("EKF Failsafe: changed to Land" in s for s in messages),
                 "Missing autonomous EKF landing after loss")
         info.update(noFixS=first, fixRestoredS=recovered, lossToLandS=round(clock(landing)-first, 3))
+    elif case == LOW_PACK:
+        info.update(low_pack_response(data, landing))
     elif case == "compass":
         first = next(clock(m) for m in data["MAG"] if clock(m) >= 68 and not m.Health)
         recovered = next(clock(m) for m in data["MAG"] if clock(m) > first and m.Health)
@@ -216,7 +249,7 @@ def score(case, folder, dest):
     estimate -= estimate[np.searchsorted(sec, EPOCH)].copy()
     target = np.array([reference(x)[0] for x in t])
     error = np.linalg.norm(pos - target, axis=1)
-    if case not in FAULTS:
+    if case not in FAULTS and case != LOW_PACK:
         result.update(route_metrics(t, pos, estimate, error))
     touch = touchdown(sec, pos, result["landModeS"])
     result["restOffsetM"] = round(math.hypot(*pos[-1, :2]), 4)

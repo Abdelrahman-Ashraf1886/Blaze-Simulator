@@ -27,7 +27,7 @@ npm run test:rigid-body -- --out ../rigid-run
 python3 -B scripts/alamein/baseline/capture_pair.py --binary simulation-engine/target/app/drone-engine --out ../research-hover
 ```
 
-افتح `rigid-body.csv` الأول. كلمة `EXCLUDED` معناها إن التجربة خارج نطاق اعتماد الهبوط حتى لو عدّت. بعد كده قارن الصورتين. الإطار الأخضر بيحدد تردد ١٠٠٠ هرتز. عمود الحركة بيحسب الوقت اللي الكاشف أعلن فيه هبوط والجسم لسه بيتحرك.
+افتح `rigid-body.csv` الأول. صفوف `sensitivity` بتختبر معدلات إضافية بنفس حدود العيّنة. معدل التطبيق الأساسي لسه ١٠٠٠ هرتز. بعد كده قارن الصورتين. الإطار الأخضر بيحدد تردد ١٠٠٠ هرتز. عمود الحركة بيحسب الوقت اللي الكاشف أعلن فيه هبوط والجسم لسه بيتحرك.
 
 | Before · stock | After · research |
 | --- | --- |
@@ -43,10 +43,11 @@ The [isolated research build](../../scripts/alamein/benchmarks/research_engine.p
 
 ### Reading the two test suites
 
-Run `npm run engine:test -- --no-fail-fast` for unmodified Rapier and `npm run engine:test:app` for the desktop solver. Both currently report two vertical 4.7 reference hash failures on Linux. The latter also reports two legacy K4 failures. The original tests remain in place.
+Run `npm run engine:test -- --no-fail-fast` for unmodified Rapier and `npm run engine:test:app` for the desktop solver. The two K4 diagnostics and both vertical controller profiles now pass on Linux x86-64 with each solver.
 
-- `k4_iterative_matrix` expects the outgoing horizontal velocity of the single-pass solver to equal the inelastic control. At 120 mm with restitution 0.2 the revised solver gives X velocity near zero versus −0.03586 m/s for the control.
-- `k4_normal_impulses_match_momentum_through_rest` infers the change in spin using only normal impulses. The revised sweep also applies tangential impulses. Omitting them produces a 5.9184 rad/s discrepancy in the 480 mm case.
+- `k4_iterative_matrix` checks velocity, spin and individual corner impulses against an independent replay of the configured solver. The desktop test script identifies its 32 coupled passes at compile time. Stock retains single-pass checks, including unchanged horizontal velocity. The sweep still compares each 32-pass apex to the isolated one-pass result.
+- `k4_normal_impulses_match_momentum_through_rest` checks vertical impulse through rest. At first impact it also includes the moment of the friction impulse at the patch centre. The change in horizontal momentum relative to the inelastic twin gives that impulse. It vanishes for stock. Omitting this term in the desktop solver previously gave a 5.9184 rad/s discrepancy in the 480 mm case.
+- The vertical profiles feed identical samples into both current paths and a frozen scalar version of the [4.7 controller](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/c49e1eb/simulation-engine/engine-core/src/controller.rs#L723-L747). All 10,000 explicit commands per profile must match the reference bits. The full position path has a 1e-12 absolute limit. This removes the dependence of a precomputed trace hash on host trigonometric rounding.
 
 The additional [balance test](../../simulation-engine/engine-core/tests/alamein_contacts/impulses.rs) differences each first impact against its inelastic twin. The horizontal change in momentum gives the friction impulse. Its moment about the mass centre is added to the moments of all four normal impulses. At three heights and three restitution values, the [desktop results](evidence/P03-balance.csv) show an angular-speed residual below 4 × 10⁻¹⁴ rad/s. The P03 runner also requires the correct outgoing vertical velocity and negligible horizontal speed and spin for these level drops.
 
@@ -71,4 +72,5 @@ The [matched sweep](evidence/P02-rates.csv) has seven solver configurations, fou
 - The box, skid and four pads fall 480 mm with friction and restitution both 0.5. The reference rebound is 120 mm with a 2% tolerance. Their measured heights were 119.26, 119.25 and 119.24 mm. Peak penetration across the four primary drops was 0.107 mm rounded up.
 - Upright rebound energy is limited to 25% of incident energy plus one tick of impact travel divided by release height. The 5° case permits redistribution into rotation up to the incident energy with the same allowance. It reached 9.06° and drifted 59.4 mm. The upright height criterion applies only to the three level releases.
 - Each run lasts 2.5 s. A landing requires support and both linear and angular speed below 0.001 in SI units whenever the flag is set. The final 500 ms must stay supported, still and flagged. All 24 upright pad orders passed. Their largest drift was 4.50 mm. The [pass sweep](evidence/P02-passes.csv) shows why 32 was chosen. The 12, 16 and 24 pass variants also passed at 1 kHz but drifted at least 36.54 mm in their worst order. The [earlier CPU study](evidence/P02-cost.csv) measured a cost of about 1.92 times stock for this workload.
-- At 250 Hz all three upright rebounds fell short. At 500 Hz the four cases passed this sample. At 2000 Hz the pitched drop reached 102.52° and failed to settle upright. All three other rates remain outside the landing profile. Keep these cases as regression targets before expanding support or considering the research solver for the default application.
+- At 250 Hz all three upright rebounds formerly fell short. The pitched drop at 2,000 Hz reached 102.52° and overturned. The integration loop now uses eight solver iterations per tick at 250 Hz and six at 2,000 Hz for simulations with an environment. These settings came from a sensitivity sweep on the same releases. The 500 Hz and default 1 kHz settings remain at four. Restitution passes, external tick rates and controller inputs are unchanged.
+- With the desktop solver all 16 drops pass. At 250 Hz the level drops rebound to 118.95, 119.21 and 119.11 mm. At 2,000 Hz the pitched case peaks at 23.86° and settles upright. The runner now fails on a missed off-rate check. These results cover the reference shapes and pose. The new substep counts can change motion and hashes at the two specified rates. Other airframes and rates need separate evidence.

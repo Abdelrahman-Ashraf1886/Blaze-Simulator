@@ -3,7 +3,7 @@
 ## Component data
 
 1. Open **Components**. Select an item in **Library** and read its specifications and their sources. Use **New component** for a part you have data for, or **Import pack…** for a component pack. Use **Duplicate** to make an editable copy of a built-in item.
-2. For a missing library value, choose **Enter value**. Record the value, its source, and the condition it applies to. For a value that applies to just one part, use **Override** on that part in Drone Workshop. Review the linked component on each part. [Component actions](../../src/features/components/ComponentsPage.tsx#L75) · [Duplicate](../../src/features/components/ComponentsPage.tsx#L277) · [Missing values](../../src/features/components/ComponentsPage.tsx#L403) · [Part override](../../src/features/workshop/PartPanels.tsx#L897)
+2. For a missing library value, choose **Enter value**. Record the value, its source, and the condition it applies to. For a value that applies to just one part, use **Override** on that part in Drone Workshop. Review the linked component on each part. [Component actions](../../src/features/components/ComponentsPage.tsx#L83) · [Duplicate](../../src/features/components/ComponentsPage.tsx#L288) · [Missing values](../../src/features/components/ComponentsPage.tsx#L414) · [Part override](../../src/features/workshop/PartPanels.tsx#L900)
 
 ![Motor specifications and provenance in Components](../screenshots/guide/components.png)
 

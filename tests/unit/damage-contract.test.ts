@@ -206,6 +206,11 @@ describe('damage protocol and recording contract', () => {
     expect(contactEventSchema.parse(contact)).toEqual(contact)
     expect(contactEventSchema.parse({ ...contact, endS: null })).toEqual({ ...contact, endS: null })
 
+    const impact = { ...contact, with: 'obstacle:wing', impulseOnly: true }
+    expect(contactEventSchema.parse(impact)).toEqual(impact)
+    for (const change of [{ endS: null }, { endS: 1.25 }, { with: 'ground' }, { impulseNs: 0 }]) {
+      expect(contactEventSchema.safeParse({ ...impact, ...change }).success).toBe(false)
+    }
     const invalidEnd = contactEventSchema.safeParse({ ...contact, endS: 1.0 })
     expect(invalidEnd.success).toBe(false)
     if (!invalidEnd.success) {

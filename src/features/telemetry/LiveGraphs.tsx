@@ -9,12 +9,13 @@ export const LIVE_WINDOW_S = 10
 export const LIVE_CAPACITY = 250 * LIVE_WINDOW_S + 1
 
 // Labels and units for the fixed plots. The live source indexes rows by the engine's channel list.
-const descriptors = telemetryChannels(0, 'attitudeHold')
+const descriptors = telemetryChannels(0, 'attitudeHold', false, false, true)
+const board = descriptors.filter(({ name }) => name.startsWith('board.'))
 const altitude = descriptors.filter(({ name }) => name === 'state.position.z')
 const bodyRates = descriptors.filter(({ name }) => /^(state\.bodyRates|setpoint\.rates)\./.test(name))
 const battery = descriptors.filter(({ name }) => name === 'pack.voltage' || name === 'pack.current')
 
-export function LiveGraphs({ source, needsNewFlight }: { source: LiveGraphSource; needsNewFlight: boolean }) {
+export function LiveGraphs({ source, needsNewFlight, hasBoard }: { source: LiveGraphSource; needsNewFlight: boolean; hasBoard?: boolean }) {
   const [cursor] = useState(createGraphCursor)
   return <section id="flight-live-telemetry" aria-label="Live telemetry"
     className="grid min-w-0 gap-3 rounded-md border border-line bg-raised p-3">
@@ -24,5 +25,6 @@ export function LiveGraphs({ source, needsNewFlight }: { source: LiveGraphSource
     <TelemetryGraph title="Altitude" channels={altitude} cursor={cursor} live={source} />
     <TelemetryGraph title="Body rates" channels={bodyRates} cursor={cursor} live={source} />
     <TelemetryGraph title="Battery" channels={battery} cursor={cursor} live={source} />
+    {hasBoard && <TelemetryGraph title="PCB supply" channels={board} cursor={cursor} live={source} />}
   </section>
 }

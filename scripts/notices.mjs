@@ -174,12 +174,24 @@ export async function npmBundleDirectories() {
 }
 
 export function rustRuntimePackages() {
-  // Follow only normal target edges from the owner of the packaged binary. Proc macros run at compile time.
+  // Both installers share one tracked inventory. Mirror app_engine.py's fetch
+  // targets and include the active target for custom builds as well.
   const hostTarget = /^host: (.+)$/m.exec(run('rustc', ['-vV']))?.[1]?.trim()
   if (!hostTarget) throw new Error('Could not determine the Rust host target')
+  const targets = new Set(['x86_64-pc-windows-msvc', 'x86_64-unknown-linux-gnu', process.env.CARGO_BUILD_TARGET || hostTarget])
+  // Traverse each graph separately. Merging Cargo target predicates first can
+  // reach the Windows GNU import library through a Linux target_env edge.
+  const union = new Map()
+  for (const target of targets) {
+    for (const pkg of runtimeCratesFor(target)) union.set(pkg.id, pkg)
+  }
+  return [...union.values()]
+}
+
+function runtimeCratesFor(target) {
   const metadata = JSON.parse(run('cargo', [
     'metadata', '--offline', '--locked', '--format-version', '1',
-    '--filter-platform', process.env.CARGO_BUILD_TARGET || hostTarget,
+    '--filter-platform', target,
     '--features', 'engine-host/autopilot',
     '--manifest-path', 'simulation-engine/Cargo.toml',
   ], { ...process.env, CARGO_BUILD_JOBS: '1' }))
@@ -188,6 +200,7 @@ export function rustRuntimePackages() {
   if (!host) throw new Error('Cargo metadata has no workspace drone-engine binary')
   const packages = new Map(metadata.packages.map((pkg) => [pkg.id, pkg]))
   const nodes = new Map(metadata.resolve.nodes.map((node) => [node.id, node]))
+  // Follow normal runtime edges only. Proc macros execute at compile time.
   const seen = new Set()
   const pending = [host.id]
   while (pending.length) {

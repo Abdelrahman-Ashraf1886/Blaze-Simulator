@@ -1,0 +1,829 @@
+{
+  "version": 1,
+  "note": "Where the app reads the current US price of each built-in component. \"option\" picks one variant, \"pieces\" is how many are in the pack. Parts that are missing here keep the price and date in components.v1.json.",
+  "sources": [
+    {
+      "id": "f9dce680-adf3-5e24-a58f-891aa138ae8a",
+      "name": "Gens ace Adventure G-Tech 3600mAh 4S 60C",
+      "url": "https://genstattu.com/gens-ace-3600mah-4s-60c-14-8v-adventure-g-tech-lipo-battery-with-xt60-plug/"
+    },
+    {
+      "id": "3ea5777a-552c-5d09-8569-534d1354376c",
+      "name": "Tattu 10000mAh 12S 30C",
+      "url": "https://genstattu.com/ta-30c-10000-12s1p-as150u.html"
+    },
+    {
+      "id": "cfff4c5f-dcd3-53e4-a9b1-060e52072a7f",
+      "name": "Tattu 10000mAh 4S 25C",
+      "url": "https://genstattu.com/tattu-10000mah-14-8v-25c-4s1p-lipo-battery-pack-without-plug.html"
+    },
+    {
+      "id": "061f73e0-d4f7-5ac0-9e15-683bfe5c364c",
+      "name": "Tattu 16000mAh 4S 30C",
+      "url": "https://genstattu.com/tattu-16000mah-30c-14-8v-4s-lipo-battery-pack-with-xt90s-f-plug/"
+    },
+    {
+      "id": "d8f5e1af-e8df-59d3-b78e-69aae8d3d3e7",
+      "name": "Tattu 12000mAh 6S 30C",
+      "url": "https://genstattu.com/tattu-30c-22.2v-12000-6s1p-ec5.html"
+    },
+    {
+      "id": "3a9a633d-bb04-5d1e-9665-d15aeaa89d6b",
+      "name": "Tattu G-Tech 5200mAh 4S 35C",
+      "url": "https://genstattu.com/tattu-5200mah-14-8v-35c-4s1p-lipo-battery-pack-with-xt60-plug.html"
+    },
+    {
+      "id": "10704d22-4710-508b-8641-37c44a45857c",
+      "name": "Tattu Plus 1.0 Compact 10000mAh 12S 15C",
+      "url": "https://genstattu.com/tattu-plus-1-0-compact-version-10000mah-44-4v-15c-12s1p-lipo-smart-battery-pack-with-as150uplug/"
+    },
+    {
+      "id": "141366d0-e5be-5a88-a945-409adc40d513",
+      "name": "Tattu Plus 22000mAh 12S 25C",
+      "url": "https://genstattu.com/tattu-plus-22000mah-44-4v-25c-12s1p-lipo-smart-battery-pack-with-as150-plug/"
+    },
+    {
+      "id": "d5f3a95e-e260-555e-b516-b8c58f5a9aa1",
+      "name": "Tattu 41000mAh 12S 5C (UHV)",
+      "url": "https://genstattu.com/tattu-ultra-high-voltage-41000mah-5c-47-4v-12s1p-lipo-battery-with-qs8-plug/"
+    },
+    {
+      "id": "8978453d-68eb-5540-9bfc-287c85b0215b",
+      "name": "DroneCAN M9N GPS",
+      "url": "https://holybro.com/products/dronecan-m9n-gps"
+    },
+    {
+      "id": "9c0374f7-3c4e-52c1-aa44-63ace08b99a8",
+      "name": "PM08-CAN",
+      "url": "https://holybro.com/products/dronecan-pm08-power-module-14s-200a"
+    },
+    {
+      "id": "0d157f29-0429-537d-9f29-6cd5cfd9d64e",
+      "name": "DroneCAN RM3100 Compass (IP66)",
+      "url": "https://holybro.com/products/dronecan-rm3100-compass"
+    },
+    {
+      "id": "e795e7dc-ac77-5a27-b2c0-0d39f5ca886f",
+      "name": "Durandal",
+      "url": "https://holybro.com/products/durandal"
+    },
+    {
+      "id": "17702fe7-f820-5c0d-9f35-9f4903d083d0",
+      "name": "H-Flow (optical flow and distance)",
+      "url": "https://holybro.com/products/h-flow"
+    },
+    {
+      "id": "3ee2fc68-9a7c-5afd-a31b-0911a793a140",
+      "name": "H-RTK mosaic-G5 (Dual Antenna Heading)",
+      "url": "https://holybro.com/products/h-rtk-mosaic-g5-dual-antenna-heading"
+    },
+    {
+      "id": "eecb9b95-b813-5636-8f3e-0398380ff6b4",
+      "name": "Mini FOC ESC Based on VESC 6",
+      "url": "https://holybro.com/products/holybro-mini-foc-esc-based-on-vesc®6"
+    },
+    {
+      "id": "4028eb4d-4697-5aaa-a65a-4d05601f4ef4",
+      "name": "Kakute F4 V2.4 (MPU6000)",
+      "url": "https://holybro.com/products/kakute-f4-v2-4"
+    },
+    {
+      "id": "b3e59b87-574f-53f1-af26-5ec6a0921e25",
+      "name": "Kakute F405-Wing Mini",
+      "url": "https://holybro.com/products/kakute-f405-wing-mini"
+    },
+    {
+      "id": "5fa11a0a-be19-5360-80ec-b725bb508022",
+      "name": "Kakute H7",
+      "url": "https://holybro.com/products/kakute-h7"
+    },
+    {
+      "id": "c3beb74d-e4fd-5a26-b9cc-41c280901125",
+      "name": "Kakute H7 Mini",
+      "url": "https://holybro.com/products/kakute-h7-mini"
+    },
+    {
+      "id": "6da91f4b-fba1-5e6d-b2b3-d367119ac3fd",
+      "name": "Kakute H7 V2",
+      "url": "https://holybro.com/products/kakute-h7-v2"
+    },
+    {
+      "id": "2725bd84-7e9e-5c10-b1e6-62f248a0c7d5",
+      "name": "Kakute H743-Wing",
+      "url": "https://holybro.com/products/kakute-h743-wing"
+    },
+    {
+      "id": "44b34e16-129f-5107-87c3-157fa3007217",
+      "name": "Kotleta20",
+      "url": "https://holybro.com/products/kotleta20"
+    },
+    {
+      "id": "c72a4592-2579-5dad-bad2-dbec6c354f4f",
+      "name": "M10 GPS",
+      "url": "https://holybro.com/products/m10-gps"
+    },
+    {
+      "id": "415b7b98-693a-5d84-8332-e02c0b850d10",
+      "name": "M9N GPS",
+      "url": "https://holybro.com/products/m9n-gps"
+    },
+    {
+      "id": "a132dfe8-287e-5e0a-8eb3-14d0e59261dd",
+      "name": "M9N and M10 GPS V2 (IP67)",
+      "url": "https://holybro.com/products/m9n-m10-gps-v2"
+    },
+    {
+      "id": "37e319ae-a87e-52c5-ba83-fb2ed86ad496",
+      "name": "Micro M10 GPS",
+      "url": "https://holybro.com/products/micro-m10-gps"
+    },
+    {
+      "id": "d1c8f61e-ed5f-598b-a46f-a3d90b3a5134",
+      "name": "Micro M9N GPS",
+      "url": "https://holybro.com/products/micro-m9n-gps"
+    },
+    {
+      "id": "d3e0ee7d-a4ae-5d7c-99e7-16e7c283a504",
+      "name": "PM06 V2",
+      "url": "https://holybro.com/products/micro-power-module-pm06-v2"
+    },
+    {
+      "id": "8d3b50d3-557c-543d-8b4f-510c3d5b5f4d",
+      "name": "Microhard Telemetry Radio",
+      "url": "https://holybro.com/products/microhard-radio"
+    },
+    {
+      "id": "1d769bf7-6a19-5294-9d27-15715cbe9614",
+      "name": "Microhard Telemetry Radio V2",
+      "url": "https://holybro.com/products/microhard-telemetry-radio-v2"
+    },
+    {
+      "id": "128213ad-f539-5ea9-a44e-43d3426ba4f0",
+      "name": "Pix32 v5",
+      "url": "https://holybro.com/products/pix32-v5"
+    },
+    {
+      "id": "1ed69db8-7b8c-585b-a2bd-9feaab77b29f",
+      "name": "Pix32 v6",
+      "url": "https://holybro.com/products/pix32-v6"
+    },
+    {
+      "id": "6231c12b-14d3-5158-a269-e954571ec5d7",
+      "name": "Pixhawk 4",
+      "url": "https://holybro.com/products/pixhawk-4"
+    },
+    {
+      "id": "5f0edc89-bb57-56da-99ba-dcd66ea2a566",
+      "name": "PM07 (14S)",
+      "url": "https://holybro.com/products/pixhawk-4-power-module-pm07"
+    },
+    {
+      "id": "b78e6ce9-6323-5001-960a-f97a6f3bf12d",
+      "name": "Pixhawk 5X",
+      "url": "https://holybro.com/products/pixhawk-5x"
+    },
+    {
+      "id": "cfaa5fdd-37eb-56ed-a221-ef1f57b05567",
+      "name": "Pixhawk 6C",
+      "url": "https://holybro.com/products/pixhawk-6c"
+    },
+    {
+      "id": "aae10a60-2970-53b7-ad8f-5e757bcc9901",
+      "name": "Pixhawk 6C Mini",
+      "url": "https://holybro.com/products/pixhawk-6c-mini"
+    },
+    {
+      "id": "5828e7a5-a6e7-5121-bf47-207ccedbda8a",
+      "name": "Pixhawk 6X",
+      "url": "https://holybro.com/products/pixhawk-6x"
+    },
+    {
+      "id": "09f461e1-5347-519a-8b74-0b05e8a12af2",
+      "name": "Pixhawk 6X Pro",
+      "url": "https://holybro.com/products/pixhawk-6x-pro"
+    },
+    {
+      "id": "7ba3a49a-f4b6-5511-a435-aaef806988d8",
+      "name": "Pixhawk 6X (Rev 3)",
+      "url": "https://holybro.com/products/pixhawk-6x-rev3"
+    },
+    {
+      "id": "06b550ae-e742-5bad-a256-af54b9ba422d",
+      "name": "Pixhawk 6X-RT",
+      "url": "https://holybro.com/products/pixhawk-6x-rt"
+    },
+    {
+      "id": "f4155429-3817-55c4-bf26-aab0f7904337",
+      "name": "Pixhawk Jetson Baseboard Bundle",
+      "url": "https://holybro.com/products/pixhawk-jetson-baseboard"
+    },
+    {
+      "id": "072bc885-3b00-53f2-a8c8-d7fe368d8435",
+      "name": "Pixhawk RPi CM4/5 Baseboard",
+      "url": "https://holybro.com/products/pixhawk-rpi-cm4-baseboard"
+    },
+    {
+      "id": "dca7630f-6f8a-5600-aa25-7ea420e099fb",
+      "name": "PM02 V3",
+      "url": "https://holybro.com/products/pm02-v3-12s-power-module"
+    },
+    {
+      "id": "449ddaa6-f14c-5d41-9e9c-3797933c702c",
+      "name": "PM02D (2S-12S)",
+      "url": "https://holybro.com/products/pm02d-power-module"
+    },
+    {
+      "id": "2900062c-2c87-5d87-a3de-8f9722a3cd8f",
+      "name": "PM03D",
+      "url": "https://holybro.com/products/pm03d-power-module"
+    },
+    {
+      "id": "b354c116-f9ee-5c56-b147-005c8765c89a",
+      "name": "PM06D (14S)",
+      "url": "https://holybro.com/products/pm06d-power-module"
+    },
+    {
+      "id": "9a29907c-f555-55e4-9a93-81e292a9997d",
+      "name": "PMW3901 Optical Flow Sensor",
+      "url": "https://holybro.com/products/pmw3901-optical-flow-sensor"
+    },
+    {
+      "id": "d06749a6-1584-56cc-9731-cbeba800fea5",
+      "name": "Power Distribution Board 60A",
+      "url": "https://holybro.com/products/power-distribution-board-pdb"
+    },
+    {
+      "id": "87393730-1ca0-5a9d-a3be-6694b2e16005",
+      "name": "Power Distribution Board 300A, side entry",
+      "url": "https://holybro.com/products/power-distribution-board-pdb-300a-side-entry"
+    },
+    {
+      "id": "072f1f67-e9dc-5622-a155-7e45bbede02b",
+      "name": "Power Distribution Board 300A, top entry",
+      "url": "https://holybro.com/products/power-distribution-board-pdb-300a-top-entry"
+    },
+    {
+      "id": "175a1af2-7a5b-5825-9f9a-b1d0fdc36739",
+      "name": "PX4FLOW",
+      "url": "https://holybro.com/products/px4flow"
+    },
+    {
+      "id": "cfc62a0f-d968-5296-9c98-eafff3062e40",
+      "name": "Remote ID",
+      "url": "https://holybro.com/products/remote-id"
+    },
+    {
+      "id": "a72f54da-3320-5748-978e-a9e8032a1449",
+      "name": "Ripper 1404 3800KV",
+      "url": "https://holybro.com/products/ripper-1404-3800kv-ultralight-brushless-motor"
+    },
+    {
+      "id": "bc36a1cb-2cec-5eb0-8ed4-0f08b6d280fd",
+      "name": "SiK Telemetry Radio V3 1W",
+      "url": "https://holybro.com/products/sik-telemetry-radio-1w"
+    },
+    {
+      "id": "9198d12b-32af-5f85-ba16-f4255f550b96",
+      "name": "SiK Telemetry Radio V3 100mW",
+      "url": "https://holybro.com/products/sik-telemetry-radio-v3"
+    },
+    {
+      "id": "6c78109c-d931-57d3-8113-201c11ad0825",
+      "name": "ST VL53L1X Lidar",
+      "url": "https://holybro.com/products/st-vl53l1x-lidar"
+    },
+    {
+      "id": "e739b0af-1cdb-5887-9f28-b23d0f538d87",
+      "name": "Tekko32 F4 45A ESC (AM32)",
+      "url": "https://holybro.com/products/tekko32-f4-45a-esc"
+    },
+    {
+      "id": "b80c76e1-16e2-5694-84f6-7231953becc4",
+      "name": "Tekko32 F4 4in1 50A ESC (AM32)",
+      "url": "https://holybro.com/products/tekko32-f4-4in1-50a-esc"
+    },
+    {
+      "id": "b3019853-cda5-52bd-a8d3-4e6066a781c4",
+      "name": "Tekko32 F4 4in1 60A ESC (AM32)",
+      "url": "https://holybro.com/products/tekko32-f4-4in1-60a-esc"
+    },
+    {
+      "id": "ee42ca74-d305-5ee1-b679-16d28c95dc21",
+      "name": "Tekko32 F4 4in1 Mini 45A ESC (AM32)",
+      "url": "https://holybro.com/products/tekko32-f4-4in1-mini-45a-esc"
+    },
+    {
+      "id": "4c91f62a-4115-5df1-bed8-6d1a4efdbb87",
+      "name": "Tekko32 F4 4in1 Mini 50A ESC (AM32)",
+      "url": "https://holybro.com/products/tekko32-f4-4in1-mini-50a-esc"
+    },
+    {
+      "id": "3d796a8d-f4bc-5d7a-8d8a-28c48f3adba0",
+      "name": "Tekko32 F4 Metal 4in1 65A ESC (AM32)",
+      "url": "https://holybro.com/products/tekko32-f4-metal-4in1-65a-esc-65a"
+    },
+    {
+      "id": "8746c4db-3473-55bb-beb3-5983b3c37ccb",
+      "name": "UBEC 12A (3-14S)",
+      "url": "https://holybro.com/products/ubec-12a"
+    },
+    {
+      "id": "4ecc8c49-e323-5491-b11e-bb3625663c38",
+      "name": "UBEC 5A (3-14S)",
+      "url": "https://holybro.com/products/ubec-5a-3-14s"
+    },
+    {
+      "id": "eb57093c-73b3-5711-802d-e4e56c34537e",
+      "name": "XBP9X Telemetry Radio",
+      "url": "https://holybro.com/products/xbp9x-radio"
+    },
+    {
+      "id": "6ad58b49-42f9-5533-b419-9232b56beba7",
+      "name": "Nano 2",
+      "url": "https://runcam.com/products/runcam-nano-2"
+    },
+    {
+      "id": "44512701-6376-55b6-ab31-f0b3986d2a3d",
+      "name": "Phoenix 2",
+      "url": "https://runcam.com/products/runcam-phoenix-2",
+      "option": "RunCam Standard Edition"
+    },
+    {
+      "id": "ff1cc341-0182-5475-a061-040865eac8b9",
+      "name": "OAK-1 Lite",
+      "url": "https://shop.luxonis.com/products/oak-1-lite"
+    },
+    {
+      "id": "4405caff-53b0-5969-b9b1-53858c3dbffe",
+      "name": "OAK 4 D",
+      "url": "https://shop.luxonis.com/products/oak-4-d"
+    },
+    {
+      "id": "c1152d1c-6b5e-5f6e-8e3d-eb613a768e3b",
+      "name": "OAK 4 D Pro",
+      "url": "https://shop.luxonis.com/products/oak-4-d-ea"
+    },
+    {
+      "id": "a55cf77d-6173-5980-8245-4bcdb49a8b03",
+      "name": "OAK 4 Lite",
+      "url": "https://shop.luxonis.com/products/oak-4-lite"
+    },
+    {
+      "id": "48fb63d8-4d0a-5eae-8713-41b4a163caed",
+      "name": "OAK 4 S",
+      "url": "https://shop.luxonis.com/products/oak-4-s-ea"
+    },
+    {
+      "id": "44e83939-3bf3-5685-aa4f-703a4bb1c9cd",
+      "name": "OAK-D",
+      "url": "https://shop.luxonis.com/products/oak-d"
+    },
+    {
+      "id": "ea6ce2b9-90df-535f-ad62-a9eec68eb4a1",
+      "name": "OAK-D Lite",
+      "url": "https://shop.luxonis.com/products/oak-d-lite-1"
+    },
+    {
+      "id": "bbb1daa1-234d-5dc1-b520-b89e89530fa2",
+      "name": "OAK-D Pro",
+      "url": "https://shop.luxonis.com/products/oak-d-pro"
+    },
+    {
+      "id": "326ec9e8-c793-5935-ab50-32b9dc3cb676",
+      "name": "OAK-D Pro PoE",
+      "url": "https://shop.luxonis.com/products/oak-d-pro-poe"
+    },
+    {
+      "id": "8a9d13c5-2fe7-56e0-aa84-e2b7a2db24c0",
+      "name": "OAK-D Pro W",
+      "url": "https://shop.luxonis.com/products/oak-d-pro-w"
+    },
+    {
+      "id": "4788088b-c264-5662-8e52-2b8368426bd6",
+      "name": "OAK-D Pro W PoE",
+      "url": "https://shop.luxonis.com/products/oak-d-pro-w-poe"
+    },
+    {
+      "id": "52a08a21-212d-5acc-90f3-0b97868b40af",
+      "name": "OAK-D S2",
+      "url": "https://shop.luxonis.com/products/oak-d-s2"
+    },
+    {
+      "id": "f7d253e5-4c16-5808-af69-ca1d031ec65a",
+      "name": "OAK-D Short Range",
+      "url": "https://shop.luxonis.com/products/oak-d-sr"
+    },
+    {
+      "id": "e325a84a-560a-5885-897d-99577a0be536",
+      "name": "OAK-D W",
+      "url": "https://shop.luxonis.com/products/oak-d-w"
+    },
+    {
+      "id": "ece3961e-32d4-53e8-b0b0-0b7b1ad00f6e",
+      "name": "OAK-D W PoE",
+      "url": "https://shop.luxonis.com/products/oak-d-w-poe"
+    },
+    {
+      "id": "02305ea9-8788-5559-92c4-5150268bb29e",
+      "name": "OAK ToF",
+      "url": "https://shop.luxonis.com/products/oak-tof"
+    },
+    {
+      "id": "d8e45075-352f-52c8-a424-71e7cf70a86d",
+      "name": "A2 mini FPV gimbal",
+      "url": "https://shop.siyi.biz/products/siyi-a2-mini"
+    },
+    {
+      "id": "b618317b-52d0-55ab-a1fc-1eb84dd96765",
+      "name": "A8 mini gimbal camera",
+      "url": "https://shop.siyi.biz/products/siyi-a8-mini-gimbal-camera"
+    },
+    {
+      "id": "0953286f-6d96-53c4-b3bb-ed6a1d5b7832",
+      "name": "Antigravity MN6007 KV320",
+      "url": "https://store.tmotor.com/goods-775-Antigravity+MN6007+KV320.html"
+    },
+    {
+      "id": "228be1d1-9ede-5549-b8cf-f1a6aa2c33db",
+      "name": "Antigravity MN4006 KV380",
+      "url": "https://store.tmotor.com/goods.php?id=440",
+      "pieces": 2
+    },
+    {
+      "id": "3cc1d1ba-d049-5932-a066-5f634c46fffd",
+      "name": "Navigator MN501-S KV240 (IP45)",
+      "url": "https://store.tmotor.com/goods.php?id=697"
+    },
+    {
+      "id": "9ad63953-41cd-527a-ac1e-8b4a041c418f",
+      "name": "Navigator MN501-S KV300 (IP45)",
+      "url": "https://store.tmotor.com/goods.php?id=697"
+    },
+    {
+      "id": "721fde3f-e387-577e-b023-233a040edc27",
+      "name": "Navigator MN501-S KV360 (IP45)",
+      "url": "https://store.tmotor.com/goods.php?id=697"
+    },
+    {
+      "id": "b70ce29f-811b-5125-aa47-abda76045edf",
+      "name": "Navigator MN2212 V2.0 KV780",
+      "url": "https://store.tmotor.com/product/mn2212-v2-motor-navigator-type.html"
+    },
+    {
+      "id": "ae5871b9-66d4-57d0-a982-e9e2157458b3",
+      "name": "Navigator MN2212 V2.0 KV920",
+      "url": "https://store.tmotor.com/product/mn2212-v2-motor-navigator-type.html"
+    },
+    {
+      "id": "99704ef6-0bb9-5d53-b9bc-c244810c97ba",
+      "name": "Navigator MN3508 KV380",
+      "url": "https://store.tmotor.com/product/mn3508-motor-navigator-type.html"
+    },
+    {
+      "id": "71d2154e-2c8e-540e-8d24-0bb8081fe1f9",
+      "name": "Navigator MN3508 KV580",
+      "url": "https://store.tmotor.com/product/mn3508-motor-navigator-type.html"
+    },
+    {
+      "id": "1d3dbcdc-1e71-55c7-ac40-d8b5a4ab127c",
+      "name": "Navigator MN3508 KV700",
+      "url": "https://store.tmotor.com/product/mn3508-motor-navigator-type.html"
+    },
+    {
+      "id": "665946dc-b577-5fa1-b00f-5168d89fe23d",
+      "name": "Navigator MN3510 KV360",
+      "url": "https://store.tmotor.com/product/mn3510-motor-navigator-type.html"
+    },
+    {
+      "id": "60af1d21-5bdf-5ee7-a3e1-b33d8d0e7344",
+      "name": "Navigator MN3510 KV630",
+      "url": "https://store.tmotor.com/product/mn3510-motor-navigator-type.html"
+    },
+    {
+      "id": "46048629-8e4b-568d-b2d5-a3ec4c1134b0",
+      "name": "Navigator MN3510 KV700",
+      "url": "https://store.tmotor.com/product/mn3510-motor-navigator-type.html"
+    },
+    {
+      "id": "038b5660-445f-540f-bf79-802234ec81ea",
+      "name": "Navigator MN4014 KV400",
+      "url": "https://store.tmotor.com/product/mn4014-kv400-motor-navigator-type.html"
+    },
+    {
+      "id": "812e061a-7730-5b04-bd56-e6bb07fe2b84",
+      "name": "Navigator MN4014 KV330",
+      "url": "https://store.tmotor.com/product/mn4014-kv400-motor-navigator-type.html"
+    },
+    {
+      "id": "4e23af06-80ce-52ee-ae01-88a2d19c2afa",
+      "name": "Antigravity MN5006 KV300",
+      "url": "https://store.tmotor.com/product/mn5006-kv450-motor-antigravity-type.html"
+    },
+    {
+      "id": "a829d32d-10e4-5db7-84e8-6deac2e4175e",
+      "name": "Antigravity MN5006 KV450",
+      "url": "https://store.tmotor.com/product/mn5006-kv450-motor-antigravity-type.html"
+    },
+    {
+      "id": "6b70b338-38c5-522e-81f4-9ef43fd7d2a4",
+      "name": "Antigravity MN5008 KV170",
+      "url": "https://store.tmotor.com/product/mn5008-kv400-motor-antigravity-type.html"
+    },
+    {
+      "id": "36505e04-1338-56ab-9997-18ca6193bdcb",
+      "name": "Antigravity MN5008 KV340",
+      "url": "https://store.tmotor.com/product/mn5008-kv400-motor-antigravity-type.html"
+    },
+    {
+      "id": "56899924-1f90-58c5-a534-ab2e1b7bbfe7",
+      "name": "Antigravity MN5008 KV400",
+      "url": "https://store.tmotor.com/product/mn5008-kv400-motor-antigravity-type.html"
+    },
+    {
+      "id": "3c7560ed-1ea7-5bbb-94ba-349020e0e654",
+      "name": "Navigator MN5212 KV420",
+      "url": "https://store.tmotor.com/product/mn5212-kv340-motor-navigator-type.html"
+    },
+    {
+      "id": "37b29b91-5cf2-5c41-b10f-4f14dd61b8c4",
+      "name": "Navigator MN5212 KV340",
+      "url": "https://store.tmotor.com/product/mn5212-kv340-motor-navigator-type.html"
+    },
+    {
+      "id": "c5825b7a-1d85-59c2-ae54-7ac429a72f0c",
+      "name": "Antigravity MN6007II KV320",
+      "url": "https://store.tmotor.com/product/mn6007-v2-motor-antigravity-type.html"
+    },
+    {
+      "id": "0b593a6b-7366-57ee-88a6-f71140d38214",
+      "name": "P13*4.4 CF propeller",
+      "url": "https://store.tmotor.com/product/polish-carbon-fiber-13x4_4-prop.html",
+      "pieces": 2
+    },
+    {
+      "id": "5a8f99af-4271-5877-b66e-3170dbccfe98",
+      "name": "P15*5 CF propeller",
+      "url": "https://store.tmotor.com/product/polish-carbon-fiber-15x5-prop.html",
+      "pieces": 2
+    },
+    {
+      "id": "463cc913-a601-5249-889a-a65307067759",
+      "name": "U8 Lite KV100",
+      "url": "https://store.tmotor.com/product/u8-lite-u-efficiency-kv150.html"
+    },
+    {
+      "id": "ab90699e-2711-5cad-9897-2bcf10fffeb0",
+      "name": "U8 Lite KV190",
+      "url": "https://store.tmotor.com/product/u8-lite-u-efficiency-kv150.html"
+    },
+    {
+      "id": "5be3d0bf-48a3-512d-a24e-c77fb806bf35",
+      "name": "U8II Lite KV100",
+      "url": "https://store.tmotor.com/product/u8-v2-lite-u-efficiency.html"
+    },
+    {
+      "id": "888c5f27-7665-5b7d-b6f9-7ea384f6ed27",
+      "name": "U8II Lite KV85",
+      "url": "https://store.tmotor.com/product/u8-v2-lite-u-efficiency.html"
+    },
+    {
+      "id": "f47a55a3-819e-51f9-a7fb-e5db47998148",
+      "name": "HEP-L 21x7",
+      "url": "https://www.3dxr.co.uk/products/hep-l-21x7",
+      "pieces": 2
+    },
+    {
+      "id": "af6281fc-e434-52d0-bf8b-ac00250f64ed",
+      "name": "HEP-L 22x7.2",
+      "url": "https://www.3dxr.co.uk/products/hep-l-22x7-2",
+      "pieces": 2
+    },
+    {
+      "id": "c9e88d01-9570-5cf4-acfd-bd216f187744",
+      "name": "HEP-L 32x11",
+      "url": "https://www.3dxr.co.uk/products/hep-l-32x11",
+      "pieces": 2
+    },
+    {
+      "id": "c9ab262d-2cfd-5b3c-a9cc-507ff12e75a4",
+      "name": "HEP-L 34x11.5",
+      "url": "https://www.3dxr.co.uk/products/hep-l-34x11-5",
+      "pieces": 2
+    },
+    {
+      "id": "ddc9ed14-9381-5d15-96da-166d9cefb570",
+      "name": "HEP-L 36x12",
+      "url": "https://www.3dxr.co.uk/products/hep-l-36x12",
+      "pieces": 2
+    },
+    {
+      "id": "d2f8afb0-6999-5a86-83cc-13b89b7cac48",
+      "name": "Platinum 25A 3-6S V4",
+      "url": "https://www.3dxr.co.uk/products/hobbywing-platinum-25a-3-6s-v4"
+    },
+    {
+      "id": "4b9b5d4d-767e-5528-81ae-22d8d94c5320",
+      "name": "Air 40A 2-6S",
+      "url": "https://www.3dxr.co.uk/products/t-motor-air-40a-esc-2-6s-no-bec"
+    },
+    {
+      "id": "e971eca5-42f9-5460-8975-710052b368ba",
+      "name": "ALPHA 120A 12S",
+      "url": "https://www.3dxr.co.uk/products/t-motor-alpha-120a-12s"
+    },
+    {
+      "id": "ee9885c1-74c2-59dd-9ebc-71a737b43e81",
+      "name": "ALPHA 40A LV",
+      "url": "https://www.3dxr.co.uk/products/t-motor-alpha-40a-lv"
+    },
+    {
+      "id": "f2c9c15f-7c94-5153-8b42-4602d73457fc",
+      "name": "ALPHA 60A 12S (HV) V1.2",
+      "url": "https://www.3dxr.co.uk/products/t-motor-alpha-60a-12s-hv-v1-2"
+    },
+    {
+      "id": "1a77c95e-403b-5b1f-bf17-d0f396c1af1f",
+      "name": "ALPHA 60A 24S",
+      "url": "https://www.3dxr.co.uk/products/t-motor-alpha-60a-24s"
+    },
+    {
+      "id": "3565c73f-e9d6-50c7-ab2f-14bb9eabd98b",
+      "name": "ALPHA 60A 6S (LV)",
+      "url": "https://www.3dxr.co.uk/products/t-motor-alpha-60a-6s-lv"
+    },
+    {
+      "id": "fb3a18a4-a89c-5a45-834a-8733de48f530",
+      "name": "ALPHA 80A HV",
+      "url": "https://www.3dxr.co.uk/products/t-motor-alpha-80a-hv"
+    },
+    {
+      "id": "491ae6dd-41cb-5f39-b7ea-f2f614d6b291",
+      "name": "Antigravity MN2806",
+      "url": "https://www.3dxr.co.uk/products/t-motor-antigravity-2806"
+    },
+    {
+      "id": "ff1c414f-b170-55d7-b0ba-5c43bc3416a1",
+      "name": "AT 115A fixed wing, 6-14S",
+      "url": "https://www.3dxr.co.uk/products/t-motor-at-115a-fixed-wing-esc-with-5v-6v-7-4v-10-25a-ubec-6-14s"
+    },
+    {
+      "id": "0c2f06ac-daee-5f81-a0b0-dd07a4e850ac",
+      "name": "AT 75A fixed wing, 2-6S",
+      "url": "https://www.3dxr.co.uk/products/t-motor-at-75a-fixed-wing-esc-with-5v-5a-ubec-2-6s"
+    },
+    {
+      "id": "5ca9aa4c-91e9-5e33-9645-40c6835dc195",
+      "name": "F40PRO IV",
+      "url": "https://www.3dxr.co.uk/products/t-motor-f40pro-iv-motor"
+    },
+    {
+      "id": "caaae282-437b-5b46-acf2-306c53fc0e22",
+      "name": "F90 FPV Motor",
+      "url": "https://www.3dxr.co.uk/products/t-motor-f90-fpv-motor"
+    },
+    {
+      "id": "5bc66f2f-4071-5b15-b7a6-343b152d176a",
+      "name": "FLAME 100A 6S",
+      "url": "https://www.3dxr.co.uk/products/t-motor-flame-100a-ecs-4-8s"
+    },
+    {
+      "id": "1cca3369-e4aa-5376-9e2f-1192e48975ea",
+      "name": "Flame 60A HV",
+      "url": "https://www.3dxr.co.uk/products/t-motor-flame-60a-hv"
+    },
+    {
+      "id": "069d708b-89db-5764-990f-24079c06dc8d",
+      "name": "FLAME 80A HV V2",
+      "url": "https://www.3dxr.co.uk/products/t-motor-flame-80a-hv-v2"
+    },
+    {
+      "id": "ed8bd3e2-a6fa-555f-acae-018e66ef83fd",
+      "name": "MN3110 KV470",
+      "url": "https://www.3dxr.co.uk/products/t-motor-mn3110",
+      "option": "470KV"
+    },
+    {
+      "id": "848ce891-d434-50bd-93b7-ee012c0129f8",
+      "name": "MN3110 KV700",
+      "url": "https://www.3dxr.co.uk/products/t-motor-mn3110",
+      "option": "700KV"
+    },
+    {
+      "id": "6a181aa7-121d-543a-ac2d-6d6864946c88",
+      "name": "MN3110 KV780",
+      "url": "https://www.3dxr.co.uk/products/t-motor-mn3110",
+      "option": "780KV"
+    },
+    {
+      "id": "328b1286-c4f5-52dd-96c9-dc6ab2d8f854",
+      "name": "Navigator MN505-S KV320 (IP45)",
+      "url": "https://www.3dxr.co.uk/products/t-motor-mn505-s",
+      "option": "320KV"
+    },
+    {
+      "id": "5a24494e-6e61-5065-bdd5-25cc81387203",
+      "name": "F55A PRO III 8S AM32 4in1",
+      "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-f55a-pro-iii-8s-am32-4in1-esc"
+    },
+    {
+      "id": "4286f03a-8fef-5fdd-996c-dc47eb6dabf4",
+      "name": "F60A Mini 8S 4in1",
+      "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-f60a-mini-8s-4in1-esc"
+    },
+    {
+      "id": "84971b88-d5fd-526f-85b6-267427f0a1aa",
+      "name": "F66A Mini 6S 4in1",
+      "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-f66a-mini-6s-4in1-esc"
+    },
+    {
+      "id": "d3c6a695-8d5e-5a4b-9994-e51a0bbd03fb",
+      "name": "FPV F35A 6S AM32",
+      "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-fpv-f35a-6s-am32"
+    },
+    {
+      "id": "49407d97-1958-5b23-9682-161f658738b1",
+      "name": "MS1503",
+      "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-ms1503",
+      "pieces": 2
+    },
+    {
+      "id": "7a1b19fe-f058-5b50-b9ba-a94f73710274",
+      "name": "MS1704",
+      "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-ms1704",
+      "pieces": 2
+    },
+    {
+      "id": "c8f6ebf1-8701-580d-9be1-a8d52bd42df5",
+      "name": "MF1302 folding",
+      "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-polymer-folding-prop-mf1302",
+      "pieces": 2
+    },
+    {
+      "id": "9a69e9ef-94eb-5922-a5e1-0c9cf8b989cc",
+      "name": "MF1604 folding",
+      "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-polymer-folding-prop-mf1604",
+      "pieces": 2
+    },
+    {
+      "id": "ee9488a2-04ff-5400-8819-0ce60070c62d",
+      "name": "MF2211 folding",
+      "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-polymer-folding-prop-mf2211",
+      "pieces": 2
+    },
+    {
+      "id": "71dcd8cf-016a-5859-88c6-6fed02c93a22",
+      "name": "V50A 4in1",
+      "url": "https://www.3dxr.co.uk/products/t-motor-t-motor-v50a-4in1-esc"
+    },
+    {
+      "id": "14f8aabd-adb7-5358-88d2-2bada071962a",
+      "name": "U7",
+      "url": "https://www.3dxr.co.uk/products/t-motor-u7"
+    },
+    {
+      "id": "990b98f0-6ea3-5f7e-b64d-bb222a4d4f5f",
+      "name": "V45A 6S 4in1 V2",
+      "url": "https://www.3dxr.co.uk/products/t-motor-v45a-6s-4in1-esc-v2"
+    },
+    {
+      "id": "01ddf788-684d-5a4f-87e3-085414dd64dd",
+      "name": "IMX296 colour global shutter camera",
+      "url": "https://www.arducam.com/blog/product/1-58mp-imx296-color-global-shutter-camera-module-with-m12-lens-for-raspberry-pi/"
+    },
+    {
+      "id": "b989d4d4-6f48-5152-952f-1fa6b5138f49",
+      "name": "ZED X, wide lens",
+      "url": "https://www.stereolabs.com/products/zed-x"
+    },
+    {
+      "id": "ce03e767-2d8e-52f3-a9ca-19f338a98d62",
+      "name": "ZED X, narrow lens",
+      "url": "https://www.stereolabs.com/products/zed-x"
+    },
+    {
+      "id": "c62c15c1-65ef-542c-b7c2-aaf57b2ebc2b",
+      "name": "ZED 2i, wide lens (2.1 mm)",
+      "url": "https://www.stereolabs.com/store/products/zed-2i"
+    },
+    {
+      "id": "b4e295bb-8b08-5069-98cd-eadf080f2bf5",
+      "name": "ZED 2i, narrow lens (4 mm)",
+      "url": "https://www.stereolabs.com/store/products/zed-2i"
+    },
+    {
+      "id": "1b4afc00-dbc1-50fc-8ddf-3d8e0036d321",
+      "name": "ZED Mini",
+      "url": "https://www.stereolabs.com/store/products/zed-mini"
+    },
+    {
+      "id": "29e740f2-31ce-5ba4-b614-6da03f681fae",
+      "name": "ZED X Mini, wide lens",
+      "url": "https://www.stereolabs.com/store/products/zed-x-mini-stereo-camera"
+    },
+    {
+      "id": "a83e1f5f-0603-5615-ae82-f6cd087a779c",
+      "name": "ZED X Mini, narrow lens",
+      "url": "https://www.stereolabs.com/store/products/zed-x-mini-stereo-camera"
+    }
+  ]
+}

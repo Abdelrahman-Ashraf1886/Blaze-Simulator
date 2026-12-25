@@ -55,7 +55,8 @@ import { FlightSetup } from '../../src/features/flight/FlightSetup'
 import { ScenarioCard } from '../../src/features/scenarios/ScenariosPage'
 import { BUILTINS, NO_ENTRIES, scenarioRequest, scenarioRunInput } from '../../src/features/scenarios/scenarios'
 import { measuredSamples, stepTestInput } from '../../src/features/tuning/step-test-input'
-import { addPart, updatePart, type AttachTarget } from '../../src/features/workshop/assembly-ops'
+import { maxThrust } from '../../src/features/flight/indicators'
+import { addModelPart, addPart, deletePart, updatePart, type AttachTarget } from '../../src/features/workshop/assembly-ops'
 import { effectiveShape } from '../../src/features/workshop/links'
 import { placeClear, reseat } from '../../src/features/workshop/placement'
 import { buildFrame } from '../../src/three/frame-geometry'
@@ -123,6 +124,56 @@ function catalogueAssembly() {
 }
 
 const conditions = { ambientAltitudeM: 0, temperatureC: null, cutoffType: 'voltageV', cutoffValue: 12 } as const
+
+it('uses a mounted board once for trim, maximum thrust and flight, and drops it on removal', () => {
+  const { doc, geo, components } = catalogueAssembly()
+  const asset = {
+    id: 'c'.repeat(64), filename: 'board.glb', format: 'glb' as const, bytes: 1, triangles: 12,
+    bounds: { min: [0, 0, 0] as [number, number, number], max: [0.04, 0.0016, 0.02] as [number, number, number] }, importedAt: '', warnings: [],
+  }
+  const assets = { [asset.id]: asset }
+  const added = addModelPart(doc, asset, { kind: 'payload', units: 'm', upAxis: 'y' }, { kind: 'none' }, 0.01, assets)
+  const assembly = updatePart(added.doc, added.part.id, { mass: { valueKg: 0.005, source: 'user' } })
+  const boardFeed = {
+    partId: added.part.id, assetId: asset.id, resistanceOhm: 0.014778, tempC: 20,
+    positivePad: 'J1.1', returnPad: 'J1.2', outputPositivePad: 'J2.1', outputReturnPad: 'J2.2',
+  }
+  const saved = { ...assembly, boardFeed }
+  const baseline = enginePayload(assembly, geo, components, assets)
+  const active = enginePayload(saved, geo, components, assets)
+  if (!baseline.ok || !active.ok) throw new Error(JSON.stringify([baseline, active]))
+  const normal = baseline.payload.propulsion
+  const powered = PropulsionDefinitionSchema.parse(active.payload.propulsion)
+  expect(powered).toEqual({ ...normal, boardResistanceOhm: boardFeed.resistanceOhm })
+  expect(active.payload.thrustFit).not.toEqual(baseline.payload.thrustFit)
+  const withBoard = maxThrust(active.payload.propulsion, 1.225, 1)
+  expect(withBoard.totalThrustN).toBeLessThan(maxThrust(normal, 1.225, 1).totalThrustN)
+  expect(withBoard.packVoltageV).toBeCloseTo(normal.battery.openCircuitVoltageV - withBoard.packCurrentA * 0.012, 9)
+  expect(deletePart(saved, boardFeed.partId).boardFeed).toBeUndefined()
+  const outputs = [...geo.motors].reverse().map(m => ({ mountId: m.id, positivePad: m.id + '+', returnPad: m.id + '-' }))
+  const portsOhm = outputs.map((_, i) => outputs.map((_, j) => i === j ? .01 + i * .005 : .004))
+  const taps = { partId: added.part.id, assetId: asset.id, tempC: 20, positivePad: 'in+', returnPad: 'in-', outputs, portsOhm }
+  const separate = enginePayload({ ...assembly, boardFeed: taps }, geo, components, assets)
+  if (!separate.ok) throw new Error(JSON.stringify(separate))
+  const drive = PropulsionDefinitionSchema.parse(separate.payload.propulsion)
+  expect(drive.boardPortsOhm).toEqual(portsOhm.map(row => [...row].reverse()).reverse())
+  expect(drive.boardResistanceOhm).toBeUndefined()
+  expect(separate.payload.thrustFit).not.toBeNull()
+  expect(separate.payload.thrustFit).not.toEqual(baseline.payload.thrustFit)
+  expect(maxThrust(drive, 1.225, 1).totalThrustN).toBeLessThan(maxThrust(normal, 1.225, 1).totalThrustN)
+  expect(PropulsionDefinitionSchema.safeParse({ ...powered, boardPortsOhm: portsOhm }).success).toBe(false)
+  expect(PropulsionDefinitionSchema.safeParse({ ...normal, boardPortsOhm: [[1, 0], [0, 1]] }).success).toBe(false)
+  expect(enginePayload({ ...assembly, boardFeed: { ...taps, outputs: outputs.slice(1) } }, geo, components, assets).ok).toBe(false)
+  expect(enginePayload({ ...saved, parts: doc.parts }, geo, components, assets).ok).toBe(false)
+  expect(PropulsionDefinitionSchema.safeParse({ ...powered, boardResistanceOhm: 0 }).success).toBe(false)
+  const boardThermal = { solvedTempC: 20, ambientC: 25, thermalResistanceKPerW: 25, heatCapacityJPerK: 2.6 }
+  const heated = (extra: object) => PropulsionDefinitionSchema.safeParse(extra).success
+  expect(heated({ ...powered, boardThermal })).toBe(true)
+  expect(heated({ ...drive, boardThermal })).toBe(true)
+  expect(heated({ ...normal, boardThermal })).toBe(false)
+  expect(heated({ ...powered, boardThermal: { ...boardThermal, heatCapacityJPerK: 0 } })).toBe(false)
+  expect(heated({ ...powered, boardThermal: null })).toBe(false)
+})
 
 it('renders the Damage switch on by default and reflects an explicit off setting', () => {
   const markup = (damage?: boolean) => renderToStaticMarkup(createElement(FlightSetup, {
@@ -511,12 +562,16 @@ function recordAcceptance(line: string) {
 
 // Recorded 2026-12-10, when the frame's mass began to follow its drawn outline (frame-mass.ts).
 // The Phase 5.9 values in DEVLOG.md used plain boxes.
+// Rebuilding 85b0ad0 on Linux x64 reproduces the current release's ten complete
+// reports byte for byte. Three offset hashes differ from the Windows build.
+// Pick a single reference per target before running the engine.
+const linuxX64 = process.platform === 'linux' && process.arch === 'x64'
 const legacyHashes: Record<string, readonly [string, string]> = {
   balanced_hover: ['1951fcad4d42e65a', '60681f50eab2b770'],
   payload: ['8c0abd2d8fa4ed44', 'c3fd6a6c9de35501'],
   overweight_payload: ['a01f14f1df4a6202', 'f2fce3488c83b744'],
-  com_offset: ['9a9ddfd8a4c23938', '5cb67aa1f8a0e9a6'],
-  com_offset_beyond_authority: ['f749d393723ef594', '0c929d0f635fe553'],
+  com_offset: linuxX64 ? ['3ec6aecb6d558a28', 'f0a82905916cb3b3'] : ['9a9ddfd8a4c23938', '5cb67aa1f8a0e9a6'],
+  com_offset_beyond_authority: [linuxX64 ? '0dcf8e48f5dffe18' : 'f749d393723ef594', '0c929d0f635fe553'],
 }
 
 describe('a real engine', () => {
@@ -977,6 +1032,19 @@ describe('a real engine', () => {
       expect(runs[0]?.passed, info.name).toBe(true)
       expect(runs[1]?.passed, info.name).toBe(true)
       expect(runs.map(({ finalStateHash }) => finalStateHash), info.name).toEqual(legacyHashes[info.name])
+      for (const run of runs) {
+        if (info.name === 'com_offset') {
+          // The positive X pair must pick up the extra load without losing altitude.
+          expect(run.meanThrottle[0]! - run.meanThrottle[1]!).toBeGreaterThan(0.01)
+          expect(run.meanThrottle[2]! - run.meanThrottle[3]!).toBeGreaterThan(0.01)
+          expect(Math.abs(run.finalAltitudeErrorM ?? Infinity)).toBeLessThan(0.02)
+          expect(run.saturatedFraction).toBe(0)
+        } else if (info.name === 'com_offset_beyond_authority') {
+          expect(run.saturatedFraction).toBeGreaterThan(0.9)
+          expect(run.maxAttitudeErrorDeg).toBeGreaterThan(30)
+          expect(run.finalAltitudeErrorM).toBeLessThan(0)
+        }
+      }
       expect(runs.every(({ flight }) => flight === undefined), info.name).toBe(true)
       recordAcceptance(`LEGACY ${info.name} ${createHash('sha256').update(JSON.stringify(runs)).digest('hex')}`)
       if (process.env.BLAZE_SCENARIO_BASELINES) {

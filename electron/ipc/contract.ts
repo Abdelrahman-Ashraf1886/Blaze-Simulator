@@ -427,6 +427,18 @@ export interface BodyDragInput {
   source: 'user'
 }
 
+/** Snapshot of solved, fixed-temperature copper between battery and ESCs. */
+export type BoardPath = {
+  tempC: number
+  positivePad: string
+  returnPad: string
+} & (
+  | { resistanceOhm: number; outputPositivePad: string; outputReturnPad: string }
+  | { portsOhm: number[][]; outputs: { mountId: string; positivePad: string; returnPad: string }[] }
+)
+
+export type BoardFeed = BoardPath & { partId: string; assetId: string }
+
 export interface AssemblyDocument {
   frame: FrameParams
   /**
@@ -445,6 +457,7 @@ export interface AssemblyDocument {
   parts: AssemblyPart[]
   /** Electrical connections; absent or empty until the project is wired. */
   wires?: Wire[]
+  boardFeed?: BoardFeed
   /** Schematic position of each part's box in the Electrical Designer, by part id. */
   schematic?: Record<string, { x: number; y: number }>
   /**
@@ -643,6 +656,8 @@ export interface DamageConfig {
 }
 
 export interface ContactEvent {
+  /** Resolved impulse without a sampled geometric contact. Always closed. */
+  impulseOnly?: true
   partId: string
   with: string
   startS: number
@@ -731,6 +746,8 @@ export interface FlightStartInput {
   environment: unknown
   wind?: FlightSessionStartParams['wind']
   groundEffect?: FlightSessionStartParams['groundEffect']
+  /** ESC delay, idle and ramp (src/domain/detailed-physics.ts). Absent = commands act at once. */
+  esc?: FlightSessionStartParams['esc']
   /** ISA density at the user's altitude and temperature (src/domain/atmosphere.ts), kg/m³. */
   airDensityKgM3: number
   /** The user's battery cut-off: no default. */
@@ -744,7 +761,7 @@ export interface FlightStartInput {
   controller?: FlightSessionStartParams['controller']
   damage?: DamageConfig | null
 }
-export type FlightStartResult = FlightSessionStartResult & RecordingProgress
+export type FlightStartResult = FlightSessionStartResult & RecordingProgress & { sessionId?: number }
 export type FlightStepInput = FlightSessionStepParams & { live?: true }
 export type FlightStepResult = Omit<FlightSessionStepResult, 'contacts'> & RecordingProgress & {
   contacts: ContactEvent[]
@@ -926,6 +943,8 @@ export const Channels = {
   /** Save / open dialogs in main; JSON component packs. */
   componentsExportPack: 'components:exportPack',
   componentsImportPack: 'components:importPack',
+  /** Reads current prices of built-in components from the shops they came from. */
+  componentsRefreshPrices: 'components:refreshPrices',
   /** Shows a save dialog in main and writes a PNG of the viewport. */
   viewportSavePng: 'viewport:savePng',
   viewportStartBench: 'viewport:startBench',
@@ -951,7 +970,48 @@ export const Channels = {
   /** Loads the vehicle and flies a scripted scenario; answers with its report. */
   engineScenarioRun: 'engine:scenarioRun',
   engineStepTest: 'engine:stepTest',
+  /** Optional local AI model, run by Ollama on this computer. */
+  assistantModels: 'assistant:models',
+  assistantChat: 'assistant:chat',
+  assistantCancel: 'assistant:cancel',
+  /** What another AI app needs to start the MCP server. */
+  assistantMcp: 'assistant:mcp',
 } as const
+
+export interface AssistantModels {
+  running: boolean
+  models: string[]
+}
+export interface AssistantToolCall {
+  name: string
+  arguments: Record<string, unknown>
+}
+export interface AssistantMessage {
+  role: 'system' | 'user' | 'assistant' | 'tool'
+  content: string
+  toolCalls?: AssistantToolCall[]
+  toolName?: string
+}
+export interface AssistantChatInput {
+  model: string
+  messages: AssistantMessage[]
+  tools: { name: string; description: string; inputSchema: Record<string, unknown> }[]
+}
+export interface AssistantChatReply {
+  content: string
+  toolCalls: AssistantToolCall[]
+}
+export interface AssistantMcp {
+  command: string
+  args: string[]
+}
+
+interface AssistantApi {
+  models(): Promise<IpcResult<AssistantModels>>
+  chat(input: AssistantChatInput): Promise<IpcResult<AssistantChatReply>>
+  cancel(): Promise<IpcResult<null>>
+  mcp(): Promise<IpcResult<AssistantMcp>>
+}
 
 /** Shape exposed on `window.api` by the preload script. */
 interface RunRecordingApi {
@@ -976,7 +1036,19 @@ interface RecordingApi {
 
 export type DesktopApiWithRecordings = DesktopApi & { runs: RunRecordingApi; recording: RecordingApi }
 
+/** Outcome of reading the shops. A part in `failed` keeps its last price and date. */
+export interface PriceRefresh {
+  /** ISO time of the last check that reached a shop; null before the first. */
+  checkedAt: string | null
+  read: number
+  changes: { id: string; name: string; from: number | null; to: number }[]
+  failed: { id: string; name: string; reason: string }[]
+  /** Built-in parts with no shop page the app can read. */
+  notLive: number
+}
+
 export interface DesktopApi {
+  assistant: AssistantApi
   dataOverview(action: 'read'): Promise<IpcResult<DataOverview>>
   dataOverview(action: 'open-folder' | 'open-notices'): Promise<IpcResult<null>>
   diagnostics: {
@@ -1049,6 +1121,8 @@ export interface DesktopApi {
     exportPack(ids: string[], name: string): Promise<IpcResult<{ path: string; count: number } | null>>
     /** Reads a pack the user picks; all or nothing. Null when cancelled. */
     importPack(): Promise<IpcResult<{ imported: number; skipped: number } | null>>
+    /** Reads the shops again. Without `force`, a check made in the last hour is returned instead. */
+    refreshPrices(force: boolean): Promise<IpcResult<PriceRefresh>>
   }
   viewport: {
     startBench(profile: import('./firmware').Profile, json: string): Promise<IpcResult<import('./firmware').BenchStatus>>
@@ -1069,7 +1143,8 @@ export interface DesktopApi {
     dropTest(input: DropTestInput): Promise<IpcResult<DropTestResult>>
     flightStart(input: FlightStartInput): Promise<IpcResult<FlightStartResult>>
     flightStep(input: FlightStepInput): Promise<IpcResult<FlightStepResult>>
-    flightEnd(): Promise<IpcResult<FlightEndResult>>
+    /** `sessionId` from the start result: a newer flight is then left alone. */
+    flightEnd(sessionId?: number): Promise<IpcResult<FlightEndResult>>
     scenarioRun(input: ScenarioRunInput): Promise<IpcResult<ScenarioRunOutput>>
     stepTest(input: StepTestInput): Promise<IpcResult<StepTestOutput>>
   }

@@ -10,6 +10,7 @@
  * we do not trust blindly).
  */
 import { z } from 'zod'
+import { validPorts } from '../../../src/domain/board-matrix'
 import { contactEventSchema, damageConfigSchema, damageEventSchema, detachedPoseSchema } from '../../ipc/schemas'
 import { ISA_MAX_ALTITUDE_M, ISA_MIN_ALTITUDE_M } from '../../../src/domain/atmosphere'
 import type { SimFlightEnvironment } from '../../../src/domain/environment'
@@ -67,6 +68,11 @@ export type VehicleDefinition = z.infer<typeof VehicleDefinitionSchema>
 // (`propulsionDefinition`), validated again by engine-core/src/propulsion.rs.
 
 const positive = num.refine((v) => v > 0, 'must be positive')
+const boardTempC = num.refine((v) => v >= -50 && v <= 150, 'must be -50 to 150 °C')
+/** Present only with `boardThermal`: copper temperature, heat made and rejected since the start, runaway condition now. */
+const BoardHeatFields = {
+  boardTempC: num.optional(), boardLossJ: num.optional(), boardRejectedJ: num.optional(), boardThermalRunaway: z.boolean().optional(),
+}
 export const PropulsionDefinitionSchema = z.strictObject({
   version: z.literal(1),
   motors: z.array(
@@ -84,8 +90,16 @@ export const PropulsionDefinitionSchema = z.strictObject({
       throttleMap: z.array(z.tuple([num, num])).min(1).optional(),
     }),
   ),
+  boardResistanceOhm: positive.optional(),
+  boardPortsOhm: z.array(z.array(num).max(8)).max(8).optional(),
+  /** Opt-in copper heating of the board feed (engine-core/src/propulsion/thermal.rs). Absent = fixed temperature. */
+  boardThermal: z.strictObject({
+    solvedTempC: boardTempC, ambientC: boardTempC, thermalResistanceKPerW: positive, heatCapacityJPerK: positive,
+  }).optional(),
   battery: z.strictObject({ openCircuitVoltageV: positive, internalResistanceOhm: positive, capacityC: positive }),
-})
+}).refine(p => !p.boardThermal || p.boardResistanceOhm !== undefined || p.boardPortsOhm !== undefined,
+  'Board heating needs a board feed').refine(p => !p.boardPortsOhm || (p.boardResistanceOhm === undefined && validPorts(p.boardPortsOhm, p.motors.length)),
+  'Require a single feed and one passive board port per motor')
 export type PropulsionDefinition = z.infer<typeof PropulsionDefinitionSchema>
 
 /** Body drag (4.5, additive): per-axis C_d (entered) and projected areas (derived, src/domain/aero.ts). */
@@ -144,9 +158,20 @@ const mover = {
 
 /** World Z-up ground plane, terrain or free space, with fixed obstacles and timed movers.
  * Obstacle dimensions and hull points are local metres. Cylinders use local +Z. */
+/** engine-core/src/rotor_aero.rs `RotorAero`. */
+const RotorAeroSchema = z.strictObject({
+  radiusM: positive,
+  advanceRatio: z.literal('apc-sf-10x4.7').optional(),
+  pitchToDiameter: num.min(0.2).max(1.5).optional(),
+  rotorDragNsPerMRad: positive.optional(),
+  blade: z.strictObject({ solidity: positive, liftSlopePerRad: positive }).optional(),
+  dynamicInflow: z.boolean().optional(), descent: z.boolean().optional(), coaxial: z.boolean().optional(),
+  ceiling: z.boolean().optional(), wall: z.boolean().optional(), interaction: z.boolean().optional(),
+})
 export const EnvironmentSchema = z.strictObject({
+  rotorAero: RotorAeroSchema.optional(),
   airflow: z.strictObject({
-    profile: z.literal('alamein-v1'),
+    profile: z.enum(['alamein-v1', 'alamein-v2']),
     gustSeed: z.int().min(0).max(0xffffffff).optional(),
   }).optional(),
   ground: z.strictObject(SurfaceSchema).nullable().optional(),
@@ -199,6 +224,10 @@ export const WindSchema = z.strictObject({
   }
 }).nullable()
 
+/** Opt-in ESC delay (1 ms ticks), armed idle and slew limits (per second), engine-core/src/esc.rs. Absent = commands reach the motor model at once. */
+const EscSchema = z.strictObject({
+  delayTicks: z.int().min(0).max(4096), idle: num.refine((v) => v >= 0 && v < 1, 'must be in [0, 1)'), risePerS: positive, fallPerS: positive,
+})
 const flightEnvironmentShape = {
   wind: WindSchema.optional(),
   /** Propeller radii in metres, indexed by the body-frame motor hubs in vehicle order. */
@@ -304,7 +333,7 @@ export type EngineCommand =
   | ({ type: 'flight.session.start' } & FlightSessionStartParams)
   | ({ type: 'flight.session.step' } & FlightSessionStepParams)
   | { type: 'flight.session.log' }
-  | { type: 'flight.session.end' }
+  | { type: 'flight.session.end'; sessionId?: number }
   | ({ type: 'scenario.run' } & ScenarioRunParams)
   | ({ type: 'stepTest.run' } & StepTestRunParams)
 
@@ -385,7 +414,7 @@ export const SimRunResultSchema = z.strictObject({
     .array(z.strictObject({ partId: z.string(), throttle: num, rpm: num, thrustN: num, dragTorqueNm: num }))
     .optional(),
   /** With propulsion: the pack at the end of the run (V = V_oc − R_int·I). */
-  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num }).optional(),
+  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num, busVoltageV: num.optional(), boardLossW: num.optional(), ...BoardHeatFields }).optional(),
   /** With the controller (4.7): steps with a saturated demand, rate integrators, last collective. */
   controller: z
     .strictObject({ saturatedSteps: z.number().int().nonnegative(), rateIntegral: vec3, collectiveThrust: num })
@@ -395,7 +424,7 @@ export const SimRunResultSchema = z.strictObject({
 export type SimRunResult = z.infer<typeof SimRunResultSchema>
 
 export interface EngineErrorBody {
-  code: 'INVALID_JSON' | 'INVALID_REQUEST' | 'INVALID_PARAMS' | 'NO_VEHICLE' | 'VEHICLE_INCOMPLETE' | 'ENVIRONMENT_INCOMPLETE' | 'RUN_TOO_LONG' | 'CUTOFF_REQUIRED' | 'NO_SESSION' | 'NO_PROPULSION' | 'REFERENCE_DENSITY_REQUIRED' | 'INVALID_SCENARIO'
+  code: 'INVALID_JSON' | 'INVALID_REQUEST' | 'INVALID_PARAMS' | 'NO_VEHICLE' | 'VEHICLE_INCOMPLETE' | 'ENVIRONMENT_INCOMPLETE' | 'RUN_TOO_LONG' | 'CUTOFF_REQUIRED' | 'NO_SESSION' | 'NO_PROPULSION' | 'REFERENCE_DENSITY_REQUIRED' | 'INVALID_SCENARIO' | 'STALE_SESSION'
   message: string
 }
 
@@ -477,7 +506,12 @@ const telemetryColumnsMatch = ({ channels, samples }: {
   ? samples === undefined
   : samples !== undefined && samples.rows.every((row) => row.length === channels.length)
 
+/** Which flight a request belongs to. EngineSupervisor assigns it on start; the engine refuses other ids (STALE_SESSION). */
+const sessionId = z.int().nonnegative().optional()
+
 export const FlightSessionStartParamsSchema = z.strictObject({
+  sessionId,
+  esc: EscSchema.optional(),
   environment: EnvironmentSchema,
   ...flightEnvironmentShape,
   damage: damageConfigSchema.nullable().optional(),
@@ -525,6 +559,7 @@ export const FlightSessionSetpointSchema = z.strictObject({
   })
 export type FlightSessionSetpoint = z.infer<typeof FlightSessionSetpointSchema>
 export const FlightSessionStepParamsSchema = z.strictObject({
+  sessionId,
   steps: num.int().min(1).max(MAX_SESSION_STEPS),
   setpoint: FlightSessionSetpointSchema,
 })
@@ -545,7 +580,7 @@ export const FlightDiagnosticSchema = z.strictObject({
   state: SimStateSchema,
   /** Vehicle motor order. Speed in rpm; `dragTorqueNm` is the air's drag torque k_Q ω² the motor holds. */
   motors: z.array(z.strictObject({ partId: z.string(), throttle: num, rpm: num, thrustN: num, dragTorqueNm: num })),
-  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num }),
+  battery: z.strictObject({ voltageV: num, currentA: num, chargeUsedC: num, stateOfCharge: num, busVoltageV: num.optional(), boardLossW: num.optional(), ...BoardHeatFields }),
   /** What acted on the body over the last step, body axes, by source; zero before the first step. */
   loads: z.strictObject({
     thrustBodyN: vec3,
@@ -720,6 +755,7 @@ export const ScenarioConfigSchema = z.strictObject({
   startClearanceM: StartClearanceSchema.optional(),
   sampleEverySteps,
   sensors: SensorsSchema.nullable().optional(),
+  esc: EscSchema.optional(),
 })
 export type ScenarioConfigParams = z.infer<typeof ScenarioConfigSchema>
 
@@ -813,7 +849,7 @@ const stepTestSpec = z.strictObject({
 
 export const StepTestRunParamsSchema = z.strictObject({
   test: stepTestSpec,
-  config: ScenarioConfigSchema.pick({ airDensityKgM3: true, cutoff: true, sensors: true }).extend({ gains, ...mixerShape, ...flightEnvironmentShape }),
+  config: ScenarioConfigSchema.pick({ airDensityKgM3: true, cutoff: true, sensors: true, esc: true }).extend({ rotorAero: RotorAeroSchema.optional(), gains, ...mixerShape, ...flightEnvironmentShape }),
 })
 export type StepTestRunParams = z.infer<typeof StepTestRunParamsSchema>
 

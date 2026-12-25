@@ -2,7 +2,7 @@
   "clock":{"hz":10,"delay_ms":80,"offset_us":2000},
   "mount":{"position_m":[0,0,0.08],"sensor_to_flu_xyzw":[0,0,0,1]},
   "unit":"m,m/s","altitude_limits_m":[-1000,12000],"speed_limit_mps":300,
-  "resolution_m":0.001,"resolution_mps":0.01,"cep_m":2.0,"vertical_sigma_m":2.8,
+  "resolution_m":0.001,"resolution_mps":0.01,"cep_m":2.0,"correlation_time_s":1259,"jitter_m":0.02,"rtk_cep_m":0.01,"rtk_vertical_sigma_m":0.0148,"rtk_jitter_m":0.003,"vertical_sigma_m":2.8,
   "speed_sigma_mps":0.08,"facade_m":8,"recovery_s":3,
   "multipath_enu_m":[9,-4,3],"multipath_enu_mps":[0.7,-0.25,0.1]
 }

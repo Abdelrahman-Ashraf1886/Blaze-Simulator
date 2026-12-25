@@ -221,9 +221,8 @@ def report(out, rates, log, smoke):
         failures = findings(r)
         # Each off-design result remains visible even when it fails.
         if r["hz"] != 1000:
-            metrics.append(dict(test="sensitivity", case=r["case"], hz=r["hz"],
-                                metric="failed_checks", value=failures or "none", unit="",
-                                criterion="outside 1 kHz profile", result="EXCLUDED"))
+            record("sensitivity", r["case"], r["hz"], "failed_checks", failures or "none", "",
+                   "none on the reference fixture", not failures)
         else:
             record("T02.4", r["case"], 1000, "failed_checks", failures or "none", "",
                    "none", not failures)

@@ -12,6 +12,7 @@ import { useAssembly } from '../workshop/assembly-store'
 import { useAssets } from '../workshop/asset-store'
 import { useComponentIndex } from '../workshop/component-index'
 import { useFollow } from '../flight/field-links'
+import { readDetailedPhysics } from '@/lib/prefs'
 import { conditionsOf, enginePayload, flightGate } from '../flight/readiness'
 import { StepTestPanel } from './StepTestPanel'
 import { thrustFactorReadout } from '@/domain/thrust-curve'
@@ -75,7 +76,8 @@ function ProjectTuning({ project, doc }: { project: Project; doc: AssemblyDocume
   const assets = useAssets((s) => s.assets)
   const engineReady = useSystem((s) => s.engine?.state === 'connected')
   const geo = useMemo(() => buildFrame(project.frameType, doc.frame, doc.motors), [doc, project.frameType])
-  const payload = useMemo(() => enginePayload(doc, geo, components, assets), [doc, geo, components, assets])
+  const [detailed] = useState(readDetailedPhysics)
+  const payload = useMemo(() => enginePayload(doc, geo, components, assets, undefined, detailed), [doc, geo, components, assets, detailed])
   const conditions = conditionsOf(doc)
   const gate = useMemo(() => flightGate(payload, conditions), [payload, conditions])
   const sensorsOn = conditions.sensors != null && conditions.sensors.mode !== 'off'

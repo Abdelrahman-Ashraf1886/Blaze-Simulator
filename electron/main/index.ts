@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions } from 'electron'
 import { existsSync, statSync } from 'node:fs'
 import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
@@ -10,7 +10,7 @@ import { FirmwareBench } from './firmware-bench'
 import { WindowsSitl } from './windows-sitl'
 import { thirdPartyNoticesPath } from './notices'
 import { checkComputer, formatComputerCheck, releaseLaunchOptions, selfCheckPath } from './self-check'
-import { ASSET_SCHEME, Channels, MAX_ASSET_BYTES, type AssetInfo, type GpuPreference, type IpcResult } from '../ipc/contract'
+import { ASSET_SCHEME, Channels, MAX_ASSET_BYTES, type AssetInfo, type GpuPreference, type IpcResult, type PriceRefresh, type AssistantChatReply } from '../ipc/contract'
 import { createDataOverviewHandler, createDataSafetyHandlers, createDiagnosticsHandlers, createGraphicsHandlers, createHandlers, createIpcGuard, createRecordingCsvHandler, createRecordingHandlers, createRecordingVerifyHandlers, createTerrainHandlers, flightStartForView, flightStepForView, handlePrintReportPdf, importTerrain } from '../ipc/handlers'
 import { createRecordingCsvExporter } from './telemetry/csv'
 import { RecordingStore } from './telemetry/store'
@@ -21,6 +21,9 @@ import { importBoard, readBlend, readBoard } from './assets/board-store'
 import { shutdownHullWorkers } from './assets/hull-async'
 import { safeFileName, savePngSchema, writeConfirmedFile } from './screenshot'
 import { MAX_PACK_BYTES, PackError, buildPack, importPack } from './components/pack'
+import { Ollama, OllamaError } from './assistant/ollama'
+import { assistantChatSchema } from '../ipc/schemas'
+import { PriceService } from './components/prices'
 import { loadBuiltIns } from './components/seed'
 import { z } from 'zod'
 import { schemaVersion, type Db } from './db/database'
@@ -762,6 +765,42 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       return projectTransfer.import(picked.filePaths[0])
     },
   })
+  const prices = new PriceService({
+    file: join(app.getPath('userData'), 'prices.json'),
+    // Electron's own network stack, so a system proxy is respected.
+    fetch: (url, init) => net.fetch(url, init),
+    components: () => repos.components.list().filter((c) => c.origin === 'built-in'),
+  })
+  handle(Channels.componentsRefreshPrices, async (_event, payload: unknown): Promise<IpcResult<PriceRefresh>> => {
+    const force = (payload as { force?: unknown } | null)?.force
+    if (typeof force !== 'boolean') return { ok: false, error: { code: 'VALIDATION', message: 'force must be true or false' } }
+    try {
+      return { ok: true, data: await prices.refresh(force) }
+    } catch (e) {
+      console.error('[prices] refresh failed', e)
+      return { ok: false, error: { code: 'INTERNAL', message: 'The prices could not be saved. See application log.' } }
+    }
+  })
+  const ollama = new Ollama()
+  handle(Channels.assistantModels, async () => ({ ok: true, data: await ollama.models() }))
+  handle(Channels.assistantCancel, () => {
+    ollama.cancel()
+    return { ok: true, data: null }
+  })
+  handle(Channels.assistantChat, async (_event, payload: unknown): Promise<IpcResult<AssistantChatReply>> => {
+    const input = assistantChatSchema.safeParse(payload)
+    if (!input.success) return { ok: false, error: { code: 'VALIDATION', message: 'The question is too long for the local model.' } }
+    try {
+      return { ok: true, data: await ollama.chat(input.data) }
+    } catch (e) {
+      if (!(e instanceof OllamaError)) console.error('[assistant] chat failed', e)
+      return { ok: false, error: { code: 'INTERNAL', message: e instanceof OllamaError ? e.message : 'The local model failed. See application log.' } }
+    }
+  })
+  handle(Channels.assistantMcp, () => ({
+    ok: true,
+    data: { command: 'node', args: [app.isPackaged ? join(process.resourcesPath, 'mcp', 'blaze-mcp.mjs') : join(app.getAppPath(), 'out/mcp/blaze-mcp.mjs'), '--data', app.getPath('userData')] },
+  }))
   const handlers = createHandlers(repos, () => ({
     engine: engine!.status,
     database: { path: dbPath, schemaVersion: schemaVersion(db!) },
@@ -772,7 +811,7 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       node: process.versions.node,
       platform: `${process.platform}-${process.arch}`,
     },
-  }))
+  }), prices.overlay)
   for (const [channel, handler] of Object.entries({ ...handlers, ...dataSafetyHandlers, ...createTerrainHandlers(repos, assetsDir), ...createRecordingHandlers(recordings) })) {
     handle(channel, (_event, payload: unknown) =>
       readOnly && channel === Channels.runsDelete ? readOnlyError : handler(payload))
@@ -812,9 +851,9 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     if (result.ok) localUnreal.publish(result.data.diagnostic)
     return result
   })
-  handle(Channels.engineFlightEnd, () => {
-    localUnreal.flightEnded()
-    return flightEnd(engine!, recorder)
+  handle(Channels.engineFlightEnd, (_event, payload) => {
+    if (payload === undefined || payload === engine!.sessionId) localUnreal.flightEnded()
+    return flightEnd(engine!, recorder, payload)
   })
   handle(Channels.engineScenarioRun, (_event, payload) => scenarioRun(engine!, payload, recorder))
   handle(Channels.engineStepTest, (_event, payload) => stepTest(engine!, payload, recorder))

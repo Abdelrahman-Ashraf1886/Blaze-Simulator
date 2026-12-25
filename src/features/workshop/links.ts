@@ -10,8 +10,8 @@
  * Size rules (only when the component states every dimension needed):
  * - motor: body diameter and body length → cylinder along the part's Z;
  * - propeller: diameter → the swept disc (cylinder), keeping the part's own disc thickness;
- * - battery, ESC, flight controller, power module, peripheral: length × width × height
- *   → box along the part's X, Y, Z.
+ * - battery, ESC, flight controller, power module, peripheral, camera: length × width × height
+ *   → box along the part's X, Y, Z. A stereo camera looks along X, so its long side (the baseline) goes along Y.
  * Imported models keep their mesh; only the mass comes from the component.
  */
 import {
@@ -22,7 +22,7 @@ import {
   type QuantityValue,
   type SpecValue,
 } from '../../../electron/ipc/component-fields'
-import type { AssemblyDocument, AssemblyPart, PartKind, PartShape } from '../../../electron/ipc/contract'
+import { CAMERA_FOV_DEG, type AssemblyDocument, type AssemblyPart, type PartKind, type PartShape } from '../../../electron/ipc/contract'
 import { effectiveComponent } from '../../domain/spec-resolution'
 import { toSI } from '../../domain/units'
 
@@ -36,16 +36,22 @@ export const KIND_CATEGORIES: Record<PartKind, readonly ComponentCategory[]> = {
   esc: ['esc'],
   'flight-controller': ['flight-controller'],
   gps: ['peripheral'],
-  camera: ['peripheral'],
-  sensor: ['peripheral'],
+  camera: ['camera', 'peripheral'],
+  sensor: ['peripheral', 'camera'],
   // No library category describes landing gear yet: its size and mass are the user's.
   'landing-gear': [],
-  payload: ['peripheral', 'power-module'],
+  payload: ['peripheral', 'power-module', 'camera'],
   custom: COMPONENT_CATEGORIES,
 }
 
 export const linkableComponents = (kind: PartKind, all: readonly Component[]) =>
   all.filter((c) => KIND_CATEGORIES[kind].includes(c.category))
+
+/** A camera's stated vertical field of view, for the onboard view. Empty when it is not stated. */
+export function cameraFov(c: Component): { cameraFovDeg?: number } {
+  const v = c.specs.vfov?.value
+  return typeof v === 'number' && v > CAMERA_FOV_DEG.min && v < CAMERA_FOV_DEG.max ? { cameraFovDeg: v } : {}
+}
 
 /** The library record as stored (its own values and gap-fills, without this part's overrides). */
 export function libraryComponent(part: AssemblyPart, components: ComponentIndex): Component | null {
@@ -89,8 +95,14 @@ export function linkedShape(part: AssemblyPart, c: Component): PartShape | null 
   const l = metres(c, 'length')
   const w = metres(c, 'width')
   const h = metres(c, 'height')
-  return l && w && h ? { type: 'box', size: [l, w, h] } : null
+  if (!l || !w || !h) return null
+  return { type: 'box', size: isStereo(c) ? [Math.min(l, w), Math.max(l, w), h] : [l, w, h] }
 }
+
+const isStereo = (c: Component) => c.category === 'camera' && c.specs.cameraType?.value === 'stereo'
+
+/** Lens spacing of a linked stereo camera in metres; `null` spacing when it is not stated, undefined for other parts. */
+export const stereoBaseline = (c: Component | null): number | null | undefined => (c && isStereo(c) ? metres(c, 'baseline') : undefined)
 
 /** The shape to draw and measure: the linked component's size if it states one, else the part's own. */
 export function effectiveShape(part: AssemblyPart, components: ComponentIndex): PartShape {

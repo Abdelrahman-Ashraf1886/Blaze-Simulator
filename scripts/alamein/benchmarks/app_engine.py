@@ -11,8 +11,8 @@ import tempfile
 from research_engine import ENGINE, EXE, PASSES, ROOT, prepare, smoke
 
 
-def run(*args):
-    subprocess.run(["cargo", *args], cwd=ROOT, check=True)
+def run(*args, env=None):
+    subprocess.run(["cargo", *args], cwd=ROOT, check=True, env=env)
 
 
 def main():
@@ -24,13 +24,18 @@ def main():
     # Populate the local cache on a clean checkout. Respect Cargo offline mode.
     host = subprocess.check_output(["rustc", "-vV"], text=True, cwd=ROOT)
     triple, = [s.removeprefix("host: ") for s in host.splitlines() if s.startswith("host: ")]
-    run("fetch", "--locked", "--target", triple, "--manifest-path", ENGINE / "Cargo.toml")
+    # Both desktop releases share one inventory. Fetch their locked sources,
+    # without installing cross-compilers, for the offline notice checks.
+    targets = dict.fromkeys((triple, "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"))
+    run("fetch", "--locked", *(arg for t in targets for arg in ("--target", t)),
+        "--manifest-path", ENGINE / "Cargo.toml")
     with tempfile.TemporaryDirectory(prefix="blaze-app-") as folder:
         workspace = prepare(Path(folder), PASSES, substep=True)
         if args.test:
-            # Include stock-specific diagnostics and report every failure.
+            # Select the independent K4 reference for this exact solver.
             run("test", "--workspace", "--offline", "--locked", "--features", "engine-host/autopilot",
-                "--manifest-path", workspace / "Cargo.toml", "--target-dir", target, "--no-fail-fast")
+                "--manifest-path", workspace / "Cargo.toml", "--target-dir", target, "--no-fail-fast",
+                env={**os.environ, "BLAZE_K4_COUPLED_PASSES": str(PASSES)})
             return
         # Keep the real release build available to the existing protocol tests.
         run("build", "--release", "--offline", "--locked", "--features", "engine-host/autopilot",

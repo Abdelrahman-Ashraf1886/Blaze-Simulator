@@ -3,7 +3,7 @@
 mod profile;
 use super::{isa_altitude, isa_pressure, specific_force};
 use crate::{
-    airflow::engineering_distance_m,
+    airflow::{campus_distance_m, engineering_distance_m},
     sim::{SimConfig, SimState, Simulation, DEFAULT_DT_S},
     turbulence::SplitMix64,
 };
@@ -19,6 +19,11 @@ pub enum Mode {
     Calibrated,
     /// P06 synthetic precision receiver. All other instruments use P05 calibration.
     Reference,
+    /// P05 calibration with a time-correlated GNSS position error and the GNSS
+    /// shadow of every registered building. Same CEP as `Calibrated`.
+    Receiver,
+    /// `Receiver` with a fixed RTK solution (corrections from a base station).
+    Rtk,
     Faulted,
 }
 
@@ -27,6 +32,46 @@ pub enum Mode {
 pub struct Config {
     pub mode: Mode,
     pub seed: u32,
+    /// Vehicle number in a shared world. Each entity gets its own noise from the same seed.
+    #[serde(default)]
+    pub entity: u32,
+    /// Camera triggers at `numerator / denominator` Hz. Off when absent.
+    #[serde(default, rename = "cameraHz")]
+    pub camera: Option<CameraRate>,
+}
+
+impl Config {
+    pub fn new(mode: Mode, seed: u32) -> Self {
+        Self { mode, seed, entity: 0, camera: None }
+    }
+}
+
+/// A rate that need not divide 1 kHz, such as 30 or 30000/1001 Hz.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[serde(try_from = "[u32; 2]")]
+pub struct CameraRate([u32; 2]);
+
+impl TryFrom<[u32; 2]> for CameraRate {
+    type Error = &'static str;
+    fn try_from([num, den]: [u32; 2]) -> Result<Self, Self::Error> {
+        if num == 0 || den == 0 || u64::from(num) > 1000 * u64::from(den) {
+            return Err("cameraHz needs [numerator, denominator] for a rate above 0 and up to 1000 Hz");
+        }
+        Ok(Self([num, den]))
+    }
+}
+
+impl CameraRate {
+    /// Frame `k` is due on the first step at or after `k / rate` seconds, k = 1, 2, … There is no
+    /// frame at t = 0. Deadlines come from the frame number, so rounding never accumulates.
+    /// Returns the frame and how many microseconds after its deadline the step falls.
+    fn due(self, step: u64) -> Option<(u64, u32)> {
+        let [num, den] = self.0.map(u128::from);
+        let frame = |step: u64| u128::from(step) * num / (1000 * den);
+        let k = frame(step);
+        (step > 0 && k > frame(step - 1))
+            .then(|| (k as u64, (u128::from(step) * 1000 - k * den * 1_000_000 / num) as u32))
+    }
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]
@@ -61,6 +106,11 @@ pub enum Reading {
         distance_m: Option<f64>,
         limits_m: [f64; 2],
     },
+    /// Shutter trigger. The renderer must return the image with this frame number and `sample_ms`.
+    Camera {
+        frame: u64,
+        late_us: u32,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq)]
@@ -75,12 +125,16 @@ pub struct Event {
 
 pub struct Suite {
     mode: Mode,
+    camera: Option<CameraRate>,
     altitude_origin_m: f64,
-    // Independent streams in order of accel, gyro, mag, pressure, range and GNSS.
-    rng: [SplitMix64; 6],
+    // Independent streams in order of accel, gyro, mag, pressure, range, GNSS
+    // and the slow GNSS error.
+    rng: [SplitMix64; 7],
     accel_walk: [f64; 3],
     gyro_walk: [f64; 3],
     pressure: Option<f64>,
+    /// `Receiver` only: slow position error in standard deviations, ENU.
+    gnss_wander: Option<[f64; 3]>,
     recovery: f64,
     outage_ms: Option<[u64; 3]>,
     next_id: u64,
@@ -114,14 +168,16 @@ fn instrument(
 
 impl Suite {
     pub fn new(config: Config, altitude_origin_m: f64) -> Self {
-        let mut seed = SplitMix64(config.seed.into());
+        let mut seed = SplitMix64(u64::from(config.seed) | u64::from(config.entity) << 32);
         Self {
             mode: config.mode,
+            camera: config.camera,
             altitude_origin_m,
             rng: std::array::from_fn(|_| SplitMix64(seed.next())),
             accel_walk: [0.; 3],
             gyro_walk: [0.; 3],
             pressure: None,
+            gnss_wander: None,
             recovery: 0.,
             outage_ms: None,
             next_id: 1,
@@ -189,7 +245,18 @@ impl Suite {
         } else {
             None
         };
-        self.observe(before, after, sim.config(), current_a, hit)
+        self.observe(before, after, sim.config(), current_a, hit);
+        if let Some((frame, late_us)) = self.camera.and_then(|rate| rate.due(after.steps)) {
+            let id = self.next_id;
+            self.next_id += 1;
+            self.queue.push(Event {
+                id,
+                sample_ms: after.steps,
+                device_us: (after.steps * 1000) as i64,
+                delivery_ms: after.steps,
+                reading: Reading::Camera { frame, late_us },
+            });
+        }
     }
 
     fn observe(
@@ -326,10 +393,28 @@ impl Suite {
         }
     }
 
+    /// Unit-variance first-order Gauss–Markov step, exact for any sample rate:
+    /// x ← φ x + √(1 - φ²) n, φ = exp(-dt/τ). Starts in the stationary state.
+    fn wander(&mut self) -> [f64; 3] {
+        let p = &S.gnss;
+        let [a, b, c, ..] = self.rng[6].normals();
+        let n = [a, b, c];
+        let decay = -1. / (f64::from(p.clock.hz) * p.correlation_time_s);
+        let next = match self.gnss_wander {
+            None => n,
+            Some(x) => std::array::from_fn(|i| decay.exp() * x[i] + (-(2. * decay).exp_m1()).sqrt() * n[i]),
+        };
+        self.gnss_wander = Some(next);
+        next
+    }
+
     fn gnss(&mut self, t: u64, point: Vector, velocity: Vector) -> Reading {
         let p = &S.gnss;
         let ideal = self.mode == Mode::Ideal;
-        let distance = engineering_distance_m(point);
+        let receiver = matches!(self.mode, Mode::Receiver | Mode::Rtk);
+        let distance = if receiver { campus_distance_m(point) } else { engineering_distance_m(point) };
+        // The satellite geometry and atmosphere drift on while the fix is lost.
+        let wander = receiver.then(|| self.wander());
         let mut ramp = 0_f64;
         let mut lost = false;
         if let Some([start, loss, restore]) = self.outage_ms {
@@ -359,6 +444,8 @@ impl Suite {
         let [xy, vertical, speed] = if self.mode == Mode::Reference {
             // Per-axis standard deviations in metres and m/s, not measured hardware.
             [0.05, 0.08, 0.02]
+        } else if self.mode == Mode::Rtk {
+            [p.rtk_cep_m / (2. * LN_2).sqrt(), p.rtk_vertical_sigma_m, p.speed_sigma_mps]
         } else {
             [p.cep_m / (2. * LN_2).sqrt(), p.vertical_sigma_m, p.speed_sigma_mps]
         };
@@ -368,11 +455,17 @@ impl Suite {
         let noise = rng.normals();
         let drift = rng.normals();
         let sample = |x, delta, step| if ideal { x } else { quant(x + delta, step) };
+        // White jitter with a slow error of variance sigma², or white sigma alone.
+        let jitter = if self.mode == Mode::Rtk { p.rtk_jitter_m } else { p.jitter_m } * scale;
+        let error = |i: usize| match wander {
+            Some(w) => sigma[i] * w[i] + jitter * noise[i],
+            None => sigma[i] * noise[i],
+        };
         let fix = Fix {
             position_enu_m: std::array::from_fn(|i| {
                 sample(
                     point[i],
-                    sigma[i] * noise[i] + severity * p.multipath_enu_m[i],
+                    error(i) + severity * p.multipath_enu_m[i],
                     p.resolution_m,
                 )
             }),
@@ -383,7 +476,7 @@ impl Suite {
                     p.resolution_mps,
                 )
             }),
-            variance_m2: sigma.map(|s| s * s),
+            variance_m2: sigma.map(|s| if receiver { s * s + jitter * jitter } else { s * s }),
             velocity_variance_m2ps2: speed_sigma * speed_sigma,
             hdop: 1. + severity * 4.,
             vdop: 1.5 + severity * 5.,
@@ -404,7 +497,7 @@ mod outage_tests {
 
     #[test]
     fn scheduled_loss_uses_acquisition_clock_and_recovers_without_reboot() {
-        let new = |mode| Suite::new(Config { mode, seed: 42 }, 0.);
+        let new = |mode| Suite::new(Config::new(mode, 42), 0.);
         let mut suite = new(Mode::Calibrated);
         assert!(new(Mode::Ideal).set_gnss_outage([0, 100, 200]).is_err());
         assert!(suite.set_gnss_outage([0, 100, 100]).is_err());

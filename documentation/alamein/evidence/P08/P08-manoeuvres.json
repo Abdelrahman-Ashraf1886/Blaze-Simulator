@@ -1,0 +1,286 @@
+{
+  "engineSha256": "b9f6c63bb43ddf7d8a99d41905ebdf0053829a903f8d4a1e07c2566780fdcffe",
+  "settleS": 5.0,
+  "endS": 9.0,
+  "units": {
+    "climb": "mm height RMSE",
+    "roll-doublet": "mrad/s roll rate RMSE",
+    "yaw-step": "mrad/s yaw rate RMSE"
+  },
+  "spread": {
+    "mass": 0.05,
+    "inertia": 0.05,
+    "thrust_coefficient": 0.05,
+    "torque_coefficient": 0.1,
+    "motor_kv": 0.05,
+    "winding_resistance": 0.1,
+    "battery_resistance": 0.3,
+    "rotor_inertia": 0.1,
+    "body_drag": 0.3,
+    "esc_delay": 0.3333333333333333,
+    "esc_slew": 0.3,
+    "blade_solidity": 0.3,
+    "propeller_pitch": 0.1
+  },
+  "manoeuvres": {
+    "climb": {
+      "rows": {
+        "mass": {
+          "change": 0.05,
+          "motion": 18.1934,
+          "chargePct": 6.7592
+        },
+        "inertia": {
+          "change": 0.05,
+          "motion": 0.0,
+          "chargePct": 0.0
+        },
+        "thrust_coefficient": {
+          "change": 0.05,
+          "motion": 18.3432,
+          "chargePct": 6.7946
+        },
+        "torque_coefficient": {
+          "change": 0.1,
+          "motion": 5.3836,
+          "chargePct": 9.5745
+        },
+        "motor_kv": {
+          "change": 0.05,
+          "motion": 29.4451,
+          "chargePct": 0.6523
+        },
+        "winding_resistance": {
+          "change": 0.1,
+          "motion": 6.4289,
+          "chargePct": 0.5312
+        },
+        "battery_resistance": {
+          "change": 0.3,
+          "motion": 4.423,
+          "chargePct": 0.2097
+        },
+        "rotor_inertia": {
+          "change": 0.1,
+          "motion": 2.4617,
+          "chargePct": 0.1641
+        },
+        "body_drag": {
+          "change": 0.3,
+          "motion": 0.7963,
+          "chargePct": 0.0773
+        },
+        "esc_delay": {
+          "change": 0.3333,
+          "motion": 0.917,
+          "chargePct": 0.0254
+        },
+        "esc_slew": {
+          "change": 0.3,
+          "motion": 2.7399,
+          "chargePct": 0.0959
+        },
+        "blade_solidity": {
+          "change": 0.3,
+          "motion": 0.3294,
+          "chargePct": 0.0004
+        },
+        "propeller_pitch": {
+          "change": 0.1,
+          "motion": 7.1208,
+          "chargePct": 0.6628
+        }
+      },
+      "topMotion": [
+        "motor_kv",
+        "thrust_coefficient",
+        "mass"
+      ],
+      "topCharge": [
+        "torque_coefficient",
+        "thrust_coefficient",
+        "mass"
+      ]
+    },
+    "roll-doublet": {
+      "rows": {
+        "mass": {
+          "change": 0.05,
+          "motion": 4.8029,
+          "chargePct": 7.0232
+        },
+        "inertia": {
+          "change": 0.05,
+          "motion": 12.0941,
+          "chargePct": 0.079
+        },
+        "thrust_coefficient": {
+          "change": 0.05,
+          "motion": 7.9023,
+          "chargePct": 7.1188
+        },
+        "torque_coefficient": {
+          "change": 0.1,
+          "motion": 2.5376,
+          "chargePct": 9.5213
+        },
+        "motor_kv": {
+          "change": 0.05,
+          "motion": 11.3396,
+          "chargePct": 0.3167
+        },
+        "winding_resistance": {
+          "change": 0.1,
+          "motion": 11.6692,
+          "chargePct": 0.6079
+        },
+        "battery_resistance": {
+          "change": 0.3,
+          "motion": 1.045,
+          "chargePct": 0.1924
+        },
+        "rotor_inertia": {
+          "change": 0.1,
+          "motion": 11.2689,
+          "chargePct": 0.2421
+        },
+        "body_drag": {
+          "change": 0.3,
+          "motion": 0.0061,
+          "chargePct": 0.0006
+        },
+        "esc_delay": {
+          "change": 0.3333,
+          "motion": 6.4969,
+          "chargePct": 0.0252
+        },
+        "esc_slew": {
+          "change": 0.3,
+          "motion": 16.0695,
+          "chargePct": 0.1437
+        },
+        "blade_solidity": {
+          "change": 0.3,
+          "motion": 4.7143,
+          "chargePct": 0.0427
+        },
+        "propeller_pitch": {
+          "change": 0.1,
+          "motion": 2.2951,
+          "chargePct": 0.0396
+        }
+      },
+      "topMotion": [
+        "esc_slew",
+        "inertia",
+        "winding_resistance"
+      ],
+      "topCharge": [
+        "torque_coefficient",
+        "thrust_coefficient",
+        "mass"
+      ]
+    },
+    "yaw-step": {
+      "rows": {
+        "mass": {
+          "change": 0.05,
+          "motion": 1.8859,
+          "chargePct": 7.1617
+        },
+        "inertia": {
+          "change": 0.05,
+          "motion": 5.2226,
+          "chargePct": 0.0384
+        },
+        "thrust_coefficient": {
+          "change": 0.05,
+          "motion": 1.9061,
+          "chargePct": 7.1888
+        },
+        "torque_coefficient": {
+          "change": 0.1,
+          "motion": 7.182,
+          "chargePct": 9.613
+        },
+        "motor_kv": {
+          "change": 0.05,
+          "motion": 4.3622,
+          "chargePct": 0.1414
+        },
+        "winding_resistance": {
+          "change": 0.1,
+          "motion": 2.4723,
+          "chargePct": 0.5606
+        },
+        "battery_resistance": {
+          "change": 0.3,
+          "motion": 0.2322,
+          "chargePct": 0.188
+        },
+        "rotor_inertia": {
+          "change": 0.1,
+          "motion": 6.0182,
+          "chargePct": 0.0044
+        },
+        "body_drag": {
+          "change": 0.3,
+          "motion": 0.0,
+          "chargePct": 0.0
+        },
+        "esc_delay": {
+          "change": 0.3333,
+          "motion": 2.1771,
+          "chargePct": 0.1418
+        },
+        "esc_slew": {
+          "change": 0.3,
+          "motion": 2.8523,
+          "chargePct": 0.2278
+        },
+        "blade_solidity": {
+          "change": 0.3,
+          "motion": 0.0006,
+          "chargePct": 0.0003
+        },
+        "propeller_pitch": {
+          "change": 0.1,
+          "motion": 0.0031,
+          "chargePct": 0.0076
+        }
+      },
+      "topMotion": [
+        "torque_coefficient",
+        "rotor_inertia",
+        "inertia"
+      ],
+      "topCharge": [
+        "torque_coefficient",
+        "thrust_coefficient",
+        "mass"
+      ]
+    }
+  },
+  "halfSpreadTopMotion": {
+    "climb": [
+      "motor_kv",
+      "thrust_coefficient",
+      "mass"
+    ],
+    "roll-doublet": [
+      "esc_slew",
+      "esc_delay",
+      "inertia"
+    ],
+    "yaw-step": [
+      "torque_coefficient",
+      "rotor_inertia",
+      "inertia"
+    ]
+  },
+  "sameTopThreeAtHalfSpread": {
+    "climb": true,
+    "roll-doublet": false,
+    "yaw-step": true
+  }
+}

@@ -1,6 +1,100 @@
-# New Alamein · Research checkpoint 25
+# New Alamein · Research checkpoint 31
 
 [الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md) · [Quad X and flight test](baseline.md) · [Baseline tools](../../scripts/alamein/baseline/README.md) · [Frame contract](../../simulation-engine/alamein-contract/README.md) · [Unreal handoff](../../scripts/alamein/unreal/README.md)
+
+<a id="checkpoint-31"></a>
+## Checkpoint 31 · Campus kit, moving buses and students · 24 December 2026
+
+- [Campus kit](../../scripts/alamein/world/v9/kit/README.md): 44 repeated parts from facade photos, and the V9 campus built from them in Blender. Not connected to flights, and no Unreal work.
+- [Campus traffic](movers.md#campus-traffic): three repeatable levels with up to 4 buses and 44 students, solid in the engine and seen by range and LiDAR. Shown in the lightweight preview only.
+- Ground truth, scoring and a 40-case benchmark for avoidance. The best built-in policy still collides in 16 of 40, 8 of them with the 10 bus conflicts.
+
+<a id="checkpoint-30"></a>
+## Checkpoint 30 · What software could still close in P00 to P08 · 24 December 2026
+
+| Phase | Added and verified | Still open, and what it needs |
+| --- | --- | --- |
+| P00 | [Windows installer built and its engine tested](known-issues.md) on GitHub. | T00.2, `A00.2` and `A00.3`: the V8 authoring kit. |
+| P01 | [Camera schedule, height reference and noise per vehicle](frames-and-time.md). `A01.2`, `A01.4` and `A01.5` ticked. | A survey for exact height. |
+| P05 | Camera triggers on the live ROS 2 graph, 300 of 300. `A05.2` and `A05.6` ticked. | An ordinary GPS receiver still fails one seed. RTK passes. A physical sensor log. |
+| P06 | Regression only. | Boards for `A06.8` to `A06.11`. |
+| P07 | [Landing within 0.01 m in 6 m/s wind](gps-aided.md#landing-in-wind-after-gps-is-lost-for-good) after GPS is lost, with an external position sensor. | Without such a sensor it still drifts 9.7 m. Hardware handover. |
+| P08 | Regression only. | T08.1 to T08.5: one real aircraft and a bench. T08.8: a manufactured board. |
+
+The [component library](../component-library.md) reads current prices from the shops, and a stereo camera is drawn with two lenses at its real spacing.
+
+Verification on Linux x86-64: 511 tests passed in each of the stock and desktop Rust suites, with nine optional ones ignored. Vitest passed 1,391 tests. The Python benchmark, baseline and ROS suites and the sensor and firmware replays passed, with the V8 kit test skipped. The ten desktop component and workshop tests passed with a 40 s wait per check; the other desktop tests were not repeated. The live shop pages could not be reached from the test host, so the price refresh was tested on recorded formats. Unreal was not run. The Windows installer and the Linux AppImage were built from `44192e8` on GitHub.
+
+<a id="checkpoint-29"></a>
+## Checkpoint 29 · New physics on by default, P00 to P08 follow-up · 24 December 2026
+
+The app now flies with ESC timing, rotor airflow, campus airflow and PCB heating on. **Flight → Setup** has a switch for each. A raw engine request without these fields is unchanged, bit for bit.
+
+| Phase | Added and verified | Still open |
+| --- | --- | --- |
+| P03 | ESC delay and ramp in flights, scenarios and step tests. All three ready-made drones pass every scenario they can run. | Values are assumed. Bench calibration. |
+| P04 | [Wall pull and neighbouring rotors](airflow.md#walls-and-neighbouring-rotors). Propeller curve scaled to the fitted propeller. | No effect is validated on the aircraft. |
+| P05 | [RTK receiver and correct GPS accuracy for PX4](sensors.md#time-correlated-gnss-and-stock-px4). The failed seed drifts 0.11 m with RTK, limit 0.20 m. | With an ordinary receiver that seed still fails, 2.25 m against 1.95 m. No physical sensor log. |
+| P07 | [Wind, warm restart and a faster warm-up](gps-cold-start.md#wind-and-a-warm-restart). | Landing without GPS in 6 m/s wind is still 9.7 m away. Hardware handover. |
+| P08 | [Sensitivity on three closed-loop manoeuvres and thirteen parameters](sim-to-real.md). | T08.1 to T08.5 and T08.8 need the aircraft, a bench and a manufactured board. |
+
+Verification on Linux x86-64: 509 tests passed in each of the stock and desktop Rust suites, with nine optional ones ignored. Vitest passed 1,366 tests. The Python suites passed. The desktop flight and scenario tests pass when each check may wait 40 s, because the software renderer here is slow. At the normal 5 s wait some fail, also on the previous revision. Windows and Unreal were not run.
+
+| Before | After |
+| --- | --- |
+| ![P05 before](evidence/P05-round3-before.png) | ![P05 after](evidence/P05-round3-after.png) |
+| ![P04 before](evidence/P04-round3-before.png) | ![P04 after](evidence/P04-round3-after.png) |
+| ![P07 before](evidence/P07-round3-before.png) | ![P07 after](evidence/P07-round3-after.png) |
+
+<a id="checkpoint-28"></a>
+## Checkpoint 28 · P00 to P08 on 24 December 2026
+
+Software work that needs no hardware. Every new effect is opt-in and existing defaults keep their traces. P09 was not touched.
+
+| Phase | Added and verified | Still open |
+| --- | --- | --- |
+| P00 | Fresh-clone rebuild. Hover and command-gap traces match the previous revision bit for bit. [Version manifest](evidence/P00-round2-manifest.json) and [known issues](known-issues.md). | T00.2 needs the V8 authoring kit. Supported Windows build. |
+| P01 | [Frames, time and replay](frames-and-time.md). 60,000 steps gave 1,800 capture requests within 0.667 ms on the real session. Late requests of a replaced flight are refused in the desktop. | Site elevation survey. No component schedules captures yet. |
+| P02 | Regression only. | None in software. |
+| P03 | [ESC delay, slew and idle](propulsion.md#esc-conditioning-in-a-live-flight) in a live flight session. | App control. Bench calibration. |
+| P04 | [Wind shelter for 18 buildings](airflow.md) and thrust against airspeed from published propeller data. Held-out C_T error fell from 0.0815 to 0.0041 on the same propeller. | Wall and rotor interaction. No effect is validated on the aircraft. |
+| P05 | [Time-correlated GNSS](sensors.md#time-correlated-gnss-and-stock-px4). PX4 with stock GNSS checks refused the old model and flies the new one. [Live ROS 2 graph](sensors.md#live-graph-check) with record and replay. | One of three seeds exceeded the frozen wander limit. No physical sensor log. |
+| P06 | [Betaflight and INAV fly closed loop](firmware-support.md) on five seeds. A wrong pitch gyro sign in the older stand test was corrected. A C/C++ stabiliser and ESP32 images on an emulated chip. | All tests on physical boards. |
+| P07 | Regression only. | Hardware handover. Wind and hot restart with the thermal profile. |
+| P08 | [Copper heating in flight](board-power.md#copper-heating-in-flight) and a [field kit](field-kit.md). | T08.1 to T08.5 and T08.8 need the aircraft, a bench and a manufactured board. |
+
+Verification on Linux x86-64: 502 tests passed in each of the stock and desktop Rust suites, with nine optional ones ignored. Vitest passed 1,346 tests. The 79 benchmark tests and the ROS bridge, baseline and firmware Python suites passed, with the V8 kit test skipped. TypeScript and lint passed. Electron end-to-end tests, Windows and Unreal were not run.
+
+| Before | After |
+| --- | --- |
+| ![P05 before](evidence/P05-round2-before.png) | ![P05 after](evidence/P05-round2-after.png) |
+| ![P06 before](evidence/P06-round2-before.png) | ![P06 after](evidence/P06-round2-after.png) |
+| ![P04 before](evidence/P04-round2-before.png) | ![P04 after](evidence/P04-round2-after.png) |
+| ![P08 before](evidence/P08-round2-before.png) | ![P08 after](evidence/P08-round2-after.png) |
+
+<a id="checkpoint-27"></a>
+## Checkpoint 27 · Independent checks on 23 December 2026
+
+| Phase | Evidence from this revision | Limits that still apply |
+| --- | --- | --- |
+| P07 | [Four drift controls and an aided repeat](gps-aided.md) on ArduCopter 4.7.3. Simulated Vicon held 0.08536 m RMS error during an 18 s GPS interruption. | Linux SITL scope only. Default GPS-only touchdown remained 10.10 m off on average. The harness switches source. Hardware handover is unverified. |
+| P08 | [Live PCB losses](board-power.md) on one shared ESC feed. [Measured charge comparison](external-power.md) passed 13 of 13 evaluation flights. [Six TI measurements](board-bench.md) tested the constant-efficiency converter. | Only 3 of 13 flights passed both [speed-to-force limits](sim-to-real.md). Matched airframe, manufactured board, temperature and uncertainty evidence remain open. |
+| P09 | [Windows qualification runner](ue-qualification.md), 63 FBX round trips and verified 1,240-obstacle identity. Blender and the desktop use the same wing revision. | Linux preflight stopped before the UE build. No cooked UE map, camera capture, frame-time or streaming result. Rust/Rapier still owns physics. |
+| P11 | [Eight surface discrepancies corrected](engineering-probes.md). Seven flights passed at a 0.8 m/s limit. [Photo studies](photo-check.md) and [46 exposure pairs](lighting-pass.md) reproduced. | Faster wing stop failed at 1.5 m/s. ENG2 and ENG4 exceed 3% on withheld points. Intrinsics and physical dimensions remain estimates. |
+| P13 | [1,041.134 m desktop flight](campus-flight.md), 29 arrivals, zero obstacle contacts and 12 fence checks. | Truth feedback with all geometry loaded. Portal stations are estimates until the V8 CSV is available. [Survey control](campus-survey.md) and real net returns remain missing. |
+
+### Verification
+
+The two standard Rust suites each passed 454 tests with nine optional diagnostics excluded by default. All nine passed in a separate stock release run, including the 24 pad orderings, 16 landing cases and Workshop inertia export. The optional stock results do not qualify the patched desktop solver. Vitest passed 1,335 tests. TypeScript and lint passed. Independent Python runs passed 55 benchmark tests, 33 campus tests and 21 Unreal integration tests outside the editor. The opt-in Windows viewer test skipped on Linux.
+
+To repeat the optional stock checks, install the Node dependencies and run the following in the repository root.
+
+```sh
+cargo test --locked --release --manifest-path simulation-engine/Cargo.toml -p engine-core \
+  --lib --test alamein_inertia --test alamein_contacts -- --ignored --nocapture --test-threads=1
+```
+
+Three Electron PCB workflows passed under Xvfb, including an Altium HiFive1 board. The test host blocked the single-instance socket, so the temporary bundle returned success for that lock in the isolated test profile. The original bundle was restored and compared byte for byte. This run does not qualify the lock itself.
 
 ## جرّبها من الصفر
 
@@ -8,12 +102,22 @@
 2. لمعاينة سريعة شغّل `node scripts/alamein/viewer/build.mjs Blaze_Alamein_3D.html`. افتح الملف في متصفح يدعم WebGL 2. اختار **Campus** للحرم و**Engineering** للمبنى و**Cutaway** للدور الأرضي. اضغط على المحطات السبع من البسطة لحد بهو الطيارة. الخط بيوصل نقاط مرجعية، ولسه ما طيّرناش عليه درون ذاتي.
 3. لتجربة المحاكي نفسه شغّل `npm run dev` بعد تثبيت Rust وPython 3.12+. افتح مشروع رباعي جاهز للطيران. من **Flight → Setup → World** اختار **AAST New Alamein**. نقطة البداية التجريبية في الساحة على بُعد 10 متر من أول درج هندسة. جرّب التحويم بالتحكم الداخلي قبل تشغيل أي طيار آلي.
 4. لاختبار المحرك من غير واجهة استخدم `npm run engine:build`. بعد تثبيت Matplotlib شغّل `npm run test:propulsion` لإنتاج قياسات الدفع والبطارية. [الدليل](propulsion.md).
-5. لتجربة P04 فعّل **Local airflow (experimental)** في عالم العلمين. حدّد الرياح وفعّل **Ground effect** عند اختبار الأسطح. [طريقة التجربة والقياسات](airflow.md).
+5. لتجربة P04 **Campus airflow** شغّال تلقائيًا في عالم العلمين. حدّد الرياح وفعّل **Ground effect** عند اختبار الأسطح. [طريقة التجربة والقياسات](airflow.md).
 6. لتجربة الحساسات شغّل `npm run test:sensors` بعد بناء المحرك. [الملفات والتشغيل والنتائج](sensors.md).
 7. لتجربة متحكم مستقل شغّل `npm run test:firmware` بوجود مترجم C++11. [مصفوفة الأنظمة](firmware-support.md) · [دليل التوصيل](../../scripts/alamein/firmware/README.md).
-8. المجسّمات الملوّنة بتمثل حدود التصادم. العارض بيستخدم نفس بيانات V8. خامات Blender تحت الدراسة وتشغيل خريطة Unreal الكاملة لسه محتاج استيراد وتجربة.
+8. على ويندوز، اتبع [خطوات بناء خريطة Unreal](../../unreal-renderer/README.md#build-the-aast-new-alamein-campus) وشغّل **Unreal · Follow** أو **Unreal · Onboard**. للمراجعة السريعة من غير نسخة Unreal اختار **Lightweight preview**. لسه محتاجين نجرب الخريطة بعد تجهيزها في المحرر.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
+
+## Checkpoint 26 · A separate Unreal scene for New Alamein
+
+[Scene, sources, measurements and remaining checks](unreal-campus.md) · [UE build](../../unreal-renderer/README.md#build-the-aast-new-alamein-campus) · [PCB study](board-power.md) · [ArduCopter](arducopter-square.md)
+
+Blender generated 63 visual mesh groups from the registered V8 layout and nine new Engineering reference photos. Reopening every FBX checked the unit conversion, material slots and route sightlines. The new editor commandlet builds the level requested by the Windows viewer. We still need a UE 5.6 build, cook, GPU captures and surface registration. The older Three.js view remains available for preview and replay.
+
+![Engineering in Blender, from the entrance to the aircraft hall](evidence/P11-engineering.jpg)
+
+On Linux the stock and desktop engine suites each passed 446 tests with nine ignored diagnostics. The two K4 failures below refer to earlier checkpoints. Corrected conformance tests compare each solver with its own independent formulation. All 1,333 Vitest tests, the TypeScript checks, ESLint and the production build passed. Seven live ArduCopter SITL trials included battery-triggered LAND. Three Electron board tests ran under a virtual display with the single-instance lock result simulated in the test bundle. No production lock change was needed.
 
 ## Checkpoint 25 · A recognisable campus
 
@@ -172,13 +276,13 @@ Reference `b7077ef` · baseline tools `326e6dc` · engine and app `e687091`. Che
 | P04 | [Core T04.1–T04.4](airflow.md) in the engine, desktop sidecar and live flight session. | Field off by default. A04.4, A04.5 and T04.5 require additional data. Wind shelter currently covers Engineering only. |
 | P05 | [T05.1–T05.5 at sensor output](sensors.md). Five device profiles, shared events, loopback MAVLink and ROS field mappings. | Opt in through the external model. Validate inside PX4 and ArduPilot, run ROS 2 with TF and simulation clock, fit physical logs. |
 | P06 | [PX4 reference](px4-square.md), [bench and auxiliary sensors](firmware-support.md), native host builds and ESP-IDF compilation. | Physical HITL, active native control, independent firmware qualification. |
-| P07 | [ArduCopter GPS and external navigation](arducopter-square.md), faults, timeout and restart on Linux. | Confirm the likely cause of the GPS-loss landing drift with `SIM_DRIFT_SPEED=0`. Additional operating systems and physical boards remain unverified. |
-| P08 | [Flight split, clock audit, paired metrics, replay and sensitivity](sim-to-real.md). [PCB imports, Blender assembly and DC checks](board-power.md). | Matched aircraft and board measurements for T08.1–5 and T08.8. Complex copper and switching remain outside the DC model. |
-| P09 | Selectable world, 1,075 oriented boxes and 165 cylinders. Real sidecar registered contact with Engineering roof 415. [Offline manifest, migration table and flight export checks](../../scripts/alamein/unreal/README.md). Stable runtime IDs. [Version and world negotiation](../../unreal-renderer/PROTOCOL.md) tested outside Unreal. | Compile the viewer client in Unreal 5.6 and run it against the desktop and SITL. Register the authored meshes. Import, cook and launch the level. Measure seven camera registrations and latency. |
-| P11 | One matched ENG7 still pair from the original V8 scene. | Verify all seven views, glass, signs, stair and landscaping geometry with references and new collision checks. |
+| P07 | [Seven ArduCopter 4.7.3 cases](arducopter-square.md), battery LAND, matched capacity and BAT replay on Linux. | GPS-loss touchdown drifted 10.085 m. Confirm gyro drift in a controlled run and check real hardware. |
+| P08 | [Flight metrics](sim-to-real.md), [PCB imports, Blender, multilayer DC, thermal and switching estimates](board-power.md). | Same-board bench data, aircraft hold-out trials, live board load feedback and EMI validation. |
+| P09 | [UE level generator and Windows routing](unreal-campus.md), source guard, 1,240 registered anchors, motion and protocol checks. | Compile, cook and launch the viewer. Verify desktop and SITL, depth alignment and latency on the GPU. |
+| P11 | [Engineering model and seven Blender views](unreal-campus.md) from nine photographs. All 63 campus FBXs reopened. | Survey the geometry. Capture and compare the same seven views in Unreal. Refine glass, stairs and exhibit contacts. |
 | P10 | [Scanning LiDAR](lidar.md) without a renderer, PointCloud2 conversion, `/clock` and the LiDAR transform. Ideal stereo calibration and pair check. | Render stereo, depth and labels in Unreal. Run the bridge on a live ROS 2 graph with rosbag2. Add camera noise, moving targets and the 1,800-pair test. |
 | P12 | [Offline occupancy map, planner, command guard and clearance judge](navigation.md) on recorded LiDAR with declared poses. | Estimate pose with VIO and SLAM, connect ROS 2 and the autopilot, then run T12.1 to T12.7 in flight. |
-| P13 | [Building register](../../scripts/alamein/world/register.json) with 28 IDs, a check that every V8 collider zone is registered once, and an estimated campus look in the app. | Get the V8 kit and site files. Confirm building uses, heights and photos. S4 and Y have no collision shape. |
+| P13 | [28-entry register](../../scripts/alamein/world/register.json), [campus exteriors, roads, planting, gate, transport and pitch](unreal-campus.md). | Confirm dimensions, roads, current construction status and medical wing connections. Profile streaming on target hardware. |
 | P14 | [Timed moving obstacles](movers.md) in the engine, on the Flight page and in recording replay, a [repeatable scenario library](scenarios.md), LiDAR motion prediction and evasive moves. | Fix the head-on case on the reversed route and widen the closest escapes. Detect sudden movers sooner, so T14.2 and T14.5 can pass. Show the same IDs in Unreal, then test lighting, images and vehicle response. |
 | P15 | [Headless speed and memory](release-matrix.md) on one Windows PC, including ten simulated minutes. | Measure viewer frame rate, stereo, a paced 10 min run with cameras, Linux and a clean install. P16 and P17 remain optional. |
 

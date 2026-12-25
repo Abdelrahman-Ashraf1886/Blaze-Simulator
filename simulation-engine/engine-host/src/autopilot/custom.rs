@@ -2,6 +2,8 @@
 //! No board flashing, RC link, physical PWM output or access to truth.
 use super::{Plant, Result};
 use engine_core::sensors::p05::Reading;
+use engine_core::sim::SimState;
+use serde_json::{json, Value};
 use std::{
     io::{Read, Write},
     net::{SocketAddr, TcpListener},
@@ -99,7 +101,8 @@ fn append_auxiliary(plant: &Plant, session: u64, batch: &mut Vec<u8>) -> Result<
     for event in &plant.events {
         let mut values = [0.; 6];
         let (kind, bit, status) = match event.reading {
-            Reading::Imu { .. } => continue,
+            // Camera triggers are for a perception client. The controller protocol has no field for them.
+            Reading::Imu { .. } | Reading::Camera { .. } => continue,
             Reading::Mag { field_ut } => {
                 values[..3].copy_from_slice(&field_ut);
                 (b'C', 1, 1)
@@ -201,8 +204,25 @@ fn drive(
                 return Err("serial bench missed its physics period".into());
             }
         }
-        plant.advance(&duties, STEP_MS as usize)?;
+        let sample = plant.advance(&duties, STEP_MS as usize)?;
+        if plant.emit_trace {
+            writeln!(std::io::stdout().lock(), "{}", truth_record(&sample.state, &duties))?;
+        }
     }
+}
+
+// Scorer evidence only, on stdout. The controller link carries IMU frames and nothing else.
+// ENU position and velocity, body-to-ENU quaternion [x, y, z, w], FLU body rates.
+// `motors` are the duties applied over the 4 ms that ended at `ms`, in vehicle motor order.
+fn truth_record(state: &SimState, motors: &[f64; 4]) -> Value {
+    json!({
+        "ms": state.steps,
+        "position_enu_m": state.com_m,
+        "velocity_enu_mps": state.linear_velocity_mps,
+        "quaternion_xyzw": state.quaternion,
+        "rates_flu_radps": state.angular_velocity_body_radps,
+        "motors": motors,
+    })
 }
 
 pub(super) fn run(plant: Plant, endpoint: &str, hardware: bool, auxiliary: bool) -> Result<()> {

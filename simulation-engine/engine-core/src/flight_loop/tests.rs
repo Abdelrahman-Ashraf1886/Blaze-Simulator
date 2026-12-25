@@ -533,3 +533,43 @@ fn noise_free_gyro_flies_the_independent_filter_feedback() {
         sensors.observe(sim.state(), config);
     }
 }
+
+/// A tip after touchdown can clear the landed flags while the thrust stays cut.
+/// Return must then end on the ground, both when it is requested in that moment
+/// away from home and when its own landing is the one that tipped.
+#[test]
+fn return_after_a_tipped_landing_stays_down_and_finds_the_ground() {
+    for (first, name) in [(FlightCommand::Land, "Land then Return"), (FlightCommand::Return, "Return throughout")] {
+        let (mut sim, mut controller, start) = ground_fixture(1.0);
+        for _ in 0..ticks(&sim, 14.0) {
+            controller.step(&mut sim, FlightCommand::Takeoff { altitude_m: None }).unwrap();
+        }
+        for _ in 0..ticks(&sim, 3.0) {
+            controller.step(&mut sim, FlightCommand::Position(Sticks { forward: 1.0, ..Default::default() })).unwrap();
+        }
+        for _ in 0..ticks(&sim, 4.0) {
+            controller.step(&mut sim, FlightCommand::Hold).unwrap();
+        }
+        assert!(sim.state().com_m[0] > 5.0, "{name}: still at home");
+        assert!((0..ticks(&sim, 60.0)).any(|_| {
+            controller.step(&mut sim, first).unwrap();
+            controller.last_step().unwrap().land_state.landed
+        }), "{name}: never landed");
+        for _ in 0..ticks(&sim, 2.0 * ESTIMATE_INTERVAL_S) {
+            sim.set_velocity(Vector::ZERO, Vector::X * 180.0_f64.to_radians());
+            controller.step(&mut sim, first).unwrap();
+        }
+        assert!(!controller.last_step().unwrap().land_state.landed, "{name}: the tip did not clear landed");
+
+        for _ in 0..ticks(&sim, 5.0) {
+            controller.step(&mut sim, FlightCommand::Return).unwrap();
+            let snap = controller.last_step().unwrap();
+            assert_eq!(snap.acceleration_setpoint, [0.0, 0.0, CUT_THRUST_ACCEL_UP], "{name}");
+            assert!(sim.state().com_m[2] - start < 0.05, "{name}: left the ground");
+        }
+        let snap = controller.last_step().unwrap();
+        assert!(snap.land_state.landed, "{name}: stuck at {:?} {:?}", snap.return_state, snap.land_state);
+        assert_eq!(snap.return_state, Some(crate::auto_modes::ReturnState::Landed), "{name}");
+        assert_eq!(snap.takeoff_state, TakeoffState::ReadyForTakeoff, "{name}");
+    }
+}

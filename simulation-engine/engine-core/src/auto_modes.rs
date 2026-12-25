@@ -463,6 +463,22 @@ impl ReturnFlight {
     }
 
     fn setpoint(&mut self, input: AutoStep<'_>, g: &PositionGains) -> PositionSetpoint {
+        if !input.landed && !matches!(input.takeoff, TakeoffState::RampUp | TakeoffState::Flight) {
+            // On the ground with the thrust cut, but a tip cleared the landed
+            // flags. Return does not take off, so end here. As in Land above, the
+            // detector needs a descent to find the ground again.
+            if self.state != ReturnState::Landed {
+                self.state = ReturnState::Land;
+                self.target = input.estimate.position;
+                self.horizontal = None;
+            }
+            self.activated = true;
+            self.vertical = VelocitySmoothing::at(input.estimate.position[2], -PARKED_DESCENT_SPEED);
+            let mut sp = PositionSetpoint { position: self.target, yaw: self.yaw, ..Default::default() };
+            sp.position[2] = f64::NAN;
+            sp.velocity[2] = -PARKED_DESCENT_SPEED;
+            return sp;
+        }
         // rtl.cpp:301-309 publishes the first item before testing acceptance.
         if self.activated {
             self.advance_state(input.estimate, input.landed, input.now_us);

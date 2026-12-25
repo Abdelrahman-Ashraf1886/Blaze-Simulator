@@ -1,15 +1,15 @@
-"""Read frame rate and graphics memory at the four take_shots.py views. Run in the editor, after shaders have finished compiling:
+"""Read frame rate and graphics memory at the six take_shots.py views. Run in the editor, after shaders have finished compiling:
 
     py "<repo>/unreal-renderer/campus_v9/measure.py" 01-first-import
 
-Takes about 35 seconds. The result goes to the log and to <project>/Saved/CampusV9/<name>/speed.json.
+Takes about 50 seconds. The result goes to the log and to <project>/Saved/CampusV9/<name>/speed.json.
 Memory is what nvidia-smi reports for the whole graphics card, so other open programs count too.
 """
 import json, math, os, subprocess, sys
 import unreal
 NAME = sys.argv[1] if len(sys.argv) > 1 else 'shot'; OUT = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()) + f'CampusV9/{NAME}/'
 # Same eye and target points as VIEWS in take_shots.py. The editor viewport keeps its own field of view.
-VIEWS = dict(garden=((287, 101, 2.6), (243, 146, 7.2)), engineering=((473, 86, 2.6), (440, 109, 6.6)), plaza=((300, 52, 9), (205, 125, 9)), air=((345, 20, 62), (255, 140, 0)))
+VIEWS = dict(garden=((287, 101, 2.6), (243, 146, 7.2)), engineering=((473, 86, 2.6), (440, 109, 6.6)), plaza=((300, 52, 9), (205, 125, 9)), air=((345, 20, 62), (255, 140, 0)), over=((165, -105, 60), (285, 100, 0)), campus=((-70, -330, 200), (190, 40, 0)))
 WARM, SAMPLE = 3.0, 5.0
 EDITOR = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem); LEVELS = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 

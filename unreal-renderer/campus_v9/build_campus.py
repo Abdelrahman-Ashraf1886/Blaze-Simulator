@@ -181,7 +181,21 @@ def mesh(name, shared):
     ASSETS.save_loaded_asset(sm, False); return sm
 
 
-def inside(row): return AREA == 'all' or CORNER[0] <= row[0] <= CORNER[2] and CORNER[1] <= row[1] <= CORNER[3]
+def near(p, poly, reach=3.5):
+    """Is a point within reach of the walls of an outline?"""
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        dx, dy = b[0] - a[0], b[1] - a[1]; f = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1)))
+        if (p[0] - a[0] - f * dx) ** 2 + (p[1] - a[1] - f * dy) ** 2 < reach * reach: return True
+    return False
+def crossing():
+    """Buildings that the corner box would cut in half. They are built whole: their roofs and slabs come in one piece, so walls must too."""
+    v9 = json.loads((HERE.parents[1] / 'scripts/alamein/world/v9/campus_v9.json').read_text(encoding='utf8')); keep = []
+    for b in v9['buildings']:
+        x, y = [p[0] for p in b['outline']], [p[1] for p in b['outline']]
+        if min(x) < CORNER[2] and max(x) > CORNER[0] and min(y) < CORNER[3] and max(y) > CORNER[1]: keep.append(b['outline'])
+    return keep
+CUT = crossing()
+def inside(row): return AREA == 'all' or CORNER[0] <= row[0] <= CORNER[2] and CORNER[1] <= row[1] <= CORNER[3] or any(near(row, o) for o in CUT)
 def touches(m):  # meshes modelled in place: ground, roofs, unfinished blocks
     return AREA == 'all' or m['min'][0] < CORNER[2] and m['max'][0] > CORNER[0] and m['min'][1] < CORNER[3] and m['max'][1] > CORNER[1]
 
@@ -196,7 +210,8 @@ def instances(name, sm, rows):
     c.set_editor_property('static_mesh', sm); c.set_editor_property('mobility', unreal.ComponentMobility.STATIC)
     # Blaze: east, north, up in metres. Unreal: x east, y south, z up in centimetres, so yaw changes sign.
     c.add_instances([unreal.Transform(unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(roll=0, pitch=0, yaw=-w), unreal.Vector(a, b, h)) for x, y, z, w, a, b, h in rows], False, True)
-    if DOC['meshes'][name]['label'] in ('vegetation', 'furniture', 'pole', 'fence'): c.set_cull_distances(12000, 18000)
+    # A drone sees the campus from far away, so trees, lights and walls never disappear. Only small furniture does.
+    if DOC['meshes'][name]['label'] == 'furniture': c.set_cull_distances(18000, 22000)
     if DOC['meshes'][name]['label'] == 'grass': c.set_cull_distances(2200, 4200); c.set_cast_shadow(False)
     if c.get_instance_count() != len(rows): raise RuntimeError(f'{name}: {c.get_instance_count()} of {len(rows)} placed')
 
@@ -204,12 +219,15 @@ def instances(name, sm, rows):
 def light():
     def spawn(kind, label, **values):
         a = ACTORS.spawn_actor_from_class(kind, unreal.Vector(0, 0, 3000)); a.set_actor_label(label); a.tags = [TAG]; a.set_folder_path('CampusV9/Light'); c = a.root_component; [c.set_editor_property(k, v) for k, v in values.items()]; return a
-    sun = spawn(unreal.DirectionalLight, 'V9_Sun', mobility=unreal.ComponentMobility.MOVABLE, intensity=5.5, use_temperature=True, temperature=5900.0, light_source_angle=.6, dynamic_shadow_distance_movable_light=15000.0); sun.set_actor_rotation(unreal.Rotator(roll=0, pitch=-32, yaw=-152), False)
-    spawn(unreal.SkyAtmosphere, 'V9_Atmosphere', sky_luminance_factor=unreal.LinearColor(2.3, 2.2, 2.1, 1), mie_scattering_scale=.008); spawn(unreal.SkyLight, 'V9_SkyLight', mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True, intensity=.85); spawn(unreal.ExponentialHeightFog, 'V9_Haze', fog_density=.012, fog_height_falloff=.05, start_distance=4000.0, fog_max_opacity=.8, fog_inscattering_luminance=unreal.LinearColor(.42, .5, .58, 1))
+    sun = spawn(unreal.DirectionalLight, 'V9_Sun', mobility=unreal.ComponentMobility.MOVABLE, intensity=5.5, use_temperature=True, temperature=5900.0, light_source_angle=.6, dynamic_shadow_distance_movable_light=40000.0, dynamic_shadow_cascades=4); sun.set_actor_rotation(unreal.Rotator(roll=0, pitch=-32, yaw=-152), False)
+    spawn(unreal.SkyAtmosphere, 'V9_Atmosphere', sky_luminance_factor=unreal.LinearColor(2.3, 2.2, 2.1, 1), mie_scattering_scale=.008); spawn(unreal.SkyLight, 'V9_SkyLight', mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True, intensity=.85); spawn(unreal.ExponentialHeightFog, 'V9_Haze', fog_density=.005, fog_height_falloff=.05, start_distance=4000.0, fog_max_opacity=.8, fog_inscattering_luminance=unreal.LinearColor(.42, .5, .58, 1))
     v = ACTORS.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0)); v.set_actor_label('V9_Look'); v.tags = [TAG]; v.set_editor_property('unbound', True)
     # Fixed exposure, so pictures of different steps can be compared. Pale stucco in full sun must stay below white.
     look = v.get_editor_property('settings')
     for key, value in dict(auto_exposure_bias=.35, ambient_occlusion_intensity=.8, ambient_occlusion_radius=150.0, vignette_intensity=.25, color_contrast=unreal.Vector4(1.03, 1.03, 1.03, 1), color_saturation=unreal.Vector4(.94, .94, .94, 1)).items(): look.set_editor_property(f'override_{key}', True); look.set_editor_property(key, value)
+    # Light that bounces between walls and ground, and real reflections. Set here and not for the project, so the older worlds keep their look.
+    # Needs r.GenerateMeshDistanceFields in DefaultEngine.ini.
+    for key, value in dict(dynamic_global_illumination_method=unreal.DynamicGlobalIlluminationMethod.LUMEN, reflection_method=unreal.ReflectionMethod.LUMEN, bloom_intensity=.35).items(): look.set_editor_property(f'override_{key}', True); look.set_editor_property(key, value)
     v.set_editor_property('settings', look)
 
 

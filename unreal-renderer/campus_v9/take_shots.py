@@ -1,13 +1,13 @@
-"""Save the same four views every time, so progress can be compared. Run in the editor after build_campus.py:
+"""Save the same six views every time, so progress can be compared. Run in the editor after build_campus.py:
 
     py "<repo>/unreal-renderer/campus_v9/take_shots.py" 01-first-import
 
-Pictures go to <project>/Saved/CampusV9/<name>/. Keep the editor window open and unminimised until all four exist; it may be behind other windows.
+Pictures go to <project>/Saved/CampusV9/<name>/. Keep the editor window open and unminimised until all six exist; it may be behind other windows.
 """
 import math, sys
 import unreal
 NAME = sys.argv[1] if len(sys.argv) > 1 else 'shot'; OUT = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()) + f'CampusV9/{NAME}/'
-VIEWS = dict(garden=((287, 101, 2.6), (243, 146, 7.2), 74), engineering=((473, 86, 2.6), (440, 109, 6.6), 76), plaza=((300, 52, 9), (205, 125, 9), 74), air=((345, 20, 62), (255, 140, 0), 69))
+VIEWS = dict(garden=((287, 101, 2.6), (243, 146, 7.2), 74), engineering=((473, 86, 2.6), (440, 109, 6.6), 76), plaza=((300, 52, 9), (205, 125, 9), 74), air=((345, 20, 62), (255, 140, 0), 69), over=((165, -105, 60), (285, 100, 0), 74), campus=((-70, -330, 200), (190, 40, 0), 60))
 ACTORS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); queue = []; wait = [0]
 # The first picture of a new editor session shows black, half-missing leaves, so the first view is taken twice and the second picture stays.
 for label, (eye, at, fov) in [next(iter(VIEWS.items())), *VIEWS.items()]:

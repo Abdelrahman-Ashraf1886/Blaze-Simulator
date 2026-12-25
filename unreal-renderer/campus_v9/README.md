@@ -39,6 +39,8 @@ Run in the editor, in this order. Each script replaces only its own actors.
 
 Finished materials are reused. After changing one in a script, delete it in the Content Browser before building again. Keep the editor window unminimised while pictures or measurements run.
 
+**The next steps are in [NEXT.md](NEXT.md).**
+
 ## Results for the corner
 
 RTX 3050 Ti laptop, 4,096 MB. Lowest and highest of the four views. Memory is for the whole card.

@@ -20,6 +20,8 @@ const MIS_TAKEOFF_ALT: f64 = 2.5;
 const MPC_Z_V_AUTO_UP: f64 = 3.0;
 const MPC_Z_V_AUTO_DN: f64 = 1.0;
 const TAKEOFF_REQUEST_SPEED: f64 = 0.3;
+// FlightTaskAuto.cpp:94, world Z-up magnitude.
+const PARKED_DESCENT_SPEED: f64 = 0.7;
 const EPS: f64 = f32::EPSILON as f64;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -265,8 +267,12 @@ impl VerticalFlight {
 
         if !matches!(takeoff, TakeoffState::RampUp | TakeoffState::Flight) {
             // FlightTaskAuto.cpp:89-95 reactivates tracking from the current
-            // position. Seed the simulator's parked trajectory at rest.
-            self.vertical = VelocitySmoothing::at(state.position[2], 0.0);
+            // position, moving down. Land needs that descent: without it the
+            // detector cannot find the ground again after a bounce or a tip
+            // clears the landed flags (land_detector.rs, in_descend). Thrust stays
+            // cut in this state. Seed the simulator's other trajectories at rest.
+            let velocity = if self.mode == AutoMode::Land { -PARKED_DESCENT_SPEED } else { 0.0 };
+            self.vertical = VelocitySmoothing::at(state.position[2], velocity);
             self.arriving = false;
         }
         let previous_error = self.target[2] - self.vertical.x;

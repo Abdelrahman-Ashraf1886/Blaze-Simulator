@@ -217,6 +217,10 @@ fn hover_estimate_converges_and_detector_landed_freezes_it() {
 }
 
 fn ground_fixture(mass: f64) -> (Simulation, FlightLoop, f64) {
+    ground_fixture_with(mass, None)
+}
+
+fn ground_fixture_with(mass: f64, rotor_aero: Option<crate::rotor_aero::RotorAero>) -> (Simulation, FlightLoop, f64) {
     use crate::environment::{Environment, Surface};
     use crate::vehicle::CollisionShape;
 
@@ -227,9 +231,9 @@ fn ground_fixture(mass: f64) -> (Simulation, FlightLoop, f64) {
     let start = half_extents[2];
     let p = propulsion(&v);
     let yaw_ratio = p.yaw_ratio();
-    let flight = Flight::new(&v, p, None, None).unwrap();
+    let flight = Flight::new(&v, p, None, rotor_aero.map(|_| 1.225)).unwrap();
     // Same surface as the resting contact test, environment/tests.rs:115-118.
-    let env = Environment { ground: Some(Surface { friction: 0.5, restitution: 0.0 }), obstacles: vec![], ..Environment::default() };
+    let env = Environment { ground: Some(Surface { friction: 0.5, restitution: 0.0 }), obstacles: vec![], rotor_aero, ..Environment::default() };
     let sim = Simulation::with_environment(&v, SimConfig::default(), &env, [0.0, 0.0, start]).unwrap();
     let controller = FlightLoop::new(&v, flight, yaw_ratio, Gains::px4_v1_13_3(),
         PositionGains::px4_v1_13_3(), 0, HoverThrustParams::default()).unwrap();
@@ -360,6 +364,51 @@ fn quad_takes_off_holds_lands_and_stays_ready_deterministically() {
         sim.state_hash_with(&controller.hash_words())
     };
     assert_eq!(run(), run());
+}
+
+/// Landing with every rotor airflow effect the app enables (detailed-physics.ts).
+/// Cutting the thrust can tip a legless frame onto the ground fast enough to clear
+/// the landed flags (over 50 deg/s). Land must then detect the ground again.
+#[test]
+fn land_with_rotor_airflow_detects_the_ground_again_after_tipping() {
+    use crate::rotor_aero::{Blade, PropData, RotorAero};
+    let aero = RotorAero {
+        radius_m: 0.1651, advance_ratio: Some(PropData::ApcSf10x47), pitch_to_diameter: Some(4.4 / 13.0),
+        rotor_drag_ns_per_m_rad: None, blade: Some(Blade { solidity: 0.125, lift_slope_per_rad: 5.73 }),
+        dynamic_inflow: true, descent: true, coaxial: true, ceiling: true, wall: true, interaction: true,
+    };
+    for rotor_aero in [None, Some(aero)] {
+        let name = if rotor_aero.is_some() { "airflow on" } else { "airflow off" };
+        let (mut sim, mut controller, start) = ground_fixture_with(1.0, rotor_aero);
+        let takeoff = TakeoffParams::default();
+        for _ in 0..ticks(&sim, takeoff.mpc_spoolup_time + takeoff.mpc_tko_ramp_t + 10.0) {
+            controller.step(&mut sim, FlightCommand::Takeoff { altitude_m: None }).unwrap();
+        }
+        assert!(sim.state().com_m[2] - start > 2.0, "{name}: never took off");
+        let wait_for_landed = |sim: &mut Simulation, controller: &mut FlightLoop, seconds: f64| {
+            (0..ticks(sim, seconds)).any(|_| {
+                controller.step(sim, FlightCommand::Land).unwrap();
+                controller.last_step().unwrap().land_state.landed
+            })
+        };
+        assert!(wait_for_landed(&mut sim, &mut controller, 10.0), "{name}: never landed");
+
+        // Tip the frame faster than the detector allows across two of its callbacks.
+        for _ in 0..ticks(&sim, 2.0 * ESTIMATE_INTERVAL_S) {
+            sim.set_velocity(Vector::ZERO, Vector::X * 180.0_f64.to_radians());
+            controller.step(&mut sim, FlightCommand::Land).unwrap();
+        }
+        let tipped = controller.last_step().unwrap();
+        assert!(!tipped.land_state.landed && !tipped.land_state.maybe_landed, "{name}: {:?}", tipped.land_state);
+
+        // Three detector stages of LNDMC_TRIG_TIME / 3 each, plus time to settle.
+        assert!(wait_for_landed(&mut sim, &mut controller, 3.0), "{name}: stuck at {:?}", controller.last_step());
+        // The descent setpoint must not restart the motors.
+        let snap = controller.last_step().unwrap();
+        assert_eq!(snap.takeoff_state, TakeoffState::ReadyForTakeoff);
+        assert_eq!(snap.acceleration_setpoint, [0.0, 0.0, CUT_THRUST_ACCEL_UP]);
+        assert!(sim.touching_ground(), "{name}");
+    }
 }
 
 #[test]

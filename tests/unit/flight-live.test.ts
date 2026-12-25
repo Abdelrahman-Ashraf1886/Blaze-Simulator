@@ -1680,8 +1680,9 @@ describe('6.5 on the real NDJSON engine', () => {
       landState: { freefall: false, groundContact: true, maybeLanded: true, landed: true },
     })
     // Captured from the pre-6.12 engine with the same 6.7 command sequence.
+    // The landed hash also covers Land's parked descent setpoint (auto_modes.rs, PARKED_DESCENT_SPEED).
     expect([held.stateHash, hold.stateHash, landed.stateHash]).toEqual([
-      'fece47cf35a58a29', '007023cd74b4c922', '0163881fac232154',
+      'fece47cf35a58a29', '007023cd74b4c922', 'd256fb7bf693756e',
     ])
   }), 20_000)
 

@@ -18,6 +18,10 @@ PLANTS = HERE / 'plants/plants.json'
 if PLANTS.exists():             # step 04: lighter, fuller plants in the places of the kit's, and grass on the lawns. From make_plants.py
     PLANTS = json.loads(PLANTS.read_text(encoding='utf8')); DOC['meshes'].update(PLANTS['meshes']); DOC['materials'] = {**PLANTS['materials'], **DOC['materials']}; DOC['placements'].update({new: DOC['placements'].pop(old) for old, new in PLANTS['replaces'].items()}, grass_patch=PLANTS['grass'])
 else: PLANTS = dict(meshes={})
+# Step 10. Colours set against target/, measured at the same spots in both pictures. layout.json keeps the plain ones.
+[DOC['materials'][k].update(color=v) for k, v in dict(stucco='e8dfc9', stucco_dark='81868b', concrete='b3ada0', paving='b5aca0', dirt='b09a74', asphalt='565c67', sand='c9b88d', grass='849850', sport='7c9e5f', blade='84974e', blade_dry='b3ac5f').items() if k in DOC['materials']]
+FRESH = set()                   # names of finished materials to make again in place, from the command line: fresh=glass,water
+[FRESH.update(a[6:].split(',')) for a in sys.argv if a.startswith('fresh=')]
 ASSETS = unreal.EditorAssetLibrary; TOOLS = unreal.AssetToolsHelpers.get_asset_tools(); SHADER = unreal.MaterialEditingLibrary
 ACTORS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); LEVELS = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
@@ -29,7 +33,7 @@ SURFACES = dict(stucco=('plaster', .7, .6, .10), stucco_dark=('plaster', .8, .6,
 # Step 07. Dirt on walls (rain streaks, dust at the foot) and sand blown over floors, 0 to 1.
 DIRT = dict(stucco=(.55, 0), stucco_dark=(.4, 0), concrete=(.6, .2), band=(.5, .15), kerb=(.5, .2), asphalt=(0, .2), paving=(0, .14))
 # Mirrors: colour that tints the reflection, how much of a mirror, size of one pane in cm.
-MIRRORS = dict(glass=((.30, .43, .47), .72, 160), glass_bus=((.22, .33, .36), .55, 190), water=((.10, .27, .33), 0, 0))
+MIRRORS = dict(glass=((.19, .33, .34), .72, 160), glass_bus=((.17, .29, .30), .55, 190), water=((.03, .13, .15), 0, 0))
 # Leaves: how far the tips sway in cm, and how far a blade sinks into the lawn as it fades out with distance.
 FOLIAGE = dict(leaf=(3, 0), leaf_dark=(3, 0), leaf_dry=(1.5, 0), blade=(.8, 8), blade_dry=(.8, 8))
 SIDE = 'float3 a = abs(N); '      # picks the flat projection that faces the surface: ground, or one of two wall directions
@@ -120,9 +124,10 @@ def foliage(name, spec):
 
 def mirror(name, spec):
     """Glass that reflects the sky, each pane turned a hair and some with blinds, or water with small moving waves."""
-    path = f'{ART}/Materials/M_{name}_mirror'
-    if ASSETS.does_asset_exist(path): return ASSETS.load_asset(path)
-    tint, metal, pane = MIRRORS[name]; m = TOOLS.create_asset(f'M_{name}_mirror', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; F = unreal.CustomMaterialOutputType
+    path = f'{ART}/Materials/M_{name}_mirror'; m = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else None
+    if m and name not in FRESH: return m
+    if m: SHADER.delete_all_material_expressions(m); FRESH.discard(name)
+    tint, metal, pane = MIRRORS[name]; m = m or TOOLS.create_asset(f'M_{name}_mirror', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; F = unreal.CustomMaterialOutputType
     def node(kind, y, **v): e = SHADER.create_material_expression(m, kind, -900, y); [e.set_editor_property(k, x) for k, x in v.items()]; return e
     where, n, time = node(unreal.MaterialExpressionWorldPosition, 0), node(unreal.MaterialExpressionVertexNormalWS, 150), node(unreal.MaterialExpressionTime, 300); links = []
     def custom(code, kind, y, **inputs):
@@ -229,12 +234,12 @@ def light():
     def spawn(kind, label, **values):
         a = ACTORS.spawn_actor_from_class(kind, unreal.Vector(0, 0, 3000)); a.set_actor_label(label); a.tags = [TAG]; a.set_folder_path('CampusV9/Light'); c = a.root_component; [c.set_editor_property(k, v) for k, v in values.items()]; return a
     # Compass 150, 30 degrees high, for every picture: it lights the fronts that face the garden and those that face the pitch.
-    sun = spawn(unreal.DirectionalLight, 'V9_Sun', mobility=unreal.ComponentMobility.MOVABLE, intensity=5.5, use_temperature=True, temperature=5900.0, light_source_angle=.6, dynamic_shadow_distance_movable_light=40000.0, dynamic_shadow_cascades=4); sun.set_actor_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=-120), False)
-    spawn(unreal.SkyAtmosphere, 'V9_Atmosphere', sky_luminance_factor=unreal.LinearColor(2.3, 2.2, 2.1, 1), mie_scattering_scale=.008); spawn(unreal.SkyLight, 'V9_SkyLight', mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True, intensity=.85); spawn(unreal.ExponentialHeightFog, 'V9_Haze', fog_density=.005, fog_height_falloff=.05, start_distance=4000.0, fog_max_opacity=.8, fog_inscattering_luminance=unreal.LinearColor(.42, .5, .58, 1))
+    sun = spawn(unreal.DirectionalLight, 'V9_Sun', mobility=unreal.ComponentMobility.MOVABLE, intensity=5.6, use_temperature=True, temperature=5600.0, light_source_angle=.6, dynamic_shadow_distance_movable_light=40000.0, dynamic_shadow_cascades=4); sun.set_actor_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=-120), False)
+    spawn(unreal.SkyAtmosphere, 'V9_Atmosphere', sky_luminance_factor=unreal.LinearColor(1.55, 1.55, 1.6, 1), mie_scattering_scale=.008); spawn(unreal.SkyLight, 'V9_SkyLight', mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True, intensity=2.3, light_color=unreal.Color(r=255, g=238, b=216, a=255)); spawn(unreal.ExponentialHeightFog, 'V9_Haze', fog_density=.003, fog_height_falloff=.05, start_distance=4000.0, fog_max_opacity=.8, fog_inscattering_luminance=unreal.LinearColor(.36, .37, .37, 1))
     v = ACTORS.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0)); v.set_actor_label('V9_Look'); v.tags = [TAG]; v.set_editor_property('unbound', True)
     # Fixed exposure, so pictures of different steps can be compared. Pale stucco in full sun must stay below white.
     look = v.get_editor_property('settings')
-    for key, value in dict(auto_exposure_bias=.35, ambient_occlusion_intensity=.8, ambient_occlusion_radius=150.0, vignette_intensity=.25, color_contrast=unreal.Vector4(1.03, 1.03, 1.03, 1), color_saturation=unreal.Vector4(.94, .94, .94, 1)).items(): look.set_editor_property(f'override_{key}', True); look.set_editor_property(key, value)
+    for key, value in dict(auto_exposure_bias=.35, ambient_occlusion_intensity=.5, ambient_occlusion_radius=150.0, vignette_intensity=.1, color_contrast=unreal.Vector4(1.03, 1.03, 1.03, 1), color_saturation=unreal.Vector4(.94, .94, .94, 1)).items(): look.set_editor_property(f'override_{key}', True); look.set_editor_property(key, value)
     # Light that bounces between walls and ground, and real reflections. Set here and not for the project, so the older worlds keep their look.
     # Needs r.GenerateMeshDistanceFields in DefaultEngine.ini.
     for key, value in dict(dynamic_global_illumination_method=unreal.DynamicGlobalIlluminationMethod.LUMEN, reflection_method=unreal.ReflectionMethod.LUMEN, bloom_intensity=.35).items(): look.set_editor_property(f'override_{key}', True); look.set_editor_property(key, value)

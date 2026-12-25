@@ -66,7 +66,11 @@ Six views, traffic moving, in the editor. Pictures beside their targets are in `
 | Step | Editor fps | Memory (MB) |
 |---|---|---|
 | 09-whole | 46-54 | 3,278 |
+| 10-light, Lumen on (kept) | 48-55 | 3,286 |
+| 10-light, Lumen off | 54-56 | 2,505 |
 
 What step 09 found: Nanite had come on with shader model 6 and removed the leaves of distant trees, so `build_campus.py` turns it off for these parts. The courtyard walls of A2 and AI faced into the building and could not be seen. The sun now stands at compass 150 for every picture. Pictures are drawn at 2560x1440 and shrunk, because Unreal does not smooth them otherwise.
+
+Step 10 keeps Lumen: real reflections in the glass and soft bounced light for about a tenth of the speed and 780 MB. Off, windows mirror only the sky. Colours were set by measuring the same spots in picture and target. Sunlit walls, sand, concrete and lawn are within about 10 of 255; sky near the horizon is still some 20 brighter.
 
 The mosque front is a plain design of our own, because there is no photo of the real one. Sign texts are the building uses from V9.

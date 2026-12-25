@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { useSearchParams } from 'react-router'
+import { Keyboard } from 'lucide-react'
+import { useBlocker, useSearchParams } from 'react-router'
 import { Vector3 } from 'three'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -35,6 +36,9 @@ import { useFlightFullScreen } from './use-flight-full-screen'
 import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type CampusView, type FlightPanelTab } from './FlightSidePanel'
 import { UnrealAssembly } from './UnrealAssembly'
 import { FlightView } from './FlightView'
+import { FlightInstruments } from './FlightInstruments'
+import { headingRad } from './instruments'
+import { LeaveFlightDialog } from './LeaveFlightDialog'
 import { flightExternalActions, pollLocalUnreal, pollSitlUnreal, pollTwinSession } from './flight-external'
 import { DigitalTwin } from './DigitalTwin'
 import type { AutoCommand, FlightFrame, FlightMode, Px4Sticks } from './frame'
@@ -50,11 +54,6 @@ import { mapPx4Sticks, mapSticks, STICK_KEYS, updateHeadingHold, type HeadingHol
 
 export default function FlightPage() {
   return <FlightProject run={FlightRun} />
-}
-
-function heading(frame: FlightFrame) {
-  const [x, y, z, w] = frame.quaternion
-  return Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
 }
 
 type InputStatus = { paused: PauseReason | null; blocker: InputBlocker | null; sticks: Px4Sticks | null }
@@ -228,16 +227,25 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const flushHandle = useRef<number | null>(null)
   const keys = useRef(new Set<string>())
   const headingHold = useRef<HeadingHold | null>(null)
-  const [heldHeading, setHeldHeading] = useState(() => heading(idle))
+  const [heldHeading, setHeldHeading] = useState(() => headingRad(idle))
   const [pressed, setPressed] = useState<ReadonlySet<string>>(new Set())
   const sticksRegion = useRef<HTMLDivElement>(null)
   const tolerance = useWorkshopView((s) => s.balanceTolerance)
   const clearKeys = () => {
     keys.current.clear()
-    headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
+    headingHold.current = updateHeadingHold(headingHold.current, keys.current, headingRad(latest.current))
     setHeldHeading(headingHold.current.headingRad)
     setPressed(new Set())
   }
+  const [viewFocused, setViewFocused] = useState(false)
+  const leave = useBlocker(({ currentLocation, nextLocation }) => running && currentLocation.pathname !== nextLocation.pathname)
+  const clearOnLeave = useEffectEvent(clearKeys)
+  useEffect(() => {
+    if (leave.state === 'blocked' && !running) leave.proceed()
+  }, [leave, running])
+  useEffect(() => {
+    if (leave.state === 'blocked') clearOnLeave()
+  }, [leave.state])
   const screen = useFlightFullScreen(running, sticksRegion, clearKeys)
   // The source publishes at most one frame per animation frame; React state follows at the render rate, once.
   const flush = () => {
@@ -274,7 +282,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     const loseFocus = () => {
       updateRunInput.current?.('input', 'blur')
       keys.current.clear()
-      headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
+      headingHold.current = updateHeadingHold(headingHold.current, keys.current, headingRad(latest.current))
       setHeldHeading(headingHold.current.headingRad)
       setPressed(new Set())
     }
@@ -305,7 +313,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   useEffect(() => watchRecordingSize(recordingId, running, setTotalBytes, setRunBytes, setRecordingError), [recordingId, running])
 
   const start = () => {
-    if (benchActive || !gate.ok || !tuning || running || startReason !== null) return
+    if (benchActive || startingSitl || !gate.ok || !tuning || running || startReason !== null) return
     stopSource()
     setRecordingId(undefined)
     setRecordingError(undefined)
@@ -390,7 +398,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     setFrame(idle)
     setEngineError(null)
     setRunning(true)
-    headingHold.current = updateHeadingHold(null, keys.current, heading(idle))
+    headingHold.current = updateHeadingHold(null, keys.current, headingRad(idle))
     setHeldHeading(headingHold.current.headingRad)
     next.start(() => {
       const sampled = readDevice?.() ?? null
@@ -412,7 +420,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
         if (readDevice) return input.sticks && { mode: currentMode, sticks: input.sticks }
         return { mode: currentMode, sticks: mapPx4Sticks(keys.current) }
       }
-      headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
+      headingHold.current = updateHeadingHold(headingHold.current, keys.current, headingRad(latest.current))
       setHeldHeading(headingHold.current.headingRad)
       return mapSticks(keys.current, headingHold.current.headingRad)
     })
@@ -481,16 +489,19 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
       onRetryTuning: () => { setTuningError(null); setTuningAttempt(tuningAttempt + 1) } }} />
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="flight-test">
+      {leave.state === 'blocked' && <LeaveFlightDialog recording={!!recordingId && !recordingError}
+        onKeep={leave.reset} focusView={() => sticksRegion.current?.focus()}
+        onStop={() => { stopSource(); setRunning(false) }} />}
       {localUnrealAvailable && <UnrealAssembly doc={doc} geo={geo} onCapture={setAircraftMesh} />}
       <FlightToolbar screen={screen} projectId={project.id} running={running} paused={inputStatus.paused} engineError={engineError}
         ended={reason ? `Run ended: ${reason} at ${frame.timeS.toFixed(3)} s` : null}
-        startDisabled={running || benchActive}
-        startReason={running ? null : benchActive ? 'Stop the firmware bench first.' : startReason}
+        startDisabled={running || benchActive || startingSitl}
+        startReason={running ? null : benchActive ? 'Stop the firmware bench first.' : startingSitl ? 'ArduCopter is starting.' : startReason}
         onStart={start} onStop={() => { stopSource(); setRunning(false); clearKeys() }}
         onReset={() => {
           stopSource(); setRunning(false); clearKeys(); historyRef.current = []; setHistory([]); setFrame(idle); latest.current = idle; setEngineError(null)
           setRunSensorMode(undefined)
-          headingHold.current = updateHeadingHold(null, keys.current, heading(idle))
+          headingHold.current = updateHeadingHold(null, keys.current, headingRad(idle))
           setHeldHeading(headingHold.current.headingRad)
         }} onMode={chooseMode}
         input={{ options: deviceOptions, selected: device, locked: running, mode, onChange: setDevice,
@@ -520,21 +531,28 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
           {screen.panelHidden && alerts}
           <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} movers={movers} frame={frame} idle={idle}
             running={running} mode={mode} device={device !== null} pressed={pressed} heldHeading={heldHeading}
-            unrealOpen={showUnreal && !localUnrealError && (localUnrealOpen || openingLocalUnreal)} unrealPreview={unrealPreview} region={sticksRegion} onBlur={clearKeys}
+            unrealOpen={showUnreal && !localUnrealError && (localUnrealOpen || openingLocalUnreal)} unrealPreview={unrealPreview} region={sticksRegion} onViewFocus={setViewFocused} onBlur={clearKeys}
             onKeyDown={(event) => {
               if (event.target !== event.currentTarget || !running || device || inputStatus.paused || !STICK_KEYS.includes(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
               event.preventDefault(); keys.current.add(event.code); setPressed(new Set(keys.current))
-              headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
+              headingHold.current = updateHeadingHold(headingHold.current, keys.current, headingRad(latest.current))
               setHeldHeading(headingHold.current.headingRad)
             }}
             onKeyUp={(event) => {
               if (event.target !== event.currentTarget || device || !STICK_KEYS.includes(event.code)) return
               event.preventDefault(); keys.current.delete(event.code); setPressed(new Set(keys.current))
-              headingHold.current = updateHeadingHold(headingHold.current, keys.current, heading(latest.current))
+              headingHold.current = updateHeadingHold(headingHold.current, keys.current, headingRad(latest.current))
               setHeldHeading(headingHold.current.headingRad)
             }} />
         </div>
         <div className="sticky top-0 bottom-0 z-10 min-w-0 shrink-0 bg-panel @min-[800px]:static @min-[800px]:col-start-1 @min-[800px]:row-start-2">
+          {running && !inputStatus.paused && device === null && !viewFocused &&
+            <div role="status" data-testid="flight-keyboard-cue" className="flex items-center gap-2 border-t border-line px-3 py-1 text-label text-warn">
+              <Keyboard size={16} aria-hidden />Keyboard is not controlling the drone
+              <Button className="ml-auto" size="sm" onClick={() => sticksRegion.current?.focus()}>Resume control</Button>
+            </div>}
+          {/* Until the engine's first frame, the idle frame's battery reads 0 V. */}
+          {running && frame !== idle && <FlightInstruments frame={frame} cutoff={conditions.cutoffValue === null ? null : { type: conditions.cutoffType, value: conditions.cutoffValue }} />}
           {running && <FlightRunStrip pause={{ paused: inputStatus.paused, blocker: inputStatus.blocker, device: device !== null,
             sticks: inputStatus.sticks, onToggle: () => runDeviceControls.current?.pause() }}
             command={mode === 'attitudeHold' ? undefined : { command, height: takeoffHeight, paused: inputStatus.paused !== null,

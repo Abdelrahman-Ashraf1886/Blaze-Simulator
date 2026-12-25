@@ -1,5 +1,6 @@
 import type { ComponentProps, KeyboardEventHandler, ReactNode, Ref } from 'react'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { HelpTip } from '@/components/ui/help-tip'
 import type { FrameGeometry } from '@/three/frame-geometry'
 import { keyboardOnlyHint } from './FlightControls'
@@ -23,6 +24,7 @@ type FlightViewProps = Pick<ComponentProps<typeof FlightViewport>, 'projectId' |
   unrealOpen: boolean
   unrealPreview?: string
   region: Ref<HTMLDivElement>
+  onViewFocus?: (focused: boolean) => void
   onBlur: () => void
   onKeyDown: KeyboardEventHandler<HTMLDivElement>
   onKeyUp: KeyboardEventHandler<HTMLDivElement>
@@ -41,7 +43,7 @@ function StickPreview({ mode, pressed, heldHeading }: Pick<FlightViewProps, 'mod
 }
 
 export function FlightView({ doc, geo, projectId, projectName, worldId, movers, frame, idle, running, device, mode, pressed, heldHeading,
-  unrealOpen, unrealPreview, region, onBlur, onKeyDown, onKeyUp }: FlightViewProps) {
+  unrealOpen, unrealPreview, region, onViewFocus, onBlur, onKeyDown, onKeyUp }: FlightViewProps) {
   useDocumentTitle(`${projectName} · Flight Simulator`)
   const status = <FlightModeStatus frame={frame} />
   const title = <h1 className="break-words text-title font-semibold">{projectName} · Flight Simulator</h1>
@@ -65,14 +67,15 @@ export function FlightView({ doc, geo, projectId, projectName, worldId, movers, 
   const sticks = running && !device && <StickPreview mode={mode} pressed={pressed} heldHeading={heldHeading} />
   return <div ref={region} tabIndex={0} aria-label={device ? 'Flight view' : 'Keyboard sticks: W S vertical, A D yaw, arrow keys pitch and roll'}
     className="relative min-h-0 min-w-0 flex-1 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent"
-    onBlur={onBlur} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
+    onFocus={(event) => onViewFocus?.(event.currentTarget === event.target)}
+    onBlur={() => { onViewFocus?.(false); onBlur() }} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
     {unrealOpen ? <>
       {unrealPreview && <img className="absolute inset-0 h-full w-full object-contain" src={unrealPreview} alt="Unreal flight view" />}
       <div className="relative flex items-start justify-between gap-2 p-3">
         <div>
           {title}
           {worldId === 'alamein' && unrealPreview && <p className="w-fit rounded-sm bg-chrome/90 px-1.5 py-0.5 text-caption text-fg">Alamein · Unreal Engine</p>}
-          {!unrealPreview && <p role="status" className="text-title text-fg-muted">Loading Unreal world...</p>}
+          {!unrealPreview && <Loading className="text-title text-fg-muted">Loading Unreal world…</Loading>}
           {status}
         </div>
         {help()}

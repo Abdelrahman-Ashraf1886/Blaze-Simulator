@@ -111,6 +111,12 @@ test('flight full screen keeps the run, the view and the commands', async () => 
   await expect(page.getByTestId('flight-status')).toHaveText('Running')
   expect(await sameCanvas()).toBe(true)
 
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  await page.getByRole('button', { name: 'Stop and leave' }).click()
+  const row = page.getByTestId('simulation-history').getByTestId('simulation-run').filter({ hasText: 'Wide quad' }).first()
+  await expect(row).toContainText('completed')
+  await openFlight(page, 'Wide quad')
+
   // Another page never inherits the hidden sidebar, also when the window was already full screen.
   await page.locator('body').click({ position: { x: 1, y: 1 } })
   await page.evaluate(() => document.documentElement.requestFullscreen())

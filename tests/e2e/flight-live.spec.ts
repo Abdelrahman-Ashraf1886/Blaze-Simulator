@@ -50,7 +50,26 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
   await expect(page.getByTestId('flight-pause')).toBeVisible()
   await expect(page.getByTestId('flight-error')).toHaveCount(0)
   await openFlightDebug(page)
-  await page.getByLabel(/Keyboard sticks/).focus()
+  const sticks = page.getByLabel(/Keyboard sticks/)
+  const cue = page.getByTestId('flight-keyboard-cue')
+  await expect(cue).toBeVisible()
+  await cue.getByRole('button', { name: 'Resume control' }).click()
+  await expect(sticks).toBeFocused()
+  await expect(cue).toHaveCount(0)
+  await expect.poll(async () => {
+    const altitude = Number.parseFloat(await page.getByTestId('flight-instrument-altitude').innerText())
+    return Math.abs(altitude - (await readout(page, 'CoM (world)'))[2]!)
+  }).toBeLessThan(0.06)
+
+  const dashboard = page.getByRole('link', { name: 'Dashboard', exact: true })
+  await dashboard.click()
+  const keep = page.getByRole('button', { name: 'Keep flying' })
+  await expect(keep).toBeFocused()
+  const before = (await readout(page, 'Time'))[0]!
+  await expect.poll(async () => (await readout(page, 'Time'))[0]!).toBeGreaterThan(before)
+  await keep.click()
+  await expect(sticks).toBeFocused()
+  await expect(cue).toHaveCount(0)
   // The live engine drives the readouts (time advances with real time); no demo labels while live.
   await expect.poll(async () => (await readout(page, 'Time'))[0]!, { timeout: 10_000 }).toBeGreaterThan(0.3)
   await expect(page.getByTestId('flight-debug')).not.toContainText('Demo telemetry')
@@ -109,6 +128,10 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
   await expect(page.getByTestId('flight-debug')).toContainText('Charge cut-off')
   await expect(page.getByTestId('flight-start')).toBeEnabled()
   expect(errors).toEqual([])
+
+  await dashboard.click()
+  await expect(page.getByTestId('simulation-history')).toBeVisible()
+  await expect(page.getByTestId('leave-flight')).toHaveCount(0)
 
   // The conditions are saved with the project: after a restart they are still entered.
   await page.waitForTimeout(1000)

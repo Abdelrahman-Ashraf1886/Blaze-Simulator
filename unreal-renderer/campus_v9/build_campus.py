@@ -182,7 +182,7 @@ ROOMS = """
 float3 n = normalize(N + 1e-5), d = P - Eye; float2 t = float2(-n.y, n.x); float room = floor((dot(P.xy, t) + 360) / 720);
 float u = dot(P.xy, t) + 360 - room * 720, z = P.z, du = dot(d.xy, t), dn = max(-dot(d.xy, n.xy), .02 * length(d)), dz = d.z; float far = length(fwidth(P));
 float tu = (du > 0 ? 720 - u : -u) / (abs(du) < 1e-3 ? 1e-3 : du), tz = (dz > 0 ? 390 - z : -z) / (abs(dz) < 1e-3 ? 1e-3 : dz), tn = 600 / dn, s = max(min(tu, min(tz, tn)), 0);
-float3 h = float3(u + du * s, dn * s, z + dz * s); float a = HASH(1), b = HASH(2), c = HASH(3), e = HASH(4); bool lit = HASH(5) > .62;
+float3 h = float3(u + du * s, dn * s, z + dz * s); float a = HASH(1), b = HASH(2), c = HASH(3), e = HASH(4); float night = 1 - saturate(dot(ResolvedView.AtmosphereLightIlluminanceOnGroundPostTransmittance[0].rgb, .333) * 2 - .8); bool lit = HASH(5) > lerp(.62, .55, night);      // the brightness of the sun or moon tells day from night
 float3 wall = a < .4 ? float3(.62, .58, .50) : a < .7 ? float3(.50, .58, .60) : a < .87 ? float3(.52, .58, .47) : float3(.64, .50, .38), col; float glow = 0;
 if (s == tn) {                                                   // back wall: a door, a board or shelves
   col = wall; float door = 90 + 430 * b; float2 q = float2(h.x - door, h.z);
@@ -200,9 +200,9 @@ for (int i = 1; i >= 0; i--) {                                   // two rows of 
   bool screen = r > .45 && abs(q.x - 70) < 27 && abs(q.y - 102) < 17, foot = r > .45 && abs(q.x - 70) < 4 && q.y >= 75 && q.y < 86, chair = abs(q.x - 118) < 22 && q.y > 46 && q.y < 96 && r > .35, head = r > .8 && length((q - float2(118, 126)) * float2(1, .8)) < 10, body = r > .8 && abs(q.x - 118) < 20 - max(q.y - 100, 0) * .5 && q.y > 60 && q.y < 116;
   if (top || leg || panel) { col = top ? float3(.55, .42, .28) : float3(.30, .23, .16); h.y = deep; glow = 0; } if (chair) { col = float3(.07, .08, .11); h.y = deep; glow = 0; } if (body) { col = frac(r * 37) > .5 ? float3(.5, .52, .55) : float3(.12, .16, .28); h.y = deep; glow = 0; } if (head) { col = float3(.16, .09, .06); h.y = deep; glow = 0; } if (screen || foot) { col = .03; h.y = deep; glow = 0; }
 }
-float day = .06 + .62 * exp(-h.y / 210) * (h.z < 5 ? 1.25 : 1); float3 inside = col * (day + (lit ? .42 : 0) * float3(1, .97, .9)) + glow;
+float day = lerp(1, .015, night) * (.06 + .62 * exp(-h.y / 210) * (h.z < 5 ? 1.25 : 1)); float3 inside = col * (day + (lit ? .42 : 0) * float3(1, .97, .9)) + glow;
 float pane = floor(u / 120), low = 385 - (HASH(6) < .7 ? 0 : HASH(7) < .4 ? 290 * HASH(8) : 60 + 250 * frac(HASH(8) + frac(sin(pane * 7.7 + Id * 3.1) * 437.5) * .45)); float cloth = HASH(9) > .93 ? (abs(u - 360) > 150 + 140 * HASH(8) ? 1 : 0) : smoothstep(-1, 1, (z - low) / max(far, .5));
-float shade = HASH(9) > .93 ? .75 + .25 * sin(u * .55) : z - low < 4 ? .55 : 1; return float4(inside * (1 - cloth), cloth * shade);
+float shade = HASH(9) > .93 ? .75 + .25 * sin(u * .55) : z - low < 4 ? .55 : 1; return float4(inside * (1 - cloth) + cloth * shade * night * (lit ? .22 : 0) * float3(1, .86, .66), cloth * shade) * Rooms;
 """
 
 
@@ -220,7 +220,7 @@ def rooms(spec):
         e = node(unreal.MaterialExpressionCustom, x, y, code=code, output_type=kind, inputs=names); [join(q, e, k) for k, q in inputs.items()]; return e
     local = lambda e, y: join(e, node(unreal.MaterialExpressionTransformPosition, -1000, y, transform_source_type=S.TRANSFORMPOSSOURCE_WORLD, transform_type=S.TRANSFORMPOSSOURCE_INSTANCE), '')
     normal = node(unreal.MaterialExpressionVertexNormalWS, -1300, 300); flat = join(normal, node(unreal.MaterialExpressionTransform, -1000, 300, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_INSTANCE), '')
-    where, own = node(unreal.MaterialExpressionWorldPosition, -1300, 0), node(unreal.MaterialExpressionPerInstanceRandom, -1000, 450); view = custom(ROOMS, F.CMOT_FLOAT4, -600, 0, P=local(where, 0), Eye=local(node(unreal.MaterialExpressionCameraPositionWS, -1300, 150), 150), N=flat, Id=own)
+    where, own = node(unreal.MaterialExpressionWorldPosition, -1300, 0), node(unreal.MaterialExpressionPerInstanceRandom, -1000, 450); view = custom(ROOMS, F.CMOT_FLOAT4, -600, 0, P=local(where, 0), Eye=local(node(unreal.MaterialExpressionCameraPositionWS, -1300, 150), 150), N=flat, Id=own, Rooms=node(unreal.MaterialExpressionScalarParameter, -900, 600, parameter_name='Rooms', default_value=1.0))
     room = join(view, node(unreal.MaterialExpressionComponentMask, -350, 0, r=True, g=True, b=True, a=False), ''); cloth = join(view, node(unreal.MaterialExpressionComponentMask, -350, 150, r=False, g=False, b=False, a=True), '')
     number = lambda name, value, y: node(unreal.MaterialExpressionScalarParameter, -600, y, parameter_name=name, default_value=value); sight = node(unreal.MaterialExpressionFresnel, -600, 550, exponent=4.0, base_reflect_fraction=.05)
     base = custom('return lerp(float3(.075, .15, .165), float3(.40, .38, .33) * Cloth, saturate(Cloth * 4) * .8);', F.CMOT_FLOAT3, -150, 0, Cloth=cloth); metal = custom('return lerp(.62, .12, saturate(Cloth * 4));', F.CMOT_FLOAT1, -150, 150, Cloth=cloth)
@@ -232,11 +232,30 @@ def rooms(spec):
     SHADER.recompile_material(m); ASSETS.save_loaded_asset(m, False); return m
 
 
+def plain_glass():
+    """The same glass without offices behind it, for the mosque."""
+    path = f'{ART}/Materials/MI_glass_plain'; i = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else TOOLS.create_asset('MI_glass_plain', f'{ART}/Materials', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    SHADER.set_material_instance_parent(i, rooms(DOC['materials']['glass'])); SHADER.set_material_instance_scalar_parameter_value(i, 'Rooms', 0.0); SHADER.update_material_instance(i); ASSETS.save_loaded_asset(i, False); return i
+
+
+def lamp():
+    """Lamps and headlights: plain by day, bright at night."""
+    path = f'{ART}/Materials/M_lamp'; m = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else None
+    if m and 'lamp' not in FRESH: return m
+    if m: SHADER.delete_all_material_expressions(m); FRESH.discard('lamp')
+    m = m or TOOLS.create_asset('M_lamp', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; links = []
+    for y, code, prop in ((0, 'return float3(1, .92, .72);', P.MP_BASE_COLOR), (200, 'return float3(1, .78, .48) * 5 * (1 - saturate(dot(ResolvedView.AtmosphereLightIlluminanceOnGroundPostTransmittance[0].rgb, .333) * 2 - .8));', P.MP_EMISSIVE_COLOR), (400, 'return .3;', P.MP_ROUGHNESS)):
+        e = SHADER.create_material_expression(m, unreal.MaterialExpressionCustom, -400, y); e.set_editor_property('code', code); e.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3 if prop != P.MP_ROUGHNESS else unreal.CustomMaterialOutputType.CMOT_FLOAT1); e.set_editor_property('inputs', []); links.append(SHADER.connect_material_property(e, '', prop))
+    if not all(links): raise RuntimeError('lamp: a node is not connected')
+    m.set_editor_property('used_with_instanced_static_meshes', True); SHADER.recompile_material(m); ASSETS.save_loaded_asset(m, False); return m
+
+
 def material(name, spec):
     """One opaque material for each name, shared by the whole campus."""
     if name in SURFACES: return surface(name, spec)
     if name in FOLIAGE: return foliage(name, spec)
     if name == 'glass': return rooms(spec)
+    if name == 'lamp': return lamp()
     if name in MIRRORS: return mirror(name, spec)
     path = f'{ART}/Materials/M_{name}'
     if ASSETS.does_asset_exist(path): return ASSETS.load_asset(path)
@@ -259,7 +278,7 @@ def mesh(name, shared):
     folder = f'{ART}/Meshes/{name}'; found = lambda: [a for a in (ASSETS.load_asset(p) for p in ASSETS.list_assets(folder, True)) if isinstance(a, unreal.StaticMesh)]
     got = found() if ASSETS.does_directory_exist(folder) else []
     if not got:
-        t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / ('plants' if name in PLANTS['meshes'] else dict(detail='details', desert='ground', fitting='fittings').get(DOC['meshes'][name]['label'], 'meshes')) / f'{name}.glb'), destination_path=folder, automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); got = found()
+        t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / ('plants' if name in PLANTS['meshes'] else dict(detail='details', desert='ground', fitting='fittings', life='life').get(DOC['meshes'][name]['label'], 'meshes')) / f'{name}.glb'), destination_path=folder, automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); got = found()
     if len(got) != 1: raise RuntimeError(f'{name}: expected one static mesh, found {len(got)}')
     sm, want = got[0], DOC['meshes'][name]; box = sm.get_bounding_box(); a, b = want['min'], want['max']
     expect = [a[0], -b[1], a[2], b[0], -a[1], b[2]]; real = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z]

@@ -35,8 +35,10 @@ Run in the editor, in this order. Each script replaces only its own actors.
 4. `build_speed.py`: simpler shapes far away; small things disappear at a distance
 5. `build_ground.py`: dunes, scrub, far roads, mended asphalt, sky with clouds
 6. `build_buildings.py`: rooms behind the glass, air conditioners, pipes, doors, roof clutter
-7. `build_effects.py off`: dust, sand, leaves, insects, water. Add `on` to see them, see below
-8. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
+7. `build_life.py`: parked cars, birds (needs `build_people.py 30 move` before it)
+8. `build_effects.py off`: dust, sand, leaves, insects, water. Add `on` to see them, see below
+9. `build_night.py`: the level `CampusV9_Night`, a copy of the finished day level
+10. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
 
 `make_plants.py`, `make_people.py` and `make_details.py` make the meshes in Blender and are only needed to change them.
 
@@ -74,6 +76,7 @@ Six views, traffic moving, in the editor. Pictures beside their targets are in `
 | 11-effects, off / on | 47-51 / 39-55 | 1,804 / 2,520 |
 | 12-ground | 46-47 | 3,185 |
 | 13-buildings | 46-47 | 3,192 |
+| 14-life, day / night | 52-53 / 58 | 3,078 / 3,089 |
 
 What step 09 found: Nanite had come on with shader model 6 and removed the leaves of distant trees, so `build_campus.py` turns it off for these parts. The courtyard walls of A2 and AI faced into the building and could not be seen. The sun now stands at compass 150 for every picture. Pictures are drawn at 2560x1440 and shrunk, because Unreal does not smooth them otherwise.
 
@@ -114,5 +117,13 @@ Unreal 5.9 does two things to look out for. A system made by script starts on th
 - `make_buildings.py` makes the fittings in `fittings/` from code: air conditioners, rain pipes, stone feet, doors, roof units, water tanks, pipe runs, dishes. `build_buildings.py` places them.
 - The fittings have no collision and Blaze's LiDAR does not see them. They stand out at most 45 cm from a wall and 1.75 m from a roof, so a drone in Blaze can pass through an air conditioner.
 - Air conditioners, tanks and dishes are invented; there is no photo of the real roofs.
+
+## Life and night (step 14)
+
+- Shapes come from `make_life.py`. The buses' wheels turn with the distance driven (973.9 m rolled for 972.5 m on the path of bus 3) and the front ones steer. The bodies have open wheel arches. Paths, headings and collision are unchanged; `check_traffic.py` still finds 0.0 cm.
+- The 37 parked cars stand in the V9 places and fit the V9 box: a saloon, a hatchback and an estate, in ten paints. No City Sample cars are used.
+- The same eight bodies wear other colours from the ninth student on, and 15 carry a bag. There are still only eight different people.
+- 56 birds circle over the mosque, the garden and the AI building. They count as an effect: `build_effects.py on` shows them, and they are off otherwise.
+- `CampusV9_Night` has a moon, stars, lit rooms, 108 street lamps, 5 porch lights and 4 on the mosque. The lamps cast no shadows. The garden has no lamps in V9, so it is dark. Buses have bright headlights but throw no light on the road.
 
 The mosque front is a plain design of our own, because there is no photo of the real one. Sign texts are the building uses from V9.

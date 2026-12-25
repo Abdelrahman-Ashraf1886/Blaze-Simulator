@@ -48,11 +48,23 @@ def parent(kind):
     m.set_editor_property('used_with_skeletal_mesh', True); SHADER.recompile_material(m); ASSETS.save_loaded_asset(m, False); return m
 
 
-def look(key, info):
+# Step 14. Other clothes for the same eight bodies: a tint over a picture, a new colour where there is no picture. The first eight students keep their own.
+TINTS = dict(cloth=((.62, .74, 1), (1, .74, .58), (.55, .56, .58), (.70, .95, .72), (1, .93, .70)), skin=((.80, .72, .66), (.92, .86, .80), (.68, .58, .52), (1, .96, .92), (.86, .79, .73)), hair=((.7, .6, .5), (.4, .4, .4), (1.2, .9, .7), (.6, .5, .45), (.3, .3, .3)))
+DYES = dict(dress=('35566b', '6a3b46', '4b5a3a', '8c7a60', '2f3140'), scarf=('b9a07c', '5a6c80', 'd9c6c0', '3a3338', '9c5a58'), trousers=('24252a',) * 5)
+
+
+def look(key, info, other=0):
+    """other 0 is the student as made; 1 to 5 are the same clothes in other colours."""
+    if other:
+        if key in ('eyes', 'eyebrows'): other = 0
+        elif info.get('texture'): info = {**info, 'color': None, 'tint': TINTS[info['kind']][other - 1]}
+        else: info = {**info, 'color': DYES[key.split('_')[0]][other - 1]}
+        key = f'{key}_{other}' if other else key
     path = f'{ART}/Materials/MI_{key}'; i = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else TOOLS.create_asset(f'MI_{key}', f'{ART}/Materials', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew()); SHADER.set_material_instance_parent(i, parent(info['kind']))
     if info.get('texture'): SHADER.set_material_instance_texture_parameter_value(i, 'Picture', texture(info['texture']))
     if info.get('normal'): SHADER.set_material_instance_texture_parameter_value(i, 'Relief', texture(info['normal']))
     if info.get('color'): SHADER.set_material_instance_vector_parameter_value(i, 'Tint', unreal.LinearColor(*linear(info['color']), 1))
+    if info.get('tint'): SHADER.set_material_instance_vector_parameter_value(i, 'Tint', unreal.LinearColor(*info['tint'], 1))
     SHADER.set_material_instance_scalar_parameter_value(i, 'Roughness', info['roughness']); SHADER.update_material_instance(i); ASSETS.save_loaded_asset(i, False); return i
 
 
@@ -129,13 +141,42 @@ def keys(m):
     return x, y, z, [(t, -math.degrees(v) - (90 if person else 0)) for t, v in yaw], runs, end
 
 
+KIT = {}; BUS = ('livery_academy', 'livery_white', 'livery_striped', 'white', 'navy', 'dark', 'glass_bus', 'lamp', 'amber', 'red', 'frame', 'rubber', 'silver', 'metal', 'bag')
+
+
 def bus(name):
     """The kit's coach with its own livery, imported and size-checked by build_campus.py."""
-    if str(HERE) not in sys.path: sys.path.insert(0, str(HERE))
-    import build_campus; importlib.reload(build_campus); D = build_campus.DOC; return build_campus.mesh(name, {k: build_campus.material(k, v) for k, v in D['materials'].items()})
+    if not KIT:          # the materials once, not again for every part
+        if str(HERE) not in sys.path: sys.path.insert(0, str(HERE))
+        import build_campus as C; importlib.reload(C); C.DOC['meshes'].update(LIFE['meshes']); KIT.update(C=C, shared={k: C.material(k, C.DOC['materials'].get(k) or dict(color='2a3038', roughness=.9, metallic=0)) for k in BUS})
+    return KIT['C'].mesh(name, KIT['shared'])
 
 
-def direct(actors):
+LIFE = json.loads((HERE / 'life/life.json').read_text(encoding='utf8')); WHEELS = LIFE['wheels']
+
+
+def wheels(parent, label, mesh):
+    """Four wheels that hang on the bus. The mesh is a left wheel, so right ones are turned round."""
+    out = []
+    for x, y, z in WHEELS['at']:
+        w = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0)); c = w.static_mesh_component; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(mesh); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); w.attach_to_actor(parent, '', unreal.AttachmentRule.KEEP_RELATIVE, unreal.AttachmentRule.KEEP_RELATIVE, unreal.AttachmentRule.KEEP_WORLD, False)
+        w.set_actor_relative_location(unreal.Vector(x * 100, -y * 100, z * 100), False, False); w.set_actor_relative_rotation(unreal.Rotator(roll=0, pitch=0, yaw=0 if y > 0 else 180), False, False); w.set_actor_label(f'{label}_wheel_{"F" if x > 0 else "R"}{"L" if y > 0 else "R"}'); w.tags = [TAG]; out.append((w, x, y, z))
+    return out
+
+
+def roll(m):
+    """Key lists for the wheels of a bus: turned so far, and the angle of the front wheels, in degrees. A whole number of turns, so the loop has no jump."""
+    P = m['path']; t = [p['timeMs'] / 1000 for p in P]; go = [0.0]
+    for p, q in zip(P, P[1:]): go.append(go[-1] + math.dist(p['positionM'][:2], q['positionM'][:2]))
+    turns = go[-1] / (math.tau * WHEELS['radius']); fit = 360 * round(turns) / go[-1]; steer = []; last = 0.0
+    for i, p in enumerate(P[:-1]):
+        d = go[i + 1] - go[i]
+        if d > .2: last = max(-38, min(38, math.degrees(math.atan(WHEELS['base'] * math.remainder(P[i + 1]['yawRad'] - p['yawRad'], math.tau) / d))))
+        steer.append((t[i], -last))
+    return [(a, b * fit) for a, b in zip(t, go)], steer + [(t[-1], steer[0][1])]
+
+
+def direct(actors, rims):
     """One level sequence that moves every actor along its path, with walk and idle clips at the right pace."""
     if ASSETS.does_asset_exist(SEQUENCE): ASSETS.delete_asset(SEQUENCE)            # only this script makes it
     s = TOOLS.create_asset('Traffic', SEQUENCE.rsplit('/', 1)[0], unreal.LevelSequence, unreal.LevelSequenceFactoryNew()); s.set_display_rate(unreal.FrameRate(FPS, 1)); last = 0; I = unreal.MovieSceneKeyInterpolation.LINEAR; U = unreal.MovieSceneTimeUnit.DISPLAY_RATE
@@ -143,7 +184,13 @@ def direct(actors):
         x, y, z, yaw, runs, end = keys(m); last = max(last, round(end * FPS)); b = s.add_possessable(a); sec = b.add_track(unreal.MovieScene3DTransformTrack).add_section(); sec.set_range(0, round(end * FPS)); channel = {str(c.get_name()).split('_')[0]: c for c in sec.get_all_channels()}
         for name, rows in {'Location.X': x, 'Location.Y': y, 'Location.Z': z, 'Rotation.Z': yaw, 'Rotation.X': [(0, 0)], 'Rotation.Y': [(0, 0)], 'Scale.X': [(0, size)], 'Scale.Y': [(0, size)], 'Scale.Z': [(0, size)]}.items():
             for t, v in rows: f = t * FPS; channel[name].add_key(unreal.FrameNumber(int(f)), v, f - int(f), U, I)
-        if not clips: continue
+        if not clips:
+            spin, steer = roll(m)
+            for w, wx, wy, wz in rims.get(m['id'], []):
+                side = 1 if wy > 0 else -1; b = s.add_possessable(w); sec = b.add_track(unreal.MovieScene3DTransformTrack).add_section(); sec.set_range(0, round(end * FPS)); channel = {str(c.get_name()).split('_')[0]: c for c in sec.get_all_channels()}
+                for name, rows in {'Location.X': [(0, wx * 100)], 'Location.Y': [(0, -wy * 100)], 'Location.Z': [(0, wz * 100)], 'Rotation.X': [(0, 0)], 'Rotation.Y': [(t, -side * v) for t, v in spin], 'Rotation.Z': [(t, v + (0 if side > 0 else 180)) for t, v in (steer if wx > 0 else [(0, 0)])], 'Scale.X': [(0, 1)], 'Scale.Y': [(0, 1)], 'Scale.Z': [(0, 1)]}.items():
+                    for t, v in rows: f = t * FPS; channel[name].add_key(unreal.FrameNumber(int(f)), v, f - int(f), U, I)
+            continue
         track = b.add_track(unreal.MovieSceneSkeletalAnimationTrack)
         for t0, t1, speed in runs:
             c = track.add_section(); c.set_range(round(t0 * FPS), max(round(t0 * FPS) + 1, round(t1 * FPS))); q = c.get_editor_property('params'); q.set_editor_property('animation', clips['walk' if speed > .05 else 'idle']); rate = speed / size / pace if speed > .05 else 1.0; w = q.get_editor_property('play_rate')
@@ -154,18 +201,28 @@ def direct(actors):
 
 
 def main():
-    unreal.LevelSequenceEditorBlueprintLibrary.close_level_sequence(); [ACTORS.destroy_actor(a) for a in ACTORS.get_all_level_actors() if TAG in [str(t) for t in a.tags]]; ready = {}; walking = 0; cast = []
+    unreal.LevelSequenceEditorBlueprintLibrary.close_level_sequence(); [ACTORS.destroy_actor(a) for a in ACTORS.get_all_level_actors() if TAG in [str(t) for t in a.tags]]; ready = {}; walking = bags = 0; cast = []; rims = {}
     for m in MOVERS:
         k = int(m['id'].split('-')[1]) - 1
         if m['type'] != 'cylinder':
             if not MOVE: continue
-            name = LIVERY[k % 4]; ready[name] = ready.get(name) or bus(name); at, yaw = place(m, SECOND)
-            a = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, at, yaw); c = a.static_mesh_component; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(ready[name]); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); a.set_actor_label(m['id']); a.tags = [TAG]; cast.append((a, m, None, 1, 1.0)); continue
+            name = LIVERY[k % 4] + '_body'; ready[name] = ready.get(name) or bus(name); at, yaw = place(m, SECOND)
+            a = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, at, yaw); c = a.static_mesh_component; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(ready[name]); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); a.set_actor_label(m['id']); a.tags = [TAG]; ready['wheel'] = ready.get('wheel') or bus('bus_wheel'); rims[m['id']] = wheels(a, m['id'], ready['wheel']); cast.append((a, m, None, 1, 1.0)); continue
         name = f'student_{k % 8 + 1}'; ready[name] = ready.get(name) or person(name); mesh, clips, pace = ready[name]; size = m['height'] / 1.75; speed = sample(m, SECOND)[2]; moving = speed > .05
         a = ACTORS.spawn_actor_from_class(unreal.SkeletalMeshActor, *place(m, SECOND)); a.set_actor_scale3d(unreal.Vector(size, size, size)); a.set_actor_label(m['id']); a.tags = [TAG]; c = a.skeletal_mesh_component; c.set_skinned_asset_and_update(mesh); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); clip = clips['walk' if moving else 'idle']
         d = unreal.SingleAnimationPlayData(); [d.set_editor_property(p, v) for p, v in dict(anim_to_play=clip, saved_looping=True, saved_playing=True, saved_position=(k * .37) % clip.get_play_length(), saved_play_rate=speed / size / pace if moving else 1.0).items()]
         c.set_editor_property('animation_mode', unreal.AnimationMode.ANIMATION_SINGLE_NODE); c.set_editor_property('animation_data', d); c.set_editor_property('visibility_based_anim_tick_option', unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED); c.set_update_animation_in_editor(True); walking += moving; cast.append((a, m, clips, pace, size))
-    long = direct(cast) if MOVE else 0; LEVELS.save_current_level(); buses = sum(c[2] is None for c in cast); unreal.log(f'V9 people: {len(cast) - buses} students, {walking} walking, {buses} buses, {len(ready)} kinds, at second {SECOND:g}, sequence {long:g} s')
+        if k >= 8: other = 1 + (k // 8 * 2 + k) % 5; rows = PEOPLE[name]['materials']; [c.set_material(i, look(str(s.get_editor_property('material_slot_name')), rows[str(s.get_editor_property('material_slot_name'))], other)) for i, s in enumerate(mesh.get_editor_property('materials'))]
+        if k >= 8 and k * 7 % 5 < 2: bags += 1; ready['bag'] = ready.get('bag') or bus('backpack'); wear(a, c, ready['bag'], m['id'], size)
+    long = direct(cast, rims) if MOVE else 0; LEVELS.save_current_level(); buses = sum(c[2] is None for c in cast); unreal.log(f'V9 people: {len(cast) - buses} students, {walking} walking, {bags} with a bag, {buses} buses, {len(ready)} kinds, at second {SECOND:g}, sequence {long:g} s')
+
+
+def wear(a, c, mesh, label, size):
+    """A backpack that follows the upper back."""
+    bones = [str(c.get_bone_name(i)) for i in range(c.get_num_bones())]; bone = next((b for want in ('spine01', 'spine_03', 'spine02', 'spine_02', 'chest', 'spine') for b in bones if b.lower() == want), None)
+    if not bone: raise RuntimeError(f'{label}: no back bone among {bones[:40]}')
+    b = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, a.get_actor_location() - a.get_actor_right_vector() * 13 * size + unreal.Vector(0, 0, 122 * size), unreal.Rotator(roll=0, pitch=0, yaw=a.get_actor_rotation().yaw + 180)); q = b.static_mesh_component; q.set_mobility(unreal.ComponentMobility.MOVABLE); q.set_static_mesh(mesh); q.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); q.set_cull_distance(12000)
+    b.set_actor_label(f'{label}_bag'); b.tags = [TAG]; b.attach_to_component(c, bone, unreal.AttachmentRule.KEEP_WORLD, unreal.AttachmentRule.KEEP_WORLD, unreal.AttachmentRule.KEEP_WORLD, False)
 
 
 def place(m, second):

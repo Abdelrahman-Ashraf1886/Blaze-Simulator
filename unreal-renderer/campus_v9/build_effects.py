@@ -207,6 +207,7 @@ def wake():
 def main():
     unreal.SystemLibrary.execute_console_command(None, 'fx.Niagara.GpuScriptsCompiledBySystem 0')
     looks()
+    [c.set_visibility(ON) for a in C.ACTORS.get_all_level_actors() if 'BlazeCampusV9Birds' in [str(t) for t in a.tags] for c in a.get_components_by_class(unreal.InstancedStaticMeshComponent)]
     made = systems(); n = place(); C.LEVELS.save_current_level(); unreal.log(f'V9 effects: {len(made)} systems made, {n} placed, switched {"on" if ON else "off"}'); made and wake()
 
 

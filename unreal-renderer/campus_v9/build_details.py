@@ -25,7 +25,7 @@ def decal(kind, folder='details'):
 def main():
     [C.ACTORS.destroy_actor(a) for a in C.ACTORS.get_all_level_actors() if TAG in [str(t) for t in a.tags]]; shared = {k: C.material(k, v) for k, v in C.DOC['materials'].items()}; looks = {k: decal(k) for k in COLOR if k != 'patch'}; solid = 0
     for name, rows in NEW['placements'].items():
-        sm = C.mesh(name, shared)
+        sm = C.mesh(name, {**shared, 'glass': C.plain_glass()} if name.startswith('mosque') else shared)
         for x, y, z, yaw, sx, sy, sz in rows:
             a = C.ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(roll=0, pitch=0, yaw=-yaw)); a.set_actor_scale3d(unreal.Vector(sx, sy, sz)); a.static_mesh_component.set_static_mesh(sm); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); a.set_actor_label(name); a.tags = [TAG]; solid += 1
     for kind, x, y, yaw, long, wide, strength in NEW['decals']:      # a decal looks along its own x, so it is tipped to face the ground; its z then points along yaw + 90

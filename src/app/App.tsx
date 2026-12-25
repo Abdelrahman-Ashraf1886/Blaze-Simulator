@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { HashRouter, Navigate, Route, Routes } from 'react-router'
+import { createHashRouter, createRoutesFromElements, Navigate, Route, RouterProvider, useRouteError } from 'react-router'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { ComponentsPage } from '@/features/components/ComponentsPage'
 import { ProjectsPage } from '@/features/projects/ProjectsPage'
@@ -53,33 +53,35 @@ const workshop = (
   </Suspense>
 )
 
+function RootError(): never {
+  throw useRouteError()
+}
+
+const router = createHashRouter(createRoutesFromElements(
+  <Route element={<AppShell />} errorElement={<RootError />}>
+    <Route index element={<DashboardPage />} />
+    <Route path="workshop" element={workshop} />
+    <Route path="workshop/:projectId" element={workshop} />
+    <Route path="flight" element={flight} />
+    <Route path="flight/:projectId" element={flight} />
+    <Route path="analysis" element={analysis} />
+    <Route path="analysis/:projectId" element={analysis} />
+    <Route path="scenarios" element={scenarios} />
+    <Route path="scenarios/:projectId" element={scenarios} />
+    <Route path="tuning" element={tuning} />
+    <Route path="tuning/:projectId" element={tuning} />
+    <Route path="telemetry" element={<Suspense fallback={<p className="px-6 pt-5 text-fg-muted">Loading telemetry…</p>}><TelemetryPage /></Suspense>} />
+    <Route path="telemetry/report/:id" element={<Suspense fallback={<p className="px-6 pt-5 text-fg-muted">Loading report…</p>}><ReportPage /></Suspense>} />
+    <Route path="input" element={<InputPage />} />
+    <Route path="settings" element={<SettingsPage />} />
+    <Route path="components" element={<ComponentsPage />} />
+    <Route path="electrical" element={electrical} />
+    <Route path="electrical/:projectId" element={electrical} />
+    <Route path="projects" element={<ProjectsPage />} />
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Route>
+))
+
 export function App() {
-  return (
-    <HashRouter>
-      <Routes>
-        <Route element={<AppShell />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="workshop" element={workshop} />
-          <Route path="workshop/:projectId" element={workshop} />
-          <Route path="flight" element={flight} />
-          <Route path="flight/:projectId" element={flight} />
-          <Route path="analysis" element={analysis} />
-          <Route path="analysis/:projectId" element={analysis} />
-          <Route path="scenarios" element={scenarios} />
-          <Route path="scenarios/:projectId" element={scenarios} />
-          <Route path="tuning" element={tuning} />
-          <Route path="tuning/:projectId" element={tuning} />
-          <Route path="telemetry" element={<Suspense fallback={<p className="px-6 pt-5 text-fg-muted">Loading telemetry…</p>}><TelemetryPage /></Suspense>} />
-          <Route path="telemetry/report/:id" element={<Suspense fallback={<p className="px-6 pt-5 text-fg-muted">Loading report…</p>}><ReportPage /></Suspense>} />
-          <Route path="input" element={<InputPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-          <Route path="components" element={<ComponentsPage />} />
-          <Route path="electrical" element={electrical} />
-          <Route path="electrical/:projectId" element={electrical} />
-          <Route path="projects" element={<ProjectsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </HashRouter>
-  )
+  return <RouterProvider router={router} />
 }

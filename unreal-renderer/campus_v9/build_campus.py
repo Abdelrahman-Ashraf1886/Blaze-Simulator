@@ -36,6 +36,9 @@ DIRT = dict(stucco=(.55, 0), stucco_dark=(.4, 0), concrete=(.6, .2), band=(.5, .
 MIRRORS = dict(glass=((.19, .33, .34), .72, 160), glass_bus=((.17, .29, .30), .55, 190), water=((.03, .13, .15), 0, 0))
 # Leaves: how far the tips sway in cm, and how far a blade sinks into the lawn as it fades out with distance.
 FOLIAGE = dict(leaf=(3, 0), leaf_dark=(3, 0), leaf_dry=(1.5, 0), blade=(.8, 8), blade_dry=(.8, 8))
+# One wind for plants and effects (step 11), from the north-west as on this coast: direction (east, south), speed in cm/s, strength of the gusts 0 to 1.
+WIND = (.707, .707, 520, 1)
+GUST = 'float2 w = Wind.xy; float along = dot(p, w), side = dot(p, float2(-w.y, w.x)); float g = saturate(.42 + .4 * sin(along * .0009 - Time * Wind.z * .0009) + .3 * sin(side * .0013 + along * .0021 - Time * Wind.z * .0021)); g *= g * Wind.a; '
 SIDE = 'float3 a = abs(N); '      # picks the flat projection that faces the surface: ground, or one of two wall directions
 
 
@@ -91,11 +94,19 @@ def surface(name, spec):
     SHADER.update_material_instance(i); ASSETS.save_loaded_asset(i, False); return i
 
 
+def wind():
+    """The wind as numbers every material can read. Change it here, or at run time in the collection."""
+    path = f'{ART}/Materials/MPC_Wind'; c = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else TOOLS.create_asset('MPC_Wind', f'{ART}/Materials', unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+    rows = c.get_editor_property('vector_parameters'); v = rows[0] if len(rows) else unreal.CollectionVectorParameter(); v.set_editor_property('parameter_name', 'Wind'); v.set_editor_property('default_value', unreal.LinearColor(*WIND)); c.set_editor_property('vector_parameters', [v]); ASSETS.save_loaded_asset(c, False); return c
+
+
 def foliage_parent():
     """Thin leaves: light shines through, every plant has its own shade, roots are darker than tips (UV.y), tips sway."""
     path = f'{ART}/Materials/M_Foliage'
-    if ASSETS.does_asset_exist(path): return ASSETS.load_asset(path)
-    m = TOOLS.create_asset('M_Foliage', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; F = unreal.CustomMaterialOutputType
+    m = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else None
+    if m and 'foliage' not in FRESH: return m
+    if m: SHADER.delete_all_material_expressions(m); FRESH.discard('foliage')
+    m = m or TOOLS.create_asset('M_Foliage', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; F = unreal.CustomMaterialOutputType
     def node(kind, y, **values): e = SHADER.create_material_expression(m, kind, -900, y); [e.set_editor_property(k, v) for k, v in values.items()]; return e
     def named(k): i = unreal.CustomInput(); i.set_editor_property('input_name', k); return i
     def custom(code, y, **inputs):
@@ -103,11 +114,11 @@ def foliage_parent():
         for k, source in inputs.items():
             if not SHADER.connect_material_expressions(source, '', e, k): raise RuntimeError(f'M_Foliage: {k} not connected')
         return e
-    color = node(unreal.MaterialExpressionVectorParameter, 0, parameter_name='Color', default_value=unreal.LinearColor(.2, .3, .1, 1)); uv = node(unreal.MaterialExpressionTextureCoordinate, 200); own = node(unreal.MaterialExpressionPerInstanceRandom, 300); where = node(unreal.MaterialExpressionWorldPosition, 400); time = node(unreal.MaterialExpressionTime, 500); fade = node(unreal.MaterialExpressionPerInstanceFadeAmount, 600)
+    color = node(unreal.MaterialExpressionVectorParameter, 0, parameter_name='Color', default_value=unreal.LinearColor(.2, .3, .1, 1)); uv = node(unreal.MaterialExpressionTextureCoordinate, 200); own = node(unreal.MaterialExpressionPerInstanceRandom, 300); where = node(unreal.MaterialExpressionWorldPosition, 400); time = node(unreal.MaterialExpressionTime, 500); blow = node(unreal.MaterialExpressionCollectionParameter, 550, collection=wind(), parameter_name='Wind'); fade = node(unreal.MaterialExpressionPerInstanceFadeAmount, 600)
     sway, sink, rough = (node(unreal.MaterialExpressionScalarParameter, 700 + 100 * i, parameter_name=k, default_value=v) for i, (k, v) in enumerate((('Sway', 2), ('Sink', 0), ('Roughness', .7))))
     tint = custom('return Color * lerp(.68, 1.18, saturate(UV.y)) * lerp(.78, 1.22, Own);', 0, Color=color, UV=uv, Own=own)
     through = custom('return Base * float3(.75, .8, .35);', 200, Base=tint)
-    move = custom('float t = saturate(UV.y); float a = Time * 1.3 + P.x * .008 + P.y * .011; return float3(sin(a) + .4 * sin(a * 2.7), .6 * cos(a * .8), 0) * Sway * t * t - float3(0, 0, Sink * t * (1 - Fade));', 400, UV=uv, Time=time, P=where, Sway=sway, Sink=sink, Fade=fade)
+    move = custom('float2 p = P.xy; ' + GUST + 'float t = saturate(UV.y); float a = Time * 1.3 + P.x * .008 + P.y * .011; float2 f = float2(sin(a) + .4 * sin(a * 2.7), .6 * cos(a * .8)) * (.6 + g) + w * g * 2.2; return float3(f, 0) * Sway * t * t - float3(0, 0, Sink * t * (1 - Fade));', 400, UV=uv, Time=time, P=where, Sway=sway, Sink=sink, Fade=fade, Wind=blow)
     side = node(unreal.MaterialExpressionTwoSidedSign, 900); up = custom('return float3(0, 0, Side);', 600, Side=side)    # leaf normals are modelled, so the back of a leaf must not flip them
     m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE); m.set_editor_property('two_sided', True); m.set_editor_property('used_with_instanced_static_meshes', True)
     for source, target in ((tint, P.MP_BASE_COLOR), (through, P.MP_SUBSURFACE_COLOR), (rough, P.MP_ROUGHNESS), (move, P.MP_WORLD_POSITION_OFFSET), (up, P.MP_NORMAL)):

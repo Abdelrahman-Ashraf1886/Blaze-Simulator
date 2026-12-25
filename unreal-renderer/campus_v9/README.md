@@ -33,7 +33,8 @@ Run in the editor, in this order. Each script replaces only its own actors.
 2. `build_people.py 30 move`: 44 students and 4 buses on the paths in `campus-traffic.json`
 3. `build_details.py`: signs, mosque front, stains, cracks and sand drifts
 4. `build_speed.py`: simpler shapes far away; small things disappear at a distance
-5. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
+5. `build_effects.py off`: dust, sand, leaves, insects, water. Add `on` to see them, see below
+6. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
 
 `make_plants.py`, `make_people.py` and `make_details.py` make the meshes in Blender and are only needed to change them.
 
@@ -68,9 +69,30 @@ Six views, traffic moving, in the editor. Pictures beside their targets are in `
 | 09-whole | 46-54 | 3,278 |
 | 10-light, Lumen on (kept) | 48-55 | 3,286 |
 | 10-light, Lumen off | 54-56 | 2,505 |
+| 11-effects, off / on | 47-51 / 39-55 | 1,804 / 2,520 |
 
 What step 09 found: Nanite had come on with shader model 6 and removed the leaves of distant trees, so `build_campus.py` turns it off for these parts. The courtyard walls of A2 and AI faced into the building and could not be seen. The sun now stands at compass 150 for every picture. Pictures are drawn at 2560x1440 and shrunk, because Unreal does not smooth them otherwise.
 
 Step 10 keeps Lumen: real reflections in the glass and soft bounced light for about a tenth of the speed and 780 MB. Off, windows mirror only the sky. Colours were set by measuring the same spots in picture and target. Sunlit walls, sand, concrete and lawn are within about 10 of 255; sky near the horizon is still some 20 brighter.
+
+## Effects (step 11)
+
+`build_effects.py off` makes them and leaves them off, which is how the level is saved: a flight sees none of them in any camera. `build_effects.py on only=none` switches them on, `off only=none` off again. LiDAR and range come from the Blaze simulator, never from Unreal, and the effects have no collision and no shadow.
+
+| Effect | What it does | Clip in `progress/11-effects/` |
+|---|---|---|
+| NS_BusDust | Follows each bus. Thick on dirt, a thin trail on asphalt, more with speed. Off beyond 160 m | `bus_dirt`, `bus_road` |
+| NS_BlownSand | Streaks low over roads, paving and desert, in the same gusts that move the plants | `sand` |
+| NS_DroneDust | A ring under a drone, from 3.5 m down, by height and `User.Thrust`. Set `User.Ground` to the ground height in cm. Off beyond 120 m | `drone` (no drone yet, that is step 15) |
+| NS_AirDust | Fine dust within 4.5 m of the camera, brightest towards the sun | `motes` |
+| NS_Leaves | Leaves from the garden trees. Off beyond 250 m | `leaves` |
+| NS_Insects | Around 16 lamps, only when `User.Night` is 1. Off beyond 250 m | `insects` |
+| NS_Pool | Rings and sun glints. Off beyond 250 m | `pool` |
+
+Cost: the whole graphics frame grew by 0.2 to 0.5 ms with everything on (`ProfileGPU`, three views, two readings each, editor viewport). No moving bus was near in those views. The frame rate in the table swings more than that, because the laptop runs into its power limit. The memory of the two rows is not comparable: "off" was read straight after a restart.
+
+Clips: `take_clips.py 11-effects day`, then `night`, then `pack_clips.py 11-effects`. The pictures are made by `make_effects.py`.
+
+Unreal 5.9 does two things to look out for. A system made by script starts on the graphics card only after its editor has been open once, so `build_effects.py` opens and closes them (12 s). And `set_auto_activate` does nothing on an actor that is already placed: set the property `auto_activate`.
 
 The mosque front is a plain design of our own, because there is no photo of the real one. Sign texts are the building uses from V9.

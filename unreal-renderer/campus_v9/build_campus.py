@@ -29,9 +29,11 @@ ACTORS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); LEVELS = unre
 # Poly Haven sets in surfaces/ (CC0): tile size in cm and mean linear colour. Dividing by the mean keeps the colours of layout.json.
 SETS = dict(plaster=('painted_plaster_wall', 200, (.4146, .3736, .3576)), asphalt=('asphalt_04', 404, (.2442, .2283, .2157)), paving=('rectangular_paving', 200, (.2183, .1529, .0916)), sand=('sandy_gravel', 210, (.4286, .3739, .3098)), grass=('leafy_grass', 200, (.3278, .2402, .1055)))
 # Material name: set, how much of its grain, of its relief and of the large soft patches that hide the tiling.
-SURFACES = dict(stucco=('plaster', .7, .6, .10), stucco_dark=('plaster', .8, .6, .12), concrete=('plaster', 1, .8, .25), band=('plaster', .8, .6, .1), kerb=('plaster', 1, .8, .2), asphalt=('asphalt', 1, 1, .3), paving=('paving', .75, 1, .15), sand=('sand', .9, 1, .3), dirt=('sand', 1, 1.2, .3), grass=('grass', .8, 1, .3), sport=('grass', .4, .4, .15), bark=('sand', 1, 1.6, .3))
+SURFACES = dict(stucco=('plaster', .7, .6, .10), stucco_dark=('plaster', .8, .6, .12), concrete=('plaster', 1, .8, .25), band=('plaster', .8, .6, .1), kerb=('plaster', 1, .8, .2), asphalt=('asphalt', .8, 1, .05), paving=('paving', .5, .5, .15), sand=('sand', .9, 1, .12), dirt=('sand', 1, 1.2, .3), grass=('grass', .8, 1, .3), sport=('grass', .4, .4, .15), bark=('sand', 1, 1.6, .3))
 # Step 07. Dirt on walls (rain streaks, dust at the foot) and sand blown over floors, 0 to 1.
-DIRT = dict(stucco=(.55, 0), stucco_dark=(.4, 0), concrete=(.6, .2), band=(.5, .15), kerb=(.5, .2), asphalt=(0, .2), paving=(0, .14))
+DIRT = dict(stucco=(.55, 0), stucco_dark=(.4, 0), concrete=(.6, .2), band=(.5, .15), kerb=(1, .35), asphalt=(0, .08), paving=(0, .14))
+# Step 12. Floors that read ground/ground_map.png: sand creeping in from road edges, tyre tracks, bare gravel, wind ripples, dark joints between slabs, 0 to 1.
+FLOORS = dict(sand=(0, 1, 1, 1), dirt=(0, .8, .25, .3), asphalt=(1, .35, 0, 0), paving=(0, 0, 0, 0, 1))
 # Mirrors: colour that tints the reflection, how much of a mirror, size of one pane in cm.
 MIRRORS = dict(glass=((.19, .33, .34), .72, 160), glass_bus=((.17, .29, .30), .55, 190), water=((.03, .13, .15), 0, 0))
 # Leaves: how far the tips sway in cm, and how far a blade sinks into the lawn as it fades out with distance.
@@ -53,11 +55,20 @@ def surface_texture(source, kind):
     c = unreal.TextureCompressionSettings; x.set_editor_property('compression_settings', dict(Diffuse=c.TC_DEFAULT, nor_dx=c.TC_NORMALMAP, Rough=c.TC_MASKS)[kind]); x.set_editor_property('srgb', kind == 'Diffuse'); ASSETS.save_loaded_asset(x, False); return x
 
 
-def surface_parent():
+def ground_picture(name):
+    path = f'{ART}/Textures/{name}'
+    if ASSETS.does_asset_exist(path) and name not in FRESH: return ASSETS.load_asset(path)
+    t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / f'ground/{name}.png'), destination_path=f'{ART}/Textures', automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); x = ASSETS.load_asset(path); x.set_editor_property('srgb', False); x.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_MASKS)
+    if name == 'ground_map': [x.set_editor_property(k, unreal.TextureAddress.TA_CLAMP) for k in ('address_x', 'address_y')]
+    FRESH.discard(name); ASSETS.save_loaded_asset(x, False); return x
+
+
+def surface_parent(floor=False):
     """One textured material for all surfaces, projected in world space so parts join without seams or stretching."""
-    path = f'{ART}/Materials/M_Surface'
-    if ASSETS.does_asset_exist(path): return ASSETS.load_asset(path)
-    m = TOOLS.create_asset('M_Surface', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; T = unreal.MaterialSamplerType; F = unreal.CustomMaterialOutputType
+    name = 'M_Floor' if floor else 'M_Surface'; path = f'{ART}/Materials/{name}'; m = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else None
+    if m and name not in FRESH: return m
+    if m: SHADER.delete_all_material_expressions(m); FRESH.discard(name)
+    m = m or TOOLS.create_asset(name, f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; T = unreal.MaterialSamplerType; F = unreal.CustomMaterialOutputType
     def node(kind, x, y, **values): e = SHADER.create_material_expression(m, kind, x, y); [e.set_editor_property(k, v) for k, v in values.items()]; return e
     def named(k): i = unreal.CustomInput(); i.set_editor_property('input_name', k); return i
     def number(name, value, y): return node(unreal.MaterialExpressionScalarParameter, -1100, y, parameter_name=name, default_value=value)
@@ -78,6 +89,12 @@ def surface_parent():
     wide = custom('float3 a = abs(N); return a.z > .6 ? P.xy / 3700 : float2((a.x > a.y ? P.y : P.x) / 640, P.z / 9000);', F.CMOT_FLOAT2, -800, 350, P=where, N=n); streak = sample('Streaks', first, 'Diffuse', T.SAMPLERTYPE_COLOR, wide, 1000)      # stretched downwards on walls, very large on floors
     tint = custom('float3 g = lerp(1, Near / Mean, Grain); float p = lerp(1, clamp(Far.g / Mean.g, .5, 1.6), Patch); float3 c = saturate(Color * g * p), sand = float3(.52, .41, .27); float s = Streak.g / Mean.g, wall = step(abs(N.z), .6); float run = saturate((1.0 - s) * 3.2) * saturate(P.z / 500 + .35), foot = saturate(1 - P.z / 110) * saturate(.5 + 1.5 * (s - .8)); c *= 1 - wall * Dirt * .55 * run; c = lerp(c, sand * .8, wall * Dirt * .7 * foot * foot); float drift = saturate((s * Far.g / Mean.g - .92) * 2.4); return lerp(c, sand, (1 - wall) * Dust * drift);', F.CMOT_FLOAT3, -150, 0, Near=(base, 'RGB'), Far=(soft, 'RGB'), Mean=(color('Mean', 360), ''), Color=(color('Color', 480), ''), Streak=(streak, 'RGB'), N=n, P=where, Dirt=(number('Dirt', 0, 900), ''), Dust=(number('Dust', 0, 1000), ''), Grain=(number('Grain', 1, 600), ''), Patch=(number('Patch', .2, 700), ''))
     bump = custom(SIDE + 'float3 u = a.z <= .6 && a.x > a.y ? float3(0, 1, 0) : float3(1, 0, 0), v = a.z > .6 ? float3(0, 1, 0) : float3(0, 0, 1); return normalize(N + (u * T.x + v * T.y) * Relief);', F.CMOT_FLOAT3, -150, 500, N=n, T=(relief, 'RGB'), Relief=(number('Relief', 1, 800), ''))
+    if floor:
+        def wide_picture(name, code, y): e = node(unreal.MaterialExpressionTextureSample, -500, y, texture=ground_picture(name), sampler_type=T.SAMPLERTYPE_MASKS); u = custom(code, F.CMOT_FLOAT2, -800, y, P=where); SHADER.connect_material_expressions(u, '', e, 'UVs'); return (e, 'RGB')
+        plan, broad, vast, fine = wide_picture('ground_map', 'return float2(P.x / 100 + 640, P.y / 100 + 790) / 1640;', 1300), wide_picture('noise', 'return P.xy / 37000;', 1500), wide_picture('noise', 'return P.yx / 260000 + .3;', 1700), wide_picture('noise', 'return P.xy / 2300;', 1900); flags = {k: (number(k, 0, 2100 + 100 * i), '') for i, k in enumerate(('Creep', 'Track', 'Gravel', 'Ripple', 'Joint'))}
+        zone = 'float2 o = abs(float2(P.x / 100 - 180, P.y / 100 + 30)); float off = smoothstep(700, 800, max(o.x, o.y)); float bare = Gravel * lerp(Plan.b, smoothstep(.42, .66, Broad.r * .6 + Vast.r * .4), off); '
+        tint = custom(zone + 'float3 c = Base, sand = float3(.52, .41, .27); c *= lerp(1, (.80 + .30 * Broad.r) * (.86 + .28 * Vast.r), max(Gravel, .3)); c = lerp(c, float3(.37, .30, .215) * (.55 + .9 * Fine.b), bare * .62); c *= 1 - Track * Plan.g * (.55 + .1 * Creep); float k = smoothstep(.34, .95, lerp(Plan.r, .3, off) * 1.05 + 1.1 * (Fine.g - .5) + .5 * (Broad.g - .5)); float2 q = P.xy / float2(40, 20); q.x += .5 * fmod(abs(floor(q.y)), 2); float2 e = min(frac(q), 1 - frac(q)) * float2(40, 20); float fw = max(length(ddx(P.xy)), length(ddy(P.xy))) + .01; float gap = saturate((.55 + fw - min(e.x, e.y)) / fw) * saturate(1.6 / fw); float slab = frac(sin(dot(floor(q), float2(12.99, 78.23))) * 43758.5); c *= lerp(1, lerp(1, .9 + .2 * slab, saturate(9 / fw)) * (1 - .62 * gap), Joint); return saturate(lerp(c, sand * (.8 + .3 * Fine.b), k * Creep * .88));', F.CMOT_FLOAT3, 150, 0, Base=(tint, ''), P=where, Plan=plan, Broad=broad, Vast=vast, Fine=fine, **{k: flags[k] for k in ('Creep', 'Track', 'Gravel', 'Joint')})
+        bump = custom(zone + 'float w = max(length(ddx(P.xy)), length(ddy(P.xy))); float2 d = normalize(float2(.707, .707) + .5 * (Fine.rg - .5)); float a = dot(P.xy, float2(.707, .707)) * .42 + 26 * Fine.r + 14 * Broad.g; float s = cos(a) * .22 * Ripple * saturate(1 - w / 5) * saturate(1 - 2.2 * bare) * (1 - .9 * Plan.g) * smoothstep(.35, .6, Fine.r + .3 * (Broad.b - .5)); return normalize(Base - float3(d * s, 0));', F.CMOT_FLOAT3, 150, 500, Base=(bump, ''), P=where, Plan=plan, Broad=broad, Vast=vast, Fine=fine, Gravel=flags['Gravel'], Ripple=flags['Ripple'])
     m.set_editor_property('tangent_space_normal', False); m.set_editor_property('used_with_instanced_static_meshes', True)
     for source, pin, target in ((tint, '', P.MP_BASE_COLOR), (bump, '', P.MP_NORMAL), (rough, 'R', P.MP_ROUGHNESS)):
         if not SHADER.connect_material_property(source, pin, target): raise RuntimeError(f'M_Surface: {target} not connected')
@@ -87,9 +104,9 @@ def surface_parent():
 def surface(name, spec):
     path = f'{ART}/Materials/MI_{name}'; kind, grain, relief, patch = SURFACES[name]; source, size, mean = SETS[kind]
     i = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else TOOLS.create_asset(f'MI_{name}', f'{ART}/Materials', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-    SHADER.set_material_instance_parent(i, surface_parent())
+    SHADER.set_material_instance_parent(i, surface_parent(name in FLOORS))
     for k, v in dict(Diffuse='Diffuse', Patches='Diffuse', Normal='nor_dx', Rough='Rough').items(): SHADER.set_material_instance_texture_parameter_value(i, k, surface_texture(source, v))
-    for k, v in dict(Size=size, Grain=grain, Relief=relief, Patch=patch, **dict(zip(('Dirt', 'Dust'), DIRT.get(name, (0, 0))))).items(): SHADER.set_material_instance_scalar_parameter_value(i, k, v)
+    for k, v in dict(Size=size, Grain=grain, Relief=relief, Patch=patch, **dict(zip(('Dirt', 'Dust'), DIRT.get(name, (0, 0)))), **dict(zip(('Creep', 'Track', 'Gravel', 'Ripple', 'Joint'), FLOORS.get(name, ())))).items(): SHADER.set_material_instance_scalar_parameter_value(i, k, v)
     for k, v in dict(Mean=mean, Color=linear(spec['color'])).items(): SHADER.set_material_instance_vector_parameter_value(i, k, unreal.LinearColor(*v, 1))
     SHADER.update_material_instance(i); ASSETS.save_loaded_asset(i, False); return i
 
@@ -184,7 +201,7 @@ def mesh(name, shared):
     folder = f'{ART}/Meshes/{name}'; found = lambda: [a for a in (ASSETS.load_asset(p) for p in ASSETS.list_assets(folder, True)) if isinstance(a, unreal.StaticMesh)]
     got = found() if ASSETS.does_directory_exist(folder) else []
     if not got:
-        t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / ('plants' if name in PLANTS['meshes'] else 'details' if DOC['meshes'][name]['label'] == 'detail' else 'meshes') / f'{name}.glb'), destination_path=folder, automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); got = found()
+        t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / ('plants' if name in PLANTS['meshes'] else dict(detail='details', desert='ground').get(DOC['meshes'][name]['label'], 'meshes')) / f'{name}.glb'), destination_path=folder, automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); got = found()
     if len(got) != 1: raise RuntimeError(f'{name}: expected one static mesh, found {len(got)}')
     sm, want = got[0], DOC['meshes'][name]; box = sm.get_bounding_box(); a, b = want['min'], want['max']
     expect = [a[0], -b[1], a[2], b[0], -a[1], b[2]]; real = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z]
@@ -219,6 +236,9 @@ def touches(m):  # meshes modelled in place: ground, roofs, unfinished blocks
     return AREA == 'all' or m['min'][0] < CORNER[2] and m['max'][0] > CORNER[0] and m['min'][1] < CORNER[3] and m['max'][1] > CORNER[1]
 
 
+SUNK = dict(plant_shrub=14)        # cm: a round bush that only touches the lawn looks as if it floats
+
+
 def instances(name, sm, rows):
     """All copies of a part in one actor, so the editor list stays short and the graphics card draws them together."""
     actor = ACTORS.spawn_actor_from_class(unreal.Actor, unreal.Vector(0, 0, 0)); actor.set_actor_label(f'V9_{name}'); actor.tags = [TAG, DOC['meshes'][name]['label']]; actor.set_folder_path('CampusV9')
@@ -228,11 +248,13 @@ def instances(name, sm, rows):
     if not c: raise RuntimeError(f'{name}: {why}')
     c.set_editor_property('static_mesh', sm); c.set_editor_property('mobility', unreal.ComponentMobility.STATIC)
     # Blaze: east, north, up in metres. Unreal: x east, y south, z up in centimetres, so yaw changes sign.
-    c.add_instances([unreal.Transform(unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(roll=0, pitch=0, yaw=-w), unreal.Vector(a, b, h)) for x, y, z, w, a, b, h in rows], False, True)
+    c.add_instances([unreal.Transform(unreal.Vector(x * 100, -y * 100, z * 100 - SUNK.get(name, 0)), unreal.Rotator(roll=0, pitch=0, yaw=-w), unreal.Vector(a, b, h)) for x, y, z, w, a, b, h in rows], False, True)
     # A drone sees the campus from far away, so trees, lights and walls never disappear. Only small furniture does.
     if DOC['meshes'][name]['label'] == 'furniture': c.set_cull_distances(18000, 22000)
+    c.set_editor_property('cast_far_shadow', DOC['meshes'][name]['label'] in ('building', 'fence'))      # beyond 400 m only the big shapes cast one
     if DOC['meshes'][name]['label'] == 'grass': c.set_cull_distances(2200, 4200); c.set_cast_shadow(False)
     if c.get_instance_count() != len(rows): raise RuntimeError(f'{name}: {c.get_instance_count()} of {len(rows)} placed')
+    return actor, c
 
 
 def horizon(sand):
@@ -245,8 +267,8 @@ def light():
     def spawn(kind, label, **values):
         a = ACTORS.spawn_actor_from_class(kind, unreal.Vector(0, 0, 3000)); a.set_actor_label(label); a.tags = [TAG]; a.set_folder_path('CampusV9/Light'); c = a.root_component; [c.set_editor_property(k, v) for k, v in values.items()]; return a
     # Compass 150, 30 degrees high, for every picture: it lights the fronts that face the garden and those that face the pitch.
-    sun = spawn(unreal.DirectionalLight, 'V9_Sun', mobility=unreal.ComponentMobility.MOVABLE, intensity=5.6, use_temperature=True, temperature=5600.0, light_source_angle=.6, dynamic_shadow_distance_movable_light=40000.0, dynamic_shadow_cascades=4); sun.set_actor_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=-120), False)
-    spawn(unreal.SkyAtmosphere, 'V9_Atmosphere', sky_luminance_factor=unreal.LinearColor(1.55, 1.55, 1.6, 1), mie_scattering_scale=.008); spawn(unreal.SkyLight, 'V9_SkyLight', mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True, intensity=2.3, light_color=unreal.Color(r=255, g=238, b=216, a=255)); spawn(unreal.ExponentialHeightFog, 'V9_Haze', fog_density=.003, fog_height_falloff=.05, start_distance=4000.0, fog_max_opacity=.8, fog_inscattering_luminance=unreal.LinearColor(.36, .37, .37, 1))
+    sun = spawn(unreal.DirectionalLight, 'V9_Sun', mobility=unreal.ComponentMobility.MOVABLE, intensity=5.6, use_temperature=True, temperature=5600.0, light_source_angle=.6, dynamic_shadow_distance_movable_light=40000.0, dynamic_shadow_cascades=4, far_shadow_cascade_count=1, far_shadow_distance=130000.0); sun.set_actor_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=-120), False)
+    spawn(unreal.SkyAtmosphere, 'V9_Atmosphere', sky_luminance_factor=unreal.LinearColor(1.55, 1.55, 1.6, 1), mie_scattering_scale=.008); spawn(unreal.SkyLight, 'V9_SkyLight', mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True, intensity=1.7, light_color=unreal.Color(r=255, g=238, b=216, a=255)); spawn(unreal.ExponentialHeightFog, 'V9_Haze', fog_density=.003, fog_height_falloff=.05, start_distance=4000.0, fog_max_opacity=.8, fog_inscattering_luminance=unreal.LinearColor(.36, .37, .37, 1))
     v = ACTORS.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0)); v.set_actor_label('V9_Look'); v.tags = [TAG]; v.set_editor_property('unbound', True)
     # Fixed exposure, so pictures of different steps can be compared. Pale stucco in full sun must stay below white.
     look = v.get_editor_property('settings')

@@ -33,8 +33,9 @@ Run in the editor, in this order. Each script replaces only its own actors.
 2. `build_people.py 30 move`: 44 students and 4 buses on the paths in `campus-traffic.json`
 3. `build_details.py`: signs, mosque front, stains, cracks and sand drifts
 4. `build_speed.py`: simpler shapes far away; small things disappear at a distance
-5. `build_effects.py off`: dust, sand, leaves, insects, water. Add `on` to see them, see below
-6. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
+5. `build_ground.py`: dunes, scrub, far roads, mended asphalt, sky with clouds
+6. `build_effects.py off`: dust, sand, leaves, insects, water. Add `on` to see them, see below
+7. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
 
 `make_plants.py`, `make_people.py` and `make_details.py` make the meshes in Blender and are only needed to change them.
 
@@ -70,6 +71,7 @@ Six views, traffic moving, in the editor. Pictures beside their targets are in `
 | 10-light, Lumen on (kept) | 48-55 | 3,286 |
 | 10-light, Lumen off | 54-56 | 2,505 |
 | 11-effects, off / on | 47-51 / 39-55 | 1,804 / 2,520 |
+| 12-ground | 46-47 | 3,185 |
 
 What step 09 found: Nanite had come on with shader model 6 and removed the leaves of distant trees, so `build_campus.py` turns it off for these parts. The courtyard walls of A2 and AI faced into the building and could not be seen. The sun now stands at compass 150 for every picture. Pictures are drawn at 2560x1440 and shrunk, because Unreal does not smooth them otherwise.
 
@@ -94,5 +96,14 @@ Cost: the whole graphics frame grew by 0.2 to 0.5 ms with everything on (`Profil
 Clips: `take_clips.py 11-effects day`, then `night`, then `pack_clips.py 11-effects`. The pictures are made by `make_effects.py`.
 
 Unreal 5.9 does two things to look out for. A system made by script starts on the graphics card only after its editor has been open once, so `build_effects.py` opens and closes them (12 s). And `set_auto_activate` does nothing on an actor that is already placed: set the property `auto_activate`.
+
+## Ground and sky (step 12)
+
+`make_ground.py` makes everything in `ground/` from code (about 75 s, outside Unreal), `build_ground.py` places it. No outside pictures are used. V9 is not touched: dunes start 6 m outside the wall and stay clear of every V9 road and building, scrub and stones keep 2.5 m from roads and 4 m from all traffic paths, and none of it has collision. LiDAR in Blaze therefore does not see it.
+
+- `M_Floor` is the material of sand, dirt, asphalt and paving. It reads `ground_map.png` for sand over the road edges, tyre tracks (the buses' own paths, and invented ones outside the wall) and gravel.
+- `M_Sky` is Unreal's sky with painted clouds. Real volumetric clouds were not tried: painted ones cost next to nothing.
+- Beyond 400 m only buildings and the campus wall cast shadows (far shadow cascade).
+- The four pictures are now within 11 of 255 of their targets in average colour.
 
 The mosque front is a plain design of our own, because there is no photo of the real one. Sign texts are the building uses from V9.

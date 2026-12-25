@@ -8,13 +8,13 @@ import unreal
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE)) if str(HERE) not in sys.path else None
 import build_campus as C; importlib.reload(C)
 NEW = json.loads((HERE / 'details/details.json').read_text(encoding='utf8')); TAG = 'BlazeCampusV9Details'; C.DOC['meshes'].update(NEW['meshes']); C.DOC['materials']['wood'] = dict(color='5a3a22', roughness=.6, metallic=0)
-COLOR = dict(stain=(.035, .03, .026), crack=(.02, .019, .018), drift=(.50, .39, .255))
+COLOR = dict(stain=(.035, .03, .026), crack=(.02, .019, .018), drift=(.50, .39, .255), patch=(.055, .052, .05))
 
 
-def decal(kind):
+def decal(kind, folder='details'):
     path = f'{C.ART}/Materials/M_decal_{kind}'
     if C.ASSETS.does_asset_exist(path): return C.ASSETS.load_asset(path)
-    t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / f'details/decal_{kind}.png'), destination_path=f'{C.ART}/Textures', automated=True, replace_existing=True, save=False).items()]; C.TOOLS.import_asset_tasks([t]); x = C.ASSETS.load_asset(f'{C.ART}/Textures/decal_{kind}'); x.set_editor_property('srgb', False); x.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_MASKS); C.ASSETS.save_loaded_asset(x, False)
+    t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / f'{folder}/decal_{kind}.png'), destination_path=f'{C.ART}/Textures', automated=True, replace_existing=True, save=False).items()]; C.TOOLS.import_asset_tasks([t]); x = C.ASSETS.load_asset(f'{C.ART}/Textures/decal_{kind}'); x.set_editor_property('srgb', False); x.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_MASKS); C.ASSETS.save_loaded_asset(x, False)
     m = C.TOOLS.create_asset(f'M_decal_{kind}', f'{C.ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT); m.set_editor_property('material_domain', unreal.MaterialDomain.MD_DEFERRED_DECAL); P = unreal.MaterialProperty
     def node(cls, y, **v): e = C.SHADER.create_material_expression(m, cls, -600, y); [e.set_editor_property(k, q) for k, q in v.items()]; return e
     pic = node(unreal.MaterialExpressionTextureSample, 0, texture=x, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_MASKS); color = node(unreal.MaterialExpressionConstant3Vector, 250, constant=unreal.LinearColor(*COLOR[kind], 1)); own = node(unreal.MaterialExpressionDecalColor, 400); rough = node(unreal.MaterialExpressionConstant, 550, r=.9); mul = C.SHADER.create_material_expression(m, unreal.MaterialExpressionMultiply, -250, 0)
@@ -23,7 +23,7 @@ def decal(kind):
 
 
 def main():
-    [C.ACTORS.destroy_actor(a) for a in C.ACTORS.get_all_level_actors() if TAG in [str(t) for t in a.tags]]; shared = {k: C.material(k, v) for k, v in C.DOC['materials'].items()}; looks = {k: decal(k) for k in COLOR}; solid = 0
+    [C.ACTORS.destroy_actor(a) for a in C.ACTORS.get_all_level_actors() if TAG in [str(t) for t in a.tags]]; shared = {k: C.material(k, v) for k, v in C.DOC['materials'].items()}; looks = {k: decal(k) for k in COLOR if k != 'patch'}; solid = 0
     for name, rows in NEW['placements'].items():
         sm = C.mesh(name, shared)
         for x, y, z, yaw, sx, sy, sz in rows:

@@ -4,7 +4,7 @@
     py "<repo>/unreal-renderer/campus_v9/build_campus.py" all        the whole campus (stage 7)
 
 Safe to run again: it clears only actors tagged BlazeCampusV9 and reuses imported assets. The V8 level is not touched.
-Run in Unreal 5.9 with "corner". "all" has not been run yet.
+Run in Unreal 5.9 with "corner" and with "all".
 """
 import json, sys
 from pathlib import Path
@@ -174,6 +174,9 @@ def mesh(name, shared):
     expect = [a[0], -b[1], a[2], b[0], -a[1], b[2]]; real = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z]
     worst = max(abs(e * 100 - q) for e, q in zip(expect, real))
     if worst > 2: raise RuntimeError(f'{name}: size or axes differ by {worst:.1f} cm. Expected {[round(e * 100) for e in expect]}, got {[round(q) for q in real]}')
+    # Nanite came on by itself with shader model 6 and dropped the leaves of every tree beyond 100 m. These parts are far too small to gain from it.
+    n = sm.get_editor_property('nanite_settings')
+    if n.enabled: n.set_editor_property('enabled', False); unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).set_nanite_settings(sm, n, True)
     for i, slot in enumerate(sm.static_materials):
         key = next((k for k in (str(slot.get_editor_property('imported_material_slot_name')), str(slot.material_slot_name), slot.material_interface.get_name() if slot.material_interface else '') if k in shared), None)
         if key is None: raise RuntimeError(f'{name}: material slot {i} ({slot.material_slot_name}) is not in the layout')
@@ -216,10 +219,17 @@ def instances(name, sm, rows):
     if c.get_instance_count() != len(rows): raise RuntimeError(f'{name}: {c.get_instance_count()} of {len(rows)} placed')
 
 
+def horizon(sand):
+    """Desert on to the horizon, just under the 3 km ground sheet, or a blue gap shows where the sheet ends."""
+    a = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, -60)); a.set_actor_scale3d(unreal.Vector(60000, 60000, 1)); a.set_actor_label('V9_Horizon'); a.tags = [TAG, 'ground']; a.set_folder_path('CampusV9'); c = a.static_mesh_component
+    c.set_static_mesh(ASSETS.load_asset('/Engine/BasicShapes/Plane')); c.set_material(0, sand); c.set_cast_shadow(False); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+
+
 def light():
     def spawn(kind, label, **values):
         a = ACTORS.spawn_actor_from_class(kind, unreal.Vector(0, 0, 3000)); a.set_actor_label(label); a.tags = [TAG]; a.set_folder_path('CampusV9/Light'); c = a.root_component; [c.set_editor_property(k, v) for k, v in values.items()]; return a
-    sun = spawn(unreal.DirectionalLight, 'V9_Sun', mobility=unreal.ComponentMobility.MOVABLE, intensity=5.5, use_temperature=True, temperature=5900.0, light_source_angle=.6, dynamic_shadow_distance_movable_light=40000.0, dynamic_shadow_cascades=4); sun.set_actor_rotation(unreal.Rotator(roll=0, pitch=-32, yaw=-152), False)
+    # Compass 150, 30 degrees high, for every picture: it lights the fronts that face the garden and those that face the pitch.
+    sun = spawn(unreal.DirectionalLight, 'V9_Sun', mobility=unreal.ComponentMobility.MOVABLE, intensity=5.5, use_temperature=True, temperature=5900.0, light_source_angle=.6, dynamic_shadow_distance_movable_light=40000.0, dynamic_shadow_cascades=4); sun.set_actor_rotation(unreal.Rotator(roll=0, pitch=-30, yaw=-120), False)
     spawn(unreal.SkyAtmosphere, 'V9_Atmosphere', sky_luminance_factor=unreal.LinearColor(2.3, 2.2, 2.1, 1), mie_scattering_scale=.008); spawn(unreal.SkyLight, 'V9_SkyLight', mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True, intensity=.85); spawn(unreal.ExponentialHeightFog, 'V9_Haze', fog_density=.005, fog_height_falloff=.05, start_distance=4000.0, fog_max_opacity=.8, fog_inscattering_luminance=unreal.LinearColor(.42, .5, .58, 1))
     v = ACTORS.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0)); v.set_actor_label('V9_Look'); v.tags = [TAG]; v.set_editor_property('unbound', True)
     # Fixed exposure, so pictures of different steps can be compared. Pale stucco in full sun must stay below white.
@@ -243,7 +253,7 @@ def main():
         for name, rows in jobs:
             if task.should_cancel(): raise RuntimeError('Cancelled')
             task.enter_progress_frame(1, name); instances(name, mesh(name, shared), rows)
-    light(); LEVELS.save_current_level(); tris = sum(DOC['meshes'][n]['triangles'] * len(r) for n, r in jobs)
+    horizon(shared['sand']); light(); LEVELS.save_current_level(); tris = sum(DOC['meshes'][n]['triangles'] * len(r) for n, r in jobs)
     unreal.log(f'V9 {AREA}: {len(jobs)} parts, {sum(len(r) for _, r in jobs)} copies, {tris} triangles shown')
 
 

@@ -17,8 +17,12 @@ for label, (eye, at, fov) in [next(iter(VIEWS.items())), *VIEWS.items()]:
 unreal.get_default_object(unreal.load_class(None, '/Script/UnrealEd.EditorPerformanceSettings')).set_editor_property('bThrottleCPUWhenNotForeground', False); unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).editor_set_viewport_realtime(True)
 job = [None, None]
 # From step 06 the level has a Traffic sequence. Each picture then shows the second that look.py uses for its target picture.
-SECONDS = dict(garden=30, engineering=75.6, plaza=40, air=3.4); TRAFFIC = '/Game/Blaze/CampusV9/Traffic'; SEQUENCER = unreal.LevelSequenceEditorBlueprintLibrary
+SECONDS = dict(garden=30, engineering=75.6, plaza=40, air=3.4, over=3.4, campus=3.4); TRAFFIC = '/Game/Blaze/CampusV9/Traffic'; SEQUENCER = unreal.LevelSequenceEditorBlueprintLibrary
 EDITOR = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
+# Pictures get no smoothing over time, so window bars came out wavy and signs unreadable. They are drawn larger and shrunk by compare.py.
+# 4K does not fit in 4 GB of graphics memory: 1440p already peaks at 3.8 GB.
+def console(*commands): [unreal.SystemLibrary.execute_console_command(EDITOR.get_editor_world(), c) for c in commands]
+console('r.HighResScreenshotDelay 12', 'r.Editor.Viewport.ScreenPercentageMode.RealTime 0')
 moving = unreal.EditorAssetLibrary.does_asset_exist(TRAFFIC) and SEQUENCER.open_level_sequence(unreal.load_asset(TRAFFIC))
 def seek(label):
     """Look through the view first: that makes Unreal load the shaders and textures it needs, which a fresh editor does not have yet."""
@@ -35,10 +39,11 @@ def tick(_):
     if wait[0] < 60: return
     if not queue:
         if moving: SEQUENCER.close_level_sequence()
+        console('r.HighResScreenshotDelay 4', 'r.Editor.Viewport.ScreenPercentageMode.RealTime 1')
         unreal.unregister_slate_post_tick_callback(handle); unreal.log(f'Pictures saved in {OUT}'); return
     if wait[0] == 60: unreal.AutomationLibrary.finish_loading_before_screenshot(); return
     if wait[0] < 120: return
-    label, cam = queue.pop(0); job[:] = [unreal.AutomationLibrary.take_high_res_screenshot(1920, 1080, OUT + label + '.png', cam), cam]
+    label, cam = queue.pop(0); job[:] = [unreal.AutomationLibrary.take_high_res_screenshot(2560, 1440, OUT + label + '.png', cam), cam]
 
 
 handle = unreal.register_slate_post_tick_callback(tick)

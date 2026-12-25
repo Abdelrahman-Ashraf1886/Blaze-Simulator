@@ -1,6 +1,6 @@
 # V9 campus in Unreal 5.9
 
-Everything Unreal needs for stage 5: 127 meshes, the bus side pictures, `layout.json` and two editor scripts. The meshes, sizes and axes are tested outside Unreal. The corner has been built and measured in Unreal 5.9; the whole campus (`all`) has not. `build_campus.py` stops with a clear message if a mesh arrives with the wrong size or axes.
+Everything Unreal needs for stage 5: 127 meshes, the bus side pictures, `layout.json` and two editor scripts. The meshes, sizes and axes are tested outside Unreal. The corner and the whole campus (`all`) have been built and measured in Unreal 5.9. `build_campus.py` stops with a clear message if a mesh arrives with the wrong size or axes.
 
 ## Working rules
 
@@ -58,5 +58,15 @@ RTX 3050 Ti laptop, 4,096 MB. Lowest and highest of the four views. Memory is fo
 
 08-speed run as an uncooked game at 1920x1080: 100-107 fps, 684 MB. A packaged build has not been made or measured.
 Memory at 05 to 07 was read in a long editor session, 08 in a fresh one, so the drop is not only due to step 08.
+
+## Results for the whole campus
+
+Six views, traffic moving, in the editor. Pictures beside their targets are in `progress/<step>/` (left: Unreal, right: target), made by `python compare.py <step>`.
+
+| Step | Editor fps | Memory (MB) |
+|---|---|---|
+| 09-whole | 46-54 | 3,278 |
+
+What step 09 found: Nanite had come on with shader model 6 and removed the leaves of distant trees, so `build_campus.py` turns it off for these parts. The courtyard walls of A2 and AI faced into the building and could not be seen. The sun now stands at compass 150 for every picture. Pictures are drawn at 2560x1440 and shrunk, because Unreal does not smooth them otherwise.
 
 The mosque front is a plain design of our own, because there is no photo of the real one. Sign texts are the building uses from V9.

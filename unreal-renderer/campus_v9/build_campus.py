@@ -4,7 +4,7 @@
     py "<repo>/unreal-renderer/campus_v9/build_campus.py" all        the whole campus (stage 7)
 
 Safe to run again: it clears only actors tagged BlazeCampusV9 and reuses imported assets. The V8 level is not touched.
-Written without an Unreal editor at hand and not yet run in one.
+Run in Unreal 5.9 with "corner". "all" has not been run yet.
 """
 import json, sys
 from pathlib import Path
@@ -13,12 +13,140 @@ import unreal
 HERE = Path(__file__).resolve().parent; DOC = json.loads((HERE / 'layout.json').read_text(encoding='utf8')); ART = '/Game/Blaze/CampusV9'; TAG = 'BlazeCampusV9'
 AREA = sys.argv[1] if len(sys.argv) > 1 else 'corner'; MAP = f'/Game/Blaze/Worlds/CampusV9_{AREA.capitalize()}'
 CORNER = (195, 0, 480, 230)     # west, south, east, north in metres: Medicine front, garden, AI, Engineering
+ALSO = ('M', 'M-minaret', 'mosque-dome')      # the mosque stands 11 m west of the corner and closes the view over the plaza
+PLANTS = HERE / 'plants/plants.json'
+if PLANTS.exists():             # step 04: lighter, fuller plants in the places of the kit's, and grass on the lawns. From make_plants.py
+    PLANTS = json.loads(PLANTS.read_text(encoding='utf8')); DOC['meshes'].update(PLANTS['meshes']); DOC['materials'] = {**PLANTS['materials'], **DOC['materials']}; DOC['placements'].update({new: DOC['placements'].pop(old) for old, new in PLANTS['replaces'].items()}, grass_patch=PLANTS['grass'])
+else: PLANTS = dict(meshes={})
 ASSETS = unreal.EditorAssetLibrary; TOOLS = unreal.AssetToolsHelpers.get_asset_tools(); SHADER = unreal.MaterialEditingLibrary
 ACTORS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); LEVELS = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
 
+# Poly Haven sets in surfaces/ (CC0): tile size in cm and mean linear colour. Dividing by the mean keeps the colours of layout.json.
+SETS = dict(plaster=('painted_plaster_wall', 200, (.4146, .3736, .3576)), asphalt=('asphalt_04', 404, (.2442, .2283, .2157)), paving=('rectangular_paving', 200, (.2183, .1529, .0916)), sand=('sandy_gravel', 210, (.4286, .3739, .3098)), grass=('leafy_grass', 200, (.3278, .2402, .1055)))
+# Material name: set, how much of its grain, of its relief and of the large soft patches that hide the tiling.
+SURFACES = dict(stucco=('plaster', .7, .6, .10), stucco_dark=('plaster', .8, .6, .12), concrete=('plaster', 1, .8, .25), band=('plaster', .8, .6, .1), kerb=('plaster', 1, .8, .2), asphalt=('asphalt', 1, 1, .3), paving=('paving', .75, 1, .15), sand=('sand', .9, 1, .3), dirt=('sand', 1, 1.2, .3), grass=('grass', .8, 1, .3), sport=('grass', .4, .4, .15), bark=('sand', 1, 1.6, .3))
+# Step 07. Dirt on walls (rain streaks, dust at the foot) and sand blown over floors, 0 to 1.
+DIRT = dict(stucco=(.55, 0), stucco_dark=(.4, 0), concrete=(.6, .2), band=(.5, .15), kerb=(.5, .2), asphalt=(0, .2), paving=(0, .14))
+# Mirrors: colour that tints the reflection, how much of a mirror, size of one pane in cm.
+MIRRORS = dict(glass=((.30, .43, .47), .72, 160), glass_bus=((.22, .33, .36), .55, 190), water=((.10, .27, .33), 0, 0))
+# Leaves: how far the tips sway in cm, and how far a blade sinks into the lawn as it fades out with distance.
+FOLIAGE = dict(leaf=(3, 0), leaf_dark=(3, 0), leaf_dry=(1.5, 0), blade=(.8, 8), blade_dry=(.8, 8))
+SIDE = 'float3 a = abs(N); '      # picks the flat projection that faces the surface: ground, or one of two wall directions
+
+
+def linear(color): return [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in (int(color[i:i + 2], 16) / 255 for i in (0, 2, 4))]
+
+
+def surface_texture(source, kind):
+    path = f'{ART}/Textures/{source}_{kind}'
+    if ASSETS.does_asset_exist(path): return ASSETS.load_asset(path)
+    t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / 'surfaces' / f'{source}_{kind}.jpg'), destination_path=f'{ART}/Textures', automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); x = ASSETS.load_asset(path)
+    if not x: raise RuntimeError(f'Texture not imported: {source}_{kind}')
+    c = unreal.TextureCompressionSettings; x.set_editor_property('compression_settings', dict(Diffuse=c.TC_DEFAULT, nor_dx=c.TC_NORMALMAP, Rough=c.TC_MASKS)[kind]); x.set_editor_property('srgb', kind == 'Diffuse'); ASSETS.save_loaded_asset(x, False); return x
+
+
+def surface_parent():
+    """One textured material for all surfaces, projected in world space so parts join without seams or stretching."""
+    path = f'{ART}/Materials/M_Surface'
+    if ASSETS.does_asset_exist(path): return ASSETS.load_asset(path)
+    m = TOOLS.create_asset('M_Surface', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; T = unreal.MaterialSamplerType; F = unreal.CustomMaterialOutputType
+    def node(kind, x, y, **values): e = SHADER.create_material_expression(m, kind, x, y); [e.set_editor_property(k, v) for k, v in values.items()]; return e
+    def named(k): i = unreal.CustomInput(); i.set_editor_property('input_name', k); return i
+    def number(name, value, y): return node(unreal.MaterialExpressionScalarParameter, -1100, y, parameter_name=name, default_value=value)
+    def color(name, y): return node(unreal.MaterialExpressionVectorParameter, -1100, y, parameter_name=name, default_value=unreal.LinearColor(.5, .5, .5, 1))
+    def custom(code, kind, x, y, **inputs):
+        e = node(unreal.MaterialExpressionCustom, x, y, code=code, output_type=kind, inputs=[named(k) for k in inputs])
+        for k, (source, pin) in inputs.items():
+            if not SHADER.connect_material_expressions(source, pin, e, k): raise RuntimeError(f'M_Surface: {k} not connected')
+        return e
+    def sample(name, source, kind, sampler, uv, y):
+        e = node(unreal.MaterialExpressionTextureSampleParameter2D, -500, y, parameter_name=name, texture=surface_texture(source, kind), sampler_type=sampler)
+        if not SHADER.connect_material_expressions(uv, '', e, 'UVs'): raise RuntimeError(f'M_Surface: {name} has no coordinates')
+        return e
+    where, n = (node(unreal.MaterialExpressionWorldPosition, -1100, 0), ''), (node(unreal.MaterialExpressionVertexNormalWS, -1100, 120), ''); size = (number('Size', 200, 240), ''); first = SETS['plaster'][0]
+    flat = SIDE + 'return (a.z > .6 ? P.xy : a.x > a.y ? P.yz : P.xz) / Size'
+    near = custom(flat + ';', F.CMOT_FLOAT2, -800, 0, P=where, N=n, Size=size); far = custom(flat + ' * .13;', F.CMOT_FLOAT2, -800, 200, P=where, N=n, Size=size)
+    base = sample('Diffuse', first, 'Diffuse', T.SAMPLERTYPE_COLOR, near, 0); soft = sample('Patches', first, 'Diffuse', T.SAMPLERTYPE_COLOR, far, 250); relief = sample('Normal', first, 'nor_dx', T.SAMPLERTYPE_NORMAL, near, 500); rough = sample('Rough', first, 'Rough', T.SAMPLERTYPE_MASKS, near, 750)
+    wide = custom('float3 a = abs(N); return a.z > .6 ? P.xy / 3700 : float2((a.x > a.y ? P.y : P.x) / 640, P.z / 9000);', F.CMOT_FLOAT2, -800, 350, P=where, N=n); streak = sample('Streaks', first, 'Diffuse', T.SAMPLERTYPE_COLOR, wide, 1000)      # stretched downwards on walls, very large on floors
+    tint = custom('float3 g = lerp(1, Near / Mean, Grain); float p = lerp(1, clamp(Far.g / Mean.g, .5, 1.6), Patch); float3 c = saturate(Color * g * p), sand = float3(.52, .41, .27); float s = Streak.g / Mean.g, wall = step(abs(N.z), .6); float run = saturate((1.0 - s) * 3.2) * saturate(P.z / 500 + .35), foot = saturate(1 - P.z / 110) * saturate(.5 + 1.5 * (s - .8)); c *= 1 - wall * Dirt * .55 * run; c = lerp(c, sand * .8, wall * Dirt * .7 * foot * foot); float drift = saturate((s * Far.g / Mean.g - .92) * 2.4); return lerp(c, sand, (1 - wall) * Dust * drift);', F.CMOT_FLOAT3, -150, 0, Near=(base, 'RGB'), Far=(soft, 'RGB'), Mean=(color('Mean', 360), ''), Color=(color('Color', 480), ''), Streak=(streak, 'RGB'), N=n, P=where, Dirt=(number('Dirt', 0, 900), ''), Dust=(number('Dust', 0, 1000), ''), Grain=(number('Grain', 1, 600), ''), Patch=(number('Patch', .2, 700), ''))
+    bump = custom(SIDE + 'float3 u = a.z <= .6 && a.x > a.y ? float3(0, 1, 0) : float3(1, 0, 0), v = a.z > .6 ? float3(0, 1, 0) : float3(0, 0, 1); return normalize(N + (u * T.x + v * T.y) * Relief);', F.CMOT_FLOAT3, -150, 500, N=n, T=(relief, 'RGB'), Relief=(number('Relief', 1, 800), ''))
+    m.set_editor_property('tangent_space_normal', False); m.set_editor_property('used_with_instanced_static_meshes', True)
+    for source, pin, target in ((tint, '', P.MP_BASE_COLOR), (bump, '', P.MP_NORMAL), (rough, 'R', P.MP_ROUGHNESS)):
+        if not SHADER.connect_material_property(source, pin, target): raise RuntimeError(f'M_Surface: {target} not connected')
+    SHADER.recompile_material(m); ASSETS.save_loaded_asset(m, False); return m
+
+
+def surface(name, spec):
+    path = f'{ART}/Materials/MI_{name}'; kind, grain, relief, patch = SURFACES[name]; source, size, mean = SETS[kind]
+    i = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else TOOLS.create_asset(f'MI_{name}', f'{ART}/Materials', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    SHADER.set_material_instance_parent(i, surface_parent())
+    for k, v in dict(Diffuse='Diffuse', Patches='Diffuse', Normal='nor_dx', Rough='Rough').items(): SHADER.set_material_instance_texture_parameter_value(i, k, surface_texture(source, v))
+    for k, v in dict(Size=size, Grain=grain, Relief=relief, Patch=patch, **dict(zip(('Dirt', 'Dust'), DIRT.get(name, (0, 0))))).items(): SHADER.set_material_instance_scalar_parameter_value(i, k, v)
+    for k, v in dict(Mean=mean, Color=linear(spec['color'])).items(): SHADER.set_material_instance_vector_parameter_value(i, k, unreal.LinearColor(*v, 1))
+    SHADER.update_material_instance(i); ASSETS.save_loaded_asset(i, False); return i
+
+
+def foliage_parent():
+    """Thin leaves: light shines through, every plant has its own shade, roots are darker than tips (UV.y), tips sway."""
+    path = f'{ART}/Materials/M_Foliage'
+    if ASSETS.does_asset_exist(path): return ASSETS.load_asset(path)
+    m = TOOLS.create_asset('M_Foliage', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; F = unreal.CustomMaterialOutputType
+    def node(kind, y, **values): e = SHADER.create_material_expression(m, kind, -900, y); [e.set_editor_property(k, v) for k, v in values.items()]; return e
+    def named(k): i = unreal.CustomInput(); i.set_editor_property('input_name', k); return i
+    def custom(code, y, **inputs):
+        e = SHADER.create_material_expression(m, unreal.MaterialExpressionCustom, -300, y); e.set_editor_property('code', code); e.set_editor_property('output_type', F.CMOT_FLOAT3); e.set_editor_property('inputs', [named(k) for k in inputs])
+        for k, source in inputs.items():
+            if not SHADER.connect_material_expressions(source, '', e, k): raise RuntimeError(f'M_Foliage: {k} not connected')
+        return e
+    color = node(unreal.MaterialExpressionVectorParameter, 0, parameter_name='Color', default_value=unreal.LinearColor(.2, .3, .1, 1)); uv = node(unreal.MaterialExpressionTextureCoordinate, 200); own = node(unreal.MaterialExpressionPerInstanceRandom, 300); where = node(unreal.MaterialExpressionWorldPosition, 400); time = node(unreal.MaterialExpressionTime, 500); fade = node(unreal.MaterialExpressionPerInstanceFadeAmount, 600)
+    sway, sink, rough = (node(unreal.MaterialExpressionScalarParameter, 700 + 100 * i, parameter_name=k, default_value=v) for i, (k, v) in enumerate((('Sway', 2), ('Sink', 0), ('Roughness', .7))))
+    tint = custom('return Color * lerp(.68, 1.18, saturate(UV.y)) * lerp(.78, 1.22, Own);', 0, Color=color, UV=uv, Own=own)
+    through = custom('return Base * float3(.75, .8, .35);', 200, Base=tint)
+    move = custom('float t = saturate(UV.y); float a = Time * 1.3 + P.x * .008 + P.y * .011; return float3(sin(a) + .4 * sin(a * 2.7), .6 * cos(a * .8), 0) * Sway * t * t - float3(0, 0, Sink * t * (1 - Fade));', 400, UV=uv, Time=time, P=where, Sway=sway, Sink=sink, Fade=fade)
+    side = node(unreal.MaterialExpressionTwoSidedSign, 900); up = custom('return float3(0, 0, Side);', 600, Side=side)    # leaf normals are modelled, so the back of a leaf must not flip them
+    m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE); m.set_editor_property('two_sided', True); m.set_editor_property('used_with_instanced_static_meshes', True)
+    for source, target in ((tint, P.MP_BASE_COLOR), (through, P.MP_SUBSURFACE_COLOR), (rough, P.MP_ROUGHNESS), (move, P.MP_WORLD_POSITION_OFFSET), (up, P.MP_NORMAL)):
+        if not SHADER.connect_material_property(source, '', target): raise RuntimeError(f'M_Foliage: {target} not connected')
+    SHADER.recompile_material(m); ASSETS.save_loaded_asset(m, False); return m
+
+
+def foliage(name, spec):
+    path = f'{ART}/Materials/MI_{name}'; i = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else TOOLS.create_asset(f'MI_{name}', f'{ART}/Materials', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    SHADER.set_material_instance_parent(i, foliage_parent()); SHADER.set_material_instance_vector_parameter_value(i, 'Color', unreal.LinearColor(*linear(spec['color']), 1))
+    for k, v in zip(('Sway', 'Sink', 'Roughness'), (*FOLIAGE[name], spec['roughness'])): SHADER.set_material_instance_scalar_parameter_value(i, k, v)
+    SHADER.update_material_instance(i); ASSETS.save_loaded_asset(i, False); return i
+
+
+def mirror(name, spec):
+    """Glass that reflects the sky, each pane turned a hair and some with blinds, or water with small moving waves."""
+    path = f'{ART}/Materials/M_{name}_mirror'
+    if ASSETS.does_asset_exist(path): return ASSETS.load_asset(path)
+    tint, metal, pane = MIRRORS[name]; m = TOOLS.create_asset(f'M_{name}_mirror', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; F = unreal.CustomMaterialOutputType
+    def node(kind, y, **v): e = SHADER.create_material_expression(m, kind, -900, y); [e.set_editor_property(k, x) for k, x in v.items()]; return e
+    where, n, time = node(unreal.MaterialExpressionWorldPosition, 0), node(unreal.MaterialExpressionVertexNormalWS, 150), node(unreal.MaterialExpressionTime, 300); links = []
+    def custom(code, kind, y, **inputs):
+        names = []
+        for k in inputs: i = unreal.CustomInput(); i.set_editor_property('input_name', k); names.append(i)
+        e = SHADER.create_material_expression(m, unreal.MaterialExpressionCustom, -400, y); e.set_editor_property('code', code); e.set_editor_property('output_type', kind); e.set_editor_property('inputs', names); links.extend(SHADER.connect_material_expressions(x, '', e, k) for k, x in inputs.items()); return e
+    if pane:
+        cell = f'float2 c = floor(float2(dot(P.xy, normalize(float2(-N.y, N.x) + 1e-4)), P.z) / {pane}.0); float h = frac(sin(dot(c, float2(12.99, 78.23))) * 43758.5), q = frac(sin(dot(c, float2(39.35, 11.14))) * 24634.6); '
+        base = custom(cell + 'return float3(%s, %s, %s) * lerp(.72, 1.12, h) * (q > .86 ? 1.25 : 1);' % tint, F.CMOT_FLOAT3, 0, P=where, N=n); bump = custom(cell + 'return normalize(N + float3(-N.y, N.x, 0) * (h - .5) * .035 + float3(0, 0, 1) * (q - .5) * .03);', F.CMOT_FLOAT3, 300, P=where, N=n)
+    else:
+        base = custom('float d = .5 + .5 * sin(P.x * .0031 + sin(P.y * .0047)); return float3(%s, %s, %s) * lerp(.8, 1.1, d);' % tint, F.CMOT_FLOAT3, 0, P=where)
+        bump = custom('float2 g = 0; float2 p = P.xy; float2 d[5] = {float2(.8, .6), float2(-.5, .86), float2(.3, -.95), float2(-.95, -.3), float2(.99, .1)}; float k[5] = {.035, .052, .081, .127, .19}; for (int i = 0; i < 5; i++) g += d[i] * cos(dot(p, d[i]) * k[i] + Time * (1 + i * .35) + 2 * sin(p.x * .004 + p.y * .005 * i)) * .0065; return normalize(float3(-g, 1));', F.CMOT_FLOAT3, 300, P=where, Time=time)
+    fixed = []
+    for y, v in ((500, metal), (600, spec['roughness'])): e = SHADER.create_material_expression(m, unreal.MaterialExpressionConstant, -400, y); e.set_editor_property('r', float(v)); fixed.append(e)
+    m.set_editor_property('tangent_space_normal', False); m.set_editor_property('used_with_instanced_static_meshes', True); links += [SHADER.connect_material_property(e, '', t) for e, t in ((base, P.MP_BASE_COLOR), (bump, P.MP_NORMAL), (fixed[0], P.MP_METALLIC), (fixed[1], P.MP_ROUGHNESS))]
+    if not all(links): raise RuntimeError(f'{name}: a node is not connected')
+    SHADER.recompile_material(m); ASSETS.save_loaded_asset(m, False); return m
+
+
 def material(name, spec):
-    """One plain opaque material for each name, shared by the whole campus."""
+    """One opaque material for each name, shared by the whole campus."""
+    if name in SURFACES: return surface(name, spec)
+    if name in FOLIAGE: return foliage(name, spec)
+    if name in MIRRORS: return mirror(name, spec)
     path = f'{ART}/Materials/M_{name}'
     if ASSETS.does_asset_exist(path): return ASSETS.load_asset(path)
     m = TOOLS.create_asset(f'M_{name}', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); leaf = name.startswith('leaf')
@@ -28,11 +156,11 @@ def material(name, spec):
         t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(texture), destination_path=f'{ART}/Textures', automated=True, replace_existing=True, save=True).items()]; TOOLS.import_asset_tasks([t])
         e = SHADER.create_material_expression(m, unreal.MaterialExpressionTextureSample, -400, 0); e.set_editor_property('texture', ASSETS.load_asset(f'{ART}/Textures/{name}')); SHADER.connect_material_property(e, 'RGB', unreal.MaterialProperty.MP_BASE_COLOR)
     else:
-        c = [int(spec['color'][i:i + 2], 16) / 255 for i in (0, 2, 4)]; c = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in c]
+        c = linear(spec['color'])
         e = SHADER.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0); e.set_editor_property('constant', unreal.LinearColor(*c, 1)); SHADER.connect_material_property(e, '', unreal.MaterialProperty.MP_BASE_COLOR)
     for y, key, prop in ((250, 'roughness', unreal.MaterialProperty.MP_ROUGHNESS), (400, 'metallic', unreal.MaterialProperty.MP_METALLIC)):
         e = SHADER.create_material_expression(m, unreal.MaterialExpressionConstant, -400, y); e.set_editor_property('r', float(spec[key])); SHADER.connect_material_property(e, '', prop)
-    m.set_editor_property('used_with_instanced_static_meshes', True); SHADER.recompile_material(m); ASSETS.save_loaded_asset(m); return m
+    m.set_editor_property('used_with_instanced_static_meshes', True); SHADER.recompile_material(m); ASSETS.save_loaded_asset(m, False); return m
 
 
 def mesh(name, shared):
@@ -40,17 +168,17 @@ def mesh(name, shared):
     folder = f'{ART}/Meshes/{name}'; found = lambda: [a for a in (ASSETS.load_asset(p) for p in ASSETS.list_assets(folder, True)) if isinstance(a, unreal.StaticMesh)]
     got = found() if ASSETS.does_directory_exist(folder) else []
     if not got:
-        t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / 'meshes' / f'{name}.glb'), destination_path=folder, automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); got = found()
+        t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / ('plants' if name in PLANTS['meshes'] else 'details' if DOC['meshes'][name]['label'] == 'detail' else 'meshes') / f'{name}.glb'), destination_path=folder, automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); got = found()
     if len(got) != 1: raise RuntimeError(f'{name}: expected one static mesh, found {len(got)}')
     sm, want = got[0], DOC['meshes'][name]; box = sm.get_bounding_box(); a, b = want['min'], want['max']
     expect = [a[0], -b[1], a[2], b[0], -a[1], b[2]]; real = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z]
     worst = max(abs(e * 100 - q) for e, q in zip(expect, real))
     if worst > 2: raise RuntimeError(f'{name}: size or axes differ by {worst:.1f} cm. Expected {[round(e * 100) for e in expect]}, got {[round(q) for q in real]}')
     for i, slot in enumerate(sm.static_materials):
-        key = next((k for k in (str(slot.imported_material_slot_name), str(slot.material_slot_name), slot.material_interface.get_name() if slot.material_interface else '') if k in shared), None)
+        key = next((k for k in (str(slot.get_editor_property('imported_material_slot_name')), str(slot.material_slot_name), slot.material_interface.get_name() if slot.material_interface else '') if k in shared), None)
         if key is None: raise RuntimeError(f'{name}: material slot {i} ({slot.material_slot_name}) is not in the layout')
         sm.set_material(i, shared[key])
-    ASSETS.save_loaded_asset(sm); return sm
+    ASSETS.save_loaded_asset(sm, False); return sm
 
 
 def inside(row): return AREA == 'all' or CORNER[0] <= row[0] <= CORNER[2] and CORNER[1] <= row[1] <= CORNER[3]
@@ -63,21 +191,26 @@ def instances(name, sm, rows):
     actor = ACTORS.spawn_actor_from_class(unreal.Actor, unreal.Vector(0, 0, 0)); actor.set_actor_label(f'V9_{name}'); actor.tags = [TAG, DOC['meshes'][name]['label']]; actor.set_folder_path('CampusV9')
     subs = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem); root = subs.k2_gather_subobject_data_for_instance(actor)[0]
     handle, why = subs.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=root, new_class=unreal.HierarchicalInstancedStaticMeshComponent))
-    c = unreal.SubobjectDataBlueprintFunctionLibrary.get_object(subs.k2_find_subobject_data_from_handle(handle))
+    c = unreal.SubobjectDataBlueprintFunctionLibrary.get_associated_object(subs.k2_find_subobject_data_from_handle(handle))
     if not c: raise RuntimeError(f'{name}: {why}')
     c.set_editor_property('static_mesh', sm); c.set_editor_property('mobility', unreal.ComponentMobility.STATIC)
     # Blaze: east, north, up in metres. Unreal: x east, y south, z up in centimetres, so yaw changes sign.
     c.add_instances([unreal.Transform(unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(roll=0, pitch=0, yaw=-w), unreal.Vector(a, b, h)) for x, y, z, w, a, b, h in rows], False, True)
     if DOC['meshes'][name]['label'] in ('vegetation', 'furniture', 'pole', 'fence'): c.set_cull_distances(12000, 18000)
+    if DOC['meshes'][name]['label'] == 'grass': c.set_cull_distances(2200, 4200); c.set_cast_shadow(False)
     if c.get_instance_count() != len(rows): raise RuntimeError(f'{name}: {c.get_instance_count()} of {len(rows)} placed')
 
 
 def light():
     def spawn(kind, label, **values):
         a = ACTORS.spawn_actor_from_class(kind, unreal.Vector(0, 0, 3000)); a.set_actor_label(label); a.tags = [TAG]; a.set_folder_path('CampusV9/Light'); c = a.root_component; [c.set_editor_property(k, v) for k, v in values.items()]; return a
-    sun = spawn(unreal.DirectionalLight, 'V9_Sun', mobility=unreal.ComponentMobility.MOVABLE, intensity=8.0, light_source_angle=.6, dynamic_shadow_distance_movable_light=15000.0); sun.set_actor_rotation(unreal.Rotator(roll=0, pitch=-32, yaw=-152), False)
-    spawn(unreal.SkyAtmosphere, 'V9_Atmosphere'); spawn(unreal.SkyLight, 'V9_SkyLight', mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True); spawn(unreal.ExponentialHeightFog, 'V9_Haze', fog_density=.004)
+    sun = spawn(unreal.DirectionalLight, 'V9_Sun', mobility=unreal.ComponentMobility.MOVABLE, intensity=5.5, use_temperature=True, temperature=5900.0, light_source_angle=.6, dynamic_shadow_distance_movable_light=15000.0); sun.set_actor_rotation(unreal.Rotator(roll=0, pitch=-32, yaw=-152), False)
+    spawn(unreal.SkyAtmosphere, 'V9_Atmosphere', sky_luminance_factor=unreal.LinearColor(2.3, 2.2, 2.1, 1), mie_scattering_scale=.008); spawn(unreal.SkyLight, 'V9_SkyLight', mobility=unreal.ComponentMobility.MOVABLE, real_time_capture=True, intensity=.85); spawn(unreal.ExponentialHeightFog, 'V9_Haze', fog_density=.012, fog_height_falloff=.05, start_distance=4000.0, fog_max_opacity=.8, fog_inscattering_luminance=unreal.LinearColor(.42, .5, .58, 1))
     v = ACTORS.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0)); v.set_actor_label('V9_Look'); v.tags = [TAG]; v.set_editor_property('unbound', True)
+    # Fixed exposure, so pictures of different steps can be compared. Pale stucco in full sun must stay below white.
+    look = v.get_editor_property('settings')
+    for key, value in dict(auto_exposure_bias=.35, ambient_occlusion_intensity=.8, ambient_occlusion_radius=150.0, vignette_intensity=.25, color_contrast=unreal.Vector4(1.03, 1.03, 1.03, 1), color_saturation=unreal.Vector4(.94, .94, .94, 1)).items(): look.set_editor_property(f'override_{key}', True); look.set_editor_property(key, value)
+    v.set_editor_property('settings', look)
 
 
 def main():
@@ -85,7 +218,7 @@ def main():
     elif not LEVELS.new_level(MAP): raise RuntimeError(f'Could not create {MAP}')
     shared = {k: material(k, v) for k, v in DOC['materials'].items()}; jobs = []
     for name, rows in DOC['placements'].items():
-        own = [r for r in rows if inside(r)] if name not in DOC['unique'] else rows if touches(DOC['meshes'][name]) else []
+        own = [r for r in rows if inside(r)] if name not in DOC['unique'] else rows if touches(DOC['meshes'][name]) or name in ALSO else []
         if own: jobs.append((name, own))
     with unreal.ScopedSlowTask(len(jobs), 'Building the V9 campus') as task:
         task.make_dialog(True)
@@ -96,4 +229,4 @@ def main():
     unreal.log(f'V9 {AREA}: {len(jobs)} parts, {sum(len(r) for _, r in jobs)} copies, {tris} triangles shown')
 
 
-main()
+if __name__ == '__main__': main()        # build_people.py borrows mesh() and material()

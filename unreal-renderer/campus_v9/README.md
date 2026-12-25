@@ -1,6 +1,6 @@
 # V9 campus in Unreal 5.9
 
-Everything Unreal needs for stage 5: 127 meshes, the bus side pictures, `layout.json` and two editor scripts. The meshes, sizes and axes are tested outside Unreal. **The two scripts have not been run in Unreal yet.** `build_campus.py` stops with a clear message if a mesh arrives with the wrong size or axes.
+Everything Unreal needs for stage 5: 127 meshes, the bus side pictures, `layout.json` and two editor scripts. The meshes, sizes and axes are tested outside Unreal. The corner has been built and measured in Unreal 5.9; the whole campus (`all`) has not. `build_campus.py` stops with a clear message if a mesh arrives with the wrong size or axes.
 
 ## Working rules
 
@@ -24,3 +24,37 @@ Everything Unreal needs for stage 5: 127 meshes, the bus side pictures, `layout.
 The corner has about 1,850 copies and 330,000 triangles, the whole campus 5,715 copies and 1.3 million, before grass and characters.
 
 The parked and moving buses share one mesh here, with fixed wheels. Parts with separate wheels and limbs come from `kit/build_kit.py`.
+
+## Build order for the corner
+
+Run in the editor, in this order. Each script replaces only its own actors.
+
+1. `build_campus.py corner`: buildings, ground, light, materials, plants, water
+2. `build_people.py 30 move`: 44 students and 4 buses on the paths in `campus-traffic.json`
+3. `build_details.py`: signs, mosque front, stains, cracks and sand drifts
+4. `build_speed.py`: simpler shapes far away; small things disappear at a distance
+5. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
+
+`make_plants.py`, `make_people.py` and `make_details.py` make the meshes in Blender and are only needed to change them.
+
+Finished materials are reused. After changing one in a script, delete it in the Content Browser before building again. Keep the editor window unminimised while pictures or measurements run.
+
+## Results for the corner
+
+RTX 3050 Ti laptop, 4,096 MB. Lowest and highest of the four views. Memory is for the whole card.
+
+| Step | Editor fps | Memory (MB) |
+|---|---|---|
+| 01-first-import | 56-58 | 1,075 |
+| 02-light | 57 | 1,078 |
+| 03-materials | 50-51 | 1,138 |
+| 04-planting | 60 | 1,128 |
+| 05-people | 59-60 | 2,273 |
+| 06-traffic, moving | 52 | 2,332 |
+| 07-details, moving | 37-39 | 2,479 |
+| 08-speed, moving | 41-42 | 1,104 |
+
+08-speed run as an uncooked game at 1920x1080: 100-107 fps, 684 MB. A packaged build has not been made or measured.
+Memory at 05 to 07 was read in a long editor session, 08 in a fresh one, so the drop is not only due to step 08.
+
+The mosque front is a plain design of our own, because there is no photo of the real one. Sign texts are the building uses from V9.

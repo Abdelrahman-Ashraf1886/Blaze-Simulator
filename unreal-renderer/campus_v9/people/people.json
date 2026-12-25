@@ -1,0 +1,380 @@
+{
+ "student_1": {
+  "triangles": 31196,
+  "materials": {
+   "skin_young_caucasian_male2": {
+    "texture": "young_caucasian_male2",
+    "roughness": 0.55,
+    "kind": "skin"
+   },
+   "eyes": {
+    "texture": "eye_brown",
+    "roughness": 0.15,
+    "kind": "cloth"
+   },
+   "eyebrows": {
+    "texture": "eyebrow001",
+    "roughness": 0.9,
+    "kind": "hair"
+   },
+   "hair_short02": {
+    "texture": "hair_short02",
+    "roughness": 0.6,
+    "kind": "hair"
+   },
+   "male_casualsuit06": {
+    "texture": "male_casualsuit06",
+    "normal": "male_casualsuit06_normal",
+    "roughness": 0.85,
+    "kind": "cloth"
+   },
+   "shoes05": {
+    "texture": "shoes05",
+    "roughness": 0.6,
+    "kind": "cloth"
+   }
+  },
+  "order": [
+   "skin_young_caucasian_male2",
+   "eyes",
+   "eyebrows",
+   "hair_short02",
+   "male_casualsuit06",
+   "shoes05"
+  ],
+  "walk_speed": 0.958,
+  "bones": 53
+ },
+ "student_2": {
+  "triangles": 27354,
+  "materials": {
+   "skin_young_caucasian_male": {
+    "texture": "young_caucasian_male",
+    "roughness": 0.55,
+    "kind": "skin"
+   },
+   "eyes": {
+    "texture": "eye_brown",
+    "roughness": 0.15,
+    "kind": "cloth"
+   },
+   "eyebrows": {
+    "texture": "eyebrow001",
+    "roughness": 0.9,
+    "kind": "hair"
+   },
+   "hair_short04": {
+    "texture": "hair_short04",
+    "roughness": 0.6,
+    "kind": "hair"
+   },
+   "male_casualsuit05": {
+    "texture": "male_casualsuit05",
+    "normal": "male_casualsuit05_normal",
+    "roughness": 0.85,
+    "kind": "cloth"
+   },
+   "shoes03": {
+    "texture": "shoes03",
+    "roughness": 0.6,
+    "kind": "cloth"
+   }
+  },
+  "order": [
+   "skin_young_caucasian_male",
+   "eyes",
+   "eyebrows",
+   "hair_short04",
+   "male_casualsuit05",
+   "shoes03"
+  ],
+  "walk_speed": 0.961,
+  "bones": 53
+ },
+ "student_3": {
+  "triangles": 39278,
+  "materials": {
+   "skin_young_african_male": {
+    "texture": "young_african_male",
+    "roughness": 0.55,
+    "kind": "skin"
+   },
+   "eyes": {
+    "texture": "eye_brown",
+    "roughness": 0.15,
+    "kind": "cloth"
+   },
+   "eyebrows": {
+    "texture": "eyebrow001",
+    "roughness": 0.9,
+    "kind": "hair"
+   },
+   "hair_short01": {
+    "texture": "hair_short01",
+    "roughness": 0.6,
+    "kind": "hair"
+   },
+   "male_casualsuit01": {
+    "texture": "male_casualsuit01",
+    "normal": "male_casualsuit01_normal",
+    "roughness": 0.85,
+    "kind": "cloth"
+   },
+   "shoes02": {
+    "texture": "shoes02",
+    "roughness": 0.6,
+    "kind": "cloth"
+   }
+  },
+  "order": [
+   "skin_young_african_male",
+   "eyes",
+   "eyebrows",
+   "hair_short01",
+   "male_casualsuit01",
+   "shoes02"
+  ],
+  "walk_speed": 0.95,
+  "bones": 53
+ },
+ "student_4": {
+  "triangles": 25350,
+  "materials": {
+   "skin_young_caucasian_male2": {
+    "texture": "young_caucasian_male2",
+    "roughness": 0.55,
+    "kind": "skin"
+   },
+   "eyes": {
+    "texture": "eye_brown",
+    "roughness": 0.15,
+    "kind": "cloth"
+   },
+   "eyebrows": {
+    "texture": "eyebrow001",
+    "roughness": 0.9,
+    "kind": "hair"
+   },
+   "hair_short04": {
+    "texture": "hair_short04",
+    "roughness": 0.6,
+    "kind": "hair"
+   },
+   "male_casualsuit03": {
+    "texture": "male_casualsuit03",
+    "normal": "male_casualsuit03_normal",
+    "roughness": 0.85,
+    "kind": "cloth"
+   },
+   "shoes04": {
+    "texture": "shoes04",
+    "roughness": 0.6,
+    "kind": "cloth"
+   }
+  },
+  "order": [
+   "skin_young_caucasian_male2",
+   "eyes",
+   "eyebrows",
+   "hair_short04",
+   "male_casualsuit03",
+   "shoes04"
+  ],
+  "walk_speed": 0.97,
+  "bones": 53
+ },
+ "student_5": {
+  "triangles": 26876,
+  "materials": {
+   "skin_young_caucasian_female": {
+    "texture": "young_caucasian_female",
+    "roughness": 0.55,
+    "kind": "skin"
+   },
+   "eyes": {
+    "texture": "eye_brown",
+    "roughness": 0.15,
+    "kind": "cloth"
+   },
+   "eyebrows": {
+    "texture": "eyebrow001",
+    "roughness": 0.9,
+    "kind": "hair"
+   },
+   "shoes05": {
+    "texture": "shoes05",
+    "roughness": 0.6,
+    "kind": "cloth"
+   },
+   "dress_5": {
+    "color": "b58088",
+    "roughness": 0.85,
+    "kind": "cloth"
+   },
+   "trousers_dark": {
+    "color": "24252a",
+    "roughness": 0.85,
+    "kind": "cloth"
+   },
+   "scarf_5": {
+    "color": "e9e6df",
+    "roughness": 0.9,
+    "kind": "cloth"
+   }
+  },
+  "order": [
+   "skin_young_caucasian_female",
+   "eyes",
+   "eyebrows",
+   "shoes05",
+   "dress_5",
+   "trousers_dark",
+   "scarf_5"
+  ],
+  "walk_speed": 0.932,
+  "bones": 53
+ },
+ "student_6": {
+  "triangles": 26460,
+  "materials": {
+   "skin_young_caucasian_female2": {
+    "texture": "young_caucasian_female2",
+    "roughness": 0.55,
+    "kind": "skin"
+   },
+   "eyes": {
+    "texture": "eye_brown",
+    "roughness": 0.15,
+    "kind": "cloth"
+   },
+   "eyebrows": {
+    "texture": "eyebrow001",
+    "roughness": 0.9,
+    "kind": "hair"
+   },
+   "male_casualsuit02": {
+    "texture": "male_casualsuit02",
+    "normal": "male_casualsuit02_normal",
+    "roughness": 0.85,
+    "kind": "cloth"
+   },
+   "shoes06": {
+    "texture": "shoes06",
+    "roughness": 0.6,
+    "kind": "cloth"
+   },
+   "scarf_6": {
+    "color": "8b8f94",
+    "roughness": 0.9,
+    "kind": "cloth"
+   }
+  },
+  "order": [
+   "skin_young_caucasian_female2",
+   "eyes",
+   "eyebrows",
+   "male_casualsuit02",
+   "shoes06",
+   "scarf_6"
+  ],
+  "walk_speed": 0.932,
+  "bones": 53
+ },
+ "student_7": {
+  "triangles": 27602,
+  "materials": {
+   "skin_young_african_male": {
+    "texture": "young_african_male",
+    "roughness": 0.55,
+    "kind": "skin"
+   },
+   "eyes": {
+    "texture": "eye_brown",
+    "roughness": 0.15,
+    "kind": "cloth"
+   },
+   "eyebrows": {
+    "texture": "eyebrow001",
+    "roughness": 0.9,
+    "kind": "hair"
+   },
+   "hair_short01": {
+    "texture": "hair_short01",
+    "roughness": 0.6,
+    "kind": "hair"
+   },
+   "male_casualsuit04": {
+    "texture": "male_casualsuit04",
+    "normal": "male_casualsuit04_normal",
+    "roughness": 0.85,
+    "kind": "cloth"
+   },
+   "shoes05": {
+    "texture": "shoes05",
+    "roughness": 0.6,
+    "kind": "cloth"
+   }
+  },
+  "order": [
+   "skin_young_african_male",
+   "eyes",
+   "eyebrows",
+   "hair_short01",
+   "male_casualsuit04",
+   "shoes05"
+  ],
+  "walk_speed": 0.952,
+  "bones": 53
+ },
+ "student_8": {
+  "triangles": 27920,
+  "materials": {
+   "skin_young_caucasian_female": {
+    "texture": "young_caucasian_female",
+    "roughness": 0.55,
+    "kind": "skin"
+   },
+   "eyes": {
+    "texture": "eye_brown",
+    "roughness": 0.15,
+    "kind": "cloth"
+   },
+   "eyebrows": {
+    "texture": "eyebrow001",
+    "roughness": 0.9,
+    "kind": "hair"
+   },
+   "shoes03": {
+    "texture": "shoes03",
+    "roughness": 0.6,
+    "kind": "cloth"
+   },
+   "dress_8": {
+    "color": "6b5340",
+    "roughness": 0.85,
+    "kind": "cloth"
+   },
+   "trousers_dark": {
+    "color": "24252a",
+    "roughness": 0.85,
+    "kind": "cloth"
+   },
+   "scarf_8": {
+    "color": "2c2c30",
+    "roughness": 0.9,
+    "kind": "cloth"
+   }
+  },
+  "order": [
+   "skin_young_caucasian_female",
+   "eyes",
+   "eyebrows",
+   "shoes03",
+   "dress_8",
+   "trousers_dark",
+   "scarf_8"
+  ],
+  "walk_speed": 0.929,
+  "bones": 53
+ }
+}

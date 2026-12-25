@@ -29,13 +29,13 @@ ACTORS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); LEVELS = unre
 # Poly Haven sets in surfaces/ (CC0): tile size in cm and mean linear colour. Dividing by the mean keeps the colours of layout.json.
 SETS = dict(plaster=('painted_plaster_wall', 200, (.4146, .3736, .3576)), asphalt=('asphalt_04', 404, (.2442, .2283, .2157)), paving=('rectangular_paving', 200, (.2183, .1529, .0916)), sand=('sandy_gravel', 210, (.4286, .3739, .3098)), grass=('leafy_grass', 200, (.3278, .2402, .1055)))
 # Material name: set, how much of its grain, of its relief and of the large soft patches that hide the tiling.
-SURFACES = dict(stucco=('plaster', .7, .6, .10), stucco_dark=('plaster', .8, .6, .12), concrete=('plaster', 1, .8, .25), band=('plaster', .8, .6, .1), kerb=('plaster', 1, .8, .2), asphalt=('asphalt', .8, 1, .05), paving=('paving', .5, .5, .15), sand=('sand', .9, 1, .12), dirt=('sand', 1, 1.2, .3), grass=('grass', .8, 1, .3), sport=('grass', .4, .4, .15), bark=('sand', 1, 1.6, .3))
+SURFACES = dict(stucco=('plaster', .7, .6, .10), stucco_dark=('plaster', .8, .6, .12), concrete=('plaster', 1, .8, .25), band=('plaster', .8, .6, .1), kerb=('plaster', 1, .8, .2), asphalt=('asphalt', .8, 1, .05), paving=('paving', .5, .5, .15), sand=('sand', .9, 1, .12), dirt=('sand', 1, 1.2, .3), grass=('grass', .8, 1, .3), sport=('grass', .4, .4, .15), bark=('sand', 1, 1.6, .3), trunk=('sand', 1, 1.6, .3))
 # Step 07. Dirt on walls (rain streaks, dust at the foot) and sand blown over floors, 0 to 1.
 DIRT = dict(stucco=(.55, 0), stucco_dark=(.4, 0), concrete=(.6, .2), band=(.5, .15), kerb=(1, .35), asphalt=(0, .08), paving=(0, .14))
 # Step 12. Floors that read ground/ground_map.png: sand creeping in from road edges, tyre tracks, bare gravel, wind ripples, dark joints between slabs, 0 to 1.
 FLOORS = dict(sand=(0, 1, 1, 1), dirt=(0, .8, .25, .3), asphalt=(1, .35, 0, 0), paving=(0, 0, 0, 0, 1))
 # Mirrors: colour that tints the reflection, how much of a mirror, size of one pane in cm.
-MIRRORS = dict(glass=((.19, .33, .34), .72, 160), glass_bus=((.17, .29, .30), .55, 190), water=((.03, .13, .15), 0, 0))
+MIRRORS = dict(glass_bus=((.17, .29, .30), .55, 190), water=((.03, .13, .15), 0, 0))
 # Leaves: how far the tips sway in cm, and how far a blade sinks into the lawn as it fades out with distance.
 FOLIAGE = dict(leaf=(3, 0), leaf_dark=(3, 0), leaf_dry=(1.5, 0), blade=(.8, 8), blade_dry=(.8, 8))
 # One wind for plants and effects (step 11), from the north-west as on this coast: direction (east, south), speed in cm/s, strength of the gusts 0 to 1.
@@ -87,8 +87,9 @@ def surface_parent(floor=False):
     near = custom(flat + ';', F.CMOT_FLOAT2, -800, 0, P=where, N=n, Size=size); far = custom(flat + ' * .13;', F.CMOT_FLOAT2, -800, 200, P=where, N=n, Size=size)
     base = sample('Diffuse', first, 'Diffuse', T.SAMPLERTYPE_COLOR, near, 0); soft = sample('Patches', first, 'Diffuse', T.SAMPLERTYPE_COLOR, far, 250); relief = sample('Normal', first, 'nor_dx', T.SAMPLERTYPE_NORMAL, near, 500); rough = sample('Rough', first, 'Rough', T.SAMPLERTYPE_MASKS, near, 750)
     wide = custom('float3 a = abs(N); return a.z > .6 ? P.xy / 3700 : float2((a.x > a.y ? P.y : P.x) / 640, P.z / 9000);', F.CMOT_FLOAT2, -800, 350, P=where, N=n); streak = sample('Streaks', first, 'Diffuse', T.SAMPLERTYPE_COLOR, wide, 1000)      # stretched downwards on walls, very large on floors
-    tint = custom('float3 g = lerp(1, Near / Mean, Grain); float p = lerp(1, clamp(Far.g / Mean.g, .5, 1.6), Patch); float3 c = saturate(Color * g * p), sand = float3(.52, .41, .27); float s = Streak.g / Mean.g, wall = step(abs(N.z), .6); float run = saturate((1.0 - s) * 3.2) * saturate(P.z / 500 + .35), foot = saturate(1 - P.z / 110) * saturate(.5 + 1.5 * (s - .8)); c *= 1 - wall * Dirt * .55 * run; c = lerp(c, sand * .8, wall * Dirt * .7 * foot * foot); float drift = saturate((s * Far.g / Mean.g - .92) * 2.4); return lerp(c, sand, (1 - wall) * Dust * drift);', F.CMOT_FLOAT3, -150, 0, Near=(base, 'RGB'), Far=(soft, 'RGB'), Mean=(color('Mean', 360), ''), Color=(color('Color', 480), ''), Streak=(streak, 'RGB'), N=n, P=where, Dirt=(number('Dirt', 0, 900), ''), Dust=(number('Dust', 0, 1000), ''), Grain=(number('Grain', 1, 600), ''), Patch=(number('Patch', .2, 700), ''))
-    bump = custom(SIDE + 'float3 u = a.z <= .6 && a.x > a.y ? float3(0, 1, 0) : float3(1, 0, 0), v = a.z > .6 ? float3(0, 1, 0) : float3(0, 0, 1); return normalize(N + (u * T.x + v * T.y) * Relief);', F.CMOT_FLOAT3, -150, 500, N=n, T=(relief, 'RGB'), Relief=(number('Relief', 1, 800), ''))
+    calm = 'Grain * lerp(1, .15, saturate(length(fwidth(P)) * 14 / Size - .2))' if floor else 'Grain'          # from the air a small tile would show as a pattern
+    tint = custom(f'float3 g = lerp(1, Near / Mean, {calm});' + ' float p = lerp(1, clamp(Far.g / Mean.g, .5, 1.6), Patch); float3 c = saturate(Color * g * p), sand = float3(.52, .41, .27); float s = Streak.g / Mean.g, wall = step(abs(N.z), .6); float run = saturate((1.0 - s) * 3.2) * saturate(P.z / 500 + .35), foot = saturate(1 - P.z / 110) * saturate(.5 + 1.5 * (s - .8)); c *= 1 - wall * Dirt * .55 * run; c = lerp(c, sand * .8, wall * Dirt * .7 * foot * foot); float drift = saturate((s * Far.g / Mean.g - .92) * 2.4); return lerp(c, sand, (1 - wall) * Dust * drift);', F.CMOT_FLOAT3, -150, 0, Near=(base, 'RGB'), Far=(soft, 'RGB'), Mean=(color('Mean', 360), ''), Color=(color('Color', 480), ''), Streak=(streak, 'RGB'), N=n, P=where, Dirt=(number('Dirt', 0, 900), ''), Dust=(number('Dust', 0, 1000), ''), Grain=(number('Grain', 1, 600), ''), Patch=(number('Patch', .2, 700), ''), **(dict(Size=size) if floor else {}))
+    bump = custom(SIDE + 'float3 u = a.z <= .6 && a.x > a.y ? float3(0, 1, 0) : float3(1, 0, 0), v = a.z > .6 ? float3(0, 1, 0) : float3(0, 0, 1); return normalize(N + (u * T.x + v * T.y) * Relief' + (' * lerp(1, .1, saturate(length(fwidth(P)) * 14 / Size - .2))' if floor else '') + ');', F.CMOT_FLOAT3, -150, 500, N=n, T=(relief, 'RGB'), Relief=(number('Relief', 1, 800), ''), **(dict(P=where, Size=size) if floor else {}))
     if floor:
         def wide_picture(name, code, y): e = node(unreal.MaterialExpressionTextureSample, -500, y, texture=ground_picture(name), sampler_type=T.SAMPLERTYPE_MASKS); u = custom(code, F.CMOT_FLOAT2, -800, y, P=where); SHADER.connect_material_expressions(u, '', e, 'UVs'); return (e, 'RGB')
         plan, broad, vast, fine = wide_picture('ground_map', 'return float2(P.x / 100 + 640, P.y / 100 + 790) / 1640;', 1300), wide_picture('noise', 'return P.xy / 37000;', 1500), wide_picture('noise', 'return P.yx / 260000 + .3;', 1700), wide_picture('noise', 'return P.xy / 2300;', 1900); flags = {k: (number(k, 0, 2100 + 100 * i), '') for i, k in enumerate(('Creep', 'Track', 'Gravel', 'Ripple', 'Joint'))}
@@ -175,10 +176,67 @@ def mirror(name, spec):
     SHADER.recompile_material(m); ASSETS.save_loaded_asset(m, False); return m
 
 
+# Step 13. One room behind every window part, drawn inside the pane: no geometry and no pictures. Lengths in cm, in the space of the part: 720 wide, 390 to the ceiling, 600 deep.
+ROOMS = """
+#define HASH(k) frac(sin(Id * 91.7 + room * 17.3 + (k) * 12.9898) * 43758.5453)
+float3 n = normalize(N + 1e-5), d = P - Eye; float2 t = float2(-n.y, n.x); float room = floor((dot(P.xy, t) + 360) / 720);
+float u = dot(P.xy, t) + 360 - room * 720, z = P.z, du = dot(d.xy, t), dn = max(-dot(d.xy, n.xy), .02 * length(d)), dz = d.z; float far = length(fwidth(P));
+float tu = (du > 0 ? 720 - u : -u) / (abs(du) < 1e-3 ? 1e-3 : du), tz = (dz > 0 ? 390 - z : -z) / (abs(dz) < 1e-3 ? 1e-3 : dz), tn = 600 / dn, s = max(min(tu, min(tz, tn)), 0);
+float3 h = float3(u + du * s, dn * s, z + dz * s); float a = HASH(1), b = HASH(2), c = HASH(3), e = HASH(4); bool lit = HASH(5) > .62;
+float3 wall = a < .4 ? float3(.62, .58, .50) : a < .7 ? float3(.50, .58, .60) : a < .87 ? float3(.52, .58, .47) : float3(.64, .50, .38), col; float glow = 0;
+if (s == tn) {                                                   // back wall: a door, a board or shelves
+  col = wall; float door = 90 + 430 * b; float2 q = float2(h.x - door, h.z);
+  if (q.x > 0 && q.x < 95 && q.y < 212) col = q.x > 6 && q.x < 89 && q.y < 206 ? float3(.30, .19, .11) : float3(.7, .68, .62);
+  float left = door > 330 ? 40 : 380; q = float2(h.x - left, h.z);
+  if (c < .5) { if (q.x > 0 && q.x < 240 && q.y > 95 && q.y < 215) col = q.x > 5 && q.x < 235 && q.y > 100 && q.y < 210 ? float3(.82, .84, .84) : float3(.2, .2, .2); }
+  else if (q.x > 0 && q.x < 220 && q.y < 200) { float2 g = frac(q / float2(55, 40)); col = g.y < .1 || g.x < .05 ? float3(.42, .30, .19) : lerp(float3(.16, .12, .09), float3(.7, .35, .2) * (.4 + frac(sin(floor(q.x / 7) * 7.1 + floor(q.y / 40)) * 437.5)), step(g.y, .72)); }
+} else if (s == tz) {
+  if (dz > 0) { float2 g = abs(frac(h.xy / float2(240, 200)) - .5) * float2(240, 200); col = .72; float w = saturate(.5 + (60 - g.x) / max(far * 4, 2)) * saturate(.5 + (15 - g.y) / max(far * 4, 2)); glow = lit ? w * 1.6 : 0; col = lerp(col, .85, w); }
+  else { float2 g = frac(h.xy / 60); col = lerp(float3(.40, .36, .30), float3(.27, .24, .2), (g.x < .03 || g.y < .03) && far < 2 ? 1 : 0); }
+} else { col = wall * .86; if (h.y > 330 && h.y < 480 && h.z < 185 && e > .4) col = frac(h.y / 50) < .05 ? float3(.1, .1, .1) : float3(.34, .36, .37); }
+for (int i = 1; i >= 0; i--) {                                   // two rows of desks, chairs, screens and now and then a person, as flat shapes
+  float deep = i ? 400 : 210, k = deep / dn; if (k > s) continue; float2 q = float2(u + du * k, z + dz * k); float at = q.x / 180 + e * .7, m = floor(at), r = frac(sin(m * 31.7 + Id * 57.1 + i * 9.3) * 24634.6); q.x = (at - m) * 180;
+  if (q.y < 0 || q.y > 180 || r < .22) continue; bool top = q.y > 70 && q.y < 75 && q.x > 12 && q.x < 158, leg = q.y <= 70 && (abs(q.x - 17) < 3 || abs(q.x - 153) < 3 || (r > .6 && q.x > 105 && q.x < 153 && q.y > 12)), panel = q.y > 30 && q.y <= 70 && q.x > 20 && q.x < 105 && r > .75;
+  bool screen = r > .45 && abs(q.x - 70) < 27 && abs(q.y - 102) < 17, foot = r > .45 && abs(q.x - 70) < 4 && q.y >= 75 && q.y < 86, chair = abs(q.x - 118) < 22 && q.y > 46 && q.y < 96 && r > .35, head = r > .8 && length((q - float2(118, 126)) * float2(1, .8)) < 10, body = r > .8 && abs(q.x - 118) < 20 - max(q.y - 100, 0) * .5 && q.y > 60 && q.y < 116;
+  if (top || leg || panel) { col = top ? float3(.55, .42, .28) : float3(.30, .23, .16); h.y = deep; glow = 0; } if (chair) { col = float3(.07, .08, .11); h.y = deep; glow = 0; } if (body) { col = frac(r * 37) > .5 ? float3(.5, .52, .55) : float3(.12, .16, .28); h.y = deep; glow = 0; } if (head) { col = float3(.16, .09, .06); h.y = deep; glow = 0; } if (screen || foot) { col = .03; h.y = deep; glow = 0; }
+}
+float day = .06 + .62 * exp(-h.y / 210) * (h.z < 5 ? 1.25 : 1); float3 inside = col * (day + (lit ? .42 : 0) * float3(1, .97, .9)) + glow;
+float pane = floor(u / 120), low = 385 - (HASH(6) < .7 ? 0 : HASH(7) < .4 ? 290 * HASH(8) : 60 + 250 * frac(HASH(8) + frac(sin(pane * 7.7 + Id * 3.1) * 437.5) * .45)); float cloth = HASH(9) > .93 ? (abs(u - 360) > 150 + 140 * HASH(8) ? 1 : 0) : smoothstep(-1, 1, (z - low) / max(far, .5));
+float shade = HASH(9) > .93 ? .75 + .25 * sin(u * .55) : z - low < 4 ? .55 : 1; return float4(inside * (1 - cloth), cloth * shade);
+"""
+
+
+def rooms(spec):
+    """Window glass: a dark tinted mirror with a room behind it that shifts as you walk past, some with lights on, people or blinds."""
+    path = f'{ART}/Materials/M_glass_mirror'; m = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else None
+    if m and 'glass' not in FRESH: return m
+    if m: SHADER.delete_all_material_expressions(m); FRESH.discard('glass')
+    m = m or TOOLS.create_asset('M_glass_mirror', f'{ART}/Materials', unreal.Material, unreal.MaterialFactoryNew()); P = unreal.MaterialProperty; F = unreal.CustomMaterialOutputType; S = unreal.MaterialPositionTransformSource; links = []
+    def node(kind, x, y, **v): e = SHADER.create_material_expression(m, kind, x, y); [e.set_editor_property(k, q) for k, q in v.items()]; return e
+    def join(a, b, pin, out=''): links.append(SHADER.connect_material_expressions(a, out, b, pin)); return b
+    def custom(code, kind, x, y, **inputs):
+        names = []
+        for k in inputs: i = unreal.CustomInput(); i.set_editor_property('input_name', k); names.append(i)
+        e = node(unreal.MaterialExpressionCustom, x, y, code=code, output_type=kind, inputs=names); [join(q, e, k) for k, q in inputs.items()]; return e
+    local = lambda e, y: join(e, node(unreal.MaterialExpressionTransformPosition, -1000, y, transform_source_type=S.TRANSFORMPOSSOURCE_WORLD, transform_type=S.TRANSFORMPOSSOURCE_INSTANCE), '')
+    normal = node(unreal.MaterialExpressionVertexNormalWS, -1300, 300); flat = join(normal, node(unreal.MaterialExpressionTransform, -1000, 300, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD, transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_INSTANCE), '')
+    where, own = node(unreal.MaterialExpressionWorldPosition, -1300, 0), node(unreal.MaterialExpressionPerInstanceRandom, -1000, 450); view = custom(ROOMS, F.CMOT_FLOAT4, -600, 0, P=local(where, 0), Eye=local(node(unreal.MaterialExpressionCameraPositionWS, -1300, 150), 150), N=flat, Id=own)
+    room = join(view, node(unreal.MaterialExpressionComponentMask, -350, 0, r=True, g=True, b=True, a=False), ''); cloth = join(view, node(unreal.MaterialExpressionComponentMask, -350, 150, r=False, g=False, b=False, a=True), '')
+    number = lambda name, value, y: node(unreal.MaterialExpressionScalarParameter, -600, y, parameter_name=name, default_value=value); sight = node(unreal.MaterialExpressionFresnel, -600, 550, exponent=4.0, base_reflect_fraction=.05)
+    base = custom('return lerp(float3(.075, .15, .165), float3(.40, .38, .33) * Cloth, saturate(Cloth * 4) * .8);', F.CMOT_FLOAT3, -150, 0, Cloth=cloth); metal = custom('return lerp(.62, .12, saturate(Cloth * 4));', F.CMOT_FLOAT1, -150, 150, Cloth=cloth)
+    glow = custom('return Room * float3(.60, .80, .80) * Strength * (1 - saturate(Sight));', F.CMOT_FLOAT3, -150, 300, Room=room, Strength=number('Strength', .34, 700), Sight=sight)
+    bump = custom('float3 s = float3(-N.y, N.x, 0); float a = dot(P, s); float2 w = float2(sin(a * .021 + 3 * sin(P.z * .008) + Id * 40), sin(P.z * .017 + 2 * sin(a * .011) + Id * 70)); return normalize(N + s * ((Id - .5) * .02 + w.x * .006) + float3(0, 0, 1) * ((frac(Id * 7.3) - .5) * .016 + w.y * .006));', F.CMOT_FLOAT3, -150, 450, P=where, N=normal, Id=own)
+    rough = node(unreal.MaterialExpressionConstant, -150, 600, r=float(spec['roughness']))
+    m.set_editor_property('tangent_space_normal', False); m.set_editor_property('used_with_instanced_static_meshes', True); links += [SHADER.connect_material_property(e, '', t) for e, t in ((base, P.MP_BASE_COLOR), (metal, P.MP_METALLIC), (glow, P.MP_EMISSIVE_COLOR), (bump, P.MP_NORMAL), (rough, P.MP_ROUGHNESS))]
+    if not all(links): raise RuntimeError('glass: a node is not connected')
+    SHADER.recompile_material(m); ASSETS.save_loaded_asset(m, False); return m
+
+
 def material(name, spec):
     """One opaque material for each name, shared by the whole campus."""
     if name in SURFACES: return surface(name, spec)
     if name in FOLIAGE: return foliage(name, spec)
+    if name == 'glass': return rooms(spec)
     if name in MIRRORS: return mirror(name, spec)
     path = f'{ART}/Materials/M_{name}'
     if ASSETS.does_asset_exist(path): return ASSETS.load_asset(path)
@@ -201,7 +259,7 @@ def mesh(name, shared):
     folder = f'{ART}/Meshes/{name}'; found = lambda: [a for a in (ASSETS.load_asset(p) for p in ASSETS.list_assets(folder, True)) if isinstance(a, unreal.StaticMesh)]
     got = found() if ASSETS.does_directory_exist(folder) else []
     if not got:
-        t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / ('plants' if name in PLANTS['meshes'] else dict(detail='details', desert='ground').get(DOC['meshes'][name]['label'], 'meshes')) / f'{name}.glb'), destination_path=folder, automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); got = found()
+        t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / ('plants' if name in PLANTS['meshes'] else dict(detail='details', desert='ground', fitting='fittings').get(DOC['meshes'][name]['label'], 'meshes')) / f'{name}.glb'), destination_path=folder, automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); got = found()
     if len(got) != 1: raise RuntimeError(f'{name}: expected one static mesh, found {len(got)}')
     sm, want = got[0], DOC['meshes'][name]; box = sm.get_bounding_box(); a, b = want['min'], want['max']
     expect = [a[0], -b[1], a[2], b[0], -a[1], b[2]]; real = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z]

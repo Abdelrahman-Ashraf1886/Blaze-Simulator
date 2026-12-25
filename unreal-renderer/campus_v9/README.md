@@ -34,8 +34,9 @@ Run in the editor, in this order. Each script replaces only its own actors.
 3. `build_details.py`: signs, mosque front, stains, cracks and sand drifts
 4. `build_speed.py`: simpler shapes far away; small things disappear at a distance
 5. `build_ground.py`: dunes, scrub, far roads, mended asphalt, sky with clouds
-6. `build_effects.py off`: dust, sand, leaves, insects, water. Add `on` to see them, see below
-7. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
+6. `build_buildings.py`: rooms behind the glass, air conditioners, pipes, doors, roof clutter
+7. `build_effects.py off`: dust, sand, leaves, insects, water. Add `on` to see them, see below
+8. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
 
 `make_plants.py`, `make_people.py` and `make_details.py` make the meshes in Blender and are only needed to change them.
 
@@ -72,6 +73,7 @@ Six views, traffic moving, in the editor. Pictures beside their targets are in `
 | 10-light, Lumen off | 54-56 | 2,505 |
 | 11-effects, off / on | 47-51 / 39-55 | 1,804 / 2,520 |
 | 12-ground | 46-47 | 3,185 |
+| 13-buildings | 46-47 | 3,192 |
 
 What step 09 found: Nanite had come on with shader model 6 and removed the leaves of distant trees, so `build_campus.py` turns it off for these parts. The courtyard walls of A2 and AI faced into the building and could not be seen. The sun now stands at compass 150 for every picture. Pictures are drawn at 2560x1440 and shrunk, because Unreal does not smooth them otherwise.
 
@@ -105,5 +107,12 @@ Unreal 5.9 does two things to look out for. A system made by script starts on th
 - `M_Sky` is Unreal's sky with painted clouds. Real volumetric clouds were not tried: painted ones cost next to nothing.
 - Beyond 400 m only buildings and the campus wall cast shadows (far shadow cascade).
 - The four pictures are now within 11 of 255 of their targets in average colour.
+
+## Buildings close up (step 13)
+
+- Every window shows a room that shifts as you pass: walls, shelves, boards, desks, some people, some lights on, some blinds. It is all worked out in the glass material (`ROOMS` in `build_campus.py`), without geometry or pictures. Desks and people are flat shapes, so from very close and from the side they look like cut-outs.
+- `make_buildings.py` makes the fittings in `fittings/` from code: air conditioners, rain pipes, stone feet, doors, roof units, water tanks, pipe runs, dishes. `build_buildings.py` places them.
+- The fittings have no collision and Blaze's LiDAR does not see them. They stand out at most 45 cm from a wall and 1.75 m from a roof, so a drone in Blaze can pass through an air conditioner.
+- Air conditioners, tanks and dishes are invented; there is no photo of the real roofs.
 
 The mosque front is a plain design of our own, because there is no photo of the real one. Sign texts are the building uses from V9.

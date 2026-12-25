@@ -9,7 +9,7 @@ import json, math, pathlib, random
 import bpy
 HERE = pathlib.Path(__file__).resolve().parent; OUT = HERE / 'plants'; OUT.mkdir(exist_ok=True); TAU = math.tau
 LAYOUT = json.loads((HERE / 'layout.json').read_text(encoding='utf8')); CAMPUS = json.loads((HERE.parents[1] / 'scripts/alamein/world/v9/campus_v9.json').read_text(encoding='utf8'))
-MATERIALS = dict(leaf=('6d8a3a', .7), leaf_dark=('3f5a2c', .75), leaf_dry=('8f7a50', .9), bark=('6b5138', .95), core=('3a4d26', 1), blade=('76854f', .8), blade_dry=('9a9159', .9)); doc = dict(materials={k: dict(color=c, roughness=r, metallic=0) for k, (c, r) in MATERIALS.items()}, meshes={}, replaces={}, grass=[])
+MATERIALS = dict(leaf=('6d8a3a', .7), leaf_dark=('3f5a2c', .75), leaf_dry=('8f7a50', .9), bark=('6b5138', .95), trunk=('a98a62', .95), core=('3a4d26', 1), blade=('76854f', .8), blade_dry=('9a9159', .9)); doc = dict(materials={k: dict(color=c, roughness=r, metallic=0) for k, (c, r) in MATERIALS.items()}, meshes={}, replaces={}, grass=[])
 
 
 class Plant:
@@ -51,8 +51,8 @@ def fan(p, base, turn, tilt, stalk, size, blades, rng, material, droop):
 
 
 for name, seed, height, radius, leaves, dry, stalk, size, blades in (('fan_palm_tall', 2, 4.6, .19, 36, 13, .8, .84, 20), ('fan_palm_low', 1, .95, .17, 28, 6, .72, .74, 18)):
-    rng = random.Random(seed); p = Plant(); steps = int(height / .13) + 1
-    p.ring('bark', [(.02 * math.sin(j * .8), .02 * math.cos(j * .6), min(height, j * height / steps), radius * (1.3 - .38 * min(1, j / steps * 1.6)) * (1.07 if j % 2 else .97)) for j in range(steps + 1)], 12)
+    rng = random.Random(seed); p = Plant(); steps = int(height / .1) + 1
+    p.ring('trunk', [(.02 * math.sin(j * .5), .02 * math.cos(j * .4), min(height, j * height / steps), radius * (1.3 - .38 * min(1, j / steps * 1.6)) * (1.16 if j % 2 else .93)) for j in range(steps + 1)], 12)
     for k in range(dry): fan(p, (0, 0, height - .12 - .25 * rng.random()), k * 2.39996 + .4, -1.0 - .35 * rng.random(), stalk * .55, size * .8, 10, rng, 'leaf_dry', .35)
     for k in range(leaves): fan(p, (0, 0, height - .04), k * 2.39996, 1.32 - 1.75 * k / leaves, stalk * rng.uniform(.78, 1), size, blades, rng, 'leaf' if rng.random() < .68 else 'leaf_dark', .3 + .3 * k / leaves)
     p.save(f'plant_{name}', 'vegetation', name)

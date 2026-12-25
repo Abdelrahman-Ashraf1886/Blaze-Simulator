@@ -30,6 +30,7 @@ import {
   type PartShape,
   type ValueSource,
 } from '../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { CompactFieldRow, NumberField, numberParser } from '@/components/number-field'
 import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
@@ -900,7 +901,7 @@ function ModelFields({ part, shape }: { part: AssemblyPart; shape: Extract<PartS
           title={status?.state === 'error' ? status.message : undefined}
         >
           {!status || status.state === 'loading'
-            ? 'Loading…'
+            ? <Loading />
             : status.state === 'loaded'
               ? `Shown · ${status.triangles.toLocaleString('en-US')} triangles`
               : 'Could not display; showing its bounds'}

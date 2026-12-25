@@ -135,3 +135,5 @@ in-app zoom.
 ## Motion
 120–140 ms fades and scale-ins for overlays only, behind `motion-safe:`. Status
 lamps pulse while the engine is in a transitional state.
+Anything still loading shows `Loading` (or `LoadingPage` when the page is empty): a
+ring that turns behind `motion-safe:`, always beside words that say what is loading.

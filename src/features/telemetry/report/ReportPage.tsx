@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { recordingIdSchema } from '../../../../electron/ipc/schemas'
+import { LoadingPage } from '@/components/loading'
 import { PageHeader } from '@/components/page-header'
 import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
@@ -294,7 +295,7 @@ function ReportRoute({ id }: { id: string }) {
   return (
     <>
       <PageHeader title="Flight report" actions={<Button variant="link" className="text-label" asChild><Link to="/telemetry">Telemetry</Link></Button>} />
-      <p className="px-6 pt-5" role={error ? 'alert' : 'status'}>{error ?? (window.api?.recording ? 'Loading report…' : 'Recording API is unavailable.')}</p>
+      {!error && window.api?.recording ? <LoadingPage>Loading report…</LoadingPage> : <p className="px-6 pt-5" role={error ? 'alert' : 'status'}>{error ?? 'Recording API is unavailable.'}</p>}
     </>
   )
 }

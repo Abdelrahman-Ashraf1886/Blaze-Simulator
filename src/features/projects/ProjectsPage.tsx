@@ -2,6 +2,7 @@ import { Check, Download, Pencil, Trash2, Upload, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { FRAME_SPECS, type Project } from '../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { FrameGlyph } from '@/components/frame-glyph'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState } from '@/components/section'
@@ -76,7 +77,7 @@ export function ProjectsPage() {
           {error ? (
             <EmptyState>Could not load projects: {error}</EmptyState>
           ) : projects.length === 0 ? (
-            <EmptyState>{loading ? 'Loading…' : 'No projects yet.'}</EmptyState>
+            <EmptyState>{loading ? <Loading /> : 'No projects yet.'}</EmptyState>
           ) : (
             <Table>
               <thead>

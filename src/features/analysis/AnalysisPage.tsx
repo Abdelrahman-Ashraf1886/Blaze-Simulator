@@ -2,6 +2,7 @@ import { CircleAlert, CircleCheck } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { AssemblyDocument, Project } from '../../../electron/ipc/contract'
+import { Loading, LoadingPage } from '@/components/loading'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section, SubHeading } from '@/components/section'
 import { proseLink } from '@/components/ui/button'
@@ -32,7 +33,7 @@ export default function AnalysisPage() {
     <PageHeader title="Engineering Analysis" />
     <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
       <Section title="Open a project" count={projects.length}>
-        {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? 'Loading…' : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
+        {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? <Loading /> : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
           <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/analysis/${p.id}`} className="block py-2 text-body hover:text-accent">{p.name}</Link></li>)}</ul>}
       </Section>
     </div>
@@ -40,7 +41,7 @@ export default function AnalysisPage() {
   const project = projects.find((p) => p.id === projectId)
   if (!project) return <>
     <PageHeader title="Engineering Analysis" />
-    <div className="px-6 pt-5"><EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState></div>
+    <div className="px-6 pt-5"><EmptyState>{error ?? (loading ? <Loading /> : 'This project no longer exists.')}</EmptyState></div>
   </>
   return <LoadAnalysis key={project.id} project={project} />
 }
@@ -72,7 +73,7 @@ function LoadAnalysis({ project }: { project: Project }) {
   }, [doc, project.frameType, components, assets, tolerance])
   if (error || assemblyError || !ready || !doc || !result) return <>
     <PageHeader title={`${project.name} · Engineering Analysis`} />
-    <div className="px-6 pt-5"><EmptyState>{error ?? assemblyError ?? 'Loading analysis…'}</EmptyState></div>
+    {error || assemblyError ? <div className="px-6 pt-5"><EmptyState>{error ?? assemblyError}</EmptyState></div> : <LoadingPage>Loading analysis…</LoadingPage>}
   </>
   return <AnalysisView project={project} doc={doc} a={result} />
 }

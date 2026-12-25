@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { Loading } from '@/components/loading'
 import { ReadyLine } from '@/components/ready-line'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -85,7 +86,7 @@ export function FlightAlerts({ aboveView, projectId, blockers, onFlightField, fr
       )}
       {messages.startingSitl && <p role="status">Starting ArduCopter. The first launch downloads the Windows runtime.</p>}
       {messages.unrealUnverified && <UnrealUnverifiedNote />}
-      {!messages.tuningError && messages.loadingTuning && <p role="status">Loading saved tuning…</p>}
+      {!messages.tuningError && messages.loadingTuning && <Loading>Loading saved tuning…</Loading>}
       {locked && messages.runSensorMode !== sensorMode && <SensorNotice mode={messages.runSensorMode} compact />}
       {!aboveView && blockers.length === 0 && <ReadyLine ok testId="flight-ready" detail="Ready to fly: every value the simulation needs is stated or entered.">
         Ready to fly

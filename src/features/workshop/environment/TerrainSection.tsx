@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { TerrainAssetInfo } from '../../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import type { TerrainGrid } from '@/domain/terrain'
@@ -89,7 +90,7 @@ export function TerrainSection({ selectedId, onSelect, grid, readError }: {
         ...(missingSelection ? [[selectedId, 'Selected grid'] as const] : []),
         ...assets.map(({ id, filename }) => [id, filename] as const),
       ]} />
-    {selectedId && !grid && !readError && <p role="status" className="text-caption text-fg-subtle">Loading terrain…</p>}
+    {selectedId && !grid && !readError && <Loading className="text-caption text-fg-subtle">Loading terrain…</Loading>}
     {grid && range && <div data-testid="terrain-details" className="space-y-1 py-1 text-caption text-fg-muted">
       <p>{grid.columns} columns × {grid.rows} rows · {grid.cellSizeM} m cells</p>
       <p>Elevation {range[0]} to {range[1]} m</p>

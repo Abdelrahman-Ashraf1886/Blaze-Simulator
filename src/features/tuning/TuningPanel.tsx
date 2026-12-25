@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
+import { Loading } from '@/components/loading'
 import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
@@ -91,7 +92,7 @@ function ProjectTuning({ projectId, sensorsOn, gainsAffectFlights, collapseSecon
             {ipcError && <p role="alert" className="py-2 text-label text-fault">{ipcError.message}</p>}
             {ipcError
               ? <Button type="button" size="sm" onClick={() => { setIpcError(null); setLoadAttempt(loadAttempt + 1) }}>Retry load</Button>
-              : <p role="status" className="py-2 text-fg-muted">Loading saved tuning…</p>}
+              : <Loading className="py-2 text-fg-muted">Loading saved tuning…</Loading>}
           </>
         )}
       </Section>

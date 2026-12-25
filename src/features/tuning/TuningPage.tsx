@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import type { AssemblyDocument, Project } from '../../../electron/ipc/contract'
+import { Loading, LoadingPage } from '@/components/loading'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
 import { ThrustFactorReadout } from '@/components/thrust-factor-readout'
@@ -28,7 +29,7 @@ export default function TuningPage() {
     <PageHeader title="Tuning" />
     <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
       <Section title="Open a project" count={projects.length}>
-        {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? 'Loading…' : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
+        {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? <Loading /> : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
           <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/tuning/${p.id}`} className="block py-2 text-body hover:text-accent">{p.name}</Link></li>)}</ul>}
       </Section>
     </div>
@@ -36,7 +37,7 @@ export default function TuningPage() {
   const project = projects.find((p) => p.id === projectId)
   if (!project) return <>
     <PageHeader title="Tuning" />
-    <div className="px-6 pt-5"><EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState></div>
+    <div className="px-6 pt-5"><EmptyState>{error ?? (loading ? <Loading /> : 'This project no longer exists.')}</EmptyState></div>
   </>
   return <LoadTuning key={project.id} project={project} />
 }
@@ -65,7 +66,7 @@ function LoadTuning({ project }: { project: Project }) {
 
   if (error || assemblyError || !ready || !doc) return <>
     <PageHeader title={`${project.name} · Tuning`} />
-    <div className="px-6 pt-5"><EmptyState>{error ?? assemblyError ?? 'Loading build…'}</EmptyState></div>
+    {error || assemblyError ? <div className="px-6 pt-5"><EmptyState>{error ?? assemblyError}</EmptyState></div> : <LoadingPage>Loading build…</LoadingPage>}
   </>
   return <ProjectTuning project={project} doc={doc} />
 }

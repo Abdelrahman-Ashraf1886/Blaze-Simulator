@@ -16,6 +16,7 @@ import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from 
 import { Link, useParams } from 'react-router'
 import { CATEGORY_LABELS } from '../../../electron/ipc/component-fields'
 import { WIRE_COLORS, type AssemblyDocument, type Project, type Wire, type WireColor } from '../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
@@ -62,7 +63,7 @@ export default function ElectricalPage() {
         <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
           <Section title="Open a project" count={projects.length} testId="electrical-chooser">
             {projects.length === 0 ? (
-              <EmptyState>{loaded ? 'No projects yet. Create one on the Dashboard.' : 'Loading…'}</EmptyState>
+              <EmptyState>{loaded ? 'No projects yet. Create one on the Dashboard.' : <Loading />}</EmptyState>
             ) : (
               <ul className="border-t border-line pt-1">
                 {projects.map((p) => (
@@ -82,7 +83,7 @@ export default function ElectricalPage() {
   const project = projects.find((p) => p.id === projectId)
   if (!project) return <>
     <PageHeader title="Electrical Designer" />
-    <div className="px-6 pt-5"><EmptyState>{loaded ? 'This project no longer exists.' : 'Loading…'}</EmptyState></div>
+    <div className="px-6 pt-5"><EmptyState>{loaded ? 'This project no longer exists.' : <Loading />}</EmptyState></div>
   </>
   return <Designer key={project.id} project={project} />
 }
@@ -92,6 +93,7 @@ type Selection = { kind: 'wire'; id: string } | { kind: 'part'; id: string } | n
 function Designer({ project }: { project: Project }) {
   useDocumentTitle(`${project.name} · Electrical Designer`)
   const doc = useAssembly((s) => (s.projectId === project.id ? s.doc : null))
+  const loadingBuild = useAssembly((s) => s.loading)
   const undoLabel = useAssembly((s) => s.past.at(-1)?.label)
   const redoLabel = useAssembly((s) => s.future[0]?.label)
   const undoTitle = undoLabel ? `Undo ${undoLabel.toLowerCase()} (Ctrl+Z)` : 'Nothing to undo'
@@ -198,6 +200,7 @@ function Designer({ project }: { project: Project }) {
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="relative min-h-[200px] flex-1" data-testid="schematic">
+            {loadingBuild && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center text-body text-fg-muted"><Loading className="rounded-sm bg-chrome/90 px-2 py-1">Loading build…</Loading></div>}
             {doc && geo && <Schematic doc={doc} parts={parts} index={index} selection={selection} onSelect={setSelection} />}
             {doc && parts.every((p) => index.ports(p.id).length === 0) && (
               <p className="pointer-events-none absolute inset-x-0 top-6 text-center text-label text-fg-subtle">

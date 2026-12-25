@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { createHashRouter, createRoutesFromElements, Navigate, Route, RouterProvider, useRouteError } from 'react-router'
+import { LoadingPage } from '@/components/loading'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { ComponentsPage } from '@/features/components/ComponentsPage'
 import { ProjectsPage } from '@/features/projects/ProjectsPage'
@@ -14,27 +15,27 @@ const TelemetryPage = lazy(() => import('@/features/telemetry/TelemetryPage'))
 const ReportPage = lazy(() => import('@/features/telemetry/report/ReportPage'))
 const ScenariosPage = lazy(() => import('@/features/scenarios/ScenariosPage'))
 const flight = (
-  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading flight simulator…</p>}>
+  <Suspense fallback={<LoadingPage>Loading flight simulator…</LoadingPage>}>
     <FlightPage />
   </Suspense>
 )
 
 const AnalysisPage = lazy(() => import('@/features/analysis/AnalysisPage'))
 const analysis = (
-  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading analysis…</p>}>
+  <Suspense fallback={<LoadingPage>Loading analysis…</LoadingPage>}>
     <AnalysisPage />
   </Suspense>
 )
 
 const TuningPage = lazy(() => import('@/features/tuning/TuningPage'))
 const tuning = (
-  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading tuning…</p>}>
+  <Suspense fallback={<LoadingPage>Loading tuning…</LoadingPage>}>
     <TuningPage />
   </Suspense>
 )
 
 const scenarios = (
-  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading scenarios…</p>}>
+  <Suspense fallback={<LoadingPage>Loading scenarios…</LoadingPage>}>
     <ScenariosPage />
   </Suspense>
 )
@@ -42,13 +43,13 @@ const scenarios = (
 // The Electrical Designer pulls in React Flow; load it only when opened.
 const ElectricalPage = lazy(() => import('@/features/electrical/ElectricalPage'))
 const electrical = (
-  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading Electrical Designer…</p>}>
+  <Suspense fallback={<LoadingPage>Loading Electrical Designer…</LoadingPage>}>
     <ElectricalPage />
   </Suspense>
 )
 
 const workshop = (
-  <Suspense fallback={<p className="px-6 pt-5 text-label text-fg-subtle">Loading workshop…</p>}>
+  <Suspense fallback={<LoadingPage>Loading workshop…</LoadingPage>}>
     <WorkshopPage />
   </Suspense>
 )
@@ -70,8 +71,8 @@ const router = createHashRouter(createRoutesFromElements(
     <Route path="scenarios/:projectId" element={scenarios} />
     <Route path="tuning" element={tuning} />
     <Route path="tuning/:projectId" element={tuning} />
-    <Route path="telemetry" element={<Suspense fallback={<p className="px-6 pt-5 text-fg-muted">Loading telemetry…</p>}><TelemetryPage /></Suspense>} />
-    <Route path="telemetry/report/:id" element={<Suspense fallback={<p className="px-6 pt-5 text-fg-muted">Loading report…</p>}><ReportPage /></Suspense>} />
+    <Route path="telemetry" element={<Suspense fallback={<LoadingPage>Loading telemetry…</LoadingPage>}><TelemetryPage /></Suspense>} />
+    <Route path="telemetry/report/:id" element={<Suspense fallback={<LoadingPage>Loading report…</LoadingPage>}><ReportPage /></Suspense>} />
     <Route path="input" element={<InputPage />} />
     <Route path="settings" element={<SettingsPage />} />
     <Route path="components" element={<ComponentsPage />} />

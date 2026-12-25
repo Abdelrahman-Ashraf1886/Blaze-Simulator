@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import type { DesktopApi, RecordingRun, RecordingSummary } from '../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { PageHeader } from '@/components/page-header'
 import { Table, Td, Th } from '@/components/table'
 import { Button } from '@/components/ui/button'
@@ -169,7 +170,7 @@ function RunDetail({ run: listed, runs, api, onClose }: { run: RecordingRun; run
           </dl>
         </details>
       )}
-      {!detail && <p role="status">Loading recording…</p>}
+      {!detail && <Loading>Loading recording…</Loading>}
       {run.fileMissing && <p role="status" className="text-warn">The recording file is missing.</p>}
       {!run.fileName && <p className="text-fg-muted">No recording file was saved for this run.</p>}
       {summary?.incomplete && <p className="text-warn">This recording is incomplete. Available samples are shown.</p>}
@@ -244,7 +245,7 @@ export default function TelemetryPage() {
         </>
       } />
       <div className="mx-auto grid w-full max-w-[1600px] gap-4 px-6 pb-10 pt-5">
-        {!list && <p role="status">Loading runs…</p>}
+        {!list && <Loading>Loading runs…</Loading>}
         {list?.errors.map((error, i) => <p key={i} role="alert" className="text-fault">{error}</p>)}
         {list?.runs.length === 0 && list.errors.length === 0 && <p className="text-fg-muted">No runs yet.</p>}
         {opened ? <RunDetail key={opened.id} run={opened} runs={list?.runs ?? []} api={window.api} onClose={() => {

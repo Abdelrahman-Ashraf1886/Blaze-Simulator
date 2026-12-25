@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ComponentType } from 'react'
 import { Link, useParams } from 'react-router'
 import type { AssemblyDocument, Project } from '../../../electron/ipc/contract'
+import { Loading, LoadingPage } from '@/components/loading'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Section } from '@/components/section'
 import { useProjects } from '@/stores/projects'
@@ -31,13 +32,13 @@ export function FlightProject({ run }: { run: ComponentType<FlightBuild> }) {
     <PageHeader title="Flight Simulator" />
     <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
       <Section title="Open a project" count={projects.length}>
-        {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? 'Loading…' : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
+        {error ? <EmptyState>{error}</EmptyState> : projects.length === 0 ? <EmptyState>{loading ? <Loading /> : 'No projects yet. Create one on the Dashboard.'}</EmptyState> :
           <ul className="border-t border-line">{projects.map((p) => <li key={p.id} className="border-b border-line/60"><Link to={`/flight/${p.id}`} className="block py-2 text-body hover:text-accent">{p.name}</Link></li>)}</ul>}
       </Section>
     </div>
   </>
   const project = projects.find((p) => p.id === projectId)
-  if (!project) return <EmptyState>{error ?? (loading ? 'Loading…' : 'This project no longer exists.')}</EmptyState>
+  if (!project) return <EmptyState>{error ?? (loading ? <Loading /> : 'This project no longer exists.')}</EmptyState>
   return <LoadFlight key={project.id} project={project} Run={run} />
 }
 
@@ -65,6 +66,6 @@ function LoadFlight({ project, Run }: { project: Project; Run: ComponentType<Fli
   const mass = useMemo(() => doc && geo ? massState(doc, geo, components, assets) : null, [doc, geo, components, assets])
   const display = useMemo(() => doc ? resolveLinks(doc, components) : null, [doc, components])
   if (error || assemblyError) return <EmptyState>{error ?? assemblyError}</EmptyState>
-  if (!ready || !doc || !display || !geo || !mass) return <EmptyState>Loading flight build…</EmptyState>
+  if (!ready || !doc || !display || !geo || !mass) return <LoadingPage>Loading flight build…</LoadingPage>
   return <Run project={project} doc={doc} display={display} geo={geo} mass={mass} components={components} />
 }

@@ -2,6 +2,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { lazy, memo, Suspense, useEffect, useMemo, useState } from 'react'
 import type { BoardDesign, BoardImport } from '../../../electron/ipc/board'
 import type { BoardPath, Wire } from '../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { fieldClass } from '@/components/ui/field'
@@ -298,7 +299,7 @@ export function BoardStudy({ source, study, onChange, parts, wires, mounts, onAp
             <Button size="sm" aria-pressed={preview} variant={preview ? 'secondary' : 'ghost'} data-testid="board-show-3d" onClick={() => setPreview(true)}>3D assembly</Button>
           </div>
           {preview
-            ? <div className="relative h-[220px]"><Suspense fallback="Loading 3D model…"><Preview asset={source.asset} /></Suspense></div>
+            ? <div className="relative h-[220px]"><Suspense fallback={<Loading>Loading 3D model…</Loading>}><Preview asset={source.asset} /></Suspense></div>
             : <Routes board={board} positive={positive} ground={ground} peak={result?.ok ? result.bottleneck : undefined} />}
         </div>
         <div className="min-w-0">

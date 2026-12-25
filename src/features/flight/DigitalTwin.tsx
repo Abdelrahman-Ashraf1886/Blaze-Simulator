@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LoadingPage } from '@/components/loading'
 import { Button } from '@/components/ui/button'
 import { getApi, unwrap } from '@/services/api'
 import type { AssemblyDocument, TwinFrame } from '../../../electron/ipc/contract'
@@ -121,7 +122,7 @@ export function DigitalTwin({ screen, projectId, name, doc, geo, idle, worldId, 
       {managedSitl && activeWorld && sitlStatus.running && !unrealError && !sitlStatus.viewerError && (sitlStatus.preview || !sitlStatus.previewUnavailable)
         ? sitlStatus.preview
           ? <img className="h-full w-full object-contain" src={sitlStatus.preview} alt="Unreal SITL view" />
-          : <p role="status" className="px-3 py-2 text-[12.5px] text-fg-muted">Loading Unreal world...</p>
+          : <LoadingPage>Loading Unreal world…</LoadingPage>
         : <FlightViewport frame={view?.frame ?? idle} doc={doc} geo={geo} projectId={projectId} running={receiving} twinTrail={view?.trail ?? []} worldId={activeWorld} />}
     </div>
   </div>

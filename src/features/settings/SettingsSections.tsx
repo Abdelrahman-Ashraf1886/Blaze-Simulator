@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import type { DatabaseBackup, DataOverview, DiagnosticsPreview, SystemStatus } from '../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { Readout, Readouts, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@/components/ui/dialog'
@@ -136,7 +137,7 @@ export function DatabaseCopiesSection({ backups }: { backups: Load<DatabaseBacku
     <Section key={hasCopies ? 'copies' : 'status'} title="Database copies" className="text-body"
       collapsible={hasCopies} persistKey="settings.databaseCopies"
       summary={<span className="text-fg-muted">{count} {count === 1 ? 'copy' : 'copies'}</span>}>
-      {!backups && <p role="status">Loading database copies…</p>}
+      {!backups && <Loading>Loading database copies…</Loading>}
       <LoadError result={backups} label="database copies" />
       {backups && 'data' in backups && (backups.data.length === 0
         ? <p>No database copies yet. Copies are created before a database migration.</p>
@@ -184,7 +185,7 @@ export function DiagnosticsSection({ preview, includeDatabase, busy, feedback, o
             Include database
           </Checkbox>
         )}
-        {busy && !preview && <p role="status">Loading diagnostics contents…</p>}
+        {busy && !preview && <Loading>Loading diagnostics contents…</Loading>}
         <LoadError result={preview} label="diagnostics contents" />
         {preview && 'data' in preview && (
           <>

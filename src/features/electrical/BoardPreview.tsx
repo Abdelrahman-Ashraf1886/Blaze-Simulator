@@ -4,6 +4,7 @@ import { Canvas, useLoader, useThree } from '@react-three/fiber'
 import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { assetUrl, type AssetInfo } from '../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { Button } from '@/components/ui/button'
 import { placeModel } from '@/three/model-units'
 import { SceneEnvironment } from '@/three/scene-environment'
@@ -74,7 +75,7 @@ function Preview({ asset }: { asset: AssetInfo }) {
             <BoardModel asset={asset} face={face} onReady={setReady} />
           </Suspense>
         </Canvas>
-        {!ready && <p className="absolute inset-0 grid place-items-center text-fg-muted" role="status">Loading 3D model…</p>}
+        {!ready && <div className="absolute inset-0 grid place-items-center text-fg-muted"><Loading>Loading 3D model…</Loading></div>}
       </div>
       <div className="mt-1 flex items-center gap-1">
         <Button size="sm" data-testid="board-top" onClick={() => setFace({ bottom: false })}>Top</Button>

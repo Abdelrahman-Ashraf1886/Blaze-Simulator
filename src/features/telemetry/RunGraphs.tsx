@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { DesktopApi, RecordingRun, RecordingSampleQuery, RecordingSeries, RecordingSummary } from '../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { Button } from '@/components/ui/button'
 import { fieldClass } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
@@ -81,7 +82,7 @@ function RecordedGraph({ id, title, channels, cursor, fullRange, primaryRange, p
       {result?.error && <p role="alert" className="text-fault">{result.error}</p>}
       {compared?.error && <p role="alert" className="text-fault">Comparison · {compared.error}</p>}
       {compared?.integrityError && <p className="text-warn">Comparison · {compared.integrityError}</p>}
-      {(query && !result || comparisonQuery && !compared) && <p role="status" className="text-fg-muted">Loading samples…</p>}
+      {(query && !result || comparisonQuery && !compared) && <Loading className="text-fg-muted">Loading samples…</Loading>}
       {series.length > 0 && series.every(({ points }) => !points.length) && <p className="text-fg-muted">No samples in this range.</p>}
     </>
   )
@@ -233,7 +234,7 @@ export function RunGraphs({ id, summary, api, runs }: { id: string; summary: Rec
             </label>
           )}
         </div>
-        {comparisonId && compared?.id !== comparisonId && <p role="status" className="text-label text-fg-muted">Loading comparison…</p>}
+        {comparisonId && compared?.id !== comparisonId && <Loading className="text-label text-fg-muted">Loading comparison…</Loading>}
         {compared?.id === comparisonId && compared.error && <p role="alert" className="text-label text-fault">{compared.error}</p>}
         {peer && !peerRange && <p className="text-label text-warn">The comparison run has no samples.</p>}
         {comparison && primaryRange && peerRange && <>

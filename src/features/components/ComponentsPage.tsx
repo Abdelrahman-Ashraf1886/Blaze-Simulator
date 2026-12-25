@@ -12,6 +12,7 @@ import {
   type FieldDef,
   type SpecValue,
 } from '../../../electron/ipc/component-fields'
+import { Loading } from '@/components/loading'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Section, SubHeading } from '@/components/section'
 import { Table, Td, Th } from '@/components/table'
@@ -152,7 +153,7 @@ export function ComponentsPage() {
               ) : shown.length === 0 ? (
                 <EmptyState>
                   {loading
-                    ? 'Loading…'
+                    ? <Loading />
                     : components.length === 0
                       ? 'No components yet. Add one, or import a pack.'
                       : 'Nothing matches this search.'}

@@ -9,6 +9,7 @@ import {
   type PanelImperativeHandle,
 } from 'react-resizable-panels'
 import { FRAME_SPECS, PART_KINDS, type AssemblyDocument, type AssemblyPart, type PartKind, type Project } from '../../../electron/ipc/contract'
+import { Loading } from '@/components/loading'
 import { FrameGlyph } from '@/components/frame-glyph'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Readout, Readouts, Section } from '@/components/section'
@@ -120,7 +121,7 @@ function ProjectChooser({ projects, loaded }: { projects: Project[]; loaded: boo
       <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
         <Section title="Open a project" count={projects.length} testId="workshop-chooser">
           {projects.length === 0 ? (
-            <EmptyState>{loaded ? 'No projects yet. Create one to start building.' : 'Loading…'}</EmptyState>
+            <EmptyState>{loaded ? 'No projects yet. Create one to start building.' : <Loading />}</EmptyState>
           ) : (
             <Table>
               <thead>
@@ -171,6 +172,7 @@ function Workshop({ project }: { project: Project }) {
   }, [])
   const view = useWorkshopView()
   const doc = useAssembly((s) => (s.projectId === project.id ? s.doc : null))
+  const loadingBuild = useAssembly((s) => s.loading)
   const geo = useMemo(
     () => (doc ? buildFrame(project.frameType, doc.frame, doc.motors) : null),
     [doc, project.frameType],
@@ -370,6 +372,7 @@ function Workshop({ project }: { project: Project }) {
               if (geo) addLibraryPart(kind, mount ? { kind: 'mount', id: mount } : { kind: 'none' }, geo.plates[0]!.position[2], geo)
             }}
           >
+            {loadingBuild && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center text-body text-fg-muted"><Loading className="rounded-sm bg-chrome/90 px-2 py-1">Loading build…</Loading></div>}
             <Viewport
               bounds={bounds}
               focusBounds={focusBounds}

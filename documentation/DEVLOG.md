@@ -1,5 +1,17 @@
 # Development log
 
+## 2026-12-25 — Scenarios progress, flight instruments, replay damage marks, loading spinners
+
+The [design](plans/ui-interaction-improvements.md) and the [build plan](plans/ui-interaction-build-plan.md) hold the reasons and the details.
+
+- **Scenarios.** "Run all" shows its progress and can stop after the current scenario. Each row shows its state, and a passed run keeps its checks folded. Results stay when you leave the page and are hidden, with a note, once the build, conditions, entries or saved tuning no longer match them.
+- **Flight.** One line of altitude, vertical speed, ground speed, heading and battery, with a warning near the cut-off. A cue says when the keyboard is not controlling the drone. Leaving the page during a flight asks first. This needed the data router (`createHashRouter`).
+- **Start is off while ArduCopter launches.** A flight started then could block the navigation with no prompt on screen.
+- **Replay.** Damage events are marked above the slider, with Previous and Next, also for several events at one instant.
+- **Loading.** One `Loading` component with a turning ring on every loading screen, and a new one in the Workshop and the Electrical Designer while a build is read.
+
+The crash app test edited the database behind the open app and passed only when the workshop had not finished loading. It now reloads the page after the edit.
+
 ## 2026-12-24 — Build assistant and MCP server
 
 - **Shared engine** (`src/assistant/`). Turns the workshop checks, thrust model, flight readiness and prices into a report where each problem has a cause and a fix. Part suggestions are tried on a copy of the build with the full checks.

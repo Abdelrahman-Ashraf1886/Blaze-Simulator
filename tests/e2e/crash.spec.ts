@@ -45,6 +45,8 @@ test('the survey preset hits an obstacle at 5 m/s and reports propeller damage',
       if (!tuning.ok) throw new Error(tuning.error.message)
       return id
     }, project)
+    // The app keeps the build it already read; these edits went straight to the database.
+    await page.reload()
 
     await openFlight(page, project)
     await page.getByRole('tab', { name: 'Setup', exact: true }).click()
@@ -88,6 +90,13 @@ test('the survey preset hits an obstacle at 5 m/s and reports propeller damage',
       const { id: _startId, type: _startType, ...start } = JSON.parse(summary.data.header.startRequest)
       const propellerIds = new Set<string>(start.damage.propellers.map(({ partId }: { partId: string }) => partId))
       const propellerHit = damage.data.damage.some(({ partId, with: surface }) => propellerIds.has(partId) && surface === 'obstacle:crash-wall')
+      const sortedDamage = [...damage.data.damage].sort((a, b) => a.timeS - b.timeS)
+      const header = summary.data.header
+      const firstSampleS = header.firstSampleStep * header.stepLengthS
+      const lastSampleS = (header.firstSampleStep + Math.max(0, summary.data.sampleCount - 1) * header.samplePeriodSteps) * header.stepLengthS
+      const firstEventTimeS = sortedDamage[0]?.timeS ?? null
+      const firstClampedS = firstEventTimeS === null ? null : Math.min(lastSampleS, Math.max(firstSampleS, firstEventTimeS))
+      const runTitle = header.title || header.projectName
 
       // Replay the recorded inputs to inspect the contact payload returned by the live-step IPC.
       const started = await api.engine.flightStart({ ...load, ...start })
@@ -98,21 +107,46 @@ test('the survey preset hits an obstacle at 5 m/s and reports propeller damage',
           const result = await api.engine.flightStep(step)
           if (!result.ok) throw new Error(result.error.message)
           const contact = result.data.contacts.find((entry) => entry.with === 'obstacle:crash-wall' && entry.impulseNs > 0)
-          if (contact) return { contact, propellerHit }
+          if (contact) return { contact, propellerHit, runTitle, firstEventTimeS, firstClampedS }
         }
-        return { contact: null, propellerHit }
+        return { contact: null, propellerHit, runTitle, firstEventTimeS, firstClampedS }
       } finally {
         await api.engine.flightEnd()
       }
     }, recordingId)
 
     expect(evidence.propellerHit).toBe(true)
+    expect(evidence.firstEventTimeS).not.toBeNull()
+    expect(evidence.firstClampedS).not.toBeNull()
     expect(evidence.contact).toMatchObject({
       normalSpeedMps: expect.any(Number), tangentialSpeedMps: expect.any(Number), impulseNs: expect.any(Number),
       energyLostJ: expect.any(Number), pointM: [expect.any(Number), expect.any(Number), expect.any(Number)],
       normalWorld: [expect.any(Number), expect.any(Number), expect.any(Number)],
     })
     expect(evidence.contact?.normalSpeedMps).toBeCloseTo(5, 0)
+
+    await page.getByTestId('nav-/telemetry').click()
+    await expect(page.getByRole('heading', { level: 1, name: /^Telemetry/ })).toBeVisible()
+    await page.getByRole('button', { name: evidence.runTitle, exact: true }).click()
+    const marks = page.getByTestId('replay-damage-mark')
+    await expect(marks.first()).toBeVisible()
+    const firstMarkLabel = await marks.first().getAttribute('aria-label')
+    const firstNote = firstMarkLabel?.split('; ')[0] ?? ''
+    expect(firstNote).toMatch(/chipped a blade|lost a blade|destroyed|stalled|lost sync|restarted|cracked|broke|loosened|detached|crush hazard/)
+
+    const graph1 = page.getByRole('article', { name: 'Graph 1' })
+    const graphTime = graph1.locator('dd').first()
+    await expect(graph1.locator('dd').nth(1)).not.toHaveText('—')
+    await expect(graphTime).toContainText(' s')
+    const initialGraphTime = await graphTime.textContent()
+
+    await page.getByRole('button', { name: 'Next damage' }).click()
+    await expect(page.getByLabel('Replay time')).toHaveText(`${evidence.firstClampedS!.toFixed(3)} s`)
+    await expect(page.getByTestId('replay-damage')).toContainText(`${evidence.firstEventTimeS!.toFixed(3)} s`)
+    await expect(page.getByTestId('replay-damage')).toContainText(firstNote)
+    await expect(graphTime).toHaveText(`${evidence.firstClampedS} s`)
+    expect(await graphTime.textContent()).not.toBe(initialGraphTime)
+
     await page.evaluate((id) => { location.hash = `#/telemetry/report/${id}` }, recordingId)
     await expect(page.getByTestId('report-collisions-damage')).toBeVisible()
     await expect(page.getByTestId('report-damage-events')).toBeVisible()

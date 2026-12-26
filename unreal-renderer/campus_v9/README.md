@@ -140,7 +140,7 @@ Unreal 5.9 does two things to look out for. A system made by script starts on th
 
 ## Flying around (step 15)
 
-`python package_fly.py` (Unreal closed, about 3 minutes) makes the game in `Saved/FlyGame`, 661 MB, not in Git. Start `Saved/FlyGame/Windows/CampusFly.exe`. `-tour` starts the automatic flight at once.
+**Without Unreal:** the packed game is in [`play-campus/`](../../play-campus/README.md), made by `python publish_fly.py`. `python package_fly.py` (Unreal closed, about 3 minutes) makes the game in `Saved/FlyGame`, 661 MB, not in Git. Start `Saved/FlyGame/Windows/CampusFly.exe`. `-tour` starts the automatic flight at once.
 
 | Key | |
 |---|---|

@@ -15,3 +15,7 @@ unreal-renderer/Saved/
 graphify-out/
 
 __pycache__/
+
+# Unpacked by play-campus/Play Campus.bat
+play-campus/game/
+play-campus/*.zip

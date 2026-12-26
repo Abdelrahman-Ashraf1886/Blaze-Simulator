@@ -4,13 +4,14 @@
 
 Boxes and cylinders in metres (east, north, up). Buildings come from campus_v9.json and follow kit/campus_kit.py: closed blocks are solid, unfinished ones are
 slabs and columns to fly between, gate roofs stand on columns, main doors are recessed. Everything else is the kit's own collision at its place in layout.json.
-Left out: kerbs (16 cm high). The engine's ground is flat, so whatever stands on a road or plaza is lowered from up to 12 cm to 0, here and in CampusV9Scene.tsx.
+Kerbs in one line are joined into one box. The engine's ground is flat, so whatever stands on a road or plaza is lowered from up to 12 cm to 0, here and in CampusV9Scene.tsx.
 """
 import json, math
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]; OUT = ROOT / 'src/domain/campus-v9-colliders.json'
 read = lambda p: json.loads((ROOT / p).read_text(encoding='utf8'))
 CAMPUS, LAYOUT, KIT = read('scripts/alamein/world/v9/campus_v9.json'), read('unreal-renderer/campus_v9/layout.json'), read('scripts/alamein/world/v9/kit/kit.json')['parts']
+KERB = [b - a for a, b in zip(LAYOUT['meshes']['kerb']['min'], LAYOUT['meshes']['kerb']['max'])]
 STOREY = 4.2; SKIN = .3; ON_GROUND = .35
 FRONT = 'A1', 'A2', 'A4', 'AI', 'LOG', 'B1', 'S1', 'S2', 'S2-front'; BARE = 'W1', 'W2', 'S3', 'S4', 'D1', 'D4'; GATES = 'G', 'G2', 'GN'
 PLACED = {'campus_wall': 'wall', 'car': 'vehicle', 'minibus': 'vehicle', 'bus_white': 'vehicle', 'bus_academy': 'vehicle', 'bus_striped': 'vehicle', 'street_light': 'post', 'casuarina': 'tree',
@@ -124,6 +125,15 @@ def main():
                 u, v, w = q['center'][0] * sx, q['center'][1] * sy, q['center'][2] * sz; at = (x + u * math.cos(t) - v * math.sin(t), y + u * math.sin(t) + v * math.cos(t), z + w)
                 if q['type'] == 'box': put(name, kind, at, t, (q['size'][0] * sx, q['size'][1] * sy, q['size'][2] * sz))
                 else: put(name, kind, at, radius=q['radius'] * max(sx, sy), height=q['height'] * sz)
+    run = []            # neighbours on one straight line: [x, y, yaw, length]
+    for x, y, _, yaw, sx, *_ in LAYOUT['placements']['kerb']:
+        t, n = math.radians(yaw), KERB[0] * sx; u = (math.cos(t), math.sin(t))
+        if run:
+            a = run[-1]; d = (x - a[0], y - a[1]); far = d[0] * u[0] + d[1] * u[1]
+            if abs(yaw - a[2]) < .01 and abs(d[1] * u[0] - d[0] * u[1]) < .02 and abs(abs(far) - (a[3] + n) / 2) < .15:
+                s = math.copysign(1, far); lo, hi = -s * a[3] / 2, far + s * n / 2; run[-1] = [a[0] + u[0] * (lo + hi) / 2, a[1] + u[1] * (lo + hi) / 2, yaw, abs(hi - lo)]; continue
+        run.append([x, y, yaw, n])
+    for x, y, yaw, n in run: put('kerb', 'kerb', (x, y, KERB[2] / 2), math.radians(yaw), (n, *KERB[1:]))
     return rows
 
 

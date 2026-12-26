@@ -5,7 +5,7 @@ import { TWIN_WORLDS, TWIN_WORLD_IDS } from '../../src/domain/twin-worlds'
 
 describe('digital twin worlds', () => {
   it.each(TWIN_WORLD_IDS)('%s has complete collision geometry and a clear spawn', (id) => {
-    const { environment, props, terrain } = TWIN_WORLDS[id]
+    const { environment, props, terrain, spawnXYM = [0, 0] } = TWIN_WORLDS[id]
     if (id === 'forest') expect(environment.obstacles.length).toBeLessThanOrEqual(MAX_OBSTACLES)
     expect(new Set(environment.obstacles.map((obstacle) => obstacle.id)).size).toBe(props.length)
     const result = simEnvironment(environment, { grids: terrain ? { [terrain.id]: terrain.grid } : undefined })
@@ -16,7 +16,9 @@ describe('digital twin worlds', () => {
     for (const prop of props) {
       const [x, y, z] = prop.center
       const [width, depth, height] = prop.size
-      expect(Math.abs(x) - width / 2 > 2 || Math.abs(y) - depth / 2 > 2 || z - height / 2 > 2).toBe(true)
+      // Seen from the launch point, along the sides of the shape.
+      const [dx, dy, c, s] = [spawnXYM[0] - x, spawnXYM[1] - y, Math.cos(prop.obstacle.yaw ?? 0), Math.sin(prop.obstacle.yaw ?? 0)]
+      expect(Math.abs(dx * c + dy * s) - width / 2 > 2 || Math.abs(dy * c - dx * s) - depth / 2 > 2 || z - height / 2 > 2, prop.obstacle.id).toBe(true)
     }
   })
 })

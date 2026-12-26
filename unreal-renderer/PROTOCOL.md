@@ -83,9 +83,9 @@ drives motion. Reset restores time zero. The collider digest remains the static 
 revision and does not attest to dynamic paths.
 
 The V9 campus (`worldId: "alamein-v9"`) works the same way with the `alamein-v9` capability, the level
-`/Game/Blaze/Worlds/AlameinV9` and one `BlazeCampusV9_<collidersDigest>` tag. There is no coach tag. Every mover in
+`/Game/Blaze/Worlds/AlameinV9`, or `AlameinV9Night` when the model has `visualization.campusNight`, and one `BlazeCampusV9_<collidersDigest>` tag. There is no coach tag. Every mover in
 `flightStart.environment.movers` needs an actor tagged `BlazeMover_<id>` in the level. The viewer moves those,
-hides the rest and refuses the flight if one is missing.
+hides the rest and refuses the flight if one is missing. `visualization.campusEffects` switches the pictures-only effects.
 
 ## Collider digest
 

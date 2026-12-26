@@ -21,6 +21,8 @@ import { PixhawkFirmware } from './PixhawkFirmware'
 const panelTabs = { setup: 'Setup', autopilot: 'Autopilot', recording: 'Recording', debug: 'Debug' } as const
 export type FlightPanelTab = keyof typeof panelTabs
 export type CampusView = 'follow' | 'onboard' | 'preview'
+/** How Unreal draws the V9 campus. The physics is the same. */
+export type CampusLook = { night: boolean; effects: boolean }
 export const isFlightPanelTab = (value: unknown): value is FlightPanelTab => typeof value === 'string' && Object.hasOwn(panelTabs, value)
 
 const autopilotSensorLabels = {
@@ -49,6 +51,7 @@ type SidePanelProps = {
     gustSeed?: number; setGustSeed: (value?: number) => void
     traffic: TrafficLevel; setTraffic: (value: TrafficLevel) => void
     campusView?: CampusView; setCampusView: (value: CampusView) => void
+    campusLook: CampusLook; setCampusLook: (value: CampusLook) => void
   }
   detailed: { value: DetailedPhysics; hasBoard: boolean; locked: boolean; onChange: (value: DetailedPhysics) => void }
   thrustFactor?: string
@@ -97,7 +100,20 @@ export function FlightSidePanel({ hidden, tab, onTabChange, setup, world, detail
                   <option value="onboard">Unreal · Onboard</option>
                 </Select>
               </div>}
-              {world.campusView !== undefined && world.campusView !== 'preview' && <p>Unreal needs a viewer built with the V9 flight level. Without it, use the campus model.</p>}
+              {world.campusView !== undefined && world.campusView !== 'preview' && <>
+                <div className="flex items-center gap-2">
+                  <label htmlFor="campus-time">Time of day</label>
+                  <Select id="campus-time" value={world.campusLook.night ? 'night' : 'day'}
+                    onChange={(event) => world.setCampusLook({ ...world.campusLook, night: event.target.value === 'night' })}>
+                    <option value="day">Day</option>
+                    <option value="night">Night</option>
+                  </Select>
+                </div>
+                <Checkbox checked={world.campusLook.effects} onChange={(event) => world.setCampusLook({ ...world.campusLook, effects: event.currentTarget.checked })}>
+                  Dust, birds and leaves
+                </Checkbox>
+                <p>Unreal needs a viewer built with the V9 flight levels. Without it, use the campus model.</p>
+              </>}
               <div className="flex items-center gap-2">
                 <label htmlFor="campus-traffic">Moving buses and students</label>
                 <Select id="campus-traffic" value={world.traffic} onChange={(event) => world.setTraffic(event.target.value as TrafficLevel)}>

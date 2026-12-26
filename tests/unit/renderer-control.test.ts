@@ -488,7 +488,7 @@ it('returns to checking when an accepted viewer is lost, but keeps a refusal', a
 
 it('starts a viewer opened during a pause from the last state, and not from an ended flight', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'blaze-paused-'))
-  cleanups.push(() => rm(directory, { recursive: true, force: true }))
+  cleanups.push(() => rm(directory, { recursive: true, force: true, maxRetries: 5 })) // Windows frees the files a moment late
   const model = JSON.stringify({ twinProjectId: 'p1', twinWorldId: 'alamein', flightStart: { environment: { obstacles: [] } } })
   const diagnostic = { state: { steps: 7 } } as unknown as FlightStepResult['diagnostic']
   for (const ended of [false, true]) {

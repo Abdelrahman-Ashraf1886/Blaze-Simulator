@@ -33,7 +33,7 @@ import { FlightProject, type FlightBuild } from './FlightProject'
 import { FlightToolbar, FlightRunStrip } from './FlightToolbar'
 import { FlightAlerts, UnrealUnverifiedNote } from './FlightAlerts'
 import { useFlightFullScreen } from './use-flight-full-screen'
-import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type CampusView, type FlightPanelTab } from './FlightSidePanel'
+import { FlightSidePanel, isFlightPanelTab, type AutopilotSensors, type CampusLook, type CampusView, type FlightPanelTab } from './FlightSidePanel'
 import { UnrealAssembly } from './UnrealAssembly'
 import { FlightView } from './FlightView'
 import { FlightInstruments } from './FlightInstruments'
@@ -118,6 +118,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const [detailed, setDetailed] = useState(readDetailedPhysics)
   const [traffic, setTraffic] = useState<TrafficLevel>('off')
   const [campusView, setCampusView] = useState<CampusView>(firstCampusView(worldId))
+  const [campusLook, setCampusLook] = useState<CampusLook>({ night: false, effects: true })
   const movers = flightMovers(worldId, traffic)
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
@@ -441,7 +442,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     'Instability': instabilityIndicator(history),
   }
   const externalActions = () => flightExternalActions({
-    projectId: project.id, doc, geo, components, assets, payload, gate, worldId, movers, campusView, aircraftMesh, autopilotSensors, exporting: exportPending, startingSitl,
+    projectId: project.id, doc, geo, components, assets, payload, gate, worldId, movers, campusView, campusLook, aircraftMesh, autopilotSensors, exporting: exportPending, startingSitl,
     ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
     setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError,
   })
@@ -465,7 +466,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
         setUnrealPreview(undefined)
       }).catch(console.error)
     }
-  }, [project.id, showUnreal, worldId, aircraftMesh, movers, campusView])
+  }, [project.id, showUnreal, worldId, aircraftMesh, movers, campusView, campusLook])
 
   if (managedSitl || externalSession) {
     return <div className="flex h-full min-h-0 flex-col">
@@ -571,6 +572,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
           world={{ id: worldId, locked: benchActive || running || startingSitl, localAir, setLocalAir, gustSeed, setGustSeed, campusShelter, setCampusShelter,
             campusView: localUnrealAvailable ? campusView : undefined,
             setCampusView: (value) => { setLocalUnrealError(undefined); setCampusView(value) },
+            campusLook, setCampusLook: (value) => { setLocalUnrealError(undefined); setCampusLook(value) },
             traffic, setTraffic: (value) => { setTraffic(value); setFrame(idle) },
             onChange: (value) => {
               const next = isTwinWorldId(value) ? value : undefined

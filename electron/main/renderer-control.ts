@@ -145,8 +145,10 @@ export interface RendererControlOptions {
 const CAMPUS_LEVELS = {
   alamein: { level: '/Game/Blaze/Worlds/Alamein', capability: 'alamein-v8' },
   'alamein-v9': { level: '/Game/Blaze/Worlds/AlameinV9', capability: 'alamein-v9' },
+  'alamein-v9-night': { level: '/Game/Blaze/Worlds/AlameinV9Night', capability: 'alamein-v9' },
 }
-export function requiredLevel(worldId: string, model: { visualization?: { authoredWorld?: boolean } }) {
+export function requiredLevel(worldId: string, model: { visualization?: { authoredWorld?: boolean; campusNight?: boolean } }) {
+  if (worldId === 'alamein-v9' && model.visualization?.campusNight === true) worldId = 'alamein-v9-night'
   return model.visualization?.authoredWorld === true && worldId in CAMPUS_LEVELS
     ? CAMPUS_LEVELS[worldId as keyof typeof CAMPUS_LEVELS].level : undefined
 }

@@ -3,12 +3,15 @@
 #include "Animation/AnimationAsset.h"
 #include "CollisionQueryParams.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/HitResult.h"
 #include "Engine/Level.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "Materials/MaterialInterface.h"
+#include "Particles/ParticleSystemComponent.h"
 
 namespace
 {
@@ -163,4 +166,56 @@ void FBlazeCampusTraffic::Move(double TimeS)
             Wheel.Actor->SetActorRelativeRotation(FRotator(Wheel.bLeft ? -Roll : Roll, Steer + (Wheel.bLeft ? 0.0 : 180.0), 0.0));
         }
     }
+}
+
+// Niagara systems are reached through their base class, so the viewer needs no Niagara code of its own.
+void FBlazeCampusTraffic::ShowEffects(ULevel& Level, bool bOn, bool bNight)
+{
+    Dust = nullptr;
+    DustCloud = nullptr;
+    for (AActor* Actor : Level.Actors)
+    {
+        if (!IsValid(Actor)) continue;
+        if (Actor->ActorHasTag(TEXT("BlazeCampusV9Birds")))
+        {
+            if (auto* Flock = Actor->FindComponentByClass<UStaticMeshComponent>()) Flock->SetVisibility(bOn);
+            continue;
+        }
+        const bool bDrone = Actor->ActorHasTag(TEXT("BlazeDroneDust"));
+        if (!bDrone && !Actor->ActorHasTag(TEXT("BlazeCampusV9Effects"))) continue;
+        auto* Cloud = Actor->FindComponentByClass<UFXSystemComponent>();
+        if (!Cloud) continue;
+        Cloud->SetFloatParameter(TEXT("User.Night"), bNight ? 1.0f : 0.0f);
+        if (bDrone) Cloud->SetFloatParameter(TEXT("User.Thrust"), 0.0f);
+        Cloud->SetVisibility(bOn);
+        if (bOn) Cloud->Activate(true);
+        else Cloud->Deactivate();
+        if (bDrone && bOn)
+        {
+            Dust = Actor;
+            DustCloud = Cloud;
+        }
+    }
+}
+
+void FBlazeCampusTraffic::BlowDust(const FVector& DroneCm, double Throttle)
+{
+    AActor* Actor = Dust.Get();
+    UFXSystemComponent* Cloud = DustCloud.Get();
+    if (!Actor || !Cloud || !Actor->GetWorld()) return;
+    Actor->SetActorLocation(DroneCm);
+    FHitResult Hit;
+    const FCollisionQueryParams Params(FName(TEXT("BlazeDroneDust")), true);
+    double Thrust = 0.0;
+    if (Throttle > 0.02 && Actor->GetWorld()->LineTraceSingleByChannel(Hit, DroneCm + FVector(0, 0, 20), DroneCm - FVector(0, 0, 500), ECC_Visibility, Params))
+    {
+        const UMaterialInterface* Floor = Hit.GetComponent() ? Hit.GetComponent()->GetMaterial(0) : nullptr;
+        const FString Name = Floor ? Floor->GetName() : FString();
+        if (Name.Contains(TEXT("sand")) || Name.Contains(TEXT("dirt"))) Thrust = 1.0;
+        else if (Name.Contains(TEXT("asphalt")) || Name.Contains(TEXT("paving"))) Thrust = 0.2;
+        // About 40 % throttle holds a hover.
+        Thrust *= FMath::Min(1.0, Throttle / 0.4);
+        Cloud->SetFloatParameter(TEXT("User.Ground"), static_cast<float>(Hit.ImpactPoint.Z));
+    }
+    Cloud->SetFloatParameter(TEXT("User.Thrust"), static_cast<float>(Thrust));
 }

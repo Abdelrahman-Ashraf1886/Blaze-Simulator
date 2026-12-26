@@ -202,7 +202,10 @@ void ABlazeRenderGameMode::BeginPlay()
     if (bAuthoredWorld && WorldId == TEXT("forest")) AuthoredMap = TEXT("/Game/Blaze/Worlds/PineForest");
     if (bAuthoredWorld && IsCampus(WorldId))
     {
-        AuthoredMap = WorldId == TEXT("alamein") ? TEXT("/Game/Blaze/Worlds/Alamein") : TEXT("/Game/Blaze/Worlds/AlameinV9");
+        bool bNight = false;
+        if (Visual) Visual->TryGetBoolField(TEXT("campusNight"), bNight);
+        AuthoredMap = WorldId == TEXT("alamein") ? TEXT("/Game/Blaze/Worlds/Alamein")
+            : bNight ? TEXT("/Game/Blaze/Worlds/AlameinV9Night") : TEXT("/Game/Blaze/Worlds/AlameinV9");
         if (!FPackageName::DoesPackageExist(FString(AuthoredMap)))
         {
             UE_LOG(LogBlazeRenderer, Error, TEXT("%s is absent. Run build_alamein.py or campus_v9/build_flight.py and cook the viewer."), AuthoredMap);
@@ -359,6 +362,13 @@ bool ABlazeRenderGameMode::LoadCampus(ULevel* LoadedCampus, const FJsonObject& M
     if (bV9)
     {
         if (!CampusTraffic.Load(*LoadedCampus, *Environment)) return false;
+        bool bEffects = false, bNight = false;
+        if (const FJsonObject* Visual = ObjectField(Model, TEXT("visualization")))
+        {
+            Visual->TryGetBoolField(TEXT("campusEffects"), bEffects);
+            Visual->TryGetBoolField(TEXT("campusNight"), bNight);
+        }
+        CampusTraffic.ShowEffects(*LoadedCampus, bEffects, bNight);
         MoveCampus(0.0);
         return true;
     }
@@ -1205,6 +1215,19 @@ void ABlazeRenderGameMode::ReceivePose()
         const TSharedPtr<FJsonObject>* Lidar = nullptr;
         LastLidar = Packet->TryGetObjectField(TEXT("lidar"), Lidar) && Lidar ? *Lidar : nullptr;
         Aircraft->SetActorLocationAndRotation(ToUnrealPosition(Position), Rotation);
+        double Throttle = 0.0;
+        const TArray<TSharedPtr<FJsonValue>>* Motors = nullptr;
+        if (Diagnostic->TryGetArrayField(TEXT("motors"), Motors) && Motors && !Motors->IsEmpty())
+        {
+            for (const TSharedPtr<FJsonValue>& Motor : *Motors)
+            {
+                const TSharedPtr<FJsonObject>* Fields = nullptr;
+                double Value = 0.0;
+                if (Motor.IsValid() && Motor->TryGetObject(Fields) && Fields && (*Fields)->TryGetNumberField(TEXT("throttle"), Value))
+                    Throttle += FMath::Clamp(Value, 0.0, 1.0) / Motors->Num();
+            }
+        }
+        CampusTraffic.BlowDust(Aircraft->GetActorLocation(), Throttle);
         bUpdated = true;
     }
     if (bUpdated) MoveCampus(NextTime);

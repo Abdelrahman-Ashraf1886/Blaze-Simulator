@@ -128,7 +128,7 @@ alamein.spawnXYM = [437.76407, 99.96612]
 // The campus as it stands today, made by scripts/alamein/world/v9/colliders.py from the files that place its meshes.
 const V9_LOOK: Record<string, [Kind, string]> = {
   building: ['wall', '#d3c8b6'], frame: ['wall', '#a19c93'], wall: ['wall', '#d3c8b6'], roof: ['wall', '#8c9196'], furniture: ['wall', '#7a6a58'],
-  vehicle: ['vehicle', '#a9aeb4'], post: ['post', '#7a8083'], tree: ['canopy', '#5f7548'],
+  vehicle: ['vehicle', '#a9aeb4'], post: ['post', '#7a8083'], tree: ['canopy', '#5f7548'], kerb: ['wall', '#a9a69c'],
 }
 const alameinV9 = world('AAST New Alamein V9', 'The whole campus as it stands today, with its V9 buildings, gardens and parked cars. Positions and heights are estimates.',
   '#c9b592', '#aabecb', (campusV9Colliders as { id: string; kind: string; type: string; center: number[]; size?: number[]; yaw?: number; radius?: number; height?: number }[]).map((row) => {

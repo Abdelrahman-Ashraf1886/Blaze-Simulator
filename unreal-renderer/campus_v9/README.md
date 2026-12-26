@@ -6,12 +6,12 @@ Everything Unreal needs for stage 5: 127 meshes, the bus side pictures, `layout.
 
 PX4, ArduPilot and local flights run in V9 with its own collision and traffic: choose **AAST New Alamein V9** under Setup > World. The app shows it with its own 3D campus model. To see the same flight in Unreal:
 
-1. Finish `CampusV9_All`, with `build_people.py 30 move` and `build_life.py`.
-2. In the editor: `py "<repo>/unreal-renderer/campus_v9/build_flight.py"`. It makes the level `/Game/Blaze/Worlds/AlameinV9`, tags it with the collision it belongs to, tags the 4 buses and 44 students, and adds the level to the cook list. It must end with `V9 flight level: PASS`.
+1. Finish `CampusV9_All`, with `build_people.py 30 move`, `build_life.py` and `build_effects.py off`, then `build_night.py`.
+2. In the editor: `py "<repo>/unreal-renderer/campus_v9/build_flight.py"`. It makes the levels `/Game/Blaze/Worlds/AlameinV9` and `AlameinV9Night`, tags them with the collision they belong to, tags the 4 buses and 44 students, places the drone's dust, and adds both levels to the cook list. It must end with `V9 flight levels: PASS`.
 3. Install the Windows C++ tools (Visual Studio Build Tools with **Desktop development with C++**), then build and cook the viewer as in [the renderer README](../README.md).
-4. In Blaze choose **Local view > Unreal · Follow**, or start SITL with that view chosen.
+4. In Blaze choose **Local view > Unreal · Follow**, then day or night, and dust, birds and leaves on or off. Or start SITL with that view chosen.
 
-The viewer moves the buses and students from the flight's own paths and clock, so what you see is what the drone can hit. It closes with exit code 42 if the level is missing, carries another collision source, or has no body for a mover.
+The viewer moves the buses and students from the flight's own paths and clock, so what you see is what the drone can hit. Dust under the drone follows its real throttle, height and the floor below. Air conditioners, pipes and other fittings are drawn but not solid. It closes with exit code 42 if the level is missing, carries another collision source, or has no body for a mover.
 
 **Tested without Unreal:** the C++ traffic code against stand-in headers, the shared path code, the tags' digest against the app, and PX4 and ArduCopter flights in the V9 physics. **Not run yet:** `build_flight.py` itself, the C++ build with 5.9, and frame rate with the live preview.
 

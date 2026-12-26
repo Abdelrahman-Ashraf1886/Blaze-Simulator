@@ -5,6 +5,7 @@
 
 class AActor;
 class FJsonObject;
+class UFXSystemComponent;
 class ULevel;
 class USkeletalMeshComponent;
 
@@ -16,6 +17,11 @@ public:
     // Takes the bodies this flight moves and hides the others. False when the flight has a mover without a body.
     bool Load(ULevel& Level, const FJsonObject& Environment);
     void Move(double TimeS);
+
+    // Dust, sand, leaves, birds and, at night, insects. Pictures only: LiDAR and range come from the simulator.
+    void ShowEffects(ULevel& Level, bool bOn, bool bNight);
+    // The dust ring under the drone, by its height and mean throttle.
+    void BlowDust(const FVector& DroneCm, double Throttle);
 
 private:
     struct FWheel
@@ -39,4 +45,6 @@ private:
         TArray<FWheel> Wheels;
     };
     TArray<FBody> Bodies;
+    TWeakObjectPtr<AActor> Dust;
+    TWeakObjectPtr<UFXSystemComponent> DustCloud;
 };

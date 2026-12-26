@@ -8,7 +8,7 @@ import type { FrameGeometry } from '@/three/frame-geometry'
 import type { AssetBounds } from '../workshop/assembly-ops'
 import type { ComponentIndex } from '../workshop/links'
 import { damageForFlight } from './EngineFlightSource'
-import type { AutopilotSensors, CampusView } from './FlightSidePanel'
+import type { AutopilotSensors, CampusLook, CampusView } from './FlightSidePanel'
 import { cameraMount } from './camera-view'
 import type { flightGate, PayloadResult } from './readiness'
 
@@ -23,6 +23,7 @@ type ExternalActionState = {
   worldId?: TwinWorldId
   movers?: SimMover[]
   campusView?: CampusView
+  campusLook?: CampusLook
   aircraftMesh?: string
   autopilotSensors: AutopilotSensors
   exporting: boolean
@@ -39,7 +40,7 @@ type ExternalActionState = {
   setLocalUnrealError: (error: string | undefined) => void
 }
 
-export function flightExternalActions({ projectId, doc, geo, components, assets, payload, gate, worldId, movers, campusView, aircraftMesh, autopilotSensors, exporting, startingSitl,
+export function flightExternalActions({ projectId, doc, geo, components, assets, payload, gate, worldId, movers, campusView, campusLook, aircraftMesh, autopilotSensors, exporting, startingSitl,
   ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
   setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError }: ExternalActionState) {
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
@@ -65,6 +66,7 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
           ...(worldId === 'warehouse' && { authoredWarehouse: true }),
           ...((worldId === 'city-street' || worldId === 'forest' || isCampus(worldId)) && { authoredWorld: true }),
           ...(worldId === 'city-street' && { authoredCity: 'carla-town10' }),
+          ...(worldId === 'alamein-v9' && campusLook && { campusNight: campusLook.night, campusEffects: campusLook.effects }),
           groundColor: world.groundColor,
           obstacleColors: Object.fromEntries(world.props.map(({ obstacle, color }) => [obstacle.id, color])),
           markings: world.markings,

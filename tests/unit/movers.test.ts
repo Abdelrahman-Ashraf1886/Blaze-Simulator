@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline'
 import { describe, expect, it } from 'vitest'
 import { EnvironmentSchema } from '../../electron/main/engine/protocol'
 import { simEnvironment } from '../../src/domain/environment'
-import { ALAMEIN_MOVERS, TRAFFIC, flightMovers, moverHeading, moverPose, unrealShowsTraffic, withMovers, type SimMover } from '../../src/domain/movers'
+import { ALAMEIN_MOVERS, flightMovers, moverHeading, moverPose, unrealShowsTraffic, withMovers, type SimMover } from '../../src/domain/movers'
 import { TWIN_WORLDS } from '../../src/domain/twin-worlds'
 
 const mover = (loop: boolean): SimMover => ({
@@ -80,9 +80,10 @@ describe('Alamein movers', () => {
     }
   })
 
-  const levels = (['quiet', 'crossing', 'busy'] as const).map((level) => [level, TRAFFIC[level].movers] as const)
+  const levels = (['alamein', 'alamein-v9'] as const).flatMap((worldId) =>
+    (['quiet', 'crossing', 'busy'] as const).map((level) => [level, worldId, flightMovers(worldId, level)!] as const))
 
-  it.each(levels)('%s traffic is valid, closed and within real speeds', (level, movers) => {
+  it.each(levels)('%s traffic in %s is valid, closed and within real speeds', (level, _, movers) => {
     expect(EnvironmentSchema.safeParse(withMovers(input, movers).environment).success).toBe(true)
     expect(movers.length).toBeLessThanOrEqual(64)
     expect(unrealShowsTraffic('alamein', level)).toBe(false)
@@ -95,8 +96,8 @@ describe('Alamein movers', () => {
     }
   })
 
-  it.each(levels)('%s traffic never meets a wall, the launch point or itself', (_, movers) => {
-    const [sx, sy] = TWIN_WORLDS.alamein.spawnXYM!
+  it.each(levels)('%s traffic in %s never meets a wall, the launch point or itself', (_, worldId, movers) => {
+    const [sx, sy] = TWIN_WORLDS[worldId].spawnXYM!
     // Each mover as circles of its own width: one for a person, nine along a bus.
     const circles = (m: SimMover, ms: number) => {
       const { positionM: [x, y], yawRad } = moverPose(m, ms)
@@ -104,7 +105,7 @@ describe('Alamein movers', () => {
       const [a, b] = m.halfExtents
       return Array.from({ length: 9 }, (_, i) => { const u = (i - 4) / 4 * (a - b); return [x + u * Math.cos(yawRad), y + u * Math.sin(yawRad), b] as const })
     }
-    const solids = TWIN_WORLDS.alamein.props.filter(({ center, size }) => center[2] - size[2] / 2 < 1.8 && center[2] + size[2] / 2 > 0.25)
+    const solids = TWIN_WORLDS[worldId].props.filter(({ center, size }) => center[2] - size[2] / 2 < 1.8 && center[2] + size[2] / 2 > 0.25)
     for (let ms = 0; ms < 280000; ms += 1000) {
       const now = movers.map((m) => circles(m, ms))
       now.forEach((own, i) => {
@@ -157,7 +158,7 @@ describe('Alamein movers', () => {
         },
       })).toMatchObject({ result: { valid: true } })
       let id = 2
-      for (const movers of [ALAMEIN_MOVERS, ...levels.map(([, m]) => m)]) expect((await request({
+      for (const movers of [ALAMEIN_MOVERS, ...levels.map(([, , m]) => m)]) expect((await request({
         id: id++, type: 'sim.run', airDensityKgM3: 1.2, durationS: 0.05,
         startPositionM: [...TWIN_WORLDS.alamein.spawnXYM!, 0.02], environment: withMovers(input, movers).environment,
       })).error).toBeUndefined()

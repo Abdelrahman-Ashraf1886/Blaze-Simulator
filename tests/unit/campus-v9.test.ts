@@ -45,7 +45,8 @@ describe('V9 campus world', () => {
     for (const { size } of world.props) expect(Math.min(...size)).toBeGreaterThan(0.005)
   })
 
-  it('keeps every placed car, wall and lamp where its mesh is', () => {
+  it('keeps every placed car, wall, lamp and kerb where its mesh is', () => {
+    for (const [x, y] of layout.placements.kerb!) expect(solid(x!, y!, 0.1), `kerb at ${x}, ${y}`).toBe(true)
     for (const part of ['car', 'minibus', 'campus_wall', 'street_light']) {
       for (const [x, y] of layout.placements[part]!) expect(solid(x!, y!, 1), `${part} at ${x}, ${y}`).toBe(true)
     }
@@ -64,6 +65,7 @@ describe('V9 campus world', () => {
     expect(trafficLevels('alamein')).toContain('basic')
     expect(flightMovers('alamein-v9', 'basic')).toBeUndefined()
     expect(flightMovers('alamein-v9', 'busy')).toHaveLength(48)
+    expect(flightMovers('alamein-v9', 'busy')).not.toEqual(flightMovers('alamein', 'busy'))
     expect([unrealHasWorld('alamein-v9'), unrealHasWorld('alamein'), unrealHasWorld(undefined)]).toEqual([false, true, true])
   })
 })

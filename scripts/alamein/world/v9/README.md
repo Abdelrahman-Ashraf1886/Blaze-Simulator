@@ -10,7 +10,7 @@ V8 and its pinned collision data stay as they are. V9 is a flight world of its o
 | --- | --- |
 | `campus_v9.py` | Traced shapes, uses and heights. Writes `campus_v9.json` |
 | `campus_v9.json` | Metres east and north of the V8 origin (30.828385 N, 28.880146 E) |
-| `colliders.py` | Writes `src/domain/campus-v9-colliders.json`: the 5,928 solid boxes and cylinders of the flight world. Run it again after changing the campus, the kit or `layout.json` |
+| `colliders.py` | Writes `src/domain/campus-v9-colliders.json`: the 6,018 solid boxes and cylinders of the flight world. Run it again after changing the campus, the kit or `layout.json` |
 | `massing.py` | Blender grey model, four renders, `.blend` and `.glb` |
 | `test_campus_v9.py` | Valid shapes, inside the wall, plausible area and scale |
 
@@ -44,8 +44,8 @@ blender -b --factory-startup --python-exit-code 1 -P massing.py -- OUT_DIR
 
 - The app draws the same meshes as Unreal (`unreal-renderer/campus_v9/meshes` and `layout.json`), without Unreal's materials, grass, people and effects.
 - Unfinished blocks are slabs and columns to fly between; gate roofs stand on columns; main doors are recessed. Tree crowns are solid cylinders although leaves are not.
-- The ground is flat: roads and plazas are painted on it, and kerbs (16 cm) can be seen but not felt. Some students walk through shrubs and tree crowns.
-- Traffic can be off, quiet, crossing or busy. The short preset with one coach, campus airflow and the firmware bench exist for V8 only.
+- The ground is flat: roads and plazas are painted on it. Kerbs are solid, 16 cm high; people step over them and buses clear them.
+- Traffic can be off, quiet, crossing or busy. `scripts/alamein/scenarios/traffic.py --world v9` makes it for the V9 roads, clear of every tree, lamp and wall. Run it after `colliders.py`. The Unreal campus still plays the V8 paths. The short preset with one coach, campus airflow and the firmware bench exist for V8 only.
 - Checked with unit tests, rendered pictures and the real engine: the test quad lands on the mosque, E3 and a slab of W2, and takes off from the launch point. 100 ms of flight takes the engine about 3 ms on a laptop. A flight by hand in the app has not been tried.
 
 The shadow of D4 was not readable, so its V8 height stays. Heights marked "guess" in the JSON have no measurement at all.

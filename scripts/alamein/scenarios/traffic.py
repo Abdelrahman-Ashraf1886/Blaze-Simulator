@@ -1,9 +1,10 @@
-"""Seeded campus traffic for dynamic obstacle avoidance: academy buses and students on the V8 flight map.
+"""Seeded campus traffic for dynamic obstacle avoidance: academy buses and students on the V8 or the V9 flight map.
 
 All movers share one repeating cycle, so checking a single cycle covers a flight of any length.
 Each candidate is kept only if it stays clear of the walls and of every mover already placed, all cycle long.
 
     python3 -B scripts/alamein/scenarios/traffic.py            # rewrites src/domain/campus-traffic.json
+    python3 -B scripts/alamein/scenarios/traffic.py --world v9 # rewrites src/domain/campus-traffic-v9.json, after colliders.py
     python3 -B scripts/alamein/scenarios/traffic.py --plot traffic.png
 """
 import argparse, hashlib, json, math
@@ -28,9 +29,10 @@ def plan(x, y):
     return u * math.cos(ROT) - v * math.sin(ROT), -u * math.sin(ROT) - v * math.cos(ROT)
 # The loop road around the teaching buildings, in V8 plan units.
 LOOP = [(436, 377), (448, 359), (461, 351), (647, 351), (663, 364), (668, 382), (668, 500), (658, 518), (456, 518), (436, 506)]
+ROUTE = [plan(*p) for p in LOOP]
 LANE = 1.7          # metres right of the centre line: Egypt drives on the right
 CRUISE, CORNER = 6.0, 2.5
-STOPS = {'medicine': (436, 440), 'engineering': (668, 395)}
+STOPS = {'medicine': plan(436, 440), 'engineering': plan(668, 395)}
 
 # Where students walk, east and north in metres.
 ZONES = {
@@ -47,17 +49,32 @@ LEVELS = {
 }
 
 
+def use_v9():
+    """V9 moved the west road and planted palms along the roads, so its buses and crossings differ. Metres, east and north."""
+    global COLLIDERS, OUT, ROUTE, CROSSINGS
+    COLLIDERS, OUT = ROOT / 'src/domain/campus-v9-colliders.json', ROOT / 'src/domain/campus-traffic-v9.json'
+    west = [(98, 99.2), (195.5, 266.2)]             # middle of inner-west, from inner-cross to inner-north
+    ROUTE = [west[0], west[1], (228, 268), *ROUTE[3:9]]
+    CROSSINGS = [((204, 52.7), (193, 32.7)), ((239.8, 33.2), (228.8, 13.2)), *CROSSINGS[2:]]
+
+
 class Walls:
     """Distance to the nearest obstacle a person or a bus could touch."""
     def __init__(self):
         self.boxes, self.rounds = [], []
         for o in json.loads(COLLIDERS.read_text()):
             x, y, z = o['center']
+            if o.get('kind') == 'kerb': continue        # people step over it and buses clear it
             h = (o['size'][2] if o['type'] == 'box' else o['height']) / 2
             if z - h > 3.3 or z + h < .15: continue
             if o['type'] == 'box': self.boxes.append((x, y, o['size'][0] / 2, o['size'][1] / 2, o['yaw']))
             else: self.rounds.append((x, y, o['radius']))
         self.boxes, self.rounds = np.array(self.boxes), np.array(self.rounds)
+        self.planted = 'v9' in COLLIDERS.name
+        if self.planted:                # only what is near the traffic, to keep the search quick
+            near = np.array([*rounded(ROUTE, 15., 4.), *[p for z in ZONES.values() for a, b in zip(z, z[1:] + z[:1]) for p in np.linspace(a, b, 12)], *[p for z in ZONES.values() for p in [np.mean(z, 0)]]])
+            keep = lambda a, r: a[np.linalg.norm(a[:, None, :2] - near[None], axis=2).min(1) - r < 60]
+            self.boxes, self.rounds = keep(self.boxes, np.hypot(self.boxes[:, 2], self.boxes[:, 3])), keep(self.rounds, self.rounds[:, 2])
         # The newer map moves some buildings and adds a pool. Staying out of those too lets the same traffic run on both maps.
         v9 = json.loads(V9.read_text())
         self.areas = [np.array(a['outline'], float) for a in v9['buildings'] if a['base_m'] < 3] + [np.array(g['outline'], float) for g in v9['ground'] if g['kind'] == 'water']
@@ -111,7 +128,7 @@ def rounded(corners, radius, step=1.):
 
 
 def bus_path(direction, phase):
-    line = rounded([plan(*p) for p in LOOP], 15.)
+    line = rounded(ROUTE, 15.)
     if direction < 0: line = line[::-1]
     ahead, back = np.roll(line, -1, 0), np.roll(line, 1, 0)
     t = ahead - back; t /= np.linalg.norm(t, axis=1)[:, None]
@@ -126,7 +143,7 @@ def bus_path(direction, phase):
         if np.allclose(new, speed): break
         speed = new
     go = seg / speed
-    stops = {int(np.linalg.norm(lane - np.array(plan(*p)), axis=1).argmin()): name for name, p in STOPS.items()}
+    stops = {int(np.linalg.norm(lane - np.array(p), axis=1).argmin()): name for name, p in STOPS.items()}
     wait = (CYCLE_S - go.sum()) / len(stops)
     assert wait > 5, wait
     clock, rows = 0., []
@@ -219,6 +236,15 @@ class Crowd:
             if inside(p, poly) and self.walls.gap([p])[0] > .8: return p
 
     def wander(self, zone, hops):
+        if self.walls.planted:          # trees everywhere: pick each next spot so that the way there is clear, and at the end the way back
+            free = lambda a, b: self.walls.gap(a + (b - a) * np.linspace(0, 1, 2 + int(np.linalg.norm(b - a) / .3))[:, None]).min() > .66
+            while True:
+                pts = [self.spot(zone)]
+                for _ in range(200):
+                    if len(pts) == hops: break
+                    q = self.spot(zone)
+                    if free(pts[-1], q): pts.append(q)
+                if len(pts) == hops and free(pts[-1], pts[0]): return pts
         return [self.spot(zone) for _ in range(hops)]
 
     def cross(self, k):
@@ -265,8 +291,10 @@ def level(walls, seed, buses, students, crossers, near):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument('--out', type=Path, default=OUT); a.add_argument('--plot', type=Path); a.add_argument('--seed', type=int, help='added to each level seed, for unseen scenes')
-    args = a.parse_args(); walls = Walls()
+    a.add_argument('--world', choices=['v8', 'v9'], default='v8'); a.add_argument('--out', type=Path); a.add_argument('--plot', type=Path); a.add_argument('--seed', type=int, help='added to each level seed, for unseen scenes')
+    args = a.parse_args()
+    if args.world == 'v9': use_v9()
+    args.out = args.out or OUT; walls = Walls()
     levels = {k: level(walls, **{**v, 'seed': v['seed'] + (args.seed or 0)}) for k, v in LEVELS.items()}
     doc = dict(schema='blaze.campus-traffic/1', cycleMs=CYCLE_S * 1000, collidersSha256=hashlib.sha256(COLLIDERS.read_bytes()).hexdigest(), v9Sha256=hashlib.sha256(V9.read_bytes()).hexdigest(), levels=levels)
     args.out.write_text(json.dumps(doc, separators=(',', ':')).replace('{"id"', '\n{"id"') + '\n')

@@ -1,6 +1,7 @@
 /** Timed movers (documentation/alamein/movers.md): the Alamein preset and the engine's path sampling. */
 
 import traffic from './campus-traffic.json'
+import trafficV9 from './campus-traffic-v9.json'
 import { TWIN_WORLDS, type TwinWorldId } from './twin-worlds'
 
 type Vec3 = [number, number, number]
@@ -85,13 +86,14 @@ export const TRAFFIC = {
 } satisfies Record<string, { label: string; movers: SimMover[] | undefined }>
 export type TrafficLevel = keyof typeof TRAFFIC
 
-/** The short preset moves a coach that is parked only in the V8 world. The other levels were made to fit both campus maps. */
+/** The short preset moves a coach that is parked only in the V8 world. The other levels exist for each map, on its own roads. */
 export const trafficLevels = (worldId: TwinWorldId | undefined) =>
   (Object.keys(TRAFFIC) as TrafficLevel[]).filter((level) => worldId !== 'alamein-v9' || level !== 'basic')
 
 /** The movers of this session's flight. Only the two Alamein worlds have any. */
 export const flightMovers = (worldId: TwinWorldId | undefined, level: TrafficLevel): SimMover[] | undefined =>
-  worldId === 'alamein' || (worldId === 'alamein-v9' && level !== 'basic') ? TRAFFIC[level].movers : undefined
+  worldId === 'alamein' ? TRAFFIC[level].movers
+    : worldId === 'alamein-v9' && level !== 'off' && level !== 'basic' ? trafficV9.levels[level] as SimMover[] : undefined
 
 /** The Unreal viewer checks for the basic preset and refuses any other set of movers. */
 export const unrealShowsTraffic = (worldId: TwinWorldId | undefined, level: TrafficLevel) =>

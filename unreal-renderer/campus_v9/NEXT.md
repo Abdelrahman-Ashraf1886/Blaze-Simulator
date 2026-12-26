@@ -6,6 +6,17 @@ The owner looked at the corner from above on 25 December and it was not good eno
 
 Already changed in the scripts, not yet run in Unreal: buildings are never cut by the corner box, trees, lights and walls no longer vanish at 180 m, thinner haze, longer shadows, Lumen light and reflections for this level only, two more views (`over`, `campus`), and roofs of unfinished blocks that no longer flicker.
 
+**Steps 09 to 15 are done.** Results, limits and how to fly are in [README.md](README.md), pictures in `progress/`.
+
+Still different from the targets, on purpose: clouds, rooms behind the glass, a mosque front, roof units and signs, which the targets do not have; roads that run to the horizon; fuller trees; one sun direction for every picture, so shadows in `garden` and `engineering` fall another way.
+
+Open:
+
+- The owner has not judged the look yet. Until then nothing goes to `main`.
+- 60 fps holds with upscaling. Drawn at the full 1080p it is 54.
+- The mosque front, air conditioners and roof units are invented; photos of the real ones would settle them.
+- Try Shift, E, the mouse and a gamepad by hand.
+
 | Step | Work | Done when |
 |---|---|---|
 | 09-whole | Delete the imported `frame_bay` mesh so the new one is used. Restart the editor for the new project setting. `build_campus.py all`, then people, details and speed scripts on that level | All 5,715 pieces are there. Nothing floats, is cut or flickers in any of the six views |

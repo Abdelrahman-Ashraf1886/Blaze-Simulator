@@ -27,7 +27,7 @@ def main():
     for name, rows in NEW['placements'].items():
         sm = C.mesh(name, {**shared, 'glass': C.plain_glass()} if name.startswith('mosque') else shared)
         for x, y, z, yaw, sx, sy, sz in rows:
-            a = C.ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(roll=0, pitch=0, yaw=-yaw)); a.set_actor_scale3d(unreal.Vector(sx, sy, sz)); a.static_mesh_component.set_static_mesh(sm); a.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); a.set_actor_label(name); a.tags = [TAG]; solid += 1
+            a = C.ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(roll=0, pitch=0, yaw=-yaw)); a.set_actor_scale3d(unreal.Vector(sx, sy, sz)); a.static_mesh_component.set_static_mesh(sm); C.ghost(a.static_mesh_component); a.set_actor_label(name); a.tags = [TAG]; solid += 1
     for kind, x, y, yaw, long, wide, strength in NEW['decals']:      # a decal looks along its own x, so it is tipped to face the ground; its z then points along yaw + 90
         a = C.ACTORS.spawn_actor_from_class(unreal.DecalActor, unreal.Vector(x * 100, -y * 100, 10), unreal.Rotator(roll=0, pitch=-90, yaw=-(yaw + 90))); d = a.decal; d.set_editor_property('decal_size', unreal.Vector(30, long * 50, wide * 50)); d.set_decal_material(looks[kind]); d.set_decal_color(unreal.LinearColor(1, 1, 1, strength)); a.set_actor_label(f'decal_{kind}'); a.tags = [TAG]
     C.LEVELS.save_current_level(); unreal.log(f'V9 details: {solid} parts, {len(NEW["decals"])} decals')

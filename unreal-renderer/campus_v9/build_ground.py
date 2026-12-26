@@ -38,7 +38,7 @@ def sky():
 def main():
     [C.ACTORS.destroy_actor(a) for a in C.ACTORS.get_all_level_actors() if TAG in [str(t) for t in a.tags]]; [C.material(k, C.DOC['materials'][k]) for k in ('sand', 'dirt', 'asphalt', 'paving', 'kerb')]; shared = {k: C.material(k, C.DOC['materials'][k]) for k in ('sand', 'asphalt', 'blade_dry', 'leaf_dry', 'rock')}; n = 0
     def flat(name, sm, where, scale, material=None):
-        a = C.ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*where)); a.set_actor_scale3d(unreal.Vector(*scale)); a.set_actor_label(name); a.tags = [TAG]; a.set_folder_path('CampusV9/Ground'); c = a.static_mesh_component; c.set_static_mesh(sm); material and c.set_material(0, material); c.set_cast_shadow(False); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); return c
+        a = C.ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(*where)); a.set_actor_scale3d(unreal.Vector(*scale)); a.set_actor_label(name); a.tags = [TAG]; a.set_folder_path('CampusV9/Ground'); c = a.static_mesh_component; c.set_static_mesh(sm); material and c.set_material(0, material); c.set_cast_shadow(False); C.ghost(c); return c
     [C.ASSETS.delete_directory(f'{C.ART}/Meshes/{k}') for k in NEW['meshes'] if ('meshes' in C.FRESH or k in C.FRESH) and C.ASSETS.does_directory_exist(f'{C.ART}/Meshes/{k}')]
     for name in ('dunes', 'roads_far'): flat(f'V9_{name}', C.mesh(name, shared), (0, 0, 0), (1, 1, 1))
     flat('V9_Sky', C.ASSETS.load_asset('/Engine/BasicShapes/Sphere'), (0, 0, 0), (60000, 60000, 60000), sky())

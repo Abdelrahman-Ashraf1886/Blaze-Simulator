@@ -2,7 +2,7 @@
 
     blender -b --factory-startup --python-exit-code 1 -P make_plants.py
 
-Writes plants/*.glb and plants/plants.json. Plants keep the height, pivot and positions of the kit parts they replace; build_campus.py
+Writes plants/*.glb and plants/plants.json. Run make_grass.py afterwards: it replaces the lawn patch with a thicker one. Plants keep the height, pivot and positions of the kit parts they replace; build_campus.py
 swaps them in. Collision still comes from the V9 files. In every mesh UV.y runs from 0 at the root of a leaf to 1 at its tip.
 """
 import json, math, pathlib, random

@@ -15,6 +15,9 @@ PEOPLE = json.loads((HERE / 'people/people.json').read_text(encoding='utf8')); M
 ASSETS = unreal.EditorAssetLibrary; TOOLS = unreal.AssetToolsHelpers.get_asset_tools(); SHADER = unreal.MaterialEditingLibrary; ACTORS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); LEVELS = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
 
+def ghost(c): c.set_editor_property('use_default_collision', False); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)      # see build_campus.ghost
+
+
 def linear(color): return [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in (int(color[i:i + 2], 16) / 255 for i in (0, 2, 4))]
 
 
@@ -159,7 +162,7 @@ def wheels(parent, label, mesh):
     """Four wheels that hang on the bus. The mesh is a left wheel, so right ones are turned round."""
     out = []
     for x, y, z in WHEELS['at']:
-        w = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0)); c = w.static_mesh_component; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(mesh); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); w.attach_to_actor(parent, '', unreal.AttachmentRule.KEEP_RELATIVE, unreal.AttachmentRule.KEEP_RELATIVE, unreal.AttachmentRule.KEEP_WORLD, False)
+        w = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0)); c = w.static_mesh_component; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(mesh); ghost(c); w.attach_to_actor(parent, '', unreal.AttachmentRule.KEEP_RELATIVE, unreal.AttachmentRule.KEEP_RELATIVE, unreal.AttachmentRule.KEEP_WORLD, False)
         w.set_actor_relative_location(unreal.Vector(x * 100, -y * 100, z * 100), False, False); w.set_actor_relative_rotation(unreal.Rotator(roll=0, pitch=0, yaw=0 if y > 0 else 180), False, False); w.set_actor_label(f'{label}_wheel_{"F" if x > 0 else "R"}{"L" if y > 0 else "R"}'); w.tags = [TAG]; out.append((w, x, y, z))
     return out
 
@@ -207,7 +210,7 @@ def main():
         if m['type'] != 'cylinder':
             if not MOVE: continue
             name = LIVERY[k % 4] + '_body'; ready[name] = ready.get(name) or bus(name); at, yaw = place(m, SECOND)
-            a = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, at, yaw); c = a.static_mesh_component; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(ready[name]); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); a.set_actor_label(m['id']); a.tags = [TAG]; ready['wheel'] = ready.get('wheel') or bus('bus_wheel'); rims[m['id']] = wheels(a, m['id'], ready['wheel']); cast.append((a, m, None, 1, 1.0)); continue
+            a = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, at, yaw); c = a.static_mesh_component; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(ready[name]); ghost(c); a.set_actor_label(m['id']); a.tags = [TAG]; ready['wheel'] = ready.get('wheel') or bus('bus_wheel'); rims[m['id']] = wheels(a, m['id'], ready['wheel']); cast.append((a, m, None, 1, 1.0)); continue
         name = f'student_{k % 8 + 1}'; ready[name] = ready.get(name) or person(name); mesh, clips, pace = ready[name]; size = m['height'] / 1.75; speed = sample(m, SECOND)[2]; moving = speed > .05
         a = ACTORS.spawn_actor_from_class(unreal.SkeletalMeshActor, *place(m, SECOND)); a.set_actor_scale3d(unreal.Vector(size, size, size)); a.set_actor_label(m['id']); a.tags = [TAG]; c = a.skeletal_mesh_component; c.set_skinned_asset_and_update(mesh); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); clip = clips['walk' if moving else 'idle']
         d = unreal.SingleAnimationPlayData(); [d.set_editor_property(p, v) for p, v in dict(anim_to_play=clip, saved_looping=True, saved_playing=True, saved_position=(k * .37) % clip.get_play_length(), saved_play_rate=speed / size / pace if moving else 1.0).items()]
@@ -221,7 +224,7 @@ def wear(a, c, mesh, label, size):
     """A backpack that follows the upper back."""
     bones = [str(c.get_bone_name(i)) for i in range(c.get_num_bones())]; bone = next((b for want in ('spine01', 'spine_03', 'spine02', 'spine_02', 'chest', 'spine') for b in bones if b.lower() == want), None)
     if not bone: raise RuntimeError(f'{label}: no back bone among {bones[:40]}')
-    b = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, a.get_actor_location() - a.get_actor_right_vector() * 13 * size + unreal.Vector(0, 0, 122 * size), unreal.Rotator(roll=0, pitch=0, yaw=a.get_actor_rotation().yaw + 180)); q = b.static_mesh_component; q.set_mobility(unreal.ComponentMobility.MOVABLE); q.set_static_mesh(mesh); q.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); q.set_cull_distance(12000)
+    b = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, a.get_actor_location() - a.get_actor_right_vector() * 13 * size + unreal.Vector(0, 0, 122 * size), unreal.Rotator(roll=0, pitch=0, yaw=a.get_actor_rotation().yaw + 180)); q = b.static_mesh_component; q.set_mobility(unreal.ComponentMobility.MOVABLE); q.set_static_mesh(mesh); ghost(q); q.set_cull_distance(12000)
     b.set_actor_label(f'{label}_bag'); b.tags = [TAG]; b.attach_to_component(c, bone, unreal.AttachmentRule.KEEP_WORLD, unreal.AttachmentRule.KEEP_WORLD, unreal.AttachmentRule.KEEP_WORLD, False)
 
 

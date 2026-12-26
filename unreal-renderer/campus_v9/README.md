@@ -38,9 +38,10 @@ Run in the editor, in this order. Each script replaces only its own actors.
 7. `build_life.py`: parked cars, birds (needs `build_people.py 30 move` before it)
 8. `build_effects.py off`: dust, sand, leaves, insects, water. Add `on` to see them, see below
 9. `build_night.py`: the level `CampusV9_Night`, a copy of the finished day level
-10. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
+10. `build_fly.py`: the drone to fly, its display and its game mode. Needs an empty folder `Content/Blaze/CampusV9/Fly`: close Unreal and delete that folder first
+11. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
 
-`make_plants.py`, `make_people.py` and `make_details.py` make the meshes in Blender and are only needed to change them.
+`make_plants.py`, `make_people.py` and `make_details.py` make the meshes in Blender and are only needed to change them. After `make_plants.py` run `make_grass.py`: the first one still writes the old, thinner lawn.
 
 Finished materials are reused. After changing one in a script, delete it in the Content Browser before building again. Keep the editor window unminimised while pictures or measurements run.
 
@@ -61,7 +62,7 @@ RTX 3050 Ti laptop, 4,096 MB. Lowest and highest of the four views. Memory is fo
 | 07-details, moving | 37-39 | 2,479 |
 | 08-speed, moving | 41-42 | 1,104 |
 
-08-speed run as an uncooked game at 1920x1080: 100-107 fps, 684 MB. A packaged build has not been made or measured.
+08-speed run as an uncooked game at 1920x1080: 100-107 fps, 684 MB. The packaged build is measured in step 15.
 Memory at 05 to 07 was read in a long editor session, 08 in a fresh one, so the drop is not only due to step 08.
 
 ## Results for the whole campus
@@ -77,6 +78,17 @@ Six views, traffic moving, in the editor. Pictures beside their targets are in `
 | 12-ground | 46-47 | 3,185 |
 | 13-buildings | 46-47 | 3,192 |
 | 14-life, day / night | 52-53 / 58 | 3,078 / 3,089 |
+| 15-play | 46-47 | 3,172 |
+
+Packaged game (step 15), whole campus, automatic tour, effects on, window of 1920x1080, 2,300 frames each:
+
+| Run | Average fps | Slowest 5 % of frames | Memory (MB) |
+|---|---|---|---|
+| Day | 69 | under 59 fps | 1,766 |
+| Night | 70 | about 61 fps | 1,764 |
+| Day, drawn at the full 1080p | 54 | under 49 fps | 2,010 |
+
+The first two are drawn at a lower resolution and scaled up to 1080p, which is Unreal's own default and what the working rules ask for. One day run straight after packaging gave 59 fps with everything on the processor slower; two later ones gave 69.
 
 What step 09 found: Nanite had come on with shader model 6 and removed the leaves of distant trees, so `build_campus.py` turns it off for these parts. The courtyard walls of A2 and AI faced into the building and could not be seen. The sun now stands at compass 150 for every picture. Pictures are drawn at 2560x1440 and shrunk, because Unreal does not smooth them otherwise.
 
@@ -125,5 +137,22 @@ Unreal 5.9 does two things to look out for. A system made by script starts on th
 - The same eight bodies wear other colours from the ninth student on, and 15 carry a bag. There are still only eight different people.
 - 56 birds circle over the mosque, the garden and the AI building. They count as an effect: `build_effects.py on` shows them, and they are off otherwise.
 - `CampusV9_Night` has a moon, stars, lit rooms, 108 street lamps, 5 porch lights and 4 on the mosque. The lamps cast no shadows. The garden has no lamps in V9, so it is dark. Buses have bright headlights but throw no light on the road.
+
+## Flying around (step 15)
+
+`python package_fly.py` (Unreal closed, about 3 minutes) makes the game in `Saved/FlyGame`, 661 MB, not in Git. Start `Saved/FlyGame/Windows/CampusFly.exe`. `-tour` starts the automatic flight at once.
+
+| Key | |
+|---|---|
+| W A S D, Space / Ctrl, Q E or mouse, Shift | fly, up / down, turn and look, faster |
+| C / N / F | camera on the drone / day or night / dust, birds and leaves |
+| T / R / H / Esc | automatic tour / back to the start / hide the help / quit |
+
+- It is for looking around. The drone follows a simple hover model of its own, not Blaze's flight dynamics, and nothing measured with it says anything about a Blaze flight. All keys were tried in the packaged game except E and Shift; the mouse and a gamepad were not tried either.
+- The drone stops at the real walls, and the chase camera moves in when something is behind it. The simple shapes Unreal uses by default fill the buildings in, so both look at the exact ones. 47 pieces of scenery that should not be solid (sky, far desert, dunes, signs, buses) were, and no longer are.
+- Effects are on here from the start. The saved levels still have them off.
+- The package is made from a second project without C++ (`Saved/Fly/CampusFly`), because this laptop has no compiler. It uses the same content.
+- `dbghelp.dll` is left out: copying it into the project folder is refused with "Access denied", most likely by the virus scanner. It only helps to write crash reports.
+- The lawn was too smooth beside its target. It now has 620 blades per patch and a yellower green.
 
 The mosque front is a plain design of our own, because there is no photo of the real one. Sign texts are the building uses from V9.

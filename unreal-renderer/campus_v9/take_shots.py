@@ -16,6 +16,13 @@ for label, (eye, at, fov) in [next(iter(VIEWS.items())), *VIEWS.items()]:
 # In the background the editor drops to 3 frames a second and stops drawing, so no picture would ever finish. Changed for this session only.
 unreal.get_default_object(unreal.load_class(None, '/Script/UnrealEd.EditorPerformanceSettings')).set_editor_property('bThrottleCPUWhenNotForeground', False); unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).editor_set_viewport_realtime(True)
 job = [None, None]
+# From step 15 the drone hangs where look.py has it in the target pictures: that one is 1.5 times a smaller model, 1.07 times this one. Taken away again at the end.
+DRONES = dict(garden=(283.2, 106.1, 3.55), engineering=(468.4, 90.7, 4.0), air=(334, 36, 57), over=(171.5, -93, 57.6), campus=(-62, -318, 195.5)); PARTS = '/Game/Blaze/CampusV9/Meshes/{0}/{0}/StaticMeshes/{0}'; drones = []
+if unreal.EditorAssetLibrary.does_asset_exist(PARTS.format('drone_body')):
+    for label, (x, y, z) in DRONES.items():
+        eye, at, _ = VIEWS[label]; turn = unreal.Rotator(roll=5.7, pitch=-2.9, yaw=-math.degrees(math.atan2(at[1] - eye[1], at[0] - eye[0]) + .5)); base = unreal.Transform(unreal.Vector(x * 100, -y * 100, z * 100), turn, unreal.Vector(1.07, 1.07, 1.07))
+        for part, spot in (('drone_body', (0, 0, 0)), *(('drone_prop', (a, b, 5.8)) for a in (-27, 27) for b in (-27, 27))):
+            a = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, base.transform_location(unreal.Vector(*spot)), turn, True); a.set_actor_scale3d(unreal.Vector(1.07, 1.07, 1.07)); a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE); a.static_mesh_component.set_static_mesh(unreal.load_asset(PARTS.format(part))); drones.append(a)
 # From step 06 the level has a Traffic sequence. Each picture then shows the second that look.py uses for its target picture.
 SECONDS = dict(garden=30, engineering=75.6, plaza=40, air=3.4, over=3.4, campus=3.4); TRAFFIC = '/Game/Blaze/CampusV9/Traffic'; SEQUENCER = unreal.LevelSequenceEditorBlueprintLibrary
 EDITOR = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
@@ -39,6 +46,7 @@ def tick(_):
     if wait[0] < 60: return
     if not queue:
         if moving: SEQUENCER.close_level_sequence()
+        [ACTORS.destroy_actor(a) for a in drones]
         console('r.HighResScreenshotDelay 4', 'r.Editor.Viewport.ScreenPercentageMode.RealTime 1')
         unreal.unregister_slate_post_tick_callback(handle); unreal.log(f'Pictures saved in {OUT}'); return
     if wait[0] == 60: unreal.AutomationLibrary.finish_loading_before_screenshot(); return

@@ -19,7 +19,7 @@ if PLANTS.exists():             # step 04: lighter, fuller plants in the places 
     PLANTS = json.loads(PLANTS.read_text(encoding='utf8')); DOC['meshes'].update(PLANTS['meshes']); DOC['materials'] = {**PLANTS['materials'], **DOC['materials']}; DOC['placements'].update({new: DOC['placements'].pop(old) for old, new in PLANTS['replaces'].items()}, grass_patch=PLANTS['grass'])
 else: PLANTS = dict(meshes={})
 # Step 10. Colours set against target/, measured at the same spots in both pictures. layout.json keeps the plain ones.
-[DOC['materials'][k].update(color=v) for k, v in dict(stucco='e8dfc9', stucco_dark='81868b', concrete='b3ada0', paving='b5aca0', dirt='b09a74', asphalt='565c67', sand='c9b88d', grass='849850', sport='7c9e5f', blade='84974e', blade_dry='b3ac5f').items() if k in DOC['materials']]
+[DOC['materials'][k].update(color=v) for k, v in dict(stucco='e8dfc9', stucco_dark='81868b', concrete='b3ada0', paving='b5aca0', dirt='b09a74', asphalt='565c67', sand='c9b88d', grass='849850', sport='7c9e5f', blade='92a552', blade_dry='c2b968').items() if k in DOC['materials']]
 FRESH = set()                   # names of finished materials to make again in place, from the command line: fresh=glass,water
 [FRESH.update(a[6:].split(',')) for a in sys.argv if a.startswith('fresh=')]
 ASSETS = unreal.EditorAssetLibrary; TOOLS = unreal.AssetToolsHelpers.get_asset_tools(); SHADER = unreal.MaterialEditingLibrary
@@ -37,7 +37,7 @@ FLOORS = dict(sand=(0, 1, 1, 1), dirt=(0, .8, .25, .3), asphalt=(1, .35, 0, 0), 
 # Mirrors: colour that tints the reflection, how much of a mirror, size of one pane in cm.
 MIRRORS = dict(glass_bus=((.17, .29, .30), .55, 190), water=((.03, .13, .15), 0, 0))
 # Leaves: how far the tips sway in cm, and how far a blade sinks into the lawn as it fades out with distance.
-FOLIAGE = dict(leaf=(3, 0), leaf_dark=(3, 0), leaf_dry=(1.5, 0), blade=(.8, 8), blade_dry=(.8, 8))
+FOLIAGE = dict(leaf=(3, 0), leaf_dark=(3, 0), leaf_dry=(1.5, 0), blade=(.8, 9), blade_dry=(.8, 9))
 # One wind for plants and effects (step 11), from the north-west as on this coast: direction (east, south), speed in cm/s, strength of the gusts 0 to 1.
 WIND = (.707, .707, 520, 1)
 GUST = 'float2 w = Wind.xy; float along = dot(p, w), side = dot(p, float2(-w.y, w.x)); float g = saturate(.42 + .4 * sin(along * .0009 - Time * Wind.z * .0009) + .3 * sin(side * .0013 + along * .0021 - Time * Wind.z * .0021)); g *= g * Wind.a; '
@@ -273,12 +273,17 @@ def material(name, spec):
     m.set_editor_property('used_with_instanced_static_meshes', True); SHADER.recompile_material(m); ASSETS.save_loaded_asset(m, False); return m
 
 
+def ghost(c):
+    """No collision, also after the level is loaded again: a placed mesh otherwise takes its mesh's own collision back."""
+    c.set_editor_property('use_default_collision', False); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+
+
 def mesh(name, shared):
     """Import one GLB, check its size and axes against the layout, and give it the shared materials."""
     folder = f'{ART}/Meshes/{name}'; found = lambda: [a for a in (ASSETS.load_asset(p) for p in ASSETS.list_assets(folder, True)) if isinstance(a, unreal.StaticMesh)]
     got = found() if ASSETS.does_directory_exist(folder) else []
     if not got:
-        t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / ('plants' if name in PLANTS['meshes'] else dict(detail='details', desert='ground', fitting='fittings', life='life').get(DOC['meshes'][name]['label'], 'meshes')) / f'{name}.glb'), destination_path=folder, automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); got = found()
+        t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(HERE / ('plants' if name in PLANTS['meshes'] else dict(detail='details', desert='ground', fitting='fittings', life='life', fly='fly').get(DOC['meshes'][name]['label'], 'meshes')) / f'{name}.glb'), destination_path=folder, automated=True, replace_existing=True, save=False).items()]; TOOLS.import_asset_tasks([t]); got = found()
     if len(got) != 1: raise RuntimeError(f'{name}: expected one static mesh, found {len(got)}')
     sm, want = got[0], DOC['meshes'][name]; box = sm.get_bounding_box(); a, b = want['min'], want['max']
     expect = [a[0], -b[1], a[2], b[0], -a[1], b[2]]; real = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z]
@@ -337,7 +342,7 @@ def instances(name, sm, rows):
 def horizon(sand):
     """Desert on to the horizon, just under the 3 km ground sheet, or a blue gap shows where the sheet ends."""
     a = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, -60)); a.set_actor_scale3d(unreal.Vector(60000, 60000, 1)); a.set_actor_label('V9_Horizon'); a.tags = [TAG, 'ground']; a.set_folder_path('CampusV9'); c = a.static_mesh_component
-    c.set_static_mesh(ASSETS.load_asset('/Engine/BasicShapes/Plane')); c.set_material(0, sand); c.set_cast_shadow(False); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    c.set_static_mesh(ASSETS.load_asset('/Engine/BasicShapes/Plane')); c.set_material(0, sand); c.set_cast_shadow(False); ghost(c)
 
 
 def light():

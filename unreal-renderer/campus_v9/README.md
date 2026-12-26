@@ -4,7 +4,7 @@ Everything Unreal needs for stage 5: 127 meshes, the bus side pictures, `layout.
 
 ## Flights and SITL
 
-PX4, ArduPilot and local flights open the V8 level, `/Game/Blaze/Worlds/Alamein`. The V9 levels are not connected to them yet: they are for looking around and for the CampusFly game, which has its own simple hover model. V9 also has no Blaze collision, so physics, LiDAR and range use the 1,240 V8 colliders. The Blaze viewer that SITL sends poses to is the C++ `BlazeUnreal` build, and it still has to be built and flown with 5.9 on a PC with the Windows C++ tools.
+PX4, ArduPilot and local flights open the V8 level, `/Game/Blaze/Worlds/Alamein`. In the app, V9 is a flight world of its own with its own collision and 3D view (`scripts/alamein/world/v9/README.md`). The V9 levels here are not connected to flights yet: they are for looking around and for the CampusFly game, which has its own simple hover model. The Blaze viewer that SITL sends poses to is the C++ `BlazeUnreal` build, and it still has to be built and flown with 5.9 on a PC with the Windows C++ tools.
 
 ## Working rules
 
@@ -143,7 +143,7 @@ Unreal 5.9 does two things to look out for. A system made by script starts on th
 
 ## Flying around (step 15)
 
-`python package_fly.py` (Unreal closed, about 3 minutes) makes the game in `Saved/FlyGame`, 661 MB, not in Git. Start `Saved/FlyGame/Windows/CampusFly.exe`. `-tour` starts the automatic flight at once.
+**Without Unreal:** the packed game is in [`play-campus/`](../../play-campus/README.md), made by `python publish_fly.py`. `python package_fly.py` (Unreal closed, about 3 minutes) makes the game in `Saved/FlyGame`, 661 MB, not in Git. Start `Saved/FlyGame/Windows/CampusFly.exe`. `-tour` starts the automatic flight at once.
 
 | Key | |
 |---|---|

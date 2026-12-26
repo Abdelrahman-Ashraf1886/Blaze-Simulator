@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { getApi, unwrap } from '@/services/api'
 import type { AssemblyDocument, TwinFrame } from '../../../electron/ipc/contract'
 import type { FrameGeometry } from '@/three/frame-geometry'
-import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
+import { TWIN_WORLDS, unrealHasWorld, type TwinWorldId } from '@/domain/twin-worlds'
 import { toFlightFrame } from './EngineFlightSource'
 import { FlightViewport } from './FlightViewport'
 import { FlightFullScreenButton } from './FlightToolbar'
@@ -29,7 +29,7 @@ export function DigitalTwin({ screen, projectId, name, doc, geo, idle, worldId, 
   const [error, setError] = useState<string>()
   const [unrealError, setUnrealError] = useState<string>()
   useEffect(() => {
-    if (!managedSitl || !worldId) return
+    if (!managedSitl || !worldId || !unrealHasWorld(worldId)) return
     let active = true
     void getApi().viewport.openUnreal(recordUnreal).then(unwrap).catch((cause: unknown) => {
       if (active) setUnrealError(cause instanceof Error ? cause.message : String(cause))

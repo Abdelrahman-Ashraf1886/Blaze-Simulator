@@ -10,9 +10,9 @@ import { thrustFactorReadout } from '@/domain/thrust-curve'
 import { readDetailedPhysics, readFlightDeviceButtons, readInputCalibration, readPref, readRecordRuns, writeDetailedPhysics, writeFlightDeviceButtons, writePref, writeRecordRuns } from '@/lib/prefs'
 import { runChecks } from '@/domain/checks'
 import { lowestPoint } from '@/domain/collisions'
-import { flightMovers, unrealShowsTraffic, withMovers, type TrafficLevel } from '@/domain/movers'
+import { flightMovers, trafficLevels, unrealShowsTraffic, withMovers, type TrafficLevel } from '@/domain/movers'
 import { terrainHeightAt } from '@/domain/terrain'
-import { isTwinWorldId, TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
+import { isTwinWorldId, TWIN_WORLDS, unrealHasWorld, type TwinWorldId } from '@/domain/twin-worlds'
 import { getApi } from '@/services/api'
 import { useSystem } from '@/stores/system'
 import { useTerrainGrid } from '../workshop/environment/terrain-preview'
@@ -118,7 +118,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const movers = flightMovers(worldId, traffic)
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
-  const localUnrealAvailable = windowsSitlAvailable
+  const localUnrealAvailable = windowsSitlAvailable && unrealHasWorld(worldId)
   const autopilotSensors: AutopilotSensors = {
     imu: windowsSitlAvailable || sources.flightControllerPartId.length > 0,
     compass: windowsSitlAvailable && sources.flightControllerPartId.length > 0,
@@ -515,7 +515,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
         sitl={windowsSitlAvailable ? { starting: startingSitl,
           reason: benchActive ? 'Stop the firmware bench first.' : startingSitl ? null : sitlBlock({ gateOk: gate.ok, aircraftReady: Boolean(aircraftMesh), running, exporting: exportPending }),
           onStart: () => void externalActions().startSitl() } : undefined}
-        recordUnreal={windowsSitlAvailable && worldId ? { checked: recordUnreal, onChange: setRecordUnreal } : undefined} />
+        recordUnreal={localUnrealAvailable && worldId ? { checked: recordUnreal, onChange: setRecordUnreal } : undefined} />
       {benchActive && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel px-3 py-2 text-label">
         <span role="status">Firmware bench · headless SITL</span>
         <Button variant="danger" size="sm" onClick={async () => {
@@ -573,6 +573,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
               setLocalUnrealError(undefined)
               writePref(worldPref, next ?? null)
               setWorldId(next)
+              if (!trafficLevels(next).includes(traffic)) setTraffic('off')
               setFrame(idle)
             } }}
           detailed={{ value: detailed, hasBoard: !!doc.boardFeed, locked: benchActive || running || startingSitl,

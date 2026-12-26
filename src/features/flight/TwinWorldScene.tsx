@@ -1,10 +1,13 @@
-import { memo } from 'react'
+import { lazy, memo, Suspense } from 'react'
 import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 
 import { moverPose, type SimMover } from '@/domain/movers'
 
 import { TerrainMesh } from '../workshop/environment/EnvironmentMeshes'
 import { AlameinActor, AlameinScene } from './AlameinScene'
+
+// Its meshes are 4 MB of the bundle, so they load only when that world is opened.
+const CampusV9Scene = lazy(() => import('./CampusV9Scene'))
 
 /** Movers at the displayed frame's simulation time, so pause and reset stay in step. */
 export function MovingActors({ movers, timeS }: { movers: SimMover[]; timeS: number }) {
@@ -29,6 +32,7 @@ export function MovingActors({ movers, timeS }: { movers: SimMover[]; timeS: num
 
 export const TwinWorldScene = memo(function TwinWorldScene({ worldId, movers }: { worldId: TwinWorldId; movers?: SimMover[] }) {
   const world = TWIN_WORLDS[worldId]
+  if (worldId === 'alamein-v9') return <Suspense fallback={null}><CampusV9Scene /></Suspense>
   return <>
     {world.terrain ? <TerrainMesh grid={world.terrain.grid} color={world.groundColor} /> : <mesh position-z={-0.004}>
       <planeGeometry args={worldId === 'alamein' ? [1400, 1400] : [260, 260]} />

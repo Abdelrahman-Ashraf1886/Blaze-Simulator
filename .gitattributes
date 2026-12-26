@@ -5,3 +5,7 @@ build/notices/** -text
 tests/fixtures/hostile/** -text
 # Catalog models are binary glTF exports and must not undergo line-ending conversion.
 src/three/catalog/*.glb binary
+# Checked byte for byte by the launcher, which Windows needs with CRLF.
+play-campus/*.zip.* binary
+play-campus/parts.txt -text
+play-campus/*.bat -text

@@ -4,12 +4,13 @@
 
 The campus as it stands in the current satellite view: 46 building parts, 30 ground areas and the boundary wall. **Every value is an estimate. Nothing is surveyed.** Use it for layout, training and demos, not for measured claims.
 
-V8 and its pinned collision data stay as they are. V9 is not connected to flights or to Unreal yet.
+V8 and its pinned collision data stay as they are. V9 is a flight world of its own, **AAST New Alamein V9** under Setup > World, with its own collision and 3D view. Blaze's embedded Unreal viewer still shows V8 only.
 
 | File | Purpose |
 | --- | --- |
 | `campus_v9.py` | Traced shapes, uses and heights. Writes `campus_v9.json` |
 | `campus_v9.json` | Metres east and north of the V8 origin (30.828385 N, 28.880146 E) |
+| `colliders.py` | Writes `src/domain/campus-v9-colliders.json`: the 5,928 solid boxes and cylinders of the flight world. Run it again after changing the campus, the kit or `layout.json` |
 | `massing.py` | Blender grey model, four renders, `.blend` and `.glb` |
 | `test_campus_v9.py` | Valid shapes, inside the wall, plausible area and scale |
 
@@ -38,6 +39,14 @@ blender -b --factory-startup --python-exit-code 1 -P massing.py -- OUT_DIR
 | E3, north block | 23 | 9.4 | not present |
 | E5 | 19.5 | 8 | 1.7 |
 | E3 | 17.5 | 7.2 | 1.7 |
+
+## In flight
+
+- The app draws the same meshes as Unreal (`unreal-renderer/campus_v9/meshes` and `layout.json`), without Unreal's materials, grass, people and effects.
+- Unfinished blocks are slabs and columns to fly between; gate roofs stand on columns; main doors are recessed. Tree crowns are solid cylinders although leaves are not.
+- The ground is flat: roads and plazas are painted on it, and kerbs (16 cm) can be seen but not felt. Some students walk through shrubs and tree crowns.
+- Traffic can be off, quiet, crossing or busy. The short preset with one coach, campus airflow and the firmware bench exist for V8 only.
+- Checked with unit tests and rendered pictures. A flight with the engine has not been run in this world yet, so its cost with 5,928 shapes (V8 has 1,240) is not measured.
 
 The shadow of D4 was not readable, so its V8 height stays. Heights marked "guess" in the JSON have no measurement at all.
 

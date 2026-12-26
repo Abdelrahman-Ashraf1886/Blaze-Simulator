@@ -487,7 +487,8 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           <div className="min-w-0 rounded-sm bg-panel/95 px-1.5 py-0.5">
             {liveOverlay?.title}
-            {worldId === 'alamein' && <p className="text-label text-fg-muted">Alamein · Lightweight preview</p>}
+            {(worldId === 'alamein' || worldId === 'alamein-v9') && <p className="text-label text-fg-muted">
+              {worldId === 'alamein' ? 'Alamein · Lightweight preview' : 'Alamein V9 · Campus model'}</p>}
             <p className="text-label text-fg-muted">
               {replay ? 'Recorded flight' : twinTrail ? 'Digital twin' : 'Live engine'}
               {showOverview ? ' · Overview camera' : !projectId ? ` · ${activeMode} camera` : ''}

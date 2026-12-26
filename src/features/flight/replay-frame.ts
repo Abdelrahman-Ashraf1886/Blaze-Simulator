@@ -24,9 +24,9 @@ export const replayObstacles = ({ obstacles, movers }: Environment) =>
 
 const near = (a: readonly number[], b: readonly number[]) => a.every((v, i) => Math.abs(v - b[i]!) < 1e-6)
 
-/** IDs of the Alamein obstacles, or undefined unless the recording holds every one of them unchanged. */
-export function recordedAlamein({ obstacles, ground }: Environment): ReadonlySet<string> | undefined {
-  const { props } = TWIN_WORLDS.alamein
+/** IDs of a campus world's obstacles, or undefined unless the recording holds every one of them unchanged. */
+export function recordedAlamein({ obstacles, ground }: Environment, worldId: 'alamein' | 'alamein-v9' = 'alamein'): ReadonlySet<string> | undefined {
+  const { props } = TWIN_WORLDS[worldId]
   if (!ground || obstacles.length < props.length) return
   const recorded = new Map(obstacles.map((obstacle) => [obstacle.id, obstacle]))
   const same = props.every(({ obstacle, center, size }) => {
@@ -40,6 +40,14 @@ export function recordedAlamein({ obstacles, ground }: Environment): ReadonlySet
     return near(found.halfExtents.map((v) => 2 * v), size) && near([x, y, turn], [0, 0, 1])
   })
   return same ? new Set(props.map(({ obstacle }) => obstacle.id)) : undefined
+}
+
+/** Which campus world a recording was flown in, if any. */
+export function recordedCampus(environment: Environment) {
+  for (const worldId of ['alamein', 'alamein-v9'] as const) {
+    const ids = recordedAlamein(environment, worldId)
+    if (ids) return { worldId, ids }
+  }
 }
 
 // Same integer-step clock used by electron/main/telemetry/reader.ts.

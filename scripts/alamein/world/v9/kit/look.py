@@ -11,6 +11,8 @@ SHOTS = {   # time of the traffic, eye, target, lens, drone position
     'plaza': (40, (231, 50, 2.4), (190, 60, 6.5), 22, (222, 54, 4.2)),
     'doors': (75.6, (473, 86, 2.6), (440, 109, 6.6), 23, (468.4, 90.7, 4.0)),
     'air': (3.4, (345, 20, 62), (255, 140, 0), 26, (334, 36, 57)),
+    'over': (3.4, (165, -105, 60), (285, 100, 0), 24, (171.5, -93, 57.6)),
+    'campus': (3.4, (-70, -330, 200), (190, 40, 0), 31, (-62, -318, 195.5)),
 }
 t, eye, at, lens, drone = SHOTS[SHOT]; g['traffic'](t)
 
@@ -48,7 +50,7 @@ K.MATERIALS.update(blade=('6f8540', .8, 0), blade_dry=('a39a5c', .9, 0), rotor=(
 for _ in range(620):
     x, y, a, h = rng.uniform(-.55, .55), rng.uniform(-.55, .55), rng.uniform(0, math.tau), rng.uniform(.035, .085); c, s = math.cos(a) * .0045, math.sin(a) * .0045; q = rng.uniform(0, math.tau); l = h * rng.uniform(.2, .8)
     m.add('blade' if rng.random() < .82 else 'blade_dry', [(x - c, y - s, 0), (x + c, y + s, 0), (x + l * math.cos(q), y + l * math.sin(q), h)], [(0, 1, 2)])
-patch = scene.data('grass-patch', m); view = Vector(at) - Vector(eye); view.z = 0; view.normalize(); lawns = [q for q in D['ground'] if q['kind'] == 'grass']; other = [q['outline'] for q in D['ground'] if q['kind'] in ('paving', 'water', 'asphalt')]; count = 0; reach = 30 if SHOT != 'air' else 0
+patch = scene.data('grass-patch', m); view = Vector(at) - Vector(eye); view.z = 0; view.normalize(); lawns = [q for q in D['ground'] if q['kind'] == 'grass']; other = [q['outline'] for q in D['ground'] if q['kind'] in ('paving', 'water', 'asphalt')]; count = 0; reach = 0 if SHOT in ('air', 'over', 'campus') else 30
 for i in range(-reach, reach):
     for j in range(-reach, reach):
         x, y = eye[0] + i, eye[1] + j; d = Vector((i, j, 0))
@@ -66,7 +68,7 @@ q = bpy.data.objects.new('drone', scene.data('drone', m)); q.location = drone; q
 m = K.Mesh(); m.quad('sand', (-30000, -30000, -.6), (30000, -30000, -.6), (30000, 30000, -.6), (-30000, 30000, -.6)); sc.collection.objects.link(bpy.data.objects.new('horizon', scene.data('horizon', m)))
 
 # Physical sky with its own sun, late afternoon, and distance haze.
-bpy.data.objects.remove(bpy.data.objects['Sun']); w = sc.world.node_tree; sky = w.nodes.new('ShaderNodeTexSky'); sky.sky_type = 'NISHITA'; AZ = {'garden': 118, 'plaza': 128, 'doors': 118, 'air': 128}[SHOT]; sky.sun_elevation = math.radians(30); sky.sun_rotation = math.radians(AZ); sky.sun_size = math.radians(.7); sky.dust_density = 1.6; sky.air_density = 1.1; sky.ozone_density = 1.4
+bpy.data.objects.remove(bpy.data.objects['Sun']); w = sc.world.node_tree; sky = w.nodes.new('ShaderNodeTexSky'); sky.sky_type = 'NISHITA'; AZ = {'garden': 118, 'plaza': 128, 'doors': 118, 'air': 128, 'over': 150, 'campus': 150}[SHOT]; sky.sun_elevation = math.radians(30); sky.sun_rotation = math.radians(AZ); sky.sun_size = math.radians(.7); sky.dust_density = 1.6; sky.air_density = 1.1; sky.ozone_density = 1.4
 # The sky model turns dark at the horizon, so directions close to it reuse the sky a little higher up.
 tc = w.nodes.new('ShaderNodeTexCoord'); sp = w.nodes.new('ShaderNodeSeparateXYZ'); mz = w.nodes.new('ShaderNodeMath'); mz.operation = 'MAXIMUM'; mz.inputs[1].default_value = .07; cb = w.nodes.new('ShaderNodeCombineXYZ'); w.links.new(tc.outputs['Generated'], sp.inputs[0]); w.links.new(sp.outputs[2], mz.inputs[0]); w.links.new(sp.outputs[0], cb.inputs[0]); w.links.new(sp.outputs[1], cb.inputs[1]); w.links.new(mz.outputs[0], cb.inputs[2]); w.links.new(cb.outputs[0], sky.inputs[0])
 bg = w.nodes['Background']; w.links.new(sky.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .072

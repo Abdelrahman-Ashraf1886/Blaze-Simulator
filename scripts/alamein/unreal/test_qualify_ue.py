@@ -13,7 +13,7 @@ import qualify_ue as ue
 
 class Qualification(unittest.TestCase):
     def test_command_sequence_and_missing_tools(self):
-        engine = Path("Program Files/Epic Games/UE_5.6/Engine")
+        engine = Path("Program Files/Epic Games/UE_5.9/Engine")
         steps = ue.commands(engine, Path("release/attempt"), False)
         self.assertEqual(
             list(steps), ["export", "roundtrip", "editor", "import", "cook", "desktop", "cameras"]
@@ -35,7 +35,7 @@ class Qualification(unittest.TestCase):
             with patch.object(ue.sys, "platform", "win32"), patch.object(
                 ue.shutil, "which", return_value=True
             ):
-                with self.assertRaisesRegex(ValueError, "5.6"):
+                with self.assertRaisesRegex(ValueError, "5.9"):
                     ue.preflight(engine, steps)
 
     def test_mismatch_changes_one_roof_height_in_a_separate_copy(self):

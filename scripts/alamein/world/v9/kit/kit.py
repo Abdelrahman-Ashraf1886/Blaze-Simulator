@@ -177,7 +177,7 @@ def facades():
     p.collision = [cbox(R * math.cos(A / 2) - .5, R, -R * math.sin(A / 2), R * math.sin(A / 2), 0, STOREY)]; P.append(p)
     # Unfinished blocks are bare concrete: columns, edge beam, slab edge.
     p = Part('frame_bay', 'building', [cbox(-3, -2.55, 0, .45, 0, 3.6), cbox(-3, 3, 0, 1.5, 3.6, STOREY)]); p.width = 6
-    p.body.box('concrete', -3, -2.55, 0, .45, 0, 3.6, 'zZ'); p.body.box('concrete', -3, 3, .05, .4, 3.45, 3.95, 'xX'); p.body.box('concrete', -3, 3, -.1, 1.5, 3.95, STOREY, 'xX')
+    p.body.box('concrete', -3, -2.55, 0, .45, 0, 3.6, 'zZ'); p.body.box('concrete', -3, 3, .05, .4, 3.45, 3.95, 'xX'); p.body.box('concrete', -3, 3, -.1, 1.5, 3.95, STOREY - .02, 'xX')      # just under the slab, or the two tops flicker
     for x in (-2.7, -2.62): p.body.tube('dark', (x, .2, STOREY), (x, .2, STOREY + .6), .012, n=3)
     P.append(p)
     return P

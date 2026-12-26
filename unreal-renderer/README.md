@@ -1,6 +1,6 @@
 # Blaze UAV Unreal renderer
 
-This Unreal Engine 5.6 C++ project displays a live Blaze flight in **Warehouse**, **Forest**, **City streets** and **AAST New Alamein**. Rust and Rapier own vehicle motion and collision. The viewer streams authored levels and uses the exported simulation model for checks and for procedural scenes. For current Blaze projects the renderer receives the placed Workshop meshes and transforms, base-color textures, roughness, metalness and opacity. Standalone exports produced by older versions can still use the motor-position preview. The viewport still uses Unreal lighting and does not animate the exported rotor meshes. A configured Blaze camera supplies the sensor mount and vertical field of view. Other projects get a forward-facing mount.
+This Unreal Engine 5.9 C++ project displays a live Blaze flight in **Warehouse**, **Forest**, **City streets** and **AAST New Alamein**. Rust and Rapier own vehicle motion and collision. The viewer streams authored levels and uses the exported simulation model for checks and for procedural scenes. For current Blaze projects the renderer receives the placed Workshop meshes and transforms, base-color textures, roughness, metalness and opacity. Standalone exports produced by older versions can still use the motor-position preview. The viewport still uses Unreal lighting and does not animate the exported rotor meshes. A configured Blaze camera supplies the sensor mount and vertical field of view. Other projects get a forward-facing mount.
 
 ## Open from Flight Simulator on Windows
 
@@ -24,7 +24,7 @@ Regenerate the stage or use the registered export containing the updated wing an
 
 ```powershell
 $project = (Resolve-Path '.\unreal-renderer\BlazeUnreal.uproject').Path
-$engine = 'C:\Program Files\Epic Games\UE_5.6\Engine'
+$engine = 'C:\Program Files\Epic Games\UE_5.9\Engine'
 $script = (Resolve-Path '.\unreal-renderer\build_alamein.py').Path
 blender -b -t 4 --factory-startup --python-exit-code 1 --python scripts/alamein/world/blender_campus.py
 if ($LASTEXITCODE -ne 0) { throw 'Campus mesh export failed' }
@@ -55,7 +55,7 @@ After editing this level, export its boxes by running build_warehouse.py through
 
 ## Package the Windows viewer
 
-Use PowerShell with Unreal Engine 5.6 and its Windows C++ toolchain.
+Use PowerShell with Unreal Engine 5.9 and its Windows C++ toolchain.
 
 The Windows installer copies the cooked renderer and its levels into
 `resources/worlds`. City Streets uses CARLA Town10HD and Forest uses the
@@ -89,7 +89,7 @@ distant trees.
 ```powershell
 $project = (Resolve-Path '.\unreal-renderer\BlazeUnreal.uproject').Path
 $archive = Join-Path (Get-Location).Path 'release\blaze-unreal'
-$engine = 'C:\Program Files\Epic Games\UE_5.6\Engine'
+$engine = 'C:\Program Files\Epic Games\UE_5.9\Engine'
 & "$engine\Build\BatchFiles\RunUAT.bat" BuildCookRun `
   "-project=$project" -platform=Win64 -clientconfig=Development -build -cook -stage -pak `
   "-applocaldirectory=$engine\Binaries\ThirdParty\AppLocalDependencies" `
@@ -99,11 +99,11 @@ $engine = 'C:\Program Files\Epic Games\UE_5.6\Engine'
 ## Run directly with PX4 or ArduPilot
 
 1. In Blaze, pick **Warehouse**, **Forest**, **City streets** or **AAST New Alamein** under **Flight Simulator → World** and export the autopilot model.
-2. Open `BlazeUnreal.uproject` in Unreal Engine 5.6 and build its C++ modules using the platform's Unreal toolchain.
+2. Open `BlazeUnreal.uproject` in Unreal Engine 5.9 and build its C++ modules using the platform's Unreal toolchain.
 3. Launch the project in game mode with the exported JSON. On Windows, run the following from the repository root, replacing the Unreal executable and model paths with yours:
 
    ```powershell
-   & 'C:\Program Files\Epic Games\UE_5.6\Engine\Binaries\Win64\UnrealEditor.exe' `
+   & 'C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe' `
      (Resolve-Path '.\unreal-renderer\BlazeUnreal.uproject').Path -game `
      '-BlazeModel=C:\Sim\blaze-autopilot-model.json' -BlazeCapture
    ```

@@ -26,7 +26,9 @@ def data(name, mesh):
     for f, own in zip(me.polygons, mesh.uv):
         a = max(range(3), key=lambda i: abs(f.normal[i])); u, v = ((1, 2), (0, 2), (0, 1))[a]
         for k, l in enumerate(f.loop_indices): co = me.vertices[me.loops[l].vertex_index].co; uv[l].uv = own[k] if own else (co[u], co[v])
-    if any(mesh.smooth): me.use_auto_smooth = True; me.auto_smooth_angle = math.radians(50)
+    if any(mesh.smooth):
+        if hasattr(me, 'use_auto_smooth'): me.use_auto_smooth = True; me.auto_smooth_angle = math.radians(50)
+        else: me.set_sharp_from_angle(angle=math.radians(50))      # Blender 4.1 and later
     return me
 
 

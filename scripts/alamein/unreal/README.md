@@ -1,4 +1,4 @@
-# New Alamein in Unreal Engine 5.6
+# New Alamein in Unreal Engine 5.9
 
 Export an Alamein flight model through Blaze. Pass that model to the renderer with `-BlazeModel=<path>`. The raw `alamein-colliders.json` is input to the model exporter, not a flight model.
 

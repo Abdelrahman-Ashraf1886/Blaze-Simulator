@@ -70,7 +70,7 @@ def front(b, others, pattern):
         for j in range(r):
             q = at((j + .5) * length / r, 1)
             if not on(q, [x['outline'] for x in D['buildings'] if x['id'] != b['id'] and x['top_m'] > b['top_m'] + .5]): L.place('parapet', (*at((j + .5) * length / r), top), yaw, (length / r / 3.6, 1, 1))
-    m = K.Mesh(); flat(m, 'concrete', b['outline'], b['holes'], top); [skirt(m, 'stucco', [ccw(q)[::-1]], 0, top) for q in b['holes']]; add(f"{b['id']}-roof", m, 'building')
+    m = K.Mesh(); flat(m, 'concrete', b['outline'], b['holes'], top); skirt(m, 'stucco', [[], *b['holes']], 0, top); add(f"{b['id']}-roof", m, 'building')
     x0, x1, y0, y1 = min(p[0] for p in o), max(p[0] for p in o), min(p[1] for p in o), max(p[1] for p in o); e = max(edges, key=lambda q: math.dist(*q)); yaw = math.atan2(e[1][1] - e[0][1], e[1][0] - e[0][0])
     for _ in range(40):
         p = (rng.uniform(x0, x1), rng.uniform(y0, y1))

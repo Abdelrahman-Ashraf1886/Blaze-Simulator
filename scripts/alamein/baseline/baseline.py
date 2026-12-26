@@ -83,7 +83,7 @@ def environment(repo, overrides):
 # Versions the repository names for tools that may not be on this machine:
 # (label, pinned version as written, file that states it).
 PINS = {
-    "unreal": ("5.6", "5.6", "unreal-renderer/BlazeUnreal.uproject"),
+    "unreal": ("5.9", "5.9", "unreal-renderer/BlazeUnreal.uproject"),
     "blender": ("4.3.2", "Blender 4.3.2", "documentation/alamein/lighting-pass.md"),
     "px4": ("v1.16.0", "v1.16.0", "documentation/alamein/px4-square.md"),
     "arducopter": ("4.7.3 (d9c5097c)", "d9c5097c", "documentation/alamein/gps-cold-start.md"),
@@ -365,7 +365,7 @@ def run():
     kit.add_argument("--vehicle", type=Path, help="Hash an explicit vehicle definition")
     kit.add_argument("--evidence", type=Path, action="append", default=[], help="Repeat for each log")
     kit.add_argument("--declare", action="append", default=[], metavar="KEY=VALUE",
-                     help="Manual version declarations, e.g. unreal=5.6")
+                     help="Manual version declarations, e.g. unreal=5.9")
     listing = commands.add_parser("manifest", help="Record tool versions and pins for this checkout")
     listing.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[3])
     diff = commands.add_parser("compare", help="Locate the first divergence in two saved traces")

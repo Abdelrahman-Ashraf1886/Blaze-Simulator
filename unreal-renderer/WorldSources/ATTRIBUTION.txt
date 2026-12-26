@@ -18,3 +18,18 @@ https://polyhaven.com/collections/pine_forest
 https://creativecommons.org/publicdomain/zero/1.0/
 Blaze converts selected terrain and foliage into Unreal meshes and materials,
 reduces foliage density and derives a collision heightfield and trunk colliders.
+
+Campus V9 surfaces
+Poly Haven textures painted_plaster_wall, asphalt_04, rectangular_paving,
+sandy_gravel and leafy_grass, CC0 1.0.
+https://polyhaven.com/textures
+https://creativecommons.org/publicdomain/zero/1.0/
+Blaze uses 1K colour, normal and roughness pictures and tints them.
+
+Campus V9 students
+MakeHuman system assets (body, clothes, hair, skins), CC0 1.0,
+put together with the MPFB 2 add-on for Blender.
+https://static.makehumancommunity.org/
+https://creativecommons.org/publicdomain/zero/1.0/
+Blaze chooses eight people, recolours clothes, paints out logos, reduces the
+meshes and adds its own walking and standing movements.

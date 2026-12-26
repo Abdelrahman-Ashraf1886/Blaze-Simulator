@@ -1,4 +1,4 @@
-"""Build a UE 5.6 campus smoke cook and exercise the cooked Windows viewer."""
+"""Build a UE 5.9 campus smoke cook and exercise the cooked Windows viewer."""
 
 import argparse
 import base64
@@ -30,7 +30,7 @@ PROJECT = UE / "BlazeUnreal.uproject"
 LEVEL = "/Game/Blaze/Worlds/Alamein"
 VIEWER = Path("BlazeUnreal/Binaries/Win64/BlazeUnreal.exe")
 APP_VIEW = ROOT / "release/blaze-unreal/Windows"
-DEFAULT_ENGINE = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Epic Games/UE_5.6/Engine"
+DEFAULT_ENGINE = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Epic Games/UE_5.9/Engine"
 SPEC = "tests/e2e/alamein-unreal.spec.ts"
 
 
@@ -106,7 +106,7 @@ def preflight(engine, steps):
         missing.append("Windows x64")
     require(not missing, "Unavailable host or build tools: " + ", ".join(missing))
     version = json.loads((engine / "Build/Build.version").read_text(encoding="utf-8-sig"))
-    require((version["MajorVersion"], version["MinorVersion"]) == (5, 6), "Expected UE 5.6")
+    require((version["MajorVersion"], version["MinorVersion"]) == (5, 9), "Expected UE 5.9")
     require(Path(steps["cameras"][1]).is_file(), "Install the project npm dependencies")
     return version
 
@@ -349,7 +349,7 @@ def qualify(engine, out, steps, report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--engine", type=Path, default=DEFAULT_ENGINE, help="UE 5.6 Engine directory")
+    parser.add_argument("--engine", type=Path, default=DEFAULT_ENGINE, help="UE 5.9 Engine directory")
     parser.add_argument(
         "--reuse-stage", action="store_true", help="Verify existing FBX stage without Blender"
     )

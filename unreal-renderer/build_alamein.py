@@ -1,4 +1,4 @@
-"""UE 5.6 Python commandlet. Assemble a streaming level from the Blender stage."""
+"""UE 5.9 Python commandlet. Assemble a streaming level from the Blender stage."""
 
 import math
 from pathlib import Path

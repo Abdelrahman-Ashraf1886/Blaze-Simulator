@@ -1445,6 +1445,34 @@ describe('6.5 on the real NDJSON engine', () => {
     expect(run.contacts.some(contact => contact.with === 'obstacle:' + roof.id)).toBe(true)
   }))
 
+  it('lands on V9 campus roofs and slabs, and takes off from its launch point', async () => withProtocol(async ({ result }) => {
+    await result(load)
+    const { environment, props, spawnXYM } = TWIN_WORLDS['alamein-v9']
+    const exported = simEnvironment(environment)
+    if (!exported.ok) throw new Error(JSON.stringify(exported.missing))
+    // The mosque roof, E3 and a slab of the unfinished W2: the highest solid at each point.
+    for (const [x, y] of [[252, 224], [318, -143], [217, -5]] as const) {
+      const under = props.filter(({ obstacle: o, center, size }) => {
+        const [dx, dy, c, s] = [x - center[0], y - center[1], Math.cos(o.yaw ?? 0), Math.sin(o.yaw ?? 0)]
+        return o.type === 'box' && Math.abs(dx * c + dy * s) < size[0] / 2 && Math.abs(dy * c - dx * s) < size[1] / 2
+      }).sort((p, q) => q.center[2] + q.size[2] / 2 - p.center[2] - p.size[2] / 2)[0]
+      if (!under) throw new Error(`Nothing solid at ${x}, ${y}`)
+      const run = SimRunResultSchema.parse(await result({
+        type: 'sim.run',
+        ...SimRunParamsSchema.parse({ airDensityKgM3, durationS: 0.5, environment: exported.environment,
+          startPositionM: v3(x, y, under.center[2] + under.size[2] / 2 + REST_Z + 0.05) }),
+      }))
+      expect(run.contacts.map(contact => contact.with), `${x}, ${y}`).toContain('obstacle:' + under.obstacle.id)
+    }
+    await result(start({ ...baseStart, environment: exported.environment, startPositionM: v3(spawnXYM![0], spawnXYM![1], REST_Z) }))
+    let last = FlightSessionStepResultSchema.parse(await result(step(MAX_SESSION_STEPS, { command: { type: 'takeoff' } })))
+    const began = performance.now()
+    for (let i = 0; i < 80; i++) last = FlightSessionStepResultSchema.parse(await result(step(MAX_SESSION_STEPS, { command: { type: 'takeoff' } })))
+    console.info(`V9 campus: ${((performance.now() - began) / 80).toFixed(1)} ms for ${MAX_SESSION_STEPS} steps, height ${last.diagnostic.state.positionM[2].toFixed(2)} m`)
+    expect(last.diagnostic.state.positionM[2]).toBeGreaterThan(1)
+    expect(last.contacts.filter(contact => contact.with !== 'ground')).toEqual([])
+  }), 60_000)
+
   it('registers Rapier contacts with authored Town10HD geometry', async () => withProtocol(async ({ result }) => {
     await result(load)
     const { environment, terrain } = TWIN_WORLDS['city-street']

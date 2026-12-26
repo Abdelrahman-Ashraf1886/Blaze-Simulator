@@ -46,7 +46,7 @@ blender -b --factory-startup --python-exit-code 1 -P massing.py -- OUT_DIR
 - Unfinished blocks are slabs and columns to fly between; gate roofs stand on columns; main doors are recessed. Tree crowns are solid cylinders although leaves are not.
 - The ground is flat: roads and plazas are painted on it, and kerbs (16 cm) can be seen but not felt. Some students walk through shrubs and tree crowns.
 - Traffic can be off, quiet, crossing or busy. The short preset with one coach, campus airflow and the firmware bench exist for V8 only.
-- Checked with unit tests and rendered pictures. A flight with the engine has not been run in this world yet, so its cost with 5,928 shapes (V8 has 1,240) is not measured.
+- Checked with unit tests, rendered pictures and the real engine: the test quad lands on the mosque, E3 and a slab of W2, and takes off from the launch point. 100 ms of flight takes the engine about 3 ms on a laptop. A flight by hand in the app has not been tried.
 
 The shadow of D4 was not readable, so its V8 height stays. Heights marked "guess" in the JSON have no measurement at all.
 

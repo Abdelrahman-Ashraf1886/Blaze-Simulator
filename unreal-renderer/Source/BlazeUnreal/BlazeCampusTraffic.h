@@ -22,6 +22,8 @@ public:
     void ShowEffects(ULevel& Level, bool bOn, bool bNight);
     // The dust ring under the drone, by its height and mean throttle.
     void BlowDust(const FVector& DroneCm, double Throttle);
+    // How far the drone's lowest point is below the drawn ground, which lies a little above the flat ground of the physics.
+    static double SunkCm(const AActor& Drone);
 
 private:
     struct FWheel

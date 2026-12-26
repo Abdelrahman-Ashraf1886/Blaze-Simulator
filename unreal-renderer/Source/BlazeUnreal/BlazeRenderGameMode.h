@@ -1,5 +1,7 @@
 #pragma once
 
+#include <atomic>
+
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "BlazeControlClient.h"
@@ -28,7 +30,6 @@ public:
 
 protected:
     virtual void BeginPlay() override;
-    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 private:
     bool LoadCampus(ULevel* LoadedCampus, const FJsonObject& Model);
@@ -51,6 +52,9 @@ private:
     void StartControl(const FJsonObject& Model);
     void PollControl();
     void MeasurePlacement(const UStaticMeshComponent* Component, bool bCylinder, const FJsonObject& Obstacle, FVector CenterM, FVector HalfM);
+    void LogFrameRate();
+    void SavePreview(int32 SizeX, int32 SizeY, const TArray<FColor>& Pixels);
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     void UpdatePreview(ACameraActor* Camera);
     void SaveCapture(double SimTime, int64 Step);
     void AddBoxInstances(const TArray<FTransform>& Instances, FLinearColor Color);
@@ -73,6 +77,19 @@ private:
     UPROPERTY() TObjectPtr<UTextureRenderTarget2D> PreviewTarget;
     FString PreviewPath;
     double NextPreviewTime = 0;
+    // Real seconds of each frame since the last frame rate line in the log.
+    TArray<double> FrameSeconds;
+    double LastFrameTime = 0;
+    double FrameWindowS = 0;
+    struct FPreviewWriter
+    {
+        std::atomic<bool> bBusy{false};
+        std::atomic<int32> Saved{0};
+    };
+    TSharedPtr<FPreviewWriter, ESPMode::ThreadSafe> PreviewWriter = MakeShared<FPreviewWriter, ESPMode::ThreadSafe>();
+    // The campus sends the main view, which has Lumen light. Other worlds use PreviewCapture.
+    bool bPreviewMainView = false;
+    FDelegateHandle MainViewHandle;
     FSocket* Receiver = nullptr;
     // Null in legacy mode, and also when control was requested with unusable arguments.
     TUniquePtr<FBlazeControlClient> Control;

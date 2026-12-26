@@ -12,7 +12,7 @@ Still different from the targets, on purpose: clouds, rooms behind the glass, a 
 
 Open:
 
-- Flights and SITL still open the V8 level. Connecting V9 needs V9 colliders, a tagged level and a build of the C++ viewer in 5.9.
+- **First: show SITL flights in V9.** Everything outside Unreal is done. Run `build_flight.py`, build and cook the C++ viewer with 5.9, then fly with **Local view > Unreal · Follow**. Steps in [README.md](README.md), "Flights and SITL". Check that the drone, buses and students move, that nobody floats or sinks on roads, and read out the frame rate.
 - 60 fps holds with upscaling. Drawn at the full 1080p it is 54.
 - The mosque front, air conditioners and roof units are invented; photos of the real ones would settle them.
 - Try Shift, E, the mouse and a gamepad by hand.

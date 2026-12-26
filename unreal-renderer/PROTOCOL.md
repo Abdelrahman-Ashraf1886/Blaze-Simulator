@@ -82,6 +82,11 @@ sampled from the existing `timeS` in TCP snapshots and accepted UDP poses. No wa
 drives motion. Reset restores time zero. The collider digest remains the static source
 revision and does not attest to dynamic paths.
 
+The V9 campus (`worldId: "alamein-v9"`) works the same way with the `alamein-v9` capability, the level
+`/Game/Blaze/Worlds/AlameinV9` and one `BlazeCampusV9_<collidersDigest>` tag. There is no coach tag. Every mover in
+`flightStart.environment.movers` needs an actor tagged `BlazeMover_<id>` in the level. The viewer moves those,
+hides the rest and refuses the flight if one is missing.
+
 ## Collider digest
 
 A revision check, not a security feature. Input: `flightStart.environment.obstacles` of the model JSON.

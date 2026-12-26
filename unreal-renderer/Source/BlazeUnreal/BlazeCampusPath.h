@@ -17,7 +17,7 @@ using FPath = std::vector<FPoint>;
 
 inline bool ValidLoop(const FPath& Path)
 {
-    if (Path.size() < 2 || Path.size() > 256 || Path.front().TimeMs != 0) return false;
+    if (Path.size() < 2 || Path.size() > 1024 || Path.front().TimeMs != 0) return false;
     double Previous = -1;
     for (const auto& Point : Path)
     {
@@ -53,6 +53,49 @@ inline FPoint Sample(const FPath& Path, double TimeS, bool bWalker)
         Out.PositionM[Axis] = A.PositionM[Axis] + Alpha * (B.PositionM[Axis] - A.PositionM[Axis]);
     Out.YawRad = bWalker ? std::atan2(B.PositionM[1] - A.PositionM[1], B.PositionM[0] - A.PositionM[0])
         : A.YawRad + ShortTurn(A.YawRad, B.YawRad) * Alpha;
+    return Out;
+}
+
+struct FMotion
+{
+    std::array<double, 3> PositionM{};
+    double YawRad = 0;       // As given by the path.
+    double TravelYawRad = 0; // Along the movement. A pause keeps the last direction.
+    double SpeedMps = 0;
+    double TravelM = 0;      // Covered since the start of the loop.
+    double SteerRad = 0;     // Front wheels, from the turn of the current segment.
+};
+
+inline double Leg(const FPoint& A, const FPoint& B)
+{
+    return std::hypot(B.PositionM[0] - A.PositionM[0], B.PositionM[1] - A.PositionM[1]);
+}
+
+// A loop validated by ValidLoop, at a nonnegative finite simulation time.
+inline FMotion Motion(const FPath& Path, double TimeS, double WheelBaseM)
+{
+    const FPoint At = Sample(Path, TimeS, false);
+    const std::size_t Legs = Path.size() - 1;
+    std::size_t I = 0;
+    while (I + 1 < Legs && Path[I + 1].TimeMs <= At.TimeMs) ++I;
+    FMotion Out;
+    Out.PositionM = At.PositionM;
+    Out.YawRad = At.YawRad;
+    for (std::size_t K = 0; K < I; ++K) Out.TravelM += Leg(Path[K], Path[K + 1]);
+    const double Length = Leg(Path[I], Path[I + 1]);
+    const double Ms = Path[I + 1].TimeMs - Path[I].TimeMs;
+    Out.TravelM += Length * (At.TimeMs - Path[I].TimeMs) / Ms;
+    Out.SpeedMps = Length / Ms * 1000.0;
+    for (std::size_t Back = 0; Back < Legs; ++Back)
+    {
+        const std::size_t K = (I + Legs - Back) % Legs;
+        const double Moved = Leg(Path[K], Path[K + 1]);
+        if (Moved < 0.001) continue;
+        Out.TravelYawRad = std::atan2(Path[K + 1].PositionM[1] - Path[K].PositionM[1], Path[K + 1].PositionM[0] - Path[K].PositionM[0]);
+        Out.SteerRad = std::atan(WheelBaseM * ShortTurn(Path[K].YawRad, Path[K + 1].YawRad) / std::fmax(Moved, 0.2));
+        Out.SteerRad = std::fmax(-0.66, std::fmin(0.66, Out.SteerRad));
+        break;
+    }
     return Out;
 }
 }

@@ -1,0 +1,42 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "BlazeCampusPath.h"
+
+class AActor;
+class FJsonObject;
+class ULevel;
+class USkeletalMeshComponent;
+
+// The buses and students of the V9 campus level, placed from the flight's own movers and its own clock.
+// The level only supplies the bodies: build_flight.py tags them. Nothing here has collision.
+class FBlazeCampusTraffic
+{
+public:
+    // Takes the bodies this flight moves and hides the others. False when the flight has a mover without a body.
+    bool Load(ULevel& Level, const FJsonObject& Environment);
+    void Move(double TimeS);
+
+private:
+    struct FWheel
+    {
+        TWeakObjectPtr<AActor> Actor;
+        bool bLeft = false;
+        bool bFront = false;
+    };
+    struct FBody
+    {
+        TWeakObjectPtr<AActor> Actor;
+        BlazeCampus::FPath Path;
+        bool bPerson = false;
+        double Scale = 1.0;
+        // A person only.
+        TWeakObjectPtr<USkeletalMeshComponent> Skin;
+        FString Walk, Idle;
+        double Pace = 1.0;
+        int32 Playing = -1;
+        // A bus only.
+        TArray<FWheel> Wheels;
+    };
+    TArray<FBody> Bodies;
+};

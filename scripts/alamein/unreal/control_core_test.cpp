@@ -557,6 +557,12 @@ void TestCampusMotion()
     CHECK(std::abs(Sample(Turn, 1.5, false).YawRad + Pi) < 1e-9);
     CHECK(std::abs(Sample(Turn, 0.5, true).YawRad - Pi / 2) < 1e-9);
     CHECK(std::abs(Sample(Turn, 1, true).YawRad + Pi / 2) < 1e-9);
+    // The V9 bodies: heading along the movement, kept through a pause, with speed and distance for feet and wheels.
+    CHECK(std::abs(Motion(Bus, 7, 5.9).TravelM - 12.5) < 1e-9 && Motion(Bus, 7, 5.9).SpeedMps == 3.125);
+    CHECK(Motion(Bus, 7, 5.9).TravelYawRad == 0 && Motion(Bus, 12, 5.9).TravelYawRad == 0 && Motion(Bus, 12, 5.9).SpeedMps == 0);
+    CHECK(std::abs(Motion(Bus, 18, 5.9).TravelYawRad - Pi) < 1e-9 && std::abs(Motion(Bus, 1, 5.9).TravelYawRad - Pi) < 1e-9);
+    CHECK(std::abs(Motion(Bus, 18, 5.9).TravelM - 37.5) < 1e-9 && Motion(Bus, 18, 5.9).SteerRad == 0);
+    CHECK(Motion(Turn, 0.5, 5.9).SteerRad > 0.1 && Motion(Turn, 1.5, 5.9).SteerRad < -0.1);
     Bus[2].TimeMs = Bus[1].TimeMs;
     CHECK(!ValidLoop(Bus));
     Bus[2].TimeMs = 11000;

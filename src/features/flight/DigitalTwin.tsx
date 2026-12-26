@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button'
 import { getApi, unwrap } from '@/services/api'
 import type { AssemblyDocument, TwinFrame } from '../../../electron/ipc/contract'
 import type { FrameGeometry } from '@/three/frame-geometry'
-import { TWIN_WORLDS, unrealHasWorld, type TwinWorldId } from '@/domain/twin-worlds'
+import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
+import type { SimMover } from '@/domain/movers'
 import { toFlightFrame } from './EngineFlightSource'
 import { FlightViewport } from './FlightViewport'
 import { FlightFullScreenButton } from './FlightToolbar'
@@ -19,9 +20,11 @@ const labels: Record<TwinFrame['mode'], string> = {
   'ardupilot-hitl': 'ArduPilot HITL',
 }
 
-export function DigitalTwin({ screen, projectId, name, doc, geo, idle, worldId, managedSitl, recordUnreal, onBack }: {
+export function DigitalTwin({ screen, projectId, name, doc, geo, idle, worldId, managedSitl, recordUnreal, campusModel, movers, onBack }: {
   screen: ReturnType<typeof useFlightFullScreen>
-  projectId: string; name: string; doc: AssemblyDocument; geo: FrameGeometry; idle: FlightFrame; worldId?: TwinWorldId; managedSitl: boolean; recordUnreal: boolean; onBack: () => void | Promise<void>
+  projectId: string; name: string; doc: AssemblyDocument; geo: FrameGeometry; idle: FlightFrame; worldId?: TwinWorldId; managedSitl: boolean; recordUnreal: boolean
+  /** Shows the app's own 3D campus instead of opening Unreal. */
+  campusModel: boolean; movers?: SimMover[]; onBack: () => void | Promise<void>
 }) {
   useDocumentTitle(`${name} · Flight Simulator`)
   const [view, setView] = useState<{ mode: TwinFrame['mode']; frame: FlightFrame; trail: Vec3[]; worldId?: TwinWorldId }>()
@@ -29,13 +32,13 @@ export function DigitalTwin({ screen, projectId, name, doc, geo, idle, worldId, 
   const [error, setError] = useState<string>()
   const [unrealError, setUnrealError] = useState<string>()
   useEffect(() => {
-    if (!managedSitl || !worldId || !unrealHasWorld(worldId)) return
+    if (!managedSitl || !worldId || campusModel) return
     let active = true
     void getApi().viewport.openUnreal(recordUnreal).then(unwrap).catch((cause: unknown) => {
       if (active) setUnrealError(cause instanceof Error ? cause.message : String(cause))
     })
     return () => { active = false }
-  }, [managedSitl, recordUnreal, worldId])
+  }, [managedSitl, recordUnreal, worldId, campusModel])
 
   useEffect(() => {
     const api = getApi()
@@ -116,14 +119,15 @@ export function DigitalTwin({ screen, projectId, name, doc, geo, idle, worldId, 
     {managedSitl && sitlStatus.running && <p className="px-3 py-2 text-[12.5px] text-fg-muted">In Mission Planner, select TCP and connect to 127.0.0.1 on port 5760.</p>}
     {managedSitl && !sitlStatus.running && <p role="alert" className="whitespace-pre-wrap px-3 py-2 text-fault">{sitlStatus.error ?? 'SITL stopped.'}</p>}
     {!managedSitl && !view && !error && <p className="px-3 py-2 text-[12.5px] text-fg-muted">Start the bridge with this project’s exported autopilot model. Use your ground station to start the mission.</p>}
-    {managedSitl && sitlStatus.running && sitlStatus.previewUnavailable && !sitlStatus.viewerError && !unrealError &&
+    {managedSitl && !campusModel && sitlStatus.running && sitlStatus.previewUnavailable && !sitlStatus.viewerError && !unrealError &&
       <p role="status" className="px-3 py-2 text-[12.5px] text-fg-muted">Unreal preview paused. Showing live SITL telemetry.</p>}
     <div className="min-h-0 flex-1">
-      {managedSitl && activeWorld && sitlStatus.running && !unrealError && !sitlStatus.viewerError && (sitlStatus.preview || !sitlStatus.previewUnavailable)
+      {managedSitl && !campusModel && activeWorld && sitlStatus.running && !unrealError && !sitlStatus.viewerError && (sitlStatus.preview || !sitlStatus.previewUnavailable)
         ? sitlStatus.preview
           ? <img className="h-full w-full object-contain" src={sitlStatus.preview} alt="Unreal SITL view" />
           : <LoadingPage>Loading Unreal world…</LoadingPage>
-        : <FlightViewport frame={view?.frame ?? idle} doc={doc} geo={geo} projectId={projectId} running={receiving} twinTrail={view?.trail ?? []} worldId={activeWorld} />}
+        : <FlightViewport frame={view?.frame ?? idle} doc={doc} geo={geo} projectId={projectId} running={receiving} twinTrail={view?.trail ?? []} worldId={activeWorld}
+          movers={activeWorld === 'alamein-v9' ? movers : undefined} />}
     </div>
   </div>
 }

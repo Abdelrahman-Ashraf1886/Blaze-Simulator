@@ -4,6 +4,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "BlazeControlClient.h"
 #include "BlazeCampusPath.h"
+#include "BlazeCampusTraffic.h"
 #include "BlazeRenderGameMode.generated.h"
 
 class ACameraActor;
@@ -36,6 +37,8 @@ private:
     UPROPERTY() TArray<TObjectPtr<AActor>> CampusActors;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> WalkerLimbs;
     BlazeCampus::FPath CampusPaths[3];
+    // V9 only: every bus and student of the flight.
+    FBlazeCampusTraffic CampusTraffic;
     bool DrawHull(const FJsonObject& Obstacle, FVector Center, FQuat Rotation, FLinearColor Color);
     bool CreateTerrain(const FJsonObject& Terrain, FLinearColor Color);
     bool LoadWorld(const TSharedPtr<FJsonObject>& Model);

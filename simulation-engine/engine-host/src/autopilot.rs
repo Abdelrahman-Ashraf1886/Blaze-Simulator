@@ -81,6 +81,8 @@ enum TwinWorldId {
     Forest,
     CityStreet,
     Alamein,
+    #[serde(rename = "alamein-v9")]
+    AlameinV9,
 }
 
 #[derive(Clone, Copy, Deserialize)]
@@ -224,7 +226,7 @@ impl Plant {
             );
         }
         // Alamein geometry stays ENU in the physics world, including headless runs.
-        let map_is_enu = matches!(model.twin_world_id, Some(TwinWorldId::Alamein));
+        let map_is_enu = matches!(model.twin_world_id, Some(TwinWorldId::Alamein | TwinWorldId::AlameinV9));
         if map_is_enu && model.home.is_none() {
             eprintln!("Alamein home altitude is a placeholder of 0 m AMSL. Set \"home\" for absolute heights. SRTM gives about 11 m at the origin.");
         }
@@ -874,6 +876,8 @@ mod tests {
         let mut model = demo_model().unwrap();
         let campus: TwinWorldId = serde_json::from_str(r#""alamein""#).unwrap();
         assert_eq!(json!(campus), "alamein");
+        let v9: TwinWorldId = serde_json::from_str(r#""alamein-v9""#).unwrap();
+        assert_eq!(json!(v9), "alamein-v9");
         model.twin_world_id = Some(campus);
         model.flight_start["startPositionM"] = json!([429.1924, 105.1165, 0.0]);
         let mut plant = Plant::new(model).unwrap();

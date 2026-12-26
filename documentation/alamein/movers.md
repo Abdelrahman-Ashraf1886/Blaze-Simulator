@@ -67,7 +67,7 @@ In the AAST New Alamein world, **Setup → Moving buses and students** sets what
 
 The first preset is in `src/domain/movers.ts`. The other three are described under [Campus traffic](#campus-traffic). They show in the lightweight preview only, because the Unreal viewer accepts just the short preset.
 
-The switch applies to local flights. The Unreal campus viewer moves the existing parked coach and two visual walkers from the same paths at each received flight timestamp. The walkers are stylized, and the engine uses cylinders for their contacts. SITL and exported models keep the campus static. Recording replay reads the movers from the recording. **World overview** is available in the lightweight preview and replay.
+The switch applies to local flights. The Unreal campus viewer moves the existing parked coach and two visual walkers from the same paths at each received flight timestamp. The walkers are stylized, and the engine uses cylinders for their contacts. SITL and exported models keep the V8 campus static. In the V9 world they include the traffic, which has paths of its own there. Recording replay reads the movers from the recording. **World overview** is available in the lightweight preview and replay.
 
 ![A flight with busy traffic at the launch point](evidence/P14-busy-traffic.png)
 

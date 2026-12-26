@@ -98,7 +98,7 @@ $engine = 'C:\Program Files\Epic Games\UE_5.9\Engine'
 
 ## Run directly with PX4 or ArduPilot
 
-1. In Blaze, pick **Warehouse**, **Forest**, **City streets** or **AAST New Alamein** under **Flight Simulator → World** and export the autopilot model.
+1. In Blaze, pick **Warehouse**, **Forest**, **City streets**, **AAST New Alamein** or **AAST New Alamein V9** under **Flight Simulator → World** and export the autopilot model.
 2. Open `BlazeUnreal.uproject` in Unreal Engine 5.9 and build its C++ modules using the platform's Unreal toolchain.
 3. Launch the project in game mode with the exported JSON. On Windows, run the following from the repository root, replacing the Unreal executable and model paths with yours:
 

@@ -89,14 +89,23 @@ export function FlightSidePanel({ hidden, tab, onTabChange, setup, world, detail
             </div>
             {world.id && <p>{TWIN_WORLDS[world.id].description}</p>}
             {world.id === 'alamein-v9' && <fieldset disabled={world.locked} className="min-w-0 space-y-1">
-  <div className="flex items-center gap-2">
+              {world.campusView !== undefined && <div className="flex items-center gap-2">
+                <label htmlFor="campus-renderer">Local view</label>
+                <Select id="campus-renderer" value={world.campusView} onChange={(event) => world.setCampusView(event.target.value as CampusView)}>
+                  <option value="preview">Campus model</option>
+                  <option value="follow">Unreal · Follow</option>
+                  <option value="onboard">Unreal · Onboard</option>
+                </Select>
+              </div>}
+              {world.campusView !== undefined && world.campusView !== 'preview' && <p>Unreal needs a viewer built with the V9 flight level. Without it, use the campus model.</p>}
+              <div className="flex items-center gap-2">
                 <label htmlFor="campus-traffic">Moving buses and students</label>
                 <Select id="campus-traffic" value={world.traffic} onChange={(event) => world.setTraffic(event.target.value as TrafficLevel)}>
                   {trafficLevels(world.id).map((level) => <option key={level} value={level}>{TRAFFIC[level].label}</option>)}
                 </Select>
               </div>
-              {world.traffic !== 'off' && <p>They are solid and show up in range and LiDAR readings. SITL and exported models keep the campus static.</p>}
-              <p>This world has its own 3D view. Embedded Unreal and campus airflow work only with AAST New Alamein.</p>
+              {world.traffic !== 'off' && <p>They are solid and show up in range and LiDAR readings, in SITL and exported models too.</p>}
+              <p>Campus airflow works only with AAST New Alamein.</p>
             </fieldset>}
             {world.id === 'alamein' && <fieldset disabled={world.locked} className="min-w-0 space-y-1">
               {world.campusView === undefined

@@ -135,6 +135,11 @@ void MakeRoot(AActor* Actor)
     Root->RegisterComponent();
 }
 
+bool IsCampus(const FString& WorldId)
+{
+    return WorldId == TEXT("alamein") || WorldId == TEXT("alamein-v9");
+}
+
 void CampusLaunchFailed()
 {
     // Leave the editor running if this happens inside a development PIE session.
@@ -157,7 +162,7 @@ void ABlazeRenderGameMode::BeginPlay()
     if (!Model || !Model->TryGetStringField(TEXT("twinProjectId"), ProjectId) || ProjectId.IsEmpty()
         || !Model->TryGetStringField(TEXT("twinWorldId"), WorldId)
         || (WorldId != TEXT("warehouse") && WorldId != TEXT("forest") && WorldId != TEXT("city-street")
-            && WorldId != TEXT("alamein") && WorldId != TEXT("project")))
+            && !IsCampus(WorldId) && WorldId != TEXT("project")))
     {
         UE_LOG(LogBlazeRenderer, Error, TEXT("Pass -BlazeModel= with a supported world or project exported from Blaze."));
         return;
@@ -183,7 +188,7 @@ void ABlazeRenderGameMode::BeginPlay()
         Visual->TryGetBoolField(TEXT("authoredWarehouse"), bAuthoredWarehouse);
     const TCHAR* AuthoredMap = bAuthoredWarehouse ? TEXT("/Game/Blaze/Worlds/WarehouseHangar") : nullptr;
     // Only an explicit authoredWorld=false asks for the contact-debug view of Alamein.
-    bool bAuthoredWorld = WorldId == TEXT("alamein");
+    bool bAuthoredWorld = IsCampus(WorldId);
     bool bCarlaTown = false;
     if (Visual) Visual->TryGetBoolField(TEXT("authoredWorld"), bAuthoredWorld);
     if (bAuthoredWorld && WorldId == TEXT("city-street"))
@@ -195,12 +200,12 @@ void ABlazeRenderGameMode::BeginPlay()
             ? TEXT("/Game/Blaze/Worlds/CarlaTown10") : TEXT("/Game/Blaze/Worlds/HelsinkiCity");
     }
     if (bAuthoredWorld && WorldId == TEXT("forest")) AuthoredMap = TEXT("/Game/Blaze/Worlds/PineForest");
-    if (bAuthoredWorld && WorldId == TEXT("alamein"))
+    if (bAuthoredWorld && IsCampus(WorldId))
     {
-        AuthoredMap = TEXT("/Game/Blaze/Worlds/Alamein");
+        AuthoredMap = WorldId == TEXT("alamein") ? TEXT("/Game/Blaze/Worlds/Alamein") : TEXT("/Game/Blaze/Worlds/AlameinV9");
         if (!FPackageName::DoesPackageExist(FString(AuthoredMap)))
         {
-            UE_LOG(LogBlazeRenderer, Error, TEXT("Alamein campus absent. Run build_alamein.py and cook the viewer."));
+            UE_LOG(LogBlazeRenderer, Error, TEXT("%s is absent. Run build_alamein.py or campus_v9/build_flight.py and cook the viewer."), AuthoredMap);
             CampusLaunchFailed();
             return;
         }
@@ -214,14 +219,14 @@ void ABlazeRenderGameMode::BeginPlay()
         if (!Level || !Level->GetLoadedLevel())
         {
             UE_LOG(LogBlazeRenderer, Error, TEXT("The cooked level %s could not be loaded."), AuthoredMap);
-            if (WorldId == TEXT("alamein")) CampusLaunchFailed();
+            if (IsCampus(WorldId)) CampusLaunchFailed();
             return;
         }
         // The package on disk. The loaded copy itself has a generated instance name.
         LoadedLevel = Level->PackageNameToLoad.ToString();
-        if (WorldId == TEXT("alamein") && (LoadedLevel != AuthoredMap || !LoadCampus(Level->GetLoadedLevel(), *Model)))
+        if (IsCampus(WorldId) && (LoadedLevel != AuthoredMap || !LoadCampus(Level->GetLoadedLevel(), *Model)))
         {
-            UE_LOG(LogBlazeRenderer, Error, TEXT("Alamein level, V8 source tag or mover setup does not match the flight."));
+            UE_LOG(LogBlazeRenderer, Error, TEXT("Alamein level, source tag or mover setup does not match the flight."));
             CampusLaunchFailed();
             return;
         }
@@ -322,8 +327,10 @@ bool ABlazeRenderGameMode::LoadCampus(ULevel* LoadedCampus, const FJsonObject& M
 {
     BlazeControl::FViewerConfig Config;
     FBlazeControlClient::DescribeColliders(Model, Config);
-    if (Config.ObstacleCount != 1240 || Config.CollidersDigest.size() != 40) return false;
-    const FString Expected = FString(TEXT("BlazeCampusV8_")) + UTF8_TO_TCHAR(Config.CollidersDigest.c_str());
+    const bool bV9 = WorldId == TEXT("alamein-v9");
+    if ((!bV9 && Config.ObstacleCount != 1240) || Config.CollidersDigest.size() != 40) return false;
+    const TCHAR* Prefix = bV9 ? TEXT("BlazeCampusV9_") : TEXT("BlazeCampusV8_");
+    const FString Expected = FString(Prefix) + UTF8_TO_TCHAR(Config.CollidersDigest.c_str());
     int32 Sources = 0;
     AActor* Coach = nullptr;
     for (AActor* Actor : LoadedCampus->Actors)
@@ -332,7 +339,7 @@ bool ABlazeRenderGameMode::LoadCampus(ULevel* LoadedCampus, const FJsonObject& M
         for (const FName& Tag : Actor->Tags)
         {
             const FString Name = Tag.ToString();
-            if (Name.StartsWith(TEXT("BlazeCampusV8_")))
+            if (Name.StartsWith(Prefix))
             {
                 if (Name != Expected) return false;
                 ++Sources;
@@ -344,11 +351,17 @@ bool ABlazeRenderGameMode::LoadCampus(ULevel* LoadedCampus, const FJsonObject& M
             Coach = Actor;
         }
     }
-    if (Sources != 1 || !Coach || !Coach->GetRootComponent()) return false;
+    if (Sources != 1 || (!bV9 && (!Coach || !Coach->GetRootComponent()))) return false;
 
     const FJsonObject* Flight = ObjectField(Model, TEXT("flightStart"));
     const FJsonObject* Environment = Flight ? ObjectField(*Flight, TEXT("environment")) : nullptr;
     if (!Environment || !ObjectField(*Environment, TEXT("ground")) || Environment->HasField(TEXT("terrain"))) return false;
+    if (bV9)
+    {
+        if (!CampusTraffic.Load(*LoadedCampus, *Environment)) return false;
+        MoveCampus(0.0);
+        return true;
+    }
     if (!Environment->HasField(TEXT("movers"))) return true;
 
     // Only the known local preset is supported. Reject a partial or different
@@ -438,6 +451,7 @@ bool ABlazeRenderGameMode::LoadCampus(ULevel* LoadedCampus, const FJsonObject& M
 
 void ABlazeRenderGameMode::MoveCampus(double TimeS)
 {
+    CampusTraffic.Move(TimeS);
     for (int32 Index = 0; Index < CampusActors.Num(); ++Index)
     {
         const auto Pose = BlazeCampus::Sample(CampusPaths[Index], TimeS, Index != 0);
@@ -671,9 +685,9 @@ bool ABlazeRenderGameMode::LoadWorld(const TSharedPtr<FJsonObject>& Model)
     const FJsonObject* Visual = ObjectField(*Model, TEXT("visualization"));
     const FJsonObject* ObstacleColors = Visual ? ObjectField(*Visual, TEXT("obstacleColors")) : nullptr;
     const TArray<TSharedPtr<FJsonValue>>* Obstacles = nullptr;
-    // V8 exports 1,075 boxes and 165 cylinders, including the atrium and entrance.
-    const bool bCampus = WorldId == TEXT("alamein");
-    const int32 MaxObstacles = bCampus ? 2048 : 50;
+    // V8 exports 1,240 shapes and V9 6,018.
+    const bool bCampus = IsCampus(WorldId);
+    const int32 MaxObstacles = bCampus ? 8192 : 50;
     if (!Environment || !Environment->TryGetArrayField(TEXT("obstacles"), Obstacles) || !Obstacles
         || Obstacles->Num() > MaxObstacles || (bCampus && Obstacles->IsEmpty()))
     {
@@ -1002,7 +1016,7 @@ bool ABlazeRenderGameMode::CreateAircraft(const TSharedPtr<FJsonObject>& Model)
     // Show idle Alamein flights at the Engineering entrance, before the first pose.
     FVector Start;
     const FJsonObject* Flight = ObjectField(*Model, TEXT("flightStart"));
-    if (WorldId == TEXT("alamein") && Flight && VectorField(*Flight, TEXT("startPositionM"), Start))
+    if (IsCampus(WorldId) && Flight && VectorField(*Flight, TEXT("startPositionM"), Start))
         Aircraft->SetActorLocation(ToUnrealPosition(Start));
     FString AircraftMesh;
     if (Visual && Visual->TryGetStringField(TEXT("aircraftMesh"), AircraftMesh))
@@ -1114,7 +1128,7 @@ void ABlazeRenderGameMode::Tick(float DeltaSeconds)
         const FVector Position = Aircraft->GetActorLocation();
         // Alamein starts looking along the approach to the Engineering doors,
         // with the aircraft low in frame. The independent sensor mount is unchanged.
-        const bool bCampusView = WorldId == TEXT("alamein");
+        const bool bCampusView = IsCampus(WorldId);
         const FVector CameraPosition = Position + (bCampusView ? FVector(257, 155, 106) : FVector(-210, -165, 95));
         const FVector Target = bCampusView ? Position + FVector(0, 0, 96) : Position;
         ChaseCamera->SetActorLocationAndRotation(CameraPosition, (Target - CameraPosition).Rotation());

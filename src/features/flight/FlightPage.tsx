@@ -12,7 +12,7 @@ import { runChecks } from '@/domain/checks'
 import { lowestPoint } from '@/domain/collisions'
 import { flightMovers, trafficLevels, unrealShowsTraffic, withMovers, type TrafficLevel } from '@/domain/movers'
 import { terrainHeightAt } from '@/domain/terrain'
-import { isTwinWorldId, TWIN_WORLDS, unrealHasWorld, type TwinWorldId } from '@/domain/twin-worlds'
+import { isCampus, isTwinWorldId, TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { getApi } from '@/services/api'
 import { useSystem } from '@/stores/system'
 import { useTerrainGrid } from '../workshop/environment/terrain-preview'
@@ -64,6 +64,9 @@ function sameSticks(a: Px4Sticks | null, b: Px4Sticks | null) {
     && Object.is(a.yawRight, b.yawRight) && Object.is(a.throttle, b.throttle))
 }
 
+// The V9 level has to be built and cooked first, so that world starts with the app's own campus model.
+const firstCampusView = (worldId: TwinWorldId | undefined): CampusView => worldId === 'alamein-v9' ? 'preview' : 'follow'
+
 function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild) {
   const assets = useAssets((s) => s.assets)
   const engineState = useSystem((s) => s.engine?.state)
@@ -114,11 +117,11 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const [campusShelter, setCampusShelter] = useState(true)
   const [detailed, setDetailed] = useState(readDetailedPhysics)
   const [traffic, setTraffic] = useState<TrafficLevel>('off')
-  const [campusView, setCampusView] = useState<CampusView>('follow')
+  const [campusView, setCampusView] = useState<CampusView>(firstCampusView(worldId))
   const movers = flightMovers(worldId, traffic)
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const windowsSitlAvailable = navigator.userAgent.includes('Windows')
-  const localUnrealAvailable = windowsSitlAvailable && unrealHasWorld(worldId)
+  const localUnrealAvailable = windowsSitlAvailable
   const autopilotSensors: AutopilotSensors = {
     imu: windowsSitlAvailable || sources.flightControllerPartId.length > 0,
     compass: windowsSitlAvailable && sources.flightControllerPartId.length > 0,
@@ -446,7 +449,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const reason = endReason(frame.ended)
   const openUnreal = useEffectEvent(() => externalActions().openLocalUnreal())
   const showUnreal = !benchActive && localUnrealAvailable && gate.ok && payload.ok && Boolean(aircraftMesh)
-    && !startingSitl && !managedSitl && !externalSession && !(worldId === 'alamein' && campusView === 'preview') && unrealShowsTraffic(worldId, traffic)
+    && !startingSitl && !managedSitl && !externalSession && !(isCampus(worldId) && campusView === 'preview') && unrealShowsTraffic(worldId, traffic)
   useEffect(() => {
     if (!showUnreal) return
     let active = true
@@ -468,7 +471,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     return <div className="flex h-full min-h-0 flex-col">
       {managedSitl && sitlUnverified && <div className="px-3 py-2 text-[12.5px]"><UnrealUnverifiedNote /></div>}
       <div className="min-h-0 flex-1">
-        <DigitalTwin screen={screen} projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} recordUnreal={recordUnreal} onBack={async () => {
+        <DigitalTwin screen={screen} projectId={project.id} name={project.name} doc={display} geo={geo} idle={idle} worldId={worldId} managedSitl={managedSitl} recordUnreal={recordUnreal}
+          campusModel={worldId === 'alamein-v9' && campusView === 'preview'} movers={movers} onBack={async () => {
           if (ownsSitl.current) {
             waitForExternalIdle.current = true
             await getApi().viewport.stopSitl()
@@ -515,7 +519,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
         sitl={windowsSitlAvailable ? { starting: startingSitl,
           reason: benchActive ? 'Stop the firmware bench first.' : startingSitl ? null : sitlBlock({ gateOk: gate.ok, aircraftReady: Boolean(aircraftMesh), running, exporting: exportPending }),
           onStart: () => void externalActions().startSitl() } : undefined}
-        recordUnreal={localUnrealAvailable && worldId ? { checked: recordUnreal, onChange: setRecordUnreal } : undefined} />
+        recordUnreal={windowsSitlAvailable && worldId && !(worldId === 'alamein-v9' && campusView === 'preview') ? { checked: recordUnreal, onChange: setRecordUnreal } : undefined} />
       {benchActive && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel px-3 py-2 text-label">
         <span role="status">Firmware bench · headless SITL</span>
         <Button variant="danger" size="sm" onClick={async () => {
@@ -573,6 +577,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
               setLocalUnrealError(undefined)
               writePref(worldPref, next ?? null)
               setWorldId(next)
+              setCampusView(firstCampusView(next))
               if (!trafficLevels(next).includes(traffic)) setTraffic('off')
               setFrame(idle)
             } }}

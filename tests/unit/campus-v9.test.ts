@@ -1,9 +1,11 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { simEnvironment } from '../../src/domain/environment'
-import { flightMovers, trafficLevels } from '../../src/domain/movers'
-import { TWIN_WORLDS, unrealHasWorld } from '../../src/domain/twin-worlds'
+import { flightMovers, moverPose, trafficLevels } from '../../src/domain/movers'
+import { colliderDigest, requiredLevel, viewerExitMessage, worldManifest } from '../../electron/main/renderer-control'
+import { TWIN_WORLDS } from '../../src/domain/twin-worlds'
 import { EnvironmentSchema } from '../../electron/main/engine/protocol'
 import { groundOrder, placementMatrix } from '../../src/features/flight/campus-v9-layout'
 import { recordedAlamein } from '../../src/features/flight/replay-frame'
@@ -59,11 +61,32 @@ describe('V9 campus world', () => {
     expect(recordedAlamein(environment)).toBeUndefined()
   })
 
-  it('offers only traffic made for both maps, and never the Unreal viewer', () => {
+  it('offers its own traffic, which stays out of everything solid', () => {
     expect(trafficLevels('alamein-v9')).toEqual(['off', 'quiet', 'crossing', 'busy'])
     expect(trafficLevels('alamein')).toContain('basic')
     expect(flightMovers('alamein-v9', 'basic')).toBeUndefined()
-    expect(flightMovers('alamein-v9', 'busy')).toHaveLength(48)
-    expect([unrealHasWorld('alamein-v9'), unrealHasWorld('alamein'), unrealHasWorld(undefined)]).toEqual([false, true, true])
+    const busy = flightMovers('alamein-v9', 'busy')!
+    expect(busy).toHaveLength(48)
+    expect(busy).not.toBe(flightMovers('alamein', 'busy'))
+    for (const mover of busy) {
+      for (let ms = 0; ms < 280_000; ms += 7_001) {
+        const { positionM: [x, y] } = moverPose(mover, ms)
+        expect(solid(x, y, 1), `${mover.id} at ${ms} ms`).toBe(false)
+      }
+    }
+  })
+
+  it('asks Unreal for the V9 flight level, which carries the digest of these shapes', () => {
+    const result = simEnvironment(world.environment)
+    if (!result.ok) throw new Error('V9 export incomplete')
+    expect(requiredLevel('alamein-v9', { visualization: { authoredWorld: true } })).toBe('/Game/Blaze/Worlds/AlameinV9')
+    expect(requiredLevel('alamein-v9', {})).toBeUndefined()
+    expect(viewerExitMessage(42, 'alamein-v9')).toContain('build_flight.py')
+    const digest = colliderDigest(result.environment.obstacles)
+    expect(worldManifest('alamein-v9', { flightStart: { environment: result.environment } })).toMatchObject({ obstacleCount: 6018, collidersDigest: digest })
+    // The level script runs inside Unreal and has its own copy of the digest.
+    const python = process.platform === 'win32' ? 'py' : 'python3'
+    const script = "import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'unreal-renderer/campus_v9'); import build_flight; print(*build_flight.digest())"
+    expect(execFileSync(python, ['-c', script], { encoding: 'utf8' }).trim()).toBe(`${digest} 6018`)
   })
 })

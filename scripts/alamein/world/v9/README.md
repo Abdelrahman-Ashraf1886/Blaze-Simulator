@@ -4,7 +4,7 @@
 
 The campus as it stands in the current satellite view: 46 building parts, 30 ground areas and the boundary wall. **Every value is an estimate. Nothing is surveyed.** Use it for layout, training and demos, not for measured claims.
 
-V8 and its pinned collision data stay as they are. V9 is a flight world of its own, **AAST New Alamein V9** under Setup > World, with its own collision and 3D view. Blaze's embedded Unreal viewer still shows V8 only.
+V8 and its pinned collision data stay as they are. V9 is a flight world of its own, **AAST New Alamein V9** under Setup > World, with its own collision and 3D view. Its Unreal flight level is described in `unreal-renderer/campus_v9/README.md`.
 
 | File | Purpose |
 | --- | --- |
@@ -44,9 +44,9 @@ blender -b --factory-startup --python-exit-code 1 -P massing.py -- OUT_DIR
 
 - The app draws the same meshes as Unreal (`unreal-renderer/campus_v9/meshes` and `layout.json`), without Unreal's materials, grass, people and effects.
 - Unfinished blocks are slabs and columns to fly between; gate roofs stand on columns; main doors are recessed. Tree crowns are solid cylinders although leaves are not.
-- The ground is flat: roads and plazas are painted on it, and kerbs (16 cm) can be seen but not felt. Some students walk through shrubs and tree crowns.
+- The ground is flat: roads and plazas are painted on it, and kerbs (16 cm) can be seen but not felt. Traffic has its own paths here (`scripts/alamein/scenarios/traffic.py --world v9`), clear of every solid shape. It also runs in SITL and exported models.
 - Traffic can be off, quiet, crossing or busy. The short preset with one coach, campus airflow and the firmware bench exist for V8 only.
-- Checked with unit tests and rendered pictures. A flight with the engine has not been run in this world yet, so its cost with 5,928 shapes (V8 has 1,240) is not measured.
+- Flown with PX4 v1.16.0 and ArduCopter SITL, 15 movers on: a 10 m square with 0.14 m and 0.07 m RMS error, about 3.4 times faster than real time on two processor cores for PX4. A third PX4 flight, with 48 movers and a route that leads into a building, was stopped by the wall.
 
 The shadow of D4 was not readable, so its V8 height stays. Heights marked "guess" in the JSON have no measurement at all.
 

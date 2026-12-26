@@ -52,7 +52,7 @@ export class LocalUnrealView {
     const parsed = JSON.parse(model)
     const { twinProjectId, twinWorldId } = parsed
     if (typeof twinProjectId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(twinProjectId)
-        || !['warehouse', 'forest', 'city-street', 'alamein', 'project'].includes(twinWorldId)) {
+        || !['warehouse', 'forest', 'city-street', 'alamein', 'alamein-v9', 'project'].includes(twinWorldId)) {
       throw new Error('The Unreal preview needs a valid simulation world.')
     }
     const manifest = worldManifest(twinWorldId, parsed)
@@ -88,7 +88,7 @@ export class LocalUnrealView {
       const capturePath = capture ? join(this.directory, 'captures') : undefined
       view.previewPath = join(workingDir, 'preview.jpg')
       const args = unrealViewerArgs(modelPath, capturePath, view.previewPath, endpoint)
-      if (twinWorldId === 'alamein' && parsed.visualization?.campusView === 'onboard') args.push('-BlazeOnboard')
+      if (['alamein', 'alamein-v9'].includes(twinWorldId) && parsed.visualization?.campusView === 'onboard') args.push('-BlazeOnboard')
       const child = spawn(executable, args, {
         cwd: dirname(executable), signal: view.abort.signal, stdio: 'ignore',
       })

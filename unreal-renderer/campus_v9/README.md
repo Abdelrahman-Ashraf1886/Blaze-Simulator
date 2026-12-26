@@ -4,7 +4,16 @@ Everything Unreal needs for stage 5: 127 meshes, the bus side pictures, `layout.
 
 ## Flights and SITL
 
-PX4, ArduPilot and local flights open the V8 level, `/Game/Blaze/Worlds/Alamein`. In the app, V9 is a flight world of its own with its own collision and 3D view (`scripts/alamein/world/v9/README.md`). The V9 levels here are not connected to flights yet: they are for looking around and for the CampusFly game, which has its own simple hover model. The Blaze viewer that SITL sends poses to is the C++ `BlazeUnreal` build, and it still has to be built and flown with 5.9 on a PC with the Windows C++ tools.
+PX4, ArduPilot and local flights run in V9 with its own collision and traffic: choose **AAST New Alamein V9** under Setup > World. The app shows it with its own 3D campus model. To see the same flight in Unreal:
+
+1. Finish `CampusV9_All`, with `build_people.py 30 move` and `build_life.py`.
+2. In the editor: `py "<repo>/unreal-renderer/campus_v9/build_flight.py"`. It makes the level `/Game/Blaze/Worlds/AlameinV9`, tags it with the collision it belongs to, tags the 4 buses and 44 students, and adds the level to the cook list. It must end with `V9 flight level: PASS`.
+3. Install the Windows C++ tools (Visual Studio Build Tools with **Desktop development with C++**), then build and cook the viewer as in [the renderer README](../README.md).
+4. In Blaze choose **Local view > Unreal · Follow**, or start SITL with that view chosen.
+
+The viewer moves the buses and students from the flight's own paths and clock, so what you see is what the drone can hit. It closes with exit code 42 if the level is missing, carries another collision source, or has no body for a mover.
+
+**Tested without Unreal:** the C++ traffic code against stand-in headers, the shared path code, the tags' digest against the app, and PX4 and ArduCopter flights in the V9 physics. **Not run yet:** `build_flight.py` itself, the C++ build with 5.9, and frame rate with the live preview.
 
 ## Working rules
 

@@ -142,12 +142,19 @@ export interface RendererControlOptions {
 
 // Kept off the wire so existing protocol 2 peers can use the same manifest.
 // An older viewer may silently substitute a collision-only scene for this map.
+const CAMPUS_LEVELS = {
+  alamein: { level: '/Game/Blaze/Worlds/Alamein', capability: 'alamein-v8' },
+  'alamein-v9': { level: '/Game/Blaze/Worlds/AlameinV9', capability: 'alamein-v9' },
+}
 export function requiredLevel(worldId: string, model: { visualization?: { authoredWorld?: boolean } }) {
-  return worldId === 'alamein' && model.visualization?.authoredWorld === true
-    ? '/Game/Blaze/Worlds/Alamein' : undefined
+  return model.visualization?.authoredWorld === true && worldId in CAMPUS_LEVELS
+    ? CAMPUS_LEVELS[worldId as keyof typeof CAMPUS_LEVELS].level : undefined
 }
 
 export function viewerExitMessage(code: number, worldId?: string) {
+  if (worldId === 'alamein-v9' && code === 42) {
+    return 'Unreal has no matching V9 campus level. Build it with build_flight.py, cook the viewer, or choose the campus model under Local view.'
+  }
   if (worldId === 'alamein' && code === 42) {
     return 'Unreal could not load the matching Alamein campus. Rebuild the level and cook it with the viewer.'
   }
@@ -280,7 +287,8 @@ export class RendererControl {
       if (!this.current) this.options.onWorld('refused', reason)
       return
     }
-    if (this.options.requiredLevel && !message.capabilities.includes('alamein-v8')) {
+    const campus = Object.values(CAMPUS_LEVELS).find(({ level }) => level === this.options.requiredLevel)
+    if (campus && !message.capabilities.includes(campus.capability)) {
       const reason = 'The viewer lacks the Alamein campus check. Cook and install the updated viewer.'
       this.fail(connection, 'unsupported-version', reason)
       if (!this.current) {

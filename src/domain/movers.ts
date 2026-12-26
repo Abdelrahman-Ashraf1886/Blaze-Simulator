@@ -1,6 +1,7 @@
 /** Timed movers (documentation/alamein/movers.md): the Alamein preset and the engine's path sampling. */
 
 import traffic from './campus-traffic.json'
+import trafficV9 from './campus-v9-traffic.json'
 import { TWIN_WORLDS, type TwinWorldId } from './twin-worlds'
 
 type Vec3 = [number, number, number]
@@ -85,15 +86,17 @@ export const TRAFFIC = {
 } satisfies Record<string, { label: string; movers: SimMover[] | undefined }>
 export type TrafficLevel = keyof typeof TRAFFIC
 
-/** The short preset moves a coach that is parked only in the V8 world. The other levels were made to fit both campus maps. */
+/** The short preset moves a coach that is parked only in the V8 world. */
 export const trafficLevels = (worldId: TwinWorldId | undefined) =>
   (Object.keys(TRAFFIC) as TrafficLevel[]).filter((level) => worldId !== 'alamein-v9' || level !== 'basic')
 
 /** The movers of this session's flight. Only the two Alamein worlds have any. */
 export const flightMovers = (worldId: TwinWorldId | undefined, level: TrafficLevel): SimMover[] | undefined =>
-  worldId === 'alamein' || (worldId === 'alamein-v9' && level !== 'basic') ? TRAFFIC[level].movers : undefined
+  worldId === 'alamein' ? TRAFFIC[level].movers
+    // V9 has paths of its own, clear of its trees, lamps and planters.
+    : worldId === 'alamein-v9' && level !== 'off' && level !== 'basic' ? trafficV9.levels[level] as SimMover[] : undefined
 
-/** The Unreal viewer checks for the basic preset and refuses any other set of movers. */
+/** In V8 the Unreal viewer checks for the basic preset and refuses any other set of movers. The V9 level has a body for every one. */
 export const unrealShowsTraffic = (worldId: TwinWorldId | undefined, level: TrafficLevel) =>
   worldId !== 'alamein' || level === 'off' || level === 'basic'
 

@@ -2,7 +2,7 @@ import { quadChannels } from '../../../electron/ipc/firmware'
 import type { RefObject } from 'react'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
 import { withMovers, type SimMover } from '@/domain/movers'
-import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
+import { isCampus, TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { getApi, unwrap } from '@/services/api'
 import type { FrameGeometry } from '@/three/frame-geometry'
 import type { AssetBounds } from '../workshop/assembly-ops'
@@ -51,7 +51,9 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
     const mountedCamera = doc.parts.map((part) => cameraMount(doc, geo, part)).find(Boolean)
     return {
       vehicleLoad: { vehicle, propulsion, aero },
-      flightStart: { environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff, ...(damage === undefined ? {} : { damage }) },
+      // The V9 traffic runs in SITL and exported models too. V8 stays static there.
+      flightStart: withMovers({ environment, wind, groundEffect, startPositionM, startClearanceM, airDensityKgM3, cutoff, ...(damage === undefined ? {} : { damage }) },
+        worldId === 'alamein-v9' ? movers : undefined),
       motorChannels: vehicle.motors.map((_, index) => index + 1),
       sensorProfile: autopilotSensors,
       twinProjectId: projectId,
@@ -61,7 +63,7 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
         camera: mountedCamera ?? { positionM: [doc.frame.motorDiagonal * 0.65, 0, 0.09], quaternion: [0, 0, 0, 1], fovDeg: 60 },
         ...(world && {
           ...(worldId === 'warehouse' && { authoredWarehouse: true }),
-          ...((worldId === 'city-street' || worldId === 'forest' || worldId === 'alamein') && { authoredWorld: true }),
+          ...((worldId === 'city-street' || worldId === 'forest' || isCampus(worldId)) && { authoredWorld: true }),
           ...(worldId === 'city-street' && { authoredCity: 'carla-town10' }),
           groundColor: world.groundColor,
           obstacleColors: Object.fromEntries(world.props.map(({ obstacle, color }) => [obstacle.id, color])),
@@ -117,10 +119,10 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
     setOpeningLocalUnreal(true)
     ownsLocalUnreal.current = true
     try {
-      // Match the local flight's simulation-time movers. SITL and exported models stay static.
+      // Match the local flight's simulation-time movers.
       const opened = unwrap(await getApi().viewport.openUnreal(false, JSON.stringify({
         ...model, flightStart: withMovers(model.flightStart, movers), twinWorldId: worldId ?? 'project',
-        ...(worldId === 'alamein' && { visualization: { ...model.visualization, campusView } }),
+        ...(isCampus(worldId) && { visualization: { ...model.visualization, campusView } }),
       })))
       if (opened && !ownsLocalUnreal.current) void getApi().viewport.closeLocalUnreal()
       else setLocalUnrealOpen(opened)

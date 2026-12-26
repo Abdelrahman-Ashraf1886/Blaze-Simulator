@@ -145,8 +145,8 @@ alameinV9.spawnXYM = alamein.spawnXYM
 
 export const TWIN_WORLDS: Record<TwinWorldId, TwinWorld> = { warehouse, forest, 'city-street': streets, alamein, 'alamein-v9': alameinV9 }
 
-/** Worlds the Unreal viewer can show. It has no matching collision check for the V9 campus yet, so that one uses the app's own view. */
-export const unrealHasWorld = (id: TwinWorldId | undefined) => id !== 'alamein-v9'
+/** The two maps of the academy: the registered V8 geometry and the campus as it stands today. */
+export const isCampus = (id: TwinWorldId | undefined) => id === 'alamein' || id === 'alamein-v9'
 
 export function isTwinWorldId(value: unknown): value is TwinWorldId {
   return TWIN_WORLD_IDS.some((id) => id === value)

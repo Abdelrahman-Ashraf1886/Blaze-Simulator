@@ -433,6 +433,8 @@ std::string FBlazeControlClient::Encode(const BlazeControl::FOutbound& Message) 
         Capabilities.Add(MakeShared<FJsonValueString>(TEXT("collision-check")));
         if (Config.Level == "/Game/Blaze/Worlds/Alamein")
             Capabilities.Add(MakeShared<FJsonValueString>(TEXT("alamein-v8")));
+        if (Config.Level == "/Game/Blaze/Worlds/AlameinV9")
+            Capabilities.Add(MakeShared<FJsonValueString>(TEXT("alamein-v9")));
         SetText(TEXT("type"), "hello");
         Object->SetArrayField(TEXT("protocolVersions"), Versions);
         SetText(TEXT("token"), Config.Token);

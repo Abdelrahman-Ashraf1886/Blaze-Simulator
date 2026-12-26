@@ -24,6 +24,8 @@ export default defineConfig({
     root: resolve(__dirname, 'src'),
     resolve: { alias: { '@': resolve(__dirname, 'src') } },
     plugins: [react(), tailwindcss()],
+    // The V9 campus meshes live beside the Unreal project that shares them.
+    server: { fs: { allow: [resolve(__dirname)] } },
     build: {
       outDir: resolve(__dirname, 'out/renderer'),
       minify: true, // electron-vite leaves the renderer unminified by default

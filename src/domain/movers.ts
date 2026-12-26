@@ -85,9 +85,13 @@ export const TRAFFIC = {
 } satisfies Record<string, { label: string; movers: SimMover[] | undefined }>
 export type TrafficLevel = keyof typeof TRAFFIC
 
-/** The movers of this session's flight. Only the Alamein world has any. */
+/** The short preset moves a coach that is parked only in the V8 world. The other levels were made to fit both campus maps. */
+export const trafficLevels = (worldId: TwinWorldId | undefined) =>
+  (Object.keys(TRAFFIC) as TrafficLevel[]).filter((level) => worldId !== 'alamein-v9' || level !== 'basic')
+
+/** The movers of this session's flight. Only the two Alamein worlds have any. */
 export const flightMovers = (worldId: TwinWorldId | undefined, level: TrafficLevel): SimMover[] | undefined =>
-  worldId === 'alamein' ? TRAFFIC[level].movers : undefined
+  worldId === 'alamein' || (worldId === 'alamein-v9' && level !== 'basic') ? TRAFFIC[level].movers : undefined
 
 /** The Unreal viewer checks for the basic preset and refuses any other set of movers. */
 export const unrealShowsTraffic = (worldId: TwinWorldId | undefined, level: TrafficLevel) =>

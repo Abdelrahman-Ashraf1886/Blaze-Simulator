@@ -4,10 +4,11 @@ import { alameinSource, alameinEntityIds } from './alamein-registered'
 import pineForestSource from './pine-forest-terrain.json'
 import carlaColliders from './carla-town10-colliders.json'
 import carlaTerrainSource from './carla-town10-terrain.json'
+import campusV9Colliders from './campus-v9-colliders.json'
 import warehouseColliders from './warehouse-colliders.json'
 import { terrainHeightAt, type TerrainGrid } from './terrain'
 
-export const TWIN_WORLD_IDS = ['warehouse', 'forest', 'city-street', 'alamein'] as const
+export const TWIN_WORLD_IDS = ['warehouse', 'forest', 'city-street', 'alamein', 'alamein-v9'] as const
 export type TwinWorldId = typeof TWIN_WORLD_IDS[number]
 type Vec3 = [number, number, number]
 type Kind = 'wall' | 'rack' | 'crate' | 'trunk' | 'canopy' | 'rock' | 'building' | 'post' | 'vehicle'
@@ -124,7 +125,28 @@ const alamein = world('AAST New Alamein', 'Engineering atrium and surrounding ca
 // 10 m outward from the first Engineering step along the V8 façade normal.
 alamein.spawnXYM = [437.76407, 99.96612]
 
-export const TWIN_WORLDS: Record<TwinWorldId, TwinWorld> = { warehouse, forest, 'city-street': streets, alamein }
+// The campus as it stands today, made by scripts/alamein/world/v9/colliders.py from the files that place its meshes.
+const V9_LOOK: Record<string, [Kind, string]> = {
+  building: ['wall', '#d3c8b6'], frame: ['wall', '#a19c93'], wall: ['wall', '#d3c8b6'], roof: ['wall', '#8c9196'], furniture: ['wall', '#7a6a58'],
+  vehicle: ['vehicle', '#a9aeb4'], post: ['post', '#7a8083'], tree: ['canopy', '#5f7548'],
+}
+const alameinV9 = world('AAST New Alamein V9', 'The whole campus as it stands today, with its V9 buildings, gardens and parked cars. Positions and heights are estimates.',
+  '#c9b592', '#aabecb', (campusV9Colliders as { id: string; kind: string; type: string; center: number[]; size?: number[]; yaw?: number; radius?: number; height?: number }[]).map((row) => {
+    const look = V9_LOOK[row.kind]
+    const [x, y, z] = row.center as Vec3
+    if (look && row.type === 'cylinder' && row.radius !== undefined && row.height !== undefined) {
+      return cylinder(row.id, look[0], x, y, z - row.height / 2, row.radius, row.height, look[1])
+    }
+    if (!look || row.type !== 'box' || !row.size || row.yaw === undefined) throw new Error('Invalid V9 campus obstacle ' + row.id)
+    const prop = box(row.id, look[0], x, y, z - row.size[2]! / 2, row.size as Vec3, look[1])
+    return { ...prop, obstacle: { ...prop.obstacle, yaw: row.yaw } }
+  }), [])
+alameinV9.spawnXYM = alamein.spawnXYM
+
+export const TWIN_WORLDS: Record<TwinWorldId, TwinWorld> = { warehouse, forest, 'city-street': streets, alamein, 'alamein-v9': alameinV9 }
+
+/** Worlds the Unreal viewer can show. It has no matching collision check for the V9 campus yet, so that one uses the app's own view. */
+export const unrealHasWorld = (id: TwinWorldId | undefined) => id !== 'alamein-v9'
 
 export function isTwinWorldId(value: unknown): value is TwinWorldId {
   return TWIN_WORLD_IDS.some((id) => id === value)

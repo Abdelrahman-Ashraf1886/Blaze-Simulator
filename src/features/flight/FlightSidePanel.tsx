@@ -8,7 +8,7 @@ import { HelpTip } from '@/components/ui/help-tip'
 import { Select } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { DetailedPhysics } from '@/domain/detailed-physics'
-import { TRAFFIC, unrealShowsTraffic, type TrafficLevel } from '@/domain/movers'
+import { TRAFFIC, trafficLevels, unrealShowsTraffic, type TrafficLevel } from '@/domain/movers'
 import { TWIN_WORLDS, TWIN_WORLD_IDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { LiveGraphs } from '../telemetry/LiveGraphs'
 import { DebugPanel } from './DebugPanel'
@@ -156,6 +156,16 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, det
               </Select>
             </div>
             {world.id && <p>{TWIN_WORLDS[world.id].description}</p>}
+            {world.id === 'alamein-v9' && <fieldset disabled={world.locked} className="min-w-0 space-y-1">
+  <div className="flex items-center gap-2">
+                <label htmlFor="campus-traffic">Moving buses and students</label>
+                <Select id="campus-traffic" value={world.traffic} onChange={(event) => world.setTraffic(event.target.value as TrafficLevel)}>
+                  {trafficLevels(world.id).map((level) => <option key={level} value={level}>{TRAFFIC[level].label}</option>)}
+                </Select>
+              </div>
+              {world.traffic !== 'off' && <p>They are solid and show up in range and LiDAR readings. SITL and exported models keep the campus static.</p>}
+              <p>This world has its own 3D view. Embedded Unreal and campus airflow work only with AAST New Alamein.</p>
+            </fieldset>}
             {world.id === 'alamein' && <fieldset disabled={world.locked} className="min-w-0 space-y-1">
               {world.campusView === undefined
                 ? <p>The embedded Unreal campus requires the Windows viewer. This device uses the lightweight preview.</p>
@@ -170,7 +180,7 @@ export function FlightSidePanel({ projectId, tab, onTabChange, setup, world, det
               <div className="flex items-center gap-2">
                 <label htmlFor="campus-traffic">Moving buses and students</label>
                 <Select id="campus-traffic" value={world.traffic} onChange={(event) => world.setTraffic(event.target.value as TrafficLevel)}>
-                  {Object.entries(TRAFFIC).map(([level, { label }]) => <option key={level} value={level}>{label}</option>)}
+                  {trafficLevels(world.id).map((level) => <option key={level} value={level}>{TRAFFIC[level].label}</option>)}
                 </Select>
               </div>
               {world.traffic !== 'off' && <p>They are solid and show up in range and LiDAR readings. SITL and exported models keep the campus static.</p>}

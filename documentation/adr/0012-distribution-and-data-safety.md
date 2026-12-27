@@ -4,7 +4,7 @@ Date: 2026-11-27. Status: Done, awaiting review.
 
 ## Context
 
-Phase 8 prepares a Windows release and adds recovery and diagnostics for local data. App and engine ship together at 0.8.0. The release needs a clean Windows start and a repeatable check of engine results. [Phase 8 decisions](../plans/phase-8-quality.md#decisions-yours-recommendations-followed-from-2026-11-27) · [App version](../../package.json#L4) · [Engine version](../../simulation-engine/Cargo.toml#L6)
+Phase 8 prepares a Windows release and adds recovery and diagnostics for local data. App and engine ship together at 0.8.0. The release needs a clean Windows start and a repeatable check of engine results. [Phase 8 decisions](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#decisions-yours-recommendations-followed-from-2026-11-27) · [App version](../../package.json#L4) · [Engine version](../../simulation-engine/Cargo.toml#L6)
 
 ## Decision
 

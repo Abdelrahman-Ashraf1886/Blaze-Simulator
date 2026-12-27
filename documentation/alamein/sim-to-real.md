@@ -2,7 +2,7 @@
 
 **Field qualification is open · غير متحقق ميدانيًا.** The quadratic speed-to-force baseline met both provisional limits on 3 of 13 flights. The [optional airflow and rotor history fit](rotor-calibration.md) passed 7 of 13 with measured shaft speeds, velocity and angular rates. A separate motor table showed up to 33.23% error at a different voltage. Keep the simulator defaults unchanged. A short software replay cannot establish the accuracy of a specific aircraft.
 
-[Phase plan](Blaze_Alamein_Final_Plan.md#p08) · [Flight results](evidence/P08/neurobem.json) · [Raw telemetry](evidence/P08/neurobem-raw.json) · [Static bench](evidence/P08/static.json) · [Open loop](evidence/P08/sensitivity.json) · [Closed loop](evidence/P08/closed-loop.json)
+[Phase plan](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/alamein/Blaze_Alamein_Final_Plan.md#p08) · [Flight results](evidence/P08/neurobem.json) · [Raw telemetry](evidence/P08/neurobem-raw.json) · [Static bench](evidence/P08/static.json) · [Open loop](evidence/P08/sensitivity.json) · [Closed loop](evidence/P08/closed-loop.json)
 
 ## Acceptance ledger
 

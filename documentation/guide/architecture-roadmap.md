@@ -1,14 +1,14 @@
-# Architecture roadmap and current implementation
+# Architecture measurements
 
-This inventory maps the proposed architecture to the current Boda branch. The Rust workspace already separates the physics core and host. Keep these boundaries while adding acceptance tests so changes can be checked against working baselines.
+Historical Boda inventory. See the [final roadmap](../ROADMAP.md) for all open acceptance work.
 
-| Roadmap area | Current implementation | Remaining acceptance work |
-| --- | --- | --- |
-| Core and physics | `simulation-engine/engine-core` uses pinned Rapier 3D with enhanced determinism. The rigid-body baseline covers free fall, constant torque, angular momentum and repeatability. Free fall is tested at 250, 500, 1000 and 2000 Hz. The desktop flight loop has a 1 ms default physics step. | Extend the rate sweep to contact, propulsion and closed-loop flight. |
-| Dynamics and sensors | The core contains propulsion, aero, ground effect, wind, sensor models, battery-related propulsion behavior and scripted scenarios. | Compare thrust and power against bench data, and sensor timing and noise against hardware references. |
-| Autopilot | `engine-host/src/autopilot.rs` owns the PX4 MAVLink and ArduPilot JSON adapters. The Windows SITL button manages a Quad X ArduCopter session. ArduPilot's JSON backend synthesizes sensor readings in firmware using the exported parameter profile. An isolated native ArduCopter 4.7.3 run completed a MAVLink-uploaded takeoff, waypoint, and landing mission in City streets. | Test a full mission with PX4 firmware, then run estimator-denial, failsafe, and restart acceptance against both stacks. Validate physical HITL separately. |
-| Visualization | Rust publishes versioned loopback snapshots. The Unreal Engine 5.6 viewer consumes the model for Warehouse, Forest, and City streets. The Windows SITL UI can launch a packaged viewer with that session's model. The Unreal stream carries an ideal planar LiDAR scan from Rapier, which the viewer can record with RGB/depth metadata. | Compile and run the Unreal project on a GPU runner. Validate camera projection, depth, and captured LiDAR against reference geometry. Add an exact-tick capture protocol for lockstep perception, then segmentation and live sensor delivery. |
-| Validation and release | The host has headless scenarios and desktop scenario tests. Boda has separate Windows installer and Linux AppImage workflows. | Establish a CI acceptance baseline for headless missions, flight-model convergence and renderer parity. Publish measured results. |
+| Roadmap area | Current implementation |
+| --- | --- |
+| Core and physics | `simulation-engine/engine-core` uses pinned Rapier 3D with enhanced determinism. The rigid-body baseline covers free fall, constant torque, angular momentum and repeatability. Free fall is tested at 250, 500, 1000 and 2000 Hz. The desktop flight loop has a 1 ms default physics step. |
+| Dynamics and sensors | The core contains propulsion, aero, ground effect, wind, sensor models, battery-related propulsion behavior and scripted scenarios. |
+| Autopilot | `engine-host/src/autopilot.rs` owns the PX4 MAVLink and ArduPilot JSON adapters. The Windows SITL button manages a Quad X ArduCopter session. ArduPilot's JSON backend synthesizes sensor readings in firmware using the exported parameter profile. An isolated native ArduCopter 4.7.3 run completed a MAVLink-uploaded takeoff, waypoint, and landing mission in City streets. |
+| Visualization | Rust publishes versioned loopback snapshots. The Unreal Engine 5.6 viewer consumes the model for Warehouse, Forest, and City streets. The Windows SITL UI can launch a packaged viewer with that session's model. The Unreal stream carries an ideal planar LiDAR scan from Rapier, which the viewer can record with RGB/depth metadata. |
+| Validation and release | The host has headless scenarios and desktop scenario tests. Boda has separate Windows installer and Linux AppImage workflows. |
 
 The Windows acceptance test starts native ArduCopter from the UI, receives its MAVLink heartbeat on the Mission Planner port, checks live snapshots in the project's warehouse, and verifies the port closes when SITL stops. Mission Planner remains responsible for ground-station commands. Unreal and Bevy are optional renderer milestones, with Rust retaining ownership of physics and the simulation clock.
 

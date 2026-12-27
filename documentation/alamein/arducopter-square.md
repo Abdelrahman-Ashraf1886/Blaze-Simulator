@@ -172,6 +172,6 @@ python3 -B scripts/alamein/benchmarks/plot_arducopter.py ../p07-charts
 cargo test --manifest-path simulation-engine/Cargo.toml --locked -p engine-host --features autopilot
 ```
 
-[Support matrix](firmware-support.md#arducopter-json) · [Phase plan](Blaze_Alamein_Final_Plan.md#p07) · [Guided commands](https://ardupilot.org/dev/docs/copter-commands-in-guided-mode.html) · [External navigation](https://ardupilot.org/dev/docs/mavlink-nongps-position-estimation.html) · [Vicon simulator source](https://github.com/ArduPilot/ardupilot/blob/d9c5097c3d8333435712ffed86bca8ce00c4bb46/libraries/SITL/SIM_Vicon.cpp)
+[Support matrix](firmware-support.md#arducopter-json) · [Phase plan](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/alamein/Blaze_Alamein_Final_Plan.md#p07) · [Guided commands](https://ardupilot.org/dev/docs/copter-commands-in-guided-mode.html) · [External navigation](https://ardupilot.org/dev/docs/mavlink-nongps-position-estimation.html) · [Vicon simulator source](https://github.com/ArduPilot/ardupilot/blob/d9c5097c3d8333435712ffed86bca8ce00c4bb46/libraries/SITL/SIM_Vicon.cpp)
 
 The [rebuilt-engine repetition](evidence/P07/gyro-drift-repeat.json) gave 10.09789 m at default drift and 0.78041 m in the idealized control.

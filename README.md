@@ -2,15 +2,15 @@
 
 Blaze UAV is a Windows desktop app for designing hobby multicopters and flying them in a simulation. Use it to build a model, check the design, tune the simulated controller, and review recorded runs. The app runs locally. All flight controls act on the simulation.
 
-**Status** · Phase 8, quality and distribution, is in progress. The 0.8.0 Windows build was packaged and checked on the build PC. Clean-PC install and upgrade testing is pending. [Phase 8 plan](documentation/plans/phase-8-quality.md#L74)
+**Development** · [Final roadmap and acceptance gates](documentation/ROADMAP.md). The desktop, V9 flight integration and physical validation have separate release checks.
 
-**New Alamein research preview** · [Try the campus and Engineering cutaway](documentation/alamein/PROGRESS.md) · [خطة التطوير والاختبارات](documentation/alamein/Blaze_Alamein_Final_Plan.md)
+**New Alamein research preview** · [Try the campus and Engineering cutaway](documentation/alamein/PROGRESS.md) · [Remaining work](documentation/ROADMAP.md)
 
 **Fly around the campus without Unreal** · [Download and play](play-campus/README.md)
 
 ## Use the app
 
-Windows 11 x64 is the tested platform. The installer and portable build include the simulation engine. Start with the [user guide](documentation/guide/README.md), [installation](documentation/guide/install.md), or [first build](documentation/guide/workshop.md). See the [release notes and verification instructions](documentation/release/README.md) for the Windows build. [Platform decision](documentation/plans/phase-8-quality.md#L65) · [Engine packaging](electron-builder.yml#L30)
+Windows 11 x64 is the tested platform. The installer and portable build include the simulation engine. Start with the [user guide](documentation/guide/README.md), [installation](documentation/guide/install.md), or [first build](documentation/guide/workshop.md). See the [release notes and verification instructions](documentation/release/README.md) for the Windows build. [Platform decision](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#L65) · [Engine packaging](electron-builder.yml#L30)
 
 The Boda branch provides Windows x64 and Linux x86-64 builds with the external autopilot bridge and digital twin. [Autopilot setup](documentation/guide/linux-autopilot.md) · [Unreal warehouse renderer](unreal-renderer/README.md)
 

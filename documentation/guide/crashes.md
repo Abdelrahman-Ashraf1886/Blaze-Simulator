@@ -1,6 +1,6 @@
 # Crashes and damage
 
-When a drone hits something, the parts that touch it can be damaged. Blaze measures each impact, checks the parts that took it against their strength, and flies on with what is left. This page covers what happens, what is not modelled, where the numbers come from, how to enter your own measured values, and how to read the results. The [design](../plans/collision-damage.md) and the [values and sources](../validation/damage-sources.md) hold the detail.
+When a drone hits something, the parts that touch it can be damaged. Blaze measures each impact, checks the parts that took it against their strength, and flies on with what is left. This page covers what happens, what is not modelled, where the numbers come from, how to enter your own measured values, and how to read the results. The [design](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/collision-damage.md) and the [values and sources](../validation/damage-sources.md) hold the detail.
 
 ## What happens in a crash
 

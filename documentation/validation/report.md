@@ -1,6 +1,6 @@
 # Validation report
 
-**Not compared with a real flight.** [Phase 8, D11(a)](../plans/phase-8-quality.md#L62)
+**Not compared with a real flight.** [Phase 8, D11(a)](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#L62)
 
 - Build commit `2699370f402b5a449fb6fa5747216d9fd6e63114` (working tree changes present)
 - Engine version 0.1.0 · protocol 2

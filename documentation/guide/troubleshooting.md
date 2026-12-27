@@ -10,7 +10,7 @@ First verify the checksum, then follow the SmartScreen steps for the verified fi
 
 ## Flight hitches on integrated graphics
 
-Open **Settings → Graphics** and read **Drawing card**. If the PC has a faster card, choose **High performance**, restart, and check the drawing card again. Windows can override the app preference. On the tested laptop, the Intel UHD 630 had visible WebGL stalls during flight. Those stalls did not occur on its GTX 1650 with the high-performance setting. [Graphics controls](../../src/features/settings/GraphicsSection.tsx#L25) · [Measured result](../plans/phase-8-quality.md#L41) · [Graphics decision](../plans/phase-8-quality.md#L60)
+Open **Settings → Graphics** and read **Drawing card**. If the PC has a faster card, choose **High performance**, restart, and check the drawing card again. Windows can override the app preference. On the tested laptop, the Intel UHD 630 had visible WebGL stalls during flight. Those stalls did not occur on its GTX 1650 with the high-performance setting. [Graphics controls](../../src/features/settings/GraphicsSection.tsx#L25) · [Measured result](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#L41) · [Graphics decision](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#L60)
 
 ## Restore after a database problem
 

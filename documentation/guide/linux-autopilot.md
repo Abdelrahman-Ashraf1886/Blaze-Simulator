@@ -12,7 +12,7 @@ The Windows launcher enables the simulated Pixhawk IMU by default because this A
 
 The managed launcher uses 500 Hz simulated sensor updates and a 250 Hz ArduCopter flight loop. It initializes only the virtual IMU and applies the project's virtual battery capacity. Give the compass, barometer and EKF time to initialize after starting.
 
-See the [architecture roadmap inventory](architecture-roadmap.md) for validation status and the next gates.
+See the [final roadmap](../ROADMAP.md) for validation status and the next gates.
 
 Download the `BlazeUAV-linux-x64` artifact from the [Linux AppImage workflow](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/actions/workflows/linux-appimage.yml) on `Boda`. Extract the artifact ZIP, make the AppImage executable with `chmod +x`, and open it.
 

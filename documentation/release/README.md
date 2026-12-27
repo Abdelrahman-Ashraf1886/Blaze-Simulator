@@ -1,6 +1,6 @@
 # Blaze UAV Windows releases
 
-Blaze UAV is copyright © 2026 Blaze UAV contributors. All rights reserved. This unsigned Windows x64 build is for you and people you give it to directly. Third-party terms are available under **Help → Third-party notices**. The release decisions are recorded in [Phase 8](../plans/phase-8-quality.md#decisions).
+Blaze UAV is copyright © 2026 Blaze UAV contributors. All rights reserved. This unsigned Windows x64 build is for you and people you give it to directly. Third-party terms are available under **Help → Third-party notices**. The release decisions are recorded in [Phase 8](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#decisions).
 
 ## Build
 

@@ -6,7 +6,7 @@ Open **Settings** from the sidebar. [Settings sections](../../src/features/setti
 
 ## Graphics
 
-Under **Graphics**, check **Drawing card** and **Power source**. **High performance** is the app default. **Power saving** prefers integrated graphics. **System** lets Windows decide. Choose a preference and click **Restart now** to apply it. Windows can override the preference for the app. Check **Drawing card** again after restart. [Graphics options](../../src/features/settings/GraphicsSection.tsx#L5) · [Restart control](../../src/features/settings/GraphicsSection.tsx#L55) · [Default decision](../plans/phase-8-quality.md#L60)
+Under **Graphics**, check **Drawing card** and **Power source**. **High performance** is the app default. **Power saving** prefers integrated graphics. **System** lets Windows decide. Choose a preference and click **Restart now** to apply it. Windows can override the preference for the app. Check **Drawing card** again after restart. [Graphics options](../../src/features/settings/GraphicsSection.tsx#L5) · [Restart control](../../src/features/settings/GraphicsSection.tsx#L55) · [Default decision](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#L60)
 
 ## Data and restore
 
@@ -16,7 +16,7 @@ Under **Graphics**, check **Drawing card** and **Power source**. **High performa
 
 ## Logs and diagnostics
 
-Under **Logs and diagnostics**, click **Open log folder** to see the local logs. Choose **Preview diagnostics** to see what a diagnostic zip will contain. Leave **Include database** clear unless you want to include its data. Click **Save diagnostics** and choose the destination. The app saves the file locally for you to share. [Diagnostics controls](../../src/features/settings/SettingsSections.tsx#L153) · [Local logging decision](../plans/phase-8-quality.md#L58)
+Under **Logs and diagnostics**, click **Open log folder** to see the local logs. Choose **Preview diagnostics** to see what a diagnostic zip will contain. Leave **Include database** clear unless you want to include its data. Click **Save diagnostics** and choose the destination. The app saves the file locally for you to share. [Diagnostics controls](../../src/features/settings/SettingsSections.tsx#L153) · [Local logging decision](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#L58)
 
 ## Assistant
 

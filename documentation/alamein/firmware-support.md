@@ -2,7 +2,7 @@
 
 **القرار** نختار الفيرموير ونوع التشغيل واللوحة كلًا على حدة. يحتفظ Blaze بالفيزياء والتصادمات والتوقيت وإنتاج الحساسات. يُضاف لكل بروتوكول محوّل صغير يتعامل مع رسائل الفيرموير ووحداته. يظل منطق التحكم داخل الفيرموير، ويُسجّل اسم الجزء المسؤول عن المزج في كل تجربة.
 
-[الخطة ومعايير القبول](Blaze_Alamein_Final_Plan.md#p06) · [تشغيل عينة C وESP32](../../scripts/alamein/firmware/README.md) · [اختبار الحساسات](sensors.md) · [تشغيل الجسور الحالية](../guide/linux-autopilot.md)
+[الخطة ومعايير القبول](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/alamein/Blaze_Alamein_Final_Plan.md#p06) · [تشغيل عينة C وESP32](../../scripts/alamein/firmware/README.md) · [اختبار الحساسات](sensors.md) · [تشغيل الجسور الحالية](../guide/linux-autopilot.md)
 
 ```mermaid
 flowchart TD

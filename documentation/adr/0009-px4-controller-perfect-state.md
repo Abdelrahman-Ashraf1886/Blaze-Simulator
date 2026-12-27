@@ -7,7 +7,7 @@
 Phase 5 needs tuning measurements and flight control on the same deterministic
 plant. The phase plan approved the PX4 v1.13.3 controller port, the derived motor
 curve (D4), the perfect-state boundary (D6) and a single vertical controller
-(D13). [Phase 5 decisions](../plans/phase-5-flight-control.md#decisions)
+(D13). [Phase 5 decisions](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-5-flight-control.md#decisions)
 
 ## Decision
 

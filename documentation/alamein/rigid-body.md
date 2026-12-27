@@ -1,6 +1,6 @@
 # P02 · Rigid bodies and landings at 1 kHz
 
-[Phase criteria](Blaze_Alamein_Final_Plan.md#p02) · [Results](evidence/rigid-body.csv) · [Experiment source](../../scripts/alamein/benchmarks/phase2.py)
+[Phase criteria](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/alamein/Blaze_Alamein_Final_Plan.md#p02) · [Results](evidence/rigid-body.csv) · [Experiment source](../../scripts/alamein/benchmarks/phase2.py)
 
 **Scope.** New desktop builds now use the 32-pass solver qualified at 1 kHz on Linux x86-64. Existing installations stay unchanged until rebuilt or updated. The catalog masses, geometry and surface coefficients still need independent physical measurements.
 

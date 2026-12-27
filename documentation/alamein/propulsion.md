@@ -1,6 +1,6 @@
 # P03 · Quad X propulsion and energy
 
-[Reference vehicle](quad_x.yaml) · [Tests and criteria](Blaze_Alamein_Final_Plan.md#p03) · [Runner](../../scripts/alamein/benchmarks/phase3.py)
+[Reference vehicle](quad_x.yaml) · [Tests and criteria](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/alamein/Blaze_Alamein_Final_Plan.md#p03) · [Runner](../../scripts/alamein/benchmarks/phase3.py)
 
 ## جرّب بنفسك
 

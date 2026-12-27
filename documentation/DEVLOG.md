@@ -2,7 +2,7 @@
 
 ## 2026-12-25 — Scenarios progress, flight instruments, replay damage marks, loading spinners
 
-The [design](plans/ui-interaction-improvements.md) and the [build plan](plans/ui-interaction-build-plan.md) hold the reasons and the details.
+The [design](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/ui-interaction-improvements.md) and the [build plan](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/ui-interaction-build-plan.md) hold the reasons and the details.
 
 - **Scenarios.** "Run all" shows its progress and can stop after the current scenario. Each row shows its state, and a passed run keeps its checks folded. Results stay when you leave the page and are hidden, with a note, once the build, conditions, entries or saved tuning no longer match them.
 - **Flight.** One line of altitude, vertical speed, ground speed, heading and battery, with a warning near the cut-off. A cue says when the keyboard is not controlling the drone. Leaving the page during a flight asks first. This needed the data router (`createHashRouter`).
@@ -26,7 +26,7 @@ Known before this change: the Flight page scrolls by 228 px in an 880 × 560 win
 
 ## 2026-12-14 — Collisions, propeller strikes and damage
 
-A crash now damages the parts that take the hit. The [design](plans/collision-damage.md) and the [values and sources](validation/damage-sources.md) describe the model, and the [crash guide](guide/crashes.md) explains it for designers.
+A crash now damages the parts that take the hit. The [design](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/collision-damage.md) and the [values and sources](validation/damage-sources.md) describe the model, and the [crash guide](guide/crashes.md) explains it for designers.
 
 - **Impacts.** Each contact, from first touch to separation, keeps its impulse, energy lost and peak force from the impact model, not the impulse divided by the step.
 - **Propeller strikes.** The rotor angle is integrated. A contact on a spinning disc gives the blade speed, the blade passes, the first blade to arrive and the braking torque. A blade fails at the first station whose bending moment exceeds its strength: an outer station chips it, the root loses it.
@@ -59,7 +59,7 @@ Checks on 2026-12-11. Typecheck clean. Lint: the same 25 errors in the guide's P
 
 ## 2026-12-11 — UI review fixes
 
-The [UI review](../.ui-design/reviews/full-ui_20261210_174500.md) found 8 major and several minor issues. This branch fixes the 8 major issues and minor issues 9, 10 and 12, following the [plan](plans/ui-review-fixes.md).
+The [UI review](../.ui-design/reviews/full-ui_20261210_174500.md) found 8 major and several minor issues. This branch fixes the 8 major issues and minor issues 9, 10 and 12, following the [plan](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/ui-review-fixes.md).
 
 - Panels keep their own scrolling and the active tool is highlighted. A page that fails shows Retry and Dashboard instead of an empty window.
 - The current project stays open across pages, and the sidebar select switches it. Creating a project opens its workshop. A preset that fails to apply is undone.
@@ -123,13 +123,13 @@ Phase 8 is **done, awaiting review**. 0.8.0 adds checked database copies and res
 - Clean Windows Sandbox with networking off. Install, first start and uninstall passed after the fix. User data stayed after uninstall. The first installer already had the bug. On clean Windows, `drone-engine.exe` needed `VCRUNTIME140.dll` and `api-ms-win-crt` DLLs. It exited with 3221225781 (`STATUS_DLL_NOT_FOUND`). The first static-link attempt under `simulation-engine/` missed the release build. Cargo searches up from its working directory, and the release runs from the repository root. The root config links the C runtime statically. The fixed engine imports no C runtime DLL. Regression baselines and Rust results were unchanged. Sandbox logged “drone-engine 0.8.0 started” with no errors. Engine stderr now logs normal startup and exit lines at info. [Sandbox procedure](../tests/install/sandbox/README.md) · [Build directory](../scripts/release/build.mjs#L33-L39) · [Cargo config](../.cargo/config.toml#L1-L6) · [Engine logging](../electron/main/engine/supervisor.ts#L308-L313)
 - Upgrade in Sandbox. The reviewer installed 0.1.0 from `28e0dc9`, placed a 0.1.0 data folder with “Upgrade test quad,” then installed 0.8.0 over it. The project remained in SQLite. Both versions used schema 16, so this run made no migration copy. Unit tests cover that path. The 0.1.0 engine also fails on clean Windows with the runtime bug. [Old data fixture](../tests/install/prepare-old-userdata.spec.ts#L6-L22) · [Copy condition](../electron/main/db/safety.ts#L149-L159) · [Copy tests](../tests/unit/data-safety.test.ts#L60-L130)
 - The security review has 15 findings: 4 medium (including packaging) and 11 low, none high. Fixes landed with four exceptions. Citations still open HTTPS links in the system browser by design. Pack import still needs the bounded reader in its dialog, the asset protocol still needs to serve registered files only, and terrain parsing still runs in main. New and stored terrain now reject more than 262,144 samples, the size of the largest tested grid (512 × 512). The engine checks grid shape without a cell cap. Larger saved terrain will fail to load in 0.8.0. [Security review](security/review-2026-11.md#findings) · [External links](../electron/main/index.ts#L174-L177) · [Pack dialog](../electron/main/index.ts#L445-L461) · [Asset protocol](../electron/main/index.ts#L382-L388) · [Terrain limit](../src/domain/terrain.ts#L16-L23) · [Grid size check](../src/domain/terrain.ts#L68-L72) · [Largest tested grid](#2026-11-25--phase-6-milestone-60b-live-flight-measurement-engine-pipe-crash) · [Stored terrain](../electron/main/assets/terrain-store.ts#L67-L84) · [Engine grid check](../simulation-engine/engine-core/src/environment.rs#L207-L225)
-- Profiling and the startup GPU preference are recorded in K1–K3 and K6. The two-minute recorded soak passed with working set up 150 MB and private memory up 26 MB. [Profiling findings](plans/phase-8-quality.md#known-defects-and-open-measurements-carried-into-this-phase) · [Soak spec](../tests/soak/flight.spec.ts)
+- Profiling and the startup GPU preference are recorded in K1–K3 and K6. The two-minute recorded soak passed with working set up 150 MB and private memory up 26 MB. [Profiling findings](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#known-defects-and-open-measurements-carried-into-this-phase) · [Soak spec](../tests/soak/flight.spec.ts)
 
-Still open after Phase 8. The one-hour soak, user-set startup, workshop and memory limits (D15), comparison with a real flight (D11b), signing (D2, choice pending), a real PlayStation controller and a second PC (K8), the documented Rapier rebound issue (K4), and the security follow-ups above. The acceptance table records the remaining evidence gaps. [Phase 8 plan](plans/phase-8-quality.md#milestones) · [K4 investigation](validation/k4-rebound.md)
+Still open after Phase 8. The one-hour soak, user-set startup, workshop and memory limits (D15), comparison with a real flight (D11b), signing (D2, choice pending), a real PlayStation controller and a second PC (K8), the documented Rapier rebound issue (K4), and the security follow-ups above. The acceptance table records the remaining evidence gaps. [Phase 8 plan](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#milestones) · [K4 investigation](validation/k4-rebound.md)
 
 ## 2026-11-26 — Digital twin roadmap planned
 
-- Added [Phases 9–15](plans/digital-twin.md) and linked them from the
+- Added [Phases 9–15](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/digital-twin.md) and linked them from the
   [roadmap](ROADMAP.md): aircraft identity, real-flight data, calibration and
   independent validation, live synchronization, actual firmware integration,
   lifecycle/health and physical acceptance.
@@ -158,7 +158,7 @@ Still open after Phase 8. The one-hour soak, user-set startup, workshop and memo
 
 Both exceeded the 10 % overshoot limit set before the first run. On 2026-11-25 the user chose to report overshoot without judging it. With 2.8 mdps/√Hz gyro density in hover, tilt RMS was 1.5e-5 rad and body-rate RMS was 2.4e-4 rad/s. [Catalogue test](../tests/unit/scenario-protocol.test.ts#L719-L820)
 
-- **D20 sensor cost.** Compared with sensors off, flying on the gyro cost 1.27× per 1 ms step without samples and 1.35× when sampling every fourth step. Three runs each; without samples only one run is usable, because the other two timed the sensors-off case at about 31 µs per step instead of 12, slower than with sensors on (unexplained, probably request round trips). Both ratios are below the 2× limit. [D20](plans/phase-7-telemetry.md#decisions-made-with-you)
+- **D20 sensor cost.** Compared with sensors off, flying on the gyro cost 1.27× per 1 ms step without samples and 1.35× when sampling every fourth step. Three runs each; without samples only one run is usable, because the other two timed the sensors-off case at about 31 µs per step instead of 12, slower than with sensors on (unexplained, probably request round trips). Both ratios are below the 2× limit. [D20](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-7-telemetry.md#decisions-made-with-you)
 - **Disk use.** A recording at 250 Hz takes about 15 MB per minute. The plan estimated 9.6 MB per minute. [Saved cadence](../electron/main/telemetry/session-recorder.ts#L9-L26)
 - **D18 frame time with recording and live graphs: passes, after one fix.** `npm run test:flight-perf` on the same PC and settings as 6.0b (i7-9750H, 60 Hz, mains, Intel UHD 630, window 1388 × 785), all runs valid. Judged: the three runs with both on. [Gate configuration](../tests/e2e/flight-performance.spec.ts)
 

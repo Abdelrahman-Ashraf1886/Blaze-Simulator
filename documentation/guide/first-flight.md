@@ -17,7 +17,7 @@
 
 ## Start, take off and land
 
-- **Stabilized** uses stick tilt and yaw with direct throttle shaping. **Altitude** adds altitude hold when the vertical stick is centred and the craft slows enough. **Position** adds horizontal braking and position hold. **Attitude hold** uses the keyboard and targets zero vertical speed at centred throttle. [Mode labels](../../src/features/flight/flight-mode.ts#L6) · [Manual mode behaviour](../plans/phase-5-flight-control.md#L166) · [Attitude hold](../../src/features/flight/FlightPage.tsx#L539)
+- **Stabilized** uses stick tilt and yaw with direct throttle shaping. **Altitude** adds altitude hold when the vertical stick is centred and the craft slows enough. **Position** adds horizontal braking and position hold. **Attitude hold** uses the keyboard and targets zero vertical speed at centred throttle. [Mode labels](../../src/features/flight/flight-mode.ts#L6) · [Manual mode behaviour](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-5-flight-control.md#L166) · [Attitude hold](../../src/features/flight/FlightPage.tsx#L539)
 
 1. Select **Position**, choose an **Input source**, and click **Start**. For keyboard input, focus the flight view. Use **W/S** for throttle, **A/D** for yaw, and the arrow keys for pitch and roll. Release the keys to centre them.
 2. Enter **Takeoff altitude (m above start)** and click **Takeoff**. A blank field uses the app's displayed takeoff setting. Use **Hold** to capture a position and heading. Use **Manual** to go back to the selected mode.

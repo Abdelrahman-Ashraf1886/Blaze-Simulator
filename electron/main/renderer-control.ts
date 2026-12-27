@@ -146,6 +146,8 @@ const CAMPUS_LEVELS = {
   alamein: { level: '/Game/Blaze/Worlds/Alamein', capability: 'alamein-v8' },
   'alamein-v9': { level: '/Game/Blaze/Worlds/AlameinV9', capability: 'alamein-v9' },
   'alamein-v9-night': { level: '/Game/Blaze/Worlds/AlameinV9Night', capability: 'alamein-v9' },
+  'pine-valley': { level: '/Game/Blaze/Worlds/PineValley', capability: 'pine-valley' },
+  'old-town': { level: '/Game/Blaze/Worlds/OldTown', capability: 'old-town' },
 }
 export function requiredLevel(worldId: string, model: { visualization?: { authoredWorld?: boolean; campusNight?: boolean } }) {
   if (worldId === 'alamein-v9' && model.visualization?.campusNight === true) worldId = 'alamein-v9-night'
@@ -156,6 +158,12 @@ export function requiredLevel(worldId: string, model: { visualization?: { author
 export function viewerExitMessage(code: number, worldId?: string) {
   if (worldId === 'alamein-v9' && code === 42) {
     return 'Unreal has no matching V9 campus level. Build it with build_flight.py, cook the viewer, or choose the campus model under Local view.'
+  }
+  if (worldId === 'pine-valley' && code === 42) {
+    return 'Unreal has no matching Pine Valley level. Build it with build_valley.py, cook the viewer, or choose the simple model under Local view.'
+  }
+  if (worldId === 'old-town' && code === 42) {
+    return 'Unreal has no matching Old Town level. Build it with build_city.py, cook the viewer, or choose the simple model under Local view.'
   }
   if (worldId === 'alamein' && code === 42) {
     return 'Unreal could not load the matching Alamein campus. Rebuild the level and cook it with the viewer.'
@@ -291,7 +299,7 @@ export class RendererControl {
     }
     const campus = Object.values(CAMPUS_LEVELS).find(({ level }) => level === this.options.requiredLevel)
     if (campus && !message.capabilities.includes(campus.capability)) {
-      const reason = 'The viewer lacks the Alamein campus check. Cook and install the updated viewer.'
+      const reason = `The viewer lacks the ${campus.capability === 'pine-valley' ? 'Pine Valley' : campus.capability === 'old-town' ? 'Old Town' : 'Alamein campus'} check. Cook and install the updated viewer.`
       this.fail(connection, 'unsupported-version', reason)
       if (!this.current) {
         clearTimeout(this.connectDeadline)

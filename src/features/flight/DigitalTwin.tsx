@@ -127,7 +127,7 @@ export function DigitalTwin({ screen, projectId, name, doc, geo, idle, worldId, 
           ? <img className="h-full w-full object-contain" src={sitlStatus.preview} alt="Unreal SITL view" />
           : <LoadingPage>Loading Unreal world…</LoadingPage>
         : <FlightViewport frame={view?.frame ?? idle} doc={doc} geo={geo} projectId={projectId} running={receiving} twinTrail={view?.trail ?? []} worldId={activeWorld}
-          movers={activeWorld === 'alamein-v9' ? movers : undefined} />}
+          movers={activeWorld === 'alamein-v9' || activeWorld === 'old-town' ? movers : undefined} />}
     </div>
   </div>
 }

@@ -1,0 +1,44 @@
+{
+ "dog": {
+  "triangles": 13340,
+  "walk_speed": 0.707,
+  "height": 0.817
+ },
+ "cat": {
+  "triangles": 5720,
+  "walk_speed": 0.286,
+  "height": 0.429
+ },
+ "pigeon": {
+  "lods": {
+   "pigeon": {
+    "label": "prop",
+    "triangles": 1456,
+    "min": [
+     -0.1822,
+     -0.0571,
+     0.0
+    ],
+    "max": [
+     0.122,
+     0.057,
+     0.2533
+    ]
+   },
+   "pigeon_lod1": {
+    "label": "prop",
+    "triangles": 408,
+    "min": [
+     -0.1837,
+     -0.0572,
+     0.0
+    ],
+    "max": [
+     0.122,
+     0.0564,
+     0.2535
+    ]
+   }
+  }
+ }
+}

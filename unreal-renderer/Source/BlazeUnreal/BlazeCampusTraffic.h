@@ -9,8 +9,8 @@ class UFXSystemComponent;
 class ULevel;
 class USkeletalMeshComponent;
 
-// The buses and students of the V9 campus level, placed from the flight's own movers and its own clock.
-// The level only supplies the bodies: build_flight.py tags them. Nothing here has collision.
+// The buses and students of the V9 campus and the cars, people and animals of Old Town, placed from the flight's own movers
+// and its own clock. The level only supplies the bodies: build_flight.py and build_city.py tag them. Nothing here has collision.
 class FBlazeCampusTraffic
 {
 public:
@@ -24,6 +24,8 @@ public:
     void BlowDust(const FVector& DroneCm, double Throttle);
     // How far the drone's lowest point is below the drawn ground, which lies a little above the flat ground of the physics.
     static double SunkCm(const AActor& Drone);
+    // Old Town's roads are drawn below its pavements, where the physics is flat: how far to lower a drone that is close to one.
+    static double RoadCm(const AActor& Drone);
 
 private:
     struct FWheel
@@ -43,7 +45,9 @@ private:
         FString Walk, Idle;
         double Pace = 1.0;
         int32 Playing = -1;
-        // A bus only.
+        // A vehicle only.
+        double WheelRadiusM = 0.5; // life/life.json, unless the level says otherwise.
+        double WheelBaseM = 5.9;
         TArray<FWheel> Wheels;
     };
     TArray<FBody> Bodies;

@@ -5,10 +5,12 @@ import pineForestSource from './pine-forest-terrain.json'
 import carlaColliders from './carla-town10-colliders.json'
 import carlaTerrainSource from './carla-town10-terrain.json'
 import campusV9Colliders from './campus-v9-colliders.json'
+import oldTownSource from './old-town.json'
+import pineValleySource from './pine-valley.json'
 import warehouseColliders from './warehouse-colliders.json'
 import { terrainHeightAt, type TerrainGrid } from './terrain'
 
-export const TWIN_WORLD_IDS = ['warehouse', 'forest', 'city-street', 'alamein', 'alamein-v9'] as const
+export const TWIN_WORLD_IDS = ['warehouse', 'forest', 'city-street', 'alamein', 'alamein-v9', 'pine-valley', 'old-town'] as const
 export type TwinWorldId = typeof TWIN_WORLD_IDS[number]
 type Vec3 = [number, number, number]
 type Kind = 'wall' | 'rack' | 'crate' | 'trunk' | 'canopy' | 'rock' | 'building' | 'post' | 'vehicle'
@@ -143,10 +145,40 @@ const alameinV9 = world('AAST New Alamein V9', 'The whole campus as it stands to
   }), [])
 alameinV9.spawnXYM = alamein.spawnXYM
 
-export const TWIN_WORLDS: Record<TwinWorldId, TwinWorld> = { warehouse, forest, 'city-street': streets, alamein, 'alamein-v9': alameinV9 }
+// Made by unreal-renderer/pine_valley/make_valley.py together with the Unreal level: a row is a box
+// [id, kind, 'b', x, y, z, width, depth, height, yaw] or a cylinder [id, kind, 'c', x, y, z, radius, height].
+const SOLID_LOOK: Record<string, [Kind, string]> = {
+  trunk: ['trunk', '#6c4e36'], rock: ['rock', '#7d8078'], log: ['wall', '#6f5a45'],
+  building: ['building', '#a98a72'], wall: ['wall', '#b5aa98'], post: ['post', '#4c5257'], vehicle: ['vehicle', '#5c6f86'],
+}
+const solidProps = (name: string, solids: (string | number)[][]) => solids.map(([id, kind, shape, ...numbers]) => {
+  const look = SOLID_LOOK[kind as string]
+  const [x, y, z, a, b, c, yaw] = numbers as number[]
+  if (look && shape === 'c' && numbers.length === 5) return cylinder(id as string, look[0], x!, y!, z! - b! / 2, a!, b!, look[1])
+  if (!look || shape !== 'b' || numbers.length !== 7) throw new Error(`Invalid ${name} obstacle ${id}`)
+  const prop = box(id as string, look[0], x!, y!, z! - c! / 2, [a!, b!, c!], look[1])
+  return { ...prop, obstacle: { ...prop.obstacle, yaw: yaw! } }
+})
+const valleyTerrain = bundledTerrain('blaze-builtin-pine-valley-terrain', pineValleySource.terrain)
+const valleyWorld = world('Pine Valley', 'A pine and fir forest between hills, with a meadow to launch from, a trail, a stream and a lake. Trunks, rocks, logs and the water are solid; branches and plants are not.',
+  '#5d5a3c', '#b9c8d2', solidProps('Pine Valley', pineValleySource.solids), [])
+const pineValley: TwinWorld = {
+  ...valleyWorld,
+  terrain: valleyTerrain,
+  environment: { ...valleyWorld.environment, terrain: { ...surface, assetId: valleyTerrain.id } },
+}
+
+// The same kind of rows, made by unreal-renderer/city_block/make_city.py. Its cars, people and animals are in movers.ts.
+const oldTown = world('Old Town', 'A town square to launch from, streets with shops, a park, and seven blocks of houses. Houses, trunks, lamps, benches and parked cars are solid; leaves, awnings, balconies and pigeons are not.',
+  '#6d6c69', '#b9c8d8', solidProps('Old Town', oldTownSource.solids), [])
+
+export const TWIN_WORLDS: Record<TwinWorldId, TwinWorld> = { warehouse, forest, 'city-street': streets, alamein, 'alamein-v9': alameinV9, 'pine-valley': pineValley, 'old-town': oldTown }
 
 /** The two maps of the academy: the registered V8 geometry and the campus as it stands today. */
 export const isCampus = (id: TwinWorldId | undefined) => id === 'alamein' || id === 'alamein-v9'
+
+/** Worlds that offer a choice of local view. */
+export const hasLocalView = (id: TwinWorldId | undefined) => isCampus(id) || id === 'pine-valley' || id === 'old-town'
 
 export function isTwinWorldId(value: unknown): value is TwinWorldId {
   return TWIN_WORLD_IDS.some((id) => id === value)

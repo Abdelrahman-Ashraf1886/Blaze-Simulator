@@ -12,7 +12,7 @@ import { runChecks } from '@/domain/checks'
 import { lowestPoint } from '@/domain/collisions'
 import { flightMovers, trafficLevels, unrealShowsTraffic, withMovers, type TrafficLevel } from '@/domain/movers'
 import { terrainHeightAt } from '@/domain/terrain'
-import { isCampus, isTwinWorldId, TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
+import { hasLocalView, isTwinWorldId, TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 import { getApi } from '@/services/api'
 import { useSystem } from '@/stores/system'
 import { useTerrainGrid } from '../workshop/environment/terrain-preview'
@@ -450,7 +450,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const reason = endReason(frame.ended)
   const openUnreal = useEffectEvent(() => externalActions().openLocalUnreal())
   const showUnreal = !benchActive && localUnrealAvailable && gate.ok && payload.ok && Boolean(aircraftMesh)
-    && !startingSitl && !managedSitl && !externalSession && !(isCampus(worldId) && campusView === 'preview') && unrealShowsTraffic(worldId, traffic)
+    && !startingSitl && !managedSitl && !externalSession && !(hasLocalView(worldId) && campusView === 'preview') && unrealShowsTraffic(worldId, traffic)
   useEffect(() => {
     if (!showUnreal) return
     let active = true
@@ -580,7 +580,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
               writePref(worldPref, next ?? null)
               setWorldId(next)
               setCampusView(firstCampusView(next))
-              if (!trafficLevels(next).includes(traffic)) setTraffic('off')
+              if (next === 'old-town') setTraffic('town')
+              else if (!trafficLevels(next).includes(traffic)) setTraffic('off')
               setFrame(idle)
             } }}
           detailed={{ value: detailed, hasBoard: !!doc.boardFeed, locked: benchActive || running || startingSitl,

@@ -46,6 +46,9 @@ interface ChunkIndex {
 // D19 (phase-7-telemetry.md:55) displays at most two recordings together.
 const cachedIndexes = new Map<string, { key: string; index: Promise<ChunkIndex> }>()
 const INDEX_CACHE_RUNS = 2
+// Windows file times advance in ticks of up to 16 ms, so a rewrite of equal length can keep
+// the same key. Reuse an index only for a file that has been left alone for longer.
+const SETTLED_MS = 100n
 
 // The writer stores a vehicle and a start line as JSON strings. JSON.stringify
 // can double their escaping. Metadata shares one additional pipe block.
@@ -270,7 +273,7 @@ export class RecordingReader {
         : inspect(file, Number(stat.size)),
     }
     cachedIndexes.delete(this.path)
-    cachedIndexes.set(this.path, entry)
+    if (BigInt(Date.now()) - stat.mtimeMs > SETTLED_MS) cachedIndexes.set(this.path, entry)
     if (cachedIndexes.size > INDEX_CACHE_RUNS) cachedIndexes.delete(cachedIndexes.keys().next().value!)
     let index
     try {

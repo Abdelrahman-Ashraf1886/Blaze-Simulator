@@ -4,7 +4,7 @@ import type { RecordingSeries } from '../../../electron/ipc/contract'
 import { Button } from '@/components/ui/button'
 import { groupAxes, MAX_AXES, type PlotChannel } from './layout'
 import type { LiveData } from './live-buffer'
-import { alignSamples, livePointIndex, pointAt, sampleValue, valueLabel, type TimeRange } from './samples'
+import { alignSamples, livePointIndex, pointAt, sampleValue, tickLabelLength, tickLabels, valueLabel, type TimeRange } from './samples'
 import type { LiveGraphSource } from './use-live-telemetry'
 
 export function createGraphCursor(retainOnLeave = false) {
@@ -56,7 +56,13 @@ function plotOptions(
   const style = getComputedStyle(node)
   const color = (name: string) => style.getPropertyValue(`--color-${name}`).trim()
   const font = `${style.fontSize} ${style.getPropertyValue('--font-mono').trim()}`
-  const axis = { stroke: color('fg-muted'), font, labelFont: font, ticks: { stroke: color('line-strong') } }
+  const values: uPlot.Axis.DynamicValues = (_plot, ticks, _axis, _space, step) => tickLabels(ticks, step)
+  const axis = { stroke: color('fg-muted'), font, labelFont: font, ticks: { stroke: color('line-strong') }, values }
+  // uPlot reserves 50 px. Its step can change on the last layout pass, too late to make room, so size by range.
+  const size = (plot: uPlot, _labels: string[] | null, index: number) => {
+    const { min, max } = plot.scales[plot.axes[index]!.scale!]!
+    return Math.max(50, 18 + tickLabelLength(min ?? 0, max ?? 0) * parseFloat(style.fontSize) * 0.62)
+  }
   const grid = { stroke: color('line') }
   const axes = [...groupAxes(channels)]
   const scale = (unit: string) => `unit-${axes.findIndex(([key]) => key === unit)}`
@@ -70,8 +76,8 @@ function plotOptions(
         const signal = signals.length === 1 ? signals[0] : undefined
         const categorical = signal && signal.kind !== 'number' ? signal : undefined
         return {
-          ...axis, scale: scale(unit), side: i === 0 ? 3 : 1, label: unit, grid: { ...grid, show: i === 0 },
-          values: categorical ? (_plot, ticks) => ticks.map((tick) => Number.isInteger(tick) ? valueLabel(categorical, tick) : '') : undefined,
+          ...axis, scale: scale(unit), side: i === 0 ? 3 : 1, label: unit, grid: { ...grid, show: i === 0 }, size: categorical ? undefined : size,
+          values: categorical ? (_plot, ticks) => ticks.map((tick) => Number.isInteger(tick) ? valueLabel(categorical, tick) : '') : values,
         }
       }),
     ],

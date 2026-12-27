@@ -120,7 +120,7 @@ function RunDetail({ run: listed, runs, api, onClose }: { run: RecordingRun; run
     { label: 'Project', value: header?.projectName ?? run.projectName },
     { label: 'Kind', value: header?.kind ?? run.kind },
     { label: 'Started', value: formatTimestamp(header?.startedAt ?? run.startedAt, { seconds: true }), mono: true },
-    { label: 'Duration', value: `${summary?.end?.elapsedS ?? run.durationS} s`, mono: true },
+    { label: 'Duration', value: `${Number((summary?.end?.elapsedS ?? run.durationS).toFixed(6))} s`, mono: true },
     { label: 'Samples', value: summary?.sampleCount ?? run.sampleCount, mono: true },
     { label: 'Size', value: formatBytes(sizeBytes), mono: true, title: exactBytes(sizeBytes) },
     { label: 'Status', value: status({ ...run, incomplete: summary?.incomplete || run.incomplete }), tone: failedStatus ? 'text-fault' : undefined },
@@ -279,7 +279,7 @@ export default function TelemetryPage() {
                   <Td className="text-fg-muted">{run.projectName}</Td>
                   <Td className="text-fg-muted">{run.kind ?? '—'}</Td>
                   <Td className="num text-fg-muted">{formatTimestamp(run.startedAt, { seconds: true })}</Td>
-                  <Td className="num text-right">{run.durationS} s</Td>
+                  <Td className="num text-right">{Number(run.durationS.toFixed(6))} s</Td>
                   <Td className="num text-right text-fg-muted" title={exactBytes(run.bytes)}>{formatBytes(run.bytes)}</Td>
                   <Td className={cn('capitalize', run.status === 'failed' && !run.open ? 'text-fault' : 'text-fg-muted')}>{status(run)}</Td>
                   <Td className="text-right">

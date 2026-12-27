@@ -1,0 +1,92 @@
+{
+  "components": {
+    "arducopter": {
+      "detected": null,
+      "pinned": "4.7.3 (d9c5097c)",
+      "pinned_in": "documentation/alamein/gps-cold-start.md",
+      "status": "pinned-elsewhere"
+    },
+    "betaflight": {
+      "detected": null,
+      "pinned": "2025.12.2",
+      "pinned_in": "documentation/alamein/firmware-support.md",
+      "status": "pinned-elsewhere"
+    },
+    "blender": {
+      "detected": null,
+      "pinned": "4.3.2",
+      "pinned_in": "documentation/alamein/lighting-pass.md",
+      "status": "pinned-elsewhere"
+    },
+    "cargo": {
+      "detected": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "status": "present"
+    },
+    "esp_idf": {
+      "detected": null,
+      "pinned": "5.4.2",
+      "pinned_in": "documentation/alamein/firmware-support.md",
+      "status": "pinned-elsewhere"
+    },
+    "gpu": {
+      "detected": "NVIDIA GeForce RTX 4050 Laptop GPU, 610.62",
+      "status": "present"
+    },
+    "inav": {
+      "detected": null,
+      "pinned": "9.0.1",
+      "pinned_in": "documentation/alamein/firmware-support.md",
+      "status": "pinned-elsewhere"
+    },
+    "node": {
+      "detected": "v26.14.0",
+      "status": "present"
+    },
+    "os": {
+      "detected": "Windows 11 AMD64",
+      "status": "present"
+    },
+    "px4": {
+      "detected": null,
+      "pinned": "v1.16.0",
+      "pinned_in": "documentation/alamein/px4-square.md",
+      "status": "pinned-elsewhere"
+    },
+    "python": {
+      "detected": "3.14.5",
+      "status": "present"
+    },
+    "rapier": {
+      "detected": "rapier3d-f64=0.36.1",
+      "status": "present"
+    },
+    "ros2": {
+      "detected": null,
+      "status": "absent"
+    },
+    "rustc": {
+      "detected": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "status": "present"
+    },
+    "unreal": {
+      "detected": null,
+      "pinned": "5.9",
+      "pinned_in": "unreal-renderer/BlazeUnreal.uproject",
+      "status": "pinned-elsewhere"
+    }
+  },
+  "engine_executed": false,
+  "git": {
+    "branch": "s01-reproducible-baseline",
+    "dirty": true,
+    "revision": "15f9efad8dd298bdd1e7b7a8fb1ae2f4547eb83d"
+  },
+  "lockfiles_sha256": {
+    "package-lock.json": "7281a705e299055d64098cb912ec742bf1db2abbeb7df6abcb80019b59356c2d",
+    "simulation-engine\\Cargo.lock": "3f1295702d46559b9e3a0d7fcb13c938023d1360be3c3fd14a3c2e0524076e78"
+  },
+  "operation": "manifest",
+  "schema": "blaze.alamein.baseline/1",
+  "status": "recorded",
+  "tool_sha256": "75261d4dc5a5f88b38247160aada2557932b0024017ab3111825b30990ef3aef"
+}

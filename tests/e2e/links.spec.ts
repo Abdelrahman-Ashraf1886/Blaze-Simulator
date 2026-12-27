@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, launchApp, trackErrors } from './helpers'
+import { createProject, followBlocker, launchApp, openFlight, trackErrors } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -112,4 +112,32 @@ test('a component used by a part cannot be deleted from the library', async () =
   await expect(page.getByTestId('library-note')).toHaveText('Used by 1 part in "In-use quad". Unlink it in the workshop first.')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.locator('[data-testid=component-row][data-name="MN3110 KV470 (copy)"]')).toHaveCount(1)
+})
+
+test('a field link keeps its focus when the reopened workshop reloads the project', async () => {
+  const { page } = await launch()
+  await createProject(page, 'Focus quad')
+  await openWorkshop(page, 'Focus quad')
+  const id = await openFlight(page, 'Focus quad')
+  await page.locator('#flight-world').selectOption({ label: 'Project environment' })
+  // The workshop first draws the build it still holds, then clears it and reads it again. Run the waiting
+  // frame callbacks as soon as the field appears, so the link always lands in that short first drawing.
+  await page.evaluate(() => {
+    const real = window.requestAnimationFrame.bind(window)
+    const waiting = new Map<number, FrameRequestCallback>()
+    const run = (n: number) => { const callback = waiting.get(n); waiting.delete(n); callback?.(performance.now()) }
+    window.requestAnimationFrame = (callback) => { const n = real(() => run(n)); waiting.set(n, callback); return n }
+    const w = window as unknown as { early: number }
+    w.early = 0
+    new MutationObserver((_, observer) => {
+      if (!document.getElementById('ground-friction')) return
+      observer.disconnect()
+      w.early++
+      for (const n of [...waiting.keys()]) run(n)
+    }).observe(document.body, { subtree: true, childList: true })
+  })
+  await followBlocker(page, 'ground-friction')
+  await expect(page).toHaveURL(new RegExp(`#/workshop/${id}`))
+  await expect(page.locator('input#ground-friction')).toBeFocused()
+  expect(await page.evaluate(() => (window as unknown as { early: number }).early)).toBe(1)
 })

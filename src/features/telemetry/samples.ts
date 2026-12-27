@@ -85,6 +85,34 @@ export function livePointIndex(times: Float64Array, timeS: number, stepped: bool
   return stepped || after === undefined || timeS - before <= after - timeS ? first - 1 : first
 }
 
+/** Tick labels with enough digits to tell neighbours apart, for any step between ticks. */
+export function tickLabels(ticks: readonly number[], step: number): string[] {
+  const largest = Math.max(...ticks.map(Math.abs))
+  const digits = (scale: number) => {
+    let n = 0
+    while (n < 15 && Math.abs(Math.round(step * scale * 10 ** n) - step * scale * 10 ** n) > 1e-6 * step * scale * 10 ** n) n++
+    return n
+  }
+  if (largest > 0 && largest < 0.001) {
+    const power = Math.floor(Math.log10(largest))
+    const n = digits(10 ** -power)
+    return ticks.map((tick) => Math.abs(tick) < step / 2 ? '0' : `${Number((tick * 10 ** -power).toFixed(n))}e${power}`)
+  }
+  const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: digits(1) })
+  return ticks.map((tick) => format.format(Math.abs(tick) < step / 2 ? 0 : tick))
+}
+
+/** Longest tick label a range can need with up to ten steps. It depends on the range alone, never on the step chosen. */
+export function tickLabelLength(min: number, max: number): number {
+  if (!(max > min)) return 0
+  const step = 2.5 * 10 ** Math.floor(Math.log10((max - min) / 10))
+  const first = Math.ceil(min / step)
+  const last = Math.floor(max / step)
+  // Two at each end: every other multiple of 2.5 has one digit more.
+  const ticks = [first, first + 1, last - 1, last].map((n) => n * step)
+  return Math.max(...tickLabels(ticks, step).map((label) => label.length))
+}
+
 export function valueLabel(channel: PlotChannel, value: SampleValue): string {
   if (value === null) return '—'
   if (channel.kind === 'enum') return channel.values[value] ?? String(value)

@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions } from 'electron'
-import { existsSync, statSync } from 'node:fs'
-import { lstat, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { lstat, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -16,11 +16,11 @@ import { createRecordingCsvExporter } from './telemetry/csv'
 import { RecordingStore } from './telemetry/store'
 import { printCurrentReportPdf } from './telemetry/report-pdf'
 import { SessionRecorder } from './telemetry/session-recorder'
-import { backfillHullsAsync, importAssetFileAsync, removeAssetFiles, resolveAssetUrl } from './assets/store'
+import { backfillHullsAsync, importAssetFileAsync, readServedAsset, removeAssetFiles } from './assets/store'
 import { importBoard, readBlend, readBoard } from './assets/board-store'
 import { shutdownHullWorkers } from './assets/hull-async'
 import { safeFileName, savePngSchema, writeConfirmedFile } from './screenshot'
-import { MAX_PACK_BYTES, PackError, buildPack, importPack } from './components/pack'
+import { PackError, buildPack, importPackFile } from './components/pack'
 import { Ollama, OllamaError } from './assistant/ollama'
 import { assistantChatSchema } from '../ipc/schemas'
 import { PriceService } from './components/prices'
@@ -434,9 +434,9 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       .catch((e: unknown) => console.error('[assets] hull back-fill failed', e))
   }
   protocol.handle(ASSET_SCHEME, async (request) => {
-    const file = resolveAssetUrl(request.url, assetsDir)
-    if (!file) return new Response('Not found', { status: 404 })
-    return new Response(await readFile(file), {
+    const bytes = await readServedAsset(request.url, assetsDir, repos)
+    if (!bytes) return new Response('Not found', { status: 404 })
+    return new Response(new Uint8Array(bytes), {
       headers: { 'Content-Type': 'application/octet-stream', 'Access-Control-Allow-Origin': '*' },
     })
   })
@@ -536,8 +536,7 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     const picked = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options))
     if (picked.canceled || !picked.filePaths[0]) return { ok: true, data: null }
     try {
-      if (statSync(picked.filePaths[0]).size > MAX_PACK_BYTES) throw new PackError('The file is larger than 10 MB.')
-      return { ok: true, data: importPack(repos, await readFile(picked.filePaths[0], 'utf8')) }
+      return { ok: true, data: await importPackFile(repos, picked.filePaths[0]) }
     } catch (e) {
       if (e instanceof PackError) return { ok: false, error: { code: 'VALIDATION', message: e.message } }
       console.error('[components] import failed', e)

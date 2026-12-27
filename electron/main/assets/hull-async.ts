@@ -1,6 +1,6 @@
 /**
- * `modelHull` (hull.ts) on worker threads, so a large model's hull (about 1 s for 200 000
- * vertices) does not block main's event loop, IPC and the UI.
+ * `modelHull` (hull.ts) and the terrain parser on worker threads, so a large model's hull (about
+ * 1 s for 200 000 vertices) or a full terrain grid does not block main's event loop, IPC and the UI.
  *
  * A small lazy pool (MAX_WORKERS threads, started on first use, `unref`'d so they never
  * keep the process alive, ended after IDLE_MS without work). Jobs go to a free worker, else
@@ -15,6 +15,7 @@ import { MAX_ASSET_BYTES, type Bounds3, type ModelHull } from '../../ipc/contrac
 export const MAX_WORKERS = 2
 export const IDLE_MS = 30_000
 
+import type { TerrainParseResult } from '../../../src/domain/terrain'
 import { AssetError, type GltfFacts } from './gltf'
 
 type Format = 'glb' | 'gltf'
@@ -23,10 +24,12 @@ type WireError = { name: string; message: string; stack?: string }
 type HullWork =
   | { kind: 'hull'; format: Format; bounds: Bounds3 }
   | { kind: 'model'; filename: string; boardSha256?: string }
+  | { kind: 'terrain'; noDataValue?: number }
 
 export type HullRequest = HullWork & { id: number; bytes: Uint8Array }
 type ModelInspection = { facts: GltfFacts; hull: ModelHull }
-type WorkResult = { hull: ModelHull } | { model: ModelInspection; bytes: Uint8Array }
+export type ParsedTerrain = { terrain: TerrainParseResult; bytes: Uint8Array }
+type WorkResult = { hull: ModelHull } | { model: ModelInspection; bytes: Uint8Array } | ParsedTerrain
 export type HullResponse = { id: number } & (WorkResult | { error: WireError })
 
 interface Job {
@@ -70,6 +73,8 @@ export interface HullPool {
   /** Same result (and same thrown error) as `modelHull`. `bytes` is detached when it is the sole view of its ArrayBuffer. */
   run(bytes: Uint8Array, format: Format, bounds: Bounds3, signal?: AbortSignal): Promise<ModelHull>
   inspect(bytes: Uint8Array, filename: string, signal?: AbortSignal, boardSha256?: string): Promise<{ model: ModelInspection; bytes: Uint8Array }>
+  /** Parses an Esri ASCII grid in metres and hands its bytes back. */
+  terrain(bytes: Uint8Array, noDataValue?: number): Promise<ParsedTerrain>
   /** Ends the workers, rejecting jobs still running; a later `run` starts new ones. */
   close(): void
 }
@@ -178,6 +183,11 @@ export function createHullPool(spawn: () => Worker | Promise<Worker>, opts: { ma
       if (!('model' in result)) throw new Error('Unexpected model inspection result.')
       return result
     },
+    async terrain(bytes, noDataValue) {
+      const result = await submit(bytes, { kind: 'terrain', noDataValue })
+      if (!('terrain' in result)) throw new Error('Unexpected terrain worker result.')
+      return result
+    },
     close() {
       for (const s of [...slots]) drop(s, new Error('The hull worker was stopped.'))
     },
@@ -208,6 +218,10 @@ export function modelHullAsync(bytes: Uint8Array, format: Format, bounds: Bounds
 
 export function inspectModelAsync(bytes: Uint8Array, filename: string, boardSha256?: string) {
   return appPool().inspect(bytes, filename, undefined, boardSha256)
+}
+
+export function parseTerrainAsync(bytes: Uint8Array, noDataValue?: number): Promise<ParsedTerrain> {
+  return appPool().terrain(bytes, noDataValue)
 }
 
 /** Ends the app's hull workers (call on quit). They are unref'd and idle out anyway. */

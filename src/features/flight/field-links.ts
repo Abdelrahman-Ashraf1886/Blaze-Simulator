@@ -21,8 +21,21 @@ export function readWorkshopTarget(search: string): WorkshopTarget | null {
   return id && (kind === 'part' || kind === 'mount' || kind === 'add') ? { kind, id } : null
 }
 
-/** Focuses `id` once the page that holds it has rendered. */
-export function focusWhenPresent(id: string, tries = 60) {
+/**
+ * Focuses `id` once the page that holds it has rendered. A reopened workshop draws the build it still
+ * holds, then clears it and reads it again, so focus lost with a removed field is given to its replacement.
+ * A newer link, a key press or a click ends an older request, so it never takes focus back from the user.
+ */
+export function focusWhenPresent(id: string) {
+  stopFocusing?.abort()
+  const request = stopFocusing = new AbortController()
+  for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => request.abort(), { capture: true, once: true, signal: request.signal })
+  focusField(id, 60, request)
+}
+
+let stopFocusing: AbortController | undefined
+
+function focusField(id: string, tries: number, request: AbortController) {
   const el = document.getElementById(id)
   if (el) {
     const details = el.closest('details')
@@ -32,8 +45,17 @@ export function focusWhenPresent(id: string, tries = 60) {
   } else if (tries > 0) {
     const group = id.startsWith('wind-') ? 'wind' : id === 'ground-effect' ? 'ground-effect' : id.startsWith('flight-sensor-') ? 'sensors' : id.startsWith('add-part-') ? 'add-part' : null
     if (group) document.querySelector<HTMLButtonElement>(`[data-flight-field-group="${group}"] button[aria-expanded="false"]`)?.click()
-    requestAnimationFrame(() => focusWhenPresent(id, tries - 1))
   }
+  const check = () => {
+    if (request.signal.aborted) return
+    if (--tries < 0) return request.abort()
+    const active = document.activeElement
+    if (!el || (!document.contains(el) && (!active || active === document.body))) focusField(id, tries, request)
+    // Keep watching while the field has focus. Stop once the user moves on.
+    else if (active?.id === id) requestAnimationFrame(check)
+    else request.abort()
+  }
+  requestAnimationFrame(check)
 }
 
 export function useFollow(projectId: string) {

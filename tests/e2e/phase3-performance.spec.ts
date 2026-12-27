@@ -9,6 +9,8 @@
  * Numbers are printed for the DEVLOG. The limits leave headroom for a busy machine:
  * 250 ms for an interaction (well inside the 1 s that keeps a user's flow), 3 s to
  * open a page with everything on it, and 33 ms median per frame (30 fps) when panning.
+ * The graphics process prepares its first drawings for 0.1–0.3 s after a first launch, and no
+ * frame is shown meanwhile. Opening the page includes that; interactions are timed once it is over.
  * Selecting a part in the workshop has a 500 ms limit: about 0.1–0.2 s of it is the
  * workshop's own selection (inspector and 3D view), measured here for comparison.
  */
@@ -115,6 +117,7 @@ async function timed(page: Page, label: string, act: string, done: string): Prom
   })()`
   const ms = (await page.evaluate(script)) as number
   console.log(`[perf3] ${label}: ${ms.toFixed(0)} ms`)
+  if (ms > 500) console.log(`[perf3] slow: ${await page.evaluate(() => `${document.visibilityState}, ${document.hasFocus() ? 'focused' : 'not focused'}`)}`)
   return ms
 }
 
@@ -123,6 +126,26 @@ const typeInto = (selector: string, value: string) =>
   `{ const el = document.querySelector(${JSON.stringify(selector)}); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input', { bubbles: true })) }`
 const click = (selector: string) => `document.querySelector(${JSON.stringify(selector)}).dispatchEvent(new MouseEvent('click', { bubbles: true }))`
 const count = (selector: string) => `document.querySelectorAll(${JSON.stringify(selector)}).length`
+
+/** Waits for half a second of steady frames; returns how long the first drawing took before them. */
+async function firstDrawing(page: Page): Promise<number> {
+  const ms = await page.evaluate(() => new Promise<number>((resolve, reject) => {
+    const t0 = performance.now()
+    let last = t0
+    let steadyFrom = t0
+    const tick = () => {
+      const now = performance.now()
+      if (now - last > 40) steadyFrom = now
+      last = now
+      if (now - steadyFrom >= 500) resolve(steadyFrom - t0)
+      else if (now - t0 > 20000) reject(new Error('frames never became steady'))
+      else requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }))
+  console.log(`[perf3] first drawing after that: ${ms.toFixed(0)} ms`)
+  return ms
+}
 
 /** Frame intervals while `move` runs; returns the median and 95th percentile in ms. */
 async function frames(page: Page, label: string, move: () => Promise<void>) {
@@ -176,7 +199,7 @@ test('200 library components and a 100-wire assembly: library, Electrical Design
   // ---- Components page ----
   const rows = '[data-testid=component-row]'
   const loadMs = await timed(page, `Components page, ${LIBRARY_SIZE} rows`, click('[data-testid="nav-/components"]'), `${count(rows)} === ${LIBRARY_SIZE}`)
-  expect(loadMs).toBeLessThan(PAGE_MS)
+  expect(loadMs + (await firstDrawing(page))).toBeLessThan(PAGE_MS)
   const search = 'input[placeholder="Search name, manufacturer, notes"]'
   const library: Record<string, number> = {}
   library.search = await timed(page, `search "perf 1" (${matching('perf 1')} rows)`, typeInto(search, 'perf 1'), `${count(rows)} === ${matching('perf 1')}`)

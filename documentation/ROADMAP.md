@@ -38,7 +38,7 @@ Proposed scoring rubric for the declared release. Before testing, freeze an equa
 
 ### S01 · Reproducible baseline
 
-- [ ] QA / P00–02 — Start now.
+- [x] QA / P00–02 — [Passed on Windows](validation/S01/README.md).
 - Work — Record OS, lockfiles, feature flags, seed and world hash. Run stock and desktop Rust suites, typecheck, lint, Vitest and Playwright. Sweep contact, propulsion and closed-loop dynamics at 250/500/1000/2000 Hz.
 - Acceptance — Publish clean-build commands, trace hashes and convergence plots. Repeat identical inputs three times per build. Explain stock versus desktop rebound. Mark missing V8 authoring assets blocked until recovered or independently rebuilt.
 
@@ -98,7 +98,7 @@ Proposed scoring rubric for the declared release. Before testing, freeze an equa
 
 ### S11 · Desktop reliability
 
-- [ ] Desktop / D8 — Depends on S01.
+- [x] Desktop / D8 — [Passed on Windows](validation/S11/README.md). Depends on S01.
 - Work — Bound pack reads, restrict asset serving to registered assets, move terrain parsing off the main thread and test corrupted imports, rollback and backup restoration. Keep scenario progress, replay markers and flight-exit safeguards under regression.
 - Acceptance — Test resize at 1100x700, 1920x1080 and 3840x2160 with no overlap or lost framing. Retain adaptive resolution and saved layouts. Treat proposed docked UI as optional pending approval. Test shared controls first, then Flight, Workshop, tuning, electrical and telemetry.
 

@@ -1,0 +1,72 @@
+name: S01 baseline on Linux
+
+on:
+  push:
+    branches: [s01-reproducible-baseline]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: s01-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust, ${{ matrix.solver }} solver
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { solver: stock, command: 'npm run engine:test -- --no-fail-fast' }
+          - { solver: desktop, command: 'npm run engine:test:app' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.14' }
+      - run: rustup update stable && rustup default stable
+      - run: cargo fetch --locked --manifest-path simulation-engine/Cargo.toml
+      - run: ${{ matrix.command }}
+
+  sweep:
+    name: Time-step sweep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.14' }
+      - run: python -m pip install matplotlib==3.11.2
+      - run: rustup update stable && rustup default stable
+      - run: cargo fetch --locked --manifest-path simulation-engine/Cargo.toml
+      - run: python -B scripts/validation/s01_rates.py --out s01-linux-x64
+      - run: python -B scripts/alamein/baseline/baseline.py manifest > s01-linux-x64/manifest.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s01-linux-x64
+          path: s01-linux-x64
+          if-no-files-found: error
+
+  app:
+    name: Typecheck, lint, Vitest and baseline tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.14' }
+      - run: rustup update stable && rustup default stable
+      - run: npm ci
+      - run: cargo fetch --locked --manifest-path simulation-engine/Cargo.toml
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: python -B -m unittest discover -s scripts/alamein/baseline

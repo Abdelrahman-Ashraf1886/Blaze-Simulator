@@ -4,6 +4,7 @@ import { extname, join, relative, resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import { inspectGltf } from '../../electron/main/assets/gltf'
 import { importTerrainFile } from '../../electron/main/assets/terrain-store'
+import { parseTerrainHere } from '../fixtures/terrain'
 import { parsePack } from '../../electron/main/components/pack'
 import { openDatabase } from '../../electron/main/db/database'
 import { createRepositories, ValidationError } from '../../electron/main/db/repositories'
@@ -59,7 +60,7 @@ for (const path of fixtures) {
       case '.glb': expect(() => inspectGltf(readFileSync(path), name)).toThrow(/\S/); break
       case '.asc': {
         const result = await withDatabase(async (_transfer, repos, assets) =>
-          importTerrainFile(path, assets, repos, { verticalUnit: 'm' }))
+          importTerrainFile(path, assets, repos, { verticalUnit: 'm' }, parseTerrainHere))
         expect(result.ok).toBe(false)
         if (!result.ok) {
           expect(result.error.code).toBe('VALIDATION')

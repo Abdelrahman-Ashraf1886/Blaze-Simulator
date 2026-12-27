@@ -10,6 +10,7 @@ import { importAssetFile, removeAssetFiles, resolveAssetUrl } from '../../electr
 import { openDatabase, type Db } from '../../electron/main/db/database'
 import { createRepositories, ValidationError } from '../../electron/main/db/repositories'
 import { boxGlb } from '../fixtures/gltf'
+import { parseTerrainHere } from '../fixtures/terrain'
 
 const header = 'ncols 2\nnrows 2\nxllcorner 4\nyllcorner -2\ncellsize 2\n'
 const samples = '30 40\n10 20\n'
@@ -26,7 +27,7 @@ describe('terrain IPC and storage', () => {
   const open = () => {
     db = openDatabase(path)
     repos = createRepositories(db)
-    return createTerrainHandlers(repos, assetsDir)
+    return createTerrainHandlers(repos, assetsDir, parseTerrainHere)
   }
   const file = (name: string, bytes: string | Uint8Array) => {
     const path = join(dir, name)
@@ -34,7 +35,7 @@ describe('terrain IPC and storage', () => {
     return path
   }
   const importFile = (name: string, contents: string, input: unknown = metres) =>
-    importTerrain(input, async () => file(name, contents), assetsDir, repos)
+    importTerrain(input, async () => file(name, contents), assetsDir, repos, parseTerrainHere)
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'blaze-terrain-'))
@@ -89,10 +90,10 @@ describe('terrain IPC and storage', () => {
     expect(readdirSync(assetsDir).sort()).toEqual([`${id}.asc`, `${model.data.id}.glb`].sort())
     expect(repos.assemblies.load(project.id).environment).toEqual(environment)
     expect(handlers[Channels.terrainList](undefined)).toEqual({ ok: true, data: [used.data] })
-    expect(handlers[Channels.terrainRead](id)).toEqual({
+    expect(await handlers[Channels.terrainRead](id)).toEqual({
       ok: true, data: { rows: 2, columns: 2, cellSizeM: 2, cornerM: [4, -2], heightsM: Float64Array.of(30, 40, 10, 20) },
     })
-    expect(handlers[Channels.terrainRead](unused.data.id)).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } })
+    expect(await handlers[Channels.terrainRead](unused.data.id)).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } })
     repos.projects.delete(project.id)
     expect(repos.assets.collectGarbage().sort()).toEqual([id, model.data.id].sort())
   })
@@ -116,9 +117,9 @@ describe('terrain IPC and storage', () => {
     ] as const) {
       expect(await importFile(name, contents, input), name).toMatchObject({ ok: false, error: { code: 'VALIDATION' } })
     }
-    const handlers = createTerrainHandlers(repos, assetsDir)
+    const handlers = createTerrainHandlers(repos, assetsDir, parseTerrainHere)
     expect(handlers[Channels.terrainList](undefined)).toEqual({ ok: true, data: [] })
     expect(handlers[Channels.terrainList]({})).toMatchObject({ ok: false, error: { code: 'VALIDATION' } })
-    expect(handlers[Channels.terrainRead]('../grid.asc')).toMatchObject({ ok: false, error: { code: 'VALIDATION' } })
+    expect(await handlers[Channels.terrainRead]('../grid.asc')).toMatchObject({ ok: false, error: { code: 'VALIDATION' } })
   })
 })

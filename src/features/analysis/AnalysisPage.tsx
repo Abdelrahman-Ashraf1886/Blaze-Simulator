@@ -1,6 +1,7 @@
 import { CircleAlert, CircleCheck } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Braces, Download } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { AssemblyDocument, Project } from '../../../electron/ipc/contract'
 import { Loading, LoadingPage } from '@/components/loading'
 import { PageHeader } from '@/components/page-header'
@@ -13,15 +14,20 @@ import type { Finding } from '@/domain/checks'
 import type { Calc } from '@/domain/electrical'
 import { fromSI, type Unit } from '@/domain/units'
 import { useProjects } from '@/stores/projects'
-import { useComponents } from '@/stores/components'
-import { buildFrame } from '@/three/frame-geometry'
-import { useAssembly } from '../workshop/assembly-store'
-import { useAssets } from '../workshop/asset-store'
-import { useComponentIndex } from '../workshop/component-index'
-import { useWorkshopView } from '../workshop/view-store'
+import { useSystem } from '@/stores/system'
+import { Button } from '@/components/ui/button'
+import { vibrationReport } from '@/domain/vibration'
 import { useFollow } from '../flight/field-links'
 import type { FlightLink } from '../flight/readiness'
-import { analyse, type Analysis } from './analysis'
+import { DEFAULT_AERO_SPEED_MS, type Analysis } from './analysis'
+import { analysisCsv } from './analysis-csv'
+import { aeroDesign } from './aero-design'
+import { buildFrame } from '@/three/frame-geometry'
+import { useAssets } from '../workshop/asset-store'
+import { useComponentIndex } from '../workshop/component-index'
+import { useProjectAnalysis } from './use-analysis'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { REPORTS_VIEW, ReportsPanel } from '../reports/ReportsPage'
 
 export default function AnalysisPage() {
   const { projectId } = useParams()
@@ -47,35 +53,12 @@ export default function AnalysisPage() {
 }
 
 function LoadAnalysis({ project }: { project: Project }) {
-  const doc = useAssembly((s) => (s.projectId === project.id ? s.doc : null))
-  const assemblyError = useAssembly((s) => s.error)
-  const components = useComponentIndex()
-  const assets = useAssets((s) => s.assets)
-  const tolerance = useWorkshopView((s) => s.balanceTolerance)
-  const [ready, setReady] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  useEffect(() => {
-    let alive = true
-    const load = async () => {
-      // Keep pending workshop edits before the shared assembly store is switched.
-      await useAssembly.getState().flush()
-      if (useAssembly.getState().projectId !== project.id || !useAssembly.getState().doc) await useAssembly.getState().load(project.id)
-      await Promise.all([useComponents.getState().load(), useAssets.getState().load()])
-      if (useComponents.getState().error) throw new Error(useComponents.getState().error!)
-      if (alive) setReady(true)
-    }
-    void load().catch((e: unknown) => { if (alive) setError((e as Error).message) })
-    return () => { alive = false }
-  }, [project.id])
-  const result = useMemo(() => {
-    if (!doc) return null
-    return analyse(doc, buildFrame(project.frameType, doc.frame, doc.motors), components, assets, tolerance)
-  }, [doc, project.frameType, components, assets, tolerance])
-  if (error || assemblyError || !ready || !doc || !result) return <>
+  const loaded = useProjectAnalysis(project)
+  if (loaded.state !== 'ready') return <>
     <PageHeader title={`${project.name} · Engineering Analysis`} />
-    {error || assemblyError ? <div className="px-6 pt-5"><EmptyState>{error ?? assemblyError}</EmptyState></div> : <LoadingPage>Loading analysis…</LoadingPage>}
+    {loaded.state === 'error' ? <div className="px-6 pt-5"><EmptyState>{loaded.message}</EmptyState></div> : <LoadingPage>Loading analysis…</LoadingPage>}
   </>
-  return <AnalysisView project={project} doc={doc} a={result} />
+  return <AnalysisView project={project} doc={loaded.doc} a={loaded.analysis} />
 }
 
 // ---- Formatting: the existing unit helpers, one number and its unit -------------------------------------
@@ -146,14 +129,66 @@ const ELECTRICAL_RULES = new Set(['battery-cells', 'esc-current', 'esc-outputs',
 
 function AnalysisView({ project, doc, a }: { project: Project; doc: AssemblyDocument; a: Analysis }) {
   const follow = useTargetFollow(project.id)
+  const appVersion = useSystem((s) => s.status?.app.version)
+  const [exporting, setExporting] = useState(false)
+  const [exportStatus, setExportStatus] = useState<string | null>(null)
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') === REPORTS_VIEW ? REPORTS_VIEW : 'engineering'
+  const components = useComponentIndex()
+  const assets = useAssets((s) => s.assets)
+  async function exportDesign() {
+    const api = window.api?.analysis
+    if (!api) return setExportStatus('Export is available in the desktop app.')
+    setExporting(true)
+    setExportStatus(null)
+    try {
+      const design = aeroDesign(project.name, doc, buildFrame(project.frameType, doc.frame, doc.motors), components, assets, DEFAULT_AERO_SPEED_MS)
+      const result = await api.exportDesign({ json: JSON.stringify(design, null, 2), name: `${project.name} design for ML model` })
+      setExportStatus(!result.ok ? result.error.message : result.data ? `Saved ${result.data.path}` : null)
+    } catch (e) {
+      setExportStatus((e as Error).message)
+    } finally {
+      setExporting(false)
+    }
+  }
+  async function exportCsv() {
+    const api = window.api?.analysis
+    if (!api) return setExportStatus('Export is available in the desktop app.')
+    setExporting(true)
+    setExportStatus(null)
+    try {
+      const csv = analysisCsv(a, { projectName: project.name, frameType: project.frameType, appVersion, vibration: vibrationReport(a.arms), exportedAt: new Date().toISOString() })
+      const result = await api.exportCsv({ csv, name: `${project.name} engineering analysis` })
+      setExportStatus(!result.ok ? result.error.message : result.data ? `Saved ${result.data.path}` : null)
+    } finally {
+      setExporting(false)
+    }
+  }
   return (
-    <div data-testid="analysis-page">
-      <PageHeader title={`${project.name} · Engineering Analysis`} actions={
+    // In the Analysis view the root is the report the PDF prints (see reports.css).
+    <div data-testid="analysis-page" className={cn(view === REPORTS_VIEW && 'analysis-report')}>
+      <PageHeader title={`${project.name} · Engineering Analysis`} actions={<>
+        {exportStatus && <span className="max-w-[28rem] truncate text-caption text-fg-muted" role="status" title={exportStatus} data-testid="analysis-export-status">{exportStatus}</span>}
+        <Button size="sm" variant="ghost" disabled={exporting} onClick={() => { void exportDesign() }} data-testid="analysis-export-design"
+          title="The build as the aerodynamics ML model's design file (drone-aero-design v1, JSON): every part except the propellers with its kind, shape and place, plus rotor centres, propeller size and take-off mass">
+          <Braces /> Export for ML model
+        </Button>
+        <Button size="sm" variant="primary" disabled={exporting} onClick={() => { void exportCsv() }} data-testid="analysis-export-csv"
+          title="Every value on this page, plus the rotor positions and airframe solids the aerodynamics analyser needs, as one CSV (one value per row)">
+          <Download /> {exporting ? 'Exporting…' : 'Export CSV'}
+        </Button>
         <HelpTip topic="Engineering Analysis">
-          Read-only: every value is worked out from the saved build by the same calculations the workshop, the Electrical Designer and the flight simulator use. Hover a value for its source or formula.
+          Read-only: every value is worked out from the saved build by the same calculations the workshop, the Electrical Designer and the flight simulator use. Hover a value for its source or formula. Export CSV writes all of it, one value per row, for the aerodynamics analyser or another simulator. Export for ML model saves the build as the aerodynamics model's design file (JSON).
         </HelpTip>
-      } />
-      <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-5">
+      </>} />
+      <div className="mx-auto w-full max-w-[1600px] px-6 pb-10 pt-4">
+        <Tabs value={view} onValueChange={(v) => setParams(v === REPORTS_VIEW ? { view: REPORTS_VIEW } : {}, { replace: true })}>
+        <TabsList aria-label="Engineering Analysis views" className="report-screen-only mb-5">
+          <TabsTrigger value="engineering" data-testid="analysis-view-engineering">Engineering Analysis</TabsTrigger>
+          <TabsTrigger value={REPORTS_VIEW} data-testid="analysis-view-reports">Analysis</TabsTrigger>
+        </TabsList>
+        <TabsContent value={REPORTS_VIEW}><ReportsPanel project={project} doc={doc} a={a} /></TabsContent>
+        <TabsContent value="engineering">
         <div className="grid max-w-[1200px] items-start gap-x-10 gap-y-8 @min-[880px]:grid-cols-2">
           <div className="min-w-0 space-y-8">
             <ReadinessSection a={a} follow={follow} />
@@ -169,9 +204,12 @@ function AnalysisView({ project, doc, a }: { project: Project; doc: AssemblyDocu
           <div className="min-w-0 space-y-8">
             <MassSection a={a} follow={follow} />
             <PropulsionSection a={a} follow={follow} />
+            <AeroDataSection a={a} projectId={project.id} />
           </div>
         </div>
         <p className="mt-6 text-caption text-fg-subtle">{doc.parts.length} part{doc.parts.length === 1 ? '' : 's'} in this build · <Link className={proseLink} to={`/workshop/${project.id}`}>Open the workshop</Link></p>
+        </TabsContent>
+        </Tabs>
       </div>
     </div>
   )
@@ -359,6 +397,70 @@ function PropulsionSection({ a, follow }: { a: Analysis; follow: (l: Target) => 
           </tbody>
         </table>
       )}
+    </Section>
+  )
+}
+
+// ---- 3b. Aerodynamics and geometry: what the analyser and other simulators need ----------------------
+
+const rpm = (w: number | null) => (w === null ? null : (w * 60) / (2 * Math.PI))
+const dash = <span className="text-fg-subtle">–</span>
+
+function AeroDataSection({ a, projectId }: { a: Analysis; projectId: string }) {
+  const s = a.aero
+  const shapes = a.airframe.reduce<Record<string, number>>((n, b) => ({ ...n, [b.shape.type]: (n[b.shape.type] ?? 0) + 1 }), {})
+  return (
+    <Section title="Aerodynamics and geometry" testId="analysis-aero">
+      <p className="mb-1 text-caption leading-relaxed text-fg-subtle">
+        The inputs of the aerodynamics analyser and of other simulators. Body axes: X forward, Y left, Z up. They are in the CSV export; the{' '}
+        <Link className={proseLink} to={`/analysis/${projectId}?view=reports`}>Aerodynamics report</Link> (the Analysis tab) runs the analyser on them.
+      </p>
+      {s.missing.length > 0 ? (
+        <ul className="border-t border-line" data-testid="analysis-aero-missing">
+          {s.missing.map((m) => <li key={m} className="flex items-start gap-2 border-b border-line/60 py-1.5 text-label leading-snug text-warn"><CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />{m}</li>)}
+        </ul>
+      ) : (
+        <p className="flex items-center gap-2 border-t border-line py-2 text-label text-ok" data-testid="analysis-aero-ready"><CircleCheck className="size-3.5" /> Everything the aerodynamics analyser needs is known.</p>
+      )}
+      <Readouts>
+        <Readout label="Take-off mass" value={s.massKg === null ? <span className="text-fg-subtle">not available</span> : num(s.massKg, 'kg', 3)} unit={s.massKg === null ? undefined : 'kg'} />
+        <Readout label="Propeller (diameter × pitch)" value={s.propDiameterIn === null ? <span className="text-fg-subtle">not available</span> : `${s.propDiameterIn.toFixed(1)} × ${s.propPitchIn === null ? '?' : s.propPitchIn.toFixed(1)}`} unit={s.propDiameterIn === null ? undefined : 'in'} title="From the linked propeller component of the first rotor" />
+        <Readout label="Blades" value={s.blades ?? <span className="text-fg-subtle">not stated</span>} mono={s.blades !== null} />
+        {s.mixedProps && <Readout label="Mixed propellers" value={<span className="text-warn">yes: the analyser uses the first size</span>} mono={false} />}
+        <Readout label="Air density used" value={s.airDensityKgM3 === null ? <span className="text-fg-subtle">not available</span> : s.airDensityKgM3.toFixed(3)} unit={s.airDensityKgM3 === null ? undefined : 'kg/m³'}
+          title={s.airDensityFrom === 'thrust-data' ? 'No ambient altitude entered: the density the thrust data was taken at' : 'The flight conditions\' standard atmosphere'} />
+        <Readout label="Airframe solids (propellers left out)" value={Object.entries(shapes).map(([k, v]) => `${v} ${k}`).join(', ') || '–'} mono={false} />
+        <Readout label="Projected area X / Y / Z" value={a.areas.area.map((v) => (v * 1e4).toFixed(1)).join(' / ')} unit="cm²" title="Union of the solids projected on the plane normal to each body axis (projectedAreas)" />
+      </Readouts>
+      <SubHeading>Rotors</SubHeading>
+      <div className="overflow-x-auto">
+        <table className="num w-full text-right text-label" data-testid="analysis-rotors">
+          <thead>
+            <tr className="border-b border-line text-fg-subtle">
+              <th className="py-1 text-left font-normal">Motor</th>
+              <th className="font-normal" title="Propeller hub, body axes">X / Y / Z mm</th>
+              <th className="font-normal">Spin</th>
+              <th className="font-normal" title="Propeller diameter × pitch">Prop in</th>
+              <th className="font-normal" title="Hover thrust (hoverBalance)">Hover N</th>
+              <th className="font-normal" title="√(T_hover / k_T)">Hover rpm</th>
+              <th className="font-normal" title="Full throttle (maxThrust)">Max rpm</th>
+            </tr>
+          </thead>
+          <tbody>
+            {a.rotors.map((r) => (
+              <tr key={r.id} className="hover:bg-hover" data-testid="analysis-rotor-row">
+                <td className="py-1 text-left text-fg-muted">{r.number} · {r.name}</td>
+                <td>{r.position.map((v) => (v * 1000).toFixed(0)).join(' / ')}</td>
+                <td>{r.spin.toUpperCase()}</td>
+                <td>{r.propDiameterM === null ? dash : `${(r.propDiameterM / 0.0254).toFixed(1)}×${r.propPitchM === null ? '?' : (r.propPitchM / 0.0254).toFixed(1)}`}</td>
+                <td>{r.hoverThrustN === null ? dash : r.hoverThrustN.toFixed(2)}</td>
+                <td>{rpm(r.hoverOmegaRadS)?.toFixed(0) ?? dash}</td>
+                <td>{rpm(r.maxOmegaRadS)?.toFixed(0) ?? dash}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Section>
   )
 }

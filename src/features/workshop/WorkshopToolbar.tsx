@@ -1,7 +1,7 @@
 import * as Popover from '@radix-ui/react-popover'
 import {
   Cable, Camera, Crosshair, Expand, Grid3x3, Magnet, Maximize, Maximize2, Minimize2, Move3d,
-  PanelLeft, PanelRight, Redo2, Rotate3d, Ruler, Scaling, Undo2, type LucideIcon,
+  PanelLeft, PanelRight, Redo2, Rotate3d, Ruler, Scaling, Undo2, Wind, type LucideIcon,
 } from 'lucide-react'
 import { FRAME_SPECS, type Project } from '../../../electron/ipc/contract'
 import { FrameGlyph } from '@/components/frame-glyph'
@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { VIEW_LABELS, type ViewPreset } from '@/three/views'
 import { useAssembly } from './assembly-store'
 import { SNAP_MM, useWorkshopView } from './view-store'
+import { useDragNotes } from './drag-notes-store'
 import { useDocumentTitle } from '@/lib/use-document-title'
 import { useFullScreen } from '@/lib/use-full-screen'
 
@@ -60,11 +61,16 @@ function ViewSegments({ className }: { className?: string }) {
 
 function useViewActions(): Action[] {
   const view = useWorkshopView()
+  const dragNotes = useDragNotes((s) => s.enabled)
   return [
     { label: view.selection?.kind === 'part' ? 'Fit selected part (F)' : 'Fit view (F)', icon: Maximize, onClick: view.fit },
     { label: 'Grid (G)', icon: Grid3x3, pressed: view.showGrid, onClick: () => view.setShowGrid(!view.showGrid) },
     { label: 'Centre of mass marker (C)', icon: Crosshair, pressed: view.showCom, onClick: () => view.setShowCom(!view.showCom) },
     { label: 'Wires', icon: Cable, pressed: view.showWires, onClick: () => view.setShowWires(!view.showWires) },
+    {
+      label: dragNotes ? 'Drag notes from the ML model: on (D)' : 'Drag notes from the ML model (D)',
+      icon: Wind, pressed: dragNotes, onClick: () => useDragNotes.getState().setEnabled(!dragNotes),
+    },
     {
       label: view.exploded ? 'Exploded view on: display only, gizmo off (X)' : 'Exploded view (X)',
       icon: Expand, pressed: view.exploded, onClick: () => view.setExploded(!view.exploded),

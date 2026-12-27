@@ -15,6 +15,7 @@ import { createDataOverviewHandler, createDataSafetyHandlers, createDiagnosticsH
 import { createRecordingCsvExporter } from './telemetry/csv'
 import { RecordingStore } from './telemetry/store'
 import { printCurrentReportPdf } from './telemetry/report-pdf'
+import { analyserFolder, createAnalysisHandlers, printAnalysisPdf } from './analysis'
 import { SessionRecorder } from './telemetry/session-recorder'
 import { backfillHullsAsync, importAssetFileAsync, removeAssetFiles, resolveAssetUrl } from './assets/store'
 import { importBoard, readBlend, readBoard } from './assets/board-store'
@@ -831,6 +832,28 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       })
       return picked.canceled ? undefined : picked.filePath
     })
+  }))
+  const analysis = createAnalysisHandlers({
+    folder: analyserFolder(app.isPackaged, process.resourcesPath, app.getAppPath()),
+    async pickFile(title, defaultName, filter) {
+      const options = { title, defaultPath: join(app.getPath('documents'), defaultName), filters: [filter] }
+      const picked = await (mainWindow ? dialog.showSaveDialog(mainWindow, options) : dialog.showSaveDialog(options))
+      return picked.canceled ? undefined : picked.filePath
+    },
+    async pickFolder(title) {
+      const options = { title, properties: ['openDirectory' as const, 'createDirectory' as const] }
+      const picked = await (mainWindow ? dialog.showOpenDialog(mainWindow, options) : dialog.showOpenDialog(options))
+      return picked.canceled ? undefined : picked.filePaths[0]
+    },
+  })
+  handle(Channels.analysisExportCsv, (_event, payload) => analysis.exportCsv(payload))
+  handle(Channels.analysisExportDesign, (_event, payload) => analysis.exportDesign(payload))
+  handle(Channels.analysisRunAero, (_event, payload) => analysis.runAero(payload))
+  handle(Channels.analysisExportInputs, (_event, payload) => analysis.exportInputs(payload))
+  handle(Channels.analysisPrintPdf, (event, payload) => printAnalysisPdf(event.sender, payload, async (fileName) => {
+    const options = { title: 'Save analysis report as PDF', defaultPath: join(app.getPath('documents'), fileName), filters: [{ name: 'PDF document', extensions: ['pdf'] }] }
+    const picked = await (mainWindow ? dialog.showSaveDialog(mainWindow, options) : dialog.showSaveDialog(options))
+    return picked.canceled ? undefined : picked.filePath
   }))
   // Same validation and storage as the async save; used only while a window unloads.
   on(Channels.assemblySaveSync, (event, payload: unknown) => {

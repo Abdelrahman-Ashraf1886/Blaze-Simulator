@@ -1,0 +1,140 @@
+/* Analysis reports: screen layout and the PDF (printToPDF) layout. */
+
+.analysis-report .rep-table { width: 100%; border-collapse: collapse; }
+.analysis-report .rep-table th, .analysis-report .rep-table td { padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+.analysis-report .rep-table th { font-weight: 400; color: var(--color-fg-subtle); text-align: start; }
+.analysis-report .rep-table td.n, .analysis-report .rep-table th.n { text-align: end; font-variant-numeric: tabular-nums; }
+.analysis-report .rep-verdict { font-size: 14px; line-height: 1.5; }
+.analysis-report .rep-chip { display: inline-block; padding: 0 0.4rem; border-radius: 3px; font-size: 11px; font-weight: 600; border: 1px solid currentColor; white-space: nowrap; }
+.analysis-report .rep-good { color: var(--color-ok); }
+.analysis-report .rep-average { color: var(--color-warn); }
+.analysis-report .rep-poor { color: var(--color-fault); }
+.analysis-report .rep-unknown { color: var(--color-fg-subtle); }
+.analysis-report .rep-bar { height: 0; border-top: 0.5rem solid var(--color-accent); }
+.analysis-report .rep-chart { width: 100%; height: auto; overflow: visible; }
+.analysis-report .rep-chart text { font-size: 10px; fill: var(--color-fg-muted); }
+.analysis-report .rep-section { border-top: 1px solid var(--color-line); padding-block: 1rem; break-inside: avoid-page; }
+.analysis-report .rep-section h2 { font-size: 14px; font-weight: 650; margin-block-end: 0.5rem; }
+.analysis-report .rep-section h3 { font-size: 12px; font-weight: 600; margin-block: 0.75rem 0.25rem; color: var(--color-fg-muted); }
+.analysis-report .rep-list { padding-inline-start: 1.1rem; list-style: disc; }
+.analysis-report .rep-list li { margin-block: 0.2rem; }
+
+/* ---- Blocks (blocks.tsx) ---------------------------------------------------------------- */
+.analysis-report .rep-stack { display: flex; flex-direction: column; gap: 1rem; }
+.analysis-report .rep-cols { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; }
+.analysis-report .rep-block { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 8px; padding: 1rem 1.1rem; break-inside: avoid-page; min-width: 0; }
+.analysis-report .rep-block-flow { break-inside: auto; }
+.analysis-report .rep-block-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+.analysis-report .rep-block-head h2 { font-size: 13px; font-weight: 650; letter-spacing: 0.01em; color: var(--color-fg); }
+.analysis-report .rep-block h3 { font-size: 12px; font-weight: 600; margin-block: 0.75rem 0.35rem; color: var(--color-fg-muted); }
+.analysis-report .rep-hero { background: linear-gradient(135deg, color-mix(in oklab, var(--color-accent) 9%, var(--color-panel)), var(--color-panel) 60%); }
+.analysis-report .rep-hero .rep-verdict { font-size: 16px; line-height: 1.45; color: var(--color-fg); }
+
+.analysis-report .rep-tiles { display: grid; gap: 0.75rem; }
+.analysis-report .rep-stat { background: var(--color-well); border: 1px solid var(--color-line); border-left-width: 3px; border-radius: 6px; padding: 0.65rem 0.8rem; min-width: 0; }
+.analysis-report .rep-stat-label { font-size: 11px; color: var(--color-fg-muted); line-height: 1.3; }
+.analysis-report .rep-stat-value { margin-top: 0.3rem; font-size: 22px; font-weight: 650; line-height: 1.1; color: var(--color-fg); }
+.analysis-report .rep-stat-unit { margin-left: 0.3rem; font-size: 12px; font-weight: 400; color: var(--color-fg-subtle); }
+.analysis-report .rep-stat-caption { margin-top: 0.35rem; font-size: 11px; color: var(--color-fg-subtle); line-height: 1.35; }
+.analysis-report .rep-edge-good { border-left-color: var(--color-ok); }
+.analysis-report .rep-edge-average { border-left-color: var(--color-warn); }
+.analysis-report .rep-edge-poor { border-left-color: var(--color-fault); }
+.analysis-report .rep-edge-info { border-left-color: var(--color-accent); }
+.analysis-report .rep-edge-unknown { border-left-color: var(--color-line-strong); }
+
+.analysis-report .rep-callout { display: flex; gap: 0.55rem; align-items: flex-start; border-radius: 6px; padding: 0.6rem 0.75rem; font-size: 12px; line-height: 1.45; border: 1px solid; }
+.analysis-report .rep-callout-info { color: var(--color-fg-muted); border-color: color-mix(in oklab, var(--color-accent) 40%, transparent); background: color-mix(in oklab, var(--color-accent) 8%, transparent); }
+.analysis-report .rep-callout-average { color: var(--color-warn); border-color: color-mix(in oklab, var(--color-warn) 45%, transparent); background: color-mix(in oklab, var(--color-warn) 8%, transparent); }
+.analysis-report .rep-callout-poor { color: var(--color-fault); border-color: color-mix(in oklab, var(--color-fault) 45%, transparent); background: color-mix(in oklab, var(--color-fault) 8%, transparent); }
+
+.analysis-report .rep-share { display: grid; grid-template-columns: 7.5rem 1fr 3rem; align-items: center; gap: 0.6rem; font-size: 12px; padding-block: 0.3rem; }
+.analysis-report .rep-share-label { color: var(--color-fg-muted); }
+.analysis-report .rep-share-track { height: 0.55rem; border-radius: 999px; background: var(--color-well); border: 1px solid var(--color-line); overflow: hidden; }
+.analysis-report .rep-share-fill { display: block; height: 100%; border-radius: 999px; border-top: 0.55rem solid var(--color-accent); }
+.analysis-report .rep-fill-poor { border-top-color: var(--color-fault); }
+.analysis-report .rep-fill-average { border-top-color: var(--color-warn); }
+.analysis-report .rep-fill-good { border-top-color: var(--color-ok); }
+.analysis-report .rep-share-pct { text-align: end; color: var(--color-fg); }
+
+.analysis-report .rep-facts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.analysis-report .rep-fact { display: flex; gap: 0.35rem; align-items: baseline; border: 1px solid var(--color-line); border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 11px; background: var(--color-well); }
+.analysis-report .rep-fact dt { color: var(--color-fg-subtle); }
+.analysis-report .rep-fact dd { color: var(--color-fg); }
+
+.analysis-report .rep-cards { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.analysis-report .rep-card { background: var(--color-well); border: 1px solid var(--color-line); border-radius: 6px; padding: 0.75rem 0.85rem; break-inside: avoid; display: flex; flex-direction: column; gap: 0.45rem; }
+.analysis-report .rep-card-title { font-size: 13px; font-weight: 600; color: var(--color-fg); line-height: 1.35; }
+.analysis-report .rep-card-rank { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 999px; font-size: 11px; font-weight: 650; color: var(--color-accent-fg); background: var(--color-accent); flex-shrink: 0; }
+.analysis-report .rep-fromto { display: flex; align-items: center; gap: 0.4rem; font-size: 12px; color: var(--color-fg-muted); }
+.analysis-report .rep-fromto b { font-weight: 600; color: var(--color-fg); }
+.analysis-report .rep-deltas { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.analysis-report .rep-delta { display: inline-flex; gap: 0.35rem; align-items: baseline; border-radius: 4px; padding: 0.1rem 0.45rem; font-size: 11px; border: 1px solid; }
+.analysis-report .rep-delta-label { color: var(--color-fg-subtle); }
+.analysis-report .rep-delta-good { color: var(--color-ok); border-color: color-mix(in oklab, var(--color-ok) 40%, transparent); }
+.analysis-report .rep-delta-poor { color: var(--color-fault); border-color: color-mix(in oklab, var(--color-fault) 40%, transparent); }
+.analysis-report .rep-delta-unknown { color: var(--color-fg-muted); border-color: var(--color-line); }
+.analysis-report .rep-watch { font-size: 11px; color: var(--color-fg-subtle); line-height: 1.4; }
+
+.analysis-report .rep-table tbody tr:nth-child(even) td { background: color-mix(in oklab, var(--color-well) 55%, transparent); }
+.analysis-report .rep-table tr.rep-row-poor td { background: color-mix(in oklab, var(--color-fault) 9%, transparent); }
+.analysis-report .rep-table tr.rep-row-average td { background: color-mix(in oklab, var(--color-warn) 8%, transparent); }
+.analysis-report .rep-table thead th { font-size: 11px; text-transform: none; border-bottom-color: var(--color-line-strong); }
+.analysis-report .rep-scroll { overflow-x: auto; }
+
+@media screen {
+  .analysis-report .report-print-only { display: none; }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 12mm 16mm; }
+
+  html:has(.analysis-report), body:has(.analysis-report), #root:has(.analysis-report) {
+    height: auto;
+    color-scheme: light;
+    color: black;
+    background: white;
+  }
+
+  #root:has(.analysis-report) > div,
+  #root:has(.analysis-report) > div > div,
+  main:has(.analysis-report) {
+    display: block;
+    height: auto;
+    overflow: visible;
+    container-type: normal;
+  }
+
+  #root:has(.analysis-report) aside,
+  #root:has(.analysis-report) footer,
+  body:has(.analysis-report) [data-radix-popper-content-wrapper],
+  .analysis-report > header,
+  .analysis-report .report-actions,
+  .analysis-report .report-screen-only { display: none !important; }
+
+  .analysis-report {
+    --color-fg: #000;
+    --color-fg-muted: #333;
+    --color-fg-subtle: #555;
+    --color-ok: #0a6b2b;
+    --color-warn: #7a5200;
+    --color-fault: #a3121b;
+    --color-accent: #0a5d78;
+    --color-line: #bbb;
+    --color-line-strong: #777;
+    color: black;
+    background: white;
+  }
+
+  .analysis-report > div { padding: 0; max-width: none; }
+  .analysis-report .rep-block, .analysis-report .rep-stat, .analysis-report .rep-card, .analysis-report .rep-fact,
+  .analysis-report .rep-share-track, .analysis-report .rep-hero { background: white !important; }
+  .analysis-report .rep-block { border-color: #bbb; padding: 0.7rem 0.8rem; }
+  .analysis-report .rep-stack { gap: 0.6rem; }
+  .analysis-report .rep-callout { background: white !important; }
+  .analysis-report .rep-table tbody tr td { background: white !important; }
+  .analysis-report .rep-table tr, .analysis-report .rep-chart { break-inside: avoid; }
+  .analysis-report .rep-section h2, .analysis-report .rep-section h3 { break-after: avoid; }
+}
+
+/* Two tiles a row (the accuracy block sits in a half-width column). */
+.analysis-report .rep-tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }

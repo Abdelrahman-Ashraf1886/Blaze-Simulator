@@ -5,6 +5,13 @@ import type { DesktopApiWithRecordings, EngineStatus, RecordingVerifyProgress } 
 // module at runtime would bundle zod into the sandboxed preload.
 let lastRendererError = -Infinity
 const api: DesktopApiWithRecordings = {
+  analysis: {
+    exportCsv: (input) => ipcRenderer.invoke('analysis:exportCsv', input),
+    exportDesign: (input) => ipcRenderer.invoke('analysis:exportDesign', input),
+    runAero: (input) => ipcRenderer.invoke('analysis:runAero', input),
+    exportInputs: (input) => ipcRenderer.invoke('analysis:exportInputs', input),
+    printPdf: (input) => ipcRenderer.invoke('analysis:printPdf', input),
+  },
   dataOverview: (action) => ipcRenderer.invoke('settings:dataOverview', action),
   diagnostics: {
     openLogFolder: () => ipcRenderer.invoke('diagnostics:openLogFolder'),

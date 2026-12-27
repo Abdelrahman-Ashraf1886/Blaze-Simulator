@@ -1,0 +1,27 @@
+file,name,rotors,pitch_deg,reason,predicted_drag_m2,range_lo_m2,range_hi_m2,formula_drag_m2,trained_over_formula,distance,limit,range_factor,size_m,score
+0001-edge-no-arms-flat.json,edge-no-arms-flat,4,-3.3,unfamiliar (distance 2.12 > limit 1.06); wide drag range (x1.29); trained and formulas disagree (x1.12),0.0073,0.0056,0.0094,0.0065,1.123,2.123,1.057,1.295,0.3,3.161
+0002-rand-075-octo.json,rand-075-octo,8,-0.1,"unfamiliar (distance 1.72 > limit 1.06); wide drag range (x1.26); 8 rotors, thin in training",0.0327,0.0259,0.0413,0.03,1.09,1.72,1.057,1.262,0.779,2.878
+0003-probe-rand-068-hex-frame-armthickness.json,probe-rand-068-hex-frame_armThickness,6,-2.1,"unfamiliar (distance 1.59 > limit 1.06); wide drag range (x1.24); 6 rotors, thin in training",0.0338,0.0272,0.042,0.0316,1.07,1.595,1.057,1.243,0.609,2.636
+0004-probe-rand-084-hex-landing-gear-present.json,probe-rand-084-hex-landing-gear_present,6,-1.1,"unfamiliar (distance 1.39 > limit 1.06); wide drag range (x1.22); 6 rotors, thin in training",0.0252,0.0207,0.0306,0.0269,0.937,1.386,1.057,1.215,1.112,2.362
+0005-octo-speed-3.json,octo-speed-3,8,-0.1,"unfamiliar (distance 1.28 > limit 1.06); wide drag range (x1.21); 8 rotors, thin in training",0.0202,0.0167,0.0243,0.0183,1.104,1.276,1.057,1.206,0.969,2.354
+0006-rand-066-hex.json,rand-066-hex,6,-15.5,"unfamiliar (distance 1.30 > limit 1.06); wide drag range (x1.21); 6 rotors, thin in training",0.0488,0.0402,0.0592,0.0535,0.912,1.296,1.057,1.214,0.894,2.353
+0007-rand-019-octo.json,rand-019-octo,8,-3.8,"unfamiliar (distance 1.19 > limit 1.06); trained and formulas disagree (x0.88); 8 rotors, thin in training",0.0489,0.0408,0.0585,0.0558,0.876,1.188,1.057,1.198,1.358,2.349
+0008-edge-no-arms.json,edge-no-arms,4,-3.7,unfamiliar (distance 1.35 > limit 1.06); wide drag range (x1.22); trained and formulas disagree (x1.15),0.0082,0.0067,0.01,0.0071,1.155,1.353,1.057,1.223,0.3,2.339
+0009-probe-rand-104-hex-frame-armwidth.json,probe-rand-104-hex-frame_armWidth,6,-23.4,"unfamiliar (distance 1.25 > limit 1.06); wide drag range (x1.21); 6 rotors, thin in training",0.0742,0.0611,0.0902,0.0815,0.91,1.255,1.057,1.215,0.784,2.321
+0010-rand-106-hex.json,rand-106-hex,6,-18.3,"unfamiliar (distance 1.39 > limit 1.06); wide drag range (x1.20); 6 rotors, thin in training",0.0582,0.0484,0.07,0.0616,0.945,1.385,1.057,1.203,0.984,2.303
+0011-probe-rand-100-hex-frame-armthickness.json,probe-rand-100-hex-frame_armThickness,6,-4.4,"unfamiliar (distance 1.26 > limit 1.06); wide drag range (x1.20); 6 rotors, thin in training",0.0366,0.0305,0.044,0.0401,0.913,1.262,1.057,1.202,0.892,2.289
+0012-rand-009-hex.json,rand-009-hex,6,-16.4,"unfamiliar (distance 1.20 > limit 1.06); 6 rotors, thin in training",0.0572,0.0477,0.0686,0.0634,0.902,1.202,1.057,1.199,0.813,2.26
+0013-rand-074-hex.json,rand-074-hex,6,-17.1,"unfamiliar (distance 1.28 > limit 1.06); wide drag range (x1.20); 6 rotors, thin in training",0.0503,0.0419,0.0604,0.0539,0.933,1.276,1.057,1.2,0.846,2.23
+0014-probe-rand-108-octo-frame-armthickness.json,probe-rand-108-octo-frame_armThickness,8,-0.7,"unfamiliar (distance 1.21 > limit 1.06); wide drag range (x1.21); 8 rotors, thin in training",0.0467,0.0386,0.0564,0.0434,1.076,1.211,1.057,1.209,0.858,2.223
+0015-probe-rand-056-octo-frame-armwidth.json,probe-rand-056-octo-frame_armWidth,8,-7.5,"trained and formulas disagree (x0.87); 8 rotors, thin in training",0.0629,0.0529,0.0748,0.0721,0.872,0.939,1.057,1.189,1.09,2.103
+0016-rand-047-octo.json,rand-047-octo,8,-5.0,"8 rotors, thin in training",0.0195,0.0165,0.023,0.0218,0.894,1.032,1.057,1.179,0.939,2.091
+0017-probe-rand-008-hex-frame-armwidth.json,probe-rand-008-hex-frame_armWidth,6,-17.5,"6 rotors, thin in training",0.0814,0.0679,0.0976,0.0899,0.905,1.033,1.057,1.199,1.19,2.087
+0018-quad-speed-3.json,quad-speed-3,4,-0.2,wide drag range (x1.20); trained and formulas disagree (x1.19),0.0082,0.0068,0.0098,0.0069,1.188,1.052,1.057,1.2,0.427,2.082
+0019-probe-rand-044-octo-landing-gear-present.json,probe-rand-044-octo-landing-gear_present,8,-18.0,"trained and formulas disagree (x0.87); 8 rotors, thin in training",0.0835,0.0709,0.0982,0.0956,0.873,0.893,1.057,1.177,1.24,2.025
+0020-edge-big-camera.json,edge-big-camera,4,-9.5,unfamiliar (distance 1.41 > limit 1.06); wide drag range (x1.22),0.0399,0.0327,0.0487,0.0407,0.98,1.407,1.057,1.219,0.427,2.007
+0021-rand-055-octo.json,rand-055-octo,8,-7.9,"trained and formulas disagree (x0.89); 8 rotors, thin in training",0.0353,0.0303,0.0412,0.0398,0.887,0.921,1.057,1.166,1.029,1.976
+0022-edge-heavy-slow.json,edge-heavy-slow,4,-0.0,trained and formulas disagree (x1.17),0.0103,0.0086,0.0124,0.0088,1.17,0.989,1.057,1.198,0.427,1.97
+0023-rand-091-quad.json,rand-091-quad,4,-19.2,unfamiliar (distance 1.28 > limit 1.06); wide drag range (x1.21),0.0558,0.0462,0.0672,0.0591,0.944,1.281,1.057,1.206,0.606,1.967
+0024-rand-071-quad.json,rand-071-quad,4,-11.0,unfamiliar (distance 1.25 > limit 1.06); wide drag range (x1.21),0.0215,0.0178,0.026,0.0225,0.956,1.249,1.057,1.209,0.54,1.907
+0025-rand-077-quad.json,rand-077-quad,4,-4.0,unfamiliar (distance 1.32 > limit 1.06); wide drag range (x1.22),0.0348,0.0285,0.0425,0.0345,1.009,1.317,1.057,1.22,0.565,1.889
+0026-edge-tiny-frame.json,edge-tiny-frame,4,-2.7,wide drag range (x1.20); trained and formulas disagree (x1.14),0.0049,0.0041,0.0059,0.0043,1.14,0.926,1.057,1.203,0.144,1.844

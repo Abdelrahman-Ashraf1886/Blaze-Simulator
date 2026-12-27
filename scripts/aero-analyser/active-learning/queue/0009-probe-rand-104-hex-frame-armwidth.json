@@ -1,0 +1,614 @@
+{
+ "format": "drone-aero-design",
+ "version": 1,
+ "name": "probe-rand-104-hex-frame_armWidth",
+ "mass_kg": 2.975388941374045,
+ "speed_ms": 12.19,
+ "propeller": {
+  "diameter_in": 15,
+  "pitch_in": 5
+ },
+ "rotors": [
+  [
+   0,
+   -0.378,
+   0.047
+  ],
+  [
+   0,
+   0.378,
+   0.047
+  ],
+  [
+   0.32735756447286835,
+   0.18900006609097217,
+   0.047
+  ],
+  [
+   -0.32735756447286835,
+   -0.18900006609097217,
+   0.047
+  ],
+  [
+   0.32735756447286835,
+   -0.18900006609097217,
+   0.047
+  ],
+  [
+   -0.32735756447286835,
+   0.18900006609097217,
+   0.047
+  ]
+ ],
+ "parts": [
+  {
+   "id": "frame:plate-top",
+   "name": "Frame top plate",
+   "kind": "frame-plate",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.204,
+     0.204,
+     0.002
+    ]
+   },
+   "position": [
+    0,
+    0,
+    0.013999999999999999
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "frame:plate-bottom",
+   "name": "Frame bottom plate",
+   "kind": "frame-plate",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.204,
+     0.204,
+     0.002
+    ]
+   },
+   "position": [
+    0,
+    0,
+    -0.001
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "frame:arm-1",
+   "name": "Frame arm 1",
+   "kind": "frame-arm",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.32505,
+     0.0165,
+     0.013
+    ]
+   },
+   "position": [
+    0,
+    -0.223725,
+    0.0065
+   ],
+   "quaternion": [
+    0,
+    0,
+    -0.7071067811865475,
+    0.7071067811865476
+   ]
+  },
+  {
+   "id": "frame:arm-2",
+   "name": "Frame arm 2",
+   "kind": "frame-arm",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.32505,
+     0.0165,
+     0.013
+    ]
+   },
+   "position": [
+    0,
+    0.223725,
+    0.0065
+   ],
+   "quaternion": [
+    0,
+    0,
+    0.7071067811865475,
+    0.7071067811865476
+   ]
+  },
+  {
+   "id": "frame:arm-3",
+   "name": "Frame arm 3",
+   "kind": "frame-arm",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.32505,
+     0.0165,
+     0.013
+    ]
+   },
+   "position": [
+    0.19375151087749332,
+    0.1118625391169385,
+    0.0065
+   ],
+   "quaternion": [
+    0,
+    0,
+    0.25881914260900796,
+    0.9659258001622785
+   ]
+  },
+  {
+   "id": "frame:arm-4",
+   "name": "Frame arm 4",
+   "kind": "frame-arm",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.32505,
+     0.0165,
+     0.013
+    ]
+   },
+   "position": [
+    -0.19375151087749332,
+    -0.1118625391169385,
+    0.0065
+   ],
+   "quaternion": [
+    0,
+    0,
+    -0.9659258001622785,
+    0.25881914260900796
+   ]
+  },
+  {
+   "id": "frame:arm-5",
+   "name": "Frame arm 5",
+   "kind": "frame-arm",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.32505,
+     0.0165,
+     0.013
+    ]
+   },
+   "position": [
+    0.19375151087749332,
+    -0.1118625391169385,
+    0.0065
+   ],
+   "quaternion": [
+    0,
+    0,
+    -0.25881914260900796,
+    0.9659258001622785
+   ]
+  },
+  {
+   "id": "frame:arm-6",
+   "name": "Frame arm 6",
+   "kind": "frame-arm",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.32505,
+     0.0165,
+     0.013
+    ]
+   },
+   "position": [
+    -0.19375151087749332,
+    0.1118625391169385,
+    0.0065
+   ],
+   "quaternion": [
+    0,
+    0,
+    0.9659258001622785,
+    0.25881914260900796
+   ]
+  },
+  {
+   "id": "id1",
+   "name": "Motor 1",
+   "kind": "motor",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.014,
+    "height": 0.03
+   },
+   "position": [
+    0,
+    -0.378,
+    0.027999999999999997
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id3",
+   "name": "Motor 2",
+   "kind": "motor",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.014,
+    "height": 0.03
+   },
+   "position": [
+    0,
+    0.378,
+    0.027999999999999997
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id5",
+   "name": "Motor 3",
+   "kind": "motor",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.014,
+    "height": 0.03
+   },
+   "position": [
+    0.32735756447286835,
+    0.18900006609097217,
+    0.027999999999999997
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id7",
+   "name": "Motor 4",
+   "kind": "motor",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.014,
+    "height": 0.03
+   },
+   "position": [
+    -0.32735756447286835,
+    -0.18900006609097217,
+    0.027999999999999997
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id9",
+   "name": "Motor 5",
+   "kind": "motor",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.014,
+    "height": 0.03
+   },
+   "position": [
+    0.32735756447286835,
+    -0.18900006609097217,
+    0.027999999999999997
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id11",
+   "name": "Motor 6",
+   "kind": "motor",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.014,
+    "height": 0.03
+   },
+   "position": [
+    -0.32735756447286835,
+    0.18900006609097217,
+    0.027999999999999997
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id13",
+   "name": "ESC 1",
+   "kind": "esc",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.048,
+     0.037,
+     0.006
+    ]
+   },
+   "position": [
+    0,
+    0,
+    0.018
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id14",
+   "name": "Flight controller 1",
+   "kind": "flight-controller",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.0848,
+     0.044,
+     0.012400000000000001
+    ]
+   },
+   "position": [
+    0,
+    0,
+    0.0372
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id15",
+   "name": "Battery 1",
+   "kind": "battery",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.133,
+     0.045,
+     0.0335
+    ]
+   },
+   "position": [
+    -0.048206185567010305,
+    0.010334478808705602,
+    -0.018750000000000003
+   ],
+   "quaternion": [
+    1,
+    0,
+    0,
+    6.123233995736766e-17
+   ]
+  },
+  {
+   "id": "id16",
+   "name": "Payload 1",
+   "kind": "payload",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.025,
+     0.025,
+     0.01
+    ]
+   },
+   "position": [
+    0,
+    0.045,
+    0.02
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id17",
+   "name": "Sensor 1",
+   "kind": "sensor",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.022,
+     0.013000000000000001,
+     0.004
+    ]
+   },
+   "position": [
+    -0.03,
+    -0.035,
+    0.017
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id18",
+   "name": "Camera 1",
+   "kind": "camera",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.0735,
+     0.075,
+     0.1315
+    ]
+   },
+   "position": [
+    0.09,
+    -8.052052704393848e-18,
+    -0.06775
+   ],
+   "quaternion": [
+    1,
+    0,
+    0,
+    6.123233995736766e-17
+   ]
+  },
+  {
+   "id": "id19",
+   "name": "Landing gear",
+   "kind": "landing-gear",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.22,
+     0.2,
+     0.1
+    ]
+   },
+   "position": [
+    0,
+    -9.797174393178826e-18,
+    -0.082
+   ],
+   "quaternion": [
+    1,
+    0,
+    0,
+    6.123233995736766e-17
+   ]
+  },
+  {
+   "id": "id20",
+   "name": "Antenna",
+   "kind": "custom",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.004,
+    "height": 0.15
+   },
+   "position": [
+    -0.03,
+    0.03,
+    0.09
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id21",
+   "name": "Parachute pod",
+   "kind": "payload",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.04,
+    "height": 0.1
+   },
+   "position": [
+    0,
+    0,
+    0.105
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id22",
+   "name": "Payload 2",
+   "kind": "payload",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.045,
+     0.041,
+     0.026000000000000002
+    ]
+   },
+   "position": [
+    0.03,
+    -0.03,
+    0.028
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "pitch_deg": -23.4,
+ "queue": {
+  "number": 9,
+  "reason": "unfamiliar (distance 1.25 > limit 1.06); wide drag range (x1.21); 6 rotors, thin in training",
+  "design_speed_ms": 17,
+  "source": "0363-probe-rand-104-hex-frame_armWidth.json",
+  "predicted_drag_m2": 0.0742,
+  "predicted_range_m2": [
+   0.0611,
+   0.0902
+  ],
+  "formula_drag_m2": 0.0815,
+  "distance": 1.255,
+  "limit": 1.057,
+  "range_factor": 1.215,
+  "rotors": 6
+ }
+}

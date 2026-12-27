@@ -19,3 +19,7 @@ __pycache__/
 # Unpacked by play-campus/Play Campus.bat
 play-campus/game/
 play-campus/*.zip
+scripts/aero-analyser/.venv/
+
+# The ML model handover package (copied from blaze-ml-handover.zip); not part of the app source.
+ML_Models/

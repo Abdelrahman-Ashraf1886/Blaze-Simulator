@@ -976,7 +976,99 @@ export const Channels = {
   assistantCancel: 'assistant:cancel',
   /** What another AI app needs to start the MCP server. */
   assistantMcp: 'assistant:mcp',
+  /** Save dialog in main; writes the Engineering Analysis CSV. */
+  analysisExportCsv: 'analysis:exportCsv',
+  /** Save dialog in main; writes the build as the ML model's design file (drone-aero-design v1 JSON). */
+  analysisExportDesign: 'analysis:exportDesign',
+  /** Runs the aerodynamics analyser (Python) on a design file (drone-aero-design v1). */
+  analysisRunAero: 'analysis:runAero',
+  /** Folder dialog in main; writes the analyser's own inputs (design.json, airframe.stl, spec.json). */
+  analysisExportInputs: 'analysis:exportInputs',
+  /** Save dialog in main; prints the open Analysis report as a PDF. */
+  analysisPrintPdf: 'analysis:printPdf',
 } as const
+
+/** One measure of the aerodynamics analyser's report (report_version 1.0). */
+export interface AeroMeasure {
+  value: number | null
+  range?: [number, number]
+  rating: 'good' | 'average' | 'poor' | 'not rated'
+  confidence: 'high' | 'medium' | 'low' | 'none'
+  reason?: string
+  [extra: string]: unknown
+}
+
+export interface AeroImprovement {
+  change: string
+  parameter: string
+  from: string
+  to: string
+  predicted_effect: { drag_area_pct: number; drag_area_range_pct: [number, number]; hover_power_pct: number; cruise_power_pct: number }
+  trade_off: string
+  recalculated: boolean
+  simulated: boolean
+}
+
+/** The analyser's report.json, as scripts/aero-analyser/drone_aero/analyse.py writes it. */
+export interface AeroReport {
+  report_version: string
+  analyser_version: string
+  design: string
+  scope: string
+  conditions: { speed_ms: number; nose_down_deg: number; mass_kg: number; air_density: number; rotors: number; propeller_in: number }
+  size_m: [number, number, number]
+  measures: {
+    drag_area_m2: AeroMeasure & { per_disc_area?: number; by_part_pct?: Record<string, number> }
+    downwash_loss_pct: AeroMeasure
+    hover_efficiency_g_per_w: AeroMeasure & { figure_of_merit?: number; shaft_power_w?: number; propeller_data?: string }
+    rotor_interference_pct: AeroMeasure & { spacing_in_diameters?: number }
+    pitching_moment_nm: AeroMeasure
+  }
+  improvements: AeroImprovement[]
+  warnings: string[]
+  notes: string[]
+}
+
+/** How accurate the numbers are: the model's scores on drones it never saw, and how familiar this design is. */
+export interface AeroAccuracy {
+  model: 'trained' | 'formulas'
+  learning: string
+  reference: string
+  drag: {
+    test_drones: number | null; test_error_pct: number | null; test_worst_pct: number | null; test_range_held_pct: number | null
+    cross_validated_drones: number | null; cross_validated_error_pct: number | null
+    blaze_quads: number | null; blaze_error_pct: number | null; blaze_formula_error_pct: number | null; ranking_agreement_pct: number | null; training_drones: number | null
+  }
+  propeller: { hover_efficiency_error_pct: number | null; propellers_trained_on: number | null; source: string }
+  real_world: { drones: number; under_predicted_pct: [number, number]; source: string }
+  tie_pct: number
+  unchecked: string[]
+  this_design: { familiar: boolean | null; distance: number | null; limit: number | null; range_factor: number | null; correction_pct?: number }
+}
+
+/** Drag of one part (blaze_aero.py + part_drag.py): the model's per-part formula, scaled by the trained correction. */
+export interface AeroPartDrag {
+  id: string
+  name: string
+  kind: string
+  group: string
+  drag_area_m2: number
+  /** Share of the whole drone's drag area, %. */
+  pct: number
+  frontal_area_m2: number
+  /** Share of the part's outline that sits in the wake of another part, %. */
+  sheltered_pct: number
+}
+
+export interface AeroRunResult {
+  report: AeroReport
+  accuracy: AeroAccuracy
+  parts?: AeroPartDrag[]
+  markdown: string
+  /** Which trained parts were used (trained_model.json), or { trained: false } for the hand formulas. */
+  model: { trained: boolean; [detail: string]: unknown }
+  spec: Record<string, unknown>
+}
 
 export interface AssistantModels {
   running: boolean
@@ -1049,6 +1141,13 @@ export interface PriceRefresh {
 
 export interface DesktopApi {
   assistant: AssistantApi
+  analysis?: {
+    exportCsv(input: { csv: string; name: string }): Promise<IpcResult<{ path: string } | null>>
+    exportDesign(input: { json: string; name: string }): Promise<IpcResult<{ path: string } | null>>
+    runAero(input: { design: string; speedMs?: number; formulas?: boolean; airDensity?: number }): Promise<IpcResult<AeroRunResult>>
+    exportInputs(input: { design: string }): Promise<IpcResult<{ path: string } | null>>
+    printPdf(input: { name: string; title: string }): Promise<IpcResult<{ path: string } | null>>
+  }
   dataOverview(action: 'read'): Promise<IpcResult<DataOverview>>
   dataOverview(action: 'open-folder' | 'open-notices'): Promise<IpcResult<null>>
   diagnostics: {

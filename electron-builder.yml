@@ -28,6 +28,9 @@ extraResources:
   - from: scripts/alamein/boards
     to: boards
     filter: [import_board.py, blender_board.py, board_mcp.py]
+  - from: scripts/aero-analyser
+    to: aero-analyser
+    filter: [blaze_aero.py, part_drag.py, requirements.txt, setup.mjs, MODEL-RESULTS.md, drone_aero/**/*.py, drone_aero/data/*.json]
   - from: out/mcp
     to: mcp
     filter: [blaze-mcp.mjs]

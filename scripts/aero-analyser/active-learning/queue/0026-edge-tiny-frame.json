@@ -1,0 +1,424 @@
+{
+ "format": "drone-aero-design",
+ "version": 1,
+ "name": "edge-tiny-frame",
+ "mass_kg": 0.9413291409413987,
+ "speed_ms": 12.19,
+ "propeller": {
+  "diameter_in": 10,
+  "pitch_in": 4.5
+ },
+ "rotors": [
+  [
+   0.05303300858899106,
+   -0.05303300858899106,
+   0.035500000000000004
+  ],
+  [
+   -0.05303300858899106,
+   0.05303300858899106,
+   0.035500000000000004
+  ],
+  [
+   0.05303300858899106,
+   0.05303300858899106,
+   0.035500000000000004
+  ],
+  [
+   -0.05303300858899106,
+   -0.05303300858899106,
+   0.035500000000000004
+  ]
+ ],
+ "parts": [
+  {
+   "id": "frame:plate-top",
+   "name": "Frame top plate",
+   "kind": "frame-plate",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.08,
+     0.08,
+     0.002
+    ]
+   },
+   "position": [
+    0,
+    0,
+    0.004
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "frame:plate-bottom",
+   "name": "Frame bottom plate",
+   "kind": "frame-plate",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.08,
+     0.08,
+     0.002
+    ]
+   },
+   "position": [
+    0,
+    0,
+    -0.001
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "frame:arm-1",
+   "name": "Frame arm 1",
+   "kind": "frame-arm",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.056,
+     0.01,
+     0.003
+    ]
+   },
+   "position": [
+    0.03676955262170047,
+    -0.03676955262170047,
+    0.0015
+   ],
+   "quaternion": [
+    0,
+    0,
+    -0.3826834323650898,
+    0.9238795325112867
+   ]
+  },
+  {
+   "id": "frame:arm-2",
+   "name": "Frame arm 2",
+   "kind": "frame-arm",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.056,
+     0.01,
+     0.003
+    ]
+   },
+   "position": [
+    -0.03676955262170047,
+    0.03676955262170047,
+    0.0015
+   ],
+   "quaternion": [
+    0,
+    0,
+    0.9238795325112867,
+    0.38268343236508984
+   ]
+  },
+  {
+   "id": "frame:arm-3",
+   "name": "Frame arm 3",
+   "kind": "frame-arm",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.056,
+     0.01,
+     0.003
+    ]
+   },
+   "position": [
+    0.03676955262170047,
+    0.03676955262170047,
+    0.0015
+   ],
+   "quaternion": [
+    0,
+    0,
+    0.3826834323650898,
+    0.9238795325112867
+   ]
+  },
+  {
+   "id": "frame:arm-4",
+   "name": "Frame arm 4",
+   "kind": "frame-arm",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.056,
+     0.01,
+     0.003
+    ]
+   },
+   "position": [
+    -0.03676955262170047,
+    -0.03676955262170047,
+    0.0015
+   ],
+   "quaternion": [
+    0,
+    0,
+    -0.9238795325112867,
+    0.38268343236508984
+   ]
+  },
+  {
+   "id": "id1",
+   "name": "Motor 1",
+   "kind": "motor",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.018850000000000002,
+    "height": 0.0285
+   },
+   "position": [
+    0.05303300858899106,
+    -0.05303300858899106,
+    0.01725
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id3",
+   "name": "Motor 2",
+   "kind": "motor",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.018850000000000002,
+    "height": 0.0285
+   },
+   "position": [
+    -0.05303300858899106,
+    0.05303300858899106,
+    0.01725
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id5",
+   "name": "Motor 3",
+   "kind": "motor",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.018850000000000002,
+    "height": 0.0285
+   },
+   "position": [
+    0.05303300858899106,
+    0.05303300858899106,
+    0.01725
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id7",
+   "name": "Motor 4",
+   "kind": "motor",
+   "shape": {
+    "type": "cylinder",
+    "radius": 0.018850000000000002,
+    "height": 0.0285
+   },
+   "position": [
+    -0.05303300858899106,
+    -0.05303300858899106,
+    0.01725
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id9",
+   "name": "ESC 1",
+   "kind": "esc",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.048,
+     0.037,
+     0.006
+    ]
+   },
+   "position": [
+    0,
+    0,
+    0.008
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id10",
+   "name": "Flight controller 1",
+   "kind": "flight-controller",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.0848,
+     0.044,
+     0.012400000000000001
+    ]
+   },
+   "position": [
+    0,
+    0,
+    0.027200000000000002
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id11",
+   "name": "GPS 1",
+   "kind": "gps",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.05103,
+     0.05103,
+     0.01849
+    ]
+   },
+   "position": [
+    -0.032,
+    0,
+    0.014245
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id12",
+   "name": "Battery 1",
+   "kind": "battery",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.13586,
+     0.04412,
+     0.024050000000000002
+    ]
+   },
+   "position": [
+    0.004216666666666669,
+    -0.0012147435897435891,
+    -0.014025000000000001
+   ],
+   "quaternion": [
+    1,
+    0,
+    0,
+    6.123233995736766e-17
+   ]
+  },
+  {
+   "id": "id13",
+   "name": "Payload 1",
+   "kind": "payload",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.025,
+     0.025,
+     0.01
+    ]
+   },
+   "position": [
+    0,
+    0.027000000000000003,
+    0.01
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "id14",
+   "name": "Sensor 1",
+   "kind": "sensor",
+   "shape": {
+    "type": "box",
+    "size": [
+     0.022,
+     0.013000000000000001,
+     0.004
+    ]
+   },
+   "position": [
+    -0.03,
+    -0.035,
+    0.007
+   ],
+   "quaternion": [
+    0,
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "pitch_deg": -2.7,
+ "queue": {
+  "number": 26,
+  "reason": "wide drag range (x1.20); trained and formulas disagree (x1.14)",
+  "design_speed_ms": 12,
+  "source": "0248-edge-tiny-frame.json",
+  "predicted_drag_m2": 0.0049,
+  "predicted_range_m2": [
+   0.0041,
+   0.0059
+  ],
+  "formula_drag_m2": 0.0043,
+  "distance": 0.926,
+  "limit": 1.057,
+  "range_factor": 1.203,
+  "rotors": 4
+ }
+}

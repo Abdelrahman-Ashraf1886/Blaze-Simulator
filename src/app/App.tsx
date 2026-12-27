@@ -27,6 +27,14 @@ const analysis = (
   </Suspense>
 )
 
+// The reports moved into Engineering Analysis › Analysis; this keeps old /reports links working.
+const ReportsRedirect = lazy(() => import('@/features/reports/ReportsPage'))
+const reports = (
+  <Suspense fallback={<LoadingPage>Loading analysis…</LoadingPage>}>
+    <ReportsRedirect />
+  </Suspense>
+)
+
 const TuningPage = lazy(() => import('@/features/tuning/TuningPage'))
 const tuning = (
   <Suspense fallback={<LoadingPage>Loading tuning…</LoadingPage>}>
@@ -67,6 +75,8 @@ const router = createHashRouter(createRoutesFromElements(
     <Route path="flight/:projectId" element={flight} />
     <Route path="analysis" element={analysis} />
     <Route path="analysis/:projectId" element={analysis} />
+    <Route path="reports" element={reports} />
+    <Route path="reports/:projectId" element={reports} />
     <Route path="scenarios" element={scenarios} />
     <Route path="scenarios/:projectId" element={scenarios} />
     <Route path="tuning" element={tuning} />

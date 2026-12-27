@@ -59,6 +59,8 @@ import { duplicatePart, seatPropsOnMotors, subtreeIds, updatePart } from './asse
 import { SNAP_MM } from './view-store'
 import { useWorkshopView } from './view-store'
 import { Viewport } from './Viewport'
+import { DragNotesOverlay, DragNotesProjector } from './DragNotes'
+import { useDragNotes } from './drag-notes-store'
 
 import { CLUSTER_MIN_PX, PRESETS, ViewCluster, WorkshopToolbar } from './WorkshopToolbar'
 import { WiresModel } from './WiresModel'
@@ -300,6 +302,7 @@ function Workshop({ project }: { project: Project }) {
       else if (e.key === 'm' || e.key === 'M') s.setMeasuring(!s.measuring)
       else if (e.key === 'c' || e.key === 'C') s.setShowCom(!s.showCom)
       else if (e.key === 'b' || e.key === 'B') s.setShowCollision(!s.showCollision)
+      else if (e.key === 'd' || e.key === 'D') useDragNotes.getState().setEnabled(!useDragNotes.getState().enabled)
       // Esc in measure mode: clear the measurement, then leave the tool.
       else if (e.key === 'Escape' && s.measuring && s.measure.length > 0) s.clearMeasure()
       else if (e.key === 'Escape' && s.measuring) s.setMeasuring(false)
@@ -385,6 +388,7 @@ function Workshop({ project }: { project: Project }) {
                     <MeasureLabel />
                     <ComMarker doc={doc} geo={geo} />
                     <CollisionStatus doc={doc} geo={geo} />
+                    <DragNotesOverlay project={project} doc={doc} geo={geo} />
                   </>
                 ) : null
               }
@@ -398,6 +402,7 @@ function Workshop({ project }: { project: Project }) {
               <MeasureLine />
               {geo && doc && <ComDropLine doc={doc} geo={geo} />}
               {geo && doc && <CollisionShapes doc={doc} geo={geo} />}
+              <DragNotesProjector />
             </Viewport>
             <ViewCluster compact={compactView} />
           </div>
@@ -635,6 +640,7 @@ const SHORTCUTS = [
   ['Measure', 'M'],
   ['Centre of mass', 'C'],
   ['Collision shapes', 'B'],
+  ['Drag notes (ML model)', 'D'],
   ['Move / Rotate / Resize', 'W / E / R'],
   ['Snap', 'S'],
   ['Delete part', 'Delete / Backspace'],

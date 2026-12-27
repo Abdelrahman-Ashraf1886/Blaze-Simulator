@@ -95,6 +95,12 @@ describe('IPC handlers', () => {
       Channels.engineScenarioRun,
       Channels.engineStepTest,
       Channels.engineStatusChanged,
+      // Bound in main with native dialogs and the Python analyser (electron/main/analysis.ts, tested in analysis-reports.test.ts).
+      Channels.analysisExportCsv,
+      Channels.analysisExportDesign,
+      Channels.analysisRunAero,
+      Channels.analysisExportInputs,
+      Channels.analysisPrintPdf,
       // Bound in main with the Ollama client.
       Channels.assistantModels,
       Channels.assistantChat,

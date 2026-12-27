@@ -1,6 +1,6 @@
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
 import { execSync, spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -148,6 +148,11 @@ test('a second launch focuses the running window instead of starting another ins
 })
 
 test('window starts inside the work area and enforces a laptop-friendly minimum size', async () => {
+  // The first start is in full screen. This is the window behind it.
+  const first = await launch()
+  expect(await first.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.isFullScreen())).toBe(true)
+  await first.app.close()
+  writeFileSync(join(userData, 'window.json'), JSON.stringify({ fullScreen: false }))
   const { app } = await launch()
   const info = await app.evaluate(({ BrowserWindow, screen }) => {
     const win = BrowserWindow.getAllWindows()[0]!
@@ -187,7 +192,7 @@ test('layout adapts to window size and zoom without horizontal overflow', async 
   const routes = [
     ...['#/', '#/projects', '#/workshop'].map((route) => ({ route, ready: page.getByTestId('new-project') })),
     { route: '#/settings', ready: page.getByRole('heading', { level: 1, name: 'Settings' }) },
-    { route: `#/electrical/${projectId}`, ready: page.getByTestId('schematic') },
+    { route: `#/electrical/${projectId}`, ready: page.getByTestId('wiring-bench') },
   ]
 
   for (const vp of VIEWPORTS) {

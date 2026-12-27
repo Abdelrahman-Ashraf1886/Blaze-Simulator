@@ -1,0 +1,1651 @@
+{
+  "schemaVersion": 1,
+  "id": "esp32-devkitc-v4",
+  "name": "ESP32-DevKitC V4",
+  "maker": "Espressif",
+  "revision": "V4, with ESP32-WROOM-32E module",
+  "productCode": "ESP32-DevKitC-32E",
+  "mainChips": [
+    {
+      "part": "ESP32-WROOM-32E",
+      "role": "Processor, Wi-Fi and Bluetooth module",
+      "source": "guide"
+    },
+    {
+      "part": "CP2102N",
+      "role": "USB to serial",
+      "source": "schematic"
+    }
+  ],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points towards the antenna, away from the USB port; +Y is left (header J2).",
+    "origin": "Centre of the 48.26 x 27.94 x 1.6 mm circuit board. The antenna overhangs the +X edge by 6.04 mm.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      48.26,
+      27.94,
+      1.6
+    ],
+    "stated": "48.26 x 27.94 mm, antenna 6.04 mm beyond the edge",
+    "source": "dimensions",
+    "notes": "Circuit board only.",
+    "notVerified": [
+      "thickness"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -25.1,
+      -13.97,
+      -9.34
+    ],
+    "max": [
+      30.17,
+      14.0,
+      3.9000000000000004
+    ],
+    "notes": "Board, antenna, headers and USB port."
+  },
+  "mountingHoles": [],
+  "flightStacks": {
+    "PX4": {
+      "status": "not verified",
+      "detail": "PX4 has an \"esp32\" board folder whose build includes few flight modules. No page read says a DevKitC can fly with it.",
+      "source": "px4Esp32"
+    },
+    "ArduPilot": {
+      "status": "not verified",
+      "detail": "ArduPilot has its own ESP32 port. Its readme says an \"esp32 dev board\" with a GY-91 sensor board is supported, but it does not name the DevKitC V4. The board has no motion sensors of its own.",
+      "source": "ardupilotEsp32"
+    },
+    "Betaflight": {
+      "status": "not verified",
+      "detail": "Betaflight has an ESP32WROOM target described as \"bring-up\", with many features off. The DevKitC V4 is not named.",
+      "source": "betaflightEsp32"
+    },
+    "INAV": {
+      "status": "not supported",
+      "detail": "INAV lists F4, AT32, F7 and H7 flight controllers only.",
+      "source": "inavReadme"
+    },
+    "Arduino sketch": {
+      "status": "supported",
+      "detail": "ESP32-DevKitC is listed in Espressif's Arduino core.",
+      "source": "arduinoEsp32"
+    }
+  },
+  "sources": {
+    "guide": {
+      "url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html",
+      "title": "ESP32-DevKitC V4 user guide (J2 and J3 pin tables, pin layout picture)",
+      "licence": "Copyright Espressif; facts only, pictures not copied",
+      "read": "2026-12-27"
+    },
+    "dimensions": {
+      "url": "https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf",
+      "title": "ESP32-DevKitC V4 dimensions drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-27"
+    },
+    "layout": {
+      "url": "https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_pcb_layout.pdf",
+      "title": "ESP32-DevKitC V4 PCB layout",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-27"
+    },
+    "schematic": {
+      "url": "https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_sch.pdf",
+      "title": "ESP32-DevKitC V4 schematic, 25 February 2020",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-27"
+    },
+    "module": {
+      "url": "https://documentation.espressif.com/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+      "title": "ESP32-WROOM-32E datasheet v2.1",
+      "licence": "Copyright Espressif; facts only",
+      "read": "2026-12-27"
+    },
+    "arduinoEsp32": {
+      "url": "https://docs.espressif.com/projects/arduino-esp32/en/latest/boards/boards.html",
+      "title": "Arduino core for ESP32: development boards",
+      "licence": "Link only",
+      "read": "2026-12-27"
+    },
+    "ardupilotEsp32": {
+      "url": "https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_HAL_ESP32/README.md",
+      "title": "ArduPilot port to the ESP32: readme",
+      "licence": "Link only",
+      "read": "2026-12-27"
+    },
+    "px4Esp32": {
+      "url": "https://github.com/PX4/PX4-Autopilot/tree/main/boards/espressif/esp32",
+      "title": "PX4 boards/espressif/esp32",
+      "licence": "Link only",
+      "read": "2026-12-27"
+    },
+    "betaflightEsp32": {
+      "url": "https://github.com/betaflight/betaflight/blob/master/src/platform/ESP32/target/ESP32WROOM/target.h",
+      "title": "Betaflight ESP32WROOM target",
+      "licence": "Link only",
+      "read": "2026-12-27"
+    },
+    "inavReadme": {
+      "url": "https://github.com/iNavFlight/inav/blob/master/readme.md",
+      "title": "INAV readme",
+      "licence": "Link only",
+      "read": "2026-12-27"
+    }
+  },
+  "connectors": [
+    {
+      "id": "J2",
+      "name": "Header J2, left side with the antenna pointing forward",
+      "printedLabel": null,
+      "type": "Male pin header, 2.54 mm pitch, 1x19, pins pointing down",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          -24.11,
+          11.46,
+          -9.34
+        ],
+        "max": [
+          24.15,
+          14.0,
+          -0.8
+        ]
+      },
+      "wireDirection": [
+        0,
+        0,
+        -1
+      ],
+      "sources": {
+        "position": "dimensions",
+        "type": "schematic",
+        "height": null
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Sold with male or female headers. This is the male version, with the pins below the board."
+    },
+    {
+      "id": "J3",
+      "name": "Header J3, right side with the antenna pointing forward",
+      "printedLabel": null,
+      "type": "Male pin header, 2.54 mm pitch, 1x19, pins pointing down",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          -24.11,
+          -13.94,
+          -9.34
+        ],
+        "max": [
+          24.15,
+          -11.4,
+          -0.8
+        ]
+      },
+      "wireDirection": [
+        0,
+        0,
+        -1
+      ],
+      "sources": {
+        "position": "dimensions",
+        "type": "schematic",
+        "height": null
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Sold with male or female headers. This is the male version, with the pins below the board."
+    },
+    {
+      "id": "USB",
+      "name": "Micro-USB port (power and programming)",
+      "printedLabel": null,
+      "type": "Micro-USB receptacle",
+      "pitch": 0.65,
+      "bounds": {
+        "min": [
+          -25.1,
+          -3.75,
+          0.8
+        ],
+        "max": [
+          -18.4,
+          3.75,
+          3.4000000000000004
+        ]
+      },
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "sources": {
+        "position": "dimensions",
+        "type": "guide",
+        "height": null
+      },
+      "notVerified": [
+        "height"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "3V3",
+      "connector": "J2",
+      "number": 1,
+      "printedLabel": "3V3",
+      "signal": "3V3",
+      "position": [
+        22.88,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "power output",
+      "functions": [
+        "3.3 V supply. Also a power input if USB and 5V are not used"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "guide",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Use only one supply at a time: USB, 5V or 3V3."
+    },
+    {
+      "id": "EN",
+      "connector": "J2",
+      "number": 2,
+      "printedLabel": "EN",
+      "signal": "EN",
+      "position": [
+        20.34,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "Chip enable and reset (CHIP_PU)"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO36",
+      "connector": "J2",
+      "number": 3,
+      "printedLabel": "VP",
+      "signal": "GPIO36",
+      "position": [
+        17.8,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "GPIO36",
+        "ADC1_CH0",
+        "S_VP",
+        "Input only"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO39",
+      "connector": "J2",
+      "number": 4,
+      "printedLabel": "VN",
+      "signal": "GPIO39",
+      "position": [
+        15.26,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "GPIO39",
+        "ADC1_CH3",
+        "S_VN",
+        "Input only"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO34",
+      "connector": "J2",
+      "number": 5,
+      "printedLabel": "34",
+      "signal": "GPIO34",
+      "position": [
+        12.72,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "GPIO34",
+        "ADC1_CH6",
+        "VDET_1",
+        "Input only"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO35",
+      "connector": "J2",
+      "number": 6,
+      "printedLabel": "35",
+      "signal": "GPIO35",
+      "position": [
+        10.18,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "GPIO35",
+        "ADC1_CH7",
+        "VDET_2",
+        "Input only"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO32",
+      "connector": "J2",
+      "number": 7,
+      "printedLabel": "32",
+      "signal": "GPIO32",
+      "position": [
+        7.64,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO32",
+        "ADC1_CH4",
+        "TOUCH_CH9",
+        "XTAL_32K_P",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO33",
+      "connector": "J2",
+      "number": 8,
+      "printedLabel": "33",
+      "signal": "GPIO33",
+      "position": [
+        5.1,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO33",
+        "ADC1_CH5",
+        "TOUCH_CH8",
+        "XTAL_32K_N",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO25",
+      "connector": "J2",
+      "number": 9,
+      "printedLabel": "25",
+      "signal": "GPIO25",
+      "position": [
+        2.56,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO25",
+        "ADC2_CH8",
+        "DAC_1",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO26",
+      "connector": "J2",
+      "number": 10,
+      "printedLabel": "26",
+      "signal": "GPIO26",
+      "position": [
+        0.02,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO26",
+        "ADC2_CH9",
+        "DAC_2",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO27",
+      "connector": "J2",
+      "number": 11,
+      "printedLabel": "27",
+      "signal": "GPIO27",
+      "position": [
+        -2.52,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO27",
+        "ADC2_CH7",
+        "TOUCH_CH7",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO14",
+      "connector": "J2",
+      "number": 12,
+      "printedLabel": "14",
+      "signal": "GPIO14",
+      "position": [
+        -5.06,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO14",
+        "ADC2_CH6",
+        "TOUCH_CH6",
+        "MTMS",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO12",
+      "connector": "J2",
+      "number": 13,
+      "printedLabel": "12",
+      "signal": "GPIO12",
+      "position": [
+        -7.6,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO12",
+        "ADC2_CH5",
+        "TOUCH_CH5",
+        "MTDI",
+        "Start-up setting (VDD_FLASH)",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GND_1",
+      "connector": "J2",
+      "number": 14,
+      "printedLabel": "GND",
+      "signal": "GND",
+      "position": [
+        -10.14,
+        12.73,
+        -9.34
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "guide",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO13",
+      "connector": "J2",
+      "number": 15,
+      "printedLabel": "13",
+      "signal": "GPIO13",
+      "position": [
+        -12.68,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO13",
+        "ADC2_CH4",
+        "TOUCH_CH4",
+        "MTCK",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO9",
+      "connector": "J2",
+      "number": 16,
+      "printedLabel": "D2",
+      "signal": "GPIO9",
+      "position": [
+        -15.22,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO9",
+        "Flash D2",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Used by the flash memory inside the module. Do not connect anything here."
+    },
+    {
+      "id": "GPIO10",
+      "connector": "J2",
+      "number": 17,
+      "printedLabel": "D3",
+      "signal": "GPIO10",
+      "position": [
+        -17.76,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO10",
+        "Flash D3",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Used by the flash memory inside the module. Do not connect anything here."
+    },
+    {
+      "id": "GPIO11",
+      "connector": "J2",
+      "number": 18,
+      "printedLabel": "CMD",
+      "signal": "GPIO11",
+      "position": [
+        -20.3,
+        12.73,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO11",
+        "Flash CMD",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Used by the flash memory inside the module. Do not connect anything here."
+    },
+    {
+      "id": "5V",
+      "connector": "J2",
+      "number": 19,
+      "printedLabel": "5V",
+      "signal": "5V",
+      "position": [
+        -22.84,
+        12.73,
+        -9.34
+      ],
+      "voltage": "5 V",
+      "direction": "power input/output",
+      "functions": [
+        "5 V supply"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "guide",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Use only one supply at a time: USB, 5V or 3V3."
+    },
+    {
+      "id": "GND_2",
+      "connector": "J3",
+      "number": 1,
+      "printedLabel": "GND",
+      "signal": "GND",
+      "position": [
+        22.88,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "guide",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO23",
+      "connector": "J3",
+      "number": 2,
+      "printedLabel": "23",
+      "signal": "GPIO23",
+      "position": [
+        20.34,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO23",
+        "VSPI_MOSI",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO22",
+      "connector": "J3",
+      "number": 3,
+      "printedLabel": "22",
+      "signal": "GPIO22",
+      "position": [
+        17.8,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO22",
+        "Arduino I2C SCL",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO1",
+      "connector": "J3",
+      "number": 4,
+      "printedLabel": "TX",
+      "signal": "GPIO1",
+      "position": [
+        15.26,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO1",
+        "U0TXD",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO3",
+      "connector": "J3",
+      "number": 5,
+      "printedLabel": "RX",
+      "signal": "GPIO3",
+      "position": [
+        12.72,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO3",
+        "U0RXD",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO21",
+      "connector": "J3",
+      "number": 6,
+      "printedLabel": "21",
+      "signal": "GPIO21",
+      "position": [
+        10.18,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO21",
+        "Arduino I2C SDA",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GND_3",
+      "connector": "J3",
+      "number": 7,
+      "printedLabel": "GND",
+      "signal": "GND",
+      "position": [
+        7.64,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "guide",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO19",
+      "connector": "J3",
+      "number": 8,
+      "printedLabel": "19",
+      "signal": "GPIO19",
+      "position": [
+        5.1,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO19",
+        "VSPI_MISO",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO18",
+      "connector": "J3",
+      "number": 9,
+      "printedLabel": "18",
+      "signal": "GPIO18",
+      "position": [
+        2.56,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO18",
+        "VSPI_SCK",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO5",
+      "connector": "J3",
+      "number": 10,
+      "printedLabel": "5",
+      "signal": "GPIO5",
+      "position": [
+        0.02,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO5",
+        "VSPI_SS",
+        "Start-up setting (SDIO)",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO17",
+      "connector": "J3",
+      "number": 11,
+      "printedLabel": "17",
+      "signal": "GPIO17",
+      "position": [
+        -2.52,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO17",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Free on WROOM modules only. WROVER modules use it internally."
+    },
+    {
+      "id": "GPIO16",
+      "connector": "J3",
+      "number": 12,
+      "printedLabel": "16",
+      "signal": "GPIO16",
+      "position": [
+        -5.06,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO16",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Free on WROOM modules only. WROVER modules use it internally."
+    },
+    {
+      "id": "GPIO4",
+      "connector": "J3",
+      "number": 13,
+      "printedLabel": "4",
+      "signal": "GPIO4",
+      "position": [
+        -7.6,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO4",
+        "ADC2_CH0",
+        "TOUCH_CH0",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO0",
+      "connector": "J3",
+      "number": 14,
+      "printedLabel": "0",
+      "signal": "GPIO0",
+      "position": [
+        -10.14,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO0",
+        "ADC2_CH1",
+        "TOUCH_CH1",
+        "Boot button",
+        "Start-up setting (BOOT)",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO2",
+      "connector": "J3",
+      "number": 15,
+      "printedLabel": "2",
+      "signal": "GPIO2",
+      "position": [
+        -12.68,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO2",
+        "ADC2_CH2",
+        "TOUCH_CH2",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO15",
+      "connector": "J3",
+      "number": 16,
+      "printedLabel": "15",
+      "signal": "GPIO15",
+      "position": [
+        -15.22,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO15",
+        "ADC2_CH3",
+        "TOUCH_CH3",
+        "MTDO",
+        "Start-up setting (LOG)",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "GPIO8",
+      "connector": "J3",
+      "number": 17,
+      "printedLabel": "D1",
+      "signal": "GPIO8",
+      "position": [
+        -17.76,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO8",
+        "Flash D1",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Used by the flash memory inside the module. Do not connect anything here."
+    },
+    {
+      "id": "GPIO7",
+      "connector": "J3",
+      "number": 18,
+      "printedLabel": "D0",
+      "signal": "GPIO7",
+      "position": [
+        -20.3,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO7",
+        "Flash D0",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Used by the flash memory inside the module. Do not connect anything here."
+    },
+    {
+      "id": "GPIO6",
+      "connector": "J3",
+      "number": 19,
+      "printedLabel": "CLK",
+      "signal": "GPIO6",
+      "position": [
+        -22.84,
+        -12.67,
+        -9.34
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "GPIO6",
+        "Flash CLK",
+        "PWM"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "guide",
+        "signal": "guide",
+        "positionXY": "dimensions",
+        "height": null,
+        "voltage": "module",
+        "direction": "guide",
+        "functions": "guide"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Used by the flash memory inside the module. Do not connect anything here."
+    },
+    {
+      "id": "USB_VBUS",
+      "connector": "USB",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VBUS",
+      "position": [
+        -25.1,
+        1.3,
+        2.1
+      ],
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "USB 5 V supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "schematic",
+        "signal": "schematic",
+        "positionXY": "layout",
+        "height": null,
+        "voltage": "guide",
+        "direction": "schematic",
+        "functions": "schematic"
+      },
+      "notVerified": [
+        "height",
+        "number"
+      ],
+      "notes": "Contact 1 is taken as the +Y end because the wide supply track joins that pad in the PCB layout. Marker is at the mouth of the socket."
+    },
+    {
+      "id": "USB_DM",
+      "connector": "USB",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "USB_DN",
+      "position": [
+        -25.1,
+        0.65,
+        2.1
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "USB D-"
+      ],
+      "sources": {
+        "label": null,
+        "number": "schematic",
+        "signal": "schematic",
+        "positionXY": "layout",
+        "height": null,
+        "voltage": null,
+        "direction": "schematic",
+        "functions": "schematic"
+      },
+      "notVerified": [
+        "height",
+        "number",
+        "voltage"
+      ],
+      "notes": "Contact 1 is taken as the +Y end because the wide supply track joins that pad in the PCB layout. Marker is at the mouth of the socket."
+    },
+    {
+      "id": "USB_DP",
+      "connector": "USB",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "USB_DP",
+      "position": [
+        -25.1,
+        0.0,
+        2.1
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "USB D+"
+      ],
+      "sources": {
+        "label": null,
+        "number": "schematic",
+        "signal": "schematic",
+        "positionXY": "layout",
+        "height": null,
+        "voltage": null,
+        "direction": "schematic",
+        "functions": "schematic"
+      },
+      "notVerified": [
+        "height",
+        "number",
+        "voltage"
+      ],
+      "notes": "Contact 1 is taken as the +Y end because the wide supply track joins that pad in the PCB layout. Marker is at the mouth of the socket."
+    },
+    {
+      "id": "USB_ID",
+      "connector": "USB",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "Not connected",
+      "position": [
+        -25.1,
+        -0.65,
+        2.1
+      ],
+      "voltage": null,
+      "direction": "none",
+      "functions": [],
+      "sources": {
+        "label": null,
+        "number": "schematic",
+        "signal": "schematic",
+        "positionXY": "layout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "height",
+        "number"
+      ],
+      "notes": "Contact 1 is taken as the +Y end because the wide supply track joins that pad in the PCB layout. Marker is at the mouth of the socket."
+    },
+    {
+      "id": "USB_GND",
+      "connector": "USB",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        -25.1,
+        -1.3,
+        2.1
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "schematic",
+        "signal": "schematic",
+        "positionXY": "layout",
+        "height": null,
+        "voltage": "guide",
+        "direction": "schematic",
+        "functions": "schematic"
+      },
+      "notVerified": [
+        "height",
+        "number"
+      ],
+      "notes": "Contact 1 is taken as the +Y end because the wide supply track joins that pad in the PCB layout. Marker is at the mouth of the socket."
+    }
+  ],
+  "notVerified": [
+    "Circuit board thickness (1.6 mm assumed).",
+    "Length of the header pins (2.54 mm body and 6 mm pin assumed).",
+    "Heights of the USB port, buttons, regulator and small parts, estimated from the photo.",
+    "Which end of the USB port is contact 1, worked out from the track widths.",
+    "USB data voltage.",
+    "PX4, ArduPilot and Betaflight on this exact board."
+  ]
+}

@@ -41,6 +41,10 @@ export type RuleId =
   | 'wire-kind'
   | 'port-conflict'
   | 'unwired'
+  | 'pin-conflict'
+  | 'pin-voltage'
+  | 'pin-ground'
+  | 'motor-order'
   | 'hover-balance'
   | 'interference'
 
@@ -62,6 +66,10 @@ export const RULES: Record<RuleId, string> = {
   'wire-kind': 'A wire may only join ports of the same kind (power to power, motor phases to an ESC output, UART to UART…).',
   'port-conflict': 'A point-to-point port (UART, RC, ESC signal, motor phases, power sense) takes one cable; power, CAN and I²C are shared buses.',
   'unwired': 'Once wiring has started: the battery and power module must be connected, every ESC powered, every motor on an ESC output, every used ESC output given a signal, every peripheral connected, and the flight controller powered.',
+  'pin-conflict': 'A single wire must join two contacts that can work together: not a supply to ground, two supplies, or two outputs.',
+  'pin-voltage': 'A contact must not get more than the voltage its maker states, such as 5 V into a 3.3 V pin.',
+  'pin-ground': 'Two parts joined by a signal or supply wire also need a common ground, or the signal has no reference.',
+  'motor-order': 'PX4 and ArduPilot drive motor n from output n unless the output settings are changed.',
   'hover-balance': 'To hover level, the thrust of the motors must hold the weight with no roll or pitch moment about the centre of mass. A motor whose share is far above the mean has less headroom for control; a centre of mass outside the motors cannot be held at all.',
   'interference': 'Parts must not overlap more than your tolerance: two solid parts cannot occupy the same space. Contact between a part and what it is mounted on, and pairs you allow, are accepted.',
 }

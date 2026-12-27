@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { buildQuad, commit, createProject, openFlight, openFlightDebug, setWorkshopSection } from '../e2e/helpers'
+import { buildQuad, chooseWorld, commit, createProject, openFlight, openFlightDebug, setWorkshopSection, startFlight, stopFlight } from '../e2e/helpers'
 import { withPackagedApp } from './packaged'
 
 async function fillCatalogueValue(page: Page, name: string, key: string, value: string, unit: string, source: string, condition: string) {
@@ -62,23 +62,22 @@ test('packaged startup, projects and settings use an isolated profile', async ()
   })
 })
 
-test('packaged outdoor worlds open Unreal inside Flight Simulator', async () => {
+test('packaged worlds open Unreal inside Flight Simulator', async () => {
   test.skip(process.platform !== 'win32', 'The cooked Unreal renderer is bundled on Windows.')
-  test.setTimeout(120_000)
+  test.setTimeout(240_000)
   await withPackagedApp(async (page) => {
     const project = 'Packaged outdoor quad'
     await buildQuad(page, project, { environment: true })
     await openFlight(page, project)
-    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
-    const world = page.getByLabel('World', { exact: true })
     const view = page.getByRole('img', { name: 'Unreal flight view' })
-    for (const id of ['city-street', 'forest']) {
-      await world.selectOption(id)
-      await expect(world).toHaveValue(id)
-      await expect(view).toBeVisible({ timeout: 35_000 })
+    for (const id of ['alamein', 'alamein-v9', 'pine-valley', 'old-town']) {
+      await chooseWorld(page, id)
+      await page.getByRole('button', { name: 'High', exact: true }).click()
+      await startFlight(page)
       await expect(view).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
+      await stopFlight(page)
     }
   })
 })
@@ -91,16 +90,15 @@ test('packaged workshop, flight, telemetry and report work through the UI', asyn
     // tests/e2e/recording.spec.ts:21–28
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
-    await page.getByRole('tab', { name: 'Recording', exact: true }).click()
-    await page.getByRole('checkbox', { name: 'Record runs' }).setChecked(true)
-    await page.getByTestId('flight-start').click()
+    await page.getByRole('checkbox', { name: 'Record this flight' }).setChecked(true)
+    await startFlight(page)
     await openFlightDebug(page)
     const time = page.getByTestId('flight-debug').locator('dt', { hasText: /^Time$/ }).locator('xpath=following-sibling::dd')
     await expect.poll(async () => Number.parseFloat(await time.innerText())).toBeGreaterThanOrEqual(2)
-    await page.getByTestId('flight-stop').click()
+    await stopFlight(page)
     await page.getByRole('link', { name: 'Dashboard', exact: true }).click()
     const run = page.getByTestId('simulation-history').getByTestId('simulation-run').filter({ hasText: project })
-    await expect(run.getByRole('cell').last()).toHaveText(/^[1-9][\d,]* B$/)
+    await expect(run.getByRole('cell').last()).toHaveText(/^[1-9][\d.]* (KiB|MiB)$/)
     await page.getByTestId('nav-/telemetry').click()
     await page.getByRole('button', { name: 'Flight Simulator', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Add graph' })).toBeVisible()

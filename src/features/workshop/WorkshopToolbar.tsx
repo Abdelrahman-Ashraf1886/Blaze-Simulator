@@ -143,7 +143,7 @@ export function WorkshopToolbar({ project, leftOpen, rightOpen, toggleLeft, togg
   const fullscreen: Action = {
     label: fullScreen ? 'Exit full screen' : 'Enter full screen', icon: fullScreen ? Minimize2 : Maximize2,
     pressed: fullScreen,
-    onClick: () => void toggle().catch((error: unknown) => console.warn('[workshop] full screen request failed', error)),
+    onClick: toggle,
   }
 
   return (

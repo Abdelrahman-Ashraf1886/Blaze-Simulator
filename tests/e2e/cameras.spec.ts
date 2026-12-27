@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApi, FlightStartInput, FlightStepInput } from '../../electron/ipc/contract'
-import { createProject, launchApp } from './helpers'
+import { buildQuad, commit, launchApp, startFlight } from './helpers'
 
 // The existing 4.7 test quad and session settings (tests/unit/flight-live.test.ts:21–38,200–208).
 const arm = 0.15
@@ -35,7 +35,7 @@ test('switches views during an engine session, preserves its frames, and links a
     // Connection timeout follows tests/e2e/app.spec.ts:49.
     await expect(page.getByTestId('status-bar').getByTestId('engine-state')).toHaveAttribute('data-state', 'connected', { timeout: 15_000 })
     const name = 'Camera views'
-    await createProject(page, name)
+    await buildQuad(page, name, { environment: true })
     const projectId = await page.evaluate(async (projectName) => {
       const api = (window as unknown as { api: DesktopApi }).api
       const projects = await api.projects.list()
@@ -43,15 +43,28 @@ test('switches views during an engine session, preserves its frames, and links a
       const project = projects.data.find((entry) => entry.name === projectName)!
       const loaded = await api.assembly.load(project.id)
       if (!loaded.ok) throw new Error(loaded.error.message)
-      const { revision, frame, motors } = loaded.data
+      const { revision, frame, motors, parts, frameMass, bodyDrag, environment } = loaded.data
       const camera = { id: crypto.randomUUID(), kind: 'camera' as const, shape: { type: 'box' as const, size: [0.05, 0.05, 0.02] as [number, number, number] },
-        parentId: null, mountId: null, position: [0, 0, 0.02] as [number, number, number], rotation: [0, 0, 0, 1] as [number, number, number, number], mass: null }
-      const saved = await api.assembly.save({ projectId: project.id, baseRevision: revision, frame, motors,
-        parts: [{ ...camera, name: 'Lens missing' }, { ...camera, id: crypto.randomUUID(), name: 'Ready lens', cameraFovDeg: 72 }] })
+        parentId: null, mountId: null, position: [0, 0, 0.02] as [number, number, number], rotation: [0, 0, 0, 1] as [number, number, number, number], mass: { valueKg: 0.005, source: 'user' as const } }
+      const saved = await api.assembly.save({ projectId: project.id, baseRevision: revision, frame, motors, frameMass, bodyDrag, environment,
+        parts: [...parts, { ...camera, name: 'Lens missing' }, { ...camera, id: crypto.randomUUID(), name: 'Ready lens', cameraFovDeg: 72 }] })
       if (!saved.ok) throw new Error(saved.error.message)
-      location.hash = `#/flight/${project.id}`
       return project.id
     }, name)
+    // The app keeps the build it already read.
+    await page.reload()
+    const showView = async () => {
+      await page.evaluate((id) => { location.hash = `#/flight/${id}` }, projectId)
+      await startFlight(page)
+      // End the app's own engine session, but stay in the flight view.
+      await page.evaluate(() => (window as unknown as { api: DesktopApi }).api.engine.flightEnd())
+      await expect(page.getByTestId('flight-menu')).toBeVisible()
+      await page.keyboard.press('Escape')
+    }
+    await page.evaluate((id) => { location.hash = `#/flight/${id}` }, projectId)
+    await commit(page, 'flight-altitude', '0')
+    await commit(page, 'flight-cutoff-value', '12')
+    await showView()
     const view = page.getByRole('combobox', { name: 'Camera view' })
     const part = page.getByRole('combobox', { name: 'FPV camera part' })
     await expect(view).toHaveValue('Follow')
@@ -59,13 +72,15 @@ test('switches views during an engine session, preserves its frames, and links a
     await expect(view.getByRole('option', { name: 'FPV (unavailable)' })).toBeDisabled()
     await page.getByRole('link', { name: 'Set vertical FOV on Lens missing' }).click()
     await expect(page.getByTestId('part-camera-fov')).toHaveValue('')
-    await page.evaluate((id) => { location.hash = `#/flight/${id}` }, projectId)
+    await showView()
     await part.selectOption({ label: 'Ready lens' })
     // Same input and chunk size as tests/unit/flight-live.test.ts:565,576–579.
     const step: FlightStepInput = { steps: 25, setpoint: { attitude: [0, 0, 0, 1], yawRateRadps: 0, climbRateMps: 0 } }
     async function replay(mode: string) {
-      const started = await page.evaluate((input) => (window as unknown as { api: DesktopApi }).api.engine.flightStart(input), start)
-      expect(started.ok).toBe(true)
+      // Stop closes the app's own engine session a moment after the click.
+      await expect(async () => {
+        expect(await page.evaluate((input) => (window as unknown as { api: DesktopApi }).api.engine.flightStart(input), start)).toMatchObject({ ok: true })
+      }).toPass({ timeout: 10_000 })
       try {
         await view.selectOption(mode)
         await expect(page.getByTestId('flight-viewport')).toHaveAttribute('data-camera', mode)
@@ -90,6 +105,7 @@ test('switches views during an engine session, preserves its frames, and links a
     await fov.fill('72')
     await fov.press('Enter')
     await page.reload()
+    await showView()
     await expect(view).toHaveValue('Follow')
     await view.selectOption('Chase')
     await settings.click()

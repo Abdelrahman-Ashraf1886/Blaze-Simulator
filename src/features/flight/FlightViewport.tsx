@@ -1,7 +1,7 @@
 import '@/three/setup'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Edges, GizmoHelper, GizmoViewport, Html, Line } from '@react-three/drei'
-import { Suspense, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
+import { Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent, type ReactNode, type Ref, type RefObject } from 'react'
 import { DoubleSide, Plane, Quaternion, Vector3, type Group, type Material, type Mesh } from 'three'
 import type { AssemblyDocument, AssemblyPart, DetachedPose, Spin } from '../../../electron/ipc/contract'
 import type { FrameGeometry } from '@/three/frame-geometry'
@@ -359,15 +359,15 @@ function WindArrow({ frame, lengthM, labels }: { frame: FlightFrame; lengthM: nu
   </group>
 }
 
-type ViewportProps = { frame: FlightFrame; running?: boolean; twinTrail?: Vec3[]; worldId?: TwinWorldId; movers?: SimMover[] } & (
+type ViewportProps = { frame: FlightFrame; running?: boolean; clean?: boolean; nextCamera?: Ref<() => string>; twinTrail?: Vec3[]; worldId?: TwinWorldId; movers?: SimMover[] } & (
   | { doc: AssemblyDocument; geo: FrameGeometry; projectId?: string; replay?: never; liveOverlay?: LiveOverlay }
   | { doc?: never; geo?: never; projectId?: never; replay: { model: ReactNode; environment: ReactNode; follow: CameraSettings }; liveOverlay?: never }
 )
 
-type LiveOverlay = { title: ReactNode; status: ReactNode; help: (cameraHelp: ReactNode) => ReactNode; sticks: ReactNode }
+type LiveOverlay = { title: ReactNode; status: ReactNode; help: (cameraHelp: ReactNode) => ReactNode }
 export const propellerBlurHint = `Propeller motion blur: translucent discs at ≥${ROTOR_BLUR_THRESHOLD_RADPS.toFixed(1)} rad/s (900 rpm), or sooner at the display’s blade-sampling limit.`
 
-export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail, worldId, movers, liveOverlay }: ViewportProps) {
+export function FlightViewport({ frame, doc, geo, projectId, running = false, replay, twinTrail, worldId, movers, clean = false, nextCamera, liveOverlay }: ViewportProps) {
   const pose = frameToPose(frame)
   const damageState = useMemo(() => viewportDamageState(frame.damage, frame.detached), [frame.damage, frame.detached])
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
@@ -400,6 +400,15 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
   const activeMode = showOverview || (mode === 'FPV' && !mount) ? 'Follow' : mode
   const settings = isExterior(activeMode) ? prefs[activeMode] : starting
   const pointerMode = activeMode === 'Orbit' || activeMode === 'Fixed' ? activeMode : null
+  // Follow, then the drone's own camera when it has one, then a free camera that the mouse moves.
+  useImperativeHandle(nextCamera, () => () => {
+    const onboard = cameras.find((entry) => cameraSettingValid('fovDeg', entry.cameraFovDeg))
+    const next = activeMode === 'Follow' && onboard ? 'FPV' : activeMode === 'Follow' || activeMode === 'FPV' ? 'Orbit' : 'Follow'
+    if (next === 'FPV' && onboard && !mount) choosePart(onboard.id)
+    setOverview(false)
+    setMode(next)
+    return { Follow: 'Follow camera', FPV: 'Onboard camera', Orbit: 'Free camera. Drag to look around.' }[next]
+  }, [cameras, activeMode, mount])
   const cameraHelp = <>
     {isExterior(activeMode) && <p>Starting view preferences · {starting.distanceM.toFixed(2)} m distance · {starting.heightM.toFixed(2)} m height offset · {starting.fovDeg}° vertical FOV</p>}
     <p>Drag the flight view to reposition the camera in Orbit or Fixed mode.</p>
@@ -463,18 +472,18 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
             </group>
           </group>
           {frame.detached && frame.detached.length > 0 && <DetachedParts doc={doc} geo={geo} detached={frame.detached} />}
-          <mesh position={pose.comWorld} renderOrder={10}>
+          {!clean && <mesh position={pose.comWorld} renderOrder={10}>
             <sphereGeometry args={[0.012, 16, 12]} />
             <meshBasicMaterial color="#d9a03f" depthTest={false} />
-          </mesh>
+          </mesh>}
           {showOverview && <mesh position={pose.position} renderOrder={20}>
             <ringGeometry args={[0.52, 0.62, 40]} />
             <meshBasicMaterial color="#54ecff" side={DoubleSide} depthTest={false} />
           </mesh>}
-          {doc && <WindArrow frame={frame} lengthM={doc.frame.motorDiagonal} labels={labels} />}
-          <GizmoHelper alignment="bottom-right" margin={[48, 48]}>
+          {doc && !clean && <WindArrow frame={frame} lengthM={doc.frame.motorDiagonal} labels={labels} />}
+          {!clean && <GizmoHelper alignment="bottom-right" margin={[48, 48]}>
             <GizmoViewport disabled axisColors={['#e0605a', '#6fc27a', '#5aa7e0']} labelColor="#101215" />
-          </GizmoHelper>
+          </GizmoHelper>}
         </Canvas>
         {pointerMode && <div className="pointer-events-auto absolute inset-0 cursor-grab touch-none active:cursor-grabbing"
           onPointerDown={(event) => {
@@ -484,7 +493,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
           }}
           onPointerMove={(event) => moveCamera(event, pointerMode)}
           onLostPointerCapture={() => { pointer.current = null }} />}
-        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+        <div className={clean ? 'hidden' : 'absolute left-3 right-[calc(var(--flight-data,0px)+12px)] top-3 flex items-start justify-between gap-2'}>
           <div className="min-w-0 rounded-sm bg-panel/95 px-1.5 py-0.5">
             {liveOverlay?.title}
             {(worldId === 'alamein' || worldId === 'alamein-v9') && <p className="text-label text-fg-muted">
@@ -515,8 +524,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
             {!liveOverlay && projectId && isExterior(activeMode) && <HelpTip topic="Camera controls" className="pointer-events-auto bg-panel">{cameraHelp}</HelpTip>}
           </div>
         </div>
-        {liveOverlay?.sticks}
-        {!replay && !liveOverlay && <p className="absolute bottom-3 left-3 max-w-[70%] text-label text-fg-muted">{propellerBlurHint}</p>}
+        {!replay && !liveOverlay && !clean && <p className="absolute bottom-3 left-3 max-w-[70%] text-label text-fg-muted">{propellerBlurHint}</p>}
       </div>
     </div>
   )

@@ -6,6 +6,7 @@ import { usePrices } from '@/stores/prices'
 import { useProjects } from '@/stores/projects'
 import { useSystem } from '@/stores/system'
 import { projectInPath } from './nav'
+import { AppShortcuts } from './shortcuts'
 import { PageErrorBoundary } from './PageErrorBoundary'
 import { Sidebar } from './Sidebar'
 import { StatusBar } from './StatusBar'
@@ -39,6 +40,7 @@ export function AppShell() {
 
   return (
     <div className="flex h-full flex-col">
+      <AppShortcuts />
       <div className="relative flex min-h-0 flex-1">
         <Sidebar />
         {/* The work area is a size container: pages lay out against its width, not the window's. */}

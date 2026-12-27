@@ -93,3 +93,14 @@ A GPL notice for DirectX Shader Compiler is scoped to autoconf/config.guess in t
 (43701–43708). GPL executable-distribution terms require corresponding source and the
 applicable GPL terms when the GPL applies. The available evidence does not establish that
 the separately licensed build script or an optional GPL configuration ships in this release.
+
+Arduino UNO R3
+Contact and part positions in src/domain/boards/arduino-uno-r3.json, and the model built from them,
+were read from Arduino's design files for the UNO R3 (A000066), (c) Arduino, under
+Creative Commons Attribution-ShareAlike 4.0. Blaze measured positions and names and drew its own model.
+https://docs.arduino.cc/static/6bb7a3ca51ebee82a252f60c0b418787/A000066-cad-files.zip
+https://creativecommons.org/licenses/by-sa/4.0/
+Arduino is a trademark of Arduino SA. Blaze is not affiliated with Arduino.
+
+Unreal worlds
+Credits for the worlds and their models ship beside them, in resources/worlds/ATTRIBUTION.txt.

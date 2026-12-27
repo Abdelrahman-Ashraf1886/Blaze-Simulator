@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlight } from './helpers'
+import { buildQuad, chooseWorld, commit, launchApp, openFlight, startFlight } from './helpers'
 
 for (const world of ['alamein', 'alamein-v9']) test(`a local flight runs with busy campus traffic in ${world}`, async () => {
   test.setTimeout(300_000)
@@ -11,17 +11,14 @@ for (const world of ['alamein', 'alamein-v9']) test(`a local flight runs with bu
   try {
     await buildQuad(page, 'Traffic quad', { environment: true })
     await openFlight(page, 'Traffic quad')
-    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
-    await page.locator('#flight-world').selectOption(world)
+    await chooseWorld(page, world)
     const traffic = page.getByLabel('Moving buses and students')
     await expect(traffic).toHaveValue('off')
     await traffic.selectOption('busy')
-    await expect(page.getByText('They are solid and show up in range and LiDAR readings', { exact: false })).toBeVisible()
+    await expect(page.getByText('What moves is solid. Range and LiDAR sensors see it', { exact: false })).toBeVisible()
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
-    await page.getByTestId('flight-start').click()
-    await expect(page.getByTestId('flight-status')).toHaveText('Running', { timeout: 60_000 })
-    await expect(traffic).toBeDisabled()
+    await startFlight(page)
     await page.waitForTimeout(3000)
     await expect(page.getByTestId('flight-status')).toHaveText('Running')
     if (process.env.BLAZE_TRAFFIC_SHOT) {

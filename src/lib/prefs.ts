@@ -98,7 +98,7 @@ export function writeDetailedPhysics(value: DetailedPhysics): void {
   writePref('flight.detailedPhysics', value)
 }
 
-// WCAG 2.1.4: speech-input users can turn off single-character workshop shortcuts. On by default.
+// WCAG 2.1.4: speech-input users can turn off single-character shortcuts. On by default.
 export function readSingleKeyShortcuts(): boolean {
   const saved = readPref<unknown>('workshop.singleKeyShortcuts', true)
   return typeof saved === 'boolean' ? saved : true
@@ -118,3 +118,7 @@ export function readTelemetryLayout(): TelemetryLayout | undefined {
 export function writeTelemetryLayout(layout: TelemetryLayout): void {
   if (isTelemetryLayout(layout)) writePref(telemetryLayoutKey, layout)
 }
+
+/** The Electrical Designer opens on the 3D bench unless the user last chose the 2D diagram. */
+export const readWiringView = (): '3d' | '2d' => (readPref<unknown>('electrical.view', '3d') === '2d' ? '2d' : '3d')
+export const writeWiringView = (view: '3d' | '2d'): void => writePref('electrical.view', view)

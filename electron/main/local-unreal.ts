@@ -10,11 +10,14 @@ let sessionSequence = BigInt(Date.now()) * 1000n
 
 export function unrealViewerArgs(
   modelPath: string, capturePath?: string, previewPath?: string, control?: { port: number; token: string },
+  pictureHeight?: unknown,
 ): string[] {
   const args = [`-BlazeModel=${modelPath}`, '-windowed']
   if (control) args.push(`-BlazeControl=127.0.0.1:${control.port}`, `-BlazeControlToken=${control.token}`)
   if (capturePath) args.push('-BlazeCapture', `-BlazeOutput=${capturePath}`)
-  args.push(...(previewPath ? ['-ForceRes', '-ResX=960', '-ResY=540', '-ini:Engine:[SystemSettings]:r.Streaming.PoolSize=512'] : ['-ResX=1280', '-ResY=720']))
+  // The authored worlds draw the picture at the size of the viewer's window. The others are always 960×540.
+  const height = pictureHeight === 1080 || pictureHeight === 720 ? pictureHeight : 540
+  args.push(...(previewPath ? ['-ForceRes', `-ResX=${height / 9 * 16}`, `-ResY=${height}`, '-ini:Engine:[SystemSettings]:r.Streaming.PoolSize=512'] : ['-ResX=1280', '-ResY=720']))
   if (previewPath) args.push('-RenderOffscreen', '-nosplash', `-BlazePreview=${previewPath}`)
   return args
 }
@@ -87,7 +90,7 @@ export class LocalUnrealView {
       view.abort.signal.throwIfAborted()
       const capturePath = capture ? join(this.directory, 'captures') : undefined
       view.previewPath = join(workingDir, 'preview.jpg')
-      const args = unrealViewerArgs(modelPath, capturePath, view.previewPath, endpoint)
+      const args = unrealViewerArgs(modelPath, capturePath, view.previewPath, endpoint, parsed.visualization?.pictureHeight)
       if (['alamein', 'alamein-v9', 'pine-valley', 'old-town'].includes(twinWorldId) && parsed.visualization?.campusView === 'onboard') args.push('-BlazeOnboard')
       const child = spawn(executable, args, {
         cwd: dirname(executable), signal: view.abort.signal, stdio: 'ignore',

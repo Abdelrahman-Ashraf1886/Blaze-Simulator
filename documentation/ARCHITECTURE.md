@@ -280,6 +280,12 @@ condition}`, converted to SI only where a check or calculation uses it (ADR 0007
 Checks, wiring rules and electrical calculations are pure modules in `src/domain/`,
 with no React, three.js, IPC or Node imports; ESLint enforces this (ADR 0008).
 
+**3D wiring bench**: whole cables stay in the assembly's `wires`, which the 2D diagram, checks and
+calculations read. Single contact-to-contact wires are in `pinWires`, microcontrollers with their
+sketches in `boards`, and moved parts in `bench`. All are saved in the project's wiring JSON, so older
+projects load unchanged. Measured contacts and flight stack support are in `src/domain/boards/`, the
+models in `src/three/boards/`, and `src/domain/pins.ts` turns a cable into its conductors.
+
 ### Data safety
 
 Startup runs SQLite `quick_check` and checks the schema version. Before upgrading
@@ -332,7 +338,7 @@ pipe lines and validates replies and the hello result.
 
 ## Packaging and self-check
 
-0.8.0 packages an unsigned per-user NSIS installer and a portable Windows x64
+1.0.0 packages an unsigned per-user NSIS installer and a portable Windows x64
 executable. Uninstall keeps user data. The builder restricts the app to ASAR
 and enables embedded ASAR integrity checks. It disables Electron's RunAsNode,
 Node environment options and CLI inspection fuses. The Windows x64 SQLite

@@ -65,6 +65,8 @@ win:
       filter:
         - '**/*'
         - '!**/*.pdb'
+        # Logs and settings that the viewer wrote on this computer.
+        - '!**/Saved/**'
     - from: unreal-renderer/WorldSources/ATTRIBUTION.txt
       to: worlds/ATTRIBUTION.txt
   icon: build/icon.png

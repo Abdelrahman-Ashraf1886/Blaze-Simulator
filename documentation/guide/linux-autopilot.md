@@ -16,7 +16,7 @@ See the [final roadmap](../ROADMAP.md) for validation status and the next gates.
 
 Download the `BlazeUAV-linux-x64` artifact from the [Linux AppImage workflow](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/actions/workflows/linux-appimage.yml) on `Boda`. Extract the artifact ZIP, make the AppImage executable with `chmod +x`, and open it.
 
-Build on Linux x86-64 with Node.js 24 and stable Rust. Run `npm ci --ignore-scripts`, `npm exec -- install-electron`, and `npm run dist:linux`. The AppImage goes under `release/0.8.0/`.
+Build on Linux x86-64 with Node.js 24 and stable Rust. Run `npm ci --ignore-scripts`, `npm exec -- install-electron`, and `npm run dist:linux`. The AppImage goes under `release/1.0.0/`.
 
 On Windows, download the `BlazeUAV-windows-x64` artifact from the [Windows installer workflow](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/actions/workflows/windows-installer.yml) on `Boda`. The native Windows app includes the same world selector, model export, and digital twin. Run bridge commands in PowerShell using the installed engine. For example, with the default install location:
 
@@ -69,7 +69,7 @@ On PX4, Blaze suppresses updates for missing IMU, compass, or barometer inputs a
 ArduPilot's JSON backend receives physics state, then derives sensors in firmware. Generate the matching parameter file from the exported model:
 
 ```sh
-./BlazeUAV-0.8.0-x86_64.AppImage --autopilot ardupilot-params blaze-autopilot-model.json > blaze-sensors.parm
+./BlazeUAV-1.0.0-x86_64.AppImage --autopilot ardupilot-params blaze-autopilot-model.json > blaze-sensors.parm
 ```
 
 For SITL, use `sim_vehicle.py --add-param-file blaze-sensors.parm` with the existing JSON backend options and a clean simulation instance. For HITL, load and verify the parameters through Mission Planner or MAVProxy on the dedicated Simulation on Hardware firmware, then reboot it. This profile selects EKF3 so it uses the configured sensor sources. If a required input is unavailable, all three EKF source sets have horizontal position and velocity aiding disabled. Check that your simulation firmware accepts the settings before starting the bridge.

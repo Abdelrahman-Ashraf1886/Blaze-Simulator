@@ -6,7 +6,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { createConnection } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlight } from './helpers'
+import { buildQuad, chooseWorld, commit, launchApp, openFlight } from './helpers'
 
 function waitForTelemetry() {
   return new Promise<void>((resolve, reject) => {
@@ -38,7 +38,7 @@ function waitForTelemetry() {
   })
 }
 
-test('SITL button starts native ArduCopter, the live twin and a Mission Planner endpoint', async () => {
+test('Start flight with an autopilot starts native ArduCopter, the live twin and a Mission Planner endpoint', async () => {
   test.skip(process.platform !== 'win32' || !process.env.BLAZE_TEST_WINDOWS_SITL, 'Requires Windows and the upstream SITL download')
   test.setTimeout(240_000)
   const profile = await mkdtemp(join(tmpdir(), 'blaze-sitl-e2e-'))
@@ -50,23 +50,45 @@ test('SITL button starts native ArduCopter, the live twin and a Mission Planner 
     await openFlight(page, 'Native SITL quad')
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
-    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
-    await page.locator('#flight-world').selectOption('city-street')
+    await chooseWorld(page, 'alamein-v9')
+    await page.getByRole('button', { name: 'High', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Open digital twin' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Open Unreal Engine 5 view' })).toHaveCount(0)
-    await page.getByRole('tab', { name: 'Autopilot', exact: true }).click()
+    await page.getByRole('switch', { name: 'Use an autopilot' }).check()
+    await expect(page.getByTestId('autopilot-stack')).toHaveValue('ardupilot')
+    await page.getByRole('button', { name: /^Sensors/ }).last().click()
+    await page.getByRole('checkbox', { name: 'GPS', exact: true }).uncheck()
+    await expect(page.getByTestId('autopilot-no-missions')).toContainText(/until you turn on .*GPS/)
     for (const sensor of ['GPS', 'Compass', 'Barometer']) await page.getByRole('checkbox', { name: sensor, exact: true }).check()
     const takeoff = process.env.BLAZE_TEST_SITL_TAKEOFF
     if (takeoff) await page.getByLabel('Record SITL RGB and depth').check()
-    await page.getByRole('button', { name: 'SITL', exact: true }).click()
+    await page.getByTestId('flight-start').click()
+    await expect(page.getByTestId('flight-loading')).toBeVisible()
     const twin = page.getByTestId('digital-twin')
     await expect(twin).toBeVisible({ timeout: 120_000 })
     await expect(twin.getByRole('button', { name: 'Open Unreal Engine 5 view' })).toHaveCount(0)
+    await expect(page.locator('[data-phase=flight]')).toBeVisible({ timeout: 120_000 })
+    await page.keyboard.press('f')
     await waitForTelemetry()
-    await expect(twin.locator('header').getByRole('status')).toContainText('ArduPilot SITL', { timeout: 30_000 })
+    await expect(twin.locator('header').getByRole('status').first()).toContainText('ArduPilot SITL', { timeout: 30_000 })
     await waitForTelemetry()
-    await expect(twin.locator('header').getByRole('status')).toContainText('ArduPilot SITL')
+    await expect(twin.locator('header').getByRole('status').first()).toContainText('ArduPilot SITL')
     await expect(twin.getByAltText('Unreal SITL view')).toBeVisible({ timeout: 60_000 })
+    const tools = page.getByTestId('autopilot-tools')
+    await tools.getByLabel('Mission name').fill('Empty')
+    await tools.getByRole('button', { name: 'Save mission' }).click({ timeout: 30_000 })
+    await expect(tools.getByRole('alert')).toContainText('no mission yet')
+    await tools.getByRole('button', { name: 'Fail GPS' }).click()
+    await expect(tools.getByLabel('Failures in this flight')).toContainText('GPS failed at')
+    await tools.getByRole('button', { name: 'Restore GPS' }).click()
+    await expect(tools.getByLabel('Failures in this flight')).toContainText('GPS restored at')
+    await tools.getByLabel('Fails').selectOption('30')
+    await tools.getByRole('button', { name: 'Fail Front right motor' }).click()
+    await expect(tools.getByLabel('Failures in this flight')).toContainText('Front right motor fails at')
+    await tools.getByRole('button', { name: 'Cancel Front right motor' }).click()
+    await expect(tools.getByLabel('Failures in this flight')).not.toContainText('motor')
+    await tools.scrollIntoViewIfNeeded()
+    await page.screenshot({ path: join(__dirname, '../../test-results/sitl-tools.png') })
     if (takeoff) {
       const captures = join(profile, 'sitl', 'captures')
       async function altitude() {
@@ -85,8 +107,13 @@ test('SITL button starts native ArduCopter, the live twin and a Mission Planner 
       await expect.poll(() => preview.getAttribute('src')).not.toBe(initialImage)
       await expect.poll(altitude, { timeout: 20_000 }).toBeGreaterThan(before + 2)
     }
-    await twin.getByRole('button', { name: 'Stop SITL' }).click()
-    await expect(page.getByRole('button', { name: 'SITL', exact: true })).toBeEnabled()
+    // The keyboard does not fly: the ground station does.
+    await page.keyboard.press('t')
+    await expect(page.getByText('Controlled by your ground station.', { exact: true })).toBeVisible()
+    await page.screenshot({ path: join(__dirname, '../../test-results/sitl-flight.png') })
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'End flight', exact: true }).click()
+    await expect(page.getByTestId('flight-start')).toBeEnabled()
     await expect.poll(async () => {
       try { await waitForTelemetry(); return true } catch { return false }
     }).toBe(false)

@@ -24,6 +24,14 @@ const api: DesktopApiWithRecordings = {
       ipcRenderer.send('diagnostics:rendererError', message)
     },
   },
+  window: {
+    command: (command) => ipcRenderer.invoke('window:command', command),
+    onFullScreen: (listener) => {
+      const receive = (_event: unknown, fullScreen: boolean) => listener(fullScreen)
+      ipcRenderer.on('window:fullScreen', receive)
+      return () => ipcRenderer.removeListener('window:fullScreen', receive)
+    },
+  },
   graphics: {
     status: () => ipcRenderer.invoke('graphics:status'),
     command: (input) => ipcRenderer.invoke('graphics:command', input),
@@ -93,16 +101,17 @@ const api: DesktopApiWithRecordings = {
   viewport: {
     savePng: (input) => ipcRenderer.invoke('viewport:savePng', input),
     twinFrame: (projectId) => ipcRenderer.invoke('viewport:twinFrame', projectId),
-    startBench: (profile, json) => ipcRenderer.invoke('viewport:startBench', { profile, json }),
-    stopBench: () => ipcRenderer.invoke('viewport:stopBench'),
-    benchStatus: () => ipcRenderer.invoke('viewport:benchStatus'),
-    startSitl: (json) => ipcRenderer.invoke('viewport:startSitl', json),
+    startSitl: (profile, json) => ipcRenderer.invoke('viewport:startSitl', { profile, json }),
     openUnreal: (capture, model) => ipcRenderer.invoke('viewport:openUnreal', { capture, ...(model !== undefined && { model }) }),
     localUnrealStatus: () => ipcRenderer.invoke('viewport:localUnrealStatus'),
     closeLocalUnreal: () => ipcRenderer.invoke('viewport:closeLocalUnreal'),
     stopSitl: () => ipcRenderer.invoke('viewport:stopSitl'),
     sitlStatus: () => ipcRenderer.invoke('viewport:sitlStatus'),
+    autopilot: (request) => ipcRenderer.invoke('viewport:autopilot', request),
+    autopilotSettings: (projectId, reset) => ipcRenderer.invoke('viewport:autopilotSettings', { projectId, reset }),
     saveAutopilotModel: (json) => ipcRenderer.invoke('viewport:saveAutopilotModel', json),
+    openSketch: () => ipcRenderer.invoke('sketch:open'),
+    exportSketch: (input) => ipcRenderer.invoke('sketch:export', input),
   },
   assets: {
     list: () => ipcRenderer.invoke('assets:list'),

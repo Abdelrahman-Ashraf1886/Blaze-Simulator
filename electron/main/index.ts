@@ -1,16 +1,17 @@
 import { spawn } from 'node:child_process'
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, net, powerMonitor, protocol, screen, session, shell, type MessageBoxOptions } from 'electron'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { lstat, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { LocalUnrealView } from './local-unreal'
-import { FirmwareBench } from './firmware-bench'
-import { WindowsSitl } from './windows-sitl'
+import { autopilotProfileSchema, autopilotRequestSchema, WindowsSitl } from './windows-sitl'
+import { AutopilotStore } from './autopilot-store'
+import type { AutopilotState } from '../ipc/firmware'
 import { thirdPartyNoticesPath } from './notices'
 import { checkComputer, formatComputerCheck, releaseLaunchOptions, selfCheckPath } from './self-check'
-import { ASSET_SCHEME, Channels, MAX_ASSET_BYTES, type AssetInfo, type GpuPreference, type IpcResult, type PriceRefresh, type AssistantChatReply } from '../ipc/contract'
+import { ASSET_SCHEME, Channels, MAX_ASSET_BYTES, windowCommands, type AssetInfo, type GpuPreference, type IpcResult, type PriceRefresh, type AssistantChatReply } from '../ipc/contract'
 import { createDataOverviewHandler, createDataSafetyHandlers, createDiagnosticsHandlers, createGraphicsHandlers, createHandlers, createIpcGuard, createRecordingCsvHandler, createRecordingHandlers, createRecordingVerifyHandlers, createTerrainHandlers, flightStartForView, flightStepForView, handlePrintReportPdf, importTerrain } from '../ipc/handlers'
 import { createRecordingCsvExporter } from './telemetry/csv'
 import { RecordingStore } from './telemetry/store'
@@ -23,7 +24,8 @@ import { shutdownHullWorkers } from './assets/hull-async'
 import { safeFileName, savePngSchema, writeConfirmedFile } from './screenshot'
 import { PackError, buildPack, importPackFile } from './components/pack'
 import { Ollama, OllamaError } from './assistant/ollama'
-import { assistantChatSchema } from '../ipc/schemas'
+import { assistantChatSchema, sketchSchema } from '../ipc/schemas'
+import { readSketch, writeSketch } from './sketch-files'
 import { PriceService } from './components/prices'
 import { loadBuiltIns } from './components/seed'
 import { z } from 'zod'
@@ -98,11 +100,11 @@ let mainWindow: BrowserWindow | null = null
 let twinReceiver: ReturnType<typeof startTwinReceiver> | undefined
 let restartRequested = false
 const localUnreal = new LocalUnrealView(join(app.getPath('userData'), 'unreal'))
-const bench = new FirmwareBench(engineBinaryPath, join(app.getPath('userData'), 'firmware-bench'))
-app.on('render-process-gone', () => void bench.stop())
+app.on('render-process-gone', () => void sitl.stop())
 let launchingSitl = false
+const autopilotStore = new AutopilotStore(join(app.getPath('userData'), 'autopilot'))
 const sitl = new WindowsSitl(join(app.getPath('userData'), 'sitl'), engineBinaryPath,
-  (projectId, listener) => (twinReceiver ??= startTwinReceiver()).watch(projectId, listener))
+  (projectId, listener) => (twinReceiver ??= startTwinReceiver()).watch(projectId, listener), autopilotStore)
 
 if (autopilotArg >= 0) {
   const simulation = spawn(engineBinaryPath(), process.argv.slice(autopilotArg), { stdio: 'inherit' })
@@ -181,10 +183,23 @@ function initialBounds() {
   }
 }
 
+const windowFile = () => join(app.getPath('userData'), 'window.json')
+/** The app opens in full screen until the user leaves it. Automated tests start in a window unless they ask. */
+function opensFullScreen(): boolean {
+  try {
+    const saved: unknown = JSON.parse(readFileSync(windowFile(), 'utf8'))
+    if (saved && typeof saved === 'object' && 'fullScreen' in saved && typeof saved.fullScreen === 'boolean') return saved.fullScreen
+  } catch {
+    // Nothing saved yet.
+  }
+  return !launchOptions.testHooks
+}
+
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     ...initialBounds(),
     show: false,
+    fullscreen: opensFullScreen(),
     backgroundColor: WINDOW_BACKGROUND,
     title: 'Blaze UAV',
     autoHideMenuBar: true, // menu stays available on Alt; keeps vertical space for content
@@ -201,6 +216,14 @@ function createWindow(): BrowserWindow {
     },
   })
   win.once('ready-to-show', () => win.show())
+  const onFullScreen = (fullScreen: boolean) => {
+    if (win.isDestroyed()) return
+    win.webContents.send(Channels.windowFullScreen, fullScreen)
+    writeFile(windowFile(), JSON.stringify({ fullScreen }), 'utf8')
+      .catch((error: unknown) => logger.write('error', 'main', `Could not save the window mode: ${String(error)}`))
+  }
+  win.on('enter-full-screen', () => onFullScreen(true))
+  win.on('leave-full-screen', () => onFullScreen(false))
 
   let flushing = false
   let readyToClose = false
@@ -347,6 +370,16 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
   const on = (channel: string, listener: Parameters<typeof guard.on>[1]) =>
     ipcMain.on(channel, guard.on(channel, listener))
 
+  handle(Channels.windowCommand, (event, payload: unknown): IpcResult<boolean> => {
+    const command = windowCommands.find((entry) => entry === payload)
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!command || !win) return { ok: false, error: { code: 'VALIDATION', message: 'Unknown window command.' } }
+    const before = win.isFullScreen()
+    if (command === 'toggleFullScreen') win.setFullScreen(!before)
+    if (command === 'minimize') win.minimize()
+    if (command === 'close') win.close()
+    return { ok: true, data: command === 'toggleFullScreen' ? !before : before }
+  })
   handle(Channels.graphicsStatus, (_event, payload) => graphics.status(payload))
   handle(Channels.graphicsCommand, (_event, payload) => graphics.command(payload))
   const notifyPowerChange = () => mainWindow?.webContents.send(Channels.graphicsStatus, powerMonitor.isOnBatteryPower())
@@ -548,29 +581,20 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     twinReceiver ??= startTwinReceiver()
     return twinReceiver.read(projectId)
   })
-  handle(Channels.viewportStartBench, (_event, payload: unknown) => {
-    try {
-      const { profile, json } = z.strictObject({ profile: z.unknown(), json: z.string() }).parse(payload)
-      if (launchingSitl || sitl.status().running) throw new Error('Stop ArduCopter first.')
-      return { ok: true, data: bench.start(profile, json) }
-    } catch (error) {
-      return { ok: false, error: { code: 'VALIDATION', message: (error as Error).message } }
+  handle(Channels.viewportStartSitl, async (_event, payload: unknown): Promise<IpcResult<null>> => {
+    const parsed = z.strictObject({ profile: autopilotProfileSchema, json: z.string().min(1) }).safeParse(payload)
+    if (!parsed.success || Buffer.byteLength(parsed.data.json) > MAX_ASSET_BYTES) {
+      return { ok: false, error: { code: 'VALIDATION', message: 'The autopilot settings are not valid, or the model is too large.' } }
     }
-  })
-  handle(Channels.viewportStopBench, async () => ({ ok: true, data: await bench.stop() }))
-  handle(Channels.viewportBenchStatus, () => ({ ok: true, data: bench.status() }))
-  handle(Channels.viewportStartSitl, async (_event, json: unknown): Promise<IpcResult<null>> => {
-    if (typeof json !== 'string' || !json.length || Buffer.byteLength(json) > MAX_ASSET_BYTES) {
-      return { ok: false, error: { code: 'VALIDATION', message: 'The autopilot model is empty or too large.' } }
-    }
-    if (bench.status().running || launchingSitl) {
+    const { profile, json } = parsed.data
+    if (launchingSitl) {
       return { ok: false, error: { code: 'VALIDATION', message: 'Stop the active simulator first.' } }
     }
     launchingSitl = true
     try {
       twinReceiver ??= startTwinReceiver()
       await localUnreal.stop()
-      await sitl.start(json)
+      await sitl.start(profile, json)
       return { ok: true, data: null }
     } catch (error) {
       return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
@@ -609,6 +633,25 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     return { ok: true, data: null }
   })
   handle(Channels.viewportSitlStatus, async () => ({ ok: true, data: { ...sitl.status(), preview: await sitl.preview() } }))
+  handle(Channels.viewportAutopilot, async (_event, payload: unknown): Promise<IpcResult<AutopilotState | null>> => {
+    const parsed = autopilotRequestSchema.safeParse(payload)
+    if (!parsed.success) return { ok: false, error: { code: 'VALIDATION', message: 'Invalid autopilot request.' } }
+    try {
+      return { ok: true, data: await sitl.autopilot(parsed.data) }
+    } catch (error) {
+      return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
+    }
+  })
+  handle(Channels.viewportAutopilotSettings, async (_event, payload: unknown): Promise<IpcResult<number>> => {
+    const parsed = z.strictObject({ projectId: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/), reset: z.boolean().optional() }).safeParse(payload)
+    if (!parsed.success) return { ok: false, error: { code: 'VALIDATION', message: 'Invalid project ID.' } }
+    try {
+      if (parsed.data.reset) await autopilotStore.resetParameters(parsed.data.projectId)
+      return { ok: true, data: Object.keys(await autopilotStore.parameters(parsed.data.projectId)).length }
+    } catch (error) {
+      return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
+    }
+  })
   handle(Channels.viewportSaveAutopilotModel, async (event, json: unknown): Promise<IpcResult<{ path: string } | null>> => {
     if (typeof json !== 'string' || !json.length || Buffer.byteLength(json) > MAX_ASSET_BYTES) {
       return { ok: false, error: { code: 'VALIDATION', message: 'The autopilot model is empty or too large.' } }
@@ -626,6 +669,35 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       return { ok: true, data: { path } }
     } catch (error) {
       return { ok: false, error: { code: 'INTERNAL', message: `Could not export the model: ${(error as Error).message}` } }
+    }
+  })
+  handle(Channels.sketchOpen, async (event): Promise<IpcResult<{ name: string; text: string } | null>> => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    const options = { title: 'Open an Arduino sketch', properties: ['openFile' as const], filters: [{ name: 'Arduino sketch', extensions: ['ino'] }] }
+    const picked = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options))
+    const path = picked.filePaths[0]
+    if (picked.canceled || !path) return { ok: true, data: null }
+    try {
+      return { ok: true, data: await readSketch(path) }
+    } catch (error) {
+      return { ok: false, error: { code: 'VALIDATION', message: (error as Error).message } }
+    }
+  })
+  handle(Channels.sketchExport, async (event, payload: unknown): Promise<IpcResult<{ path: string } | null>> => {
+    const parsed = sketchSchema.safeParse(payload)
+    if (!parsed.success) return { ok: false, error: { code: 'VALIDATION', message: 'The sketch is too large to export.' } }
+    const win = BrowserWindow.fromWebContents(event.sender)
+    const options = {
+      title: 'Export Arduino sketch',
+      defaultPath: join(app.getPath('documents'), `${safeFileName(parsed.data.name)}.ino`),
+      filters: [{ name: 'Arduino sketch', extensions: ['ino'] }],
+    }
+    const picked = await (win ? dialog.showSaveDialog(win, options) : dialog.showSaveDialog(options))
+    if (picked.canceled || !picked.filePath) return { ok: true, data: null }
+    try {
+      return { ok: true, data: { path: await writeSketch(picked.filePath, parsed.data.text) } }
+    } catch (error) {
+      return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
     }
   })
   handle(Channels.viewportSavePng, async (event, payload: unknown): Promise<IpcResult<{ path: string } | null>> => {
@@ -900,7 +972,6 @@ let quitting = false
 app.on('before-quit', (event) => {
   void localUnreal.stop()
   void sitl.stop()
-  void bench.stop()
   if (quitting || !engine) return
   event.preventDefault()
   quitting = true

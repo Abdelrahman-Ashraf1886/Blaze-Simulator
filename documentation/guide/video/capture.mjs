@@ -79,10 +79,12 @@ async function capture() {
                     await commit(page, 'flight-altitude', '0');
                     await commit(page, 'flight-cutoff-value', '12');
                     await page.getByTestId('flight-mode').selectOption('position');
-                    await page.getByRole('checkbox', { name: 'Record runs', exact: true }).check();
+                    await page.getByRole('checkbox', { name: 'Record this flight', exact: true }).check();
                     await expect(page.getByTestId('flight-ready')).toBeVisible();
                     action = async () => {
                         await page.getByTestId('flight-start').click();
+                        await expect(page.locator('[data-phase=flight]')).toBeVisible({ timeout: 130000 });
+                        await page.keyboard.press('f');
                         await expect(page.getByRole('button', { name: 'Takeoff', exact: true })).toBeEnabled();
                         await commit(page, 'flight-takeoff-altitude', '3');
                         await page.getByRole('button', { name: 'Takeoff', exact: true }).click();
@@ -91,6 +93,7 @@ async function capture() {
                         await page.waitForTimeout(7000);
                         await page.getByRole('button', { name: 'Land', exact: true }).click();
                         await page.waitForTimeout(9000);
+                        await page.keyboard.press('Escape');
                         await page.getByTestId('flight-stop').click();
                     };
                 }

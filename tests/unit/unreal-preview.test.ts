@@ -2,7 +2,7 @@ import { mkdtemp, rm, rmdir, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { readUnrealPreview } from '../../electron/main/local-unreal'
+import { readUnrealPreview, unrealViewerArgs } from '../../electron/main/local-unreal'
 
 it('keeps a fresh SITL preview and clears it once the renderer stops updating', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'blaze-preview-'))
@@ -19,4 +19,12 @@ it('keeps a fresh SITL preview and clears it once the renderer stops updating', 
     await rm(path, { force: true })
     await rmdir(dir)
   }
+})
+
+it('draws the picture at the chosen size, and at the old size for anything else', () => {
+  const size = (height?: unknown) => unrealViewerArgs('model.json', undefined, 'preview.jpg', undefined, height).filter((arg) => arg.startsWith('-Res'))
+  expect(size(1080)).toEqual(['-ResX=1920', '-ResY=1080'])
+  expect(size(720)).toEqual(['-ResX=1280', '-ResY=720'])
+  expect(size()).toEqual(['-ResX=960', '-ResY=540'])
+  expect(size('1080 -Exec')).toEqual(['-ResX=960', '-ResY=540'])
 })

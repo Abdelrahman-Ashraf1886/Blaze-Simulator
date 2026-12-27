@@ -16,7 +16,7 @@ test('single-key workshop shortcuts can be turned off in Settings', async () => 
     const grid = page.getByText(/^Grid (10 mm|off)$/)
     const setShortcuts = async (on: boolean) => {
       await page.evaluate(() => (location.hash = '#/settings'))
-      const box = page.getByLabel('Single-key workshop shortcuts')
+      const box = page.getByLabel('Single-key shortcuts')
       await expect(box).toBeChecked({ checked: !on })
       await box.click()
       await expect(box).toBeChecked({ checked: on })

@@ -225,9 +225,9 @@ export function ShortcutsSection({ enabled, onChange }: { enabled: boolean; onCh
   return (
     <Section title="Keyboard" className="space-y-2 text-body">
       <Checkbox checked={enabled} onChange={(event) => onChange(event.target.checked)}>
-        Single-key workshop shortcuts
+        Single-key shortcuts
       </Checkbox>
-      <p className="text-fg-muted">Letters and digits such as G (grid) and 1 (top view). Turn off if you use speech input. Ctrl shortcuts, Escape, Delete and the arrow keys still work.</p>
+      <p className="text-fg-muted">Letters and digits such as G (grid) in the workshop and F (flight data) in a flight. Turn off if you use speech input. Ctrl shortcuts, Escape, Delete and the arrow keys still work.</p>
     </Section>
   )
 }

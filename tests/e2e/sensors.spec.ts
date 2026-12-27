@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApiWithRecordings } from '../../electron/ipc/contract'
-import { buildQuad, commit, launchApp, openFlight, openFlightDebug } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, openFlightDebug, startFlight, stopFlight } from './helpers'
 
 const latestRun = (page: Page) => page.evaluate(async () => {
   const api = (window as unknown as { api: DesktopApiWithRecordings }).api
@@ -14,13 +14,12 @@ const latestRun = (page: Page) => page.evaluate(async () => {
 async function flyTwoSeconds(page: Page, rateLoop: 'true rates' | 'modelled gyro') {
   const prior = (await latestRun(page))?.id
   await expect(page.getByTestId('flight-ready')).toBeVisible()
-  await page.getByTestId('flight-start').click()
-  await expect(page.getByTestId('flight-status')).toHaveText('Running')
+  await startFlight(page)
   await openFlightDebug(page)
   await expect(page.getByTestId('flight-rate-loop')).toHaveText(`Rate loop: ${rateLoop}`)
   const time = page.getByTestId('flight-debug').getByText('Time', { exact: true }).locator('xpath=following-sibling::dd')
   await expect.poll(async () => Number.parseFloat((await time.textContent()) ?? ''), { timeout: 10_000 }).toBeGreaterThanOrEqual(2)
-  await page.getByTestId('flight-stop').click()
+  await stopFlight(page)
   await expect.poll(async () => {
     const run = await latestRun(page)
     return run?.id === prior ? undefined : run
@@ -51,9 +50,7 @@ test('records the catalogue gyro, then flies on it and verifies the saved run', 
       // Existing flight fixture entries from flight-live.spec.ts:40–42.
       await commit(page, 'flight-altitude', '0')
       await commit(page, 'flight-cutoff-value', '12')
-      await page.getByRole('tab', { name: 'Recording', exact: true }).click()
-      await expect(page.getByLabel('Record runs')).toBeChecked()
-      await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+      await expect(page.getByLabel('Record this flight')).toBeChecked()
 
       const form = page.getByTestId('flight-sensors')
       await form.getByRole('button', { name: 'Sensors', exact: true }).click()
@@ -87,7 +84,6 @@ test('records the catalogue gyro, then flies on it and verifies the saved run', 
       const recorded = await flyTwoSeconds(page, 'true rates')
       expect(await channelNames(page, recorded)).toEqual(expect.arrayContaining(['sensor.gyro.x', 'sensor.gyro.y', 'sensor.gyro.z']))
 
-      await page.getByRole('tab', { name: 'Setup', exact: true }).click()
       await form.getByLabel('Sensor mode').selectOption('flyOnGyro')
       await expect(form.getByTestId('flight-sensor-seed')).toHaveValue(seed)
       await expect(form.getByLabel('IMU_GYRO_CUTOFF', { exact: true })).toHaveValue('')

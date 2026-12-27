@@ -1,7 +1,8 @@
-import { Vector3 } from 'three'
+import { Matrix4, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import seed from '../../database/seed/components.v1.json'
 import type { Component } from '../../electron/ipc/component-fields'
+import { boardOfComponent, contactsOfPort } from '../../src/domain/boards'
 import { calculate, cableResistance, DEFAULT_LOAD_CASE } from '../../src/domain/electrical'
 import { DRONE_PRESETS, presetAssembly, type DronePreset } from '../../src/features/projects/presets'
 import { shapeExtent, worldMatrix } from '../../src/features/workshop/assembly-ops'
@@ -88,6 +89,26 @@ function adjacentOverlap(a: HarnessRoute, b: HarnessRoute) {
   }))
 }
 
+describe('Pixhawk 6C sockets', () => {
+  it('puts every port on the opening Holybro prints its name beside', () => {
+    const id = 'cfaa5fdd-37eb-56ed-a221-ef1f57b05567'
+    const { doc, geo } = build(endurance)
+    const index = doc.parts.findIndex((p) => p.componentId === id)
+    const sockets = partConnectors(wiringParts(doc, geo, components)[index]!, effectiveShape(doc.parts[index]!, components), new Matrix4(), geo)
+    const board = boardOfComponent(id)!
+    expect(sockets.size).toBeGreaterThan(20)
+    for (const [port, { anchor }] of sockets) {
+      if (port === 'USB') continue // On the side of the case, with one marker.
+      const contacts = contactsOfPort(board, port).filter((c) => !port.startsWith('PWM') || !c.id.endsWith('_GND'))
+      expect(contacts.length, port).toBeGreaterThan(0)
+      const { min, max } = board.connectors.find((c) => c.id === contacts[0]!.connector)!.bounds
+      // An output has its own contact; any other plug fills its socket.
+      const middle = port.startsWith('PWM') ? contacts[0]!.position : [0, 1].map((axis) => (min[axis]! + max[axis]!) / 2)
+      expect(Math.hypot(anchor[0] * 1000 - middle[0]!, anchor[1] * 1000 - middle[1]!), port).toBeLessThan(0.4)
+    }
+  })
+})
+
 describe('workshop wire routes', () => {
   it.each([...DRONE_PRESETS, ...largerFrames])('routes every cable clear of the frame and parts on $name', (preset) => {
     const { doc, geo, routes } = build(preset)
@@ -122,7 +143,6 @@ describe('workshop wire routes', () => {
         const [x, y, z] = socket.anchor
         if (socket.catalog) {
           if (end.port === 'data') expect(z, label).toBeCloseTo(-half.z + 0.0014, 10)
-          else if (end.port.startsWith('PWM')) expect(Math.abs(y), label).toBeCloseTo(0.0218, 10)
           else expect(z, label).toBeCloseTo(0.0042, 10)
         } else if (socket.kind === 'pad') {
           expect(z, label).toBeCloseTo(-half.z * 0.4 + 0.00035, 10)

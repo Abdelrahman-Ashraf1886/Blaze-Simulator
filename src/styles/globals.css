@@ -53,11 +53,17 @@
   --radius-md: 6px;
 
   --animate-fade-in: fade-in 120ms ease-out;
+  --animate-slow-zoom: slow-zoom 60s ease-out forwards;
   --animate-pop-in: pop-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1);
 
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes slow-zoom {
+    to {
+      scale: 1.12;
     }
   }
   @keyframes pop-in {

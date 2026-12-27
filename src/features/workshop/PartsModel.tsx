@@ -1,7 +1,7 @@
 import { Edges, TransformControls } from '@react-three/drei'
 import { useLoader, type ThreeEvent } from '@react-three/fiber'
 import { Component, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Vector3, type Matrix4, type Mesh, type Object3D } from 'three'
+import { Matrix4, Vector3, type Mesh, type Object3D } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { assetUrl, type AssemblyDocument, type AssemblyPart, type PartKind, type PartShape } from '../../../electron/ipc/contract'
@@ -195,6 +195,20 @@ export function PartsModel({
     </>
   )
 }
+
+/** A part on its own, in its own frame, as the wiring bench shows it. */
+export function PartBody({ part, geo, components, connectors }: { part: AssemblyPart; geo: FrameGeometry; components: ComponentIndex; connectors: Map<string, WireConnector> }) {
+  const look = lookOf(part, NO_PARENTS, geo, components, IDENTITY)
+  const s = part.shape
+  return detailedModel(part, { ...look, connectors }) ?? (
+    <mesh rotation-x={s.type === 'cylinder' ? Math.PI / 2 : 0}>
+      {s.type === 'cylinder' ? <cylinderGeometry args={[s.radius, s.radius, s.height, 32]} /> : <boxGeometry args={s.type === 'box' ? s.size : [0.04, 0.03, 0.01]} />}
+      <meshStandardMaterial color={KIND_COLOR[part.kind]} roughness={0.7} />
+    </mesh>
+  )
+}
+const NO_PARENTS: ReadonlyMap<string, AssemblyPart> = new Map()
+const IDENTITY = new Matrix4()
 
 /** What a detailed model needs beyond the part's shape. */
 interface Look {

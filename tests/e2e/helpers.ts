@@ -63,6 +63,12 @@ export async function launchApp(
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
   await ignoreRealMouse(app)
+  // Tests fly in the app's own view, so the result does not depend on the Unreal viewer being installed.
+  // Electrical tests drive the 2D diagram; the 3D bench, which is the default, has wiring-bench.spec.ts.
+  await page.evaluate(() => {
+    localStorage.setItem('flight.graphics', JSON.stringify('low'))
+    localStorage.setItem('electrical.view', JSON.stringify('2d'))
+  })
   return { app, page }
 }
 
@@ -161,6 +167,31 @@ export async function openFlight(page: Page, name: string) {
   await page.evaluate((i) => (location.hash = `#/flight/${i}`), id)
   await expect(page.getByTestId('flight-test')).toBeVisible()
   return id
+}
+
+/** Picks a world in the setup window; an empty id is the project's own environment. */
+export async function chooseWorld(page: Page, id: string) {
+  const choice = page.locator(`input[name="flight-world"][value="${id}"]`)
+  await page.locator('label').filter({ has: choice }).click()
+  await expect(choice).toBeChecked()
+}
+
+/** Starts from the setup window, waits for the loading screen to hand over, and shows the flight data. */
+export async function startFlight(page: Page) {
+  await page.getByTestId('flight-start').click()
+  await expect(page.locator('[data-phase=flight]')).toBeVisible({ timeout: 130_000 })
+  await expect(page.getByTestId('flight-loading')).toHaveCount(0)
+  const data = page.getByTestId('flight-data')
+  if (!await data.isVisible()) await page.keyboard.press('f')
+  await expect(page.getByTestId('flight-status')).toHaveText('Running')
+}
+
+/** Ends the flight from its menu, which goes back to the setup window. */
+export async function stopFlight(page: Page) {
+  const menu = page.getByTestId('flight-menu')
+  if (!await menu.isVisible()) await page.keyboard.press('Escape')
+  await page.getByTestId('flight-stop').click()
+  await expect(page.locator('[data-phase=setup]')).toBeVisible()
 }
 
 export async function openFlightDebug(page: Page) {

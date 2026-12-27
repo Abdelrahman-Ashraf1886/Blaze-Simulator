@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { WORKSHOP_KEYS } from '@/app/shortcut-list'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import {
   Group,
@@ -628,29 +629,6 @@ function ViewPanel() {
   )
 }
 
-const SHORTCUTS = [
-  ['Orbit', 'Left drag'],
-  ['Pan', 'Right drag'],
-  ['Zoom', 'Wheel'],
-  ['Views', '1 – 4'],
-  ['Fit', 'F'],
-  ['Projection', 'P'],
-  ['Grid', 'G'],
-  ['Exploded view', 'X'],
-  ['Measure', 'M'],
-  ['Centre of mass', 'C'],
-  ['Collision shapes', 'B'],
-  ['Drag notes (ML model)', 'D'],
-  ['Move / Rotate / Resize', 'W / E / R'],
-  ['Snap', 'S'],
-  ['Delete part', 'Delete / Backspace'],
-  ['Nudge X / Y', 'Arrows'],
-  ['Nudge Z', 'Page Up / Down'],
-  ['Undo / Redo', 'Ctrl+Z / Ctrl+Y'],
-  ['Duplicate part', 'Ctrl+D'],
-  ['Clear selection', 'Esc'],
-] as const
-
 function ViewportHelp() {
   return (
     // Focusable so the keyboard can scroll it in a short window.
@@ -666,7 +644,7 @@ function ViewportHelp() {
         ))}
       </ul>
       <dl className="mt-2 border-t border-line pt-1">
-        {SHORTCUTS.map(([action, key]) => (
+        {WORKSHOP_KEYS.map(([action, key]) => (
           <div key={action} className="flex justify-between gap-3 py-px">
             <dt>{action}</dt>
             <dd className="num text-right text-fg">{key}</dd>

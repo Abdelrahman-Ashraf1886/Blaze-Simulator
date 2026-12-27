@@ -1,0 +1,2091 @@
+{
+  "schemaVersion": 1,
+  "id": "arduino-uno-r3",
+  "name": "Arduino UNO R3",
+  "maker": "Arduino",
+  "revision": "R3, through-hole CAD revision UNO-TH_Rev3e",
+  "productCode": "A000066",
+  "mainChips": [
+    {
+      "part": "ATmega328P-PU",
+      "role": "Main processor",
+      "source": "datasheet"
+    },
+    {
+      "part": "ATmega16U2-MU",
+      "role": "USB to serial",
+      "source": "datasheet"
+    }
+  ],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points away from the USB port, +Y towards the digital header.",
+    "origin": "Centre of the 68.58 x 53.34 x 1.57 mm circuit board outline. Subtract (34.29, 26.67) from the CAD x, y.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      68.58,
+      53.34,
+      1.57
+    ],
+    "stated": "68.6 x 53.4 mm",
+    "source": "cad",
+    "notes": "Thickness is 1.5 mm core plus two 0.035 mm copper layers from the CAD design rules. The product page rounds the size to 68.6 x 53.4 mm.",
+    "notVerified": [
+      "thickness of the finished board"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -40.63,
+      -26.67,
+      -2.185
+    ],
+    "max": [
+      34.29,
+      26.67,
+      11.785
+    ],
+    "notes": "Board plus connectors and solder tails."
+  },
+  "mountingHoles": [
+    {
+      "position": [
+        31.75,
+        8.89
+      ],
+      "diameter": 3.2,
+      "source": "cad"
+    },
+    {
+      "position": [
+        31.75,
+        -19.05
+      ],
+      "diameter": 3.2,
+      "source": "cad"
+    },
+    {
+      "position": [
+        -19.05,
+        24.13
+      ],
+      "diameter": 3.2,
+      "source": "cad"
+    },
+    {
+      "position": [
+        -20.32,
+        -24.13
+      ],
+      "diameter": 3.2,
+      "source": "cad"
+    }
+  ],
+  "flightStacks": {
+    "PX4": {
+      "status": "not supported",
+      "detail": "No Arduino or AVR board is in the PX4 boards directory.",
+      "source": "px4Boards"
+    },
+    "ArduPilot": {
+      "status": "not supported",
+      "detail": "ArduPilot has no AVR hardware layer: only ChibiOS (STM32), ESP32, Linux, QURT and simulation.",
+      "source": "ardupilotHal"
+    },
+    "Betaflight": {
+      "status": "not supported",
+      "detail": "No AVR platform is in the Betaflight source.",
+      "source": "betaflightPlatform"
+    },
+    "INAV": {
+      "status": "not supported",
+      "detail": "INAV lists F4, AT32, F7 and H7 flight controllers only.",
+      "source": "inavReadme"
+    },
+    "Arduino sketch": {
+      "status": "supported",
+      "detail": "Official board in the Arduino AVR core, board id \"uno\".",
+      "source": "avrCore"
+    }
+  },
+  "sources": {
+    "cad": {
+      "url": "https://docs.arduino.cc/static/6bb7a3ca51ebee82a252f60c0b418787/A000066-cad-files.zip",
+      "title": "Arduino UNO R3 CAD files (UNO-TH_Rev3e.brd, Eagle)",
+      "licence": "CC BY-SA 4.0 (License.txt in the archive)",
+      "read": "2026-12-27"
+    },
+    "pinout": {
+      "url": "https://docs.arduino.cc/resources/pinouts/A000066-full-pinout.pdf",
+      "title": "Arduino UNO R3 full pinout, 12 Nov 2026",
+      "licence": "CC BY-SA 4.0 (printed on each page)",
+      "read": "2026-12-27"
+    },
+    "datasheet": {
+      "url": "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
+      "title": "Arduino UNO R3 datasheet, revision 7, modified 23/12/2026",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-27"
+    },
+    "store": {
+      "url": "https://store.arduino.cc/products/arduino-uno-rev3",
+      "title": "Arduino UNO R3 product page (size, photos)",
+      "licence": "No licence stated; facts only, photos not copied",
+      "read": "2026-12-27"
+    },
+    "avrCore": {
+      "url": "https://github.com/arduino/ArduinoCore-avr/blob/master/boards.txt",
+      "title": "ArduinoCore-avr boards.txt (uno.name=Arduino UNO)",
+      "licence": "Link only",
+      "read": "2026-12-27"
+    },
+    "px4Boards": {
+      "url": "https://github.com/PX4/PX4-Autopilot/tree/main/boards",
+      "title": "PX4 boards directory",
+      "licence": "Link only",
+      "read": "2026-12-27"
+    },
+    "ardupilotHal": {
+      "url": "https://github.com/ArduPilot/ardupilot/tree/master/libraries",
+      "title": "ArduPilot libraries directory (AP_HAL_* folders)",
+      "licence": "Link only",
+      "read": "2026-12-27"
+    },
+    "betaflightPlatform": {
+      "url": "https://github.com/betaflight/betaflight/tree/master/src/platform",
+      "title": "Betaflight platform directory",
+      "licence": "Link only",
+      "read": "2026-12-27"
+    },
+    "inavReadme": {
+      "url": "https://github.com/iNavFlight/inav/blob/master/readme.md",
+      "title": "INAV readme",
+      "licence": "Link only",
+      "read": "2026-12-27"
+    }
+  },
+  "connectors": [
+    {
+      "id": "POWER",
+      "name": "Power header",
+      "printedLabel": "POWER",
+      "type": "Female pin socket, 2.54 mm pitch, 8.5 mm tall, 1x8",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          -7.62,
+          -25.4,
+          0.785
+        ],
+        "max": [
+          12.7,
+          -22.86,
+          9.285
+        ]
+      },
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "ANALOG",
+      "name": "Analog header",
+      "printedLabel": "ANALOG IN",
+      "type": "Female pin socket, 2.54 mm pitch, 8.5 mm tall, 1x6",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          15.24,
+          -25.4,
+          0.785
+        ],
+        "max": [
+          30.48,
+          -22.86,
+          9.285
+        ]
+      },
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "DIGITAL_LOW",
+      "name": "Digital header, pins 0 to 7",
+      "printedLabel": "DIGITAL - PWM~",
+      "type": "Female pin socket, 2.54 mm pitch, 8.5 mm tall, 1x8",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          10.16,
+          22.86,
+          0.785
+        ],
+        "max": [
+          30.48,
+          25.4,
+          9.285
+        ]
+      },
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "DIGITAL_HIGH",
+      "name": "Digital header, pins 8 to 13 plus GND, AREF, SDA, SCL",
+      "printedLabel": "DIGITAL - PWM~",
+      "type": "Female pin socket, 2.54 mm pitch, 8.5 mm tall, 1x10",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          -16.764,
+          22.86,
+          0.785
+        ],
+        "max": [
+          8.636,
+          25.4,
+          9.285
+        ]
+      },
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "ICSP",
+      "name": "ICSP header (ATmega328P)",
+      "printedLabel": "ICSP",
+      "type": "Male pin header, 2.54 mm pitch, 2x3",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          28.067,
+          -2.54,
+          0.785
+        ],
+        "max": [
+          33.147,
+          5.08,
+          9.325
+        ]
+      },
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": null
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP1",
+      "name": "ICSP1 header (ATmega16U2 USB chip)",
+      "printedLabel": null,
+      "type": "Male pin header, 2.54 mm pitch, 2x3",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          -19.812,
+          17.018,
+          0.785
+        ],
+        "max": [
+          -12.192,
+          22.098,
+          9.325
+        ]
+      },
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": null
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "JP2",
+      "name": "JP2 pads (ATmega16U2 spare pins, no header fitted)",
+      "printedLabel": "JP2",
+      "type": "Plated holes, 2.54 mm pitch, 2x2",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          -17.272,
+          11.938,
+          0.785
+        ],
+        "max": [
+          -12.192,
+          17.018,
+          0.835
+        ]
+      },
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "USB",
+      "name": "USB port",
+      "printedLabel": null,
+      "type": "USB Type-B receptacle",
+      "pitch": null,
+      "bounds": {
+        "min": [
+          -40.63,
+          5.53,
+          0.785
+        ],
+        "max": [
+          -24.88,
+          17.33,
+          11.785
+        ]
+      },
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "sources": {
+        "position": "cad",
+        "type": "datasheet",
+        "height": null
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Contacts follow the CAD net list. The cable plugs in as one piece."
+    },
+    {
+      "id": "POWER_JACK",
+      "name": "DC power jack",
+      "printedLabel": null,
+      "type": "2.1 x 5.5 mm barrel jack",
+      "pitch": null,
+      "bounds": {
+        "min": [
+          -36.093,
+          -23.368,
+          0.785
+        ],
+        "max": [
+          -22.606,
+          -14.376,
+          11.785
+        ]
+      },
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "sources": {
+        "position": "cad",
+        "type": "datasheet",
+        "height": null
+      },
+      "notVerified": [
+        "height"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "NC",
+      "connector": "POWER",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "Not connected",
+      "position": [
+        -6.35,
+        -24.13,
+        9.285
+      ],
+      "voltage": null,
+      "direction": "none",
+      "functions": [],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": null,
+        "direction": "pinout",
+        "functions": null
+      },
+      "notVerified": [],
+      "notes": "Reserved. No net in the CAD file."
+    },
+    {
+      "id": "IOREF",
+      "connector": "POWER",
+      "number": 2,
+      "printedLabel": "IOREF",
+      "signal": "+5V",
+      "position": [
+        -3.81,
+        -24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "Logic voltage reference for shields"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "RESET",
+      "connector": "POWER",
+      "number": 3,
+      "printedLabel": "RESET",
+      "signal": "RESET",
+      "position": [
+        -1.27,
+        -24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input",
+      "functions": [
+        "Reset, active low",
+        "ATmega328P PC6"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage"
+      ]
+    },
+    {
+      "id": "3V3",
+      "connector": "POWER",
+      "number": 4,
+      "printedLabel": "3.3V",
+      "signal": "+3V3",
+      "position": [
+        1.27,
+        -24.13,
+        9.285
+      ],
+      "voltage": "3.3 V",
+      "direction": "power output",
+      "functions": [
+        "3.3 V supply, 50 mA maximum"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "5V",
+      "connector": "POWER",
+      "number": 5,
+      "printedLabel": "5V",
+      "signal": "+5V",
+      "position": [
+        3.81,
+        -24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "5 V supply"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "GND_1",
+      "connector": "POWER",
+      "number": 6,
+      "printedLabel": "GND",
+      "signal": "GND",
+      "position": [
+        6.35,
+        -24.13,
+        9.285
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "GND_2",
+      "connector": "POWER",
+      "number": 7,
+      "printedLabel": "GND",
+      "signal": "GND",
+      "position": [
+        8.89,
+        -24.13,
+        9.285
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "VIN",
+      "connector": "POWER",
+      "number": 8,
+      "printedLabel": "Vin",
+      "signal": "VIN",
+      "position": [
+        11.43,
+        -24.13,
+        9.285
+      ],
+      "voltage": "7-12 V",
+      "direction": "power input",
+      "functions": [
+        "Board supply input"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "A0",
+      "connector": "ANALOG",
+      "number": 1,
+      "printedLabel": "A0",
+      "signal": "AD0",
+      "position": [
+        16.51,
+        -24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "D14",
+        "Analog input ADC[0]",
+        "ATmega328P PC0"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "A1",
+      "connector": "ANALOG",
+      "number": 2,
+      "printedLabel": "A1",
+      "signal": "AD1",
+      "position": [
+        19.05,
+        -24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "D15",
+        "Analog input ADC[1]",
+        "ATmega328P PC1"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "A2",
+      "connector": "ANALOG",
+      "number": 3,
+      "printedLabel": "A2",
+      "signal": "AD2",
+      "position": [
+        21.59,
+        -24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "D16",
+        "Analog input ADC[2]",
+        "ATmega328P PC2"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "A3",
+      "connector": "ANALOG",
+      "number": 4,
+      "printedLabel": "A3",
+      "signal": "AD3",
+      "position": [
+        24.13,
+        -24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "D17",
+        "Analog input ADC[3]",
+        "ATmega328P PC3"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "A4",
+      "connector": "ANALOG",
+      "number": 5,
+      "printedLabel": "A4",
+      "signal": "AD4/SDA",
+      "position": [
+        26.67,
+        -24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "D18",
+        "Analog input ADC[4]",
+        "ATmega328P PC4",
+        "I2C SDA"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "A5",
+      "connector": "ANALOG",
+      "number": 6,
+      "printedLabel": "A5",
+      "signal": "AD5/SCL",
+      "position": [
+        29.21,
+        -24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "D19",
+        "Analog input ADC[5]",
+        "ATmega328P PC5",
+        "I2C SCL"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D0",
+      "connector": "DIGITAL_LOW",
+      "number": 1,
+      "printedLabel": "0",
+      "signal": "IO0",
+      "position": [
+        29.21,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "UART RX (RXD)",
+        "ATmega328P PD0"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D1",
+      "connector": "DIGITAL_LOW",
+      "number": 2,
+      "printedLabel": "1",
+      "signal": "IO1",
+      "position": [
+        26.67,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "UART TX (TXD)",
+        "ATmega328P PD1"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D2",
+      "connector": "DIGITAL_LOW",
+      "number": 3,
+      "printedLabel": "2",
+      "signal": "IO2",
+      "position": [
+        24.13,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "External interrupt INT0",
+        "ATmega328P PD2"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D3",
+      "connector": "DIGITAL_LOW",
+      "number": 4,
+      "printedLabel": "~3",
+      "signal": "IO3",
+      "position": [
+        21.59,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "PWM",
+        "External interrupt INT1",
+        "ATmega328P PD3"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D4",
+      "connector": "DIGITAL_LOW",
+      "number": 5,
+      "printedLabel": "4",
+      "signal": "IO4",
+      "position": [
+        19.05,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "ATmega328P PD4"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D5",
+      "connector": "DIGITAL_LOW",
+      "number": 6,
+      "printedLabel": "~5",
+      "signal": "IO5",
+      "position": [
+        16.51,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "PWM",
+        "ATmega328P PD5"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D6",
+      "connector": "DIGITAL_LOW",
+      "number": 7,
+      "printedLabel": "~6",
+      "signal": "IO6",
+      "position": [
+        13.97,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "PWM",
+        "ATmega328P PD6"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D7",
+      "connector": "DIGITAL_LOW",
+      "number": 8,
+      "printedLabel": "7",
+      "signal": "IO7",
+      "position": [
+        11.43,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "ATmega328P PD7"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D8",
+      "connector": "DIGITAL_HIGH",
+      "number": 1,
+      "printedLabel": "8",
+      "signal": "IO8",
+      "position": [
+        7.366,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "ATmega328P PB0"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D9",
+      "connector": "DIGITAL_HIGH",
+      "number": 2,
+      "printedLabel": "~9",
+      "signal": "IO9",
+      "position": [
+        4.826,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "PWM",
+        "ATmega328P PB1"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D10",
+      "connector": "DIGITAL_HIGH",
+      "number": 3,
+      "printedLabel": "~10",
+      "signal": "SS",
+      "position": [
+        2.286,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "PWM",
+        "SPI SS",
+        "ATmega328P PB2"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D11",
+      "connector": "DIGITAL_HIGH",
+      "number": 4,
+      "printedLabel": "~11",
+      "signal": "MOSI",
+      "position": [
+        -0.254,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "PWM",
+        "SPI COPI (MOSI)",
+        "ATmega328P PB3"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D12",
+      "connector": "DIGITAL_HIGH",
+      "number": 5,
+      "printedLabel": "12",
+      "signal": "MISO",
+      "position": [
+        -2.794,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "SPI CIPO (MISO)",
+        "ATmega328P PB4"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "D13",
+      "connector": "DIGITAL_HIGH",
+      "number": 6,
+      "printedLabel": "13",
+      "signal": "SCK",
+      "position": [
+        -5.334,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "Digital input/output",
+        "SPI SCK",
+        "Built-in LED",
+        "ATmega328P PB5"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "GND_3",
+      "connector": "DIGITAL_HIGH",
+      "number": 7,
+      "printedLabel": "GND",
+      "signal": "GND",
+      "position": [
+        -7.874,
+        24.13,
+        9.285
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "AREF",
+      "connector": "DIGITAL_HIGH",
+      "number": 8,
+      "printedLabel": "AREF",
+      "signal": "AREF",
+      "position": [
+        -10.414,
+        24.13,
+        9.285
+      ],
+      "voltage": "0-5 V",
+      "direction": "input",
+      "functions": [
+        "Analog reference voltage"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": null,
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage"
+      ]
+    },
+    {
+      "id": "SDA",
+      "connector": "DIGITAL_HIGH",
+      "number": 9,
+      "printedLabel": "SDA",
+      "signal": "AD4/SDA",
+      "position": [
+        -12.954,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "D18",
+        "I2C SDA",
+        "ATmega328P PC4",
+        "Same net as A4"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [],
+      "notes": "Label is on the side of the header, not on the board top."
+    },
+    {
+      "id": "SCL",
+      "connector": "DIGITAL_HIGH",
+      "number": 10,
+      "printedLabel": "SCL",
+      "signal": "AD5/SCL",
+      "position": [
+        -15.494,
+        24.13,
+        9.285
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "D19",
+        "I2C SCL",
+        "ATmega328P PC5",
+        "Same net as A5"
+      ],
+      "sources": {
+        "label": "store",
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [],
+      "notes": "Label is on the side of the header, not on the board top."
+    },
+    {
+      "id": "ICSP_CIPO",
+      "connector": "ICSP",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "MISO",
+      "position": [
+        29.337,
+        3.81,
+        9.325
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "SPI CIPO (MISO)",
+        "Programs the ATmega328P"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP_5V",
+      "connector": "ICSP",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "+5V",
+      "position": [
+        31.877,
+        3.81,
+        9.325
+      ],
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "5 V supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP_SCK",
+      "connector": "ICSP",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "SCK",
+      "position": [
+        29.337,
+        1.27,
+        9.325
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "SPI SCK",
+        "Programs the ATmega328P"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP_COPI",
+      "connector": "ICSP",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "MOSI",
+      "position": [
+        31.877,
+        1.27,
+        9.325
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "SPI COPI (MOSI)",
+        "Programs the ATmega328P"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP_RESET",
+      "connector": "ICSP",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "RESET",
+      "position": [
+        29.337,
+        -1.27,
+        9.325
+      ],
+      "voltage": "5 V",
+      "direction": "input",
+      "functions": [
+        "Reset, active low",
+        "Programs the ATmega328P"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP_GND",
+      "connector": "ICSP",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        31.877,
+        -1.27,
+        9.325
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP1_CIPO",
+      "connector": "ICSP1",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "MISO2",
+      "position": [
+        -13.462,
+        20.828,
+        9.325
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "SPI CIPO (MISO)",
+        "Programs the ATmega16U2"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP1_5V",
+      "connector": "ICSP1",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "+5V",
+      "position": [
+        -13.462,
+        18.288,
+        9.325
+      ],
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "5 V supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP1_SCK",
+      "connector": "ICSP1",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "SCK2",
+      "position": [
+        -16.002,
+        20.828,
+        9.325
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "SPI SCK",
+        "Programs the ATmega16U2"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP1_COPI",
+      "connector": "ICSP1",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "MOSI2",
+      "position": [
+        -16.002,
+        18.288,
+        9.325
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "SPI COPI (MOSI)",
+        "Programs the ATmega16U2"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP1_RESET",
+      "connector": "ICSP1",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "RESET2",
+      "position": [
+        -18.542,
+        20.828,
+        9.325
+      ],
+      "voltage": "5 V",
+      "direction": "input",
+      "functions": [
+        "Reset, active low",
+        "Programs the ATmega16U2"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ICSP1_GND",
+      "connector": "ICSP1",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        -18.542,
+        18.288,
+        9.325
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "JP2_PB4",
+      "connector": "JP2",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "PB4",
+      "position": [
+        -13.462,
+        13.208,
+        0.835
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "ATmega16U2 PB4"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": null,
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage"
+      ],
+      "notes": "Solder pad. The CAD value is \"2x2 M - NM\" (not mounted)."
+    },
+    {
+      "id": "JP2_PB6",
+      "connector": "JP2",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "PB6",
+      "position": [
+        -16.002,
+        13.208,
+        0.835
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "ATmega16U2 PB6"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": null,
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage"
+      ],
+      "notes": "Solder pad. The CAD value is \"2x2 M - NM\" (not mounted)."
+    },
+    {
+      "id": "JP2_PB5",
+      "connector": "JP2",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "PB5",
+      "position": [
+        -13.462,
+        15.748,
+        0.835
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "ATmega16U2 PB5"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": null,
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage"
+      ],
+      "notes": "Solder pad. The CAD value is \"2x2 M - NM\" (not mounted)."
+    },
+    {
+      "id": "JP2_PB7",
+      "connector": "JP2",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "PB7",
+      "position": [
+        -16.002,
+        15.748,
+        0.835
+      ],
+      "voltage": "5 V",
+      "direction": "input/output",
+      "functions": [
+        "ATmega16U2 PB7"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": null,
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage"
+      ],
+      "notes": "Solder pad. The CAD value is \"2x2 M - NM\" (not mounted)."
+    },
+    {
+      "id": "USB_VBUS",
+      "connector": "USB",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "XUSB",
+      "position": [
+        -40.63,
+        10.18,
+        8.185
+      ],
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "USB 5 V supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Marker is at the mouth of the socket, in line with the CAD solder pin."
+    },
+    {
+      "id": "USB_DM",
+      "connector": "USB",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "D-",
+      "position": [
+        -40.63,
+        12.68,
+        8.185
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "USB D-"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": null,
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height",
+        "voltage"
+      ],
+      "notes": "Marker is at the mouth of the socket, in line with the CAD solder pin."
+    },
+    {
+      "id": "USB_DP",
+      "connector": "USB",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "D+",
+      "position": [
+        -40.63,
+        12.68,
+        4.685
+      ],
+      "voltage": "3.3 V",
+      "direction": "input/output",
+      "functions": [
+        "USB D+"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": null,
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height",
+        "voltage"
+      ],
+      "notes": "Marker is at the mouth of the socket, in line with the CAD solder pin."
+    },
+    {
+      "id": "USB_GND",
+      "connector": "USB",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "UGND",
+      "position": [
+        -40.63,
+        10.18,
+        4.685
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "USB ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ],
+      "notes": "Marker is at the mouth of the socket, in line with the CAD solder pin."
+    },
+    {
+      "id": "JACK_CENTER",
+      "connector": "POWER_JACK",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "PWRIN",
+      "position": [
+        -36.093,
+        -18.872,
+        7.285
+      ],
+      "voltage": "7-12 V",
+      "direction": "power input",
+      "functions": [
+        "Board supply input, before the protection diode"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "datasheet",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height",
+        "signal"
+      ],
+      "notes": "CAD gives net PWRIN on jack pad 2. That pad 2 is the centre pin (centre positive) was not stated on the pages read."
+    },
+    {
+      "id": "JACK_SLEEVE",
+      "connector": "POWER_JACK",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        -36.093,
+        -18.872,
+        4.535
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "cad",
+        "signal": "cad",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "cad",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height",
+        "signal"
+      ],
+      "notes": "CAD gives net GND on jack pads 1 and 3. That these are the sleeve was not stated on the pages read."
+    }
+  ],
+  "notVerified": [
+    "Heights of the USB port, power jack, male headers and chips are estimates from photos.",
+    "Contact 2 of the barrel jack is taken as the centre pin; polarity was not stated on the pages read.",
+    "The 5 V logic level comes from the datasheet statement that IOREF, the logic reference, is connected to 5 V.",
+    "The production board prints different artwork from the CAD file. Labels follow the product photo; positions follow the CAD."
+  ]
+}

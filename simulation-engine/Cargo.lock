@@ -13,7 +13,7 @@ dependencies = [
 
 [[package]]
 name = "alamein-contract"
-version = "0.8.0"
+version = "1.0.0"
 
 [[package]]
 name = "allocator-api2"
@@ -117,7 +117,7 @@ dependencies = [
 
 [[package]]
 name = "engine-core"
-version = "0.8.0"
+version = "1.0.0"
 dependencies = [
  "rapier3d-f64",
  "serde",
@@ -126,7 +126,7 @@ dependencies = [
 
 [[package]]
 name = "engine-host"
-version = "0.8.0"
+version = "1.0.0"
 dependencies = [
  "alamein-contract",
  "engine-core",

@@ -79,8 +79,8 @@ If you're new to drones, this chapter explains the words you'll see in the app. 
 
 There are two versions. Pick one:
 
-- **Setup** (`BlazeUAV-Setup-0.8.0.exe`) installs the app with a Start menu shortcut. Recommended.
-- **Portable** (`BlazeUAV-Portable-0.8.0.exe`) runs without installing.
+- **Setup** (`BlazeUAV-Setup-1.0.0.exe`) installs the app with a Start menu shortcut. Recommended.
+- **Portable** (`BlazeUAV-Portable-1.0.0.exe`) runs without installing.
 
 Both keep your projects in the same place for your Windows account.
 
@@ -94,7 +94,7 @@ A checksum is a fingerprint of a file. If it matches the one the sender gave you
 
 ```powershell
 Get-Content .\SHA256SUMS.txt
-Get-FileHash .\BlazeUAV-Setup-0.8.0.exe -Algorithm SHA256
+Get-FileHash .\BlazeUAV-Setup-1.0.0.exe -Algorithm SHA256
 ```
 
 4. Compare the long code from the second command with the line for that file in `SHA256SUMS.txt`, and with what the sender told you. Upper or lower case doesn't matter.
@@ -204,19 +204,29 @@ If a value applies to just one part on your drone, for example a motor you modif
 # Wire it up
 
 > **What you'll do**
-> Connect the electrical parts in a diagram and check the wires can carry the current.
+> Connect the electrical parts on a 3D bench and check the wires can carry the current.
 
-![Project schematic and checks in Electrical Designer](../../screenshots/guide/electrical.png)
+![The complete example wired on the 3D bench in Electrical Designer](../../screenshots/guide/electrical.png)
 
-1. Open **Electrical Designer** and choose your project. Every electrical part you added in Drone Workshop appears with its connection points (**ports**).
+1. Open **Electrical Designer** and choose your project. Every electrical part you added in Drone Workshop is on the bench with its real connectors. To start from a complete example, make a project from the **15-inch endurance quad** preset.
 2. Make connections in one of two ways:
-   - Drag from one port to another to draw a wire.
+   - Click a contact, then another. Only matching plugs join. If they do not match, a note says why.
    - Or click **Auto-wire** to let the app build a standard harness. If you already have wires, it asks before replacing them. Read the **Auto-wire notes** afterwards.
-3. Click a wire. Enter its **Gauge (AWG)**, which is wire thickness (a smaller number means a thicker wire), and its **Length (mm)**.
-4. Look at **Checks** for problems.
-5. Open **Calculations** to see current, voltage drop and power lost in the wires.
+3. Point at a contact to read its name and voltage. Click a part to zoom in, and drag it to move it. **Show everything** brings the whole bench back.
+4. Click a wire. Enter its **Gauge (AWG)**, which is wire thickness (a smaller number means a thicker wire), and its **Length (mm)**.
+5. Look at **Checks** for problems.
+6. Open **Calculations** to see current, voltage drop and power lost in the wires.
 
 **What you should see:** every port connected and no serious findings under **Checks**.
+
+**2D** shows the same cables as a flat diagram.
+
+## Add an Arduino or ESP32
+
+1. Under **Microcontrollers**, choose a board, then **Add**. It adds no weight to the drone.
+2. Join its contacts one wire at a time. Blaze warns you about a dangerous wire, such as 5 V into a 3.3 V contact.
+3. Select the board to see which flight software runs on it, and why.
+4. Choose **Arduino sketch** to write code, open a `.ino` file, or export one for the Arduino IDE. Blaze does not compile, upload or run sketches.
 
 > **Tip**
 > **Ctrl+Z** undoes and **Ctrl+Y** redoes in Electrical Designer too.
@@ -274,17 +284,17 @@ A value shown as **not available** usually means some data is missing, not that 
 
 ## Step 3: Take off
 
-1. Tick **Record runs** if you want to replay this flight later.
+1. Under **World**, pick where to fly. If the picture is jerky, choose **720p** next to **Picture**. If your computer is slow, choose **Low** next to **Graphics**. Tick **Record this flight** if you want to replay it later.
 2. Select the **Position** flight mode. It's the easiest one.
 3. Choose your gamepad or the keyboard in **Input source**.
-4. Click **Start**.
-5. Type a height in **Takeoff altitude (m above start)**, for example 5, and click **Takeoff**.
+4. Click **Start flight**. A picture of the world shows while it loads, and the flight then starts by itself.
+5. Press **F** to show the flight data. Type a height in **Takeoff altitude (m above start)**, for example 5, and click **Takeoff**.
 
-![Running Flight Simulator with the automatic command controls](../../screenshots/guide/flight.png)
+![A flight with its data shown](../../screenshots/guide/flight.png)
 
 ## Step 4: Fly
 
-With the keyboard, click the flight view first, then:
+The flight fills the screen. Fly with the keyboard:
 
 | Key | Action |
 | --- | --- |
@@ -295,19 +305,20 @@ With the keyboard, click the flight view first, then:
 
 Let go of the keys to centre the controls. In Position mode, the drone then stops and holds its place.
 
-Useful buttons while flying:
+Useful keys while flying:
 
-- **Hold** keeps the drone where it is.
-- **Manual** gives control back to you.
+- **F** shows the flight data over the world, with buttons such as **Takeoff**, **Hold** (stay here) and **Manual** (fly it yourself again).
+- **Esc** pauses and opens the menu. **Space** only pauses.
+- **C** changes the camera.
+- **T** takes off by itself, in a PX4 mode such as Position.
 
 ## Step 5: Land and finish
 
-1. Click **Land** to come down where you are, or **Return** to fly straight back to the start and land there. **Return** doesn't avoid obstacles, so check the path is clear.
-2. Click **Stop** to end the run.
-3. Click **Reset** to put everything back to the start.
+1. Press **L** to land where you are, or **H** to fly straight back to the start and land there. The way back doesn't avoid obstacles, so check the path is clear.
+2. Press **Esc** and choose **End flight** to go back to the setup window, or **Restart** to fly again.
 
 > **If it goes wrong**
-> **Start** is greyed out: check **Ready to fly** and the engine status. The keyboard does nothing: click the flight view first. The gamepad disconnected: the run pauses, so reconnect it and follow the message next to the pause control.
+> **Start flight** is greyed out: check **Ready to fly** and the engine status. The keyboard does nothing: click the flight view first. The gamepad disconnected: the run pauses, so reconnect it and follow the message on the screen.
 
 # Run ready-made tests (Scenarios)
 
@@ -382,7 +393,7 @@ A step test gives the drone a sudden command, such as "tilt 10 degrees now", and
 3. If you have several flight controllers or GPS parts, choose which one to use.
 4. Enter any measured values you have. A blank field uses the catalogue value, and typing `off` switches that effect off.
 5. To get exactly the same noise every time, set the **Seed (repeats sensor noise)**.
-6. Tick **Record runs**, fly, then look at the sensor channels under **Graphs** in Telemetry.
+6. Tick **Record this flight**, fly, then look at the sensor channels under **Graphs** in Telemetry.
 
 # Replay flights and make reports
 
@@ -391,7 +402,7 @@ A step test gives the drone a sudden command, such as "tilt 10 degrees now", and
 
 ## Replay a flight
 
-1. Before flying, tick **Record runs**. To make this the default, use **Settings → Recording → Record runs**. Click **Show live graphs** if you want graphs during the flight.
+1. Before flying, tick **Record this flight**. To make this the default, use **Settings → Recording → Record runs**. For graphs during the flight, press **F** and open **Recording**.
 2. After the flight, open **Telemetry** and click the run's title. If it isn't listed, click **Refresh runs**.
 3. Under **Replay**, click **Play**, drag the slider, or step with **Previous sample** and **Next sample**.
 
@@ -479,14 +490,22 @@ A simulator is a model, not reality. Use Blaze UAV to compare designs and learn,
 | **Engine not connected** | Go to **Dashboard → Simulation engine** and wait for **Connected**. If an error stays, close and reopen the app. Still stuck? Save diagnostics (see Settings). |
 | **"Windows protected your PC"** | Check the checksum first (chapter 3), then click **More info → Run anyway**. No **Run anyway** button? Your PC's policy blocks it, so ask your administrator. |
 | **Checksum doesn't match** | Don't open the file. Ask the sender for a fresh copy. |
-| **Flight is jerky or stutters** | **Settings → Graphics**: choose **High performance**, click **Restart now**, and check **Drawing card** shows your faster graphics card. |
+| **Flight is jerky or stutters** | In the setup window, choose **720p** next to **Picture**, or **Low** next to **Graphics**. Then open **Settings → Graphics**: choose **High performance**, click **Restart now**, and check **Drawing card** shows your faster graphics card. |
 | **Start button is greyed out** | Open **Ready to fly** and fill in what's missing, and check the engine is connected. |
 | **Keyboard controls do nothing** | Click the flight view first. |
 | **Gamepad not listed** | Press a button on it while **Input devices** is open. |
 | **"Database integrity check failed" on start** | Choose **Restore newest good copy**. If there is none, **Continue read-only at own risk** lets you look at your data, and **Quit** closes the app. |
-| **A run isn't in Telemetry** | **Record runs** was off. Switch it on before the next flight, then click **Refresh runs**. |
+| **A run isn't in Telemetry** | **Record this flight** was off. Switch it on before the next flight, then click **Refresh runs**. |
 
 # Keyboard shortcuts
+
+## Anywhere
+
+| Key | Action |
+| --- | --- |
+| **F1** or **?** | List the keys for this page |
+| **F11** | Full screen on or off |
+| **Ctrl+1 to Ctrl+6** | Dashboard, Workshop, Electrical, Analysis, Flight, Tuning |
 
 ## Drone Workshop
 
@@ -518,6 +537,11 @@ Shortcuts are ignored while you're typing in a text box.
 | **A / D** | Yaw left / right |
 | **↑ / ↓** | Forward / back |
 | **← / →** | Left / right |
+| **Space** | Pause or resume |
+| **Esc** | Menu |
+| **F** | Show or hide the flight data |
+| **C** | Next camera |
+| **T / L / H** | Take off / land / return and land |
 
 ## Telemetry and menu
 

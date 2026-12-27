@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createProject, followBlocker, launchApp, openFlight, trackErrors } from './helpers'
+import { chooseWorld, createProject, followBlocker, launchApp, openFlight, trackErrors } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -119,7 +119,7 @@ test('a field link keeps its focus when the reopened workshop reloads the projec
   await createProject(page, 'Focus quad')
   await openWorkshop(page, 'Focus quad')
   const id = await openFlight(page, 'Focus quad')
-  await page.locator('#flight-world').selectOption({ label: 'Project environment' })
+  await chooseWorld(page, '')
   // The workshop first draws the build it still holds, then clears it and reads it again. Run the waiting
   // frame callbacks as soon as the field appears, so the link always lands in that short first drawing.
   await page.evaluate(() => {

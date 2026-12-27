@@ -8,7 +8,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import type { DesktopApiWithRecordings } from '../../electron/ipc/contract'
 import { MIS_TAKEOFF_ALT_M } from '../../src/features/flight/flight-controls'
 import { summarizeFlightTiming, type TimingCapture } from '../../src/features/flight/flight-timing-stats'
-import { buildQuad, commit, launchApp, openFlight, root } from '../e2e/helpers'
+import { buildQuad, commit, launchApp, openFlight, root, startFlight, stopFlight } from '../e2e/helpers'
 
 const run = promisify(execFile)
 const defaultSeconds = 60 * 60 // documentation/plans/phase-8-quality.md:104
@@ -77,7 +77,10 @@ async function measure<T>(work: Promise<T>) {
 
 async function takeoff(page: Page) {
   // Ready-to-hold workflow from scripts/profile/measure.spec.ts:188–193.
-  await page.getByTestId('flight-start').click()
+  // After a cut-off the menu is open, and starts the next run.
+  const again = page.getByRole('button', { name: 'Fly again', exact: true })
+  if (await again.isVisible()) await again.click()
+  else await startFlight(page)
   await expect(page.getByTestId('flight-status')).toHaveText('Running')
   await page.getByTestId('flight-takeoff-altitude').fill(String(MIS_TAKEOFF_ALT_M))
   await page.getByRole('button', { name: 'Takeoff', exact: true }).click()
@@ -104,11 +107,11 @@ test('reports memory and frame-time growth during a recorded flight with live gr
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12') // tests/e2e/recording.spec.ts:22–23
     await page.getByTestId('flight-mode').selectOption('position')
-    await page.getByRole('checkbox', { name: 'Record runs' }).setChecked(true)
-    await page.getByRole('button', { name: 'Show live graphs' }).click()
-    await expect(page.getByRole('button', { name: 'Hide live graphs' })).toBeVisible()
+    await page.getByRole('checkbox', { name: 'Record this flight' }).setChecked(true)
     await page.bringToFront()
     await takeoff(page)
+    await page.getByRole('tab', { name: 'Recording', exact: true }).click()
+    await expect(page.getByRole('region', { name: 'Live telemetry' })).toBeVisible()
     const started = performance.now()
     const periodMs = await app.evaluate(({ screen }) => 1000 / screen.getPrimaryDisplay().displayFrequency)
     const sampleMs = Math.min(maxSampleMs, durationMs / 2)
@@ -139,7 +142,7 @@ test('reports memory and frame-time growth during a recorded flight with live gr
     const [memoryStart, memoryEnd, framesStart, framesEnd] = await Promise.all([
       firstMemory, lastMemory, firstFrames, lastFrames ?? measure(frames(page, sampleMs, periodMs)),
     ])
-    if (await page.getByTestId('flight-stop').isEnabled()) await page.getByTestId('flight-stop').click()
+    await stopFlight(page)
     const completed = await page.waitForFunction(async ({ projectId, expectedRuns }) => {
       const { api } = window as unknown as { api: DesktopApiWithRecordings }
       const result = await api.runs.list(projectId)

@@ -25,14 +25,17 @@ const jst = (anchor: Vec3, direction: Vec3, width = 0.005): WireConnector => ({ 
 const xt60 = (anchor: Vec3, direction: Vec3, width: number, height: number, socketDepth: number): WireConnector => ({ anchor, direction, kind: 'xt60', width, height, socketDepth })
 const pad = (anchor: Vec3, direction: Vec3, width: number): WireConnector => ({ anchor, direction, kind: 'pad', width, height: 0.00035 })
 
-// Mouth centres from pixhawk6c.sculta, where the rear case roof is at z = +4.2 mm.
+// Mouth centres from pixhawk6c.sculta, where the rear case roof is at z = +4.2 mm. Which port is behind each
+// opening is from Holybro's port drawing (src/domain/boards/holybro-pixhawk-6c.json).
 const PIXHAWK_TOP: Record<string, [x: number, y: number, width: number]> = {
-  GPS1: [-36.8, 10.7, 16.3], GPS2: [-7.4, 13.2, 11.4],
-  Telem1: [-22.2, -13.2, 11.4], Telem2: [-14.9, -14.5, 8.9], Telem3: [-7.4, -14.5, 8.9],
-  I2C: [-0.1, -14.5, 8.9], CAN1: [-22.2, 13.2, 11.4], CAN2: [-0.1, 13.2, 11.4],
-  Power1: [-29.5, 6.4, 10.2], Power2: [-29.5, -7, 8.8],
-  'DSM RC': [-14.9, -3.7, 7.5], 'PPM/SBUS RC': [-14.9, 10.7, 16.3],
+  Power1: [-0.1, 13.2, 11.4], 'DSM RC': [-0.1, -1.3, 8.1],
+  Power2: [-7.4, 13.2, 11.4], GPS2: [-7.4, -1.3, 11.3], CAN1: [-7.4, -14.5, 8.9],
+  GPS1: [-14.9, 10.7, 16.3], CAN2: [-14.9, -14.5, 8.9],
+  Telem1: [-22.2, 13.2, 11.4], Telem2: [-22.2, 0, 11.3], Telem3: [-22.2, -13.2, 11.4],
+  'PPM/SBUS RC': [-29.5, 6.4, 10.2], I2C: [-29.5, -7, 8.8],
 }
+/** "I/O PWM OUT" (MAIN 1 to 8) and "FMU PWM OUT" (AUX 1 to 8): the opening's centre and output 1, across the case. */
+const PIXHAWK_PWM = { main: { center: -10.7, first: -15.13 }, aux: { center: 10.7, first: 6.38 } } as const
 
 function fcConnector(port: Port, ports: Port[], [l, w, h]: Vec3, pixhawk: boolean): WireConnector {
   const pwm = /^PWM(\d+)$/.exec(port.id)
@@ -44,8 +47,9 @@ function fcConnector(port: Port, ports: Port[], [l, w, h]: Vec3, pixhawk: boolea
     }
     if (pwm) {
       const index = Number(pwm[1]) - 1
-      const side = index < 8 ? 1 : -1
-      return { ...jst([0.0225 + (index % 8 - 3.5) * 0.00125, side * 0.0218, -0.0028], [0, side, 0], 0.0012), catalog: true, group: side > 0 ? 'main' : 'aux', plugAnchor: [0.0225, side * 0.0218, -0.0028], plugWidth: 0.0135 }
+      const group = index < 8 ? 'main' : 'aux'
+      const { center, first } = PIXHAWK_PWM[group]
+      return { ...jst([-0.0368, (first + (index % 8) * 1.25) / 1000, 0.0042], [0, 0, 1], 0.0012), catalog: true, height: 0.0032, group, plugAnchor: [-0.0368, center / 1000, 0.0042], plugWidth: 0.0163 }
     }
     if (port.id === 'USB') return { ...jst([0.001, -w / 2, -0.0028], [0, -1, 0], 0.0094), catalog: true }
   }

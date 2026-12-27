@@ -1,4 +1,4 @@
-import { quadChannels } from '../../../electron/ipc/firmware'
+import { planAutopilot, type Profile } from '../../../electron/ipc/firmware'
 import type { RefObject } from 'react'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
 import { withMovers, type SimMover } from '@/domain/movers'
@@ -8,7 +8,8 @@ import type { FrameGeometry } from '@/three/frame-geometry'
 import type { AssetBounds } from '../workshop/assembly-ops'
 import type { ComponentIndex } from '../workshop/links'
 import { damageForFlight } from './EngineFlightSource'
-import type { AutopilotSensors, CampusLook, CampusView } from './FlightSidePanel'
+import type { AutopilotSensors } from './AutopilotSetup'
+import type { CampusLook, CampusView, PictureHeight } from './flight-choices'
 import { cameraMount } from './camera-view'
 import type { flightGate, PayloadResult } from './readiness'
 
@@ -23,16 +24,15 @@ type ExternalActionState = {
   worldId?: TwinWorldId
   movers?: SimMover[]
   campusView?: CampusView
+  pictureHeight?: PictureHeight
   campusLook?: CampusLook
   aircraftMesh?: string
   autopilotSensors: AutopilotSensors
   exporting: boolean
-  startingSitl: boolean
   ownsSitl: RefObject<boolean>
   ownsLocalUnreal: RefObject<boolean>
   setExportPending: (pending: boolean) => void
   setExportError: (error: string | undefined) => void
-  setStartingSitl: (starting: boolean) => void
   setSitlError: (error: string | undefined) => void
   setManagedSitl: (managed: boolean) => void
   setOpeningLocalUnreal: (opening: boolean) => void
@@ -40,8 +40,8 @@ type ExternalActionState = {
   setLocalUnrealError: (error: string | undefined) => void
 }
 
-export function flightExternalActions({ projectId, doc, geo, components, assets, payload, gate, worldId, movers, campusView, campusLook, aircraftMesh, autopilotSensors, exporting, startingSitl,
-  ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setStartingSitl, setSitlError, setManagedSitl,
+export function flightExternalActions({ projectId, doc, geo, components, assets, payload, gate, worldId, movers, campusView, pictureHeight, campusLook, aircraftMesh, autopilotSensors, exporting,
+  ownsSitl, ownsLocalUnreal, setExportPending, setExportError, setSitlError, setManagedSitl,
   setOpeningLocalUnreal, setLocalUnrealOpen, setLocalUnrealError }: ExternalActionState) {
   const world = worldId ? TWIN_WORLDS[worldId] : undefined
   const autopilotModel = () => {
@@ -65,6 +65,7 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
         ...(world && {
           ...(worldId === 'warehouse' && { authoredWarehouse: true }),
           ...((worldId === 'city-street' || worldId === 'forest' || hasLocalView(worldId)) && { authoredWorld: true }),
+          ...(hasLocalView(worldId) && { pictureHeight }),
           ...(worldId === 'city-street' && { authoredCity: 'carla-town10' }),
           ...(worldId === 'alamein-v9' && campusLook && { campusNight: campusLook.night, campusEffects: campusLook.effects }),
           groundColor: world.groundColor,
@@ -87,31 +88,26 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
       setExportPending(false)
     }
   }
-  const startSitl = async () => {
+  /** Resolves to true once the link is up. A cancelled start reports nothing. */
+  const startSitl = async (profile: Profile) => {
     const model = autopilotModel()
-    if (!model || startingSitl) return
-    if (!model.sensorProfile.imu) {
-      setSitlError('Enable the simulated Pixhawk IMU in External autopilot sensors. ArduCopter needs it to start.')
-      return
-    }
-    const channels = quadChannels(model.vehicleLoad.vehicle.motors)
-    if (!channels) {
-      setSitlError('One-click SITL requires a Quad X with the standard ArduCopter motor rotation directions.')
-      return
-    }
+    if (!model) return false
     setSitlError(undefined)
-    setStartingSitl(true)
+    const plan = planAutopilot(profile, model)
+    if (typeof plan === 'string') {
+      setSitlError(plan)
+      return false
+    }
     ownsSitl.current = true
     try {
-      unwrap(await getApi().viewport.startSitl(JSON.stringify({ ...model, motorChannels: channels })))
-      if (ownsSitl.current) {
-        setManagedSitl(true)
-      }
+      unwrap(await getApi().viewport.startSitl(profile, JSON.stringify({ ...model, motorChannels: plan.motorChannels })))
+      if (!ownsSitl.current) return false
+      setManagedSitl(true)
+      return true
     } catch (error) {
+      if (ownsSitl.current) setSitlError(error instanceof Error ? error.message : 'Could not start the autopilot.')
       ownsSitl.current = false
-      setSitlError(error instanceof Error ? error.message : 'Could not start SITL.')
-    } finally {
-      setStartingSitl(false)
+      return false
     }
   }
   const openLocalUnreal = async () => {
@@ -137,6 +133,9 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
   return { autopilotModel, exportAutopilotModel, startSitl, openLocalUnreal }
 }
 
+/** Short, so a new picture is on screen soon after the viewer saves it. */
+export const picturePollMs = 30
+
 export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error: string | undefined) => void, onPreview: (preview: string | undefined) => void,
   onUnverified: (unverified: boolean) => void) {
   let active = true
@@ -150,7 +149,7 @@ export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error
       onUnverified(status.open && status.world === 'unverified')
       if (status.preview || !status.open || status.error || status.world === 'checking') onPreview(status.preview)
     }).catch((error) => { if (active) onError(String(error)) }).finally(() => {
-      if (active) timer = setTimeout(poll, 70)
+      if (active) timer = setTimeout(poll, picturePollMs)
     })
   }
   poll()

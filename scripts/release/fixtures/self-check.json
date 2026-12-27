@@ -1,5 +1,5 @@
 {
-  "engineVersion": "0.8.0",
+  "engineVersion": "1.0.0",
   "vehicleLoad": {
     "type": "vehicle.load",
     "vehicle": {

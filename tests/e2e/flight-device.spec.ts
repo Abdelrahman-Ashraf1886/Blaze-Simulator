@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlight, openFlightDebug, savePadCalibration, setPad } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, openFlightDebug, savePadCalibration, setPad, startFlight, stopFlight } from './helpers'
 
 test('flies a calibrated device, pauses on disconnect, resumes, lands, and accepts Return', async () => {
   test.setTimeout(180_000)
@@ -22,7 +22,7 @@ test('flies a calibrated device, pauses on disconnect, resumes, lands, and accep
     await expect(input.locator('option:checked')).toHaveText('DualSense · Index 0')
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
-    await page.getByTestId('flight-start').click()
+    await startFlight(page)
 
     const status = page.getByTestId('flight-status')
     const automatic = page.getByTestId('flight-auto-status')
@@ -63,8 +63,7 @@ test('flies a calibrated device, pauses on disconnect, resumes, lands, and accep
     await setPad(page, true, 4) // L1 (playstation.ts:19–23)
     await expect(automatic).toContainText('Return · Finished')
     await expect(page.getByTestId('flight-return-state')).toContainText('Landed')
-    await page.getByTestId('flight-stop').click()
-    await expect(status).toHaveText('Stopped')
+    await stopFlight(page)
   } finally {
     await app.close()
     rmSync(userData, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })

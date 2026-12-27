@@ -18,7 +18,7 @@ import type { FlightSessionEndResult, FlightSessionStartParams, FlightSessionSta
 // ---- Domain types -----------------------------------------------------------
 
 export interface TwinFrame {
-  mode: 'px4-sitl' | 'px4-hitl' | 'ardupilot-sitl' | 'ardupilot-hitl'
+  mode: 'px4-sitl' | 'px4-hitl' | 'ardupilot-sitl' | 'ardupilot-hitl' | 'custom-sitl' | 'custom-hitl'
   sessionId: string
   worldId?: TwinWorldId
   diagnostic: FlightStepResult['diagnostic']
@@ -414,6 +414,33 @@ export interface Wire {
   color: WireColor | null
 }
 
+/** Microcontroller boards the user can put on the wiring bench. Their data is in src/domain/boards. */
+export const BENCH_BOARDS = ['arduino-uno-r3', 'esp32-devkitc-v4'] as const
+export type BenchBoardModel = (typeof BENCH_BOARDS)[number]
+
+/** A microcontroller on the wiring bench. It is not a part of the drone, so it adds no mass. */
+export interface BenchBoard {
+  id: string
+  model: BenchBoardModel
+  name: string
+  /** The board's Arduino sketch, when the user has written one. */
+  sketch?: string
+}
+
+/** One contact of a part or bench board (ids come from src/domain/pins.ts). */
+export interface PinEnd {
+  partId: string
+  pin: string
+}
+
+/** A single wire between two contacts. Whole cables stay in `wires`. */
+export interface PinWire {
+  id: string
+  from: PinEnd
+  to: PinEnd
+  color: WireColor | null
+}
+
 /** A mass the user entered (null = not set). */
 export interface UserMass {
   valueKg: number
@@ -457,6 +484,12 @@ export interface AssemblyDocument {
   parts: AssemblyPart[]
   /** Electrical connections; absent or empty until the project is wired. */
   wires?: Wire[]
+  /** Microcontrollers on the wiring bench. */
+  boards?: BenchBoard[]
+  /** Single wires between contacts, drawn in the 3D wiring view. */
+  pinWires?: PinWire[]
+  /** Where the user moved a part or board on the wiring bench, in millimetres. */
+  bench?: Record<string, { x: number; y: number }>
   boardFeed?: BoardFeed
   /** Schematic position of each part's box in the Electrical Designer, by part id. */
   schematic?: Record<string, { x: number; y: number }>
@@ -885,11 +918,16 @@ export interface DiagnosticsPreview {
 
 // ---- Channels ---------------------------------------------------------------
 
+export const windowCommands = ['state', 'toggleFullScreen', 'minimize', 'close'] as const
+export type WindowCommand = typeof windowCommands[number]
+
 export const Channels = {
   dataOverview: 'settings:dataOverview',
   diagnosticsOpenLogFolder: 'diagnostics:openLogFolder',
   diagnosticsSave: 'diagnostics:save',
   rendererError: 'diagnostics:rendererError',
+  windowCommand: 'window:command',
+  windowFullScreen: 'window:fullScreen',
   graphicsStatus: 'graphics:status',
   graphicsCommand: 'graphics:command',
   projectsList: 'projects:list',
@@ -947,17 +985,18 @@ export const Channels = {
   componentsRefreshPrices: 'components:refreshPrices',
   /** Shows a save dialog in main and writes a PNG of the viewport. */
   viewportSavePng: 'viewport:savePng',
-  viewportStartBench: 'viewport:startBench',
-  viewportStopBench: 'viewport:stopBench',
-  viewportBenchStatus: 'viewport:benchStatus',
   viewportStartSitl: 'viewport:startSitl',
   viewportOpenUnreal: 'viewport:openUnreal',
   viewportLocalUnrealStatus: 'viewport:localUnrealStatus',
   viewportCloseLocalUnreal: 'viewport:closeLocalUnreal',
   viewportStopSitl: 'viewport:stopSitl',
   viewportSitlStatus: 'viewport:sitlStatus',
+  viewportAutopilot: 'viewport:autopilot',
+  viewportAutopilotSettings: 'viewport:autopilotSettings',
   viewportTwinFrame: 'viewport:twinFrame',
   viewportSaveAutopilotModel: 'viewport:saveAutopilotModel',
+  sketchOpen: 'sketch:open',
+  sketchExport: 'sketch:export',
   /** main → renderer push */
   engineStatusChanged: 'engine:statusChanged',
   /** Loads a vehicle into the engine and drops it in the given environment. */
@@ -1157,6 +1196,11 @@ export interface DesktopApi {
     /** Used by the preload's page error listeners. */
     reportRendererError(message: string): void
   }
+  window: {
+    /** Every command answers with whether the window is in full screen. */
+    command(command: WindowCommand): Promise<IpcResult<boolean>>
+    onFullScreen(listener: (fullScreen: boolean) => void): () => void
+  }
   graphics: {
     status(): Promise<IpcResult<GraphicsStatus>>
     command(input: GraphicsCommand): Promise<IpcResult<null>>
@@ -1224,17 +1268,23 @@ export interface DesktopApi {
     refreshPrices(force: boolean): Promise<IpcResult<PriceRefresh>>
   }
   viewport: {
-    startBench(profile: import('./firmware').Profile, json: string): Promise<IpcResult<import('./firmware').BenchStatus>>
-    stopBench(): Promise<IpcResult<import('./firmware').BenchStatus>>
-    benchStatus(): Promise<IpcResult<import('./firmware').BenchStatus>>
-    startSitl(json: string): Promise<IpcResult<null>>
+    /** Starts the chosen flight stack's link: the managed ArduCopter, or a listener for the user's own firmware or board. */
+    startSitl(profile: import('./firmware').Profile, json: string): Promise<IpcResult<null>>
     localUnrealStatus(): Promise<IpcResult<{ open: boolean; error?: string; world?: 'checking' | 'verified' | 'unverified' | 'refused'; preview?: string }>>
     closeLocalUnreal(): Promise<IpcResult<null>>
     openUnreal(capture: boolean, model?: string): Promise<IpcResult<boolean>>
     stopSitl(): Promise<IpcResult<null>>
     sitlStatus(): Promise<IpcResult<{ running: boolean; error?: string; unrealOpen: boolean; viewerError?: string; world?: 'checking' | 'verified' | 'unverified' | 'refused'; preview?: string }>>
+    /** Saved missions and practice failures of the running ArduCopter SITL. Null when Blaze does not run the autopilot. */
+    autopilot(request: import('./firmware').AutopilotRequest): Promise<IpcResult<import('./firmware').AutopilotState | null>>
+    /** How many ground station settings this project keeps. `reset` forgets them. */
+    autopilotSettings(projectId: string, reset?: boolean): Promise<IpcResult<number>>
     twinFrame(projectId: string): Promise<IpcResult<TwinFrame | null>>
     saveAutopilotModel(json: string): Promise<IpcResult<{ path: string } | null>>
+    /** Lets the user pick an Arduino sketch and reads it. Null when they cancel. */
+    openSketch(): Promise<IpcResult<{ name: string; text: string } | null>>
+    /** Saves a sketch as `<name>/<name>.ino`, the folder layout the Arduino IDE needs. */
+    exportSketch(input: { name: string; text: string }): Promise<IpcResult<{ path: string } | null>>
     /** PNG bytes and a proposed file name; resolves to null when the user cancels. */
     savePng(input: { bytes: Uint8Array; name: string }): Promise<IpcResult<{ path: string } | null>>
   }

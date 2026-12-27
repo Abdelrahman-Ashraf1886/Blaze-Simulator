@@ -4,6 +4,10 @@
 
 This is the only active development plan. Scope is one measured Quad X, one declared autopilot profile and a reproducible outdoor-to-indoor simulation. Other aircraft, stacks and surveyed campus claims require their own evidence. The previous 6.8/10 was an expert opinion. It is not a measured starting score.
 
+## Released
+
+[Version 1.0.0](release/1.0.0.md), 28 December 2026, holds four pieces of app work: the flight redesign with the Unreal worlds, ArduCopter on Windows, the new viewer with five tested levels, and 3D wiring with microcontrollers. Open items are in the [development log](DEVLOG.md). None of this closes a roadmap item below, and 1.0.0 does not claim the 9.5 target.
+
 ## Execution order
 
 1. Start S01 and S11 release fixtures. Capture the current failures before changing behavior. Recover the V8 kit in parallel.

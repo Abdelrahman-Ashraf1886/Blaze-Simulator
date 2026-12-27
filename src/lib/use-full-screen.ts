@@ -1,25 +1,16 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
+import { getApi, unwrap } from '@/services/api'
 
-function subscribe(onChange: () => void) {
-  document.addEventListener('fullscreenchange', onChange)
-  return () => document.removeEventListener('fullscreenchange', onChange)
-}
-
-const isFullScreen = () => !!document.fullscreenElement
-
-async function enter() {
-  await document.documentElement.requestFullscreen()
-}
-
-async function exit() {
-  if (isFullScreen()) await document.exitFullscreen()
-}
-
-function toggle() {
-  return isFullScreen() ? exit() : enter()
-}
-
+/** The app window's own full screen, so Esc stays free for menus. */
 export function useFullScreen() {
-  const fullScreen = useSyncExternalStore(subscribe, isFullScreen, () => false)
-  return { fullScreen, enter, exit, toggle }
+  const [fullScreen, setFullScreen] = useState(false)
+  useEffect(() => {
+    let active = true
+    const { window: appWindow } = getApi()
+    const unsubscribe = appWindow.onFullScreen(setFullScreen)
+    void appWindow.command('state').then((result) => { if (active) setFullScreen(unwrap(result)) }).catch(console.error)
+    return () => { active = false; unsubscribe() }
+  }, [])
+  const toggle = () => { void getApi().window.command('toggleFullScreen') }
+  return { fullScreen, toggle }
 }

@@ -15,7 +15,7 @@ import { Box, Cable, Calculator, Redo2, Trash2, Undo2, Wand2 } from 'lucide-reac
 import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { CATEGORY_LABELS } from '../../../electron/ipc/component-fields'
-import { WIRE_COLORS, type AssemblyDocument, type Project, type Wire, type WireColor } from '../../../electron/ipc/contract'
+import { WIRE_COLORS, type AssemblyDocument, type PinEnd, type Project, type Wire, type WireColor } from '../../../electron/ipc/contract'
 import { Loading } from '@/components/loading'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, Section } from '@/components/section'
@@ -41,7 +41,13 @@ import { wiringParts } from '../workshop/wiring-input'
 import { CalculationsPanel } from './CalculationsPanel'
 import { BoardPanel } from './BoardPanel'
 import { KIND_COLOR, wireColor } from './wire-colors'
-import { addWire, applyAutoWire, movePort, placeNode, removeWire, updateWire } from './wiring-ops'
+import { addWire, applyAutoWire, movePort, placeNode, placeOnBench, removeWire, updateWire } from './wiring-ops'
+import { Segmented, SegmentButton } from '@/components/ui/toolbar'
+import { benchLayout } from './bench-layout'
+import { BoardDetails, BoardShelf, EmptyBench, JoinContacts, joinContacts, PinWireInspector, PinWireList } from './BenchPanel'
+import { SketchEditor } from './SketchEditor'
+import { WiringBench, type BenchSelection } from './WiringBench'
+import { readWiringView, writeWiringView } from '@/lib/prefs'
 import { useDocumentTitle } from '@/lib/use-document-title'
 
 const edit = (label: string, recipe: (d: AssemblyDocument) => AssemblyDocument) => useAssembly.getState().edit(label, recipe)
@@ -88,7 +94,7 @@ export default function ElectricalPage() {
   return <Designer key={project.id} project={project} />
 }
 
-type Selection = { kind: 'wire'; id: string } | { kind: 'part'; id: string } | null
+type Selection = BenchSelection
 
 function Designer({ project }: { project: Project }) {
   useDocumentTitle(`${project.name} · Electrical Designer`)
@@ -104,6 +110,10 @@ function Designer({ project }: { project: Project }) {
   const [notes, setNotes] = useState<string[]>([])
   const [confirmAuto, setConfirmAuto] = useState(false)
   const [showCalc, setShowCalc] = useState(false)
+  const [view, setView] = useState(readWiringView)
+  const [start, setStart] = useState<PinEnd | null>(null)
+  const [joinNote, setJoinNote] = useState<string | null>(null)
+  const [sketchOf, setSketchOf] = useState<string | null>(null)
 
   useEffect(() => {
     const cancel = openAssembly(project.id)
@@ -139,6 +149,38 @@ function Designer({ project }: { project: Project }) {
   const parts = useMemo(() => (doc && geo ? wiringParts(doc, geo, components) : []), [doc, geo, components])
   const index = useMemo(() => portIndex(parts), [parts])
   const wires = doc?.wires ?? NO_WIRES
+  const layout = useMemo(() => (doc && geo ? benchLayout(doc, parts, geo, components, assets) : null), [doc, geo, parts, components, assets])
+  const bench = layout?.parts.map((p) => p.bench) ?? []
+  const selectedPart = selection?.kind === 'part' ? layout?.index.part(selection.id) : undefined
+  const sketchBoard = doc?.boards?.find((b) => b.id === sketchOf)
+  const connect = (from: PinEnd, to: PinEnd) => {
+    if (!doc || !layout) return false
+    const { done, message } = joinContacts(layout.index, doc, from, to)
+    setJoinNote(message)
+    setStart(null)
+    return done
+  }
+  const pickPin = (end: PinEnd) => {
+    setJoinNote(null)
+    if (!start) setStart(end)
+    else if (start.partId === end.partId && start.pin === end.pin) setStart(null)
+    else connect(start, end)
+  }
+  const show = (next: '3d' | '2d') => {
+    setView(next)
+    writeWiringView(next)
+    setStart(null)
+  }
+  useEffect(() => {
+    if (!start) return
+    const cancel = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      setStart(null)
+    }
+    window.addEventListener('keydown', cancel, true)
+    return () => window.removeEventListener('keydown', cancel, true)
+  }, [start])
   // Routing is the slow part, so the calculations show first with the entered lengths and update once routed.
   const [routedLengths, setRoutedLengths] = useState<ReadonlyMap<string, number>>()
   useEffect(() => {
@@ -187,6 +229,10 @@ function Designer({ project }: { project: Project }) {
           </Button>
         </ToolbarGroup>
         <ToolbarGroup>
+          <Segmented label="Wiring view">
+            <SegmentButton pressed={view === '3d'} onClick={() => show('3d')}>3D</SegmentButton>
+            <SegmentButton pressed={view === '2d'} onClick={() => show('2d')}>2D</SegmentButton>
+          </Segmented>
           {doc && geo && <BoardPanel projectId={project.id} doc={doc} geo={geo} parts={parts} />}
           <Button size="sm" variant="ghost" title="Calculations" data-testid="toggle-calculations" aria-pressed={showCalc} onClick={() => setShowCalc((v) => !v)}>
             <Calculator /> <span className="sr-only @min-[460px]:not-sr-only">Calculations</span>
@@ -201,14 +247,24 @@ function Designer({ project }: { project: Project }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="relative min-h-[200px] flex-1" data-testid="schematic">
             {loadingBuild && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center text-body text-fg-muted"><Loading className="rounded-sm bg-chrome/90 px-2 py-1">Loading build…</Loading></div>}
-            {doc && geo && <Schematic doc={doc} parts={parts} index={index} selection={selection} onSelect={setSelection} />}
-            {doc && parts.every((p) => index.ports(p.id).length === 0) && (
+            {view === '3d' && doc && geo && layout && <WiringBench doc={doc} geo={geo} components={components} layout={layout} selection={selection} start={start}
+              onSelect={(next) => { setSelection(next); setJoinNote(null) }} onPin={pickPin} onCancel={() => setStart(null)}
+              onMove={(id, x, y) => edit(`Move ${layout.index.part(id)?.name ?? 'part'} on the bench`, (d) => placeOnBench(d, id, x, y))} />}
+            {view === '3d' && layout?.parts.length === 0 && <EmptyBench />}
+            {view === '3d' && joinNote && <p role="alert" data-testid="join-note" className="absolute inset-x-3 top-3 w-fit max-w-[70ch] rounded-sm bg-chrome px-3 py-2 text-label text-warn">{joinNote}</p>}
+            {view === '2d' && doc && geo && <Schematic doc={doc} parts={parts} index={index} selection={selection} onSelect={setSelection} />}
+            {view === '2d' && doc && parts.every((p) => index.ports(p.id).length === 0) && (
               <p className="pointer-events-none absolute inset-x-0 top-6 text-center text-label text-fg-subtle">
                 No electrical parts yet. Add a battery, ESCs, motors and a flight controller in the workshop.
               </p>
             )}
           </div>
-          {doc && showCalc && (
+          {doc && layout && sketchBoard && (
+            <div className="h-[50%] min-h-[240px] shrink-0 border-t border-line bg-panel">
+              <SketchEditor key={sketchBoard.id} board={sketchBoard} index={layout.index} wires={doc.pinWires ?? []} onClose={() => setSketchOf(null)} />
+            </div>
+          )}
+          {doc && showCalc && !sketchBoard && (
             <div className="h-[45%] min-h-[220px] shrink-0 border-t border-line bg-panel">
               <CalculationsPanel parts={parts} wires={wires} routedLengths={showCalc ? routedLengths : undefined} onSelectWire={selectWire} onSelectPart={selectPart} />
             </div>
@@ -229,18 +285,24 @@ function Designer({ project }: { project: Project }) {
           {doc && selection?.kind === 'wire' && (
             <WireInspector key={selection.id} wire={wires.find((w) => w.id === selection.id)} index={index} onDone={() => setSelection(null)} />
           )}
-          {doc && selection?.kind === 'part' && <PartPorts part={index.part(selection.id)} wires={wires} index={index} onSelectWire={selectWire} />}
+          {doc && layout && selection?.kind === 'pin-wire' && <PinWireInspector wire={doc.pinWires?.find((w) => w.id === selection.id)} index={layout.index} onDone={() => setSelection(null)} />}
+          {layout && view === '3d' && selectedPart && <BoardDetails part={selectedPart} index={layout.index} onSketch={() => { setSketchOf(selectedPart.id); setJoinNote(null) }} onDone={() => { setSelection(null); setSketchOf(null) }} />}
+          {doc && selection?.kind === 'part' && index.part(selection.id) && <PartPorts part={index.part(selection.id)} wires={wires} index={index} onSelectWire={selectWire} />}
           {doc && geo && <Diagnostics doc={doc} geo={geo} onSelect={selectPart} />}
-          {doc && <AddWire parts={parts} index={index} />}
+          {doc && layout && view === '3d' ? <>
+            <BoardShelf onAdded={selectPart} />
+            <JoinContacts doc={doc} index={layout.index} parts={bench} start={start} onJoin={connect} />
+          </> : doc && <AddWire parts={parts} index={index} />}
           <Section title="Wires" count={wires.length}>
             <WireList wires={wires} index={index} selected={selection?.kind === 'wire' ? selection.id : null} onSelect={selectWire} />
           </Section>
+          {doc && layout && <PinWireList wires={doc.pinWires ?? []} index={layout.index} selected={selection?.kind === 'pin-wire' ? selection.id : null} onSelect={setSelection} />}
         </aside>
       </div>
 
       <div className="relative flex h-7 shrink-0 items-center gap-4 border-t border-line bg-panel px-3 text-label text-fg-muted">
         <span className="num">
-          {wires.length} wire{wires.length === 1 ? '' : 's'}
+          {wires.length} wire{wires.length === 1 ? '' : 's'}{doc?.pinWires?.length ? `, ${doc.pinWires.length} single` : ''}
         </span>
         <SaveIndicator />
       </div>

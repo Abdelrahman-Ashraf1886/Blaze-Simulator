@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlight, root } from './helpers'
+import { buildQuad, chooseWorld, commit, launchApp, openFlight, root, startFlight } from './helpers'
 
 const shots = join(root, 'release', 'v9-flight')
 const viewerLog = join(root, 'release/blaze-unreal/Windows/BlazeUnreal/Saved/Logs/BlazeUnreal.log')
@@ -19,11 +19,13 @@ for (const time of ['day', 'night']) test(`a local flight in V9 shows in the coo
   try {
     await buildQuad(page, 'V9 quad', { environment: true })
     await openFlight(page, 'V9 quad')
-    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
-    await page.locator('#flight-world').selectOption('alamein-v9')
+    await chooseWorld(page, 'alamein-v9')
+    await page.getByRole('button', { name: 'High', exact: true }).click()
     await page.locator('#campus-traffic').selectOption('busy')
     await page.locator('#campus-renderer').selectOption('follow')
     await page.locator('#campus-time').selectOption(time)
+    await expect(page.locator('#picture-height')).toHaveValue('1080')
+    if (time === 'night') await page.locator('#picture-height').selectOption('720')
     await page.getByTestId('flight-mode').selectOption('position')
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
@@ -38,11 +40,10 @@ for (const time of ['day', 'night']) test(`a local flight in V9 shows in the coo
       const src = await preview.getAttribute('src')
       writeFileSync(join(shots, `${time}-${name}.jpg`), Buffer.from(src!.split(',')[1]!, 'base64'))
     }
-    await expect(preview).toBeVisible({ timeout: 120_000 })
-    await expect.poll(() => preview.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(960)
+    await startFlight(page)
+    await expect(preview).toBeVisible()
+    await expect.poll(() => preview.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(time === 'day' ? 1920 : 1280)
     await shoot('1-ground')
-    await page.getByTestId('flight-start').click()
-    await expect(page.getByTestId('flight-status')).toHaveText('Running', { timeout: 60_000 })
     await page.getByTestId('flight-takeoff-altitude').fill('6')
     await page.getByRole('button', { name: 'Takeoff', exact: true }).click()
     await page.waitForTimeout(8000)

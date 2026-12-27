@@ -131,7 +131,7 @@ export function remapAssembly(
   input: SaveAssemblyInput, projectId: string, parts: Map<string, string>, components: Map<string, string>,
 ): SaveAssemblyInput {
   const partId = (id: string) => parts.get(id) ?? id
-  const { wires, schematic, boardFeed, interference, flight } = input
+  const { wires, pinWires, bench, schematic, boardFeed, interference, flight } = input
   const sensors = flight?.sensors
   return {
     ...input, projectId, baseRevision: 0,
@@ -142,6 +142,10 @@ export function remapAssembly(
     ...(wires && { wires: wires.map((wire) => ({
       ...wire, from: { ...wire.from, partId: partId(wire.from.partId) }, to: { ...wire.to, partId: partId(wire.to.partId) },
     })) }),
+    ...(pinWires && { pinWires: pinWires.map((wire) => ({
+      ...wire, from: { ...wire.from, partId: partId(wire.from.partId) }, to: { ...wire.to, partId: partId(wire.to.partId) },
+    })) }),
+    ...(bench && { bench: Object.fromEntries(Object.entries(bench).map(([id, pos]) => [partId(id), pos])) }),
     ...(boardFeed && { boardFeed: { ...boardFeed, partId: partId(boardFeed.partId) } }),
     ...(schematic && { schematic: Object.fromEntries(Object.entries(schematic).map(([id, pos]) => [partId(id), pos])) }),
     ...(interference && { interference: {

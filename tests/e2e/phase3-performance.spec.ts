@@ -268,6 +268,19 @@ test('200 library components and a 100-wire assembly: library, Electrical Design
 
   // Pan and zoom with the drawer closed (the canvas at full height).
   await page.getByTestId('toggle-calculations').click()
+  const bench = '[data-testid=wiring-bench]'
+  const openBench = await timed(page, 'open the 3D bench (first draw)', `Array.from(document.querySelectorAll('button')).find((b) => b.textContent === '3D').click()`, `!!document.querySelector('${bench} canvas')`)
+  expect(openBench).toBeLessThan(PAGE_MS)
+  await page.waitForTimeout(3000) // models load without a signal
+  const benchBox = (await page.locator(bench).boundingBox())!
+  const orbit = await frames(page, 'orbit the 3D bench', async () => {
+    await page.mouse.move(benchBox.x + 30, benchBox.y + 60)
+    await page.mouse.down()
+    for (let i = 0; i < 60; i++) { await page.mouse.move(benchBox.x + 30 + i * 4, benchBox.y + 60 + i); await page.waitForTimeout(16) }
+    await page.mouse.up()
+  })
+  expect(orbit.medianMs).toBeLessThanOrEqual(FRAME_MS)
+  await page.getByRole('button', { name: '2D', exact: true }).click()
   const pane = (await page.locator('.react-flow__pane').boundingBox())!
   const cx = pane.x + pane.width / 2
   const cy = pane.y + pane.height / 2

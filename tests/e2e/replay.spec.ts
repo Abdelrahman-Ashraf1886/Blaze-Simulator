@@ -3,14 +3,14 @@ import { mkdtemp, readFile, rm, stat, truncate } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApiWithRecordings } from '../../electron/ipc/contract'
-import { buildQuad, commit, contrastShare, expectNoWindowScroll, launchApp, openFlight, openFlightDebug } from './helpers'
+import { buildQuad, chooseWorld, commit, contrastShare, expectNoWindowScroll, launchApp, openFlight, openFlightDebug, startFlight, stopFlight } from './helpers'
 
 const seconds = (text: string | null) => Number.parseFloat(text ?? '')
 
 async function prepareFlight(page: Page, project: string) {
   await buildQuad(page, project, { environment: true })
   await openFlight(page, project)
-  await page.getByRole('combobox', { name: 'World', exact: true }).selectOption({ label: 'Project environment' })
+  await chooseWorld(page, '')
   // Same user-entered conditions as flight-live.spec.ts:40–42.
   await commit(page, 'flight-altitude', '0')
   await commit(page, 'flight-cutoff-value', '12')
@@ -24,12 +24,9 @@ test('shows a live trace, then replays, scrubs and verifies a three-second recor
     const { app, page } = await launchApp(userData)
     try {
       await prepareFlight(page, 'Replay quad')
-      await page.getByRole('tab', { name: 'Recording', exact: true }).click()
-      await expect(page.getByLabel('Record runs')).toBeChecked()
-      await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+      await expect(page.getByLabel('Record this flight')).toBeChecked()
       await expect(page.getByRole('region', { name: 'Live telemetry' })).toHaveCount(0)
-      await page.getByTestId('flight-start').click()
-      await expect(page.getByTestId('flight-status')).toHaveText('Running')
+      await startFlight(page)
       await page.getByRole('tab', { name: 'Recording', exact: true }).click()
       const live = page.getByRole('region', { name: 'Live telemetry' })
       const altitude = live.getByRole('group', { name: 'Altitude' })
@@ -43,7 +40,7 @@ test('shows a live trace, then replays, scrubs and verifies a three-second recor
       await openFlightDebug(page)
       const flightTime = page.getByTestId('flight-debug').getByText('Time', { exact: true }).locator('xpath=following-sibling::dd')
       await expect.poll(async () => seconds(await flightTime.textContent())).toBeGreaterThanOrEqual(3)
-      await page.getByTestId('flight-stop').click()
+      await stopFlight(page)
       const lastRun = () => page.evaluate(async () => {
         const api = (window as unknown as { api: DesktopApiWithRecordings }).api
         const runs = await api.runs.listRecent(1)

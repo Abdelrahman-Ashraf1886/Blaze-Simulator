@@ -149,7 +149,7 @@ const CAMPUS_LEVELS = {
   'pine-valley': { level: '/Game/Blaze/Worlds/PineValley', capability: 'pine-valley' },
   'old-town': { level: '/Game/Blaze/Worlds/OldTown', capability: 'old-town' },
 }
-export function requiredLevel(worldId: string, model: { visualization?: { authoredWorld?: boolean; campusNight?: boolean } }) {
+export function requiredLevel(worldId: string, model: { visualization?: { authoredWorld?: boolean; campusNight?: boolean; pictureHeight?: number } }) {
   if (worldId === 'alamein-v9' && model.visualization?.campusNight === true) worldId = 'alamein-v9-night'
   return model.visualization?.authoredWorld === true && worldId in CAMPUS_LEVELS
     ? CAMPUS_LEVELS[worldId as keyof typeof CAMPUS_LEVELS].level : undefined

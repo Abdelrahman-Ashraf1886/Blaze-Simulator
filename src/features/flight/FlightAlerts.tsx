@@ -2,7 +2,6 @@ import type { ComponentProps } from 'react'
 import { Loading } from '@/components/loading'
 import { ReadyLine } from '@/components/ready-line'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 import { damageNote, damageSeverity } from './damage-notes'
 import { FlightBlockerChecklist } from './FlightSetup'
 import type { FlightFrame } from './frame'
@@ -16,7 +15,8 @@ export function UnrealUnverifiedNote() {
 type SensorMode = ComponentProps<typeof SensorNotice>['mode']
 
 type FlightAlertsProps = {
-  aboveView?: boolean
+  /** Nothing stands between the user and Start flight. */
+  ready?: boolean
   projectId: string
   blockers: readonly FlightBlocker[]
   onFlightField: () => void
@@ -25,10 +25,8 @@ type FlightAlertsProps = {
   locked: boolean
   sensorMode: SensorMode
   messages: {
-    benchError?: string | null
     engineBlock: string | null
     landingWarning?: string | null
-    startingSitl: boolean
     sitlError?: string
     localUnrealError?: string
     unrealUnverified?: boolean
@@ -44,15 +42,12 @@ type FlightAlertsProps = {
 
 const emptyNames = new Map<string, string>()
 
-export function FlightAlerts({ aboveView, projectId, blockers, onFlightField, frame, partNames = emptyNames, locked, sensorMode, messages }: FlightAlertsProps) {
+export function FlightAlerts({ ready = false, projectId, blockers, onFlightField, frame, partNames = emptyNames, locked, sensorMode, messages }: FlightAlertsProps) {
   const { damage, damageDropped = 0 } = frame
   return (
-    <div className={cn('divide-y divide-line text-label text-fg-muted [&>*]:py-1.5',
-      aboveView && 'max-h-[30%] shrink-0 overflow-y-auto bg-panel px-3 empty:hidden')}>
+    <div className="divide-y divide-line text-label text-fg-muted [&>*]:py-1.5">
       {messages.sitlError && <p role="alert" className="whitespace-pre-wrap break-words text-fault">{messages.sitlError}</p>}
-      {messages.localUnrealError && <p role="alert" className="break-words text-fault">{messages.localUnrealError}</p>}
-      {/* The open panel shows this next to the bench itself. */}
-      {aboveView && messages.benchError && <p role="alert" className="break-words text-fault">Firmware bench: {messages.benchError}</p>}
+      {messages.localUnrealError && <p role="alert" className="break-words text-warn">Showing low graphics. {messages.localUnrealError}</p>}
       {messages.recordingError && <p role="alert" className="break-words text-fault">Recording stopped: {messages.recordingError}</p>}
       {messages.exportError && <p role="alert" className="break-words text-fault">{messages.exportError}</p>}
       {messages.tuningError && <p role="alert" className="break-words text-fault">Saved tuning: {messages.tuningError}{' '}
@@ -70,7 +65,7 @@ export function FlightAlerts({ aboveView, projectId, blockers, onFlightField, fr
             <span>Damage ({damage.length})</span>
             {damageDropped > 0 && <span className="num text-fg-subtle">+{damageDropped} omitted</span>}
           </div>
-          <ul role="log" aria-label="Damage events" className={cn('mt-1 space-y-1 overflow-y-auto', aboveView ? 'max-h-12' : 'max-h-36')}>
+          <ul role="log" aria-label="Damage events" className="mt-1 max-h-36 space-y-1 overflow-y-auto">
             {damage.map((event, index) => {
               const severity = damageSeverity(event.kind)
               const tone = severity === 'fault' ? 'text-fault' : severity === 'warn' ? 'text-warn' : 'text-ok'
@@ -84,11 +79,10 @@ export function FlightAlerts({ aboveView, projectId, blockers, onFlightField, fr
           </ul>
         </section>
       )}
-      {messages.startingSitl && <p role="status">Starting ArduCopter. The first launch downloads the Windows runtime.</p>}
       {messages.unrealUnverified && <UnrealUnverifiedNote />}
       {!messages.tuningError && messages.loadingTuning && <Loading>Loading saved tuning…</Loading>}
       {locked && messages.runSensorMode !== sensorMode && <SensorNotice mode={messages.runSensorMode} compact />}
-      {!aboveView && blockers.length === 0 && <ReadyLine ok testId="flight-ready" detail="Ready to fly: every value the simulation needs is stated or entered.">
+      {ready && <ReadyLine ok testId="flight-ready" detail="Ready to fly: every value the simulation needs is stated or entered.">
         Ready to fly
       </ReadyLine>}
     </div>

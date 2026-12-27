@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, createProject, launchApp, openFlight, openFlightDebug, setWorkshopSection, trackErrors, followBlocker } from './helpers'
+import { buildQuad, chooseWorld, commit, createProject, followBlocker, launchApp, openFlight, openFlightDebug, setWorkshopSection, startFlight, stopFlight, trackErrors } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -45,8 +45,7 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
   await expect(page.getByTestId('flight-blockers')).toHaveCount(0)
   await expect(page.getByTestId('flight-start')).toBeEnabled()
 
-  await page.getByTestId('flight-start').click()
-  await expect(page.getByTestId('flight-status')).toHaveText('Running')
+  await startFlight(page)
   await expect(page.getByTestId('flight-pause')).toBeVisible()
   await expect(page.getByTestId('flight-error')).toHaveCount(0)
   await openFlightDebug(page)
@@ -61,8 +60,9 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
     return Math.abs(altitude - (await readout(page, 'CoM (world)'))[2]!)
   }).toBeLessThan(0.06)
 
-  const dashboard = page.getByRole('link', { name: 'Dashboard', exact: true })
-  await dashboard.click()
+  // The flight hides the sidebar, so the keyboard opens a page.
+  const dashboard = () => page.keyboard.press('Control+1')
+  await dashboard()
   const keep = page.getByRole('button', { name: 'Keep flying' })
   await expect(keep).toBeFocused()
   const before = (await readout(page, 'Time'))[0]!
@@ -90,14 +90,13 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
   await page.screenshot({ path: shot('released') })
   await expect(page.getByTestId('flight-status')).toHaveText('Running')
 
-  await page.getByTestId('flight-stop').click()
-  await expect(page.getByTestId('flight-status')).toHaveText('Stopped')
+  await stopFlight(page)
 
   // The PX4 session can switch among manual modes in the air; Attitude hold requires a new session.
   const mode = page.getByTestId('flight-mode')
   const actualMode = page.getByTestId('flight-mode-actual')
   await mode.selectOption('stabilized')
-  await page.getByTestId('flight-start').click()
+  await startFlight(page)
   await expect(actualMode).toHaveText('Stabilized')
   await expect(mode.locator('option[value="attitudeHold"]')).toBeDisabled()
   const groundZ = (await readout(page, 'Origin (world)'))[2]!
@@ -109,10 +108,9 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
     await expect(actualMode).toHaveText(next)
     await expect(page.getByTestId('flight-status')).toHaveText('Running')
   }
-  await page.getByTestId('flight-stop').click()
+  await stopFlight(page)
   await mode.selectOption('attitudeHold')
 
-  await page.getByRole('tab', { name: 'Setup', exact: true }).click()
   // A charge cut-off ends the run, and the end reason is shown (the keys are cleared, the source stops).
   const start = page.getByTestId('flight-start')
   await expect(start).toBeEnabled()
@@ -122,14 +120,17 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
   await expect(start).toBeFocused()
   await commit(page, 'flight-cutoff-value', '1')
   await expect(page.getByTestId('flight-start')).toBeEnabled()
+  // The run is over at once. The data is still shown from the last flight.
   await page.getByTestId('flight-start').click()
   await expect(page.getByTestId('flight-status')).toHaveText(/^Run ended: Charge cut-off at \d+\.\d{3} s$/, { timeout: 30_000 })
-  await openFlightDebug(page)
+  // The menu opens by itself, with another flight one click away.
+  await expect(page.getByRole('button', { name: 'Fly again' })).toBeVisible()
   await expect(page.getByTestId('flight-debug')).toContainText('Charge cut-off')
+  await stopFlight(page)
   await expect(page.getByTestId('flight-start')).toBeEnabled()
   expect(errors).toEqual([])
 
-  await dashboard.click()
+  await dashboard()
   await expect(page.getByTestId('simulation-history')).toBeVisible()
   await expect(page.getByTestId('leave-flight')).toHaveCount(0)
 
@@ -139,8 +140,6 @@ test('live flight: a ready build starts, W climbs, release holds a vertical spee
   const second = await launchApp(userData)
   running.push(second.app)
   await openFlight(second.page, 'Live quad')
-  await expect(second.page.getByRole('tab', { name: 'Debug' })).toHaveAttribute('aria-selected', 'true')
-  await second.page.getByRole('tab', { name: 'Setup' }).click()
   await expect(second.page.getByTestId('flight-altitude')).toHaveValue('0')
   await expect(second.page.getByTestId('flight-cutoff-type')).toHaveValue('chargeMah')
   await expect(second.page.getByTestId('flight-cutoff-value')).toHaveValue('1')
@@ -155,11 +154,9 @@ test('live flight: a build missing a cut-off or an environment value shows the c
   await buildQuad(page, 'Unready quad', { environment: false })
   await openFlight(page, 'Unready quad')
   // The default world on Windows brings its own ground; this test needs the project's, which is not entered yet.
-  await page.locator('#flight-world').selectOption({ label: 'Project environment' })
-  await page.getByRole('tab', { name: 'Debug', exact: true }).click()
+  await chooseWorld(page, '')
   await expect(page.getByTestId('flight-blockers')).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('tab', { name: 'Setup', exact: true })).toHaveAttribute('aria-selected', 'true')
 
   const items = page.getByTestId('flight-blocker')
   const item = (id: string) => page.locator(`[data-testid=flight-blocker][data-item="${id}"]`)
@@ -175,16 +172,17 @@ test('live flight: a build missing a cut-off or an environment value shows the c
   await commit(page, 'flight-cutoff-value', '12')
   await expect(items).toHaveCount(2)
   const start = page.getByTestId('flight-start')
-  const reason = 'Enter the missing values first (Flight setup).'
+  const reason = 'Enter the missing values first.'
   await expect(start).toBeDisabled()
   await expect(start).toHaveAttribute('title', reason)
+  await expect(page.getByTestId('flight-start-reason')).toHaveText(reason)
   await start.focus()
   await page.keyboard.press('Enter')
   const explanation = page.getByRole('dialog', { name: 'Why this is unavailable' })
   await expect(explanation.getByText(reason, { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(explanation).toBeHidden()
-  await expect(page.getByTestId('flight-status')).toHaveText('Stopped')
+  await expect(page.getByTestId('flight-loading')).toHaveCount(0)
 
   // An item links to its field: the workshop's ground friction.
   await item('ground-friction').getByRole('button').click()
@@ -248,8 +246,7 @@ test('a long checklist leaves the flight setup in view', async () => {
   const summary = checklist.locator('summary')
   await expect(summary).toHaveText(/^\d+ values missing before flight$/)
   await expect(checklist).not.toHaveAttribute('open', '')
-  const tabs = page.getByRole('tablist')
-  expect(await tabs.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0)
+  const tabs = page.getByRole('heading', { name: /^Flight setup/ })
   await expect.poll(() => tabs.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(300)
   await summary.click()
   await expect.poll(() => tabs.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(500)

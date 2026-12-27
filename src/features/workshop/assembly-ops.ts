@@ -212,6 +212,8 @@ export function deletePart(doc: AssemblyDocument, id: string): AssemblyDocument 
   const next: AssemblyDocument = { ...doc, parts: doc.parts.filter((p) => !ids.has(p.id)) }
   if (doc.boardFeed && ids.has(doc.boardFeed.partId)) delete next.boardFeed
   if (doc.wires) next.wires = doc.wires.filter((w) => !ids.has(w.from.partId) && !ids.has(w.to.partId))
+  if (doc.pinWires) next.pinWires = doc.pinWires.filter((w) => !ids.has(w.from.partId) && !ids.has(w.to.partId))
+  if (doc.bench) next.bench = Object.fromEntries(Object.entries(doc.bench).filter(([k]) => !ids.has(k)))
   if (doc.schematic) next.schematic = Object.fromEntries(Object.entries(doc.schematic).filter(([k]) => !ids.has(k)))
   // Allowed overlaps that name a removed part go with it (undo brings both back).
   if (doc.interference) {

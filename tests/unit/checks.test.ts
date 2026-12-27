@@ -239,7 +239,8 @@ describe('compatibility checks', () => {
       'prop-clearance': { pass: quad(MN700, P13, [], 0.1651, 0.275), fail: quad(MN700, P13, [], 0.1651, 0.225) },
       'prop-frame': { pass: [p('propeller', null, { shape: disc(0.127), center: [0, 0, 0.05] })], fail: [p('propeller', null, { shape: disc(0.127), center: [0, 0, 0.002] })] },
     }
-    const wiringRules = ['wire-port', 'wire-kind', 'port-conflict', 'unwired']
+    // The pin rules and motor-order are tested in pins.test.ts.
+    const wiringRules = ['wire-port', 'wire-kind', 'port-conflict', 'unwired', 'pin-conflict', 'pin-voltage', 'pin-ground', 'motor-order']
     // hover-balance comes from mass.ts (massFindings), with its own pass/fail/cannot-check test in mass.test.ts;
     // interference comes from collisions.ts, with its own pass/fail test in collisions.test.ts.
     const otherRules = [...wiringRules, 'hover-balance', 'interference']

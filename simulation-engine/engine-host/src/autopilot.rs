@@ -14,6 +14,8 @@ use std::ffi::OsString;
 use std::fs;
 use std::io::ErrorKind;
 use std::net::{SocketAddr, TcpListener, UdpSocket};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 mod px4;
@@ -42,6 +44,7 @@ const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.js
   Add --pace-px4 to limit PX4 SITL to at most four times real time.
   Add --emit-trace for SITL evaluation on stdout (separate from sensor output).
   Add --emit-sensors to mirror P05 px4-sitl measurements to stdout as NDJSON.
+  Add --practice-failures to ardupilot-sitl to read motor CHANNEL on|off lines on stdin.
   Add --unreal-view to forward digital twin poses to the local Unreal renderer.
 MODEL.json defines the virtual vehicle, environment, motor channels, and sensor availability.";
 
@@ -202,6 +205,8 @@ struct Plant {
     started: Instant,
     density_kg_m3: f64,
     twin: Option<TwinStream>,
+    /// One bit per output channel whose motor has failed.
+    failed_channels: Arc<AtomicU32>,
 }
 
 impl Plant {
@@ -297,10 +302,16 @@ impl Plant {
             sensors: model.sensor_profile.unwrap_or_default(),
             density_kg_m3,
             twin: None,
+            failed_channels: Arc::default(),
         })
     }
 
     fn advance(&mut self, throttle: &[f64], steps: usize) -> Result<Sample> {
+        let failed = self.failed_channels.load(Ordering::Relaxed);
+        let working: Vec<_> = throttle.iter().zip(&self.channels)
+            .map(|(&value, &channel)| if failed & (1 << (channel - 1)) == 0 { value } else { 0.0 })
+            .collect();
+        let throttle = working.as_slice();
         let before = self.sim.state();
         self.events.clear();
         self.scans.clear();
@@ -558,7 +569,12 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     let mut pace_px4 = false;
     let mut isolated_bench = false;
     let mut auxiliary = false;
+    let mut practice_failures = false;
     args.retain(|arg| {
+        if arg == "--practice-failures" {
+            practice_failures = true;
+            return false;
+        }
         if arg == "--sensor-profile-applied" {
             profile_applied = true;
             false
@@ -616,27 +632,33 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
     if model.lidar.is_some() && mode != "sensor-stream" {
         return Err(LIDAR_MODE.into());
     }
+    if practice_failures && mode != "ardupilot-sitl" {
+        return Err("--practice-failures requires ardupilot-sitl".into());
+    }
     if isolated_bench != (mode == "custom-hitl") {
         return Err("--isolated-bench is required exclusively for custom-hitl".into());
     }
     if matches!(mode, "custom-sitl" | "custom-hitl") {
-        if unreal_view || emit_sensors || profile_applied {
-            return Err("custom firmware v1 requires a headless session without extra streams".into());
+        if emit_sensors || profile_applied {
+            return Err("custom firmware v1 does not take a sensor stream or an ArduPilot profile".into());
         }
+        let mut model = model;
+        let twin = twin_stream(&mut model, mode, unreal_view)?;
         let mut plant = Plant::new(model)?;
+        plant.twin = twin;
         plant.emit_trace = emit_trace;
         return custom::run(plant, endpoint, isolated_bench, auxiliary);
     }
     let has_sensor_profile = model.sensor_profile.is_some();
     let mut model = model;
-    let twin_project_id = model.twin_project_id.take();
-    let twin_world_id = model.twin_world_id;
     if model.sensor_suite.is_some() && !matches!(mode, "sensor-stream" | "px4-sitl") {
         return Err("sensorSuite requires px4-sitl, sensor-stream or the custom firmware bridge".into());
     }
     if (emit_sensors || mode == "sensor-stream") && model.sensor_suite.is_none() {
         return Err("measurement output requires sensorSuite".into());
     }
+    // A sensor stream has no viewer, so it opens no socket.
+    let twin = if mode == "sensor-stream" { None } else { twin_stream(&mut model, mode, unreal_view)? };
     let mut plant = Plant::new(model)?;
     plant.emit_trace = emit_trace;
     plant.pace_px4 = pace_px4;
@@ -652,15 +674,7 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
         }
         return Ok(());
     }
-    if let Some(project_id) = twin_project_id {
-        let mut twin = TwinStream::new(project_id, mode, TWIN_DESTINATION.parse()?, twin_world_id)?;
-        if unreal_view {
-            twin.unreal_destination = Some(UNREAL_DESTINATION.parse()?);
-        }
-        plant.twin = Some(twin);
-    } else if unreal_view {
-        return Err("--unreal-view requires a model exported from a Blaze project".into());
-    }
+    plant.twin = twin;
     if !plant.sensors.waypoint_aiding() {
         eprintln!("Waypoint aiding is unavailable in this sensor profile (requires IMU, compass, GPS and a position estimator).");
     }
@@ -695,10 +709,26 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
             if mode == "ardupilot-sitl" && !address.ip().is_loopback() {
                 return Err("ArduPilot SITL simulator socket must use loopback".into());
             }
+            if practice_failures {
+                let failed = Arc::clone(&plant.failed_channels);
+                std::thread::spawn(move || read_failures(std::io::stdin().lock(), &failed));
+            }
             ardupilot(plant, UdpSocket::bind(address)?)
         }
         _ => Err(HELP.into()),
     }
+}
+
+/// The pose stream for the desktop and the Unreal viewer, when the model comes from a Blaze project.
+fn twin_stream(model: &mut Model, mode: &str, unreal_view: bool) -> Result<Option<TwinStream>> {
+    let Some(project_id) = model.twin_project_id.take() else {
+        return if unreal_view { Err("--unreal-view requires a model exported from a Blaze project".into()) } else { Ok(None) };
+    };
+    let mut twin = TwinStream::new(project_id, mode, TWIN_DESTINATION.parse()?, model.twin_world_id)?;
+    if unreal_view {
+        twin.unreal_destination = Some(UNREAL_DESTINATION.parse()?);
+    }
+    Ok(Some(twin))
 }
 
 fn demo_model() -> Result<Model> {
@@ -730,6 +760,20 @@ fn demo_model() -> Result<Model> {
     Ok(serde_json::from_value(
         json!({"vehicleLoad":vehicle_load,"flightStart":flight_start,"motorChannels":channels}),
     )?)
+}
+
+/// Applies "motor CHANNEL on|off" lines until the input closes. Anything else is ignored.
+fn read_failures(input: impl std::io::BufRead, failed: &AtomicU32) {
+    for line in input.lines().map_while(std::result::Result::ok) {
+        let words: Vec<_> = line.split_whitespace().collect();
+        let ["motor", channel, state] = words[..] else { continue };
+        let Some(bit) = channel.parse::<u32>().ok().filter(|n| (1..=32).contains(n)).map(|n| 1 << (n - 1)) else { continue };
+        match state {
+            "off" => { failed.fetch_or(bit, Ordering::Relaxed); }
+            "on" => { failed.fetch_and(!bit, Ordering::Relaxed); }
+            _ => {}
+        }
+    }
 }
 
 struct ServoFrame<'a> {
@@ -898,6 +942,20 @@ mod tests {
         let h = std::f64::consts::FRAC_1_SQRT_2;
         assert_eq!(sample.quaternion, [h, 0., 0., h]);
         assert_eq!(sample.accel, [0., 0., -plant.sim.config().gravity_mps2]);
+    }
+
+    #[test]
+    fn a_failed_motor_stops_until_it_is_restored() {
+        let failed = AtomicU32::new(0);
+        read_failures(&b"motor 2 off\nmotor 0 off\nmotor 33 off\nmotor x off\nstop\nmotor 3 off\nmotor 3 on\n"[..], &failed);
+        assert_eq!(failed.load(Ordering::Relaxed), 0b10);
+        let spin = |mask| {
+            let mut plant = Plant::new(demo_model().unwrap()).unwrap();
+            plant.failed_channels.store(mask, Ordering::Relaxed);
+            plant.advance(&[0.5; 4], 200).unwrap().state.linear_velocity_mps[2]
+        };
+        assert_eq!(spin(0), spin(0b1_0000));
+        assert!(spin(0b10) < spin(0));
     }
 
     fn lidar_json(lidar: Value) -> Value {

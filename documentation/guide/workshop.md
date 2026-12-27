@@ -11,4 +11,4 @@
 
 **Wires** shows the cables you drew in the Electrical Designer, routed along the frame with plugs seated in their sockets. In the Electrical Designer's calculations, a wire without an entered length uses its routed length for its resistance.
 
-Use left drag to orbit, right drag to pan, and the wheel to zoom. The view buttons sit on the 3D view, and move into **More** in small windows. The question mark beside **View** lists the mouse controls and keys. See [keyboard shortcuts](shortcuts.md) for the view and part controls. [Workshop controls](../../src/features/workshop/WorkshopPage.tsx#L730)
+Use left drag to orbit, right drag to pan, and the wheel to zoom. The view buttons sit on the 3D view, and move into **More** in small windows. The question mark beside **View** lists the mouse controls and keys. See [keyboard shortcuts](shortcuts.md) for the view and part controls. [Workshop controls](../../src/features/workshop/WorkshopPage.tsx)

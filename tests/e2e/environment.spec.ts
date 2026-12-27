@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApi } from '../../electron/ipc/contract'
-import { createProject, launchApp, setWorkshopSection, followBlocker } from './helpers'
+import { chooseWorld, createProject, followBlocker, launchApp, setWorkshopSection, startFlight } from './helpers'
 
 async function commit(page: Page, field: string, value: string) {
   await page.getByTestId(field).fill(value)
@@ -35,11 +35,9 @@ test('wind, ground effect and an imported ASCII terrain survive reload', async (
     await commit(page, 'terrain-restitution', '0.2')
 
     await page.evaluate((projectId) => { location.hash = `#/flight/${projectId}` }, id)
-    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
     await page.getByRole('button', { name: 'Wind', exact: true }).click()
     await page.getByTestId('wind-setting').selectOption('wind')
     await page.getByRole('button', { name: 'Wind', exact: true }).click()
-    await page.getByRole('tab', { name: 'Autopilot', exact: true }).click()
     await followBlocker(page, 'wind-from')
     await expect(page.getByTestId('wind-from')).toBeFocused()
     await commit(page, 'wind-from', '90')
@@ -129,10 +127,9 @@ test('live flight shows the engine’s nonzero wind speed beside the arrow', asy
       return loaded.ok ? loaded.data?.environment?.ground.restitution : null
     }, id)).toBe(0.1)
     await page.evaluate((projectId) => { location.hash = `#/flight/${projectId}` }, id)
-    await page.locator('#flight-world').selectOption({ label: 'Project environment' })
+    await chooseWorld(page, '')
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
-    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
     await page.getByRole('button', { name: 'Wind', exact: true }).click()
     await page.getByTestId('wind-setting').selectOption('wind')
     await commit(page, 'wind-from', '90')
@@ -141,7 +138,7 @@ test('live flight shows the engine’s nonzero wind speed beside the arrow', asy
     await page.getByTestId('wind-gust').selectOption('none')
     await expect(page.getByTestId('flight-environment-summary')).toContainText('Ground plane · Wind on · Ground effect off')
     await expect(page.getByTestId('flight-wind-speed')).toHaveCount(0)
-    await page.getByTestId('flight-start').click()
+    await startFlight(page)
     await expect(page.getByTestId('flight-wind-speed')).toHaveText('Wind 3.50 m/s')
   } finally {
     await app.close()

@@ -11,7 +11,7 @@ const projectId = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/)
 const packet = z.strictObject({
   version: z.literal(1),
   projectId,
-  mode: z.enum(['px4-sitl', 'px4-hitl', 'ardupilot-sitl', 'ardupilot-hitl']),
+  mode: z.enum(['px4-sitl', 'px4-hitl', 'ardupilot-sitl', 'ardupilot-hitl', 'custom-sitl', 'custom-hitl']),
   sessionId: z.string().regex(/^\d{1,24}-\d{1,12}$/),
   worldId: z.enum(TWIN_WORLD_IDS).optional(),
   diagnostic: FlightDiagnosticSchema,

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, contrastShare, expectNoWindowScroll, launchApp, openFlight, root, trackErrors } from './helpers'
+import { buildQuad, commit, contrastShare, expectNoWindowScroll, launchApp, openFlight, root, startFlight, stopFlight, trackErrors } from './helpers'
 
 // The S11 acceptance sizes, then back to the first: growing and shrinking must both settle.
 const SIZES = [[1100, 700], [1920, 1080], [3840, 2160], [1100, 700]] as const
@@ -114,22 +114,22 @@ test('Flight, Workshop, Tuning, Electrical and Telemetry keep their layout at th
       await page.getByRole('button', { name: 'Show view panel' }).click()
 
       await openFlight(page, project)
-      await page.getByRole('tab', { name: 'Setup', exact: true }).click()
       await commit(page, 'flight-altitude', '0')
       await commit(page, 'flight-cutoff-value', '12')
-      await page.getByTestId('flight-start').click()
-      await expect(page.getByTestId('flight-status')).toHaveText('Running')
+      await across('flight-setup', async () => { await expect(page.getByTestId('flight-start')).toBeInViewport({ ratio: 1 }) })
+      await startFlight(page)
       await across('flight', async (size) => {
         await expectCanvasFits(page, 'flight-viewport')
         await expect.poll(() => contrastShare(page, page.getByTestId('flight-viewport')), { message: `aircraft in view at ${size}` }).toBeGreaterThan(4)
         await expect(page.getByTestId('flight-status')).toHaveText('Running')
       })
-      await page.getByTestId('flight-stop').click()
-      await expect(page.getByTestId('flight-status')).toHaveText('Stopped')
+      await stopFlight(page)
 
       await page.getByTestId('nav-/electrical').click()
       await expect(page.getByTestId('schematic-node').first()).toBeVisible()
       await across('electrical', async () => { await expect(page.getByTestId('schematic')).toBeInViewport() })
+      await page.getByRole('button', { name: '3D', exact: true }).click()
+      await across('wiring-bench', async () => { await expectCanvasFits(page, 'wiring-bench') })
 
       await page.getByTestId('nav-/tuning').click()
       await page.getByLabel('Step', { exact: true }).selectOption('Roll rate')

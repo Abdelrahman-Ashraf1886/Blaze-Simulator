@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import type { DesktopApiWithRecordings } from '../../electron/ipc/contract'
-import { buildQuad, commit, openFlight, root } from '../../tests/e2e/helpers'
+import { buildQuad, commit, openFlight, root, startFlight, stopFlight } from '../../tests/e2e/helpers'
 import { percentile, summarizeFlightTiming, type TimingCapture } from '../../src/features/flight/flight-timing-stats'
 import { MIS_TAKEOFF_ALT_M } from '../../src/features/flight/flight-controls'
 
@@ -186,7 +186,10 @@ async function flightFrames(page: Page, periodMs: number) {
 }
 
 async function takeoff(page: Page) {
-  await page.getByTestId('flight-start').click()
+  // After a cut-off the menu is open, and starts the next run.
+  const again = page.getByRole('button', { name: 'Fly again', exact: true })
+  if (await again.isVisible()) await again.click()
+  else await startFlight(page)
   await page.locator('[data-testid="flight-status"]', { hasText: /^Running$/ }).waitFor()
   await page.getByTestId('flight-takeoff-altitude').fill(String(MIS_TAKEOFF_ALT_M))
   await page.getByRole('button', { name: 'Takeoff', exact: true }).click()
@@ -220,7 +223,7 @@ async function soak(userData: string, seconds: number) {
     await commit(page, 'flight-altitude', '0') // tests/e2e/recording.spec.ts:22–23
     await commit(page, 'flight-cutoff-value', '12')
     await page.getByTestId('flight-mode').selectOption('position')
-    await page.getByLabel('Record runs').setChecked(true)
+    await page.getByRole('checkbox', { name: 'Record this flight' }).setChecked(true)
     await page.bringToFront()
     await takeoff(page)
     const start = performance.now()
@@ -243,7 +246,7 @@ async function soak(userData: string, seconds: number) {
     const endFrames = await flightFrames(page, periodMs)
     const elapsedMs = performance.now() - start
     const flightStatus = await page.getByTestId('flight-status').innerText()
-    if (flightStatus === 'Running') await page.getByTestId('flight-stop').click()
+    if (flightStatus === 'Running') await stopFlight(page)
     else if (!flightStatus.startsWith('Run ended:')) throw new Error(`Flight interrupted: ${flightStatus}`)
     // EngineFlightSource.ts:209–224 ends asynchronously. Let the recording
     // close before taking the after-flight snapshot.

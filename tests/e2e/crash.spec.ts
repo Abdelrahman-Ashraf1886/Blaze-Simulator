@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DesktopApiWithRecordings } from '../../electron/ipc/contract'
-import { launchApp, openFlight, openFlightDebug } from './helpers'
+import { chooseWorld, launchApp, openFlight, openFlightDebug, startFlight, stopFlight } from './helpers'
 
 test('the survey preset hits an obstacle at 5 m/s and reports propeller damage', async () => {
   test.setTimeout(180_000)
@@ -49,15 +49,13 @@ test('the survey preset hits an obstacle at 5 m/s and reports propeller damage',
     await page.reload()
 
     await openFlight(page, project)
-    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
     await expect(page.getByRole('switch', { name: 'Damage' })).toBeChecked()
-    // On Windows the flight page defaults to the forest twin world, which replaces the project's obstacles.
-    await page.locator('#flight-world').selectOption('')
+    // On Windows the flight page defaults to a twin world, which replaces the project's obstacles.
+    await chooseWorld(page, '')
     await page.getByTestId('flight-mode').selectOption('position')
-    await page.getByRole('tab', { name: 'Recording', exact: true }).click()
-    await page.getByRole('checkbox', { name: 'Record runs' }).check()
+    await page.getByRole('checkbox', { name: 'Record this flight' }).check()
+    await startFlight(page)
     await openFlightDebug(page)
-    await page.getByTestId('flight-start').click()
     // A 2 m takeoff puts the propeller discs halfway up the 4 m obstacle.
     await page.getByTestId('flight-takeoff-altitude').fill('2')
     await page.getByRole('button', { name: 'Takeoff', exact: true }).click()
@@ -70,7 +68,7 @@ test('the survey preset hits an obstacle at 5 m/s and reports propeller damage',
     } finally {
       await page.keyboard.up('ArrowUp')
     }
-    await page.getByTestId('flight-stop').click()
+    await stopFlight(page)
 
     const getRecordingId = () => page.evaluate(async (id) => {
       const api = (window as unknown as { api: DesktopApiWithRecordings }).api

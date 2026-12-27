@@ -19,7 +19,7 @@ import {
   PART_ATTACHMENTS,
   PART_KINDS,
   VALUE_SOURCES,
-  WIRE_COLORS,
+  WIRE_COLORS, BENCH_BOARDS,
   type ArmDamage,
   type BladeStation,
   type ContactEvent,
@@ -212,6 +212,17 @@ const motorMountSchema = z.object({
 export const MAX_PARTS = 500
 export const MAX_WIRES = 2000
 
+export const MAX_SKETCH = 200_000
+const benchBoardSchema = z.strictObject({
+  id: z.uuid(),
+  model: z.enum(BENCH_BOARDS),
+  name: z.string().trim().min(1).max(60),
+  sketch: z.string().max(MAX_SKETCH, 'A sketch can hold at most 200,000 characters').optional(),
+})
+const pinEnd = z.strictObject({ partId: z.uuid(), pin: z.string().min(1).max(60) })
+const pinWireSchema = z.strictObject({ id: z.uuid(), from: pinEnd, to: pinEnd, color: z.enum(WIRE_COLORS).nullable() })
+export const sketchSchema = z.strictObject({ name: z.string().min(1).max(60), text: z.string().max(MAX_SKETCH) })
+
 const wireEnd = z.object({ partId: z.uuid(), port: z.string().min(1).max(40) }).strict()
 const wireSchema = z
   .object({
@@ -400,6 +411,9 @@ export const saveAssemblySchema = z
     parts: z.array(partSchema).max(MAX_PARTS, `An assembly can hold at most ${MAX_PARTS} parts`),
     boardFeed: boardFeedSchema.optional(),
     wires: z.array(wireSchema).max(MAX_WIRES, `A project can hold at most ${MAX_WIRES} wires`).optional(),
+    boards: z.array(benchBoardSchema).max(8, 'The bench can hold at most 8 boards').optional(),
+    pinWires: z.array(pinWireSchema).max(MAX_WIRES, `A project can hold at most ${MAX_WIRES} single wires`).optional(),
+    bench: z.record(z.uuid(), z.strictObject({ x: z.number().min(-5000).max(5000), y: z.number().min(-5000).max(5000) })).optional(),
     schematic: z
       .record(z.uuid(), z.object({ x: z.number().min(-1e5).max(1e5), y: z.number().min(-1e5).max(1e5) }).strict())
       .optional(),
@@ -444,6 +458,18 @@ export const saveAssemblySchema = z
       if (w.from.partId === w.to.partId && w.from.port === w.to.port) {
         ctx.addIssue({ code: 'custom', message: 'A wire cannot connect a port to itself' })
       }
+    }
+    const benchIds = new Set([...byId.keys(), ...(doc.boards ?? []).map((board) => board.id)])
+    if (benchIds.size !== byId.size + (doc.boards?.length ?? 0)) ctx.addIssue({ code: 'custom', message: 'Board ids must be unique' })
+    const pinWireIds = new Set<string>()
+    for (const w of doc.pinWires ?? []) {
+      if (pinWireIds.has(w.id)) ctx.addIssue({ code: 'custom', message: 'Wire ids must be unique' })
+      pinWireIds.add(w.id)
+      if (!benchIds.has(w.from.partId) || !benchIds.has(w.to.partId)) ctx.addIssue({ code: 'custom', message: 'A wire is connected to a part that does not exist' })
+      if (w.from.partId === w.to.partId && w.from.pin === w.to.pin) ctx.addIssue({ code: 'custom', message: 'A wire cannot connect a pin to itself' })
+    }
+    for (const id of Object.keys(doc.bench ?? {})) {
+      if (!benchIds.has(id)) ctx.addIssue({ code: 'custom', message: 'The bench places a part that does not exist' })
     }
     for (const id of Object.keys(doc.schematic ?? {})) {
       if (!byId.has(id)) ctx.addIssue({ code: 'custom', message: 'The schematic places a part that does not exist' })

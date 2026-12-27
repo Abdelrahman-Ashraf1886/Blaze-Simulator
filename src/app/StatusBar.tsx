@@ -1,11 +1,15 @@
-import { MessageCircle } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Maximize, MessageCircle, Minimize, Minus, X } from 'lucide-react'
 import { EngineState } from '@/components/engine-state'
+import { useFullScreen } from '@/lib/use-full-screen'
+import { getApi } from '@/services/api'
 import { useSystem } from '@/stores/system'
 
 /** Window-wide status line: engine health on the left, build facts on the right. */
 export function StatusBar({ assistant, onAssistant }: { assistant: boolean; onAssistant: () => void }) {
   const engine = useSystem((s) => s.engine)
   const status = useSystem((s) => s.status)
+  const { fullScreen, toggle } = useFullScreen()
 
   return (
     <footer
@@ -29,7 +33,18 @@ export function StatusBar({ assistant, onAssistant }: { assistant: boolean; onAs
         </button>
         {status && <span className="num text-caption">Schema v{status.database.schemaVersion}</span>}
         {status && <span className="num text-caption">v{status.app.version}</span>}
+        {/* Full screen has no title bar, so its buttons are here. */}
+        <span role="group" aria-label="Window" className="-mr-2 flex items-center">
+          {fullScreen && <WindowButton label="Minimize" onClick={() => void getApi().window.command('minimize')}><Minus /></WindowButton>}
+          <WindowButton label={fullScreen ? 'Exit full screen (F11)' : 'Full screen (F11)'} onClick={toggle}>{fullScreen ? <Minimize /> : <Maximize />}</WindowButton>
+          {fullScreen && <WindowButton label="Close Blaze UAV" onClick={() => void getApi().window.command('close')}><X /></WindowButton>}
+        </span>
       </span>
     </footer>
   )
+}
+
+function WindowButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+  return <button type="button" aria-label={label} title={label} onClick={onClick}
+    className="grid h-6 w-8 place-items-center text-fg-muted hover:bg-hover hover:text-fg [&>svg]:size-3.5">{children}</button>
 }

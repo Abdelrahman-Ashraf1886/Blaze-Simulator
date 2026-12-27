@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlight, root } from './helpers'
+import { buildQuad, chooseWorld, commit, launchApp, openFlight, root, startFlight } from './helpers'
 
 const shots = join(root, 'release', 'old-town-flight')
 const viewerLog = join(root, 'release/blaze-unreal/Windows/BlazeUnreal/Saved/Logs/BlazeUnreal.log')
@@ -19,14 +19,8 @@ for (const view of ['follow', 'onboard']) test(`a local flight in Old Town shows
   try {
     await buildQuad(page, 'Town quad', { environment: true })
     await openFlight(page, 'Town quad')
-    await page.getByRole('tab', { name: 'Setup', exact: true }).click()
-    await page.locator('#flight-world').selectOption('old-town')
-    if (view === 'follow') {
-      await page.locator('#campus-renderer').selectOption('preview')
-      await page.getByRole('button', { name: 'World overview' }).click()
-      await page.waitForTimeout(3000)
-      await page.screenshot({ path: join(shots, 'simple-model.png') })
-    }
+    await chooseWorld(page, 'old-town')
+    await page.getByRole('button', { name: 'High', exact: true }).click()
     await page.locator('#campus-renderer').selectOption(view)
     await expect(page.locator('#campus-traffic')).toHaveValue('town')
     await page.getByTestId('flight-mode').selectOption('position')
@@ -38,12 +32,11 @@ for (const view of ['follow', 'onboard']) test(`a local flight in Old Town shows
     const shoot = async (name: string) => {
       const src = await preview.getAttribute('src')
       writeFileSync(join(shots, `${view}-${name}.jpg`), Buffer.from(src!.split(',')[1]!, 'base64'))
-      if (name !== '1-ground') track.push([name, await read('altitude'), await read('speed')].join(' | ')) // no instruments before the start
+      track.push([name, await read('altitude'), await read('speed')].join(' | '))
     }
-    await expect(preview).toBeVisible({ timeout: 120_000 })
+    await startFlight(page)
+    await expect(preview).toBeVisible()
     await shoot('1-ground')
-    await page.getByTestId('flight-start').click()
-    await expect(page.getByTestId('flight-status')).toHaveText('Running', { timeout: 60_000 })
     await page.getByTestId('flight-takeoff-altitude').fill('6')
     await page.getByRole('button', { name: 'Takeoff', exact: true }).click()
     await page.waitForTimeout(8000)

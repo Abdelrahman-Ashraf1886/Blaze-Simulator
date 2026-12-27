@@ -15,8 +15,11 @@ export const firmware = {
 } as const
 
 export type Stack = keyof typeof firmware
-export type Profile = { stack: Stack; mode: 'SITL' | 'HITL'; board: string; port: string; auxiliary?: boolean; rtk?: boolean; build?: string }
-export type BenchStatus = { running: boolean; message: string }
+export type Profile = {
+  stack: Stack; mode: 'SITL' | 'HITL'; board: string; port: string; auxiliary?: boolean; rtk?: boolean; build?: string
+  /** HITL only: the user says the propellers are off. Asked for every flight, never saved. */
+  propellersOff?: boolean
+}
 export type Motor = { position: readonly number[]; spin: string }
 export type BenchModel = {
   vehicleLoad: { vehicle: { motors: readonly Motor[] } }
@@ -43,33 +46,83 @@ export function quadChannels(motors: readonly Motor[]) {
  */
 export const ALAMEIN_HOME = { latitudeDeg: 30.828385, longitudeDeg: 28.880146, altitudeM: 11, geoidUndulationM: 15.62 }
 
-export function planBench(profile: Profile, model?: BenchModel) {
-  const { stack, port, mode, board } = profile
-  if (mode === 'HITL') {
-    if (!board.trim() || !port.trim()) return 'Enter a board and device to check the bench configuration.'
-    return 'Hardware qualification pending. The desktop never opens a physical device.'
-  }
-  if (stack === 'betaflight' || stack === 'inav') return 'Disarmed bench only. Run native_sitl.py with the pinned host builds.'
-  if (stack === 'ardupilot') return 'Use Start SITL on the Windows flight toolbar. Its runtime manages the JSON port.'
-  if (mode !== 'SITL' || !['px4', 'esp32', 'custom'].includes(stack)) return 'Unsupported controller.'
-  if (!/^[1-9]\d{3,4}$/.test(port) || +port < 1024 || +port > 65535) return 'Enter a TCP port from 1024 to 65535.'
-  if (profile.auxiliary && stack === 'px4') return 'PX4 uses the MAVLink sensor suite.'
-  if (!model) return 'Resolve flight setup warnings first.'
-  if (model.twinWorldId !== 'alamein') return 'Select Alamein under Setup to use P05 sensors.'
+/**
+ * ArduPilot's `--home`: latitude, longitude, height and heading of the world origin. The physics link sends
+ * positions measured from that origin, so the start point is already in them and must not be added here.
+ */
+export const homeArgument = (worldId?: string) => isCampusWorld(worldId)
+  ? [ALAMEIN_HOME.latitudeDeg, ALAMEIN_HOME.longitudeDeg, ALAMEIN_HOME.altitudeM, 90].join(',') : undefined
+
+/** By ArduCopter output channel. */
+export const motorNames = ['Front right', 'Rear left', 'Front left', 'Rear right'] as const
+export type FailureKind = 'gps' | 'motor' | 'radio'
+export type FlightFailure = { kind: FailureKind; motor?: number; label: string; state: 'waiting' | 'failed' | 'restored' | 'refused'; at: number }
+export type SavedMission = { id: string; name: string; savedAt: string; waypoints: number; fence: number; rally: number }
+/** What the user can change in the ArduCopter that Blaze started. */
+export type AutopilotState = { ready: boolean; hasGps: boolean; missions: SavedMission[]; failures: FlightFailure[] }
+export type AutopilotRequest =
+  | { type: 'state' }
+  | { type: 'saveMission'; name: string }
+  | { type: 'loadMission' | 'deleteMission'; id: string }
+  | { type: 'failure'; kind: FailureKind; motor?: number; failed: boolean; delayS?: number }
+
+const isCampusWorld = (id?: string) => id === 'alamein' || id === 'alamein-v9'
+const serialDevice = /^(?:COM[1-9]\d{0,2}|\/dev\/tty[A-Za-z0-9]{1,20})$/
+
+/** The engine adapter for this choice, or what the user still has to do before it can fly. */
+export function planAutopilot(profile: Profile, model?: BenchModel, windows = true) {
+  const { stack, mode } = profile
+  const hardware = mode === 'HITL'
+  const port = profile.port.trim()
+  const { name } = firmware[stack]
+  if (stack === 'betaflight' || stack === 'inav') return `${name} cannot fly in the app yet. Choose another flight stack.`
+  if (!model) return 'Fill in the missing flight values first.'
   const sensors = model.sensorProfile
-  if (!sensors.imu) return 'Enable IMU under External autopilot sensors.'
-  if (stack === 'px4' && !(sensors.compass && sensors.gps && sensors.barometer && sensors.positionEstimator)) {
-    return 'Enable all five sensors and estimation options for the PX4 reference.'
-  }
+  if (!sensors.imu) return `Turn on the IMU under Sensors. ${name} needs it.`
   const motorChannels = quadChannels(model.vehicleLoad.vehicle.motors)
-  if (!motorChannels) return 'Quad X required. Front right and rear left spin CCW. The other two spin CW.'
-  const auxiliary = Boolean(profile.auxiliary)
-  return { auxiliary, adapter: stack === 'px4' ? 'px4-sitl' : 'custom-sitl', endpoint: '127.0.0.1:' + port,
-    motorChannels, sensorSuite: { mode: stack !== 'px4' ? 'calibrated' : profile.rtk ? 'rtk' : 'receiver', seed: 42 } }
+  if (!motorChannels) return 'An autopilot needs a Quad X. Front right and rear left spin CCW, the other two CW.'
+  const campus = isCampusWorld(model.twinWorldId)
+  const custom = stack === 'esp32' || stack === 'custom'
+  if (custom && !campus) return `${name} flies only in the AAST New Alamein worlds.`
+  if (stack === 'px4' && campus && !hardware && !(sensors.compass && sensors.gps && sensors.barometer && sensors.positionEstimator)) {
+    return 'PX4 needs every sensor on in the AAST New Alamein worlds.'
+  }
+  let endpoint = '127.0.0.1:' + port
+  if (hardware) {
+    if (stack === 'ardupilot') {
+      const [address, number, ...rest] = port.split(':')
+      if (rest.length || !/^(?:\d{1,3}\.){3}\d{1,3}$/.test(address ?? '') || address!.split('.').some((part) => +part > 255) || !isPort(number ?? '')) {
+        return 'Enter this computer’s address on the board’s network, such as 192.168.10.20:9002.'
+      }
+      endpoint = port
+    } else {
+      const [device, baud = '921600', ...rest] = port.split(':')
+      if (rest.length || !serialDevice.test(device ?? '') || !/^\d{4,7}$/.test(baud)) return 'Enter the board’s serial port, such as COM3.'
+      if (custom && baud !== '921600') return `${name} uses 921600 baud.`
+      endpoint = custom ? device! : `${device}:${baud}`
+    }
+    if (!profile.propellersOff) return 'Take the propellers off the real drone, then tick the box.'
+  } else {
+    if (stack === 'ardupilot' && !windows) return 'ArduCopter SITL runs in the Windows app only.'
+    if (stack !== 'ardupilot' && !isPort(port)) return 'Enter a TCP port from 1024 to 65535.'
+  }
+  const auxiliary = custom && Boolean(profile.auxiliary)
+  const suite = campus && (custom || (stack === 'px4' && !hardware))
+  const adapter = `${custom ? 'custom' : stack}-${hardware ? 'hitl' : 'sitl'}` as const
+  return {
+    auxiliary, adapter, endpoint, motorChannels,
+    ...(suite && { sensorSuite: { mode: custom ? 'calibrated' : profile.rtk ? 'rtk' : 'receiver', seed: 42 } }),
+    args: [
+      ...(adapter === 'px4-sitl' ? ['--pace-px4'] : []), ...(auxiliary ? ['--aux-sensors'] : []),
+      ...(adapter === 'custom-hitl' ? ['--isolated-bench'] : []), ...(stack === 'ardupilot' ? ['--sensor-profile-applied'] : []),
+    ],
+  }
 }
+export type AutopilotPlan = Exclude<ReturnType<typeof planAutopilot>, string>
 
+function isPort(text: string) { return /^[1-9]\d{3,4}$/.test(text) && +text >= 1024 && +text <= 65535 }
 
-export function benchRecord(profile: Profile, model: BenchModel, plan: Exclude<ReturnType<typeof planBench>, string>) {
+export function benchRecord(profile: Profile, model: BenchModel, plan: AutopilotPlan) {
   const spec = firmware[profile.stack]
   const px4 = profile.stack === 'px4'
   const full = px4 || plan.auxiliary
@@ -82,7 +135,7 @@ export function benchRecord(profile: Profile, model: BenchModel, plan: Exclude<R
     sensors: { imu: true, compass: full && requested.compass, pressure: full && requested.barometer,
       range: full, gnss: full && requested.compass && requested.gps && requested.positionEstimator },
     frames: px4 ? 'FRD and geodetic' : 'FLU and local ENU', simulation: 'Blaze',
-    noise: plan.sensorSuite, home: ALAMEIN_HOME, clock: 'Blaze 1 ms physics, 4 ms IMU', motorChannels: plan.motorChannels,
-    output: 'Virtual only', state: 'requested',
+    noise: plan.sensorSuite ?? null, home: isCampusWorld(model.twinWorldId) ? ALAMEIN_HOME : null, clock: 'Blaze 1 ms physics, 4 ms IMU', motorChannels: plan.motorChannels,
+    output: profile.mode === 'HITL' ? 'Real board, virtual motors' : 'Virtual only', state: 'requested',
   }
 }

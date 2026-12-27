@@ -1,5 +1,26 @@
 # Development log
 
+## 2026-12-28 — Version 1.0.0
+
+The [release notes](release/1.0.0.md) list what is new and the known limits. The engine gives the same results as 0.8.0 in all 15 stored cases, so only its version changed.
+
+- **ArduCopter download.** ArduPilot replaced the Windows build of 4.7.3 with 4.7.4-beta1, which stopped new downloads. Blaze keeps a verified 4.7.3 and otherwise fetches the verified 4.7.4-beta1.
+- **Speed.** With 85 parts and 100 wires, the 3D bench opens in 27 ms and holds 60 pictures a second. This is now tested.
+
+Later. Campus wind, City Streets and Forest in Unreal, a 60 pictures-a-second Unreal view, a flight with a real board, a PX4 flight, a check with Mission Planner itself, measured contacts for the other parts, and a warning for the power module's 30 A battery lead.
+
+## 2026-12-28 — 3D wiring bench, microcontrollers and Arduino sketches
+
+- **Bench.** Electrical Designer opens on a 3D bench with real connectors. Each cable is drawn as its own wires, and every contact has a name, direction and voltage. The 2D diagram is the second view.
+- **Boards.** The Pixhawk 6C, Arduino UNO R3 and ESP32-DevKitC V4 have contacts measured from the makers' files. [Sources and unverified values](../src/three/boards/README.md).
+- **Checks.** New rules for contacts used twice, voltage, a missing shared ground, and ESC signals in the wrong motor order.
+- **Flight stacks.** For a real board, the flight setup hides stacks that its maker or the stack's project rules out, and says why.
+- **Sketches.** Write, open and export `.ino` files. Blaze does not compile, upload or run them.
+- **Example.** The 15-inch endurance quad now has a telemetry radio, so it covers the whole harness.
+- **Fixed.** The Workshop drew most Pixhawk 6C cables in the wrong sockets, and ESC signals in the debug sockets.
+
+Not checked. No real board was wired from this page. Parts other than the three boards use a generic contact order for their connector type.
+
 ## 2026-12-25 — Scenarios progress, flight instruments, replay damage marks, loading spinners
 
 The [design](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/ui-interaction-improvements.md) and the [build plan](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/ui-interaction-build-plan.md) hold the reasons and the details.

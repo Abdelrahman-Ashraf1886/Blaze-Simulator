@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlight, openFlightDebug } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, openFlightDebug, startFlight, stopFlight } from './helpers'
 
 function recordedFlight(page: Page, project: string) {
   return page.getByTestId('simulation-history').getByTestId('simulation-run').filter({ hasText: project })
@@ -21,13 +21,12 @@ test('a stopped flight is listed on the dashboard and survives restart', async (
     await openFlight(first.page, project)
     await commit(first.page, 'flight-altitude', '0')
     await commit(first.page, 'flight-cutoff-value', '12')
-    await first.page.getByRole('tab', { name: 'Recording' }).click()
-    await expect(first.page.getByRole('checkbox', { name: 'Record runs' })).toBeChecked()
+    await expect(first.page.getByRole('checkbox', { name: 'Record this flight' })).toBeChecked()
+    await startFlight(first.page)
     await openFlightDebug(first.page)
-    await first.page.getByTestId('flight-start').click()
     const time = first.page.getByTestId('flight-debug').locator('dt', { hasText: /^Time$/ }).locator('xpath=following-sibling::dd')
     await expect.poll(async () => Number.parseFloat(await time.innerText())).toBeGreaterThanOrEqual(2)
-    await first.page.getByTestId('flight-stop').click()
+    await stopFlight(first.page)
     await first.page.getByRole('link', { name: 'Dashboard', exact: true }).click()
 
     const row = recordedFlight(first.page, project)

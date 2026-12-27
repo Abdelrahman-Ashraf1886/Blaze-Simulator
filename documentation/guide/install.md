@@ -1,6 +1,6 @@
 # Install or upgrade
 
-The 0.8.0 release is an unsigned Windows x64 build shared directly by its sender. Windows 11 x64 is the tested platform. Use the setup executable to install for your Windows user, or use the portable executable to launch without installing. Both use the workspace for that Windows account. [Release information](../release/README.md#L3) · [Platform decision](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#L65) · [Installer configuration](../../electron-builder.yml#L47)
+The 1.0.0 release is an unsigned Windows x64 build shared directly by its sender. Windows 11 x64 is the tested platform. Use the setup executable to install for your Windows user, or use the portable executable to launch without installing. Both use the workspace for that Windows account. [Release information](../release/README.md#L3) · [Platform decision](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#L65) · [Installer configuration](../../electron-builder.yml#L47)
 
 ## Check the file before opening it
 
@@ -9,8 +9,8 @@ The 0.8.0 release is an unsigned Windows x64 build shared directly by its sender
 
    ```powershell
    Get-Content .\SHA256SUMS.txt
-   Get-FileHash .\BlazeUAV-Setup-0.8.0.exe -Algorithm SHA256
-   Get-FileHash .\BlazeUAV-Portable-0.8.0.exe -Algorithm SHA256
+   Get-FileHash .\BlazeUAV-Setup-1.0.0.exe -Algorithm SHA256
+   Get-FileHash .\BlazeUAV-Portable-1.0.0.exe -Algorithm SHA256
    ```
 
 3. Compare the result, the entry for that file in `SHA256SUMS.txt`, and your sender's expected hash. Letter case can differ. Stop if the hashes differ. [Release verification instructions](../release/README.md#L16)

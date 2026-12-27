@@ -1,7 +1,7 @@
 {
   "name": "blaze-uav",
   "productName": "Blaze UAV",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "description": "Drone engineering and flight simulation workstation",
   "private": true,
   "main": "out/main/index.js",

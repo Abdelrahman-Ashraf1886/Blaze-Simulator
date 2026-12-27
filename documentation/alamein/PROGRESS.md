@@ -105,7 +105,7 @@ Three Electron PCB workflows passed under Xvfb, including an Altium HiFive1 boar
 5. لتجربة P04 **Campus airflow** شغّال تلقائيًا في عالم العلمين. حدّد الرياح وفعّل **Ground effect** عند اختبار الأسطح. [طريقة التجربة والقياسات](airflow.md).
 6. لتجربة الحساسات شغّل `npm run test:sensors` بعد بناء المحرك. [الملفات والتشغيل والنتائج](sensors.md).
 7. لتجربة متحكم مستقل شغّل `npm run test:firmware` بوجود مترجم C++11. [مصفوفة الأنظمة](firmware-support.md) · [دليل التوصيل](../../scripts/alamein/firmware/README.md).
-8. على ويندوز، اتبع [خطوات بناء خريطة Unreal](../../unreal-renderer/README.md#build-the-aast-new-alamein-campus) وشغّل **Unreal · Follow** أو **Unreal · Onboard**. للمراجعة السريعة من غير نسخة Unreal اختار **Lightweight preview**. لسه محتاجين نجرب الخريطة بعد تجهيزها في المحرر.
+8. على ويندوز، اتبع [خطوات بناء خريطة Unreal](../../unreal-renderer/README.md#build-the-aast-new-alamein-campus) واختار **High** في **Graphics** مع كاميرا **Follow** أو **Onboard**. للمراجعة السريعة من غير نسخة Unreal اختار **Low**. لسه محتاجين نجرب الخريطة بعد تجهيزها في المحرر.
 
 ![Ground floor cutaway and seven nominal study stations](evidence/Engineering-cutaway.jpg)
 

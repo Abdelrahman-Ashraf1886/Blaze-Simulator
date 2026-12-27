@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, launchApp, openFlightDebug, root, savePadCalibration, setPad, setWorkshopSection } from './helpers'
+import { buildQuad, chooseWorld, commit, launchApp, openFlightDebug, root, savePadCalibration, setPad, setWorkshopSection, startFlight, stopFlight } from './helpers'
 
 const width = 1920
 const height = 1080
@@ -45,10 +45,6 @@ test('capture the user guide in the unpackaged app', async () => {
       await expect(page.getByTestId('spec-list')).toBeVisible()
       await capture(page, 'components')
 
-      await open(page, 'electrical')
-      await expect(page.getByTestId('schematic')).toBeVisible()
-      await capture(page, 'electrical')
-
       await open(page, 'analysis')
       await expect(page.getByTestId('analysis-mass')).toBeVisible()
       await capture(page, 'analysis')
@@ -62,24 +58,21 @@ test('capture the user guide in the unpackaged app', async () => {
       await setPad(page, false)
 
       await open(page, 'flight')
-      // This world with moving traffic uses the built-in 3D view, so the picture does not depend on the Unreal renderer.
-      await page.getByLabel('World', { exact: true }).selectOption('alamein')
-      await page.getByLabel('Local view').selectOption('preview')
+      // Low graphics uses the built-in 3D view, so the picture does not depend on the Unreal renderer.
+      await chooseWorld(page, 'alamein')
       await page.getByLabel('Moving buses and students').selectOption('basic')
       // Same recording conditions and elapsed time as recording.spec.ts:22–29.
       await commit(page, 'flight-altitude', '0')
       await commit(page, 'flight-cutoff-value', '12')
       await page.getByTestId('flight-mode').selectOption('position')
-      await page.getByRole('tab', { name: 'Recording', exact: true }).click()
-      await page.getByRole('checkbox', { name: 'Record runs', exact: true }).check()
+      await page.getByRole('checkbox', { name: 'Record this flight', exact: true }).check()
+      await startFlight(page)
       await openFlightDebug(page)
-      await page.getByTestId('flight-start').click()
       await expect(page.getByRole('button', { name: 'Takeoff', exact: true })).toBeEnabled()
       const time = page.getByTestId('flight-debug').locator('dt', { hasText: /^Time$/ }).locator('xpath=following-sibling::dd')
       await expect.poll(async () => Number.parseFloat(await time.innerText())).toBeGreaterThanOrEqual(2)
       await capture(page, 'flight')
-      await page.getByTestId('flight-stop').click()
-      await page.getByRole('tab', { name: 'Setup', exact: true }).click()
+      await stopFlight(page)
       await page.getByTestId('flight-sensors').getByRole('button', { name: 'Sensors', exact: true }).click()
       await expect(page.getByLabel('Sensor mode')).toBeVisible()
       await capture(page, 'sensors')
@@ -109,6 +102,19 @@ test('capture the user guide in the unpackaged app', async () => {
       await expect(page.getByText('Drawing card', { exact: true })).toBeVisible()
       await expect(page.getByTestId('drawing-card')).not.toHaveText('Detecting…')
       await capture(page, 'settings')
+
+      // The complete wiring example, on the default 3D bench.
+      await page.evaluate(() => { localStorage.removeItem('electrical.view') })
+      await open(page, '')
+      await page.getByTestId('new-project').click()
+      await page.getByLabel('Name').fill('Endurance quad')
+      await page.getByTestId('project-preset').selectOption('endurance-quad-15')
+      await page.getByRole('button', { name: 'Create project' }).click()
+      await expect(page).toHaveURL(/#\/workshop\//)
+      await open(page, 'electrical')
+      await expect(page.getByTestId('wiring-bench')).toHaveAttribute('data-parts', '14')
+      await page.waitForTimeout(2500) // the bench has no signal for loaded models
+      await capture(page, 'electrical')
     } finally {
       await app.close()
     }

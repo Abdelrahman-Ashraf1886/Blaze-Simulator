@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { startTwinReceiver } from '../../electron/main/engine/digital-twin'
 import { LocalUnrealView } from '../../electron/main/local-unreal'
+import { AutopilotStore } from '../../electron/main/autopilot-store'
 import { WindowsSitl } from '../../electron/main/windows-sitl'
 import {
   colliderDigest, lineReader, MAX_LINE_BYTES, MAX_QUEUED, Outbox, RendererControl,
@@ -532,10 +533,10 @@ describe('SITL viewer', () => {
       listeners.add(listener)
       if (latest) listener(latest)
       return () => { listeners.delete(listener) }
-    }, timings)
+    }, new AutopilotStore(tmpdir()), timings)
     // A running session without the firmware download and the two real processes.
     const session = {
-      abort: new AbortController(), children: [], ready: true,
+      abort: new AbortController(), children: [], ready: true, mode: 'ardupilot-sitl',
       modelPath: join(tmpdir(), 'model.json'), worldId: 'alamein',
       model: authored ? { ...sitlModel, visualization: { authoredWorld: true } } : sitlModel,
     }

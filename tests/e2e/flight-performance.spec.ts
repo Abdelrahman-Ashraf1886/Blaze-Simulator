@@ -7,7 +7,7 @@ import { toSI } from '../../src/domain/units'
 import { MIS_TAKEOFF_ALT_M } from '../../src/features/flight/flight-controls'
 import { percentile, summarizeFlightTiming, type TimingCapture } from '../../src/features/flight/flight-timing-stats'
 import { STANDARD_AXES } from '../../src/features/input/calibration'
-import { buildQuad, commit, launchApp, openFlight, savePadCalibration, setPad, setWorkshopSection } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, savePadCalibration, setPad, setWorkshopSection, startFlight } from './helpers'
 
 const mode = process.env.BLAZE_FLIGHT_PERF_MODE ?? 'full'
 const traceMode = process.env.BLAZE_FLIGHT_PERF_TRACE === '1'
@@ -129,7 +129,6 @@ async function importTerrain(app: ElectronApplication, page: Page, userData: str
 }
 
 async function setupWeather(page: Page, id: string) {
-  await page.getByRole('tab', { name: 'Setup', exact: true }).click()
   await page.getByRole('button', { name: 'Wind', exact: true }).click()
   await page.getByTestId('wind-setting').selectOption(wind.kind)
   await commit(page, 'wind-from', String(wind.fromDeg))
@@ -261,14 +260,6 @@ for (const scenario of cases) {
       }
       const id = await openFlight(page, scenario.name)
       if (!scenario.judged) await setupWeather(page, id)
-      const canvas = page.getByTestId('flight-viewport').locator('canvas')
-      report.gpu = await canvas.evaluate((node: HTMLCanvasElement) => {
-        const gl = node.getContext('webgl2')
-        const info = gl?.getExtension('WEBGL_debug_renderer_info')
-        return info ? gl?.getParameter(info.UNMASKED_RENDERER_WEBGL) as string | undefined : undefined
-      })
-      requireValid(report.gpu && report.cpu, 'WebGL renderer or CPU name is unavailable')
-
       await setPad(page, true)
       await savePadCalibration(page)
       await page.getByTestId('flight-mode').selectOption('position')
@@ -279,12 +270,17 @@ for (const scenario of cases) {
         // Raw standard Y is inverted by src/domain/input-mapping.ts:55–56.
         await page.evaluate((axis) => { (navigator.getGamepads()[0]!.axes as number[])[axis] = 1 }, STANDARD_AXES.throttle)
       }
-      await page.getByRole('tab', { name: 'Recording', exact: true }).click()
-      await page.getByLabel('Record runs').setChecked(mode !== 'plain')
-      if (mode !== 'full') await page.getByRole('tab', { name: 'Debug', exact: true }).click()
+      await page.getByLabel('Record this flight').setChecked(mode !== 'plain')
       await focusWindow(app)
-      await page.getByTestId('flight-start').click()
-      await expect(page.getByTestId('flight-status')).toHaveText('Running')
+      await startFlight(page)
+      const canvas = page.getByTestId('flight-viewport').locator('canvas')
+      report.gpu = await canvas.evaluate((node: HTMLCanvasElement) => {
+        const gl = node.getContext('webgl2')
+        const info = gl?.getExtension('WEBGL_debug_renderer_info')
+        return info ? gl?.getParameter(info.UNMASKED_RENDERER_WEBGL) as string | undefined : undefined
+      })
+      requireValid(report.gpu && report.cpu, 'WebGL renderer or CPU name is unavailable')
+      await page.getByRole('tab', { name: mode === 'full' ? 'Recording' : 'Debug', exact: true }).click()
       await expect(page.getByTestId('flight-mode-actual')).toHaveText('Position')
       const originZ = async () => {
         const xyz = await page.getByTestId('flight-debug').getByText('Origin (world)', { exact: true })

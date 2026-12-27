@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildQuad, commit, followBlocker, launchApp, openFlight, openFlightDebug, trackErrors } from './helpers'
+import { buildQuad, commit, launchApp, openFlight, openFlightDebug, trackErrors } from './helpers'
 
 let userData: string
 const running: ElectronApplication[] = []
@@ -16,20 +16,17 @@ test.afterEach(async () => {
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const sticks = (page: Page) => page.getByLabel(/Keyboard sticks/)
-const panel = (page: Page) => page.locator('aside[aria-label="Flight panel"]')
-const inFullScreen = (page: Page) => page.evaluate(() => !!document.fullscreenElement)
-/** Simulated time, read from the debug panel even while the panel is hidden. */
+const windowFullScreen = (app: ElectronApplication) => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.isFullScreen())
 const simTime = async (page: Page) => Number.parseFloat(await page.getByTestId('flight-debug')
-  .locator('dt', { hasText: /^Time$/ }).locator('xpath=following-sibling::dd').evaluate((e) => e.textContent ?? ''))
+  .locator('dt', { hasText: /^Time$/ }).locator('xpath=following-sibling::dd').innerText())
 
 async function expectChrome(page: Page, shown: boolean) {
-  const count = shown ? 'visible' : 'hidden'
-  await page.locator('#sidebar').waitFor({ state: count })
-  await page.getByText('Engine connected').waitFor({ state: count })
-  expect(await page.evaluate(() => document.documentElement.hasAttribute('data-flight-fullscreen'))).toBe(!shown)
+  const state = shown ? 'visible' : 'hidden'
+  await page.locator('#sidebar').waitFor({ state })
+  await page.getByText('Engine connected').waitFor({ state })
 }
 
-test('flight full screen keeps the run, the view and the commands', async () => {
+test('a flight shows only the world; keys bring up the data, the menu and the cameras', async () => {
   test.setTimeout(180_000)
   const { app, page } = await launchApp(userData)
   running.push(app)
@@ -38,93 +35,107 @@ test('flight full screen keeps the run, the view and the commands', async () => 
   await openFlight(page, 'Wide quad')
   await page.setViewportSize({ width: 880, height: 560 })
   await expectChrome(page, true)
-
-  // Stopped: the missing values move above the view, and a link opens the panel at its field.
-  await page.getByRole('tab', { name: 'Autopilot', exact: true }).click()
-  await page.getByPlaceholder('Version or commit').fill('v1.17-test')
-  await expect(page.getByTestId('flight-blockers')).toHaveCount(1)
-  await button(page, 'Full screen').click()
-  await expect.poll(() => inFullScreen(page)).toBe(true)
-  await expectChrome(page, false)
-  await expect(panel(page)).toBeHidden()
-  await expect(page.getByTestId('flight-blockers')).toHaveCount(1)
-  await expect(page.getByTestId('flight-blockers')).toBeVisible()
-  await button(page, 'Show panel').click()
-  await expect(page.getByPlaceholder('Version or commit')).toHaveValue('v1.17-test')
-  await expect(page.getByTestId('flight-blockers')).toHaveCount(1)
-  await button(page, 'Hide panel').click()
-  // Leaving with focus on a message above the view does not lose the focus.
-  await page.getByTestId('flight-blocker').first().getByRole('button').focus()
-  await page.evaluate(() => document.exitFullscreen())
-  await expectChrome(page, true)
-  await expect(sticks(page)).toBeFocused()
-  await button(page, 'Full screen').click()
-  await expectChrome(page, false)
-  await followBlocker(page, 'flight-altitude')
-  await expect(panel(page)).toBeVisible()
-  await expect(page.getByTestId('flight-altitude')).toBeFocused()
   await commit(page, 'flight-altitude', '0')
   await commit(page, 'flight-cutoff-value', '12')
-  await button(page, 'Exit full screen').click()
-  await expect.poll(() => inFullScreen(page)).toBe(false)
-  await expectChrome(page, true)
-
-  // Running: nothing restarts, and the sticks work without a click on the view.
   await page.getByTestId('flight-mode').selectOption('position')
-  await openFlightDebug(page)
-  await page.getByTestId('flight-start').click()
-  await expect(page.getByTestId('flight-status')).toHaveText('Running')
-  await expect.poll(() => simTime(page), { timeout: 10_000 }).toBeGreaterThan(0.3)
-  const canvas = await sticks(page).locator('canvas').first().elementHandle()
-  const sameCanvas = () => sticks(page).locator('canvas').first().evaluate((now, before) => now === before, canvas)
-  const before = await simTime(page)
 
-  await button(page, 'Full screen').click()
-  await expect.poll(() => inFullScreen(page)).toBe(true)
+  await page.getByTestId('flight-start').click()
+  await expect(page.locator('[data-phase=flight]')).toBeVisible()
   await expectChrome(page, false)
   await expect(sticks(page)).toBeFocused()
-  for (const name of ['Stop', 'Pause', 'Takeoff', 'Land']) await expect(button(page, name)).toBeInViewport({ ratio: 1 })
-  await expect(page.getByText(/^Stick preview/)).toBeInViewport({ ratio: 1 })
+  await expect(page.getByText('F: flight data · Esc: menu · Space: pause')).toBeVisible()
+  await expect(page.getByTestId('flight-data')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /Flight Simulator/ })).toBeHidden()
+  await expect(page.getByRole('combobox', { name: 'Camera view' })).toBeHidden()
+  const canvas = await sticks(page).locator('canvas').first().elementHandle()
+  const sameCanvas = () => sticks(page).locator('canvas').first().evaluate((now, before) => now === before, canvas)
+  // The hint leaves by itself.
+  await expect(page.getByText('F: flight data · Esc: menu · Space: pause')).toHaveCount(0, { timeout: 10_000 })
+  await page.screenshot({ path: join(__dirname, '../../test-results/flight-clean.png') })
+
+  // F: the data comes and goes over the world, and the sticks keep working.
+  await page.keyboard.press('f')
+  await expect(page.getByTestId('flight-status')).toHaveText('Running')
+  await openFlightDebug(page)
+  for (const name of ['Pause', 'Takeoff', 'Land']) await expect(button(page, name)).toBeInViewport({ ratio: 1 })
+  await sticks(page).focus()
   await page.keyboard.down('d')
   await expect(page.getByText(/^Stick preview/)).toContainText('yaw right 1')
   await page.keyboard.up('d')
   await expect(page.getByText(/^Stick preview/)).toContainText('yaw right 0')
+  await page.screenshot({ path: join(__dirname, '../../test-results/flight-data.png') })
+
+  // Letters typed in a field are not shortcuts.
+  await page.getByTestId('flight-takeoff-altitude').focus()
+  await page.keyboard.press('f')
+  await expect(page.getByTestId('flight-data')).toBeVisible()
+  await sticks(page).focus()
+  await page.keyboard.press('f')
+  await expect(page.getByTestId('flight-data')).toHaveCount(0)
+  await expect(sticks(page)).toBeFocused()
+
+  // C: a camera the mouse moves, then back. This build has no camera of its own.
+  const view = page.getByTestId('flight-viewport')
+  await page.keyboard.press('c')
+  await expect(view).toHaveAttribute('data-camera', 'Orbit')
+  await page.keyboard.press('c')
+  await expect(view).toHaveAttribute('data-camera', 'Follow')
+
+  // T takes off. Space pauses and resumes.
+  await page.keyboard.press('f')
+  await page.keyboard.press('t')
+  await expect(page.getByTestId('flight-auto-status')).toContainText(/Takeoff|Hold/)
+  await page.keyboard.press('Space')
+  await expect(page.getByTestId('flight-status')).toContainText('Paused manually')
+  await page.keyboard.press('Space')
+  await expect(page.getByTestId('flight-status')).toHaveText('Running')
+
+  // The menu pauses. Closing it goes on, and reload does not end the flight.
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('flight-menu')).toBeVisible()
+  await expect(page.getByTestId('flight-status')).toContainText('Paused manually')
+  await page.screenshot({ path: join(__dirname, '../../test-results/flight-menu.png') })
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('flight-status')).toHaveText('Running')
+  await expect(sticks(page)).toBeFocused()
+  await page.keyboard.press('Control+r')
+  const before = await simTime(page)
   await expect.poll(() => simTime(page)).toBeGreaterThan(before)
   expect(await sameCanvas()).toBe(true)
-  await page.screenshot({ path: join(__dirname, '../../test-results/flight-fullscreen.png') })
 
-  await button(page, 'Show panel').click()
-  await expect(panel(page)).toBeVisible()
-  await expect(sticks(page)).toBeFocused()
-  await button(page, 'Hide panel').click()
-  await expect(panel(page)).toBeHidden()
-  await expect(sticks(page)).toBeFocused()
-
-  // The browser handles Esc itself, so leave the way it does.
-  const inside = await simTime(page)
-  await page.evaluate(() => document.exitFullscreen())
-  await expectChrome(page, true)
-  await expect(panel(page)).toBeVisible()
-  await expect(button(page, 'Full screen')).toBeVisible()
-  await expect(sticks(page)).toBeFocused()
-  await expect.poll(() => simTime(page)).toBeGreaterThan(inside)
+  // Restart begins again without the setup window.
+  await page.keyboard.press('Escape')
+  await page.getByTestId('flight-restart').click()
   await expect(page.getByTestId('flight-status')).toHaveText('Running')
-  expect(await sameCanvas()).toBe(true)
+  expect(await simTime(page)).toBeLessThan(before)
 
-  await page.getByRole('link', { name: 'Dashboard', exact: true }).click()
+  // F1 lists the keys.
+  await page.keyboard.press('F1')
+  await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toContainText('Next camera')
+  await page.keyboard.press('Escape')
+
+  await page.keyboard.press('Control+1')
   await page.getByRole('button', { name: 'Stop and leave' }).click()
-  const row = page.getByTestId('simulation-history').getByTestId('simulation-run').filter({ hasText: 'Wide quad' }).first()
-  await expect(row).toContainText('completed')
-  await openFlight(page, 'Wide quad')
-
-  // Another page never inherits the hidden sidebar, also when the window was already full screen.
-  await page.locator('body').click({ position: { x: 1, y: 1 } })
-  await page.evaluate(() => document.documentElement.requestFullscreen())
-  await expect(page.locator('#sidebar')).toBeVisible()
-  await button(page, 'Full screen').click()
-  await expectChrome(page, false)
-  await page.evaluate(() => { location.hash = '#/' })
-  await expect.poll(() => inFullScreen(page)).toBe(false)
   await expectChrome(page, true)
+  await expect(page.getByTestId('simulation-history').getByTestId('simulation-run').filter({ hasText: 'Wide quad' }).first()).toContainText('completed')
   expect(errors).toEqual([])
+})
+
+test('the app window keeps the full screen choice, and Esc never leaves it', async () => {
+  const first = await launchApp(userData)
+  running.push(first.app)
+  await expect(button(first.page, 'Minimize')).toHaveCount(0)
+  await button(first.page, 'Full screen (F11)').click()
+  await expect.poll(() => windowFullScreen(first.app)).toBe(true)
+  for (const name of ['Minimize', 'Exit full screen (F11)', 'Close Blaze UAV']) await expect(button(first.page, name)).toBeVisible()
+  await first.page.keyboard.press('Escape')
+  expect(await windowFullScreen(first.app)).toBe(true)
+  await first.app.close()
+
+  const second = await launchApp(userData)
+  running.push(second.app)
+  await expect.poll(() => windowFullScreen(second.app)).toBe(true)
+  await button(second.page, 'Exit full screen (F11)').click()
+  await expect.poll(() => windowFullScreen(second.app)).toBe(false)
+  await expect(button(second.page, 'Minimize')).toHaveCount(0)
 })

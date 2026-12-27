@@ -23,6 +23,7 @@ import { effectiveShape } from '../../src/features/workshop/links'
 import { placeClear, reseat } from '../../src/features/workshop/placement'
 import { buildFrame } from '../../src/three/frame-geometry'
 import { boxGlb } from '../fixtures/gltf'
+import { parseTerrainHere } from '../fixtures/terrain'
 
 let root: string
 let databases: Db[]
@@ -53,7 +54,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
-function catalogueProject(install: Install) {
+async function catalogueProject(install: Install) {
   const { folders, repos } = install
   const project = repos.projects.create({ name: 'Catalogue quad', frameType: 'quad-x' })
   const partNamed = (name: string) => repos.components.list().find((item) => item.name === name)!
@@ -75,7 +76,7 @@ function catalogueProject(install: Install) {
   const terrainSource = join(root, 'ground.asc')
   // Terrain positions from scenario-protocol.test.ts:186–187, flat profile from :637–641.
   writeFileSync(terrainSource, 'ncols 2\nnrows 2\nxllcorner -2\nyllcorner -2\ncellsize 2\nNODATA_VALUE -42\n0 0\n0 0\n')
-  const terrain = use(importTerrainFile(terrainSource, folders.assets, repos, { verticalUnit: 'm' }))
+  const terrain = use(await importTerrainFile(terrainSource, folders.assets, repos, { verticalUnit: 'm' }, parseTerrainHere))
   const frame = { ...STARTING_FRAME['quad-x'], motorDiagonal: 0.55 }
   const geo = buildFrame('quad-x', frame)
   const frameTop = geo.plates.find(({ id }) => id === 'plate-top')!.position[2]
@@ -119,11 +120,11 @@ function catalogueProject(install: Install) {
   return { project, custom, model, terrain }
 }
 
-function engineInput(install: Install, project: Project) {
+async function engineInput(install: Install, project: Project) {
   const { repos, folders } = install
   const doc = repos.assemblies.load(project.id)
   const terrainId = doc.environment!.terrain!.assetId!
-  const grid = readTerrainFile(terrainId, folders.assets, repos)
+  const grid = await readTerrainFile(terrainId, folders.assets, repos, parseTerrainHere)
   const components = Object.fromEntries(repos.components.list().map((c) => [c.id, c]))
   const assets = Object.fromEntries(repos.assets.list().map((a) => [a.id, a]))
   const payload = enginePayload(doc, buildFrame(project.frameType, doc.frame), components, assets, { terrain: { id: terrainId, grid } })
@@ -153,14 +154,14 @@ describe('project data transfer', () => {
   it('preserves the full flight payload and real-engine state hash in an empty data folder', async () => {
     const source = install('source')
     const target = install('target')
-    const { project, model, terrain } = catalogueProject(source)
+    const { project, model, terrain } = await catalogueProject(source)
     const file = join(root, 'round-trip.blazeproj')
     const { id: runId } = await addRecording(source, project)
     await source.transfer.export(project.id, true, file)
     const imported = await target.transfer.import(file)
     expect(imported).toEqual(source.repos.projects.get(project.id))
-    const before = engineInput(source, project)
-    const after = engineInput(target, imported)
+    const before = await engineInput(source, project)
+    const after = await engineInput(target, imported)
     expect(sha256(JSON.stringify(after))).toBe(sha256(JSON.stringify(before)))
     expect(after).toEqual(before)
     const importedParts = target.repos.assemblies.load(imported.id)
@@ -218,7 +219,7 @@ describe('project data transfer', () => {
   it('exports a project without recordings until the option is enabled', async () => {
     const source = install('source')
     const target = install('target')
-    const { project } = catalogueProject(source)
+    const { project } = await catalogueProject(source)
     await addRecording(source, project)
     const file = join(root, 'without-recordings.blazeproj')
     await source.transfer.export(project.id, false, file)
@@ -231,7 +232,7 @@ describe('project data transfer', () => {
     'rolls back files and rows after a failure at %s', async (point) => {
       const source = install('source')
       const target = install('target')
-      const { project } = catalogueProject(source)
+      const { project } = await catalogueProject(source)
       const file = join(root, 'fault.blazeproj')
       await source.transfer.export(project.id, false, file)
       const before = readdirSync(target.folders.root)

@@ -1,11 +1,15 @@
 import { createHash } from 'node:crypto'
 import { existsSync, rmSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
-import { MAX_TERRAIN_BYTES, MAX_TERRAIN_CELLS, parseAsciiGrid, type TerrainGrid, type TerrainParseResult } from '../../../src/domain/terrain'
+import { MAX_TERRAIN_BYTES, MAX_TERRAIN_CELLS, type TerrainGrid, type TerrainParseResult } from '../../../src/domain/terrain'
 import type { IpcResult, TerrainAssetInfo, TerrainImportInput } from '../../ipc/contract'
 import { NotFoundError, ValidationError, type Repositories } from '../db/repositories'
-import { readBoundedFileSync } from './bounded-file'
+import { readBoundedFile, readBoundedFileSync } from './bounded-file'
+import { parseTerrainAsync } from './hull-async'
 import { writeAssetFile } from './store'
+
+/** Parses on a worker thread by default: a full grid takes over 100 ms, which would stall every window. */
+export type TerrainParser = typeof parseTerrainAsync
 
 let lastGrid: { id: string; noDataValue: number | undefined; grid: TerrainGrid } | undefined
 
@@ -22,25 +26,28 @@ const parseMessages: Record<Extract<TerrainParseResult, { ok: false }>['reason']
   'invalid-extent': 'The terrain sample bounds must be finite and distinct along both axes.',
 }
 
-export function importTerrainFile(
+export async function importTerrainFile(
   path: string,
   dir: string,
   repos: Repositories,
   input: TerrainImportInput,
-): IpcResult<TerrainAssetInfo> {
+  parse: TerrainParser = parseTerrainAsync,
+): Promise<IpcResult<TerrainAssetInfo>> {
   const filename = basename(path)
   if (extname(filename).toLowerCase() !== '.asc') {
     return { ok: false, error: { code: 'VALIDATION', message: 'Choose an Esri ASCII grid (.asc).' } }
   }
-  let bytes: Buffer
+  let source: Buffer
   try {
-    bytes = readBoundedFileSync(path, MAX_TERRAIN_BYTES)
+    source = await readBoundedFile(path, MAX_TERRAIN_BYTES)
   } catch {
     return { ok: false, error: { code: 'VALIDATION', message: `The file "${filename}" could not be read.` } }
   }
 
   try {
-    const parsed = parseAsciiGrid(bytes.toString('utf8'), input.verticalUnit, input.noDataValue)
+    const result = await parse(source, input.noDataValue)
+    const parsed = result.terrain
+    const bytes = Buffer.from(result.bytes.buffer, result.bytes.byteOffset, result.bytes.byteLength)
     if (!parsed.ok) {
       const message = parseMessages[parsed.reason]
       const errors = parsed.reason === 'missing-nodata-value' ? [{ name: 'noDataValue', message }] : undefined
@@ -64,11 +71,13 @@ export function importTerrainFile(
   }
 }
 
-export function readTerrainFile(id: string, dir: string, repos: Repositories): TerrainGrid {
+export async function readTerrainFile(
+  id: string, dir: string, repos: Repositories, parse: TerrainParser = parseTerrainAsync,
+): Promise<TerrainGrid> {
   const { asset, noDataValue } = repos.terrain.get(id)
   let bytes: Buffer
   try {
-    bytes = readBoundedFileSync(join(dir, `${asset.id}.${asset.format}`), MAX_TERRAIN_BYTES)
+    bytes = await readBoundedFile(join(dir, `${asset.id}.${asset.format}`), MAX_TERRAIN_BYTES)
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') throw new NotFoundError('The stored terrain file is missing.')
     throw e
@@ -78,7 +87,7 @@ export function readTerrainFile(id: string, dir: string, repos: Repositories): T
   }
   if (lastGrid?.id === id && lastGrid.noDataValue === noDataValue) return copyGrid(lastGrid.grid)
   // Import requires confirmed metres. Keep the user’s sentinel across restarts.
-  const parsed = parseAsciiGrid(bytes.toString('utf8'), 'm', noDataValue)
+  const { terrain: parsed } = await parse(bytes, noDataValue)
   if (!parsed.ok) throw new ValidationError(parseMessages[parsed.reason])
   lastGrid = { id, noDataValue, grid: parsed.grid }
   return copyGrid(parsed.grid)

@@ -40,7 +40,7 @@ import {
 } from './component-schemas'
 import { fieldDef, isOverridable, type SpecValue } from './component-fields'
 import { ConflictError, NotFoundError, TuningValidationError, ValidationError, type Repositories } from '../main/db/repositories'
-import { importTerrainFile, readTerrainFile } from '../main/assets/terrain-store'
+import { importTerrainFile, readTerrainFile, type TerrainParser } from '../main/assets/terrain-store'
 import type { createRecordingCsvExporter, PickCsvPath } from '../main/telemetry/csv'
 import { RecordingFormatError } from '../main/telemetry/format'
 import { MAX_NODE_DEPTH } from '../main/assets/gltf'
@@ -320,10 +320,10 @@ export async function handlePrintReportPdf(payload: unknown, print: () => Promis
   }
 }
 
-export function createTerrainHandlers(repos: Repositories, dir: string) {
+export function createTerrainHandlers(repos: Repositories, dir: string, parse?: TerrainParser) {
   return {
     [Channels.terrainList]: (p: unknown) => validated(z.undefined(), p, () => repos.terrain.list()),
-    [Channels.terrainRead]: (p: unknown) => validated(assetIdSchema, p, (id) => readTerrainFile(id, dir, repos)),
+    [Channels.terrainRead]: (p: unknown) => validatedAsync(assetIdSchema, p, (id) => readTerrainFile(id, dir, repos, parse)),
   }
 }
 
@@ -332,13 +332,14 @@ export async function importTerrain(
   pickFile: () => Promise<string | undefined>,
   dir: string,
   repos: Repositories,
+  parse?: TerrainParser,
 ): Promise<IpcResult<TerrainAssetInfo | null>> {
   const parsed = terrainImportSchema.safeParse(payload)
   if (!parsed.success) {
     return { ok: false, error: { code: 'VALIDATION', message: describeIssues(parsed.error.issues, payload) } }
   }
   const path = await pickFile()
-  return path ? importTerrainFile(path, dir, repos, parsed.data) : { ok: true, data: null }
+  return path ? importTerrainFile(path, dir, repos, parsed.data, parse) : { ok: true, data: null }
 }
 
 /**

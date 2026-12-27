@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { inspectGltf } from '../../electron/main/assets/gltf'
 import { modelHull } from '../../electron/main/assets/hull'
 import { createHullPool, type HullPool } from '../../electron/main/assets/hull-async'
+import { MAX_TERRAIN_CELLS, parseAsciiGrid } from '../../src/domain/terrain'
 import { boxGlb, boxGltf, packGlb } from '../fixtures/gltf'
 
 type V3 = [number, number, number]
@@ -259,4 +260,32 @@ it('cancels and times out an unresponsive hull worker', async () => {
   controller.abort(new Error('Cancelled test'))
   await expect(first).rejects.toThrow('Cancelled test')
   await expect(pool.run(own(model.bytes), facts.format, facts.bounds)).rejects.toThrow(/timed out/)
+})
+
+describe('terrain on the worker', () => {
+  const side = Math.sqrt(MAX_TERRAIN_CELLS)
+  const header = (n: number) => `ncols ${n}\nnrows ${n}\nxllcorner 0\nyllcorner 0\ncellsize 1\n`
+
+  it('parses a full grid to the same heights, returns the bytes and leaves this thread free', async () => {
+    const text = header(side) + 'NODATA_VALUE -9999\n'
+      + Array.from({ length: MAX_TERRAIN_CELLS }, (_, i) => (100 * Math.sin(i)).toFixed(15)).join(' ')
+    const bytes = own(Buffer.from(text))
+    const pool = poolOf(realWorker)
+    await pool.terrain(own(Buffer.from(header(2)))) // start the worker first, so only the parse is timed
+    let ticks = 0
+    const timer = setInterval(() => ticks++, 1)
+    const result = await pool.terrain(bytes)
+    clearInterval(timer)
+    expect(ticks).toBeGreaterThan(0) // a parse on this thread would let none run
+    expect(result.terrain).toEqual(parseAsciiGrid(text, 'm'))
+    expect(Buffer.from(result.bytes).equals(Buffer.from(text))).toBe(true)
+  })
+
+  it('reports a refused grid and applies the entered NODATA value', async () => {
+    const pool = poolOf(realWorker)
+    const grid = own(Buffer.from(header(2) + '1 2 3 4'))
+    expect((await pool.terrain(own(grid))).terrain).toEqual({ ok: false, reason: 'missing-nodata-value' })
+    expect((await pool.terrain(own(grid), 3)).terrain).toEqual({ ok: false, reason: 'nodata-cell' })
+    expect((await pool.terrain(own(grid), -1)).terrain).toMatchObject({ ok: true })
+  })
 })

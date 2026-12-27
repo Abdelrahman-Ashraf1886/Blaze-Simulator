@@ -78,9 +78,11 @@ describe('recording file format', () => {
     const headerEnd = next(PREAMBLE_BYTES)
     const requestEnd = next(headerEnd)
     const samplesEnd = next(requestEnd)
+    // Its own copy: after a timeout this loop runs on, and `path` is then the next test's file.
+    const own = path
     for (let cut = 0; cut < file.length; cut++) {
-      await writeFile(path, file.subarray(0, cut))
-      expect(await new RecordingReader(path).summary(), `cut at byte ${cut}`).toEqual({
+      await writeFile(own, file.subarray(0, cut))
+      expect(await new RecordingReader(own).summary(), `cut at byte ${cut}`).toEqual({
         header: cut >= headerEnd ? header : null,
         end: null,
         bytes: cut,
@@ -149,6 +151,18 @@ describe('recording file format', () => {
     await writeFile(path, interrupted)
     const reader = new RecordingReader(path)
     await expect(reader.summary()).resolves.toMatchObject({ sampleCount: 2, requestCount: 1, incomplete: true, integrityError: expect.stringContaining('CRC-32 mismatch') })
+  })
+
+  it('never reuses an index after a rewrite of equal length', async () => {
+    const file = await fixture()
+    const last = file.length - 1
+    // Without the settling rule about a third of these read the previous contents on Windows.
+    for (let i = 0; i < 40; i++) {
+      const changed = Buffer.from(file)
+      if (i % 2) changed[last] = changed[last]! ^ 1
+      await writeFile(path, changed)
+      expect((await new RecordingReader(path).summary()).incomplete).toBe(i % 2 === 1)
+    }
   })
 
   it('invalidates the verified index as the same file grows', async () => {

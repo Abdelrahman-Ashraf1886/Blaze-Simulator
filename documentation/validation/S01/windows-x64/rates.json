@@ -1,0 +1,142 @@
+{
+  "item": "S01",
+  "kind": "rate sweep",
+  "environment": {
+    "git": {
+      "revision": "15f9efad8dd298bdd1e7b7a8fb1ae2f4547eb83d",
+      "branch": "s01-reproducible-baseline",
+      "dirty": true
+    },
+    "versions": {
+      "python": "3.14.5",
+      "os": "Windows",
+      "os_release": "11",
+      "cpu_arch": "AMD64",
+      "ros2": null,
+      "px4": null,
+      "ardupilot": null,
+      "unreal": null,
+      "rapier": [
+        [
+          "rapier3d-f64",
+          "0.36.1"
+        ]
+      ],
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "node": "v26.14.0",
+      "blender": null,
+      "nvidia_driver": "610.62"
+    },
+    "declared_versions": {},
+    "lockfiles_sha256": {
+      "simulation-engine\\Cargo.lock": "3f1295702d46559b9e3a0d7fcb13c938023d1360be3c3fd14a3c2e0524076e78",
+      "package-lock.json": "7281a705e299055d64098cb912ec742bf1db2abbeb7df6abcb80019b59356c2d"
+    },
+    "tool_sha256": "75261d4dc5a5f88b38247160aada2557932b0024017ab3111825b30990ef3aef"
+  },
+  "profile": "release, LTO off, 16 codegen units",
+  "features": [],
+  "seed": "none, the sweeps use no random input",
+  "inputs": {
+    "simulation-engine/Cargo.lock": "3f1295702d46559b9e3a0d7fcb13c938023d1360be3c3fd14a3c2e0524076e78",
+    "scripts/release/fixtures/self-check.json": "3830dcd5db4d781ee504f4194953aeda4b2b8644cee7d05b725091042b7f6569",
+    "simulation-engine/engine-core/tests/alamein_rates.rs": "eda7d634a7693dbeb1a5b8b398c8e6d7f92347d120d7514bdc39a3c17e030516",
+    "simulation-engine/engine-core/tests/alamein_contacts/rate.rs": "b711b7b45dcd89baba4862388c2636e9999792dfc31d390da9132dfd287d0ac2",
+    "scripts/validation/s01_rates.py": "962ad52fdae55b4deca9db0d7d0db06354c8854fdb00fe5568b79ebe0a337e45"
+  },
+  "worldSha256": {
+    "src/domain/alamein-colliders.json": "4bb5f49c0fd1c62b5973aff79a0222acc11ea4ca7a5dfcdcd2b8fd34f9f82518"
+  },
+  "worldNote": "Recorded only. The sweeps do not load it.",
+  "builds": {
+    "stock": {
+      "solverSourceSha256": "25334a5d1d35b5bfade7072785644bb45f235c60636545e81f69274e8c2ad889",
+      "restitutionPasses": 1,
+      "runSha256": [
+        "8de65230dc0ce2031272c79fa1aa934310aa3bd7936f85de4806a8e58e316890",
+        "8de65230dc0ce2031272c79fa1aa934310aa3bd7936f85de4806a8e58e316890",
+        "8de65230dc0ce2031272c79fa1aa934310aa3bd7936f85de4806a8e58e316890"
+      ],
+      "repeatsEqual": true
+    },
+    "desktop": {
+      "solverSourceSha256": "66ba46e49732f8fdb2fcd25c587491bf3fc6849ec3ae85f290d9f58361b4838d",
+      "restitutionPasses": 32,
+      "runSha256": [
+        "4976283230af17c0e66c937aa2eb975602ac4e5a4e45a17e4ef961c5a55756fc",
+        "4976283230af17c0e66c937aa2eb975602ac4e5a4e45a17e4ef961c5a55756fc",
+        "4976283230af17c0e66c937aa2eb975602ac4e5a4e45a17e4ef961c5a55756fc"
+      ],
+      "repeatsEqual": true
+    }
+  },
+  "contactFreeTracesEqualAcrossBuilds": true,
+  "errorRatioPerDoubling": {
+    "propulsion.rotor_speed_error": [
+      0.05780904891551896,
+      0.06011485516642195,
+      0.06129643907746998
+    ],
+    "propulsion.charge_error": [
+      0.05756873761986632,
+      0.059988218619797806,
+      0.06123170344483227
+    ],
+    "attitude.position_error": [
+      0.47688008841383867,
+      0.4764448462388753,
+      0.4631090221574418
+    ],
+    "attitude.tilt_error": [
+      0.4838115032615411,
+      0.47952410433153525,
+      0.4646943567667947
+    ],
+    "position.position_error": [
+      0.476637009480364,
+      0.4631537732331943
+    ],
+    "position.tilt_error": [
+      0.47454693268877135,
+      0.46169702167581367
+    ]
+  },
+  "refused": {
+    "stock": [
+      {
+        "case": "position",
+        "hz": "250",
+        "message": "flight loop dt must divide EKF2_PREDICT_US (10000 us)"
+      }
+    ],
+    "desktop": [
+      {
+        "case": "position",
+        "hz": "250",
+        "message": "flight loop dt must divide EKF2_PREDICT_US (10000 us)"
+      }
+    ]
+  },
+  "contactFindings": {
+    "stock": {
+      "box@250": "apex|tip|detector",
+      "skid@250": "apex|tip|settling",
+      "pads@250": "apex|energy",
+      "tilt@250": "tip",
+      "box@500": "apex|tip|detector",
+      "skid@500": "apex|tip",
+      "pads@500": "apex|energy",
+      "tilt@500": "tip|settling",
+      "box@1000": "apex|tip",
+      "skid@1000": "apex|tip|detector",
+      "pads@1000": "energy",
+      "tilt@1000": "tip",
+      "box@2000": "apex|tip",
+      "skid@2000": "apex|tip",
+      "pads@2000": "apex|energy",
+      "tilt@2000": "tip"
+    },
+    "desktop": {}
+  }
+}

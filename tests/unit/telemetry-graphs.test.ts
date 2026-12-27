@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 import { createServer, type ViteDevServer } from 'vite'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { channelDefinition, describeChannel, groupAxes, isTelemetryLayout, STARTER_LAYOUTS, starterLayout, type PlotChannel, type TelemetryLayout } from '../../src/features/telemetry/layout'
-import { alignSamples, comparisonOffset, intersectRanges, livePointIndex, pointAt, recordingRange, sampleQuery, sampleValue, shiftedRange, valueLabel } from '../../src/features/telemetry/samples'
+import { alignSamples, comparisonOffset, intersectRanges, livePointIndex, pointAt, recordingRange, sampleQuery, sampleValue, shiftedRange, tickLabelLength, tickLabels, valueLabel } from '../../src/features/telemetry/samples'
 import { createLiveBuffer } from '../../src/features/telemetry/live-buffer'
 import { createLiveTelemetry, LIVE_GRAPH_INTERVAL_MS } from '../../src/features/telemetry/use-live-telemetry'
 import { replayIndexAt, replayTimeAt, replayWindowAt } from '../../src/features/flight/replay-frame'
@@ -55,6 +55,36 @@ function readThenAlign(
     return { channel, points }
   }))
 }
+
+describe('axis tick labels', () => {
+  it.each([
+    [[-0.0004, -0.0002, 0, 0.0002, 0.0004], 0.0002, ['-4e-4', '-2e-4', '0', '2e-4', '4e-4']],
+    [[0, 2.5e-17, 5e-17], 2.5e-17, ['0', '2.5e-17', '5e-17']],
+    [[0.0005, 0.001, 0.0015], 0.0005, ['0.0005', '0.001', '0.0015']],
+    [[5, 5.0001, 5.0002], 0.0001, ['5', '5.0001', '5.0002']],
+    [[-0, 0.25, 0.5], 0.25, ['0', '0.25', '0.5']],
+    [[0, 5000, 10000], 5000, ['0', '5,000', '10,000']],
+  ])('labels %j without repeats', (ticks, step, labels) => {
+    expect(tickLabels(ticks, step)).toEqual(labels)
+  })
+})
+
+describe('axis label room', () => {
+  it('fits every step uPlot can choose for a range', () => {
+    const ranges = [[-0.00033, 0.00079], [0, 1.2], [-0.4, 0.4], [0.0004, 0.0021], [4.99, 5.01], [14.2, 16.8], [-1300, 9000], [0, 5e-17], [-0.0009, 0.0011]]
+    for (const [min, max] of ranges as [number, number][]) {
+      for (let power = -20; power < 6; power++) for (const base of [1, 2, 2.5, 5]) {
+        const step = base * 10 ** power
+        const count = (max - min) / step
+        if (count > 10 || count < 1) continue
+        const ticks = []
+        for (let n = Math.ceil(min / step); n * step <= max; n++) ticks.push(n * step)
+        const longest = Math.max(...tickLabels(ticks, step).map((label) => label.length))
+        expect(tickLabelLength(min, max), `${min}..${max} step ${step}`).toBeGreaterThanOrEqual(longest)
+      }
+    }
+  })
+})
 
 describe('live graph data', () => {
   it.each([1, 2, 4])('matches read and align through wrap at capacity %i', (capacity) => {

@@ -94,6 +94,24 @@ export function resolveAssetUrl(url: string, dir: string): string | null {
 }
 
 /**
+ * The bytes behind a model URL, or null. Only a model the database lists is served, and
+ * only while the stored file still matches the digest that names it.
+ */
+export async function readServedAsset(url: string, dir: string, repos: Repositories): Promise<Buffer | null> {
+  const file = resolveAssetUrl(url, dir)
+  const asset = file && repos.assets.list().find((a) => basename(file) === `${a.id}.${a.format}`)
+  if (!asset) return null
+  try {
+    const bytes = await readBoundedFile(file, MAX_ASSET_BYTES)
+    if (createHash('sha256').update(bytes).digest('hex') === asset.id) return bytes
+    console.error('[assets] a stored model no longer matches its digest', asset.id)
+  } catch (error) {
+    console.error('[assets] a stored model could not be read', error)
+  }
+  return null
+}
+
+/**
  * Computes the hull of every stored model imported before hulls existed (hull_json NULL),
  * from its file in the store. Returns the ids done. A missing file is skipped (its parts
  * keep colliding as their bounding box).

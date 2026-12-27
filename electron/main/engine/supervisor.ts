@@ -120,6 +120,8 @@ export type CaptureRequestLine = (line: string) => void
 export interface SupervisorOptions {
   binaryPath: string
   requestTimeoutMs?: number
+  /** For the runs the engine computes in one reply, and for requests queued behind them. */
+  batchTimeoutMs?: number
   healthIntervalMs?: number
   /** Restart delays; the last value repeats until `maxRestarts` is reached. */
   backoffMs?: readonly number[]
@@ -132,7 +134,11 @@ interface Pending {
   resolve: (v: unknown) => void
   reject: (e: Error) => void
   timer: NodeJS.Timeout
+  batch: boolean
 }
+
+// A 60 s scenario takes about 2.8 s on a 2024 laptop, so a slower or busy machine needs far more than a ping does.
+const BATCH_COMMANDS: ReadonlySet<EngineCommand['type']> = new Set(['sim.run', 'scenario.run', 'stepTest.run'])
 
 /** Plain-language reason shown in the UI when the engine process cannot be started. */
 export function describeStartError(e: NodeJS.ErrnoException, binaryPath: string): string {
@@ -176,6 +182,7 @@ export class EngineSupervisor extends EventEmitter<{ status: [EngineStatus] }> {
     super()
     this.opts = {
       requestTimeoutMs: 3000,
+      batchTimeoutMs: 30_000,
       healthIntervalMs: 2000,
       backoffMs: [250, 1000, 3000],
       maxRestarts: 5,
@@ -245,7 +252,7 @@ export class EngineSupervisor extends EventEmitter<{ status: [EngineStatus] }> {
 
   /**
    * Batch run of the loaded vehicle from rest. The engine caps a run at
-   * 120 000 steps (≈0.9 s of compute), so the default timeout is enough.
+   * 120 000 steps, which the batch timeout allows for.
    */
   async runSim(params: SimRunParams): Promise<SimRunResult> {
     const checked = SimRunParamsSchema.parse(params)
@@ -290,7 +297,7 @@ export class EngineSupervisor extends EventEmitter<{ status: [EngineStatus] }> {
 
   /**
    * A scripted scenario (4.9 part B) on the loaded vehicle, which needs propulsion. The engine bounds it
-   * (60 s, or 10 s with a ground), so the default timeout is enough.
+   * (60 s, or 10 s with a ground), which the batch timeout allows for.
    */
   async runScenario(params: ScenarioRunParams, capture?: CaptureRequestLine): Promise<ScenarioRunResult> {
     const checked = ScenarioRunParamsSchema.parse(params)
@@ -377,7 +384,14 @@ export class EngineSupervisor extends EventEmitter<{ status: [EngineStatus] }> {
     }
   }
 
+  private batchPending(): boolean {
+    return [...this.pending.values()].some((p) => p.batch)
+  }
+
   private async healthCheck(): Promise<void> {
+    // The engine answers in order. A ping behind a long run would time out and end a healthy engine;
+    // if the run itself hangs, its own timeout clears it and the next ping finds out.
+    if (this.batchPending()) return
     try {
       const latencyMs = await this.ping()
       if (this._status.state === 'connected') this.update({ latencyMs })
@@ -400,17 +414,19 @@ export class EngineSupervisor extends EventEmitter<{ status: [EngineStatus] }> {
     this.restartTimer = setTimeout(() => this.launch('restarting'), delay)
   }
 
-  private request(command: EngineCommand, timeoutMs = this.opts.requestTimeoutMs, capture?: CaptureRequestLine): Promise<unknown> {
+  private request(command: EngineCommand, timeoutMs?: number, capture?: CaptureRequestLine): Promise<unknown> {
     const child = this.child
     if (!child) return Promise.reject(new Error('engine not running'))
     if (this.stopping && command.type !== 'shutdown') return Promise.reject(new Error('engine is stopping'))
     const id = this.nextId++
+    const batch = BATCH_COMMANDS.has(command.type)
+    const limitMs = timeoutMs ?? (batch || this.batchPending() ? this.opts.batchTimeoutMs : this.opts.requestTimeoutMs)
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id)
         reject(new Error(`engine request ${command.type} timed out`))
-      }, timeoutMs)
-      this.pending.set(id, { resolve, reject, timer })
+      }, limitMs)
+      this.pending.set(id, { resolve, reject, timer, batch })
       const line = `${JSON.stringify({ id, ...command })}\n`
       if (Buffer.byteLength(line) > MAX_ENGINE_REQUEST_BYTES) {
         clearTimeout(timer)

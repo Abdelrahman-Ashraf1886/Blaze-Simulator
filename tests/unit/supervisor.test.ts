@@ -61,6 +61,21 @@ describe('EngineSupervisor (real engine binary)', () => {
   })
 
 
+  it('lets a long batch run finish and does not mistake it for a hung engine', async () => {
+    sup = new EngineSupervisor({ binaryPath, requestTimeoutMs: 300, healthIntervalMs: 50 })
+    sup.start()
+    await waitFor(sup, (s) => s.state === 'connected')
+    const { pid } = sup
+    await sup.loadVehicle(twoPartVehicle())
+    const started = performance.now()
+    // The engine answers one request at a time, so these queue behind each other for several timeouts.
+    const runs = await Promise.all(Array.from({ length: 4 }, () => sup!.runSim({ environment: FREE, durationS: 120 })))
+    expect(performance.now() - started).toBeGreaterThan(600)
+    expect(runs.every((r) => r.steps === 120_000)).toBe(true)
+    expect(sup.pid).toBe(pid)
+    expect(sup.status.restarts).toBe(0)
+  })
+
   it('requests sent while the engine is dying fail on their own, not as an uncaught pipe error', async () => {
     const uncaught: Error[] = []
     const onUncaught = (e: Error) => { uncaught.push(e) }

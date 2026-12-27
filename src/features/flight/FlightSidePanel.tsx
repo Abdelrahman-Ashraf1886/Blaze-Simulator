@@ -123,6 +123,25 @@ export function FlightSidePanel({ hidden, tab, onTabChange, setup, world, detail
               {world.traffic !== 'off' && <p>They are solid and show up in range and LiDAR readings, in SITL and exported models too.</p>}
               <p>Campus airflow works only with AAST New Alamein.</p>
             </fieldset>}
+            {(world.id === 'pine-valley' || world.id === 'old-town') && <fieldset disabled={world.locked} className="min-w-0 space-y-1">
+              {world.campusView !== undefined && <div className="flex items-center gap-2">
+                <label htmlFor="campus-renderer">Local view</label>
+                <Select id="campus-renderer" value={world.campusView} onChange={(event) => world.setCampusView(event.target.value as CampusView)}>
+                  <option value="follow">Unreal · Follow</option>
+                  <option value="onboard">Unreal · Onboard</option>
+                  <option value="preview">Simple model</option>
+                </Select>
+              </div>}
+              {world.id === 'old-town' && <>
+                <div className="flex items-center gap-2">
+                  <label htmlFor="campus-traffic">Moving traffic</label>
+                  <Select id="campus-traffic" value={world.traffic} onChange={(event) => world.setTraffic(event.target.value as TrafficLevel)}>
+                    {trafficLevels(world.id).map((level) => <option key={level} value={level}>{TRAFFIC[level].label}</option>)}
+                  </Select>
+                </div>
+                {world.traffic !== 'off' && <p>They are solid and show up in range and LiDAR readings, in SITL and exported models too.</p>}
+              </>}
+            </fieldset>}
             {world.id === 'alamein' && <fieldset disabled={world.locked} className="min-w-0 space-y-1">
               {world.campusView === undefined
                 ? <p>The embedded Unreal campus requires the Windows viewer. This device uses the lightweight preview.</p>

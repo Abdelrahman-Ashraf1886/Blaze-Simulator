@@ -10,7 +10,7 @@ both from Windows 10 or 11, so the C runtime files are not added and dbghelp.dll
 import re, shutil, subprocess, sys, time, winreg
 from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[1]; OUT = PROJECT.parent / 'release/blaze-unreal'; STAGE = PROJECT / 'Saved/StagedBuilds/Windows'; LOG = PROJECT.parent / 'release/logs/package_viewer.log'
-MAPS = ['/Engine/Maps/Entry', *(f'/Game/Blaze/Worlds/{m}' for m in ('Alamein', 'AlameinV9', 'AlameinV9Night'))]
+MAPS = ['/Engine/Maps/Entry', *(f'/Game/Blaze/Worlds/{m}' for m in ('Alamein', 'AlameinV9', 'AlameinV9Night', 'PineValley', 'OldTown'))]
 
 
 def engine():

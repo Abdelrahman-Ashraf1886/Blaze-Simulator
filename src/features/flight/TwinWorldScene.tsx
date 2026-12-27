@@ -1,4 +1,5 @@
-import { lazy, memo, Suspense } from 'react'
+import { lazy, memo, Suspense, useLayoutEffect, useRef } from 'react'
+import { Color, Matrix4, Quaternion, Vector3, type InstancedMesh } from 'three'
 import { TWIN_WORLDS, type TwinWorldId } from '@/domain/twin-worlds'
 
 import { moverPose, type SimMover } from '@/domain/movers'
@@ -30,9 +31,44 @@ export function MovingActors({ movers, timeS }: { movers: SimMover[]; timeS: num
   })
 }
 
+/** Thousands of solids of one shape, drawn together. */
+function Solids({ worldId, type }: { worldId: TwinWorldId; type: 'box' | 'cylinder' }) {
+  const ref = useRef<InstancedMesh>(null)
+  const rows = TWIN_WORLDS[worldId].props.filter(({ obstacle }) => obstacle.type === type)
+  const count = rows.length
+  useLayoutEffect(() => {
+    const [matrix, turn, up] = [new Matrix4(), new Quaternion(), new Vector3(0, 0, 1)]
+    TWIN_WORLDS[worldId].props.filter(({ obstacle }) => obstacle.type === type).forEach(({ center, size, color, obstacle }, i) => {
+      ref.current!.setMatrixAt(i, matrix.compose(new Vector3(...center), turn.setFromAxisAngle(up, obstacle.yaw ?? 0), new Vector3(...size)))
+      ref.current!.setColorAt(i, new Color(color))
+    })
+    ref.current!.instanceMatrix.needsUpdate = true
+    ref.current!.computeBoundingSphere()
+  }, [worldId, type])
+  return <instancedMesh ref={ref} args={[undefined, undefined, count]}>
+    {type === 'box' ? <boxGeometry /> : <cylinderGeometry args={[0.5, 0.5, 1, 8]} onUpdate={(geometry) => {
+      if (!geometry.userData.upright) { geometry.rotateX(Math.PI / 2); geometry.userData.upright = true }
+    }} />}
+    <meshStandardMaterial roughness={0.9} />
+  </instancedMesh>
+}
+
 export const TwinWorldScene = memo(function TwinWorldScene({ worldId, movers }: { worldId: TwinWorldId; movers?: SimMover[] }) {
   const world = TWIN_WORLDS[worldId]
   if (worldId === 'alamein-v9') return <Suspense fallback={null}><CampusV9Scene /></Suspense>
+  if (worldId === 'pine-valley') return <>
+    <TerrainMesh grid={world.terrain!.grid} color={world.groundColor} />
+    <Solids worldId={worldId} type="cylinder" />
+    <Solids worldId={worldId} type="box" />
+  </>
+  if (worldId === 'old-town') return <>
+    <mesh position-z={-0.004}>
+      <planeGeometry args={[420, 420]} />
+      <meshStandardMaterial color={world.groundColor} roughness={0.95} />
+    </mesh>
+    <Solids worldId={worldId} type="cylinder" />
+    <Solids worldId={worldId} type="box" />
+  </>
   return <>
     {world.terrain ? <TerrainMesh grid={world.terrain.grid} color={world.groundColor} /> : <mesh position-z={-0.004}>
       <planeGeometry args={worldId === 'alamein' ? [1400, 1400] : [260, 260]} />

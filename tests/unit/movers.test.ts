@@ -6,8 +6,8 @@ import { createInterface } from 'node:readline'
 import { describe, expect, it } from 'vitest'
 import { EnvironmentSchema } from '../../electron/main/engine/protocol'
 import { simEnvironment } from '../../src/domain/environment'
-import { ALAMEIN_MOVERS, flightMovers, moverHeading, moverPose, unrealShowsTraffic, withMovers, type SimMover } from '../../src/domain/movers'
-import { TWIN_WORLDS } from '../../src/domain/twin-worlds'
+import { ALAMEIN_MOVERS, flightMovers, moverHeading, moverPose, trafficLevels, unrealShowsTraffic, withMovers, type SimMover, type TrafficLevel } from '../../src/domain/movers'
+import { TWIN_WORLDS, type TwinWorldId } from '../../src/domain/twin-worlds'
 
 const mover = (loop: boolean): SimMover => ({
   id: 'm', type: 'cylinder', radius: 1, height: 2, friction: 0.5, restitution: 0, loop,
@@ -80,10 +80,23 @@ describe('Alamein movers', () => {
     }
   })
 
-  const levels = (['alamein', 'alamein-v9'] as const).flatMap((worldId) =>
-    (['quiet', 'crossing', 'busy'] as const).map((level) => [level, worldId, flightMovers(worldId, level)!] as const))
+  const levels: [TrafficLevel, TwinWorldId, SimMover[]][] = [
+    ...(['alamein', 'alamein-v9'] as const).flatMap((worldId) =>
+      (['quiet', 'crossing', 'busy'] as const).map((level): [TrafficLevel, TwinWorldId, SimMover[]] => [level, worldId, flightMovers(worldId, level)!])),
+    ['town', 'old-town', flightMovers('old-town', 'town')!],
+  ]
 
-  it.each(levels)('%s traffic in %s is valid, closed and within real speeds', (level, _, movers) => {
+  it('gives Old Town its own cars, people, dogs and cats, and no other world', () => {
+    expect(trafficLevels('old-town')).toEqual(['off', 'town'])
+    expect(flightMovers('old-town', 'off')).toBeUndefined()
+    expect(flightMovers('old-town', 'busy')).toBeUndefined()
+    for (const id of ['alamein', 'alamein-v9', 'pine-valley'] as const) expect(flightMovers(id, 'town')).toBeUndefined()
+    const ids = flightMovers('old-town', 'town')!.map(({ id }) => id)
+    for (const kind of ['car', 'person', 'dog', 'cat']) expect(ids.some((id) => id.startsWith(`${kind}-`)), kind).toBe(true)
+    expect(unrealShowsTraffic('old-town', 'town')).toBe(true)
+  })
+
+  it.each(levels)('%s traffic in %s is valid, closed and within real speeds', (level, worldId, movers) => {
     expect(EnvironmentSchema.safeParse(withMovers(input, movers).environment).success).toBe(true)
     expect(movers.length).toBeLessThanOrEqual(64)
     expect(unrealShowsTraffic('alamein', level)).toBe(false)
@@ -91,13 +104,13 @@ describe('Alamein movers', () => {
       expect({ ...m.path.at(-1)!, timeMs: 0 }).toEqual(m.path[0])
       const speeds = m.path.slice(1).map((b, i) => Math.hypot(b.positionM[0] - m.path[i]!.positionM[0], b.positionM[1] - m.path[i]!.positionM[1])
         / (b.timeMs - m.path[i]!.timeMs) * 1000)
-      expect(Math.max(...speeds), m.id).toBeLessThan(m.type === 'box' ? 6.3 : 1.7)
+      expect(Math.max(...speeds), m.id).toBeLessThan(m.type === 'cylinder' ? 1.7 : worldId === 'old-town' ? 8.5 : 6.3)
       if (m.type === 'cylinder') expect(m.path[0]!.positionM[2]).toBeCloseTo(m.height / 2, 3)
     }
   })
 
   it.each(levels)('%s traffic in %s never meets a wall, the launch point or itself', (_, worldId, movers) => {
-    const [sx, sy] = TWIN_WORLDS[worldId].spawnXYM!
+    const [sx, sy] = TWIN_WORLDS[worldId].spawnXYM ?? [0, 0]
     // Each mover as circles of its own width: one for a person, nine along a bus.
     const circles = (m: SimMover, ms: number) => {
       const { positionM: [x, y], yawRad } = moverPose(m, ms)

@@ -16,8 +16,6 @@
 namespace
 {
 constexpr double PersonHeightM = 1.75; // The students' meshes, as in build_people.py.
-constexpr double WheelRadiusM = 0.5;   // life/life.json
-constexpr double WheelBaseM = 5.9;
 
 // The rest of the tag that starts with Prefix.
 bool TagValue(const AActor& Actor, const TCHAR* Prefix, FString& Out)
@@ -32,6 +30,15 @@ bool TagValue(const AActor& Actor, const TCHAR* Prefix, FString& Out)
     return false;
 }
 
+// A length in metres from a tag in millimetres. Without the tag Out stays as it is.
+bool TagLength(const AActor& Actor, const TCHAR* Prefix, double& Out)
+{
+    FString Text;
+    if (!TagValue(Actor, Prefix, Text)) return true;
+    Out = FCString::Atod(*Text) / 1000.0;
+    return Out > 0.05 && Out < 20.0;
+}
+
 void Show(AActor& Actor, bool bVisible)
 {
     TArray<AActor*> Parts;
@@ -40,13 +47,13 @@ void Show(AActor& Actor, bool bVisible)
     for (AActor* Part : Parts) Part->SetActorHiddenInGame(!bVisible);
 }
 
-// Roads and lawns are drawn a few centimetres above the flat ground of the physics.
+// Roads and lawns are drawn a few centimetres above the flat ground of the physics, in Old Town also below it.
 double GroundCm(UWorld& World, double X, double Y)
 {
     FHitResult Hit;
     const FCollisionQueryParams Params(FName(TEXT("BlazeCampusGround")), true);
     return World.LineTraceSingleByChannel(Hit, FVector(X, Y, 40.0), FVector(X, Y, -20.0), ECC_Visibility, Params)
-        ? FMath::Max(0.0, Hit.ImpactPoint.Z) : 0.0;
+        ? Hit.ImpactPoint.Z : 0.0;
 }
 
 bool ReadPath(const FJsonObject& Mover, BlazeCampus::FPath& Out)
@@ -104,16 +111,19 @@ bool FBlazeCampusTraffic::Load(ULevel& Level, const FJsonObject& Environment)
         if (Body.bPerson)
         {
             FString Pace;
-            double HeightM = 0.0;
-            if (!Mover.TryGetNumberField(TEXT("height"), HeightM) || !(HeightM > 0.5 && HeightM < 2.5)
+            double HeightM = 0.0, TallM = PersonHeightM;
+            if (!Mover.TryGetNumberField(TEXT("height"), HeightM) || !(HeightM > 0.2 && HeightM < 2.5)
+                || !TagLength(*Actor, TEXT("BlazeTall_"), TallM)
                 || !TagValue(*Actor, TEXT("BlazeWalk_"), Body.Walk) || !TagValue(*Actor, TEXT("BlazeIdle_"), Body.Idle)
                 || !TagValue(*Actor, TEXT("BlazePace_"), Pace)) return false;
             Body.Pace = FCString::Atod(*Pace) / 1000.0;
             if (!(Body.Pace > 0.1)) return false;
-            Body.Scale = HeightM / PersonHeightM;
+            Body.Scale = HeightM / TallM;
         }
         else
         {
+            if (!TagLength(*Actor, TEXT("BlazeWheelRadius_"), Body.WheelRadiusM)
+                || !TagLength(*Actor, TEXT("BlazeWheelBase_"), Body.WheelBaseM)) return false;
             TArray<AActor*> Parts;
             Actor->GetAttachedActors(Parts);
             for (AActor* Part : Parts)
@@ -140,9 +150,9 @@ void FBlazeCampusTraffic::Move(double TimeS)
     {
         AActor* Actor = Body.Actor.Get();
         if (!Actor || !Actor->GetWorld()) continue;
-        const BlazeCampus::FMotion Now = BlazeCampus::Motion(Body.Path, TimeS, WheelBaseM);
+        const BlazeCampus::FMotion Now = BlazeCampus::Motion(Body.Path, TimeS, Body.WheelBaseM);
         const double X = Now.PositionM[0] * 100.0, Y = -Now.PositionM[1] * 100.0;
-        // Buses are modelled looking along +X, students along +Y.
+        // Vehicles are modelled looking along +X, people and animals along +Y.
         const double Yaw = -FMath::RadiansToDegrees(Body.bPerson ? Now.TravelYawRad : Now.YawRad) - (Body.bPerson ? 90.0 : 0.0);
         Actor->SetActorLocationAndRotation(FVector(X, Y, GroundCm(*Actor->GetWorld(), X, Y)), FRotator(0.0, Yaw, 0.0));
         if (USkeletalMeshComponent* Skin = Body.Skin.Get())
@@ -161,7 +171,7 @@ void FBlazeCampusTraffic::Move(double TimeS)
         {
             if (!Wheel.Actor.IsValid()) continue;
             // The mesh is a left wheel. Right ones are turned round, so they roll the other way about their own axis.
-            const double Roll = FMath::RadiansToDegrees(FMath::Fmod(Now.TravelM / WheelRadiusM, 2.0 * UE_DOUBLE_PI));
+            const double Roll = FMath::RadiansToDegrees(FMath::Fmod(Now.TravelM / Body.WheelRadiusM, 2.0 * UE_DOUBLE_PI));
             const double Steer = Wheel.bFront ? -FMath::RadiansToDegrees(Now.SteerRad) : 0.0;
             Wheel.Actor->SetActorRelativeRotation(FRotator(Wheel.bLeft ? -Roll : Roll, Steer + (Wheel.bLeft ? 0.0 : 180.0), 0.0));
         }
@@ -206,6 +216,15 @@ double FBlazeCampusTraffic::SunkCm(const AActor& Drone)
     // More than this is not a road or a lawn: leave the drone where the physics has it.
     const double Sunk = GroundCm(*Drone.GetWorld(), Centre.X, Centre.Y) - Box.Min.Z;
     return Sunk > 0.0 && Sunk < 15.0 ? Sunk : 0.0;
+}
+
+double FBlazeCampusTraffic::RoadCm(const AActor& Drone)
+{
+    const FBox Box = Drone.GetComponentsBoundingBox(true);
+    if (!Drone.GetWorld() || !Box.IsValid || Box.Min.Z > 60.0) return 0.0;
+    const FVector Centre = Box.GetCenter();
+    // All of it on the ground, nothing from 60 cm up, so there is no jump.
+    return FMath::Min(0.0, GroundCm(*Drone.GetWorld(), Centre.X, Centre.Y)) * FMath::Clamp(1.0 - Box.Min.Z / 60.0, 0.0, 1.0);
 }
 
 void FBlazeCampusTraffic::BlowDust(const FVector& DroneCm, double Throttle)

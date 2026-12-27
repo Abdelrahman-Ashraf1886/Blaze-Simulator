@@ -83,6 +83,10 @@ enum TwinWorldId {
     Alamein,
     #[serde(rename = "alamein-v9")]
     AlameinV9,
+    #[serde(rename = "pine-valley")]
+    PineValley,
+    #[serde(rename = "old-town")]
+    OldTown,
 }
 
 #[derive(Clone, Copy, Deserialize)]
@@ -878,6 +882,10 @@ mod tests {
         assert_eq!(json!(campus), "alamein");
         let v9: TwinWorldId = serde_json::from_str(r#""alamein-v9""#).unwrap();
         assert_eq!(json!(v9), "alamein-v9");
+        let valley: TwinWorldId = serde_json::from_str(r#""pine-valley""#).unwrap();
+        assert_eq!(json!(valley), "pine-valley");
+        let town: TwinWorldId = serde_json::from_str(r#""old-town""#).unwrap();
+        assert_eq!(json!(town), "old-town");
         model.twin_world_id = Some(campus);
         model.flight_start["startPositionM"] = json!([429.1924, 105.1165, 0.0]);
         let mut plant = Plant::new(model).unwrap();

@@ -90,3 +90,43 @@ it('binds the cooked Alamein revision to desktop collision geometry', async () =
     expect(contactLabel(`obstacle:${id}`)).toBe(`obstacle:${wing.name}`)
   }
 })
+
+it('stands every Pine Valley trunk in the ground and ties the flight to its own Unreal level', async () => {
+  const { requiredLevel, viewerExitMessage } = await import('../../electron/main/renderer-control')
+  const { terrainHeightAt } = await import('../../src/domain/terrain')
+  const { props, terrain } = TWIN_WORLDS['pine-valley']
+  const grid = terrain!.grid
+  expect(terrainHeightAt(grid, 0, 0)).toBe(0)
+  // Level ground to launch from, and no wall on the way out.
+  for (let x = -8; x <= 60; x += 1) for (let y = -6; y <= 6; y += 1) {
+    expect(Math.abs(terrainHeightAt(grid, x, y)!), `${x}, ${y}`).toBeLessThan(Math.hypot(x, y) < 10 ? 0.4 : 1.5)
+  }
+  const trunks = props.filter(({ kind }) => kind === 'trunk')
+  expect(trunks.length).toBeGreaterThan(3000)
+  for (const { obstacle, center: [x, y, z], size: [, , height] } of trunks) {
+    const gap = z - height / 2 - terrainHeightAt(grid, x, y)!
+    expect(gap, obstacle.id).toBeLessThan(0.15)
+    expect(gap, obstacle.id).toBeGreaterThan(-1)
+  }
+  // The way out over the meadow stays open at the height of a first flight.
+  expect(props.filter(({ center: [x, y] }) => x > -10 && x < 80 && Math.abs(y) < 7)).toEqual([])
+  expect(requiredLevel('pine-valley', { visualization: { authoredWorld: true } })).toBe('/Game/Blaze/Worlds/PineValley')
+  expect(viewerExitMessage(42, 'pine-valley')).toContain('build_valley.py')
+})
+
+it('keeps the way out of the Old Town square free and ties the flight to its own Unreal level', async () => {
+  const { requiredLevel, viewerExitMessage } = await import('../../electron/main/renderer-control')
+  const { props, terrain, environment } = TWIN_WORLDS['old-town']
+  expect(terrain).toBeUndefined()
+  expect(environment.ground).toBeTruthy()
+  expect(props.filter(({ kind }) => kind === 'building').length).toBeGreaterThan(150)
+  // The launch point is open, and so is a lane from it to the park and beyond, up to the height of a first flight.
+  const inLane = props.filter(({ center: [x, y], size, obstacle }) => {
+    const reach = obstacle.type === 'cylinder' ? size[0] / 2 : Math.hypot(size[0], size[1]) / 2
+    return x > -6 && x < 110 && Math.abs(y) - reach < 1.5
+  })
+  expect(inLane.map(({ obstacle }) => obstacle.id)).toEqual([])
+  expect(new Set(props.map(({ obstacle }) => obstacle.id)).size).toBe(props.length)
+  expect(requiredLevel('old-town', { visualization: { authoredWorld: true } })).toBe('/Game/Blaze/Worlds/OldTown')
+  expect(viewerExitMessage(42, 'old-town')).toContain('build_city.py')
+})

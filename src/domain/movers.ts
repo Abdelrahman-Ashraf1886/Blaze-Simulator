@@ -2,6 +2,7 @@
 
 import traffic from './campus-traffic.json'
 import trafficV9 from './campus-traffic-v9.json'
+import oldTown from './old-town.json'
 import { TWIN_WORLDS, type TwinWorldId } from './twin-worlds'
 
 type Vec3 = [number, number, number]
@@ -82,20 +83,22 @@ export const TRAFFIC = {
   basic: { label: '1 bus and 2 people beside the launch point', movers: ALAMEIN_MOVERS },
   quiet: { label: 'Quiet · 1 bus, 10 students', movers: traffic.levels.quiet as SimMover[] },
   crossing: { label: 'Crossing · 1 bus, 14 students near the launch point', movers: traffic.levels.crossing as SimMover[] },
+  town: { label: 'Cars, people, dogs and cats', movers: oldTown.movers as SimMover[] },
   busy: { label: 'Busy · 4 buses, 44 students', movers: traffic.levels.busy as SimMover[] },
 } satisfies Record<string, { label: string; movers: SimMover[] | undefined }>
 export type TrafficLevel = keyof typeof TRAFFIC
 
-/** The short preset moves a coach that is parked only in the V8 world. The other levels exist for each map, on its own roads. */
+/** The short preset moves a coach that is parked only in the V8 world. The student levels exist for each campus map, on its own roads. Old Town has one set of its own. */
 export const trafficLevels = (worldId: TwinWorldId | undefined) =>
-  (Object.keys(TRAFFIC) as TrafficLevel[]).filter((level) => worldId !== 'alamein-v9' || level !== 'basic')
+  (Object.keys(TRAFFIC) as TrafficLevel[]).filter((level) => level === 'off'
+    || (worldId === 'old-town' ? level === 'town' : level !== 'town' && (worldId !== 'alamein-v9' || level !== 'basic')))
 
-/** The movers of this session's flight. Only the two Alamein worlds have any. */
+/** The movers of this session's flight. Only the two Alamein worlds and Old Town have any. */
 export const flightMovers = (worldId: TwinWorldId | undefined, level: TrafficLevel): SimMover[] | undefined =>
-  worldId === 'alamein' ? TRAFFIC[level].movers
-    : worldId === 'alamein-v9' && level !== 'off' && level !== 'basic' ? trafficV9.levels[level] as SimMover[] : undefined
+  !trafficLevels(worldId).includes(level) ? undefined : worldId === 'alamein' || worldId === 'old-town' ? TRAFFIC[level].movers
+    : worldId === 'alamein-v9' && level !== 'off' && level !== 'basic' && level !== 'town' ? trafficV9.levels[level] as SimMover[] : undefined
 
-/** In V8 the Unreal viewer checks for the basic preset and refuses any other set of movers. The V9 level has a body for every one. */
+/** In V8 the Unreal viewer checks for the basic preset and refuses any other set of movers. The V9 and Old Town levels have a body for every one. */
 export const unrealShowsTraffic = (worldId: TwinWorldId | undefined, level: TrafficLevel) =>
   worldId !== 'alamein' || level === 'off' || level === 'basic'
 

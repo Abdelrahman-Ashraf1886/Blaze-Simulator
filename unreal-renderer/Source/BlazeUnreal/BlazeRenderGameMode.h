@@ -33,6 +33,8 @@ protected:
 
 private:
     bool LoadCampus(ULevel* LoadedCampus, const FJsonObject& Model);
+    static bool MatchesValley(const ULevel& Level, const FJsonObject& Model);
+    bool LoadTown(ULevel& Level, const FJsonObject& Model);
     void MoveCampus(double TimeS);
     // Coach, walker 1 and walker 2. Empty for static flights.
     UPROPERTY() TArray<TObjectPtr<AActor>> CampusActors;

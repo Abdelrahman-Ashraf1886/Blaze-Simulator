@@ -1,0 +1,871 @@
+{
+ "street_lamp_01": {
+  "lods": {
+   "street_lamp_01": {
+    "label": "prop",
+    "triangles": 4998,
+    "min": [
+     -0.3522,
+     -0.1927,
+     -0.0
+    ],
+    "max": [
+     0.3522,
+     0.1927,
+     3.8702
+    ]
+   },
+   "street_lamp_01_lod1": {
+    "label": "prop",
+    "triangles": 1499,
+    "min": [
+     -0.3515,
+     -0.1922,
+     -0.0
+    ],
+    "max": [
+     0.353,
+     0.1922,
+     3.8681
+    ]
+   },
+   "street_lamp_01_lod2": {
+    "label": "prop",
+    "triangles": 414,
+    "min": [
+     -0.3524,
+     -0.1904,
+     -0.0
+    ],
+    "max": [
+     0.3524,
+     0.1904,
+     3.8668
+    ]
+   }
+  }
+ },
+ "fire_hydrant": {
+  "lods": {
+   "fire_hydrant": {
+    "label": "prop",
+    "triangles": 3504,
+    "min": [
+     -0.1413,
+     -0.1912,
+     -0.0005
+    ],
+    "max": [
+     0.1329,
+     0.1266,
+     0.8003
+    ]
+   },
+   "fire_hydrant_lod1": {
+    "label": "prop",
+    "triangles": 1064,
+    "min": [
+     -0.1401,
+     -0.1835,
+     -0.0019
+    ],
+    "max": [
+     0.1329,
+     0.1305,
+     0.801
+    ]
+   },
+   "fire_hydrant_lod2": {
+    "label": "prop",
+    "triangles": 354,
+    "min": [
+     -0.1401,
+     -0.1771,
+     0.0101
+    ],
+    "max": [
+     0.1329,
+     0.124,
+     0.7961
+    ]
+   }
+  }
+ },
+ "utility_box_02": {
+  "lods": {
+   "utility_box_02": {
+    "label": "prop",
+    "triangles": 1800,
+    "min": [
+     -0.4588,
+     -0.2214,
+     -0.0
+    ],
+    "max": [
+     0.4589,
+     0.209,
+     1.1196
+    ]
+   },
+   "utility_box_02_lod1": {
+    "label": "prop",
+    "triangles": 540,
+    "min": [
+     -0.4585,
+     -0.2214,
+     0.0004
+    ],
+    "max": [
+     0.4589,
+     0.2084,
+     1.1196
+    ]
+   },
+   "utility_box_02_lod2": {
+    "label": "prop",
+    "triangles": 144,
+    "min": [
+     -0.4649,
+     -0.2182,
+     0.0004
+    ],
+    "max": [
+     0.4654,
+     0.2131,
+     1.091
+    ]
+   }
+  }
+ },
+ "exterior_aircon_unit": {
+  "lods": {
+   "exterior_aircon_unit": {
+    "label": "prop",
+    "triangles": 1801,
+    "min": [
+     -0.3936,
+     -0.1582,
+     -0.3202
+    ],
+    "max": [
+     0.4081,
+     0.216,
+     0.6067
+    ]
+   },
+   "exterior_aircon_unit_lod1": {
+    "label": "prop",
+    "triangles": 761,
+    "min": [
+     -0.4072,
+     -0.1624,
+     0.0007
+    ],
+    "max": [
+     0.4292,
+     0.2038,
+     0.6064
+    ]
+   },
+   "exterior_aircon_unit_lod2": {
+    "label": "prop",
+    "triangles": 761,
+    "min": [
+     -0.4072,
+     -0.1624,
+     0.0007
+    ],
+    "max": [
+     0.4292,
+     0.2038,
+     0.6064
+    ]
+   }
+  }
+ },
+ "covered_car": {
+  "lods": {
+   "covered_car": {
+    "label": "prop",
+    "triangles": 4526,
+    "min": [
+     -0.8843,
+     -2.1763,
+     0.1258
+    ],
+    "max": [
+     0.9047,
+     2.2039,
+     1.4111
+    ]
+   },
+   "covered_car_lod1": {
+    "label": "prop",
+    "triangles": 1357,
+    "min": [
+     -0.8863,
+     -2.1729,
+     0.1257
+    ],
+    "max": [
+     0.9109,
+     2.2016,
+     1.4093
+    ]
+   },
+   "covered_car_lod2": {
+    "label": "prop",
+    "triangles": 361,
+    "min": [
+     -0.8656,
+     -2.1914,
+     0.1262
+    ],
+    "max": [
+     0.903,
+     2.169,
+     1.3744
+    ]
+   }
+  }
+ },
+ "planter_box_02": {
+  "lods": {
+   "planter_box_02": {
+    "label": "prop",
+    "triangles": 2598,
+    "min": [
+     -0.6239,
+     -0.2314,
+     -0.0001
+    ],
+    "max": [
+     0.626,
+     0.2338,
+     0.4523
+    ]
+   },
+   "planter_box_02_lod1": {
+    "label": "prop",
+    "triangles": 778,
+    "min": [
+     -0.6239,
+     -0.2314,
+     -0.0036
+    ],
+    "max": [
+     0.6256,
+     0.2338,
+     0.4516
+    ]
+   },
+   "planter_box_02_lod2": {
+    "label": "prop",
+    "triangles": 206,
+    "min": [
+     -0.6305,
+     -0.2331,
+     -0.025
+    ],
+    "max": [
+     0.6256,
+     0.2338,
+     0.4743
+    ]
+   }
+  }
+ },
+ "painted_wooden_bench": {
+  "lods": {
+   "painted_wooden_bench": {
+    "label": "prop",
+    "triangles": 630,
+    "min": [
+     -0.5761,
+     -0.2428,
+     -0.0005
+    ],
+    "max": [
+     0.5889,
+     0.2537,
+     0.8888
+    ]
+   },
+   "painted_wooden_bench_lod1": {
+    "label": "prop",
+    "triangles": 188,
+    "min": [
+     -0.5761,
+     -0.2428,
+     -0.0005
+    ],
+    "max": [
+     0.5887,
+     0.2537,
+     0.8897
+    ]
+   },
+   "painted_wooden_bench_lod2": {
+    "label": "prop",
+    "triangles": 50,
+    "min": [
+     -0.576,
+     -0.2428,
+     -0.009
+    ],
+    "max": [
+     0.5886,
+     0.2383,
+     0.8949
+    ]
+   }
+  }
+ },
+ "standing_chalkboard_01": {
+  "lods": {
+   "standing_chalkboard_01": {
+    "label": "prop",
+    "triangles": 1176,
+    "min": [
+     -0.4462,
+     -0.3794,
+     -0.0
+    ],
+    "max": [
+     0.4734,
+     0.3794,
+     1.509
+    ]
+   },
+   "standing_chalkboard_01_lod1": {
+    "label": "prop",
+    "triangles": 358,
+    "min": [
+     -0.4462,
+     -0.3794,
+     -0.0
+    ],
+    "max": [
+     0.4734,
+     0.3794,
+     1.509
+    ]
+   },
+   "standing_chalkboard_01_lod2": {
+    "label": "prop",
+    "triangles": 100,
+    "min": [
+     -0.4462,
+     -0.3794,
+     -0.0
+    ],
+    "max": [
+     0.4734,
+     0.3794,
+     1.509
+    ]
+   }
+  }
+ },
+ "CoffeeCart_01": {
+  "lods": {
+   "CoffeeCart_01": {
+    "label": "prop",
+    "triangles": 8997,
+    "min": [
+     -1.3964,
+     -0.5156,
+     0.0043
+    ],
+    "max": [
+     0.7704,
+     0.5575,
+     1.722
+    ]
+   },
+   "CoffeeCart_01_lod1": {
+    "label": "prop",
+    "triangles": 2696,
+    "min": [
+     -1.3964,
+     -0.517,
+     0.0013
+    ],
+    "max": [
+     0.7704,
+     0.5575,
+     1.7236
+    ]
+   },
+   "CoffeeCart_01_lod2": {
+    "label": "prop",
+    "triangles": 715,
+    "min": [
+     -1.3858,
+     -0.5035,
+     0.0138
+    ],
+    "max": [
+     0.7744,
+     0.516,
+     1.7034
+    ]
+   }
+  }
+ },
+ "trashbag": {
+  "lods": {
+   "trashbag": {
+    "label": "prop",
+    "triangles": 1500,
+    "min": [
+     -0.2608,
+     -0.2234,
+     -0.0012
+    ],
+    "max": [
+     0.2651,
+     0.2388,
+     0.5732
+    ]
+   },
+   "trashbag_lod1": {
+    "label": "prop",
+    "triangles": 450,
+    "min": [
+     -0.2602,
+     -0.225,
+     -0.0039
+    ],
+    "max": [
+     0.2646,
+     0.2409,
+     0.5699
+    ]
+   },
+   "trashbag_lod2": {
+    "label": "prop",
+    "triangles": 120,
+    "min": [
+     -0.2505,
+     -0.2168,
+     0.0007
+    ],
+    "max": [
+     0.2639,
+     0.2366,
+     0.5661
+    ]
+   }
+  }
+ },
+ "plastic_crate_01": {
+  "lods": {
+   "plastic_crate_01": {
+    "label": "prop",
+    "triangles": 2926,
+    "min": [
+     -0.149,
+     -0.2507,
+     0.0069
+    ],
+    "max": [
+     0.1539,
+     0.2507,
+     0.2671
+    ]
+   },
+   "plastic_crate_01_lod1": {
+    "label": "prop",
+    "triangles": 2926,
+    "min": [
+     -0.149,
+     -0.2507,
+     0.0069
+    ],
+    "max": [
+     0.1539,
+     0.2507,
+     0.2671
+    ]
+   },
+   "plastic_crate_01_lod2": {
+    "label": "prop",
+    "triangles": 2926,
+    "min": [
+     -0.149,
+     -0.2507,
+     0.0069
+    ],
+    "max": [
+     0.1539,
+     0.2507,
+     0.2671
+    ]
+   }
+  }
+ },
+ "wooden_crate_01": {
+  "lods": {
+   "wooden_crate_01": {
+    "label": "prop",
+    "triangles": 692,
+    "min": [
+     -0.3539,
+     -0.1961,
+     0.2995
+    ],
+    "max": [
+     0.3539,
+     0.1961,
+     0.3417
+    ]
+   },
+   "wooden_crate_01_lod1": {
+    "label": "prop",
+    "triangles": 206,
+    "min": [
+     -0.354,
+     -0.1958,
+     0.2995
+    ],
+    "max": [
+     0.354,
+     0.1958,
+     0.3417
+    ]
+   },
+   "wooden_crate_01_lod2": {
+    "label": "prop",
+    "triangles": 54,
+    "min": [
+     -0.3554,
+     -0.1931,
+     0.3008
+    ],
+    "max": [
+     0.3554,
+     0.1931,
+     0.3278
+    ]
+   }
+  }
+ },
+ "cardboard_box_01": {
+  "lods": {
+   "cardboard_box_01": {
+    "label": "prop",
+    "triangles": 900,
+    "min": [
+     -0.1927,
+     -0.2905,
+     -0.1818
+    ],
+    "max": [
+     0.1944,
+     0.2244,
+     0.158
+    ]
+   },
+   "cardboard_box_01_lod1": {
+    "label": "prop",
+    "triangles": 270,
+    "min": [
+     -0.1927,
+     -0.2918,
+     -0.1806
+    ],
+    "max": [
+     0.1942,
+     0.2234,
+     0.1583
+    ]
+   },
+   "cardboard_box_01_lod2": {
+    "label": "prop",
+    "triangles": 72,
+    "min": [
+     -0.1916,
+     -0.2848,
+     -0.1788
+    ],
+    "max": [
+     0.1919,
+     0.2238,
+     0.1557
+    ]
+   }
+  }
+ },
+ "water_manhole_cover": {
+  "lods": {
+   "water_manhole_cover": {
+    "label": "prop",
+    "triangles": 640,
+    "min": [
+     -0.3454,
+     -0.3454,
+     -0.0288
+    ],
+    "max": [
+     0.3454,
+     0.3454,
+     0.0388
+    ]
+   },
+   "water_manhole_cover_lod1": {
+    "label": "prop",
+    "triangles": 192,
+    "min": [
+     -0.3454,
+     -0.3454,
+     -0.0288
+    ],
+    "max": [
+     0.3454,
+     0.3454,
+     0.0385
+    ]
+   },
+   "water_manhole_cover_lod2": {
+    "label": "prop",
+    "triangles": 50,
+    "min": [
+     -0.3411,
+     -0.3514,
+     -0.0288
+    ],
+    "max": [
+     0.3411,
+     0.3411,
+     0.045
+    ]
+   }
+  }
+ },
+ "car_sedan_body": {
+  "lods": {
+   "car_sedan_body": {
+    "label": "car",
+    "triangles": 1996,
+    "min": [
+     -2.222,
+     -1.065,
+     0.17
+    ],
+    "max": [
+     2.222,
+     1.065,
+     1.446
+    ]
+   }
+  },
+  "wheel": {
+   "radius": 0.32,
+   "front": 1.36,
+   "rear": -1.3,
+   "side": 0.78,
+   "up": 0.32
+  }
+ },
+ "car_sedan_wheel": {
+  "lods": {
+   "car_sedan_wheel": {
+    "label": "car",
+    "triangles": 296,
+    "min": [
+     -0.32,
+     -0.1095,
+     -0.32
+    ],
+    "max": [
+     0.32,
+     0.1385,
+     0.32
+    ]
+   }
+  }
+ },
+ "car_sedan": {
+  "lods": {
+   "car_sedan": {
+    "label": "prop",
+    "triangles": 3184,
+    "min": [
+     -2.222,
+     -1.065,
+     0.0
+    ],
+    "max": [
+     2.222,
+     1.065,
+     1.446
+    ]
+   },
+   "car_sedan_lod1": {
+    "label": "prop",
+    "triangles": 971,
+    "min": [
+     -2.222,
+     -1.065,
+     -0.0094
+    ],
+    "max": [
+     2.215,
+     1.065,
+     1.4486
+    ]
+   }
+  }
+ },
+ "car_hatch_body": {
+  "lods": {
+   "car_hatch_body": {
+    "label": "car",
+    "triangles": 2100,
+    "min": [
+     -2.222,
+     -1.065,
+     0.17
+    ],
+    "max": [
+     2.222,
+     1.065,
+     1.458
+    ]
+   }
+  },
+  "wheel": {
+   "radius": 0.32,
+   "front": 1.36,
+   "rear": -1.34,
+   "side": 0.779,
+   "up": 0.32
+  }
+ },
+ "car_hatch_wheel": {
+  "lods": {
+   "car_hatch_wheel": {
+    "label": "car",
+    "triangles": 296,
+    "min": [
+     -0.32,
+     -0.1091,
+     -0.32
+    ],
+    "max": [
+     0.32,
+     0.1389,
+     0.32
+    ]
+   }
+  }
+ },
+ "car_hatch": {
+  "lods": {
+   "car_hatch": {
+    "label": "prop",
+    "triangles": 3292,
+    "min": [
+     -2.222,
+     -1.065,
+     0.0
+    ],
+    "max": [
+     2.222,
+     1.065,
+     1.458
+    ]
+   },
+   "car_hatch_lod1": {
+    "label": "prop",
+    "triangles": 1004,
+    "min": [
+     -2.222,
+     -1.065,
+     -0.0008
+    ],
+    "max": [
+     2.215,
+     1.065,
+     1.4593
+    ]
+   }
+  }
+ },
+ "car_suv_body": {
+  "lods": {
+   "car_suv_body": {
+    "label": "car",
+    "triangles": 2040,
+    "min": [
+     -2.222,
+     -1.065,
+     0.17
+    ],
+    "max": [
+     2.222,
+     1.065,
+     1.4793
+    ]
+   }
+  },
+  "wheel": {
+   "radius": 0.32,
+   "front": 1.36,
+   "rear": -1.34,
+   "side": 0.785,
+   "up": 0.32
+  }
+ },
+ "car_suv_wheel": {
+  "lods": {
+   "car_suv_wheel": {
+    "label": "car",
+    "triangles": 294,
+    "min": [
+     -0.32,
+     -0.1151,
+     -0.32
+    ],
+    "max": [
+     0.32,
+     0.1329,
+     0.32
+    ]
+   }
+  }
+ },
+ "car_suv": {
+  "lods": {
+   "car_suv": {
+    "label": "prop",
+    "triangles": 3220,
+    "min": [
+     -2.222,
+     -1.065,
+     0.0
+    ],
+    "max": [
+     2.222,
+     1.065,
+     1.4793
+    ]
+   },
+   "car_suv_lod1": {
+    "label": "prop",
+    "triangles": 983,
+    "min": [
+     -2.222,
+     -1.065,
+     -0.0008
+    ],
+    "max": [
+     2.215,
+     1.065,
+     1.4796
+    ]
+   }
+  }
+ }
+}

@@ -1,5 +1,6 @@
 ﻿#include "BlazeRenderGameMode.h"
 
+#include "Async/Async.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Common/UdpSocketBuilder.h"
@@ -15,6 +16,7 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Engine/DirectionalLight.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/Level.h"
 #include "Engine/LevelStreamingDynamic.h"
 #include "Engine/StaticMesh.h"
@@ -23,6 +25,7 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
+#include "HAL/IConsoleManager.h"
 #include "HAL/PlatformMisc.h"
 #include "ImageUtils.h"
 #include "ImageCore.h"
@@ -292,7 +295,14 @@ void ABlazeRenderGameMode::BeginPlay()
     }
 
     ChaseCamera = GetWorld()->SpawnActor<ACameraActor>();
-    if (FParse::Value(FCommandLine::Get(), TEXT("BlazePreview="), PreviewPath) && !PreviewPath.IsEmpty())
+    if (FParse::Value(FCommandLine::Get(), TEXT("BlazePreview="), PreviewPath) && !PreviewPath.IsEmpty() && IsCampus(WorldId))
+    {
+        // Scene captures are drawn without Lumen: shade and night turn black, and the whole campus is drawn a second time.
+        bPreviewMainView = true;
+        MainViewHandle = UGameViewportClient::OnScreenshotCaptured().AddUObject(this, &ABlazeRenderGameMode::SavePreview);
+        if (IConsoleVariable* Scale = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"))) Scale->Set(100.0f);
+    }
+    else if (!PreviewPath.IsEmpty())
     {
         PreviewTarget = NewObject<UTextureRenderTarget2D>(this);
         PreviewTarget->RenderTargetFormat = RTF_RGBA8_SRGB;
@@ -1131,6 +1141,7 @@ UStaticMeshComponent* ABlazeRenderGameMode::AddMesh(AActor* ParentActor, UStatic
 void ABlazeRenderGameMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    LogFrameRate();
     if (Control) PollControl();
     if (Receiver) ReceivePose();
     if (Aircraft && ChaseCamera && OnboardCamera)
@@ -1151,24 +1162,56 @@ void ABlazeRenderGameMode::Tick(float DeltaSeconds)
     }
 }
 
+// Every five seconds: frames drawn, and preview pictures that reached the app.
+void ABlazeRenderGameMode::LogFrameRate()
+{
+    const double Now = FPlatformTime::Seconds();
+    const double Frame = Now - LastFrameTime;
+    const bool bFirst = LastFrameTime == 0;
+    LastFrameTime = Now;
+    if (bFirst) return;
+    FrameSeconds.Add(Frame);
+    FrameWindowS += Frame;
+    if (FrameWindowS < 5.0) return;
+    FrameSeconds.Sort();
+    const double Slow = FrameSeconds[FMath::Min(FrameSeconds.Num() - 1, FrameSeconds.Num() * 95 / 100)];
+    UE_LOG(LogBlazeRenderer, Display, TEXT("Frame rate %.1f fps, slowest 5%% of frames under %.1f fps, preview %.1f per second."),
+        FrameSeconds.Num() / FrameWindowS, 1.0 / Slow, PreviewWriter->Saved.exchange(0) / FrameWindowS);
+    FrameSeconds.Reset();
+    FrameWindowS = 0;
+}
+
 void ABlazeRenderGameMode::UpdatePreview(ACameraActor* Camera)
 {
     const double Now = FPlatformTime::Seconds();
-    if (!PreviewCapture || Now < NextPreviewTime) return;
+    if ((!PreviewCapture && !bPreviewMainView) || Now < NextPreviewTime || PreviewWriter->bBusy) return;
     NextPreviewTime = Now + 0.067;
+    if (bPreviewMainView)
+    {
+        // Handed to SavePreview when this frame has been drawn.
+        FScreenshotRequest::RequestScreenshot(false);
+        return;
+    }
     PreviewCapture->SetWorldTransform(Camera->GetActorTransform());
     PreviewCapture->FOVAngle = Camera->GetCameraComponent()->FieldOfView;
     PreviewCapture->CaptureScene();
     TArray<FColor> Pixels;
     if (!PreviewTarget->GameThread_GetRenderTargetResource()->ReadPixels(Pixels)) return;
-    TArray64<uint8> Jpeg;
-    const FImageView Image(Pixels.GetData(), PreviewTarget->SizeX, PreviewTarget->SizeY);
-    if (!FImageUtils::CompressImage(Jpeg, TEXT("jpg"), Image, 78)) return;
-    const FString PendingPath = PreviewPath + TEXT(".tmp");
-    if (FFileHelper::SaveArrayToFile(Jpeg, *PendingPath))
+    SavePreview(PreviewTarget->SizeX, PreviewTarget->SizeY, Pixels);
+}
+
+void ABlazeRenderGameMode::SavePreview(int32 SizeX, int32 SizeY, const TArray<FColor>& Pixels)
+{
+    if (Pixels.Num() != SizeX * SizeY || Pixels.IsEmpty() || PreviewWriter->bBusy.exchange(true)) return;
+    Async(EAsyncExecution::ThreadPool, [Writer = PreviewWriter, Path = PreviewPath, Pixels, SizeX, SizeY]
     {
-        IFileManager::Get().Move(*PreviewPath, *PendingPath, true, false, false, true);
-    }
+        TArray64<uint8> Jpeg;
+        const FImageView Image(Pixels.GetData(), SizeX, SizeY);
+        const FString PendingPath = Path + TEXT(".tmp");
+        if (FImageUtils::CompressImage(Jpeg, TEXT("jpg"), Image, 78) && FFileHelper::SaveArrayToFile(Jpeg, *PendingPath)
+            && IFileManager::Get().Move(*Path, *PendingPath, true, false, false, true)) ++Writer->Saved;
+        Writer->bBusy = false;
+    });
 }
 
 void ABlazeRenderGameMode::ReceivePose()
@@ -1215,6 +1258,8 @@ void ABlazeRenderGameMode::ReceivePose()
         const TSharedPtr<FJsonObject>* Lidar = nullptr;
         LastLidar = Packet->TryGetObjectField(TEXT("lidar"), Lidar) && Lidar ? *Lidar : nullptr;
         Aircraft->SetActorLocationAndRotation(ToUnrealPosition(Position), Rotation);
+        if (WorldId == TEXT("alamein-v9"))
+            Aircraft->AddActorWorldOffset(FVector(0, 0, FBlazeCampusTraffic::SunkCm(*Aircraft)));
         double Throttle = 0.0;
         const TArray<TSharedPtr<FJsonValue>>* Motors = nullptr;
         if (Diagnostic->TryGetArrayField(TEXT("motors"), Motors) && Motors && !Motors->IsEmpty())
@@ -1317,6 +1362,7 @@ void ABlazeRenderGameMode::SaveCapture(double SimTime, int64 Step)
 
 void ABlazeRenderGameMode::EndPlay(const EEndPlayReason::Type Reason)
 {
+    UGameViewportClient::OnScreenshotCaptured().Remove(MainViewHandle);
     Control.Reset();
     if (Receiver)
     {

@@ -8,12 +8,21 @@ PX4, ArduPilot and local flights run in V9 with its own collision and traffic: c
 
 1. Finish `CampusV9_All`, with `build_people.py 30 move`, `build_life.py` and `build_effects.py off`, then `build_night.py`.
 2. In the editor: `py "<repo>/unreal-renderer/campus_v9/build_flight.py"`. It makes the levels `/Game/Blaze/Worlds/AlameinV9` and `AlameinV9Night`, tags them with the collision they belong to, tags the 4 buses and 44 students, places the drone's dust, and adds both levels to the cook list. It must end with `V9 flight levels: PASS`.
-3. Install the Windows C++ tools (Visual Studio Build Tools with **Desktop development with C++**), then build and cook the viewer as in [the renderer README](../README.md).
+3. Install the Windows C++ tools (Visual Studio Build Tools with **Desktop development with C++**), with MSVC 14.50, which Unreal 5.9 prefers. The drone's materials in `Content/Blaze/Aircraft` come from `../build_aircraft_materials.py`; without them the viewer shows nothing. Close Unreal and run `python package_viewer.py`. It builds, cooks and packs the viewer with the campus levels into `release/blaze-unreal`.
 4. In Blaze choose **Local view > Unreal · Follow**, then day or night, and dust, birds and leaves on or off. Or start SITL with that view chosen.
 
 The viewer moves the buses and students from the flight's own paths and clock, so what you see is what the drone can hit. Dust under the drone follows its real throttle, height and the floor below. Air conditioners, pipes and other fittings are drawn but not solid. It closes with exit code 42 if the level is missing, carries another collision source, or has no body for a mover.
 
-**Tested without Unreal:** the C++ traffic code against stand-in headers, the shared path code, the tags' digest against the app, and PX4 and ArduCopter flights in the V9 physics. **Not run yet:** `build_flight.py` itself, the C++ build with 5.9, and frame rate with the live preview.
+**Tested without Unreal:** the C++ traffic code against stand-in headers, the shared path code, the tags' digest against the app, and PX4 and ArduCopter flights in the V9 physics. **Tested in Unreal 5.9:** `build_flight.py`, the C++ build, the cook, and local flights by day and by night (`tests/e2e/alamein-v9-unreal.spec.ts`, with `BLAZE_TEST_WINDOWS_ALAMEIN=1`). **Not run yet:** SITL flights in the Unreal view.
+
+Local flight with Unreal · Follow, 4 buses, 44 students and effects on, RTX 3050 Ti laptop, drawn at 960x540 for the app. Pictures are in `progress/16-flight/`.
+
+| Flight | Viewer fps | Slowest 5 % of frames | Pictures per second in Blaze | Memory of the card (MB) |
+|---|---|---|---|---|
+| Day | 53-54 | under 20 fps | 12.8 | 1,680 |
+| Night | 53-55 | under 20 fps | 11.5 | 1,659 |
+
+The first five seconds are left out (48-49 fps). The slow frames come with the preview pictures: the game waits while each is copied from the graphics card. The viewer makes at most 15 a second.
 
 ## Working rules
 

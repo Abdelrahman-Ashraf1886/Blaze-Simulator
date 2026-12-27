@@ -9,9 +9,9 @@
 #include "Engine/HitResult.h"
 #include "Engine/Level.h"
 #include "Engine/World.h"
+#include "FXSystemComponent.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInterface.h"
-#include "Particles/ParticleSystemComponent.h"
 
 namespace
 {
@@ -196,6 +196,16 @@ void FBlazeCampusTraffic::ShowEffects(ULevel& Level, bool bOn, bool bNight)
             DustCloud = Cloud;
         }
     }
+}
+
+double FBlazeCampusTraffic::SunkCm(const AActor& Drone)
+{
+    const FBox Box = Drone.GetComponentsBoundingBox(true);
+    if (!Drone.GetWorld() || !Box.IsValid || Box.Min.Z > 40.0) return 0.0;
+    const FVector Centre = Box.GetCenter();
+    // More than this is not a road or a lawn: leave the drone where the physics has it.
+    const double Sunk = GroundCm(*Drone.GetWorld(), Centre.X, Centre.Y) - Box.Min.Z;
+    return Sunk > 0.0 && Sunk < 15.0 ? Sunk : 0.0;
 }
 
 void FBlazeCampusTraffic::BlowDust(const FVector& DroneCm, double Throttle)

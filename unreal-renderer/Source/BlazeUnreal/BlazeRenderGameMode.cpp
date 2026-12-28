@@ -305,12 +305,16 @@ void ABlazeRenderGameMode::BeginPlay()
     }
 
     ChaseCamera = GetWorld()->SpawnActor<ACameraActor>();
-    if (FParse::Value(FCommandLine::Get(), TEXT("BlazePreview="), PreviewPath) && !PreviewPath.IsEmpty() && IsTagged(WorldId))
+    PrepareFollowCamera(*Model);
+    ReadVideoOptions();
+    if (FParse::Value(FCommandLine::Get(), TEXT("BlazePreview="), PreviewPath) && !PreviewPath.IsEmpty()
+        && (IsTagged(WorldId) || VideoMode != EVideoMode::None))
     {
         // Scene captures are drawn without Lumen: shade and night turn black, and the whole campus is drawn a second time.
         bPreviewMainView = true;
         MainViewHandle = UGameViewportClient::OnScreenshotCaptured().AddUObject(this, &ABlazeRenderGameMode::SavePreview);
-        if (IConsoleVariable* Scale = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"))) Scale->Set(100.0f);
+        IConsoleVariable* Scale = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
+        if (Scale && VideoMode == EVideoMode::None) Scale->Set(100.0f);
     }
     else if (!PreviewPath.IsEmpty())
     {
@@ -552,6 +556,7 @@ void ABlazeRenderGameMode::StartControl(const FJsonObject& Model)
     Config.Level = TCHAR_TO_UTF8(*LoadedLevel);
     Config.bPlacementMeasured = bPlacementMeasured;
     Config.PlacementErrorCm = MaxPlacementErrorCm;
+    Config.bSharedVideo = VideoMode == EVideoMode::Shared;
     FBlazeControlClient::DescribeColliders(Model, Config);
     Control = MakeUnique<FBlazeControlClient>(ControlPort, MoveTemp(Config));
 }
@@ -573,10 +578,135 @@ void ABlazeRenderGameMode::PollControl()
             FQuat Rotation(-Q[0], Q[1], -Q[2], Q[3]);
             Rotation.Normalize();
             LastStep = Snapshot.Step;
+            FollowCamera.Snap();
+            PoseReceivedS = FPlatformTime::Seconds();
             MoveCampus(Snapshot.TimeS);
             Aircraft->SetActorLocationAndRotation(
                 ToUnrealPosition(FVector(Snapshot.PositionM[0], Snapshot.PositionM[1], Snapshot.PositionM[2])), Rotation);
-        });
+        },
+        [this](const BlazeControl::FInbound& Message) { ReceiveVideo(Message); });
+}
+
+void ABlazeRenderGameMode::ReadVideoOptions()
+{
+    FString Mode, Size;
+    if (!FParse::Value(FCommandLine::Get(), TEXT("BlazeVideo="), Mode)) return;
+    if (Mode == TEXT("shared")) VideoMode = EVideoMode::Shared;
+    else if (Mode == TEXT("jpeg")) VideoMode = EVideoMode::Jpeg;
+    else
+    {
+        UE_LOG(LogBlazeRenderer, Error, TEXT("-BlazeVideo must be shared or jpeg. It is ignored."));
+        return;
+    }
+    FString X, Y;
+    if (FParse::Value(FCommandLine::Get(), TEXT("BlazeVideoSize="), Size))
+    {
+        const FIntPoint Asked = Size.Split(TEXT("x"), &X, &Y) ? FIntPoint(FCString::Atoi(*X), FCString::Atoi(*Y)) : FIntPoint::ZeroValue;
+        if (Asked.X >= 320 && Asked.X <= 3840 && Asked.Y >= 180 && Asked.Y <= 2160) VideoSize = Asked;
+        else UE_LOG(LogBlazeRenderer, Error, TEXT("-BlazeVideoSize must be from 320x180 to 3840x2160. 1920x1080 is used."));
+    }
+    FParse::Value(FCommandLine::Get(), TEXT("BlazeVideoBuffers="), VideoBuffers);
+    VideoBuffers = FMath::Clamp(VideoBuffers, 2, FBlazeVideoStream::MaxBuffers);
+    // At 1080p Unreal draws at a lower resolution and scales up, unless the desktop asks for a share of its own.
+    float Percent = 0;
+    if (FParse::Value(FCommandLine::Get(), TEXT("BlazeVideoScale="), Percent))
+    {
+        if (IConsoleVariable* Scale = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
+            Scale->Set(FMath::Clamp(Percent, 33.0f, 100.0f));
+    }
+    FSystemResolution::RequestResolutionChange(VideoSize.X, VideoSize.Y, EWindowMode::Windowed);
+    if (VideoMode != EVideoMode::Shared) return;
+    // More pictures than the desktop shows would only take GPU time from it.
+    float Rate = 60;
+    FParse::Value(FCommandLine::Get(), TEXT("BlazeVideoFps="), Rate);
+    if (GEngine) GEngine->SetMaxFPS(FMath::Clamp(Rate, 10.0f, 240.0f));
+}
+
+void ABlazeRenderGameMode::ReceiveVideo(const BlazeControl::FInbound& Message)
+{
+    if (Message.Type == BlazeControl::EInbound::VideoRelease)
+    {
+        if (Video) Video->Release(Message);
+        return;
+    }
+    StopVideo();
+    if (Message.Type == BlazeControl::EInbound::VideoStop)
+    {
+        VideoFallback("stopped", FString(UTF8_TO_TCHAR(Message.Reason.c_str())).Left(200));
+        return;
+    }
+    BlazeControl::FOutbound Reply;
+    Reply.Type = BlazeControl::EOutbound::VideoReady;
+    FBlazeVideoStream::DescribeGpu(Reply.VideoReady);
+    if (Message.VendorId != Reply.VideoReady.VendorId || Message.DeviceId != Reply.VideoReady.DeviceId)
+    {
+        VideoFallback("gpu-mismatch", FString::Printf(
+            TEXT("Unreal draws on %s (%04x:%04x) and the desktop on %04x:%04x. Shared pictures need the same GPU."),
+            UTF8_TO_TCHAR(Reply.VideoReady.GpuName.c_str()), static_cast<uint32>(Reply.VideoReady.VendorId),
+            static_cast<uint32>(Reply.VideoReady.DeviceId), static_cast<uint32>(Message.VendorId), static_cast<uint32>(Message.DeviceId)));
+        return;
+    }
+    const uint32 Process = Control->PeerProcessId();
+    if (Process == 0)
+    {
+        VideoFallback("unavailable", TEXT("the desktop process was not found"));
+        return;
+    }
+    // Stopped before Control goes away.
+    FBlazeControlClient* Client = Control.Get();
+    Video = MakeShared<FBlazeVideoStream, ESPMode::ThreadSafe>(VideoSize, VideoBuffers,
+        [Client](const BlazeControl::FVideoFrame& Frame)
+        {
+            BlazeControl::FOutbound Picture;
+            Picture.Type = BlazeControl::EOutbound::VideoFrame;
+            Picture.VideoFrame = Frame;
+            return Client->SendVideo(Picture);
+        },
+        [Client] { return Client->TakeReleases(); });
+    FString Reason;
+    VideoConnection = Control->ActiveConnection();
+    // The first frame is copied on a later tick, so videoReady always goes out first.
+    if (!Video->Start(++VideoStreams, Process, Reply.VideoReady, Reason))
+    {
+        Video.Reset();
+        VideoFallback("unavailable", Reason);
+        return;
+    }
+    FPlatformProcess::CloseProc(Desktop);
+    Desktop = FPlatformProcess::OpenProcess(Process);
+    if (!Control->SendVideo(Reply)) StopVideo();
+}
+
+void ABlazeRenderGameMode::VideoFallback(const char* Code, const FString& Reason)
+{
+    BlazeControl::FOutbound Message;
+    Message.Type = BlazeControl::EOutbound::VideoFallback;
+    Message.bAccepted = bPreviewMainView;
+    Message.Code = Code;
+    Message.Reason = TCHAR_TO_UTF8(*Reason);
+    Control->SendVideo(Message);
+    UE_LOG(LogBlazeRenderer, Warning, TEXT("Shared pictures are off (%s): %s. %s"), UTF8_TO_TCHAR(Code), *Reason,
+        bPreviewMainView ? TEXT("JPEG pictures are used.") : TEXT("There is no -BlazePreview path for JPEG pictures."));
+}
+
+void ABlazeRenderGameMode::StopVideo()
+{
+    if (!Video) return;
+    Video->Close();
+    Video.Reset();
+}
+
+void ABlazeRenderGameMode::WatchVideo()
+{
+    if (Desktop.IsValid() && !FPlatformProcess::IsProcRunning(Desktop))
+    {
+        // An unseen viewer would keep the GPU and the pose port, and the next one could not start.
+        UE_LOG(LogBlazeRenderer, Display, TEXT("The desktop has ended, so the viewer ends too."));
+        StopVideo();
+        FPlatformProcess::CloseProc(Desktop);
+        FPlatformMisc::RequestExit(false);
+    }
+    else if (Video && Control->ActiveConnection() != VideoConnection) StopVideo();
 }
 
 // Reads the pose back from the registered component, so that a wrong reflection, scale or parent shows up.
@@ -1188,33 +1318,116 @@ UStaticMeshComponent* ABlazeRenderGameMode::AddMesh(AActor* ParentActor, UStatic
     return Component;
 }
 
+// Distance and height per world, and what the camera must not enter. The levels have no Unreal collision, so the camera uses
+// the collision shapes of the flight model, the same that the drone can hit. The drone is not one of them, and moving buses,
+// cars and people are not either.
+void ABlazeRenderGameMode::PrepareFollowCamera(const FJsonObject& Model)
+{
+    const bool bWide = IsValley(WorldId) || IsTown(WorldId);
+    if (IsCampus(WorldId)) FollowCamera.Framing = {3.0, 1.06, 0.96};
+    else if (bWide) FollowCamera.Framing = {2.9, 0.98, 0.58};
+    const FJsonObject* Flight = ObjectField(Model, TEXT("flightStart"));
+    const FJsonObject* Environment = Flight ? ObjectField(*Flight, TEXT("environment")) : nullptr;
+    if (!Environment) return;
+
+    FollowCamera.Ground.bFlat = ObjectField(*Environment, TEXT("ground")) != nullptr;
+    const TArray<TSharedPtr<FJsonValue>>* Values = nullptr;
+    double Corner[2], Cell = 0;
+    int32 Rows = 0, Columns = 0;
+    const FJsonObject* Terrain = ObjectField(*Environment, TEXT("terrain"));
+    if (Terrain && Terrain->TryGetNumberField(TEXT("rows"), Rows) && Terrain->TryGetNumberField(TEXT("columns"), Columns)
+        && Terrain->TryGetNumberField(TEXT("cellSizeM"), Cell) && Numbers(*Terrain, TEXT("cornerM"), MakeArrayView(Corner))
+        && Terrain->TryGetArrayField(TEXT("heightsM"), Values) && Rows >= 2 && Columns >= 2 && Cell > 0
+        && Values->Num() == static_cast<int64>(Rows) * Columns)
+    {
+        BlazeFollow::FGround& Ground = FollowCamera.Ground;
+        Ground.Rows = Rows;
+        Ground.Columns = Columns;
+        Ground.Cell = Cell;
+        Ground.West = Corner[0] + Cell / 2;
+        Ground.North = Corner[1] + Cell / 2 + (Rows - 1) * Cell;
+        Ground.Heights.reserve(Values->Num());
+        for (const TSharedPtr<FJsonValue>& Value : *Values) Ground.Heights.push_back(Value->AsNumber());
+    }
+
+    if (!Environment->TryGetArrayField(TEXT("obstacles"), Values)) return;
+    FollowCamera.Shapes.reserve(Values->Num());
+    for (const TSharedPtr<FJsonValue>& Value : *Values)
+    {
+        const TSharedPtr<FJsonObject> Obstacle = Value->AsObject();
+        FVector Center, Half;
+        double Q[4], Radius = 0, Tall = 0;
+        if (!Obstacle || !VectorField(*Obstacle, TEXT("center"), Center) || !Numbers(*Obstacle, TEXT("quaternion"), MakeArrayView(Q))) continue;
+        BlazeFollow::FShape Shape;
+        Shape.Rotation = {Q[0], Q[1], Q[2], Q[3]};
+        const TArray<TSharedPtr<FJsonValue>>* Points = nullptr;
+        if (VectorField(*Obstacle, TEXT("halfExtents"), Half)) {}
+        else if (Obstacle->TryGetNumberField(TEXT("radius"), Radius) && Obstacle->TryGetNumberField(TEXT("height"), Tall))
+        {
+            Half = FVector(Radius, Radius, Tall / 2);
+            Shape.bCylinder = true;
+        }
+        else if (Obstacle->TryGetArrayField(TEXT("points"), Points))
+        {
+            // The box around a hull is close enough for a camera.
+            FBox Box(ForceInit);
+            for (const TSharedPtr<FJsonValue>& Point : *Points)
+            {
+                const TArray<TSharedPtr<FJsonValue>>* P = nullptr;
+                if (Point->TryGetArray(P) && P->Num() == 3) Box += FVector((*P)[0]->AsNumber(), (*P)[1]->AsNumber(), (*P)[2]->AsNumber());
+            }
+            if (!Box.IsValid) continue;
+            const FVector Middle = Box.GetCenter();
+            const BlazeFollow::FVec Shift = Shape.Rotation.Rotate({Middle.X, Middle.Y, Middle.Z});
+            Center += FVector(Shift.X, Shift.Y, Shift.Z);
+            Half = Box.GetExtent();
+        }
+        else continue;
+        Shape.Center = {Center.X, Center.Y, Center.Z};
+        Shape.Half = {Half.X, Half.Y, Half.Z};
+        FollowCamera.Shapes.push_back(Shape);
+    }
+    UE_LOG(LogBlazeRenderer, Display, TEXT("The Follow camera keeps clear of %d collision shapes."), static_cast<int32>(FollowCamera.Shapes.size()));
+}
+
+void ABlazeRenderGameMode::MoveFollowCamera(float DeltaSeconds)
+{
+    const FVector Drone = Aircraft->GetActorLocation() / 100.0;
+    const FQuat Turn = Aircraft->GetActorQuat();
+    // To the simulator's axes and back: Unreal's Y points the other way.
+    const BlazeFollow::FView View = FollowCamera.Update({Drone.X, -Drone.Y, Drone.Z}, {-Turn.X, Turn.Y, -Turn.Z, Turn.W}, DeltaSeconds);
+    ChaseCamera->SetActorLocationAndRotation(ToUnrealPosition(FVector(View.Position.X, View.Position.Y, View.Position.Z)),
+        FRotator(FMath::RadiansToDegrees(View.Pitch), -FMath::RadiansToDegrees(View.Yaw), 0));
+}
+
 void ABlazeRenderGameMode::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     LogFrameRate();
-    if (Control) PollControl();
+    if (Control)
+    {
+        PollControl();
+        WatchVideo();
+    }
     if (Receiver) ReceivePose();
     if (Aircraft && ChaseCamera && OnboardCamera)
     {
-        const FVector Position = Aircraft->GetActorLocation();
-        // Alamein starts looking along the approach to the Engineering doors,
-        // with the aircraft low in frame. The independent sensor mount is unchanged.
-        const bool bCampusView = IsCampus(WorldId);
-        // Pine Valley looks from behind the drone over the meadow to the lake, Old Town along the way out of the square.
-        const FVector CameraPosition = Position + (bCampusView ? FVector(257, 155, 106)
-            : IsValley(WorldId) || IsTown(WorldId) ? FVector(-270, -105, 98) : FVector(-210, -165, 95));
-        const FVector Target = Position + FVector(0, 0, bCampusView ? 96 : IsValley(WorldId) || IsTown(WorldId) ? 58 : 0);
-        ChaseCamera->SetActorLocationAndRotation(CameraPosition, (Target - CameraPosition).Rotation());
+        MoveFollowCamera(DeltaSeconds);
         if (APlayerController* Player = GetWorld()->GetFirstPlayerController())
         {
             AActor* View = bOnboardView ? OnboardCamera.Get() : ChaseCamera.Get();
             if (Player->GetViewTarget() != View) Player->SetViewTarget(View);
         }
-        UpdatePreview(bOnboardView ? OnboardCamera.Get() : ChaseCamera.Get());
+        if (!Video) UpdatePreview(bOnboardView ? OnboardCamera.Get() : ChaseCamera.Get());
+        else if (PoseReceivedS > 0)
+        {
+            Video->MarkPose(LastStep, PoseReceivedS);
+            PoseReceivedS = 0;
+        }
     }
 }
 
-// Every five seconds: frames drawn, and preview pictures that reached the app.
+// Every five seconds: frames drawn, pictures that reached the app or were lost, and how old their pose was by then.
 void ABlazeRenderGameMode::LogFrameRate()
 {
     const double Now = FPlatformTime::Seconds();
@@ -1227,8 +1440,27 @@ void ABlazeRenderGameMode::LogFrameRate()
     if (FrameWindowS < 5.0) return;
     FrameSeconds.Sort();
     const double Slow = FrameSeconds[FMath::Min(FrameSeconds.Num() - 1, FrameSeconds.Num() * 95 / 100)];
-    UE_LOG(LogBlazeRenderer, Display, TEXT("Frame rate %.1f fps, slowest 5%% of frames under %.1f fps, preview %.1f per second."),
-        FrameSeconds.Num() / FrameWindowS, 1.0 / Slow, PreviewWriter->Saved.exchange(0) / FrameWindowS);
+    FBlazeVideoStream::FStats Shared;
+    if (Video) Shared = Video->TakeStats();
+    const int32 Saved = PreviewWriter->Saved.exchange(0);
+    TArray<double> Delays = MoveTemp(Shared.PoseDelayS);
+    {
+        FScopeLock Lock(&PreviewWriter->Lock);
+        Delays.Append(PreviewWriter->PoseDelayS);
+        PreviewWriter->PoseDelayS.Reset();
+    }
+    Delays.Sort();
+    double DelaySum = 0;
+    for (double Delay : Delays) DelaySum += Delay;
+    const FString DelayText = Delays.IsEmpty() ? FString(TEXT("no new pose")) : FString::Printf(TEXT("pose to picture %.1f ms, slowest 5%% over %.1f ms"),
+        1000 * DelaySum / Delays.Num(), 1000 * Delays[FMath::Min(Delays.Num() - 1, Delays.Num() * 95 / 100)]);
+    UE_LOG(LogBlazeRenderer, Display, TEXT("Frame rate %.1f fps, slowest 5%% of frames under %.1f fps, preview %.1f per second. ")
+        TEXT("Mode %s, picture %dx%d, %d drawn, %d delivered, %d dropped, %s."),
+        FrameSeconds.Num() / FrameWindowS, 1.0 / Slow, (Saved + Shared.Delivered) / FrameWindowS,
+        Video ? TEXT("shared") : bPreviewMainView || PreviewCapture ? TEXT("jpeg") : TEXT("off"),
+        Video ? VideoSize.X : PreviewWriter->SizeX.load(), Video ? VideoSize.Y : PreviewWriter->SizeY.load(),
+        FrameSeconds.Num(), Saved + Shared.Delivered, Shared.Dropped + PreviewsMissed, *DelayText);
+    PreviewsMissed = 0;
     FrameSeconds.Reset();
     FrameWindowS = 0;
 }
@@ -1236,8 +1468,18 @@ void ABlazeRenderGameMode::LogFrameRate()
 void ABlazeRenderGameMode::UpdatePreview(ACameraActor* Camera)
 {
     const double Now = FPlatformTime::Seconds();
-    if ((!PreviewCapture && !bPreviewMainView) || Now < NextPreviewTime || PreviewWriter->bBusy) return;
+    if ((!PreviewCapture && !bPreviewMainView) || Now < NextPreviewTime) return;
+    if (PreviewWriter->bBusy)
+    {
+        // One due picture is lost for every wait, however many frames it takes.
+        if (!bPreviewMissed) ++PreviewsMissed;
+        bPreviewMissed = true;
+        return;
+    }
+    bPreviewMissed = false;
     NextPreviewTime = Now + 0.067;
+    PreviewPoseS = PoseReceivedS;
+    PoseReceivedS = 0;
     if (bPreviewMainView)
     {
         // Handed to SavePreview when this frame has been drawn.
@@ -1255,13 +1497,23 @@ void ABlazeRenderGameMode::UpdatePreview(ACameraActor* Camera)
 void ABlazeRenderGameMode::SavePreview(int32 SizeX, int32 SizeY, const TArray<FColor>& Pixels)
 {
     if (Pixels.Num() != SizeX * SizeY || Pixels.IsEmpty() || PreviewWriter->bBusy.exchange(true)) return;
-    Async(EAsyncExecution::ThreadPool, [Writer = PreviewWriter, Path = PreviewPath, Pixels, SizeX, SizeY]
+    PreviewWriter->SizeX = SizeX;
+    PreviewWriter->SizeY = SizeY;
+    Async(EAsyncExecution::ThreadPool, [Writer = PreviewWriter, Path = PreviewPath, Pixels, SizeX, SizeY, PoseS = PreviewPoseS]
     {
         TArray64<uint8> Jpeg;
         const FImageView Image(Pixels.GetData(), SizeX, SizeY);
         const FString PendingPath = Path + TEXT(".tmp");
         if (FImageUtils::CompressImage(Jpeg, TEXT("jpg"), Image, 78) && FFileHelper::SaveArrayToFile(Jpeg, *PendingPath)
-            && IFileManager::Get().Move(*Path, *PendingPath, true, false, false, true)) ++Writer->Saved;
+            && IFileManager::Get().Move(*Path, *PendingPath, true, false, false, true))
+        {
+            ++Writer->Saved;
+            if (PoseS > 0)
+            {
+                FScopeLock Lock(&Writer->Lock);
+                Writer->PoseDelayS.Add(FPlatformTime::Seconds() - PoseS);
+            }
+        }
         Writer->bBusy = false;
     });
 }
@@ -1305,8 +1557,11 @@ void ABlazeRenderGameMode::ReceivePose()
             LastCaptureTime = -1.0;
         }
         if (static_cast<int64>(Step) <= LastStep) continue;
+        // The first pose of a flight, or after a reset.
+        if (LastStep < 0) FollowCamera.Snap();
         LastStep = static_cast<int64>(Step);
         NextTime = Time;
+        PoseReceivedS = FPlatformTime::Seconds();
         const TSharedPtr<FJsonObject>* Lidar = nullptr;
         LastLidar = Packet->TryGetObjectField(TEXT("lidar"), Lidar) && Lidar ? *Lidar : nullptr;
         Aircraft->SetActorLocationAndRotation(ToUnrealPosition(Position), Rotation);
@@ -1417,6 +1672,8 @@ void ABlazeRenderGameMode::SaveCapture(double SimTime, int64 Step)
 void ABlazeRenderGameMode::EndPlay(const EEndPlayReason::Type Reason)
 {
     UGameViewportClient::OnScreenshotCaptured().Remove(MainViewHandle);
+    StopVideo();
+    FPlatformProcess::CloseProc(Desktop);
     Control.Reset();
     if (Receiver)
     {

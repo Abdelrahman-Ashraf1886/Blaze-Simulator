@@ -331,7 +331,7 @@ inline double PlacementErrorCm(const FPlacement& Model, const FPlacement& Placed
 // ---------------------------------------------------------------------------------------------
 // Messages
 
-enum class EInbound { Invalid, Ready, WorldManifest, Snapshot, Reset, Heartbeat, Error };
+enum class EInbound { Invalid, Ready, WorldManifest, Snapshot, Reset, Heartbeat, Error, VideoStart, VideoRelease, VideoStop };
 
 // Decoded and type-checked by the caller. Invalid covers bad JSON, wrong types and unknown messages.
 struct FInbound
@@ -351,10 +351,38 @@ struct FInbound
     double TimeS = 0;
     std::array<double, 3> PositionM{};
     std::array<double, 4> Quaternion{0, 0, 0, 1};
+    // Shared video: the desktop's GPU, or the texture it no longer uses.
+    std::int64_t VendorId = 0;
+    std::int64_t DeviceId = 0;
+    std::int64_t Stream = 0;
+    std::int64_t Buffer = 0;
+    std::int64_t FrameNumber = 0;
+};
+
+// Shared video. The handles are decimal numbers that are valid in the desktop's process only.
+struct FVideoReady
+{
+    std::int64_t Stream = 0;
+    std::int64_t Width = 0;
+    std::int64_t Height = 0;
+    std::vector<std::string> Handles;
+    std::int64_t VendorId = 0;
+    std::int64_t DeviceId = 0;
+    std::string GpuName;
+    std::string GpuLuid;
+};
+
+struct FVideoFrame
+{
+    std::int64_t Stream = 0;
+    std::int64_t Buffer = 0;
+    std::int64_t Frame = 0;
+    std::int64_t Step = -1;    // Of the pose in the picture, or -1 before the first one.
+    double PoseDelayMs = -1;   // Since that pose was received, or -1 when it was already in an earlier picture.
 };
 
 // The viewer never sends Snapshot. The queue rule for it is part of the protocol.
-enum class EOutbound { Hello, WorldStatus, Heartbeat, Error, Snapshot };
+enum class EOutbound { Hello, WorldStatus, Heartbeat, Error, Snapshot, VideoReady, VideoFrame, VideoFallback };
 
 struct FOutbound
 {
@@ -362,6 +390,8 @@ struct FOutbound
     bool bAccepted = false;
     std::string Code;
     std::string Reason;
+    FVideoReady VideoReady;
+    FVideoFrame VideoFrame;
 };
 
 class FOutboundQueue
@@ -421,12 +451,13 @@ struct FViewerConfig
     std::string Level;           // Empty for procedural collision geometry.
     bool bPlacementMeasured = false;
     double PlacementErrorCm = 0;
+    bool bSharedVideo = false;   // Launched with -BlazeVideo=shared. Without it no video message is sent or accepted.
 };
 
 enum class EViewerState { Waiting, Connecting, AwaitReady, AwaitManifest, Active, Closing, Stopped };
 
 // What the caller must do with the message it just passed in.
-enum class EEffect { None, SessionChanged, ApplySnapshot };
+enum class EEffect { None, SessionChanged, ApplySnapshot, Video };
 
 inline bool IsFinalCode(const std::string& Code)
 {
@@ -543,6 +574,12 @@ public:
             if (Message.Step < LastStep) return EEffect::None;
             LastStep = Message.Step;
             return EEffect::ApplySnapshot;
+        case EInbound::VideoStart:
+        case EInbound::VideoRelease:
+        case EInbound::VideoStop:
+            // Only a desktop whose world was accepted may ask for pictures.
+            if (!Config.bSharedVideo || State != EViewerState::Active) break;
+            return EEffect::Video;
         case EInbound::Invalid:
             break;
         }
@@ -556,6 +593,14 @@ public:
         if (State != EViewerState::Active || PoseSession != SessionId || Step <= LastStep) return false;
         LastStep = Step;
         return true;
+    }
+
+    // Queues a shared video message. False when the desktop may not receive it now.
+    bool SendVideo(FOutbound Message, double Now)
+    {
+        if (!Config.bSharedVideo || State != EViewerState::Active) return false;
+        Send(std::move(Message), Now);
+        return State == EViewerState::Active;
     }
 
     bool HasReportablePlacement() const { return Config.bPlacementMeasured && IsFiniteBits(Config.PlacementErrorCm); }

@@ -1,0 +1,6 @@
+{
+  "name": "blaze-shared-video-test",
+  "private": true,
+  "description": "Shows the Unreal viewer's picture in a separate Electron window and measures it. Not part of Blaze.",
+  "main": "main.cjs"
+}

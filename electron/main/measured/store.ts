@@ -1,29 +1,22 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, linkSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, extname, join } from 'node:path'
+import { existsSync, linkSync, readdirSync, rmSync } from 'node:fs'
+import { mkdir, writeFile, rm } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import { z } from 'zod'
 import { canonicalAircraft } from '../../../src/domain/aircraft-identity'
-import { canonical } from '../../../src/domain/canonical-json'
-import { parseMeasuredCsv } from '../../../src/domain/measured-csv'
-import {
-  ChannelSamples, MAX_LOG_SAMPLES, MAX_MEASURED_BYTES, type MeasuredChannel, type MeasuredLog,
-} from '../../../src/domain/measured-log'
-import { telemetryChannels } from '../../../src/domain/telemetry-channels'
-import { compareTraces, type TraceComparison } from '../../../src/domain/trace-compare'
-import { parseUlog } from '../../../src/domain/ulog'
+import { MAX_MEASURED_BYTES } from '../../../src/domain/measured-log'
 import { aircraftIdentitySchema } from '../../ipc/aircraft-identity'
 import type {
   AircraftConfiguration, AircraftConfigurationKey, CaptureAircraftInput, ImportMeasuredInput, MeasuredCompareInput,
-  MeasuredImportOptions, MeasuredSampleQuery, MeasuredSummary, StoredMeasuredLog,
+  MeasuredSampleQuery, MeasuredSummary, StoredMeasuredLog,
 } from '../../ipc/contract'
-import { MAX_REPLAY_POINTS, measuredOptionsSchema } from '../../ipc/measured'
+import { measuredOptionsSchema } from '../../ipc/measured'
 import { createProjectSchema } from '../../ipc/schemas'
-import { readBoundedFile, readBoundedFileSync } from '../assets/bounded-file'
+import { runMeasuredWork } from '../assets/hull-async'
 import { MIGRATIONS, schemaVersion, type Db } from '../db/database'
 import { removeUnreferencedMeasuredFiles } from '../db/measured-files'
 import { ConflictError, NotFoundError, ValidationError, type Repositories } from '../db/repositories'
 import { checked, parseJson, readProjectFile, sha256, sha256Schema, SNAPSHOT_FILE, writeProjectFile, type EntrySource, type ProjectVersions } from '../projects/container'
-import { sampleTimeS } from '../telemetry/reader'
 import type { RecordingStore } from '../telemetry/store'
 import { captureContent } from './capture'
 
@@ -48,8 +41,6 @@ const snapshotSchema = z.strictObject({
 })
 type SnapshotLog = z.infer<typeof snapshotLog>
 
-const catalogue = new Map([...telemetryChannels(32, 'attitudeHold', true, true, true),
-  ...telemetryChannels(32, 'flightLoop', true, true, true)].map((channel) => [channel.name, channel]))
 const configSelect = `SELECT project_id AS projectId, identity_id AS identityId, canonical_json AS canonicalJson,
   name, reason, created_at AS createdAt, read_only AS readOnly FROM aircraft_configurations`
 const logSelect = `SELECT l.id, l.project_id AS projectId, l.identity_id AS identityId, l.filename, l.sha256, l.bytes,
@@ -62,39 +53,12 @@ const logRow = (row: LogRow): StoredMeasuredLog => ({
   ...row, readOnly: Boolean(row.readOnly), options: JSON.parse(row.options), summary: JSON.parse(row.summary),
 })
 const entryName = (digest: string) => `measured/${digest}`
-const missing = (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT'
-
-function parse(bytes: Buffer, name: string, options: MeasuredImportOptions, digest = sha256(bytes)): MeasuredLog {
-  if (extname(name).toLowerCase() === '.csv') return { ...parseMeasuredCsv(bytes, options), sha256: digest }
-  if (extname(name).toLowerCase() !== '.ulg') throw new ValidationError('Choose a .ulg or .csv log.')
-  const { log, initialParameters } = parseUlog(bytes, options.ulogWorld)
-  for (const required of options.requiredChannels ?? []) {
-    if (!log.channels.some(({ name, samples }) => name === required && samples.length)) throw new ValidationError(`Missing required ULog channel: ${required}`)
-  }
-  return { ...log, sha256: digest, initialParametersSha256: sha256(canonical(initialParameters)) }
-}
-
-function summarize(log: MeasuredLog): MeasuredSummary {
-  const { sourceKind, clock, diagnostics, firmware, initialParametersSha256 } = log
-  return {
-    sourceKind, clock, diagnostics, firmware, initialParametersSha256,
-    channels: log.channels.map(({ samples, gaps, resets, ...channel }) => ({
-      ...channel, samples: samples.length, gaps: gaps.length, resets: resets.length,
-    })),
-  }
-}
-
-function decimate<T>(items: T[], limit: number): T[] {
-  if (items.length <= limit) return items
-  if (limit <= 1) return items.slice(0, limit)
-  return Array.from({ length: limit }, (_, i) => items[Math.round(i * (items.length - 1) / (limit - 1))]!)
-}
-
 export class MeasuredStore {
   constructor(
     private readonly connection: () => Db, private readonly repos: Repositories, private readonly dir: string,
     private readonly versions: () => ProjectVersions, private readonly recordings?: RecordingStore,
     private readonly now: () => Date = () => new Date(),
+    private readonly worker = runMeasuredWork,
   ) {}
 
   private writable(db = this.connection()): Db {
@@ -150,33 +114,29 @@ export class MeasuredStore {
     return join(this.dir, checked(sha256Schema, digest, 'Measured log digest'))
   }
 
-  private verifiedBytes(log: Pick<StoredMeasuredLog, 'sha256' | 'bytes'>): Buffer {
-    try {
-      const path = this.path(log.sha256)
-      if (!lstatSync(path).isFile()) throw new ValidationError('Measured log path is not a regular file.')
-      const bytes = readBoundedFileSync(path, MAX_MEASURED_BYTES)
-      if (bytes.length !== log.bytes || sha256(bytes) !== log.sha256) throw new ValidationError(`Measured log SHA-256 mismatch: ${log.sha256}`)
-      return bytes
-    } catch (error) {
-      if (missing(error)) throw new NotFoundError(`Measured log file missing: ${log.sha256}`)
-      throw error
-    }
+  private async verifiedBytes(entry: SnapshotLog | StoredMeasuredLog): Promise<Buffer> {
+    const { bytes } = await this.worker({ kind: 'measuredVerify', path: this.path(entry.sha256), entry: this.workerEntry(entry) })
+    return Buffer.from(bytes!.buffer, bytes!.byteOffset, bytes!.byteLength)
   }
 
-  private publish(log: SnapshotLog, bytes: Buffer, created: Set<string>): void {
-    const target = this.path(log.sha256)
-    if (existsSync(target)) {
-      this.verifiedBytes(log)
-      return
-    }
-    mkdirSync(this.dir, { recursive: true })
+  private workerEntry({ filename, sha256, bytes, options }: SnapshotLog | StoredMeasuredLog) {
+    return { filename, sha256, bytes, options }
+  }
+
+  private async stage(entry: SnapshotLog, bytes: Uint8Array, drafts: Map<string, string>): Promise<void> {
+    if (existsSync(this.path(entry.sha256))) await this.verifiedBytes(entry)
+    await mkdir(this.dir, { recursive: true })
     const draft = join(this.dir, `.measured-${randomUUID()}.tmp`)
-    try {
-      writeFileSync(draft, bytes, { flag: 'wx', flush: true })
+    drafts.set(entry.sha256, draft)
+    await writeFile(draft, bytes, { flag: 'wx', flush: true })
+  }
+
+  private publish(drafts: Map<string, string>, created: Set<string>): void {
+    for (const [digest, draft] of drafts) {
+      const target = this.path(digest)
+      if (existsSync(target)) continue
       linkSync(draft, target)
-      created.add(log.sha256)
-    } finally {
-      rmSync(draft, { force: true })
+      created.add(digest)
     }
   }
 
@@ -201,35 +161,27 @@ export class MeasuredStore {
   async importLog(input: ImportMeasuredInput, path: string): Promise<StoredMeasuredLog> {
     const db = this.writable()
     const name = checked(filename, basename(path), 'Measured log filename')
-    const bytes = await readBoundedFile(path, MAX_MEASURED_BYTES)
     const options = input.options ?? {}
-    const log = parse(bytes, name, options)
-    const row = { filename: name, sha256: log.sha256, bytes: bytes.length, clockOffsetS: input.clockOffsetS, options, createdAt: this.now().toISOString() }
-    this.writable(db)
-    return this.publishTransaction(db, (created) => {
-      if (this.configuration(input).readOnly) throw new ConflictError('Snapshot logs are read-only.')
-      this.publish(row, bytes, created)
-      return this.insertLog(db, { identityId: input.identityId, projectId: input.projectId }, row, summarize(log))
-    })
-  }
-
-  private channel(log: StoredMeasuredLog, name: string): MeasuredChannel {
-    const parsed = parse(this.verifiedBytes(log), log.filename, log.options, log.sha256)
-    const channel = parsed.channels.find((entry) => entry.name === name)
-    if (!channel) throw new NotFoundError(`Unknown measured channel: ${name}`)
-    return channel
-  }
-
-  samples({ id, channel: name, fromS = -Infinity, toS = Infinity, maxPoints }: MeasuredSampleQuery): MeasuredChannel {
-    if (fromS > toS) throw new ValidationError('Inverted measured sample range.')
-    const channel = this.channel(this.get(id), name)
-    const samples = channel.samples.filter(({ timeS }) => fromS <= timeS && timeS <= toS)
-    const resets = channel.resets.filter(({ timeS }) => fromS <= timeS && timeS <= toS)
-    const gaps = channel.gaps.filter((gap) => gap.toS >= fromS && gap.fromS <= toS)
-    if (gaps.length + resets.length > MAX_REPLAY_POINTS || (maxPoints === undefined && samples.length > MAX_REPLAY_POINTS)) {
-      throw new ValidationError('Select a smaller measured time range or specify a point budget.')
+    const { digest, summary, bytes } = await this.worker({ kind: 'measuredImport', filename: name, options, path })
+    const row = { filename: name, sha256: digest!, bytes: bytes!.byteLength, clockOffsetS: input.clockOffsetS, options, createdAt: this.now().toISOString() }
+    const drafts = new Map<string, string>()
+    try {
+      await this.stage(row, bytes!, drafts)
+      this.writable(db)
+      return this.publishTransaction(db, (created) => {
+        if (this.configuration(input).readOnly) throw new ConflictError('Snapshot logs are read-only.')
+        this.publish(drafts, created)
+        return this.insertLog(db, input, row, summary!)
+      })
+    } finally {
+      await Promise.all([...drafts.values()].map((draft) => rm(draft, { force: true })))
     }
-    return { ...channel, samples: decimate(samples, maxPoints ?? MAX_REPLAY_POINTS), resets, gaps }
+  }
+
+  async samples(query: MeasuredSampleQuery) {
+    const entry = this.workerEntry(this.get(query.id))
+    const { channel } = await this.worker({ kind: 'measuredSamples', path: this.path(entry.sha256), entry, query })
+    return channel!
   }
 
   setOffset(id: string, clockOffsetS: number): StoredMeasuredLog {
@@ -239,33 +191,17 @@ export class MeasuredStore {
     return this.get(id)
   }
 
-  async compare(input: MeasuredCompareInput): Promise<TraceComparison> {
+  async compare(input: MeasuredCompareInput) {
     const log = this.get(input.id)
-    const measured = this.channel(log, input.channel)
     const recordings = this.recordings
     if (!recordings) throw new ValidationError('Recording store is unavailable.')
-    return recordings.read(input.runId, async (reader) => {
-      const { header, sampleCount, integrityError } = await reader.summary()
-      if (!header || integrityError) throw new ValidationError(integrityError ?? 'Recording header is incomplete.')
-      const channel = header.channels.find(({ name }) => name === input.recordingChannel)
-      const facts = channel && catalogue.get(channel.name)
-      if (!channel || !facts) throw new ValidationError(`Unknown recording channel: ${input.recordingChannel}`)
-      if (measured.worldConvention) {
-        if (!input.recordingWorld) throw new ValidationError('Declare the recording world convention before comparing this channel.')
-      }
-      if (sampleCount > MAX_LOG_SAMPLES) throw new ValidationError('Recording exceeds the comparison sample limit.')
-      const builder = new ChannelSamples({
-        name: channel.name, unit: channel.unit, frame: facts.frame, class: 'estimated',
-        worldConvention: measured.worldConvention ? input.recordingWorld : undefined,
-        source: { topic: 'recording', field: channel.name }, samples: [], gaps: [], resets: [],
+    return recordings.readWithPath(input.runId, async (_reader, recordingPath, run) => {
+      if (run.projectId !== log.projectId) throw new ValidationError('Choose a run from the same project.')
+      const { comparison } = await this.worker({
+        kind: 'measuredCompare', input, projectId: log.projectId, offset: log.clockOffsetS,
+        path: this.path(log.sha256), entry: this.workerEntry(log), recordingPath,
       })
-      let index = 0
-      for await (const [value] of reader.sampleValues(channel.name)) builder.add(sampleTimeS(header, index++), value ?? NaN)
-      const result = compareTraces(builder.finish(), measured, log.clockOffsetS)
-      const maxPoints = input.maxPoints ?? MAX_REPLAY_POINTS
-      if (result.series.length > maxPoints || result.excluded.length > MAX_REPLAY_POINTS) throw new ValidationError('Comparison has too many discontinuities for the point budget.')
-      const free = maxPoints - result.series.length
-      return { ...result, series: result.series.map((series) => decimate(series, 1 + Math.floor(free * series.length / result.comparedSamples))) }
+      return comparison!
     })
   }
 
@@ -301,7 +237,7 @@ export class MeasuredStore {
       logs: logs.map(({ filename, sha256, bytes, clockOffsetS, options, createdAt }) => ({ filename, sha256, bytes, clockOffsetS, options, createdAt })),
     })
     const sources: EntrySource[] = [{ name: SNAPSHOT_FILE, bytes: Buffer.from(JSON.stringify(document)) }]
-    for (const log of unique.values()) sources.push({ name: entryName(log.sha256), bytes: this.verifiedBytes(log) })
+    for (const log of unique.values()) sources.push({ name: entryName(log.sha256), bytes: await this.verifiedBytes(log) })
     await writeProjectFile(path, versions, sources, SNAPSHOT_FILE)
   }
 
@@ -324,18 +260,27 @@ export class MeasuredStore {
         return !entry || entry.sha256 !== row.sha256 || entry.bytes !== row.bytes
       })) throw new ValidationError('Snapshot entries do not match the log digests and sizes.')
       if ([...unique.values()].reduce((sum, log) => sum + log.bytes, 0) > maxSnapshotBytes) throw new ValidationError('Snapshot exceeds its log byte limit.')
-      const originals = new Map<string, Buffer>()
-      for (const [digest] of unique) originals.set(digest, await reader.entryBytes(entryName(digest)))
-      const summaries = document.logs.map((row) => summarize(parse(originals.get(row.sha256)!, row.filename, row.options, row.sha256)))
-      this.writable(db)
-      return this.publishTransaction(db, (created) => {
-        const project = this.repos.projects.create(document.project)
-        const configuration = { ...document.configuration, projectId: project.id, readOnly: true }
-        this.insertConfiguration(db, configuration)
-        for (const [digest, row] of unique) this.publish(row, originals.get(digest)!, created)
-        const logs = document.logs.map((row, index) => this.insertLog(db, configuration, row, summaries[index]!))
-        return { project, configuration, logs }
-      })
+      const drafts = new Map<string, string>()
+      try {
+        const summaries: MeasuredSummary[] = []
+        for (const row of document.logs) {
+          const bytes = await reader.entryBytes(entryName(row.sha256))
+          const result = await this.worker({ kind: 'measuredImport', filename: row.filename, options: row.options, expected: row }, bytes)
+          summaries.push(result.summary!)
+          if (!drafts.has(row.sha256)) await this.stage(row, result.bytes!, drafts)
+        }
+        this.writable(db)
+        return this.publishTransaction(db, (created) => {
+          const project = this.repos.projects.create(document.project)
+          const configuration = { ...document.configuration, projectId: project.id, readOnly: true }
+          this.insertConfiguration(db, configuration)
+          this.publish(drafts, created)
+          const logs = document.logs.map((row, index) => this.insertLog(db, configuration, row, summaries[index]!))
+          return { project, configuration, logs }
+        })
+      } finally {
+        await Promise.all([...drafts.values()].map((draft) => rm(draft, { force: true })))
+      }
     }, SNAPSHOT_FILE)
   }
 }

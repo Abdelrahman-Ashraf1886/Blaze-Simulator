@@ -8,6 +8,13 @@
  * transferred, not copied (see `transferable`). A worker that throws, crashes or exits
  * rejects the jobs it held and is replaced on the next call.
  */
+import type { MeasuredWork, measuredWork } from '../measured/work'
+import { BoundedFileError } from './bounded-file'
+import { NotFoundError, ValidationError } from '../db/repositories'
+import { MeasuredLogError } from '../../../src/domain/measured-log'
+import { TraceComparisonError } from '../../../src/domain/trace-compare'
+import { RecordingFormatError } from '../telemetry/format'
+import { RecordingQueryError } from '../telemetry/reader'
 import type { Worker } from 'node:worker_threads'
 import { getDefaultHighWaterMark } from 'node:stream'
 import { MAX_ASSET_BYTES, type Bounds3, type ModelHull } from '../../ipc/contract'
@@ -22,6 +29,7 @@ type Format = 'glb' | 'gltf'
 type WireError = { name: string; message: string; stack?: string }
 
 type HullWork =
+  | MeasuredWork
   | { kind: 'hull'; format: Format; bounds: Bounds3 }
   | { kind: 'model'; filename: string; boardSha256?: string }
   | { kind: 'terrain'; noDataValue?: number }
@@ -29,7 +37,8 @@ type HullWork =
 export type HullRequest = HullWork & { id: number; bytes: Uint8Array }
 type ModelInspection = { facts: GltfFacts; hull: ModelHull }
 export type ParsedTerrain = { terrain: TerrainParseResult; bytes: Uint8Array }
-type WorkResult = { hull: ModelHull } | { model: ModelInspection; bytes: Uint8Array } | ParsedTerrain
+type MeasuredResult = Awaited<ReturnType<typeof measuredWork>>
+type WorkResult = { measured: MeasuredResult } | { hull: ModelHull } | { model: ModelInspection; bytes: Uint8Array } | ParsedTerrain
 export type HullResponse = { id: number } & (WorkResult | { error: WireError })
 
 interface Job {
@@ -43,7 +52,7 @@ interface Slot {
   dead: boolean
 }
 
-const ERRORS: Record<string, new (message: string) => Error> = { AssetError, Error, TypeError, RangeError, SyntaxError, ReferenceError, EvalError, URIError }
+const ERRORS: Record<string, new (message: string) => Error> = { AssetError, BoundedFileError, NotFoundError, ValidationError, MeasuredLogError, TraceComparisonError, RecordingFormatError, RecordingQueryError, Error, TypeError, RangeError, SyntaxError, ReferenceError, EvalError, URIError }
 
 /** An error as the worker threw it: same class (when built in), name, message and stack. */
 function rebuild(e: WireError): Error {
@@ -75,6 +84,7 @@ export interface HullPool {
   inspect(bytes: Uint8Array, filename: string, signal?: AbortSignal, boardSha256?: string): Promise<{ model: ModelInspection; bytes: Uint8Array }>
   /** Parses an Esri ASCII grid in metres and hands its bytes back. */
   terrain(bytes: Uint8Array, noDataValue?: number): Promise<ParsedTerrain>
+  measured(work: MeasuredWork, bytes?: Uint8Array): Promise<MeasuredResult>
   /** Ends the workers, rejecting jobs still running; a later `run` starts new ones. */
   close(): void
 }
@@ -188,6 +198,11 @@ export function createHullPool(spawn: () => Worker | Promise<Worker>, opts: { ma
       if (!('terrain' in result)) throw new Error('Unexpected terrain worker result.')
       return result
     },
+    async measured(work, bytes = new Uint8Array()) {
+      const result = await submit(bytes, work)
+      if (!('measured' in result)) throw new Error('Unexpected flight log worker result.')
+      return result.measured
+    },
     close() {
       for (const s of [...slots]) drop(s, new Error('The hull worker was stopped.'))
     },
@@ -222,6 +237,10 @@ export function inspectModelAsync(bytes: Uint8Array, filename: string, boardSha2
 
 export function parseTerrainAsync(bytes: Uint8Array, noDataValue?: number): Promise<ParsedTerrain> {
   return appPool().terrain(bytes, noDataValue)
+}
+
+export function runMeasuredWork(work: MeasuredWork, bytes?: Uint8Array): Promise<MeasuredResult> {
+  return appPool().measured(work, bytes)
 }
 
 /** Ends the app's hull workers (call on quit). They are unref'd and idle out anyway. */

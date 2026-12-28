@@ -286,6 +286,11 @@ sketches in `boards`, and moved parts in `bench`. All are saved in the project's
 projects load unchanged. Measured contacts and flight stack support are in `src/domain/boards/`, the
 models in `src/three/boards/`, and `src/domain/pins.ts` turns a cable into its conductors.
 
+**Aircraft versions and flight logs** (schema v17): `aircraft_configurations` holds each saved
+version by the SHA-256 of its content, and database triggers refuse edits. `measured_logs` points to
+original files kept by digest. The worker pool in `electron/main/assets/hull-async.ts` reads and
+compares them. Parsers and comparison are pure modules in `src/domain/`.
+
 ### Data safety
 
 Startup runs SQLite `quick_check` and checks the schema version. Before upgrading

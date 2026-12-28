@@ -277,7 +277,7 @@ export function createMeasuredHandlers(
       return path ? store.importLog(i, path) : null
     }, true),
     [Channels.measuredLogs]: (p: unknown) => validated(measuredProjectSchema, p, (i) => store.logs(i.projectId)),
-    [Channels.measuredSamples]: (p: unknown) => validated(measuredSamplesSchema, p, (i) => store.samples(i)),
+    [Channels.measuredSamples]: (p: unknown) => validatedAsync(measuredSamplesSchema, p, (i) => store.samples(i)),
     [Channels.measuredSetOffset]: (p: unknown) => validated(measuredOffsetSchema, p, (i) => store.setOffset(i.id, i.clockOffsetS)),
     [Channels.measuredCompare]: (p: unknown) => validatedAsync(measuredCompareSchema, p, (i) => store.compare(i)),
     [Channels.measuredDeleteLog]: (p: unknown) => validated(measuredIdSchema, p, (i) => store.deleteLog(i.id)),
@@ -457,7 +457,7 @@ export function createHandlers(
 function validated<S extends z.ZodType, T>(
   schema: S,
   payload: unknown,
-  fn: (input: z.infer<S>) => T,
+  fn: (input: z.infer<S>) => T & (Extract<T, PromiseLike<unknown>> extends never ? unknown : never),
 ): IpcResult<T> {
   const parsed = schema.safeParse(payload)
   if (!parsed.success) {

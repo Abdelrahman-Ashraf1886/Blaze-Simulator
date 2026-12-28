@@ -48,7 +48,7 @@ Proposed scoring rubric for the declared release. Before testing, freeze an equa
 
 ### S02 · Aircraft identity and replay
 
-- [ ] Data / D9–10 — Depends on S01.
+- [x] Data / D9–10 — [Passed on Windows](validation/S02/README.md). Depends on S01.
 - Work — Version mass, inertia, center of gravity, motor order, board, prop, battery, firmware, calibration and units. Import ULog and CSV with clock offsets, reset markers and source hashes. Export a portable, read-only snapshot.
 - Acceptance — Round-trip two builds without changing identity. Reject unknown units, missing channels and mismatched frames. Plot aligned simulated and measured traces with gaps visible. Never fill gaps with ground truth.
 

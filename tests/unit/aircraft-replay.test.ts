@@ -1,8 +1,12 @@
+import { Worker } from 'node:worker_threads'
+import { performance } from 'node:perf_hooks'
+import { build } from 'vite'
+import { createHullPool, type HullPool } from '../../electron/main/assets/hull-async'
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { aircraftIdentitySchema } from '../../electron/ipc/aircraft-identity'
 import { Channels, type AircraftConfiguration, type Project } from '../../electron/ipc/contract'
 import { createMeasuredHandlers } from '../../electron/ipc/handlers'
@@ -20,6 +24,8 @@ const versions = () => ({ appVersion: 'test-app', engineVersion: 'test-engine' }
 const identify = (aircraft: AircraftIdentity) => sha256(canonicalAircraft(aircraftIdentitySchema.parse(aircraft)))
 let root: string
 let databases: Db[]
+let pool: HullPool
+let workerDir: string
 
 function install(name: string) {
   const folder = join(root, name)
@@ -31,7 +37,7 @@ function install(name: string) {
   const repos = createRepositories(db, undefined, folders.recordings, measuredDir)
   loadBuiltIns(repos)
   const recordings = new RecordingStore(folders.recordings, repos.runs)
-  return { db, repos, measuredDir, recordings, store: new MeasuredStore(() => db, repos, measuredDir, versions, recordings),
+  return { db, repos, measuredDir, recordings, store: new MeasuredStore(() => db, repos, measuredDir, versions, recordings, undefined, pool.measured),
     projects: new ProjectTransfer(() => db, repos, folders, versions) }
 }
 type Installation = ReturnType<typeof install>
@@ -53,6 +59,26 @@ function csvLog() {
   writeFileSync(path, 'time [s],pack.voltage [V]\n50,11\n51,12\n52,13\n53,14\n54,15')
   return path
 }
+
+beforeAll(async () => {
+  workerDir = mkdtempSync(join(tmpdir(), 'vinci-measured-worker-'))
+  await build({
+    configFile: false,
+    logLevel: 'silent',
+    ssr: { noExternal: true },
+    build: {
+      ssr: join(import.meta.dirname, '../../electron/main/assets/hull-worker.ts'),
+      outDir: workerDir,
+      rollupOptions: { output: { format: 'es', entryFileNames: 'worker.mjs' } },
+    },
+  })
+  pool = createHullPool(() => new Worker(join(workerDir, 'worker.mjs')))
+}, 60_000)
+
+afterAll(() => {
+  pool?.close()
+  if (workerDir) rmSync(workerDir, { recursive: true, force: true })
+})
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'vinci-s02-'))
@@ -159,7 +185,7 @@ describe('measured log and snapshot storage', () => {
       const restored = imported.logs[0]!
       expect(restored).toMatchObject({ sha256: log.sha256, clockOffsetS: -0.35, identityId: config.identityId, readOnly: true })
       expect(readFileSync(join(destination.measuredDir, restored.sha256))).toEqual(readFileSync(path))
-      expect(destination.store.samples({ id: restored.id, channel: 'pack.voltage', fromS: 1, toS: 3, maxPoints: 2 }).samples).toEqual([
+      expect((await destination.store.samples({ id: restored.id, channel: 'pack.voltage', fromS: 1, toS: 3, maxPoints: 2 })).samples).toEqual([
         { timeS: 1, value: 12, segment: 0 }, { timeS: 3, value: 14, segment: 0 },
       ])
       expect(() => destination.store.setOffset(restored.id, 0)).toThrow(/read-only/)
@@ -201,17 +227,51 @@ describe('measured log and snapshot storage', () => {
     expect(() => app.db.prepare("UPDATE measured_logs SET filename = 'other.csv'").run()).toThrow(/only the clock offset/i)
     expect(() => app.db.prepare('INSERT OR REPLACE INTO measured_logs SELECT * FROM measured_logs').run()).toThrow(/cannot be replaced/)
     expect(app.store.setOffset(log.id, 1.25)).toEqual({ ...log, clockOffsetS: 1.25, summary: app.store.logs(project.id)[0]!.summary })
-    const keep = app.store.samples({ id: log.id, channel: 'pack.voltage' })
+    const keep = await app.store.samples({ id: log.id, channel: 'pack.voltage' })
     expect(keep.samples).toHaveLength(5)
     const storedPath = join(app.measuredDir, log.sha256)
     const corrupt = readFileSync(storedPath)
     corrupt[0] = 0
     writeFileSync(storedPath, corrupt)
-    expect(() => app.store.samples({ id: log.id, channel: 'pack.voltage' })).toThrow(/SHA-256 mismatch/)
+    await expect(app.store.samples({ id: log.id, channel: 'pack.voltage' })).rejects.toThrow(/has changed/)
     rmSync(storedPath)
-    expect(() => app.store.samples({ id: log.id, channel: 'pack.voltage' })).toThrow(/file missing/)
+    await expect(app.store.samples({ id: log.id, channel: 'pack.voltage' })).rejects.toThrow(/file is missing/)
     expect(app.store.deleteLog(log.id)).toBeNull()
     expect(app.store.logs(project.id)).toEqual([])
+  })
+
+  it('imports a 20 MiB log and extracts a spike without stalling the main loop', async () => {
+    const app = install('large')
+    const project = presetBuild(app, DRONE_PRESETS[0]!)
+    const config = app.store.capture({ projectId: project.id, reason: 'Large log test' })
+    const path = join(root, 'large.csv')
+    const padding = ' '.repeat(85)
+    const csv = ['time [s],pack.voltage [V]']
+    for (let i = 0; i < 250_000; i++) csv.push(`${i},${i === 123_456 ? 99 : 12}${padding}`)
+    const bytes = Buffer.from(csv.join('\n'))
+    expect(bytes.byteLength).toBeGreaterThanOrEqual(20 * 1024 * 1024)
+    writeFileSync(path, bytes)
+
+    let previous = performance.now()
+    let worst = 0
+    const observe = () => {
+      const now = performance.now()
+      worst = Math.max(worst, now - previous)
+      previous = now
+    }
+    const timer = setInterval(observe, 5)
+    const start = performance.now()
+    try {
+      const log = await app.store.importLog({ projectId: project.id, identityId: config.identityId, clockOffsetS: 0 }, path)
+      const imported = performance.now()
+      const result = await app.store.samples({ id: log.id, channel: 'pack.voltage', maxPoints: 64 })
+      observe()
+      console.info(`Large log (${bytes.byteLength} bytes): import ${(imported - start).toFixed(1)} ms, channel ${(previous - imported).toFixed(1)} ms, longest loop interval ${worst.toFixed(1)} ms`)
+      expect(result.samples).toContainEqual({ timeS: 123_456, value: 99, segment: 0 })
+      expect(worst).toBeLessThanOrEqual(60)
+    } finally {
+      clearInterval(timer)
+    }
   })
 
   it('validates IPC payloads before picking a file and returns null on cancellation', async () => {
@@ -232,8 +292,22 @@ describe('measured log and snapshot storage', () => {
   it('compares persisted recording samples using the stored offset and retains missing recording rows as breaks', async () => {
     const app = install('source')
     const project = presetBuild(app, DRONE_PRESETS[0]!)
-    const config = app.store.capture({ projectId: project.id, reason: 'Preset built' })
-    const log = await app.store.importLog({ projectId: project.id, identityId: config.identityId, clockOffsetS: 1 }, csvLog())
+    const snapshot = join(root, 'flight.vincisnapshot')
+    const handlers = createMeasuredHandlers(app.store, async (kind) => kind === 'log' ? csvLog() : snapshot, async () => snapshot)
+    const reply = async <T>(pending: T | Promise<T>) => structuredClone(await pending)
+    const captured = await reply(handlers[Channels.measuredCapture]({ projectId: project.id, reason: 'Preset built' }))
+    if (!captured.ok) throw new Error(captured.error.message)
+    const key = { projectId: project.id, identityId: captured.data.identityId }
+    expect(await reply(handlers[Channels.measuredConfigurations]({ projectId: project.id })))
+      .toMatchObject({ ok: true, data: [captured.data] })
+    const imported = await reply(handlers[Channels.measuredImportLog]({ ...key, clockOffsetS: 0 }))
+    if (!imported.ok || !imported.data) throw new Error('Could not import fixture log')
+    const log = imported.data
+    expect(await reply(handlers[Channels.measuredLogs]({ projectId: project.id }))).toMatchObject({ ok: true, data: [log] })
+    expect(await reply(handlers[Channels.measuredSamples]({ id: log.id, channel: 'pack.voltage' })))
+      .toMatchObject({ ok: true, data: { samples: expect.any(Array) } })
+    expect(await reply(handlers[Channels.measuredSetOffset]({ id: log.id, clockOffsetS: 1 })))
+      .toMatchObject({ ok: true, data: { clockOffsetS: 1 } })
     const runId = randomUUID()
     const writer = (await app.recordings.start({
       runId, projectId: project.id, projectName: project.name, kind: 'scenario', title: 'Comparison run',
@@ -243,10 +317,12 @@ describe('measured log and snapshot storage', () => {
     }, { maxPendingBytes: 4096 }))!
     expect(writer.appendSamples([[12], [13], [null], [15], [16]])).toBe(true)
     await writer.finish({ status: 'completed', reason: 'Finished', elapsedS: 5, finalStateHash: null, engineError: null })
-    const handlers = createMeasuredHandlers(app.store, async () => undefined, async () => undefined)
-    const response = await handlers[Channels.measuredCompare]({ id: log.id, channel: 'pack.voltage', runId, recordingChannel: 'pack.voltage' })
+    const response = await reply(handlers[Channels.measuredCompare]({ id: log.id, channel: 'pack.voltage', runId, recordingChannel: 'pack.voltage' }))
     expect(response).toMatchObject({ ok: true, data: { status: 'compared', comparedSamples: 4, bias: 1, rmse: 1, usableDurationS: 2 } })
     if (!response.ok) throw new Error(response.error.message)
     expect(response.data.series.map((segment) => segment.map(({ timeS }) => timeS))).toEqual([[0, 1], [3, 4]])
+    expect(await reply(handlers[Channels.measuredExportSnapshot](key))).toMatchObject({ ok: true, data: { path: snapshot } })
+    expect(await reply(handlers[Channels.measuredImportSnapshot](undefined))).toMatchObject({ ok: true, data: { logs: [{ readOnly: true }] } })
+    expect(await reply(handlers[Channels.measuredDeleteLog]({ id: log.id }))).toEqual({ ok: true, data: null })
   })
 })

@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-12-28 — S02: aircraft versions and real flight logs
+
+- **Measured flights.** A new Telemetry tab saves aircraft versions, imports PX4 and CSV logs, and compares them with simulated runs. Gaps stay empty.
+- **Snapshots.** One read-only file holds a version and its logs. A changed file is refused.
+- **Found in the app only.** Opening a channel failed because a handler returned an unfinished result. The unit tests had passed. The type checker now refuses that mistake.
+
+Not checked. No log from a real aircraft has been imported. [Evidence](validation/S02/README.md).
+
 ## 2026-12-28 — Version 1.0.0
 
 The [release notes](release/1.0.0.md) list what is new and the known limits. The engine gives the same results as 0.8.0 in all 15 stored cases, so only its version changed.

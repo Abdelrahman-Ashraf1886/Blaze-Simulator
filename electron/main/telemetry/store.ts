@@ -79,12 +79,16 @@ export class RecordingStore {
     return null
   }
 
-  async read<T>(id: string, read: (reader: RecordingReader) => Promise<T>): Promise<T> {
+  read<T>(id: string, read: (reader: RecordingReader) => Promise<T>): Promise<T> {
+    return this.readWithPath(id, read)
+  }
+
+  async readWithPath<T>(id: string, read: (reader: RecordingReader, path: string, run: Pick<RecordingRun, 'projectId'>) => Promise<T>): Promise<T> {
     const run = this.runs.get(id)
     const path = this.path(run)
     if (!path) throw new NotFoundError('Run has no recording file')
     try {
-      return await read(new RecordingReader(path, run))
+      return await read(new RecordingReader(path, run), path, run)
     } catch (error) {
       if (isMissing(error)) throw new NotFoundError('Recording file missing')
       throw error

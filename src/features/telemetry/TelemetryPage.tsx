@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogClose, DialogContent } from '@/components/ui/dialog'
 import { cn, formatBytes, formatTimestamp } from '@/lib/utils'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { MeasuredFlights } from './MeasuredFlights'
 import { RunGraphs } from './RunGraphs'
 
 function title(run: RecordingRun) {
@@ -184,6 +186,20 @@ function RunDetail({ run: listed, runs, api, onClose }: { run: RecordingRun; run
 }
 
 export default function TelemetryPage() {
+  return (
+    <Tabs defaultValue="simulated">
+      <PageHeader title="Telemetry" />
+      <TabsList aria-label="Telemetry views" className="mx-auto max-w-[1600px] px-6 pt-2">
+        <TabsTrigger value="simulated">Simulated runs</TabsTrigger>
+        <TabsTrigger value="measured">Measured flights</TabsTrigger>
+      </TabsList>
+      <TabsContent value="simulated"><SimulatedRuns /></TabsContent>
+      <TabsContent value="measured"><MeasuredFlights /></TabsContent>
+    </Tabs>
+  )
+}
+
+function SimulatedRuns() {
   const [list, setList] = useState<RunList>()
   const [openedId, setOpenedId] = useState<string>()
   const returnFocus = useRef<string | undefined>(undefined)
@@ -236,15 +252,13 @@ export default function TelemetryPage() {
 
   return (
     <>
-      <PageHeader title="Telemetry" count={list?.runs.length} actions={
-        <>
+      <div className="mx-auto grid w-full max-w-[1600px] gap-4 px-6 pb-10 pt-5">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <span className="text-label text-fg-muted">
             Total on disk · <span className="num whitespace-nowrap text-fg" title={exactBytes(list?.total)}>{formatBytes(list?.total)}</span>
           </span>
           <Button size="sm" onClick={() => setRevision((value) => value + 1)}>Refresh runs</Button>
-        </>
-      } />
-      <div className="mx-auto grid w-full max-w-[1600px] gap-4 px-6 pb-10 pt-5">
+        </div>
         {!list && <Loading>Loading runs…</Loading>}
         {list?.errors.map((error, i) => <p key={i} role="alert" className="text-fault">{error}</p>)}
         {list?.runs.length === 0 && list.errors.length === 0 && <p className="text-fg-muted">No runs yet.</p>}

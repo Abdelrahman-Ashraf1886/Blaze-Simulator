@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseMeasuredCsv } from '../../src/domain/measured-csv'
@@ -134,9 +135,9 @@ describe('bounded PX4 ULog import', () => {
 })
 
 for (const [name, min, max] of [['square', 100, 5000], ['outage', 100, 3500]] as const) {
-  const path = resolve(`tests/unit/.cache/s02/${name}.ulg`)
-  it.skipIf(!existsSync(path))(`real PX4 ${name} ULog (requires decompressed tests/unit/.cache/s02/${name}.ulg)`, () => {
-    const { log, initialParameters } = parseUlog(readFileSync(path))
+  const path = resolve(`tests/fixtures/ulog/${name}.ulg.gz`)
+  it(`real PX4 ${name} ULog`, () => {
+    const { log, initialParameters } = parseUlog(gunzipSync(readFileSync(path)))
     const estimator = log.channels.find(({ name }) => name === 'state.quaternion.w')!
     expect(estimator.class).toBe('estimated')
     expect(estimator.samples.length).toBeGreaterThan(min)

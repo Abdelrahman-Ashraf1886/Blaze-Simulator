@@ -13,6 +13,16 @@
 - Choose **Verify** to rerun the recorded inputs in a separate engine and check the final state hash. Verification requires a complete recording with the matching engine and protocol versions. Playback uses saved samples, so it can still work when an older run **cannot verify**. [Verify button](../../src/features/telemetry/VerifyPanel.tsx#L53) · [Requirements](../adr/0011-telemetry-recording-and-sensor-models.md#L12) · [Upgrade behaviour](../release/README.md#L36)
 - Under **Graphs**, choose a **Starting layout** or use **Add graph** and choose channels. Pick a second recording under **Compare with**. Use **Align by → Run start** to compare elapsed times, or **Selected moments** to match one moment from each run. The page lists channels missing from either run. [Graph and comparison controls](../../src/features/telemetry/RunGraphs.tsx#L201)
 
+## Compare with a real flight
+
+1. In **Telemetry**, open **Measured flights** and choose the project. Enter a name and reason, then **Save aircraft version**. This records the build the flight was made with.
+2. Choose **Import flight log** and pick a PX4 `.ulg` file or a `.csv` file. CSV headers need units, such as `time [s]`.
+3. Choose a **Channel**. Values marked **Autopilot estimate** are what the autopilot believed, which can differ from the true motion.
+4. Under **Compare with a simulated run**, choose a run and a quantity. Set the **Time offset** until the two flights line up, then **Save offset**. Shaded stretches are left out of the errors.
+5. **Export snapshot** saves the version and its logs in one file. **Open snapshot** shows it read-only on any computer with the app.
+
+![A flight log compared with a simulated hover](../validation/S02/measured-comparison-1600x1000.png)
+
 ## Save a CSV or PDF
 
 - Click **Export CSV** and choose a destination. **Mode names instead of codes** changes how modes are written. **Run details as comment lines** adds metadata at the top of the file. [CSV controls](../../src/features/telemetry/TelemetryPage.tsx#L69)

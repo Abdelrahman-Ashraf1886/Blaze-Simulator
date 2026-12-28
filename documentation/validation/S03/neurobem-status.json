@@ -1,0 +1,8 @@
+{
+  "status": "blocked: data not present",
+  "expected_holdout_segments": 13,
+  "processed_data_zip_sha256": "a3e2e83d156b48a95c346c4fd9b3ded0b62781331dc613f1cb9ab285be2b36a8",
+  "testset_txt_sha256": "d59cd589105cf4cd3fcfe0a34a0b4824d6ae2560db13d34b9a7acd169deeb367",
+  "real_scores": null,
+  "synthetic_check": "Generated calibration and evaluation rows verify the archive-to-engine path and a known descent ablation. No public flight data was used."
+}

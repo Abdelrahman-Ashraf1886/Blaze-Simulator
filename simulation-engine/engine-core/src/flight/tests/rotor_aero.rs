@@ -277,3 +277,6 @@ fn an_airborne_start_has_the_esc_already_at_its_command() {
     assert_eq!(run(Some(esc), W), run(None, W));
     assert!(run(Some(esc), 0.0) < 0.95 * run(None, 0.0));
 }
+
+#[path = "ranges.rs"]
+mod ranges;

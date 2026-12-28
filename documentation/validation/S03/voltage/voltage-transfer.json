@@ -1,0 +1,367 @@
+{
+  "scope": "Manufacturer table transfer. Supply voltage from table, no added pack loss.",
+  "points": [
+    {
+      "case": "calibration 11.1 V",
+      "throttle_pct": 50,
+      "measured_rpm": 3600,
+      "model_rpm": 3621.7049646268524,
+      "measured_n": 3.138128,
+      "model_n": 3.1240235895874235,
+      "measured_rpm_model_n": 3.086691096624697,
+      "error_n": -0.014104410412576485,
+      "error_pct": -0.44945299913121683,
+      "measured_rpm_error_pct": -1.6390951349117278
+    },
+    {
+      "case": "calibration 11.1 V",
+      "throttle_pct": 65,
+      "measured_rpm": 4500,
+      "model_rpm": 4503.81072072197,
+      "measured_n": 4.903325,
+      "model_n": 4.831126712178874,
+      "measured_rpm_model_n": 4.82295483847609,
+      "error_n": -0.07219828782112536,
+      "error_pct": -1.4724352928089712,
+      "measured_rpm_error_pct": -1.6390951349117167
+    },
+    {
+      "case": "calibration 11.1 V",
+      "throttle_pct": 75,
+      "measured_rpm": 5000,
+      "model_rpm": 5021.404153811177,
+      "measured_n": 6.1781895,
+      "model_n": 6.005352751194778,
+      "measured_rpm_model_n": 5.954265232686531,
+      "error_n": -0.17283674880522248,
+      "error_pct": -2.7975307135726823,
+      "measured_rpm_error_pct": -3.624431839027753
+    },
+    {
+      "case": "calibration 11.1 V",
+      "throttle_pct": 85,
+      "measured_rpm": 5700,
+      "model_rpm": 5686.830161434249,
+      "measured_n": 7.649187,
+      "model_n": 7.7024463851940554,
+      "measured_rpm_model_n": 7.738163096399416,
+      "error_n": 0.05325938519405504,
+      "error_pct": 0.696275109943767,
+      "measured_rpm_error_pct": 1.1632098469996244
+    },
+    {
+      "case": "calibration 11.1 V",
+      "throttle_pct": 100,
+      "measured_rpm": 6100,
+      "model_rpm": 6088.4413957962115,
+      "measured_n": 8.7279185,
+      "model_n": 8.828774570608362,
+      "measured_rpm_model_n": 8.86232837233063,
+      "error_n": 0.1008560706083621,
+      "error_pct": 1.1555569705235191,
+      "measured_rpm_error_pct": 1.5399991685375092
+    },
+    {
+      "case": "transfer 14.8 V",
+      "throttle_pct": 50,
+      "measured_rpm": 4800,
+      "model_rpm": 4746.795486139026,
+      "measured_n": 4.118793,
+      "model_n": 5.366476218573306,
+      "measured_rpm_model_n": 5.487450838443907,
+      "error_n": 1.2476832185733056,
+      "error_pct": 30.292447777135333,
+      "measured_rpm_error_pct": 33.22958542572805
+    },
+    {
+      "case": "transfer 14.8 V",
+      "throttle_pct": 65,
+      "measured_rpm": 5700,
+      "model_rpm": 5879.399813115964,
+      "measured_n": 7.7472535,
+      "model_n": 8.232924944974505,
+      "measured_rpm_model_n": 7.738163096399416,
+      "error_n": 0.4856714449745043,
+      "error_pct": 6.268949957226844,
+      "measured_rpm_error_pct": -0.11733711308897776
+    },
+    {
+      "case": "transfer 14.8 V",
+      "throttle_pct": 75,
+      "measured_rpm": 6500,
+      "model_rpm": 6540.716132023462,
+      "measured_n": 9.1201845,
+      "model_n": 10.189169100932503,
+      "measured_rpm_model_n": 10.062708243240236,
+      "error_n": 1.0689846009325024,
+      "error_pct": 11.721085258006593,
+      "measured_rpm_error_pct": 10.334481097835635
+    },
+    {
+      "case": "transfer 14.8 V",
+      "throttle_pct": 85,
+      "measured_rpm": 7200,
+      "model_rpm": 7387.630722394091,
+      "measured_n": 11.6699135,
+      "model_n": 12.998658229463848,
+      "measured_rpm_model_n": 12.346764386498789,
+      "error_n": 1.328744729463848,
+      "error_pct": 11.386071794481145,
+      "measured_rpm_error_pct": 5.799964896901666
+    },
+    {
+      "case": "transfer 14.8 V",
+      "throttle_pct": 100,
+      "measured_rpm": 7600,
+      "model_rpm": 7897.089175920783,
+      "measured_n": 12.6505785,
+      "model_n": 14.853276035510016,
+      "measured_rpm_model_n": 13.756734393598961,
+      "error_n": 2.2026975355100156,
+      "error_pct": 17.411832474775892,
+      "measured_rpm_error_pct": 8.743915494449217
+    },
+    {
+      "case": "transfer with supply held at 11.1 V",
+      "throttle_pct": 50,
+      "measured_rpm": 4800,
+      "model_rpm": 3621.7049646268524,
+      "measured_n": 4.118793,
+      "model_n": 3.1240235895874235,
+      "measured_rpm_model_n": 5.487450838443907,
+      "error_n": -0.9947694104125766,
+      "error_pct": -24.15196418981427,
+      "measured_rpm_error_pct": 33.22958542572805
+    },
+    {
+      "case": "transfer with supply held at 11.1 V",
+      "throttle_pct": 65,
+      "measured_rpm": 5700,
+      "model_rpm": 4503.81072072197,
+      "measured_n": 7.7472535,
+      "model_n": 4.831126712178874,
+      "measured_rpm_model_n": 7.738163096399416,
+      "error_n": -2.916126787821126,
+      "error_pct": -37.640781830891754,
+      "measured_rpm_error_pct": -0.11733711308897776
+    },
+    {
+      "case": "transfer with supply held at 11.1 V",
+      "throttle_pct": 75,
+      "measured_rpm": 6500,
+      "model_rpm": 5021.404153811177,
+      "measured_n": 9.1201845,
+      "model_n": 6.005352751194778,
+      "measured_rpm_model_n": 10.062708243240236,
+      "error_n": -3.114831748805223,
+      "error_pct": -34.153165967258914,
+      "measured_rpm_error_pct": 10.334481097835635
+    },
+    {
+      "case": "transfer with supply held at 11.1 V",
+      "throttle_pct": 85,
+      "measured_rpm": 7200,
+      "model_rpm": 5686.830161434249,
+      "measured_n": 11.6699135,
+      "model_n": 7.7024463851940554,
+      "measured_rpm_model_n": 12.346764386498789,
+      "error_n": -3.9674671148059444,
+      "error_pct": -33.997399507767945,
+      "measured_rpm_error_pct": 5.799964896901666
+    },
+    {
+      "case": "transfer with supply held at 11.1 V",
+      "throttle_pct": 100,
+      "measured_rpm": 7600,
+      "model_rpm": 6088.4413957962115,
+      "measured_n": 12.6505785,
+      "model_n": 8.828774570608362,
+      "measured_rpm_model_n": 13.756734393598961,
+      "error_n": -3.8218039293916384,
+      "error_pct": -30.210507206382996,
+      "measured_rpm_error_pct": 8.743915494449217
+    }
+  ],
+  "calibration": {
+    "voltage_v": 11.1,
+    "throttle_pct": [
+      50,
+      100
+    ],
+    "rpm_range": [
+      3600,
+      6100
+    ],
+    "rmse_n": 0.13056,
+    "max_abs_error_pct": 3.62443,
+    "points": [
+      {
+        "throttle_pct": 50,
+        "rpm": 3600,
+        "current_a": 2.1,
+        "rpm_domain": "fit speed",
+        "measured_n": 3.138128,
+        "predicted_n": 3.086691,
+        "error_n": -0.051437,
+        "error_pct": -1.6391
+      },
+      {
+        "throttle_pct": 65,
+        "rpm": 4500,
+        "current_a": 3.7,
+        "rpm_domain": "fit speed",
+        "measured_n": 4.903325,
+        "predicted_n": 4.822955,
+        "error_n": -0.08037,
+        "error_pct": -1.6391
+      },
+      {
+        "throttle_pct": 75,
+        "rpm": 5000,
+        "current_a": 5.3,
+        "rpm_domain": "fit speed",
+        "measured_n": 6.17819,
+        "predicted_n": 5.954265,
+        "error_n": -0.223924,
+        "error_pct": -3.62443
+      },
+      {
+        "throttle_pct": 85,
+        "rpm": 5700,
+        "current_a": 7.2,
+        "rpm_domain": "fit speed",
+        "measured_n": 7.649187,
+        "predicted_n": 7.738163,
+        "error_n": 0.088976,
+        "error_pct": 1.16321
+      },
+      {
+        "throttle_pct": 100,
+        "rpm": 6100,
+        "current_a": 8.9,
+        "rpm_domain": "fit speed",
+        "measured_n": 8.727918,
+        "predicted_n": 8.862328,
+        "error_n": 0.13441,
+        "error_pct": 1.54
+      }
+    ]
+  },
+  "source_sha256": "4ee7a22f7b565f92ff7a207fc2f24895b900764e73df874126a6d98972cc17d5",
+  "calibration_model_parameters": {
+    "kt": 2.1718555239463888e-05,
+    "kq": 3.39306891633145e-07,
+    "kv": 73.30382858376184,
+    "resistance": 0.092,
+    "noLoad": 0.3,
+    "dutyMap": [
+      [
+        0.5,
+        0.4982533079736979
+      ],
+      [
+        0.65,
+        0.6279840882187047
+      ],
+      [
+        0.75,
+        0.7057440684108155
+      ],
+      [
+        0.85,
+        0.8074931280538321
+      ],
+      [
+        1.0,
+        0.8698715426001875
+      ]
+    ]
+  },
+  "summary": {
+    "calibration 11.1 V": {
+      "rmse_n": 0.09827774721141677,
+      "mean_signed_error_n": -0.021004798247301438,
+      "max_positive_pct": 1.1555569705235191,
+      "max_abs_pct": 2.7975307135726823
+    },
+    "transfer 14.8 V": {
+      "rmse_n": 1.3822269880467346,
+      "mean_signed_error_n": 1.266756305890835,
+      "max_positive_pct": 30.292447777135333,
+      "max_abs_pct": 30.292447777135333
+    },
+    "transfer with supply held at 11.1 V": {
+      "rmse_n": 3.1477775978517135,
+      "mean_signed_error_n": -2.9629997982473015,
+      "max_positive_pct": -24.15196418981427,
+      "max_abs_pct": 37.640781830891754
+    }
+  },
+  "published_measured_rpm_baseline": {
+    "voltage_v": 14.8,
+    "throttle_pct": [
+      50,
+      100
+    ],
+    "rpm_range": [
+      4800,
+      7600
+    ],
+    "rmse_n": 0.942695,
+    "max_abs_error_pct": 33.22959,
+    "points": [
+      {
+        "throttle_pct": 50,
+        "rpm": 4800,
+        "current_a": 3.2,
+        "rpm_domain": "interpolation",
+        "measured_n": 4.118793,
+        "predicted_n": 5.487451,
+        "error_n": 1.368658,
+        "error_pct": 33.22959
+      },
+      {
+        "throttle_pct": 65,
+        "rpm": 5700,
+        "current_a": 6.2,
+        "rpm_domain": "fit speed",
+        "measured_n": 7.747254,
+        "predicted_n": 7.738163,
+        "error_n": -0.00909,
+        "error_pct": -0.11734
+      },
+      {
+        "throttle_pct": 75,
+        "rpm": 6500,
+        "current_a": 8.5,
+        "rpm_domain": "extrapolation",
+        "measured_n": 9.120185,
+        "predicted_n": 10.062708,
+        "error_n": 0.942524,
+        "error_pct": 10.33448
+      },
+      {
+        "throttle_pct": 85,
+        "rpm": 7200,
+        "current_a": 11.6,
+        "rpm_domain": "extrapolation",
+        "measured_n": 11.669913,
+        "predicted_n": 12.346764,
+        "error_n": 0.676851,
+        "error_pct": 5.79996
+      },
+      {
+        "throttle_pct": 100,
+        "rpm": 7600,
+        "current_a": 14,
+        "rpm_domain": "extrapolation",
+        "measured_n": 12.650578,
+        "predicted_n": 13.756734,
+        "error_n": 1.106156,
+        "error_pct": 8.74392
+      }
+    ]
+  },
+  "outside_fit_voltage_v": 3.7,
+  "measured_rpm_transfer_rmse_n": 0.9426946381772908
+}

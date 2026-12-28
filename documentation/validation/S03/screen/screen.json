@@ -1,0 +1,1461 @@
+{
+  "protocol": {
+    "rates_hz": [
+      500,
+      1000,
+      2000
+    ],
+    "reference_hz": 2000,
+    "duration_s": 0.5,
+    "max_relative_rate_error": 0.02,
+    "max_relative_continuity_jump": 0.001,
+    "continuity_probe_delta_radii": 1e-06,
+    "minimum_thrust_n": 0,
+    "minimum_shaft_power_w": 0,
+    "runtime_budget": "Reported only. No timing threshold."
+  },
+  "studies": {
+    "dynamicInflow": {
+      "status": "pass",
+      "finite": true,
+      "nonnegative_thrust_and_power": true,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.0,
+        "force_z_n": 0.049495017919438666,
+        "shaft_power_w": 0.0
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0007242955262971292,
+            "shaft_power_w": 0.0
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.00023189432174082033,
+            "shaft_power_w": 0.0
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {},
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 14.112000000000002,
+        "shaft_power_w": 29.635199999999998
+      },
+      "outside_points": [],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {},
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": false,
+      "ns_per_step": {
+        "500": {
+          "plain": 8831.6,
+          "effect on": 8840.0
+        },
+        "1000": {
+          "plain": 7735.0,
+          "effect on": 10880.6
+        },
+        "2000": {
+          "plain": 6350.5,
+          "effect on": 15504.3
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "fixed fixture"
+    },
+    "voltage": {
+      "status": "pass",
+      "finite": true,
+      "nonnegative_thrust_and_power": true,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.0,
+        "force_z_n": 21.593269197982504,
+        "shaft_power_w": 115.5146438622705
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.002576158410911899,
+            "shaft_power_w": 0.0034057350527761585
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.004362348123622399,
+            "shaft_power_w": 0.007562591317070291
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.000851508886222341,
+            "shaft_power_w": 0.0011255031986814083
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0014414966129434378,
+            "shaft_power_w": 0.002498482857602072
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {},
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 30.14589757267621,
+        "shaft_power_w": 92.52675677366668
+      },
+      "outside_points": [],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {},
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": false,
+      "ns_per_step": {
+        "500": {
+          "plain": 209853.6,
+          "effect on": 186413.6
+        },
+        "1000": {
+          "plain": 195303.6,
+          "effect on": 208449.4
+        },
+        "2000": {
+          "plain": 184472.9,
+          "effect on": 231264.5
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "fixed fixture"
+    },
+    "esc": {
+      "status": "pass",
+      "finite": true,
+      "nonnegative_thrust_and_power": true,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.0,
+        "force_z_n": 2.9121575965703044,
+        "shaft_power_w": 5.039745956624234
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.002587519477452147,
+            "shaft_power_w": 0.003419657358513249
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.005965472020510702,
+            "shaft_power_w": 0.007881572419039607
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0008553383324572786,
+            "shaft_power_w": 0.0011302079634422815
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0026472100856969813,
+            "shaft_power_w": 0.0016030697805176366
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {},
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 24.719967851802345,
+        "shaft_power_w": 68.70634776184502
+      },
+      "outside_points": [],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {},
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": false,
+      "ns_per_step": {
+        "500": {
+          "plain": 222206.4,
+          "effect on": 177541.2
+        },
+        "1000": {
+          "plain": 213306.8,
+          "effect on": 210614.2
+        },
+        "2000": {
+          "plain": 215326.9,
+          "effect on": 228545.1
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "fixed fixture"
+    },
+    "coaxial": {
+      "status": "pass",
+      "finite": true,
+      "nonnegative_thrust_and_power": true,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.0,
+        "force_z_n": 1.3564491404892767,
+        "shaft_power_w": 0.0
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {},
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 4.9,
+        "shaft_power_w": 8.575
+      },
+      "outside_points": [],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {},
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": false,
+      "ns_per_step": {
+        "500": {
+          "plain": 4574.8,
+          "effect on": 11912.8
+        },
+        "1000": {
+          "plain": 7153.2,
+          "effect on": 5191.6
+        },
+        "2000": {
+          "plain": 7662.8,
+          "effect on": 11671.1
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "fixed fixture"
+    },
+    "interaction": {
+      "status": "pass",
+      "finite": true,
+      "nonnegative_thrust_and_power": true,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.0,
+        "force_z_n": 0.0,
+        "shaft_power_w": 1.012260380502802
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {},
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 9.8,
+        "shaft_power_w": 17.15
+      },
+      "outside_points": [],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {},
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": false,
+      "ns_per_step": {
+        "500": {
+          "plain": 8064.0,
+          "effect on": 18692.0
+        },
+        "1000": {
+          "plain": 4651.2,
+          "effect on": 18802.2
+        },
+        "2000": {
+          "plain": 7568.5,
+          "effect on": 17842.7
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "fixed fixture"
+    },
+    "descent": {
+      "status": "outside its valid range",
+      "finite": true,
+      "nonnegative_thrust_and_power": true,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.0,
+        "force_z_n": 1.6153586786051655,
+        "shaft_power_w": 0.0
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {
+        "-2": {
+          "force_x_n": 0.0,
+          "force_z_n": 5.112489474670406e-06,
+          "shaft_power_w": 0.0
+        },
+        "0": {
+          "force_x_n": 0.0,
+          "force_z_n": 1.1197738391861464e-07,
+          "shaft_power_w": 0.0
+        }
+      },
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 9.8,
+        "shaft_power_w": 17.15
+      },
+      "outside_points": [
+        -2.5,
+        -2.45,
+        -2.4,
+        -2.35,
+        -2.3,
+        -2.25,
+        -2.2,
+        -2.15,
+        -2.1,
+        -2.05,
+        -2.000001
+      ],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {
+        "-2.5": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 0.5,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.5
+            }
+          }
+        ],
+        "-2.45": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 0.4500000000000002,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.45
+            }
+          }
+        ],
+        "-2.4": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 0.3999999999999999,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.4
+            }
+          }
+        ],
+        "-2.35": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 0.3500000000000001,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.35
+            }
+          }
+        ],
+        "-2.3": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 0.2999999999999998,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.3
+            }
+          }
+        ],
+        "-2.25": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 0.25,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.25
+            }
+          }
+        ],
+        "-2.2": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 0.20000000000000018,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.2
+            }
+          }
+        ],
+        "-2.15": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 0.1499999999999999,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.15
+            }
+          }
+        ],
+        "-2.1": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 0.10000000000000009,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.1
+            }
+          }
+        ],
+        "-2.05": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 0.04999999999999982,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.05
+            }
+          }
+        ],
+        "-2.000001": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "descent",
+              "excess": 1.000000000139778e-06,
+              "max": 0.0,
+              "min": -2.0,
+              "unit": "axial/hover inflow",
+              "value": -2.000001
+            }
+          }
+        ]
+      },
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": false,
+      "ns_per_step": {
+        "500": {
+          "plain": 4898.4,
+          "effect on": 12671.6
+        },
+        "1000": {
+          "plain": 8097.8,
+          "effect on": 9518.8
+        },
+        "2000": {
+          "plain": 4692.8,
+          "effect on": 11815.2
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "axial speed / hover inflow"
+    },
+    "crosswind": {
+      "status": "outside its valid range",
+      "finite": true,
+      "nonnegative_thrust_and_power": true,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.0,
+        "force_z_n": 0.07792995559949611,
+        "shaft_power_w": 0.0
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {
+        "1": {
+          "force_x_n": 0.0,
+          "force_z_n": 1.1742005535686948e-07,
+          "shaft_power_w": 0.0
+        }
+      },
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 2.45,
+        "shaft_power_w": 4.2875
+      },
+      "outside_points": [],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {},
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": true,
+      "ns_per_step": {
+        "500": {
+          "plain": 7433.2,
+          "effect on": 11620.4
+        },
+        "1000": {
+          "plain": 5857.0,
+          "effect on": 11406.4
+        },
+        "2000": {
+          "plain": 8198.0,
+          "effect on": 11372.6
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "crosswind speed / hover inflow"
+    },
+    "advanceRatio": {
+      "status": "fail",
+      "finite": true,
+      "nonnegative_thrust_and_power": false,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.0,
+        "force_z_n": 4.915107094339009,
+        "shaft_power_w": 3.7704449365814376
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {
+        "0": {
+          "force_x_n": 0.0,
+          "force_z_n": 1.0772566844006136e-06,
+          "shaft_power_w": 3.623917856178225e-07
+        },
+        "0.782": {
+          "force_x_n": 0.0,
+          "force_z_n": 2.427520751171067e-06,
+          "shaft_power_w": 1.9493738036802232e-06
+        }
+      },
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 9.8,
+        "shaft_power_w": 17.15
+      },
+      "outside_points": [
+        -1e-06,
+        0.782001,
+        0.79,
+        0.8
+      ],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {
+        "-1e-06": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "advanceRatio",
+              "excess": 1e-06,
+              "max": 0.782,
+              "min": 0.0,
+              "unit": "J",
+              "value": -1e-06
+            }
+          }
+        ],
+        "0.782001": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "advanceRatio",
+              "excess": 9.999999996956888e-07,
+              "max": 0.782,
+              "min": 0.0,
+              "unit": "J",
+              "value": 0.7820009999999997
+            }
+          }
+        ],
+        "0.79": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "advanceRatio",
+              "excess": 0.007999999999999785,
+              "max": 0.782,
+              "min": 0.0,
+              "unit": "J",
+              "value": 0.7899999999999998
+            }
+          }
+        ],
+        "0.8": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "advanceRatio",
+              "excess": 0.018000000000000016,
+              "max": 0.782,
+              "min": 0.0,
+              "unit": "J",
+              "value": 0.8
+            }
+          }
+        ]
+      },
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": false,
+      "ns_per_step": {
+        "500": {
+          "plain": 8885.6,
+          "effect on": 18591.6
+        },
+        "1000": {
+          "plain": 7888.6,
+          "effect on": 17354.6
+        },
+        "2000": {
+          "plain": 8066.0,
+          "effect on": 14156.9
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "advance ratio (dimensionless)"
+    },
+    "ground": {
+      "status": "outside its valid range",
+      "finite": true,
+      "nonnegative_thrust_and_power": true,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.0,
+        "force_z_n": 0.1633333333333331,
+        "shaft_power_w": 0.0
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {
+        "0.5": {
+          "force_x_n": 0.0,
+          "force_z_n": 1.7777700739183232e-06,
+          "shaft_power_w": 0.0
+        }
+      },
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 2.45,
+        "shaft_power_w": 4.2875
+      },
+      "outside_points": [
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.499999
+      ],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {
+        "0.25": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "ground",
+              "excess": 0.25,
+              "max": null,
+              "min": 0.5,
+              "unit": "radii",
+              "value": 0.25
+            }
+          }
+        ],
+        "0.3": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "ground",
+              "excess": 0.2,
+              "max": null,
+              "min": 0.5,
+              "unit": "radii",
+              "value": 0.3
+            }
+          }
+        ],
+        "0.35": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "ground",
+              "excess": 0.15000000000000002,
+              "max": null,
+              "min": 0.5,
+              "unit": "radii",
+              "value": 0.35
+            }
+          }
+        ],
+        "0.4": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "ground",
+              "excess": 0.09999999999999998,
+              "max": null,
+              "min": 0.5,
+              "unit": "radii",
+              "value": 0.4
+            }
+          }
+        ],
+        "0.45": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "ground",
+              "excess": 0.04999999999999999,
+              "max": null,
+              "min": 0.5,
+              "unit": "radii",
+              "value": 0.45
+            }
+          }
+        ],
+        "0.499999": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "ground",
+              "excess": 1.0000000000287557e-06,
+              "max": null,
+              "min": 0.5,
+              "unit": "radii",
+              "value": 0.49999899999999997
+            }
+          }
+        ]
+      },
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": false,
+      "ns_per_step": {
+        "500": {
+          "plain": 15987.2,
+          "effect on": 10517.2
+        },
+        "1000": {
+          "plain": 7667.2,
+          "effect on": 9649.4
+        },
+        "2000": {
+          "plain": 7577.6,
+          "effect on": 10950.7
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "ground clearance (rotor radii)"
+    },
+    "wall": {
+      "status": "outside its valid range",
+      "finite": true,
+      "nonnegative_thrust_and_power": true,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.012674477867238791,
+        "force_z_n": 0.0,
+        "shaft_power_w": 0.0
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {
+        "1.2": {
+          "force_x_n": 2.0114395704595722e-07,
+          "force_z_n": 0.0,
+          "shaft_power_w": 0.0
+        },
+        "4": {
+          "force_x_n": 0.0006902590298216021,
+          "force_z_n": 0.0,
+          "shaft_power_w": 0.0
+        }
+      },
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 2.45,
+        "shaft_power_w": 4.2875
+      },
+      "outside_points": [
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95,
+        1.0,
+        1.05,
+        1.1,
+        1.15,
+        1.199999
+      ],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {
+        "0.75": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "wall",
+              "excess": 0.44999999999999996,
+              "max": null,
+              "min": 1.2,
+              "unit": "radii",
+              "value": 0.75
+            }
+          }
+        ],
+        "0.8": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "wall",
+              "excess": 0.4,
+              "max": null,
+              "min": 1.2,
+              "unit": "radii",
+              "value": 0.7999999999999999
+            }
+          }
+        ],
+        "0.85": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "wall",
+              "excess": 0.34999999999999987,
+              "max": null,
+              "min": 1.2,
+              "unit": "radii",
+              "value": 0.8500000000000001
+            }
+          }
+        ],
+        "0.9": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "wall",
+              "excess": 0.30000000000000004,
+              "max": null,
+              "min": 1.2,
+              "unit": "radii",
+              "value": 0.8999999999999999
+            }
+          }
+        ],
+        "0.95": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "wall",
+              "excess": 0.2499999999999999,
+              "max": null,
+              "min": 1.2,
+              "unit": "radii",
+              "value": 0.9500000000000001
+            }
+          }
+        ],
+        "1.0": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "wall",
+              "excess": 0.19999999999999996,
+              "max": null,
+              "min": 1.2,
+              "unit": "radii",
+              "value": 1.0
+            }
+          }
+        ],
+        "1.05": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "wall",
+              "excess": 0.1499999999999999,
+              "max": null,
+              "min": 1.2,
+              "unit": "radii",
+              "value": 1.05
+            }
+          }
+        ],
+        "1.1": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "wall",
+              "excess": 0.09999999999999987,
+              "max": null,
+              "min": 1.2,
+              "unit": "radii",
+              "value": 1.1
+            }
+          }
+        ],
+        "1.15": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "wall",
+              "excess": 0.050000000000000044,
+              "max": null,
+              "min": 1.2,
+              "unit": "radii",
+              "value": 1.15
+            }
+          }
+        ],
+        "1.199999": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "wall",
+              "excess": 1.000000000139778e-06,
+              "max": null,
+              "min": 1.2,
+              "unit": "radii",
+              "value": 1.1999989999999998
+            }
+          }
+        ]
+      },
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": false,
+      "ns_per_step": {
+        "500": {
+          "plain": 7349.2,
+          "effect on": 36438.8
+        },
+        "1000": {
+          "plain": 7217.6,
+          "effect on": 32536.2
+        },
+        "2000": {
+          "plain": 6012.4,
+          "effect on": 35249.3
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "wall clearance (rotor radii)"
+    },
+    "ceiling": {
+      "status": "outside its valid range",
+      "finite": true,
+      "nonnegative_thrust_and_power": true,
+      "max_absolute_delta_vs_plain": {
+        "force_x_n": 0.0,
+        "force_z_n": 0.049292036366336056,
+        "shaft_power_w": 0.0
+      },
+      "matched_rate_error_fraction": {
+        "500": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "1000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        },
+        "2000": {
+          "plain": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          },
+          "effect on": {
+            "force_x_n": 0.0,
+            "force_z_n": 0.0,
+            "shaft_power_w": 0.0
+          }
+        }
+      },
+      "boundary_jump_fraction": {
+        "0.25": {
+          "force_x_n": 0.0,
+          "force_z_n": 1.387564803374224e-06,
+          "shaft_power_w": 0.0
+        },
+        "10": {
+          "force_x_n": 0.0,
+          "force_z_n": 0.00020825746904852983,
+          "shaft_power_w": 0.0
+        }
+      },
+      "normalization": {
+        "force_x_n": 1.0,
+        "force_z_n": 2.45,
+        "shaft_power_w": 4.2875
+      },
+      "outside_points": [
+        0.2,
+        0.249999
+      ],
+      "outside_steps": {
+        "500": 0,
+        "1000": 0,
+        "2000": 0
+      },
+      "range_extents": {
+        "0.2": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "ceiling",
+              "excess": 0.04999999999999996,
+              "max": null,
+              "min": 0.25,
+              "unit": "radii",
+              "value": 0.20000000000000004
+            }
+          }
+        ],
+        "0.249999": [
+          {
+            "steps": 1,
+            "worst": {
+              "effect": "ceiling",
+              "excess": 9.999999999177334e-07,
+              "max": null,
+              "min": 0.25,
+              "unit": "radii",
+              "value": 0.24999900000000008
+            }
+          }
+        ]
+      },
+      "rate_ranges": {
+        "500": [],
+        "1000": [],
+        "2000": []
+      },
+      "missing_adverse_ground_effect": false,
+      "ns_per_step": {
+        "500": {
+          "plain": 7650.8,
+          "effect on": 85600.4
+        },
+        "1000": {
+          "plain": 3681.4,
+          "effect on": 75973.2
+        },
+        "2000": {
+          "plain": 5869.6,
+          "effect on": 88823.6
+        }
+      },
+      "hover_inflow_m_s": 4.442437665730364,
+      "operating_point_axis": "ceiling clearance (rotor radii)"
+    }
+  },
+  "scope": "Analytical fixture screen. Rates compare aligned samples against 2000 Hz."
+}

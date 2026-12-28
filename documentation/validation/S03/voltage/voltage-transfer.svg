@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="500" viewBox="0 0 930 500" role="img">
+<title>S03 MN3110 transfer from 11.1 V to 14.8 V</title><rect width="100%" height="100%" fill="#fff"/>
+<g font-family="system-ui,sans-serif" font-size="12" fill="#212f38">
+<text x="110" y="25" text-anchor="start">S03 MN3110 transfer from 11.1 V to 14.8 V</text>
+<path d="M720 56h18" stroke="#63788b" stroke-width="2"/>
+<text x="745" y="60" text-anchor="start">manufacturer</text>
+<path d="M720 77h18" stroke="#16746b" stroke-width="2"/>
+<text x="745" y="81" text-anchor="start">electrical model</text>
+<path d="M720 98h18" stroke="#b04c35" stroke-width="2"/>
+<text x="745" y="102" text-anchor="start">measured RPM baseline</text>
+<path d="M720 119h18" stroke="#6649a3" stroke-width="2"/>
+<text x="745" y="123" text-anchor="start">held supply</text>
+<text x="110" y="53" text-anchor="start">Thrust (N)</text>
+<path d="M110 205.0H690" stroke="#e2e9ee"/>
+<text x="102" y="209.0" text-anchor="end">3.124</text>
+<path d="M110 168.75H690" stroke="#e2e9ee"/>
+<text x="102" y="172.75" text-anchor="end">6.056</text>
+<path d="M110 132.5H690" stroke="#e2e9ee"/>
+<text x="102" y="136.5" text-anchor="end">8.989</text>
+<path d="M110 96.25H690" stroke="#e2e9ee"/>
+<text x="102" y="100.25" text-anchor="end">11.92</text>
+<path d="M110 60.0H690" stroke="#e2e9ee"/>
+<text x="102" y="64.0" text-anchor="end">14.85</text>
+<polyline points="110.00,192.70 284.00,147.85 400.00,130.87 516.00,99.35 690.00,87.23" fill="none" stroke="#63788b" stroke-width="1.5"/>
+<circle cx="110.00" cy="192.70" r="2.5" fill="#63788b"/>
+<circle cx="284.00" cy="147.85" r="2.5" fill="#63788b"/>
+<circle cx="400.00" cy="130.87" r="2.5" fill="#63788b"/>
+<circle cx="516.00" cy="99.35" r="2.5" fill="#63788b"/>
+<circle cx="690.00" cy="87.23" r="2.5" fill="#63788b"/>
+<polyline points="110.00,177.28 284.00,141.84 400.00,117.66 516.00,82.93 690.00,60.00" fill="none" stroke="#16746b" stroke-width="1.5"/>
+<circle cx="110.00" cy="177.28" r="2.5" fill="#16746b"/>
+<circle cx="284.00" cy="141.84" r="2.5" fill="#16746b"/>
+<circle cx="400.00" cy="117.66" r="2.5" fill="#16746b"/>
+<circle cx="516.00" cy="82.93" r="2.5" fill="#16746b"/>
+<circle cx="690.00" cy="60.00" r="2.5" fill="#16746b"/>
+<polyline points="110.00,175.78 284.00,147.96 400.00,119.22 516.00,90.99 690.00,73.56" fill="none" stroke="#b04c35" stroke-width="1.5"/>
+<circle cx="110.00" cy="175.78" r="2.5" fill="#b04c35"/>
+<circle cx="284.00" cy="147.96" r="2.5" fill="#b04c35"/>
+<circle cx="400.00" cy="119.22" r="2.5" fill="#b04c35"/>
+<circle cx="516.00" cy="90.99" r="2.5" fill="#b04c35"/>
+<circle cx="690.00" cy="73.56" r="2.5" fill="#b04c35"/>
+<polyline points="110.00,205.00 284.00,183.90 400.00,169.38 516.00,148.40 690.00,134.48" fill="none" stroke="#6649a3" stroke-width="1.5"/>
+<circle cx="110.00" cy="205.00" r="2.5" fill="#6649a3"/>
+<circle cx="284.00" cy="183.90" r="2.5" fill="#6649a3"/>
+<circle cx="400.00" cy="169.38" r="2.5" fill="#6649a3"/>
+<circle cx="516.00" cy="148.40" r="2.5" fill="#6649a3"/>
+<circle cx="690.00" cy="134.48" r="2.5" fill="#6649a3"/>
+<text x="110" y="258" text-anchor="start">Signed error (%)</text>
+<path d="M110 410.0H690" stroke="#e2e9ee"/>
+<text x="102" y="414.0" text-anchor="end">-37.64</text>
+<path d="M110 373.75H690" stroke="#e2e9ee"/>
+<text x="102" y="377.75" text-anchor="end">-19.92</text>
+<path d="M110 337.5H690" stroke="#e2e9ee"/>
+<text x="102" y="341.5" text-anchor="end">-2.206</text>
+<path d="M110 301.25H690" stroke="#e2e9ee"/>
+<text x="102" y="305.25" text-anchor="end">15.51</text>
+<path d="M110 265.0H690" stroke="#e2e9ee"/>
+<text x="102" y="269.0" text-anchor="end">33.23</text>
+<text x="110.0" y="427" text-anchor="middle">50</text>
+<text x="226.0" y="427" text-anchor="middle">60</text>
+<text x="342.0" y="427" text-anchor="middle">70</text>
+<text x="458.0" y="427" text-anchor="middle">80</text>
+<text x="574.0" y="427" text-anchor="middle">90</text>
+<text x="690.0" y="427" text-anchor="middle">100</text>
+<polyline points="110.00,271.01 284.00,320.16 400.00,309.01 516.00,309.69 690.00,297.36" fill="none" stroke="#16746b" stroke-width="1.5"/>
+<circle cx="110.00" cy="271.01" r="2.5" fill="#16746b"/>
+<circle cx="284.00" cy="320.16" r="2.5" fill="#16746b"/>
+<circle cx="400.00" cy="309.01" r="2.5" fill="#16746b"/>
+<circle cx="516.00" cy="309.69" r="2.5" fill="#16746b"/>
+<circle cx="690.00" cy="297.36" r="2.5" fill="#16746b"/>
+<polyline points="110.00,265.00 284.00,333.23 400.00,311.84 516.00,321.12 690.00,315.10" fill="none" stroke="#b04c35" stroke-width="1.5"/>
+<circle cx="110.00" cy="265.00" r="2.5" fill="#b04c35"/>
+<circle cx="284.00" cy="333.23" r="2.5" fill="#b04c35"/>
+<circle cx="400.00" cy="311.84" r="2.5" fill="#b04c35"/>
+<circle cx="516.00" cy="321.12" r="2.5" fill="#b04c35"/>
+<circle cx="690.00" cy="315.10" r="2.5" fill="#b04c35"/>
+<polyline points="110.00,382.40 284.00,410.00 400.00,402.86 516.00,402.55 690.00,394.80" fill="none" stroke="#6649a3" stroke-width="1.5"/>
+<circle cx="110.00" cy="382.40" r="2.5" fill="#6649a3"/>
+<circle cx="284.00" cy="410.00" r="2.5" fill="#6649a3"/>
+<circle cx="400.00" cy="402.86" r="2.5" fill="#6649a3"/>
+<circle cx="516.00" cy="402.55" r="2.5" fill="#6649a3"/>
+<circle cx="690.00" cy="394.80" r="2.5" fill="#6649a3"/>
+<text x="400.0" y="475" text-anchor="middle">Command (%)</text>
+</g></svg>

@@ -160,6 +160,11 @@ impl Shelter {
 }
 
 impl Airflow {
+    pub(crate) fn height_range() -> (f64, f64) {
+        let layers = &FIELD.layers_agl_m;
+        (layers[0][0], layers[layers.len() - 1][0])
+    }
+
     /// Multipliers for the local mean (also used for distance integration)
     /// and for the local base wind including the optional gust train.
     pub fn factors(

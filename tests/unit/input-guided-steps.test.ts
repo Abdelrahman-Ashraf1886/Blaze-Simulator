@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { stickNames, type DeviceCalibration } from '../../src/features/input/calibration'
 import { checkAxis, createDraft } from '../../src/features/input/calibration-draft'
 import type { InputDevice } from '../../src/features/input/gamepads'
-import { createStepCapture, initialDraft, modeDraft, modeForDraft, movementFor } from '../../src/features/input/guided-steps'
+import { createStepCapture, createSweepSteps, initialDraft, modeDraft, modeForDraft, movementFor } from '../../src/features/input/guided-steps'
 
 const pad = (axes = [0, 0, 0, 0], connection = 1): InputDevice => ({
   id: 'Wireless Controller (Vendor: 054c Product: 05c4)', index: 0, connection, mapping: 'standard', axes, buttons: [],
@@ -73,6 +73,31 @@ it('rejects the wrong axis and direction, remeasures when going back, and keeps 
   if (result.status === 'done') {
     expect(checkAxis(result.draft, 'forward', 4).binding).toMatchObject({ reverse: true, min: -0.85, max: 0.85 })
   }
+})
+
+it('moves a sweep to the other end, then finishes once the stick rests at its centre', () => {
+  const sweep = createSweepSteps(-1)
+  expect(sweep(0, 0)).toEqual({ status: 'move', sign: -1 })
+  expect(sweep(-0.7, 10)).toEqual({ status: 'move', sign: -1 })
+  expect(sweep(-1, 20)).toEqual({ status: 'move', sign: 1 })
+  // Resting between the two ends must not finish the sweep.
+  expect(sweep(0, 30)).toEqual({ status: 'move', sign: 1 })
+  expect(sweep(0, 2000)).toEqual({ status: 'move', sign: 1 })
+  expect(sweep(1, 2010)).toEqual({ status: 'release' })
+  expect(sweep(1, 4000)).toEqual({ status: 'release' })
+  expect(sweep(0.02, 4010)).toEqual({ status: 'release' })
+  expect(sweep(0.5, 4300)).toEqual({ status: 'release' })
+  expect(sweep(0.04, 4400)).toEqual({ status: 'release' })
+  expect(sweep(0, 4700)).toEqual({ status: 'release' })
+  expect(sweep(0, 5060)).toEqual({ status: 'done', trim: 0.02 })
+})
+
+it('accepts the ends in either order and never finishes a stick that stays at an end', () => {
+  const sweep = createSweepSteps(-1)
+  expect(sweep(1, 0)).toEqual({ status: 'move', sign: -1 })
+  expect(sweep(-1, 10)).toEqual({ status: 'release' })
+  expect(sweep(-1, 9000)).toEqual({ status: 'release' })
+  expect(sweep(NaN, 9100)).toEqual({ status: 'release' })
 })
 
 it('discards a disconnected session even when the same device reconnects', () => {

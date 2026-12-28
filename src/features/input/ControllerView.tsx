@@ -9,7 +9,7 @@ import { axisDirection, movementFor } from './guided-steps'
 import { identifyPlayStation, playStationButtons } from './playstation'
 
 export type ControlId = Stick | `button-${number}`
-type Guidance = NonNullable<ReturnType<typeof movementFor>>
+type Guidance = Pick<NonNullable<ReturnType<typeof movementFor>>, 'stick' | 'axis' | 'rawSign'>
 interface Callout {
   id: ControlId
   name: string

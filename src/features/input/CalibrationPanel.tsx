@@ -1,18 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { HelpTip } from '@/components/ui/help-tip'
 import { readInputCalibration, writeInputCalibration } from '@/lib/prefs'
-import { stickNames, type Stick } from './calibration'
-import { checkAxis, createAxisSweep } from './calibration-draft'
+import { applyGamepadAxisSign } from '../../domain/input-mapping'
+import { STICKS, stickNames, type Stick } from './calibration'
+import { checkAxis, createAxisSweep, type CalibrationDraft } from './calibration-draft'
 import { gamepads } from './device-input'
 import { identifyPlayStation } from './playstation'
 import { PlayStationSetup } from './PlayStationSetup'
 import { AdvancedCalibration } from './AdvancedCalibration'
 import { ControllerView, type ControlId } from './ControllerView'
-import { initialDraft, modeDraft, modeForDraft } from './guided-steps'
+import { axisDirection, createSweepSteps, initialDraft, modeDraft, modeForDraft } from './guided-steps'
 import { useGuidedSetup } from './use-guided-setup'
 import type { InputDevice } from './gamepads'
+
+function checkDraft(draft: CalibrationDraft, axisCount: number) {
+  return {
+    forward: checkAxis(draft, 'forward', axisCount),
+    right: checkAxis(draft, 'right', axisCount),
+    yawRight: checkAxis(draft, 'yawRight', axisCount),
+    throttle: checkAxis(draft, 'throttle', axisCount),
+  }
+}
 
 export function CalibrationPanel({ device }: { device: InputDevice }) {
   const [stored, setStored] = useState(() => readInputCalibration(device.id))
@@ -21,10 +31,29 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
   const [attempted, setAttempted] = useState(false)
   const [saveMessage, setSaveMessage] = useState<'saved' | 'failed' | null>(null)
   const [sweeping, setSweeping] = useState<Stick | null>(null)
-  const sweepRef = useRef<ReturnType<typeof createAxisSweep> | null>(null)
+  const [sweepSign, setSweepSign] = useState<number | null>(null)
+  const sweepRef = useRef<{ range: ReturnType<typeof createAxisSweep>; steps: ReturnType<typeof createSweepSteps>; axis: number } | null>(null)
   const [selected, setSelected] = useState<ControlId>('forward')
   const advanced = useRef<HTMLDetailsElement>(null)
-  const guided = useGuidedSetup(device.connection, setDraft)
+  const { id: deviceId, axes: { length: axisCount } } = device
+  const persist = useCallback((next: CalibrationDraft) => {
+    const checks = checkDraft(next, axisCount)
+    const { forward, right, yawRight, throttle } = checks
+    if (!forward.binding || !right.binding || !yawRight.binding || !throttle.binding) return false
+    const calibration = { forward: forward.binding, right: right.binding, yawRight: yawRight.binding, throttle: throttle.binding }
+    if (writeInputCalibration(deviceId, calibration)) {
+      setStored({ status: 'saved', calibration })
+      setSaveMessage('saved')
+    } else {
+      setSaveMessage('failed')
+    }
+    return true
+  }, [axisCount, deviceId])
+  const finishGuided = useCallback((next: CalibrationDraft) => {
+    setDraft(next)
+    if (!persist(next)) setSaveMessage('failed')
+  }, [persist])
+  const guided = useGuidedSetup(device.connection, finishGuided)
   const mode = modeForDraft(draft)
   const playStation = device.mapping === 'standard' && Boolean(identifyPlayStation(device.id))
   const canGuide = playStation && device.axes.length >= 4
@@ -33,10 +62,27 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
 
   useEffect(() => {
     if (!sweeping) return
-    return gamepads.subscribe(() => {
+    // Read every frame: a stick held still sends no new samples, but its rest time still counts.
+    let frame: number
+    const tick = (now: number) => {
       const sample = gamepads.getDevices().find((item) => item.connection === connection)
-      if (sample) sweepRef.current?.add(sample)
-    })
+      const sweep = sweepRef.current
+      if (sample && sweep) {
+        sweep.range.add(sample)
+        const next = sweep.steps(sample.axes[sweep.axis], now)
+        if (next.status === 'done') {
+          const range = sweep.range.finish()
+          sweepRef.current = null
+          setDraft((previous) => ({ ...previous, [sweeping]: { ...previous[sweeping], range, trim: next.trim, trimMethod: 'centre' } }))
+          setSweeping(null)
+          return
+        }
+        setSweepSign(next.status === 'move' ? next.sign : null)
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
   }, [connection, sweeping])
 
   function change(stick: Stick, changes: Partial<(typeof draft)[Stick]>) {
@@ -53,43 +99,37 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
     const sample = currentDevice()
     if (!sample) return
     if (sweeping === stick) {
-      sweepRef.current?.add(sample)
-      change(stick, { range: sweepRef.current?.finish() ?? null, trim: null })
+      sweepRef.current?.range.add(sample)
+      change(stick, { range: sweepRef.current?.range.finish() ?? null, trim: null })
       sweepRef.current = null
       setSweeping(null)
     } else {
-      const sweep = createAxisSweep(sample, axis)
-      sweep.add(sample)
-      sweepRef.current = sweep
+      const range = createAxisSweep(sample, axis)
+      range.add(sample)
+      const sign = applyGamepadAxisSign(draft[stick].reverse ? -1 : 1, axis, device.mapping)
+      sweepRef.current = { range, steps: createSweepSteps(sign), axis }
+      setSweepSign(sign)
       setSweeping(stick)
       setSaveMessage(null)
     }
   }
 
-  const checked = {
-    forward: checkAxis(draft, 'forward', device.axes.length),
-    right: checkAxis(draft, 'right', device.axes.length),
-    yawRight: checkAxis(draft, 'yawRight', device.axes.length),
-    throttle: checkAxis(draft, 'throttle', device.axes.length),
-  }
+  const checked = checkDraft(draft, axisCount)
+  const sweepAxis = sweeping && draft[sweeping].axis
+  const sweepGuidance = sweeping && sweepAxis !== null && sweepSign !== null
+    ? { stick: sweeping, axis: sweepAxis, rawSign: sweepSign, label: STICKS[sweeping], ...axisDirection(sweepAxis, sweepSign) }
+    : null
+  const sweepPrompt = !sweepGuidance ? 'Both ends measured. Release the stick to finish.'
+    : device.mapping === 'standard' && sweepGuidance.axis < 4
+      ? `Move the ${sweepGuidance.side.toLowerCase()} stick fully ${sweepGuidance.direction}.`
+      : 'Move the stick to both ends, then release it.'
 
   function save() {
     setAttempted(true)
     setSaveMessage(null)
-    const { forward, right, yawRight, throttle } = checked
     if (!currentDevice() || guided.active || sweeping !== null) return
-    if (!forward.binding || !right.binding || !yawRight.binding || !throttle.binding) {
-      if (advanced.current) advanced.current.open = true
-      return
-    }
-    guided.clearResult()
-    const calibration = { forward: forward.binding, right: right.binding, yawRight: yawRight.binding, throttle: throttle.binding }
-    if (writeInputCalibration(device.id, calibration)) {
-      setStored({ status: 'saved', calibration })
-      setSaveMessage('saved')
-    } else {
-      setSaveMessage('failed')
-    }
+    if (persist(draft)) guided.clearResult()
+    else if (advanced.current) advanced.current.open = true
   }
 
   return (
@@ -97,8 +137,8 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
       actions={
         <HelpTip topic="Calibration">
           <div className="space-y-2">
-            {canGuide && <p>Choose a stick mode and start guided setup. Follow the arrows and hold each direction until the next step appears.</p>}
-            <p>Under Advanced, choose an axis for each stick. Start a sweep, move to both ends, then finish the sweep. Set trim and check the live preview.</p>
+            {canGuide && <p>Choose a stick mode and start guided setup. Follow the arrows and hold each direction until the next step appears. The calibration is saved at the end.</p>}
+            <p>Under Advanced, choose an axis for each stick. Start a sweep, move to both ends, then release the stick. The sweep finishes and sets trim by itself. For a stick that does not return to its centre, select Finish sweep.</p>
             {device.mapping === 'standard' && !playStation && (
               <p>With the standard gamepad preset, left stick controls yaw and throttle. Right stick controls right and forward. Up and right read positive when reverse is off.</p>
             )}
@@ -113,7 +153,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
           onMode={(next) => { setDraft((previous) => modeDraft(next, previous)); setSaveMessage(null); guided.clearResult() }}
           onStart={(next) => { setSaveMessage(null); guided.start(next, draft) }} />}
         <ControllerView device={device} draft={draft} selected={selected} onSelect={setSelected}
-          guidance={guided.guidance} guiding={guided.active} />
+          guidance={guided.guidance ?? sweepGuidance} guiding={guided.active || sweeping !== null} />
       </div>
       <form noValidate onSubmit={(event) => { event.preventDefault(); save() }}>
         <details ref={advanced} className="mt-3 border-t border-line">
@@ -123,7 +163,7 @@ export function CalibrationPanel({ device }: { device: InputDevice }) {
               Use standard gamepad preset
             </Button>
           )}
-          <AdvancedCalibration device={device} draft={draft} checked={checked} attempted={attempted} sweeping={sweeping}
+          <AdvancedCalibration device={device} draft={draft} checked={checked} attempted={attempted} sweeping={sweeping} sweepPrompt={sweepPrompt}
             guided={guided.active} playStation={playStation} change={change} toggleSweep={toggleSweep}
             currentDevice={currentDevice} onSelect={setSelected} />
         </details>

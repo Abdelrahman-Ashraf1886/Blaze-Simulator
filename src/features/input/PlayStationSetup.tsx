@@ -52,7 +52,7 @@ export function PlayStationSetup({ mode, disabled, onMode, onStart, guided }: {
             </div>
             : progress.status === 'rest' && 'Measuring centre and rest spread. Keep both sticks released.'}
         </>}
-        {guided.measured && 'Measurements ready. Save calibration to use them in flight.'}
+        {guided.measured && 'Setup finished.'}
       </div>
     </div>
   )

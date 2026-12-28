@@ -1,10 +1,13 @@
 import { EventEmitter } from 'node:events'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { connect, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { startTwinReceiver } from '../../electron/main/engine/digital-twin'
+import { performance } from 'node:perf_hooks'
+import type { BrowserWindow } from 'electron'
+import { UnrealVideo } from '../../electron/main/unreal-video'
 import { LocalUnrealView } from '../../electron/main/local-unreal'
 import { AutopilotStore } from '../../electron/main/autopilot-store'
 import { WindowsSitl } from '../../electron/main/windows-sitl'
@@ -19,6 +22,11 @@ const fake = vi.hoisted(() => ({
   args: [] as string[], packets: [] as string[], spawnFails: false, closedSockets: 0, spawns: 0,
   child: undefined as undefined | { emit: (event: string, code: number | null) => void },
   receive: undefined as undefined | ((bytes: Buffer, sender: { address: string }) => void),
+}))
+
+vi.mock('electron', () => ({
+  app: { getGPUInfo: async () => ({ gpuDevice: [{ active: true, vendorId: 1, deviceId: 2 }] }) },
+  sharedTexture: {},
 }))
 
 vi.mock('node:child_process', () => ({
@@ -55,6 +63,7 @@ afterEach(async () => {
   fake.packets = []
   fake.spawnFails = false
   fake.spawns = 0
+  vi.restoreAllMocks()
 })
 
 const manifest = { worldId: 'alamein', frame: 'map_enu' as const, units: 'm' as const, obstacleCount: 2, collidersDigest: 'a'.repeat(40) }
@@ -122,6 +131,60 @@ async function joined(port: number, token: string, over: object = {}) {
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 40))
 const types = (messages: Message[]) => messages.map((message) => message.type)
+
+describe('shared video messages', () => {
+  const ready = { type: 'videoReady', stream: 1, width: 1920, height: 1080, pixelFormat: 'bgra', colorSpace: 'srgb',
+    handles: ['123', '456'], gpu: { vendorId: 1, deviceId: 2, name: 'GPU', luid: '1:2' } }
+  const frame = { type: 'videoFrame', stream: 1, buffer: 0, frame: 1, step: null, poseDelayMs: null }
+  const fallback = { type: 'videoFallback', code: 'stopped', reason: 'Sharing stopped.', jpeg: true }
+  const invalid = [
+    { ...ready, extra: true }, { ...ready, handles: ['1'] }, { ...ready, handles: ['1', '01'] },
+    { ...ready, handles: ['1', '18446744073709551616'] }, { ...ready, width: 0 }, { ...ready, stream: 0 },
+    { ...ready, gpu: { ...ready.gpu, extra: true } }, { ...ready, pixelFormat: 'rgba' },
+    { ...frame, buffer: 4 }, { ...frame, frame: 0 }, { ...frame, step: 1.5 }, { ...frame, poseDelayMs: '0' },
+    { ...fallback, jpeg: 1 }, { ...fallback, code: 'other' },
+  ]
+
+  async function videoPeer(accept: boolean) {
+    const onVideo = vi.fn()
+    const control = new RendererControl({
+      projectId: 'p1', manifest, sessionId: session, onWorld: vi.fn(),
+      videoGpu: async () => ({ vendorId: 1, deviceId: 2 }), onVideo,
+    })
+    const { port, token } = await control.start()
+    cleanups.push(() => control.close())
+    const client = await viewer(port)
+    client.send({ ...hello(token), capabilities: ['shared-video-v1'] })
+    await client.until(2)
+    if (accept) {
+      client.send(status())
+      await client.until(3)
+    }
+    return { client, onVideo }
+  }
+
+  it('relays the three valid messages after negotiation', async () => {
+    const { client, onVideo } = await videoPeer(true)
+    for (const message of [ready, frame, fallback]) client.send(message)
+    await vi.waitFor(() => expect(onVideo.mock.calls.map(([message]) => message)).toEqual([ready, frame, fallback]))
+  })
+
+  it('rejects a valid video message before the world is accepted', async () => {
+    const { client, onVideo } = await videoPeer(false)
+    client.send(ready)
+    await client.closed()
+    expect(client.messages.at(-1)).toMatchObject({ type: 'error', code: 'bad-message' })
+    expect(onVideo).not.toHaveBeenCalled()
+  })
+
+  it.each(invalid)('rejects malformed $type %#', async (message) => {
+    const { client, onVideo } = await videoPeer(true)
+    client.send(message)
+    await client.closed()
+    expect(client.messages.at(-1)).toMatchObject({ type: 'error', code: 'bad-message' })
+    expect(onVideo).not.toHaveBeenCalled()
+  })
+})
 
 describe('colliderDigest', () => {
   const box: ColliderObstacle = { center: [1, 2, 3], quaternion: [0, 0, 0, 1], halfExtents: [1, 1, 1] }
@@ -407,6 +470,62 @@ describe('LocalUnrealView', () => {
     await client.until(3)
     expect(client.messages[2]).toMatchObject({ type: 'snapshot', state: { step: 5 } })
     expect(view.status()).toMatchObject({ world: 'unverified', error: undefined })
+  })
+
+  it('preserves the old viewer JPEG and pose path, then starts shared video on reconnect', async () => {
+    const view = await local()
+    const window = { isDestroyed: () => false, webContents: { isDestroyed: () => false, send: vi.fn() } }
+    const video = new UnrealVideo(window as unknown as BrowserWindow)
+    await view.open('viewer.exe', model, false, video)
+    expect(fake.args).toEqual(expect.arrayContaining(['-BlazeVideo=shared', '-BlazeVideoSize=1920x1080', '-ResY=540']))
+    const port = Number(option('BlazeControl').split(':')[1])
+    const token = option('BlazeControlToken')
+    const previewPath = fake.args.find((arg) => arg.startsWith('-BlazePreview='))!.slice('-BlazePreview='.length)
+    await writeFile(previewPath, 'jpeg')
+    const join = async (shared: boolean) => {
+      const client = await viewer(port)
+      const greeting = hello(token)
+      if (shared) greeting.capabilities.push('shared-video-v1')
+      client.send(greeting)
+      await client.until(2)
+      expect(types(client.messages)).toEqual(['ready', 'worldManifest'])
+      client.send(status({ obstacleCount: 1, collidersDigest: client.messages[1]!.collidersDigest }))
+      await vi.waitFor(() => expect(view.status().world).toBe('verified'))
+      return client
+    }
+    const old = await join(false)
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(100)
+    view.publish(diagnostic(1))
+    clock.mockReturnValue(116)
+    view.publish(diagnostic(2))
+    expect(fake.packets).toHaveLength(1)
+    expect(types(old.messages)).not.toContain('videoStart')
+    expect(await view.preview()).toBe('data:image/jpeg;base64,anBlZw==')
+    expect(view.status().videoFallback).toBeUndefined()
+    old.destroy()
+
+    const shared = await join(true)
+    await vi.waitFor(() => expect(shared.messages).toContainEqual({ type: 'videoStart', gpu: { vendorId: 1, deviceId: 2 } }))
+    shared.send({ type: 'videoReady', stream: 1, width: 1920, height: 1080, pixelFormat: 'bgra', colorSpace: 'srgb',
+      handles: ['1', '2'], gpu: { vendorId: 1, deviceId: 2, name: 'GPU', luid: '1:2' } })
+    await vi.waitFor(() => expect(video.active).toBe(true))
+    expect(await view.preview()).toBeDefined()
+    expect(await view.preview(true)).toBeUndefined()
+    view.publish(diagnostic(3))
+    clock.mockReturnValue(130)
+    view.publish(diagnostic(4))
+    expect(fake.packets).toHaveLength(2)
+    clock.mockReturnValue(131)
+    view.publish(diagnostic(5))
+    expect(fake.packets).toHaveLength(3)
+
+    shared.send({ type: 'videoFallback', code: 'unavailable', reason: 'Direct3D 12 is unavailable.', jpeg: true })
+    await vi.waitFor(() => expect(view.status().videoFallback?.reason).toContain('Direct3D'))
+    expect(await view.preview(true)).toBeDefined()
+    shared.destroy()
+    await vi.waitFor(() => expect(view.status().videoFallback?.reason).toContain('connection'))
+    const reconnected = await join(true)
+    await vi.waitFor(() => expect(types(reconnected.messages)).toContain('videoStart'))
   })
 
   it('sends poses only after an accepted world, with the TCP session ID', async () => {

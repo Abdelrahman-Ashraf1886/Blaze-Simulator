@@ -1,8 +1,34 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, sharedTexture } from 'electron'
 import type { DesktopApiWithRecordings, EngineStatus, RecordingVerifyProgress } from '../ipc/contract'
 
 // Channel names are duplicated as literals on purpose: importing the contract
 // module at runtime would bundle zod into the sandboxed preload.
+let showUnrealFrame: ((frame?: VideoFrame) => void) | undefined
+let videoGeneration = 0
+
+if (process.isMainFrame) {
+  const reset = (generation: number) => {
+    if (generation <= videoGeneration) return
+    videoGeneration = generation
+    showUnrealFrame?.()
+  }
+  ipcRenderer.on('viewport:unrealVideoReset', (_event, generation: number) => reset(generation))
+  sharedTexture.setSharedTextureReceiver(async ({ importedSharedTexture }, generation: number) => {
+    let frame: VideoFrame | undefined
+    try {
+      if (generation < videoGeneration) return
+      reset(generation)
+      if (!showUnrealFrame || document.hidden) return
+      frame = importedSharedTexture.getVideoFrame()
+      showUnrealFrame(frame)
+      frame = undefined // The page now owns the frame.
+    } finally {
+      frame?.close()
+      importedSharedTexture.release()
+    }
+  })
+}
+
 let lastRendererError = -Infinity
 const api: DesktopApiWithRecordings = {
   analysis: {
@@ -103,7 +129,8 @@ const api: DesktopApiWithRecordings = {
     twinFrame: (projectId) => ipcRenderer.invoke('viewport:twinFrame', projectId),
     startSitl: (profile, json) => ipcRenderer.invoke('viewport:startSitl', { profile, json }),
     openUnreal: (capture, model) => ipcRenderer.invoke('viewport:openUnreal', { capture, ...(model !== undefined && { model }) }),
-    localUnrealStatus: () => ipcRenderer.invoke('viewport:localUnrealStatus'),
+    localUnrealStatus: (picture) => ipcRenderer.invoke('viewport:localUnrealStatus', picture),
+    onUnrealFrame: (callback) => { showUnrealFrame = callback },
     closeLocalUnreal: () => ipcRenderer.invoke('viewport:closeLocalUnreal'),
     stopSitl: () => ipcRenderer.invoke('viewport:stopSitl'),
     sitlStatus: () => ipcRenderer.invoke('viewport:sitlStatus'),

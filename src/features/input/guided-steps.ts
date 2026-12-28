@@ -54,6 +54,31 @@ const REST_MS = 650
 const ENDPOINT = 0.8
 const REST_LIMIT = 0.25
 
+/** Follows one stick through both ends, in either order, then waits for it to settle at the centre. */
+export function createSweepSteps(firstSign: number) {
+  const reached = { first: false, second: false }
+  let restSince: number | undefined
+  let rest = { min: 0, max: 0 }
+  return function update(value: unknown, now: number) {
+    if (isAxisSample(value) && Math.abs(value) >= ENDPOINT) {
+      if (Math.sign(value) === firstSign) reached.first = true
+      else reached.second = true
+    }
+    if (!reached.first || !reached.second) return { status: 'move', sign: reached.first ? -firstSign : firstSign } as const
+    if (!isAxisSample(value) || Math.abs(value) > REST_LIMIT) {
+      restSince = undefined
+      return { status: 'release' } as const
+    }
+    if (restSince === undefined) {
+      restSince = now
+      rest = { min: value, max: value }
+    }
+    rest = { min: Math.min(rest.min, value), max: Math.max(rest.max, value) }
+    if (now - restSince < REST_MS) return { status: 'release' } as const
+    return { status: 'done', trim: (rest.min + rest.max) / 2 } as const
+  }
+}
+
 export function createStepCapture(device: InputDevice, mode: StickMode, draft = createDraft()) {
   const preset = modeDraft(mode, draft)
   const endpoints: InputDevice[] = []

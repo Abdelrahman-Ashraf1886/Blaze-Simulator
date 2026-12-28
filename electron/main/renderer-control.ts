@@ -55,6 +55,27 @@ export function colliderDigest(obstacles: readonly ColliderObstacle[]) {
   return createHash('sha1').update(obstacles.map(colliderLine).sort().join('\n')).digest('hex')
 }
 
+const videoReady = z.strictObject({
+  type: z.literal('videoReady'), stream: z.int().positive(), width: z.int().positive(), height: z.int().positive(),
+  pixelFormat: z.literal('bgra'), colorSpace: z.literal('srgb'),
+  handles: z.array(z.string().regex(/^[1-9]\d{0,19}$/).refine((handle) =>
+    handle.length < 20 || handle <= '18446744073709551615')).min(2).max(4),
+  gpu: z.strictObject({ vendorId: z.int(), deviceId: z.int(), name: z.string(), luid: z.string() }),
+})
+const videoFrame = z.strictObject({
+  type: z.literal('videoFrame'), stream: z.int().positive(), buffer: z.int().min(0).max(3), frame: z.int().positive(),
+  step: z.int().nullable(), poseDelayMs: z.number().nullable(),
+})
+const videoFallback = z.strictObject({
+  type: z.literal('videoFallback'), code: z.enum(['gpu-mismatch', 'unavailable', 'stopped']), reason: z.string(), jpeg: z.boolean(),
+})
+export type VideoMessage = z.infer<typeof videoReady | typeof videoFrame | typeof videoFallback>
+export type VideoGpu = { vendorId: number; deviceId: number }
+export type SendVideo = (message:
+  | { type: 'videoStart'; gpu: VideoGpu }
+  | { type: 'videoRelease'; stream: number; buffer: number; frame: number }
+  | { type: 'videoStop'; reason: string }) => void
+
 const inbound = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('hello'), protocolVersions: z.array(z.int()), token: z.string(), capabilities: z.array(z.string()) }),
   z.strictObject({
@@ -62,6 +83,7 @@ const inbound = z.discriminatedUnion('type', [
     level: z.string().nullable(), obstacleCount: z.int().nonnegative(), collidersDigest: z.string(),
     maxPlacementErrorCm: z.number().nonnegative().nullable(), reason: z.string().nullable(),
   }),
+  videoReady, videoFrame, videoFallback,
   z.strictObject({ type: z.literal('heartbeat') }),
   z.strictObject({ type: z.literal('error'), code: z.string(), reason: z.string() }),
 ])
@@ -126,6 +148,8 @@ interface Connection {
   closed: boolean
   readySessionId: string
   snapshotDue: boolean
+  capabilities: string[]
+  videoStarted?: boolean
   deadline?: NodeJS.Timeout
   idle?: NodeJS.Timeout
   heartbeat?: NodeJS.Timeout
@@ -138,6 +162,9 @@ export interface RendererControlOptions {
   sessionId: string
   onWorld: (world: WorldState, error?: string) => void
   timings?: Partial<RendererTimings>
+  videoGpu?: () => Promise<VideoGpu>
+  onVideo?: (message: VideoMessage, send: SendVideo) => void
+  onVideoLost?: () => void
 }
 
 // Kept off the wire so existing protocol 2 peers can use the same manifest.
@@ -245,8 +272,9 @@ export class RendererControl {
   }
 
   private connect(socket: Socket) {
+    socket.setNoDelay(true)
     const connection: Connection = {
-      socket, authenticated: false, accepted: false, closed: false, readySessionId: '', snapshotDue: false,
+      socket, authenticated: false, accepted: false, closed: false, readySessionId: '', snapshotDue: false, capabilities: [],
       outbox: new Outbox((line) => socket.write(line), () => this.drop(connection)),
     }
     this.sockets.add(connection)
@@ -280,7 +308,10 @@ export class RendererControl {
     connection.idle?.refresh()
     if (message.type === 'worldStatus' && !connection.accepted) this.world(connection, message)
     else if (message.type === 'error') this.viewerError(connection, message)
-    else if (message.type !== 'heartbeat') this.fail(connection, 'bad-message', `Unexpected ${message.type}.`)
+    else if (connection.accepted && connection.videoStarted
+        && (message.type === 'videoReady' || message.type === 'videoFrame' || message.type === 'videoFallback')) {
+      this.options.onVideo?.(message, this.videoSender(connection))
+    } else if (message.type !== 'heartbeat') this.fail(connection, 'bad-message', `Unexpected ${message.type}.`)
     return true
   }
 
@@ -311,6 +342,7 @@ export class RendererControl {
     if (this.current) this.drop(this.current)
     this.current = connection
     connection.authenticated = true
+    connection.capabilities = message.capabilities
     connection.readySessionId = this.sessionId
     this.options.onWorld('checking')
     this.send(connection, { type: 'ready', protocolVersion: 2, sessionId: this.sessionId, projectId: this.options.projectId })
@@ -347,6 +379,20 @@ export class RendererControl {
     this.options.onWorld(status.geometry === 'collision' ? 'verified' : 'unverified')
     if (this.sessionId !== connection.readySessionId) this.sendReset(connection)
     if (this.state !== undefined) this.sendSnapshot(connection)
+    if (this.options.videoGpu && connection.capabilities.includes('shared-video-v1')) void this.startVideo(connection)
+  }
+
+  private async startVideo(connection: Connection) {
+    const gpu = await this.options.videoGpu!().catch(() => ({ vendorId: 0, deviceId: 0 }))
+    if (connection.closed || !connection.accepted) return
+    connection.videoStarted = true
+    this.videoSender(connection)({ type: 'videoStart', gpu })
+  }
+
+  private videoSender(connection: Connection): SendVideo {
+    return (message) => {
+      if (connection.accepted && connection.videoStarted) this.send(connection, message)
+    }
   }
 
   private viewerError(connection: Connection, message: Extract<Inbound, { type: 'error' }>) {
@@ -397,6 +443,7 @@ export class RendererControl {
 
   private release(connection: Connection) {
     connection.closed = true
+    if (connection.videoStarted) this.options.onVideoLost?.()
     // A lost viewer has to pass the world check again. A refusal clears `accepted` first and stays visible.
     if (connection.accepted) this.options.onWorld('checking')
     connection.accepted = false

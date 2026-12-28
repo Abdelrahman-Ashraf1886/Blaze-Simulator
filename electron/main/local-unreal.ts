@@ -3,6 +3,7 @@ import { createSocket } from 'node:dgram'
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { performance } from 'node:perf_hooks'
+import type { UnrealVideo } from './unreal-video'
 import type { FlightStepResult } from '../ipc/contract'
 import { RendererControl, requiredLevel, viewerExitMessage, worldManifest, type RendererTimings, type WorldState } from './renderer-control'
 
@@ -10,7 +11,7 @@ let sessionSequence = BigInt(Date.now()) * 1000n
 
 export function unrealViewerArgs(
   modelPath: string, capturePath?: string, previewPath?: string, control?: { port: number; token: string },
-  pictureHeight?: unknown,
+  pictureHeight?: unknown, sharedVideo = Boolean(previewPath),
 ): string[] {
   const args = [`-BlazeModel=${modelPath}`, '-windowed']
   if (control) args.push(`-BlazeControl=127.0.0.1:${control.port}`, `-BlazeControlToken=${control.token}`)
@@ -19,6 +20,10 @@ export function unrealViewerArgs(
   const height = pictureHeight === 1080 || pictureHeight === 720 ? pictureHeight : 540
   args.push(...(previewPath ? ['-ForceRes', `-ResX=${height / 9 * 16}`, `-ResY=${height}`, '-ini:Engine:[SystemSettings]:r.Streaming.PoolSize=512'] : ['-ResX=1280', '-ResY=720']))
   if (previewPath) args.push('-RenderOffscreen', '-nosplash', `-BlazePreview=${previewPath}`)
+  if (previewPath && sharedVideo) {
+    const videoHeight = pictureHeight === 720 ? 720 : 1080
+    args.push('-BlazeVideo=shared', `-BlazeVideoSize=${videoHeight / 9 * 16}x${videoHeight}`)
+  }
   return args
 }
 
@@ -30,6 +35,7 @@ interface LocalView {
   previewPath?: string
   control?: RendererControl
   world: WorldState
+  video?: UnrealVideo
 }
 
 export class LocalUnrealView {
@@ -50,7 +56,7 @@ export class LocalUnrealView {
     this.timings = timings
   }
 
-  async open(executable: string, model: string, capture: boolean) {
+  async open(executable: string, model: string, capture: boolean, video?: UnrealVideo) {
     if (this.view) throw new Error('The local Unreal viewer is already opening or open.')
     const parsed = JSON.parse(model)
     const { twinProjectId, twinWorldId } = parsed
@@ -61,7 +67,7 @@ export class LocalUnrealView {
     const manifest = worldManifest(twinWorldId, parsed)
     this.error = undefined
     this.worldError = undefined
-    const view: LocalView = { projectId: twinProjectId, worldId: twinWorldId, abort: new AbortController(), world: 'checking' }
+    const view: LocalView = { projectId: twinProjectId, worldId: twinWorldId, abort: new AbortController(), world: 'checking', video }
     this.view = view
     let workingDir: string | undefined
     try {
@@ -76,6 +82,9 @@ export class LocalUnrealView {
       this.reset()
       const control = new RendererControl({
         projectId: view.projectId, manifest, requiredLevel: requiredLevel(twinWorldId, parsed), sessionId: this.sessionId, timings: this.timings,
+        videoGpu: video && (() => video.gpu()),
+        onVideo: (message, send) => video?.receive(message, send),
+        onVideoLost: () => video?.disconnected(),
         onWorld: (world, error) => {
           if (this.view !== view) return
           view.world = world
@@ -90,7 +99,7 @@ export class LocalUnrealView {
       view.abort.signal.throwIfAborted()
       const capturePath = capture ? join(this.directory, 'captures') : undefined
       view.previewPath = join(workingDir, 'preview.jpg')
-      const args = unrealViewerArgs(modelPath, capturePath, view.previewPath, endpoint, parsed.visualization?.pictureHeight)
+      const args = unrealViewerArgs(modelPath, capturePath, view.previewPath, endpoint, parsed.visualization?.pictureHeight, Boolean(video))
       if (['alamein', 'alamein-v9', 'pine-valley', 'old-town'].includes(twinWorldId) && parsed.visualization?.campusView === 'onboard') args.push('-BlazeOnboard')
       const child = spawn(executable, args, {
         cwd: dirname(executable), signal: view.abort.signal, stdio: 'ignore',
@@ -123,10 +132,18 @@ export class LocalUnrealView {
     }
   }
 
-  preview() { return readUnrealPreview(this.view?.control?.accepted ? this.view.previewPath : undefined) }
+  async preview(sharedDrawn = false) {
+    const view = this.view
+    if (!view || (sharedDrawn && view.video?.active) || view.video?.fallback?.jpeg === false) return
+    if (!view.control?.accepted && !view.video?.fallback?.jpeg) return
+    return readUnrealPreview(view.previewPath)
+  }
+
+  videoDrawFailed() { this.view?.video?.drawFailed() }
 
   status() {
-    return { open: Boolean(this.view?.child), error: this.error ?? this.worldError, world: this.view?.world }
+    return { open: Boolean(this.view?.child), error: this.error ?? this.worldError, world: this.view?.world,
+      ...(this.view?.video?.fallback && { videoFallback: this.view.video.fallback }) }
   }
 
   async stop() {
@@ -153,7 +170,7 @@ export class LocalUnrealView {
     view.control.publish(diagnostic.state)
     if (!view.child || !this.socket || !view.control.accepted) return
     const now = performance.now()
-    if (now - this.lastSent < 33) return
+    if (now - this.lastSent < (view.video?.active ? 15 : 33)) return
     this.lastSent = now
     const packet = JSON.stringify({
       version: 1, projectId: view.projectId, worldId: view.worldId,

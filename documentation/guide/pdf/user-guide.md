@@ -274,11 +274,11 @@ A value shown as **not available** usually means some data is missing, not that 
 3. Quick option: click **Use standard gamepad preset** if it's offered.
 4. Manual option, for each control:
    - Choose its **Axis**.
-   - Click **Start sweep**, push the stick to both ends, then click **Finish sweep**.
-   - Let go of the stick and click **Capture centre**. For a throttle stick that doesn't spring back, choose **No, use measured midpoint**.
+   - Click **Start sweep**, then follow the arrow to one end and the other. Let go of the stick: the sweep finishes and sets the centre by itself.
+   - For a throttle stick that doesn't spring back, click **Finish sweep** after both ends, then choose **No, use measured midpoint**.
 5. For a PlayStation controller, choose a **PlayStation stick mode** using the description beside it. Click **Start guided setup**, then follow the arrows. If you push the other way, the prompt shows which way to push and stays on that step.
 6. To reverse a calibrated stick control, tick **Reverse** under **Advanced**. Guided setup keeps this setting when the control uses the same axis. Button actions are fixed. Stick controls can be changed.
-7. Click **Save calibration**.
+7. Click **Save calibration**. Guided setup saves by itself when it finishes.
 
 ![Gamepad axes and calibration controls](../../screenshots/guide/input.png)
 

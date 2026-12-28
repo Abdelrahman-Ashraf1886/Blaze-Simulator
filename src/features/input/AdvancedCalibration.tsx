@@ -8,13 +8,14 @@ import { checkAxis, createDraft, type AxisDraft, type CalibrationDraft } from '.
 import { PLAYSTATION_AXES } from './playstation'
 import type { InputDevice } from './gamepads'
 
-export function AdvancedCalibration({ device, draft, checked, attempted, sweeping, guided, playStation,
+export function AdvancedCalibration({ device, draft, checked, attempted, sweeping, sweepPrompt, guided, playStation,
   change, toggleSweep, currentDevice, onSelect }: {
   device: InputDevice
   draft: CalibrationDraft
   checked: Record<Stick, ReturnType<typeof checkAxis>>
   attempted: boolean
   sweeping: Stick | null
+  sweepPrompt: string
   guided: boolean
   playStation: boolean
   change: (stick: Stick, changes: Partial<AxisDraft>) => void
@@ -55,7 +56,7 @@ export function AdvancedCalibration({ device, draft, checked, attempted, sweepin
                   </Button>
                   <span className="text-label text-fg-muted">Min <Reading value={range?.min} /> · Max <Reading value={range?.max} /></span>
                 </div>
-                {sweeping === stick && <p role="status" className="text-warn">Sweeping. Move the stick to both ends.</p>}
+                {sweeping === stick && <p role="status" className="text-warn">{sweepPrompt}</p>}
                 <FieldError id={`${id}-range-error`} message={showRangeError ? errors.range : undefined} />
               </div>
               <div>

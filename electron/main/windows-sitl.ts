@@ -414,7 +414,7 @@ export class WindowsSitl {
       signal.throwIfAborted()
       session.world ??= 'checking'
       session.previewPath = join(dirname(modelPath), 'preview.jpg')
-      const args = unrealViewerArgs(modelPath, capture ? join(this.root, 'captures') : undefined, session.previewPath, endpoint, model.visualization?.pictureHeight)
+      const args = unrealViewerArgs(modelPath, capture ? join(this.root, 'captures') : undefined, session.previewPath, endpoint, model.visualization?.pictureHeight, false)
       await new Promise<void>((resolve, reject) => {
         const viewer = spawn(executable, args, { cwd: dirname(executable), stdio: 'ignore', signal })
         session.viewer = viewer

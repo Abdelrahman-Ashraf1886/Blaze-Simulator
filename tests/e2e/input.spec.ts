@@ -141,9 +141,23 @@ test('guides a DualShock 4, links the controls, and keeps the saved mode after d
       await expect(page.getByText(`Step ${step + 2} of 9.`)).toBeVisible()
     }
     await setPad(page, [0, 0, 0, 0], id)
-    await expect(page.getByText(/Measurements ready/)).toBeVisible()
+    await expect(page.getByText('Setup finished.')).toBeVisible()
+    await expect(page.getByText('Calibration saved.')).toBeVisible()
     await advanced.click()
     await expect(forward.getByLabel('Reverse')).toBeChecked()
+
+    // A single sweep follows the stick by itself: one end, the other end, then release.
+    const throttle = page.getByRole('group', { name: 'Throttle', exact: true })
+    await throttle.getByRole('button', { name: 'Start sweep' }).click()
+    await expect(throttle.getByText('Move the left stick fully up.')).toBeVisible()
+    await setPad(page, [0, -0.9, 0, 0], id)
+    await expect(throttle.getByText('Move the left stick fully down.')).toBeVisible()
+    await setPad(page, [0, 0.95, 0, 0], id)
+    await expect(throttle.getByText('Both ends measured. Release the stick to finish.')).toBeVisible()
+    await setPad(page, [0, 0, 0, 0], id)
+    await expect(throttle.getByRole('button', { name: 'Start sweep' })).toBeEnabled()
+    await expect(throttle.getByText('Min -0.900 · Max 0.950')).toBeVisible()
+    await expect(throttle.getByText('Trim 0.000')).toBeVisible()
     await page.getByRole('button', { name: 'Save calibration' }).click()
     await expect(page.getByText('Calibration saved.')).toBeVisible()
 

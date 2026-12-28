@@ -6,6 +6,7 @@ import { release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { LocalUnrealView } from './local-unreal'
+import { UnrealVideo } from './unreal-video'
 import { autopilotProfileSchema, autopilotRequestSchema, WindowsSitl } from './windows-sitl'
 import { AutopilotStore } from './autopilot-store'
 import type { AutopilotState } from '../ipc/firmware'
@@ -262,6 +263,10 @@ function createWindow(): BrowserWindow {
     if (!isDev || !url.startsWith(process.env.ELECTRON_RENDERER_URL!)) e.preventDefault()
   })
 
+  win.webContents.on('did-start-navigation', (details) => {
+    if (details.isMainFrame && !details.isSameDocument) void localUnreal.stop()
+  })
+  win.webContents.on('render-process-gone', () => void localUnreal.stop())
   if (isDev) void win.loadURL(process.env.ELECTRON_RENDERER_URL!)
   else void win.loadFile(join(__dirname, '../renderer/index.html'))
   return win
@@ -621,14 +626,18 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       return { ok: false, error: { code: 'INTERNAL', message: 'The bundled Windows Unreal renderer is missing.' } }
     }
     try {
-      if (typeof model === 'string') await localUnreal.open(executable, model, capture)
+      if (typeof model === 'string') await localUnreal.open(executable, model, capture, new UnrealVideo(mainWindow!))
       else await sitl.openUnrealViewer(executable, capture)
       return { ok: true, data: true }
     } catch (error) {
       return { ok: false, error: { code: 'INTERNAL', message: (error as Error).message } }
     }
   })
-  handle(Channels.viewportLocalUnrealStatus, async () => ({ ok: true, data: { ...localUnreal.status(), preview: await localUnreal.preview() } }))
+  handle(Channels.viewportLocalUnrealStatus, async (_event, picture) => {
+    if (picture === 'failed') localUnreal.videoDrawFailed()
+    const preview = await localUnreal.preview(picture === 'shared')
+    return { ok: true, data: { ...localUnreal.status(), preview } }
+  })
   handle(Channels.viewportCloseLocalUnreal, async () => {
     await localUnreal.stop()
     return { ok: true, data: null }

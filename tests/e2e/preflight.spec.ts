@@ -63,7 +63,7 @@ test('a world the Unreal viewer cannot open still flies, in low graphics', async
     // No viewer in this repository holds this level. Where one does, the flight shows in Unreal.
     await chooseWorld(page, 'forest')
     await startFlight(page)
-    await expect(page.getByAltText('Unreal flight view').or(page.getByText(/^Showing low graphics/)).first()).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Unreal flight view' }).or(page.getByText(/^Showing low graphics/)).first()).toBeVisible()
   })
 })
 

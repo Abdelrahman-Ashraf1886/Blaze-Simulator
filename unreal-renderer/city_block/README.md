@@ -20,4 +20,4 @@ Solid: the ground, houses, trunks, lamps, benches, hydrants, crates, planters, t
 
 The physics ground is flat at the height of the pavements. Roads are drawn 10 cm lower, so the viewer lowers cars, and a drone close to a road, by as much.
 
-Cars circle one block each, clockwise, on the right-hand side, so they never cross. Nothing reacts to the drone, and people do not cross streets.
+Cars circle one block each, clockwise, on the right-hand side, so they never cross. Nothing reacts to the drone, and people do not cross streets. People walk with the steps of the V9 students, see [Walking](../campus_v9/README.md#walking). `update_walk.py` brings a new walk into the saved level.

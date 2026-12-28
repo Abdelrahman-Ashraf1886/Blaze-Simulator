@@ -1,6 +1,8 @@
 #include "BlazeCampusTraffic.h"
 
-#include "Animation/AnimationAsset.h"
+#include "Animation/AnimSequence.h"
+#include "BlazeWalkerAnim.h"
+#include "Camera/PlayerCameraManager.h"
 #include "CollisionQueryParams.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -10,7 +12,8 @@
 #include "Engine/Level.h"
 #include "Engine/World.h"
 #include "FXSystemComponent.h"
-#include "GameFramework/Actor.h"
+#include "GameFramework/GameModeBase.h"
+#include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
 
 namespace
@@ -105,20 +108,35 @@ bool FBlazeCampusTraffic::Load(ULevel& Level, const FJsonObject& Environment)
         AActor* Actor = nullptr;
         if (!Cast.RemoveAndCopyValue(Id, Actor) || !Actor) return false;
         Body.Actor = Actor;
-        Body.Skin = Actor->FindComponentByClass<USkeletalMeshComponent>();
+        USkeletalMeshComponent* Skin = Actor->FindComponentByClass<USkeletalMeshComponent>();
         Body.bPerson = Shape == TEXT("cylinder");
-        if (Body.bPerson != Body.Skin.IsValid()) return false;
+        if (Body.bPerson != (Skin != nullptr)) return false;
         if (Body.bPerson)
         {
-            FString Pace;
+            FString Walk, Idle, Pace;
             double HeightM = 0.0, TallM = PersonHeightM;
             if (!Mover.TryGetNumberField(TEXT("height"), HeightM) || !(HeightM > 0.2 && HeightM < 2.5)
                 || !TagLength(*Actor, TEXT("BlazeTall_"), TallM)
-                || !TagValue(*Actor, TEXT("BlazeWalk_"), Body.Walk) || !TagValue(*Actor, TEXT("BlazeIdle_"), Body.Idle)
-                || !TagValue(*Actor, TEXT("BlazePace_"), Pace)) return false;
-            Body.Pace = FCString::Atod(*Pace) / 1000.0;
-            if (!(Body.Pace > 0.1)) return false;
+                || !TagValue(*Actor, TEXT("BlazeWalk_"), Walk) || !TagValue(*Actor, TEXT("BlazeIdle_"), Idle)) return false;
+            UAnimSequence* WalkClip = LoadObject<UAnimSequence>(nullptr, *Walk);
+            UAnimSequence* IdleClip = LoadObject<UAnimSequence>(nullptr, *Idle);
+            if (!WalkClip || !IdleClip || !(WalkClip->GetPlayLength() > 0.1f) || !(IdleClip->GetPlayLength() > 0.1f)) return false;
+            // The animals' clips give the speed at which their feet stand still, the people's the length of two steps.
+            if (TagValue(*Actor, TEXT("BlazePace_"), Pace)) Body.StrideM = FCString::Atod(*Pace) / 1000.0 * WalkClip->GetPlayLength();
+            else if (!Actor->Tags.ContainsByPredicate([](const FName& Tag) { return Tag.ToString().StartsWith(TEXT("BlazeStride_")); })
+                || !TagLength(*Actor, TEXT("BlazeStride_"), Body.StrideM)) return false;
+            if (!(Body.StrideM > 0.05)) return false;
             Body.Scale = HeightM / TallM;
+            Body.StartPhase = FMath::Frac(Bodies.Num() * 0.6180339887);
+            Skin->SetAnimInstanceClass(UBlazeWalkerAnim::StaticClass());
+            Body.Anim = ::Cast<UBlazeWalkerAnim>(Skin->GetAnimInstance());
+            if (!Body.Anim.IsValid()) return false;
+            Body.Anim->Walk = WalkClip;
+            Body.Anim->Idle = IdleClip;
+            // The game mode calls Move. The pose has to be of the same moment as the place, or feet tremble.
+            if (AGameModeBase* Mode = Actor->GetWorld() ? Actor->GetWorld()->GetAuthGameMode() : nullptr) Skin->AddTickPrerequisiteActor(Mode);
+            // The world is loaded before the game begins, so Unreal never starts its actors. Without this no pose is ever worked out and people glide on stiff legs.
+            if (!Skin->PrimaryComponentTick.IsTickFunctionRegistered()) Skin->RegisterAllComponentTickFunctions(true);
         }
         else
         {
@@ -153,19 +171,21 @@ void FBlazeCampusTraffic::Move(double TimeS)
         const BlazeCampus::FMotion Now = BlazeCampus::Motion(Body.Path, TimeS, Body.WheelBaseM);
         const double X = Now.PositionM[0] * 100.0, Y = -Now.PositionM[1] * 100.0;
         // Vehicles are modelled looking along +X, people and animals along +Y.
-        const double Yaw = -FMath::RadiansToDegrees(Body.bPerson ? Now.TravelYawRad : Now.YawRad) - (Body.bPerson ? 90.0 : 0.0);
+        const BlazeCampus::FGait Gait = Body.bPerson ? BlazeCampus::Gait(Body.Path, TimeS) : BlazeCampus::FGait();
+        const double Yaw = -FMath::RadiansToDegrees(Body.bPerson ? Gait.YawRad : Now.YawRad) - (Body.bPerson ? 90.0 : 0.0);
         Actor->SetActorLocationAndRotation(FVector(X, Y, GroundCm(*Actor->GetWorld(), X, Y)), FRotator(0.0, Yaw, 0.0));
-        if (USkeletalMeshComponent* Skin = Body.Skin.Get())
+        if (UBlazeWalkerAnim* Anim = Body.Anim.Get())
         {
-            const int32 Clip = Now.SpeedMps > 0.05 ? 1 : 0;
-            if (Clip != Body.Playing)
+            const double Steps = Gait.DistanceM / (Body.Scale * Body.StrideM) + Body.StartPhase;
+            Anim->WalkTime = FMath::Frac(Steps) * Anim->Walk->GetPlayLength();
+            Anim->IdleTime = FMath::Fmod(TimeS + Body.StartPhase * 10.0, static_cast<double>(Anim->Idle->GetPlayLength()));
+            Anim->WalkWeight = static_cast<float>(Gait.Walk);
+            // Far away a step between two poses is less than a pixel, so fewer poses do. Near ones get one for every picture.
+            if (const APlayerCameraManager* Eye = UGameplayStatics::GetPlayerCameraManager(Actor, 0))
             {
-                if (UAnimationAsset* Asset = LoadObject<UAnimationAsset>(nullptr, Clip ? *Body.Walk : *Body.Idle))
-                    Skin->PlayAnimation(Asset, true);
-                Body.Playing = Clip;
+                const double AwayM = FVector::Dist(Eye->GetCameraLocation(), Actor->GetActorLocation()) / 100.0;
+                Anim->GetSkelMeshComponent()->SetComponentTickInterval(AwayM > 80.0 ? 1.0f / 15.0f : AwayM > 40.0 ? 1.0f / 30.0f : 0.0f);
             }
-            // Feet keep pace with the path.
-            Skin->SetPlayRate(static_cast<float>(Clip ? Now.SpeedMps / (Body.Scale * Body.Pace) : 1.0));
         }
         for (const FWheel& Wheel : Body.Wheels)
         {

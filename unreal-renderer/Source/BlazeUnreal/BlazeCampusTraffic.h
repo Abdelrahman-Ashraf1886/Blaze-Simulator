@@ -5,9 +5,9 @@
 
 class AActor;
 class FJsonObject;
+class UBlazeWalkerAnim;
 class UFXSystemComponent;
 class ULevel;
-class USkeletalMeshComponent;
 
 // The buses and students of the V9 campus and the cars, people and animals of Old Town, placed from the flight's own movers
 // and its own clock. The level only supplies the bodies: build_flight.py and build_city.py tag them. Nothing here has collision.
@@ -41,10 +41,9 @@ private:
         bool bPerson = false;
         double Scale = 1.0;
         // A person only.
-        TWeakObjectPtr<USkeletalMeshComponent> Skin;
-        FString Walk, Idle;
-        double Pace = 1.0;
-        int32 Playing = -1;
+        TWeakObjectPtr<UBlazeWalkerAnim> Anim;
+        double StrideM = 1.4;    // Two steps in the walk clip, before Scale.
+        double StartPhase = 0.0; // Everybody is somewhere else in the step.
         // A vehicle only.
         double WheelRadiusM = 0.5; // life/life.json, unless the level says otherwise.
         double WheelBaseM = 5.9;

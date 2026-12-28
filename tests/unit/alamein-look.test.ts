@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import wing from '../../src/domain/alamein-registration.json'
 import rows from '../../src/domain/alamein-colliders.json'
-import { alameinLook, pitch, walkerParts, type Part } from '../../src/domain/alamein-look'
+import { alameinLook, HIP_Z, pitch, STRIDE_M, walkerParts, walkerStep, type Part } from '../../src/domain/alamein-look'
+import people from '../../unreal-renderer/campus_v9/people/people.json'
 import { ALAMEIN_MOVERS } from '../../src/domain/movers'
 
 const campus = alameinLook()
@@ -82,5 +83,50 @@ describe('Alamein procedural visuals', () => {
       + 2 * (batches(torso) + legs.length)
     expect(calls).toBeLessThan(120)
     expect(total).toBeLessThan(400000)
+  })
+})
+
+describe('walking people', () => {
+  // Where the sole of leg i is, seen from the middle of a body of 1.8 m.
+  const sole = (distance: number, i: number) => {
+    const { sink, legs } = walkerStep(distance)
+    const { angle, longer } = legs[i]!
+    const reach = 0.9 + HIP_Z + longer
+    return { x: reach * Math.sin(angle), z: HIP_Z - sink - reach * Math.cos(angle) }
+  }
+
+  it('uses the stride of the Unreal students', () => {
+    for (const student of Object.values(people)) expect(student.stride_m).toBe(STRIDE_M)
+  })
+
+  it.each([0.9, 1.3, 1.5])('keeps a planted foot still at %s m/s', (speed) => {
+    for (const height of [1.56, 1.75, 1.87]) for (const i of [0, 1]) {
+      const scale = height / 1.8
+      let start: number | undefined
+      let planted = 0
+      const samples = 1200
+      for (let n = 0; n < samples; n++) {
+        const walked = speed * n / 60
+        const { x, z } = sole(walked / scale, i)
+        expect(z).toBeGreaterThan(-0.9 - 1e-9)
+        if (z > -0.9 + 1e-9) { start = undefined; continue }
+        planted++
+        const ground = walked + x * scale
+        start ??= ground
+        expect(Math.abs(ground - start)).toBeLessThan(0.001)
+      }
+      expect(planted / samples).toBeCloseTo(0.6, 1)
+    }
+  })
+
+  it('swings from the hip without a jump, one leg half a cycle after the other', () => {
+    const stride = STRIDE_M * 1.8 / 1.75
+    for (let n = 0; n < 1000; n++) {
+      const now = walkerStep(n / 1000 * stride)
+      const next = walkerStep((n + 1) / 1000 * stride)
+      const later = walkerStep((n / 1000 + 0.5) * stride)
+      expect(Math.abs(next.legs[0]!.angle - now.legs[0]!.angle)).toBeLessThan(0.006)
+      expect(later.legs[1]!.angle).toBeCloseTo(now.legs[0]!.angle, 9)
+    }
   })
 })

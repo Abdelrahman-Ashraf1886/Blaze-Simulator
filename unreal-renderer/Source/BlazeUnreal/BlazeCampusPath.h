@@ -98,4 +98,81 @@ inline FMotion Motion(const FPath& Path, double TimeS, double WheelBaseM)
     }
     return Out;
 }
+
+struct FGait
+{
+    double YawRad = 0;    // Along the movement, turning over a short time.
+    double Walk = 0;      // 1 walking, 0 standing.
+    double DistanceM = 0; // Walked since time 0, over all loops.
+};
+
+inline double Ease(double T)
+{
+    T = std::fmax(0.0, std::fmin(1.0, T));
+    return T * T * (3 - 2 * T);
+}
+
+// How somebody walks a loop validated by ValidLoop. It depends on the simulation time alone, so a pause, a reset and slow motion need no care.
+// Somebody who stands between two walks fades and turns while standing: the feet then stay in place from the first step to the last.
+inline FGait Gait(const FPath& Path, double TimeS)
+{
+    constexpr double TurnMs = 400, FadeMs = 250;
+    const std::size_t Legs = Path.size() - 1;
+    const double LoopMs = Path.back().TimeMs, Ms = std::fmod(TimeS, LoopMs / 1000.0) * 1000.0;
+    const auto Length = [&](std::size_t K) { return Leg(Path[K], Path[K + 1]); };
+    const auto Lasts = [&](std::size_t K) { return Path[K + 1].TimeMs - Path[K].TimeMs; };
+    const auto Moves = [&](std::size_t K) { return Length(K) >= 0.001; };
+    const auto Heads = [&](std::size_t K)
+    {
+        return std::atan2(Path[K + 1].PositionM[1] - Path[K].PositionM[1], Path[K + 1].PositionM[0] - Path[K].PositionM[0]);
+    };
+    std::size_t I = 0;
+    while (I + 1 < Legs && Path[I + 1].TimeMs <= Ms) ++I;
+    const double Since = Ms - Path[I].TimeMs, Left = Path[I + 1].TimeMs - Ms;
+
+    FGait Out;
+    double LoopM = 0;
+    for (std::size_t K = 0; K < Legs; ++K)
+    {
+        if (K < I) Out.DistanceM += Length(K);
+        LoopM += Length(K);
+    }
+    if (LoopM < 0.001) return Out;
+    Out.DistanceM += Length(I) * Since / Lasts(I) + LoopM * std::floor(TimeS * 1000.0 / LoopMs);
+
+    // The walks before and after this moment, with the time that is stood still next to them.
+    const auto Look = [&](bool bBack, double& StillMs)
+    {
+        std::size_t K = I;
+        for (std::size_t N = 0; N < Legs; ++N)
+        {
+            K = bBack ? (K + Legs - 1) % Legs : (K + 1) % Legs;
+            if (Moves(K)) break;
+            StillMs += Lasts(K);
+        }
+        return K;
+    };
+    double Before = 0, After = 0;
+    const std::size_t Last = Look(true, Before), Next = Look(false, After);
+    // Part of the turn from walk A to walk B done, AtMs after the end of A. A long stand turns at its end, a short one or none around its middle.
+    const auto Turned = [&](std::size_t A, std::size_t B, double StillMs, double AtMs)
+    {
+        const double Spill = std::fmax(0.0, (TurnMs - StillMs) / 2);
+        const double From = StillMs >= TurnMs ? StillMs - TurnMs : -std::fmin(Spill, Lasts(A) / 2);
+        const double To = StillMs + std::fmin(Spill, Lasts(B) / 2);
+        return Ease((AtMs - From) / (To - From));
+    };
+    const auto Between = [&](std::size_t A, std::size_t B, double Done) { return Heads(A) + ShortTurn(Heads(A), Heads(B)) * Done; };
+    if (!Moves(I))
+    {
+        const double StillMs = Before + Lasts(I) + After, AtMs = Before + Since, Fade = std::fmin(FadeMs, StillMs / 2);
+        Out.Walk = Ease(1 - std::fmin(AtMs, StillMs - AtMs) / Fade);
+        Out.YawRad = Between(Last, Next, Turned(Last, Next, StillMs, AtMs));
+        return Out;
+    }
+    Out.Walk = 1;
+    const double Arrived = Turned(Last, I, Before, Before + Since);
+    Out.YawRad = Arrived < 1 ? Between(Last, I, Arrived) : Between(I, Next, Turned(I, Next, After, -Left));
+    return Out;
+}
 }

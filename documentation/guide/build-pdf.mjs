@@ -1,4 +1,4 @@
-// Builds documentation/guide/Blaze-UAV-User-Guide.pdf from pdf/user-guide.md.
+// Builds documentation/guide/Vinci-User-Guide.pdf from pdf/user-guide.md.
 // Run: npm run guide:pdf
 import { readFileSync } from 'node:fs';
 import { dirname, resolve, extname } from 'node:path';
@@ -8,7 +8,8 @@ import { chromium } from 'playwright';
 const here = dirname(fileURLToPath(import.meta.url));
 const srcPath = resolve(here, 'pdf/user-guide.md');
 const srcDir = dirname(srcPath);
-const outPath = resolve(here, 'Blaze-UAV-User-Guide.pdf');
+const outPath = resolve(here, 'Vinci-User-Guide.pdf');
+const logo = readFileSync(resolve(here, '../../src/assets/vinci-print.svg')).toString('base64');
 const version = JSON.parse(readFileSync(resolve(here, '../../package.json'), 'utf8')).version;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -97,15 +98,14 @@ const toc = chapters.map((c, n) => `<li><a href="#ch${n + 1}"><span>${n + 1}.</s
 const content = chapters.map((c, n) =>
   `<section class="chapter" id="ch${n + 1}"><div class="ch-num">Chapter ${n + 1}</div><h1>${inline(c.title)}</h1>${render(c.body)}</section>`).join('\n');
 
-const html = `<!doctype html><html><head><meta charset="utf-8"><title>Blaze UAV User Guide</title><style>
+const html = `<!doctype html><html><head><meta charset="utf-8"><title>Vinci User Guide</title><style>
 @page { size: A4; margin: 18mm 16mm 20mm; }
 body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1d232b; margin: 0; }
 .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
-.cover .brand { color: #e8590c; font-weight: 700; letter-spacing: .08em; font-size: 12pt; }
+.cover .brand { width: 76mm; }
 .cover h1 { font-size: 40pt; margin: 6mm 0 4mm; line-height: 1.1; }
 .cover p { font-size: 14pt; color: #555; margin: 0; }
 .cover .meta { margin-top: 20mm; font-size: 11pt; color: #777; }
-.cover .bar { width: 40mm; height: 3mm; background: #e8590c; margin-bottom: 8mm; }
 .toc { page-break-after: always; }
 .toc h1 { font-size: 22pt; }
 .toc ol { list-style: none; padding: 0; }
@@ -131,7 +131,7 @@ figure { margin: 4mm 0; page-break-inside: avoid; text-align: center; }
 figure img { max-width: 100%; max-height: 110mm; border: 1px solid #ddd; border-radius: 3px; }
 figcaption { font-size: 9pt; color: #666; margin-top: 1mm; }
 </style></head><body>
-<div class="cover"><div class="bar"></div><div class="brand">BLAZE UAV</div><h1>User Guide</h1>
+<div class="cover"><img class="brand" alt="Vinci" src="data:image/svg+xml;base64,${logo}"><h1>User Guide</h1>
 <p>Design, check and fly your multicopter. A step-by-step guide for beginners.</p>
 <div class="meta">Version ${version} · ${date}</div></div>
 <div class="toc"><h1>Contents</h1><ol>${toc}</ol></div>
@@ -147,7 +147,7 @@ await page.pdf({
   printBackground: true,
   displayHeaderFooter: true,
   headerTemplate: '<span></span>',
-  footerTemplate: '<div style="font-size:8pt;color:#888;width:100%;padding:0 16mm;display:flex;justify-content:space-between;font-family:Segoe UI,Arial"><span>Blaze UAV User Guide</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
+  footerTemplate: '<div style="font-size:8pt;color:#888;width:100%;padding:0 16mm;display:flex;justify-content:space-between;font-family:Segoe UI,Arial"><span>Vinci User Guide</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>',
   margin: { top: '18mm', bottom: '20mm', left: '16mm', right: '16mm' },
 });
 await browser.close();

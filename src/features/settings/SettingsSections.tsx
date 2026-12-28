@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import type { DatabaseBackup, DataOverview, DiagnosticsPreview, SystemStatus } from '../../../electron/ipc/contract'
+import { BrandMark } from '@/components/brand-mark'
 import { Loading } from '@/components/loading'
 import { Readout, Readouts, Section } from '@/components/section'
 import { Button } from '@/components/ui/button'
@@ -242,7 +243,11 @@ export function AboutSection({ app, engine, error }: {
   return (
     <Section key={hasVersions ? 'versions' : 'status'} title="About" className="space-y-2 text-body"
       collapsible={hasVersions} persistKey="settings.about"
-      summary={<span className="text-fg-muted">App {app?.version}</span>}>
+      summary={<span className="text-fg-muted">Vinci {app?.version}</span>}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
+        <BrandMark />
+        <span className="text-fg-muted">Drone design and flight simulation</span>
+      </div>
       <Readouts>
         <Readout label="App" value={app?.version ?? (error ? 'Unavailable' : 'Loading…')} />
         <Readout label="Engine" value={engine?.engineVersion ?? 'Unavailable'} />

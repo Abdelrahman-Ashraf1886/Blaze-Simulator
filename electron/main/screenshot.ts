@@ -28,7 +28,7 @@ export function safeFileName(name: string): string {
     .replace(/^[. ]+|[. ]+$/g, '')
     .slice(0, 120)
   const reserved = /^(con|prn|aux|nul|com\d|lpt\d)$/i
-  return cleaned && !reserved.test(cleaned) ? cleaned : 'Blaze UAV view'
+  return cleaned && !reserved.test(cleaned) ? cleaned : 'Vinci view'
 }
 
 /** Publish the file the dialog confirmed. An appended extension never authorizes replacement. */

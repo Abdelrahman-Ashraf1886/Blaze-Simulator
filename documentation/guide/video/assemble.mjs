@@ -19,7 +19,7 @@ for (const s of segments) {
     '-c:a','aac','-ar','48000','-ac','2','-video_track_timescale','90000',join(out,s.id+'.mp4')])
 }
 writeFileSync(join(out,'concat.txt'), segments.map(s => `file '${s.id}.mp4'`).join('\n')+'\n')
-commands.push(['-y','-f','concat','-safe','0','-i',join(out,'concat.txt'),'-c','copy','-movflags','+faststart',join(here,'Blaze-UAV-Guide.mp4')])
+commands.push(['-y','-f','concat','-safe','0','-i',join(out,'concat.txt'),'-c','copy','-movflags','+faststart',join(here,'Vinci-Guide.mp4')])
 const quote = x => "'" + x.replaceAll("'", "''") + "'"
 writeFileSync(join(here,'assemble.ps1'), "$ErrorActionPreference = 'Stop'\nif (-not $env:FFMPEG_PATH) { $env:FFMPEG_PATH = 'ffmpeg' }\n" + commands.map(args => '& $env:FFMPEG_PATH ' + args.map(quote).join(' ') + "\nif ($LASTEXITCODE -ne 0) { throw 'ffmpeg failed' }").join('\n')+'\n')
 if (probe.error) {
@@ -32,5 +32,5 @@ if (probe.error) {
     if (result.error) throw result.error
     if (result.status !== 0) throw Error('ffmpeg assembly failed')
   }
-  console.log(`Created Blaze-UAV-Guide.mp4: ${seconds.toFixed(2)} seconds, H.264 + AAC.`)
+  console.log(`Created Vinci-Guide.mp4: ${seconds.toFixed(2)} seconds, H.264 + AAC.`)
 }

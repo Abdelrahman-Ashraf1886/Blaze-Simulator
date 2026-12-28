@@ -1,6 +1,6 @@
-# Welcome to Blaze UAV
+# Welcome to Vinci
 
-Blaze UAV lets you **design a hobby multicopter (a drone with several rotors) on your PC and fly it in a simulator** before you buy parts or risk a real crash. You put together a virtual drone from real components, the app checks your design, and then you can fly it with a gamepad or your keyboard.
+Vinci lets you **design a hobby multicopter (a drone with several rotors) on your PC and fly it in a simulator** before you buy parts or risk a real crash. You put together a virtual drone from real components, the app checks your design, and then you can fly it with a gamepad or your keyboard.
 
 > **Who this guide is for**
 > You don't need to be an engineer or a pilot. Each chapter covers one task, in this order: what you'll do, the steps, what you should see, and what to try if it goes wrong.
@@ -8,7 +8,7 @@ Blaze UAV lets you **design a hobby multicopter (a drone with several rotors) on
 ## What you need
 
 - A Windows 11 PC (64-bit). A dedicated graphics card helps but is not required.
-- The Blaze UAV installer or portable file, plus its checksum file, from whoever sent it to you.
+- The Vinci installer or portable file, plus its checksum file, from whoever sent it to you.
 - Optional: a USB or Bluetooth gamepad. A PlayStation-style controller works well. You can also fly with the keyboard.
 - Optional: the data sheets for the motors, propellers and battery you plan to use. The more real numbers you enter, the more realistic the results.
 
@@ -50,7 +50,7 @@ If you're new to drones, this chapter explains the words you'll see in the app. 
 | **Propeller (prop)** | Pushes air down to make **thrust**. Its size is written as diameter × pitch in inches, for example 5×4.3. |
 | **ESC** (electronic speed controller) | Takes orders from the flight controller and powers each motor. Its current rating (amps) must handle what the motor draws. |
 | **Battery** | Usually a LiPo pack. **S count** is the number of cells (each about 3.7 V nominal, so 4S is about 14.8 V). **mAh** is capacity, meaning how long it lasts. **C rating** is how fast it can safely deliver current. |
-| **Flight controller (FC)** | The drone's brain. It reads sensors and adjusts the motors hundreds of times a second to keep the drone stable. Blaze UAV uses the logic from **PX4**, a popular open-source flight controller. |
+| **Flight controller (FC)** | The drone's brain. It reads sensors and adjusts the motors hundreds of times a second to keep the drone stable. Vinci uses the logic from **PX4**, a popular open-source flight controller. |
 | **GPS** | Tells the drone where it is, so it can hold a position or fly home. |
 
 ## Key ideas
@@ -79,8 +79,8 @@ If you're new to drones, this chapter explains the words you'll see in the app. 
 
 There are two versions. Pick one:
 
-- **Setup** (`BlazeUAV-Setup-0.8.0.exe`) installs the app with a Start menu shortcut. Recommended.
-- **Portable** (`BlazeUAV-Portable-0.8.0.exe`) runs without installing.
+- **Setup** (`Vinci-Setup-0.8.0.exe`) installs the app with a Start menu shortcut. Recommended.
+- **Portable** (`Vinci-Portable-0.8.0.exe`) runs without installing.
 
 Both keep your projects in the same place for your Windows account.
 
@@ -94,7 +94,7 @@ A checksum is a fingerprint of a file. If it matches the one the sender gave you
 
 ```powershell
 Get-Content .\SHA256SUMS.txt
-Get-FileHash .\BlazeUAV-Setup-0.8.0.exe -Algorithm SHA256
+Get-FileHash .\Vinci-Setup-0.8.0.exe -Algorithm SHA256
 ```
 
 4. Compare the long code from the second command with the line for that file in `SHA256SUMS.txt`, and with what the sender told you. Upper or lower case doesn't matter.
@@ -105,7 +105,7 @@ Get-FileHash .\BlazeUAV-Setup-0.8.0.exe -Algorithm SHA256
 
 1. Double-click the `.exe`.
 2. Windows may show **Windows protected your PC**, because the app isn't signed by a publisher. This is expected. Click **More info**, check the file name, then click **Run anyway**. Only do this after the checksum matched.
-3. **Setup:** follow the installer, choose a folder, then start **Blaze UAV** from the Start menu or desktop. **Portable:** the app opens straight away.
+3. **Setup:** follow the installer, choose a folder, then start **Vinci** from the Start menu or desktop. **Portable:** the app opens straight away.
 
 **What you should see:** the **Dashboard**. After a few seconds, the simulation engine status shows **Connected**.
 
@@ -179,7 +179,7 @@ A new part starts as a placeholder with no weight. Either link it to a component
 > **What you'll do**
 > Look up part specifications, add your own parts, and fill in missing numbers.
 
-Every number in Blaze UAV records **where it came from**, such as a data sheet, a test, or your own measurement. That way you always know how much to trust a result.
+Every number in Vinci records **where it came from**, such as a data sheet, a test, or your own measurement. That way you always know how much to trust a result.
 
 ![Motor specifications and provenance in Components](../../screenshots/guide/components.png)
 
@@ -432,7 +432,7 @@ Open **Settings** from the sidebar.
 ## Back up everything
 
 1. Under **Data**, click **Open data folder**.
-2. Close Blaze UAV.
+2. Close Vinci.
 3. Copy that **whole folder** to a USB drive or cloud folder.
 
 ## Restore an automatic copy
@@ -462,7 +462,7 @@ Press **Alt**, then choose **Help → Check this computer**. The app runs three 
 
 # Limits of the simulation
 
-A simulator is a model, not reality. Use Blaze UAV to compare designs and learn, and check before you trust any single number. The main limits:
+A simulator is a model, not reality. Use Vinci to compare designs and learn, and check before you trust any single number. The main limits:
 
 - **No real-flight comparison yet.** The app's validation report compares its results with equations and published data, not with real flights.
 - **Perfect knowledge.** The simulated flight controller knows exactly where the drone is. A real drone has to estimate this from its sensors.
@@ -544,7 +544,7 @@ Shortcuts are ignored while you're typing in a text box.
 | **mAh** | Battery capacity. |
 | **Overshoot** | Going past the target before settling. |
 | **Payload** | Extra weight carried, such as a camera. |
-| **PX4** | Open-source flight controller software. Blaze UAV uses its control logic. |
+| **PX4** | Open-source flight controller software. Vinci uses its control logic. |
 | **S count** | Number of battery cells in series. 1S is about 3.7 V. |
 | **Scenario** | A ready-made test flight. |
 | **Step test** | A sudden command used to measure how the drone responds. |

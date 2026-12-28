@@ -24,7 +24,7 @@ export const segments = script.segments.map(s => {
 })
 export function timeline() {
   mkdirSync(out, { recursive: true })
-  let seconds = 0, cues = [], chapters = ['# Blaze UAV video guide', '', script.order, '', ...(process.env.BLAZE_GUIDE_VISUALS_ONLY === '1' ? ['**PROVISIONAL: speech generation is blocked on this computer. Times below use estimated speech lengths; rerun guide:video after repairing Windows speech.**', ''] : [])]
+  let seconds = 0, cues = [], chapters = ['# Vinci video guide', '', script.order, '', ...(process.env.BLAZE_GUIDE_VISUALS_ONLY === '1' ? ['**PROVISIONAL: speech generation is blocked on this computer. Times below use estimated speech lengths; rerun guide:video after repairing Windows speech.**', ''] : [])]
   const stamp = (t, srt = false) => {
     const ms = Math.round(t * 1000)
     return `${String(Math.floor(ms / 3600000)).padStart(2,'0')}:${String(Math.floor(ms / 60000) % 60).padStart(2,'0')}:${String(Math.floor(ms / 1000) % 60).padStart(2,'0')}${srt ? ',' : '.'}${String(ms % 1000).padStart(3,'0')}`

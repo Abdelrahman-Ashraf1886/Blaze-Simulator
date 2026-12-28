@@ -77,6 +77,7 @@ test('opens a fixture report and saves the active page as PDF', async () => {
       await expect(metrics.getByText('11 V', { exact: true })).toBeVisible()
       await expect(metrics.getByText('Smallest recorded pack terminal voltage.')).toBeVisible()
       await page.emulateMedia({ media: 'print' })
+      await expect(page.locator('.report-heading').getByRole('img', { name: 'Vinci' })).toBeVisible()
       await expect(page.getByRole('region', { name: 'Model limits' })).toContainText('The controller uses exact simulated state.')
       await expect(page.getByRole('button', { name: 'Save as PDF' })).toBeHidden()
       await page.emulateMedia({ media: null })

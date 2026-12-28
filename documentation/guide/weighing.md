@@ -1,6 +1,6 @@
 # Weigh parts to replace estimates
 
-The ready-made drones use some estimates. A kitchen or jewellery scale reading to 0.1 g replaces the four that matter most. Blaze uses a value you enter before any estimate.
+The ready-made drones use some estimates. A kitchen or jewellery scale reading to 0.1 g replaces the four that matter most. Vinci uses a value you enter before any estimate.
 
 ## One 13-inch propeller
 

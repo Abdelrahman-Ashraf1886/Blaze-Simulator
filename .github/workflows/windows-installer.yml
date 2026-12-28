@@ -42,6 +42,6 @@ jobs:
           if ($reply.result.tools.Count -lt 8) { throw 'Packaged MCP server did not list its tools' }
       - uses: actions/upload-artifact@v4
         with:
-          name: BlazeUAV-windows-x64
-          path: release/*/BlazeUAV-Setup-*.exe
+          name: Vinci-windows-x64
+          path: release/*/Vinci-Setup-*.exe
           if-no-files-found: error

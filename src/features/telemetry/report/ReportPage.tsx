@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { recordingIdSchema } from '../../../../electron/ipc/schemas'
+import printWordmark from '@/assets/vinci-print.svg'
 import { LoadingPage } from '@/components/loading'
 import { PageHeader } from '@/components/page-header'
 import { Section } from '@/components/section'
@@ -185,6 +186,7 @@ export function FlightReport({ data, actions, printStatus }: { data: ReportData;
       <article className="flight-report" data-selectable>
         <header className="report-heading report-print-only">
           <h1>{title}</h1>
+          <img src={printWordmark} alt="Vinci" className="h-7 w-auto" />
         </header>
         {printStatus && <p role="status" className="report-screen-only">{printStatus}</p>}
         <Facts rows={[

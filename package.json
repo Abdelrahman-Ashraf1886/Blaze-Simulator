@@ -1,8 +1,8 @@
 {
   "name": "blaze-uav",
-  "productName": "Blaze UAV",
+  "productName": "Vinci",
   "version": "0.8.0",
-  "description": "Drone engineering and flight simulation workstation",
+  "description": "Vinci drone design and flight simulator",
   "private": true,
   "main": "out/main/index.js",
   "scripts": {

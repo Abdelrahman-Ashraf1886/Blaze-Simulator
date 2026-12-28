@@ -9,8 +9,8 @@ The 0.8.0 release is an unsigned Windows x64 build shared directly by its sender
 
    ```powershell
    Get-Content .\SHA256SUMS.txt
-   Get-FileHash .\BlazeUAV-Setup-0.8.0.exe -Algorithm SHA256
-   Get-FileHash .\BlazeUAV-Portable-0.8.0.exe -Algorithm SHA256
+   Get-FileHash .\Vinci-Setup-0.8.0.exe -Algorithm SHA256
+   Get-FileHash .\Vinci-Portable-0.8.0.exe -Algorithm SHA256
    ```
 
 3. Compare the result, the entry for that file in `SHA256SUMS.txt`, and your sender's expected hash. Letter case can differ. Stop if the hashes differ. [Release verification instructions](../release/README.md#L16)
@@ -19,7 +19,7 @@ The 0.8.0 release is an unsigned Windows x64 build shared directly by its sender
 
 If SmartScreen shows **Windows protected your PC**, choose **More info** to see the file name and publisher. If your Windows policy permits it, **Run anyway** appears. Use it only after verifying the checksum and deciding you trust the sender. [Release SmartScreen instructions](../release/README.md#L28)
 
-- **Setup.** Follow the installer and choose an installation folder when prompted. Launch **Blaze UAV** from the Start menu or desktop shortcut.
+- **Setup.** Follow the installer and choose an installation folder when prompted. Launch **Vinci** from the Start menu or desktop shortcut.
 - **Portable.** Open the portable executable directly. Use the same Windows account when switching to a new portable build to keep the same data location. [Installer options](../../electron-builder.yml#L47) · [Portable upgrade](../release/README.md#L30)
 
 ## Upgrade from 0.1.0

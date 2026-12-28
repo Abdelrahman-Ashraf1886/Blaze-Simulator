@@ -10,7 +10,7 @@ Under **Graphics**, check **Drawing card** and **Power source**. **High performa
 
 ## Data and restore
 
-- Under **Data**, choose **Open data folder**. For a full backup, close Blaze UAV and copy the whole folder to another location. It contains the database and related files such as models, terrain and recordings. [Data overview](../../src/features/settings/SettingsSections.tsx#L68) · [Full-folder backup](../release/README.md#L30)
+- Under **Data**, choose **Open data folder**. For a full backup, close Vinci and copy the whole folder to another location. It contains the database and related files such as models, terrain and recordings. [Data overview](../../src/features/settings/SettingsSections.tsx#L68) · [Full-folder backup](../release/README.md#L30)
 - Under **Database copies**, the app keeps the last three copies made before migrations. To use one, finish any recording, choose **Restore** beside the date and schema you need, then confirm with **Restore database**. The app restarts. A copy restores database rows such as projects and recording entries. Models, terrain and recording files live alongside the database and need their own copies. [Retention](../../electron/main/db/safety.ts#L12) · [Restore dialog and scope](../../src/features/settings/SettingsSections.tsx#L94) · [Recording guard](../../electron/main/index.ts#L565)
 - To move one project, open **Projects** and choose **Export project** on its row. The `.blazeproj` file includes its models and terrain. Select **Include recordings** to take those too. On the other PC, open **Projects → Import project** and pick that file. [Project export](../../src/features/projects/ProjectsPage.tsx#L177) · [Project import](../../src/features/projects/ProjectsPage.tsx#L48)
 

@@ -256,7 +256,7 @@ export function renderNotices(entries, issues = [], otherSources = '') {
     if (!groups.has(item.expression)) groups.set(item.expression, [])
     groups.get(item.expression).push(item)
   }
-  const sections = ['Blaze UAV third-party notices']
+  const sections = ['Vinci third-party notices']
   if (issues.length) {
     sections.push('DRAFT — INCOMPLETE THIRD-PARTY LICENCE EVIDENCE\n' + issues.map((issue) => '- ' + issue).join('\n'))
   }

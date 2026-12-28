@@ -36,9 +36,8 @@ export function Sidebar() {
         collapsed ? 'w-[52px] px-1.5' : 'w-[212px] px-2',
       )}
     >
-      <div className={cn('mb-2 flex h-9 items-center gap-2.5', collapsed ? 'justify-center' : 'px-2')}>
-        <BrandMark className="size-5 shrink-0" />
-        {!collapsed && <span className="truncate text-body font-semibold">Blaze UAV</span>}
+      <div className={cn('mb-2 flex h-9 shrink-0 items-center', collapsed ? 'justify-center' : 'px-2.5')}>
+        <BrandMark compact={collapsed} />
       </div>
 
       <ProjectSwitcher collapsed={collapsed} />

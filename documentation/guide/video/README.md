@@ -19,7 +19,7 @@ The generator uses Windows PowerShell `System.Speech.Synthesis.SpeechSynthesizer
 node documentation/guide/video/record.mjs --assemble-only
 ```
 
-This reads the real WAV durations and generates `assemble.ps1`, containing the exact ffmpeg commands, before assembling `Blaze-UAV-Guide.mp4`. Nothing is downloaded.
+This reads the real WAV durations and generates `assemble.ps1`, containing the exact ffmpeg commands, before assembling `Vinci-Guide.mp4`. Nothing is downloaded.
 
 ## Current execution status
 

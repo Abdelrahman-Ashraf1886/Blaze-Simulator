@@ -16,7 +16,7 @@ export function createCrashHandlers(
     if (showedMainError) return
     showedMainError = true
     void logger.flush().then(() => {
-      ui.showError('Blaze UAV encountered an error', `See the application log at:\n${logger.path}`)
+      ui.showError('Vinci encountered an error', `See the application log at:\n${logger.path}`)
     }).catch((error: unknown) => logger.write('error', 'main', `Crash dialog failed: ${formatLog(error)}`))
   }
 
@@ -30,7 +30,7 @@ export function createCrashHandlers(
       try {
         const reload = await ui.offerReload(contents, {
           type: 'error',
-          title: 'Blaze UAV renderer stopped',
+          title: 'Vinci renderer stopped',
           message: 'The window stopped working.',
           detail: `Reason: ${details.reason}\nSee the application log at:\n${logger.path}`,
           buttons: ['Reload', 'Dismiss'],

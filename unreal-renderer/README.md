@@ -37,9 +37,9 @@ if ($LASTEXITCODE -ne 0 -or !(Test-Path 'unreal-renderer\Content\Blaze\Worlds\Al
 
 Blender writes inputs under `unreal-renderer/Intermediate/Alamein`. Review the generated level and [scene limitations](../documentation/alamein/unreal-campus.md) before packaging. The **Package the Windows viewer** command below cooks the maps listed in `Config/DefaultGame.ini`, including `/Game/Blaze/Worlds/Alamein`. Keep the generated assets in place through cooking. Build the other presets separately if packaging a complete distribution.
 
-Select **Flight → Setup → World → AAST New Alamein** in the Windows desktop app. **Local view** defaults to **Unreal · Follow** with the camera facing the Engineering approach. **Unreal · Onboard** uses the aircraft camera mount. The **Lightweight preview** option renders V8 in the app and works without a cook. Missing packages and mismatched levels surface an error. The fallback viewport identifies itself. A local flight with **Moving bus and people** animates the tagged coach, with two simple walkers sampled at flight time. SITL uses the static level. Replay uses the lightweight viewport.
+Select **Flight → Setup → World → AAST New Alamein** in the Windows desktop app. **Local view** defaults to **Unreal · Follow**, behind the drone. **Unreal · Onboard** uses the aircraft camera mount. The **Lightweight preview** option renders V8 in the app and works without a cook. Missing packages and mismatched levels surface an error. The fallback viewport identifies itself. A local flight with **Moving bus and people** animates the tagged coach, with two simple walkers sampled at flight time. SITL uses the static level. Replay uses the lightweight viewport.
 
-The viewer starts on Entry and streams the campus as one level at the origin. The ENU-to-Unreal mapping is `(100*x, -100*y, 100*z)`. The cooked source marker is checked against the model, and protocol 2 requires that the requested level loaded. The authored surface warning remains because the proxy and rendered boundaries can differ. Check the Engineering entrance, glazed lobby and aircraft clearances in the editor. Confirm the camera starts by Engineering, the log reports the expected level and no proxy solids overlay the art. Toggle movers and check that exactly one copy of the coach leaves its parking spot, pauses and returns. In a disposable test cook, omit the map and verify that the desktop reports the missing level and withholds poses. Linux users can launch a locally built viewer directly with an exported model as below.
+The viewer starts on Entry and streams the campus as one level at the origin. The ENU-to-Unreal mapping is `(100*x, -100*y, 100*z)`. The cooked source marker is checked against the model, and protocol 2 requires that the requested level loaded. The authored surface warning remains because the proxy and rendered boundaries can differ. Check the Engineering entrance, glazed lobby and aircraft clearances in the editor. Confirm the camera starts behind the drone, the log reports the expected level and no proxy solids overlay the art. Toggle movers and check that exactly one copy of the coach leaves its parking spot, pauses and returns. In a disposable test cook, omit the map and verify that the desktop reports the missing level and withholds poses. Linux users can launch a locally built viewer directly with an exported model as below.
 
 After the desktop and renderer builds, the opt-in Windows smoke test opens a local quad with movers, captures both Unreal views, checks the preview switch and starts a flight. Review the two attached frames for visual alignment.
 
@@ -117,6 +117,27 @@ $engine = 'C:\Program Files\Epic Games\UE_5.9\Engine'
    ```
 
    For ArduPilot, use `ardupilot-sitl 127.0.0.1:9002` and append `--sensor-profile-applied` after loading the exported sensor settings. Start SITL and use your usual ground station for the mission. See the [Blaze SITL guide](../documentation/guide/linux-autopilot.md).
+
+## Follow camera
+
+The Follow camera stays behind and above the drone and turns with its heading, about 0.25 s later. Roll and pitch do not move it. Its place
+relative to the drone has no lag. At the start of a flight, after a reset and after a jump of more than 5 m it is behind the drone at once.
+
+It keeps 20 cm from the collision shapes and the ground of the flight model, because the levels have no Unreal collision. With a wall behind
+the drone it moves in and looks down from above. Moving buses, cars and people are not avoided, nor are details without a collision shape.
+A drone upside down keeps the last heading.
+
+The rules are in `Source/BlazeUnreal/BlazeFollowCamera.h`. `python follow_camera/test_follow_camera.py [model.json ...]` tests them without Unreal.
+
+## Shared video
+
+`-BlazeVideo=shared` hands each finished frame to the desktop as a Direct3D texture, 1920x1080 by default, instead of writing JPEG files.
+Unreal and the desktop must use the same GPU; otherwise the viewer says so and JPEG continues. `-BlazeVideo=jpeg` asks for JPEG at the same size.
+Without `-BlazeVideo` nothing changes. Options and messages are in [PROTOCOL.md](PROTOCOL.md), a test page is in [shared_video](shared_video/README.md),
+and the steps for the desktop app are in [APP_HANDOFF.md](shared_video/APP_HANDOFF.md).
+
+Every five seconds the `Frame rate` line in the log gives the frames drawn, pictures delivered and dropped, picture size, active mode, and the time
+from receiving a pose to delivering its picture.
 
 ## Capture output
 

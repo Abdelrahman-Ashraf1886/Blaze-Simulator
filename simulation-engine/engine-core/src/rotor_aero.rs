@@ -127,10 +127,16 @@ pub(crate) const WALL_RAYS: usize = 16;
 /// Per rotor, half the largest vehicle coefficients measured at 1.2 R.
 const WALL_FORCE: f64 = 0.005;
 const WALL_MOMENT: f64 = 0.009;
-const WALL_NEAREST_R: f64 = 1.2;
+pub(crate) const WALL_NEAREST_R: f64 = 1.2;
 const WALL_LENGTH_R: f64 = 0.8;
 pub(crate) const WALL_RANGE_R: f64 = 4.0;
 const NEIGHBOUR_LOSS: f64 = 0.03;
+pub(crate) const NEIGHBOUR_HEIGHT_R: f64 = 0.5;
+pub(crate) const NEIGHBOUR_REACH_DIAMETERS: f64 = 2.0;
+pub(crate) const COAXIAL_MIN_HEIGHT_R: f64 = 1.0;
+pub(crate) const MIN_DESCENT_RATIO: f64 = -2.0;
+pub(crate) const MAX_BLADE_CLIMB_RATIO: f64 = 1.3;
+pub(crate) const MIN_CEILING_R: f64 = 0.25;
 
 /// [J, C_T, C_P]; provenance in the module header.
 const APC_SF_10X47: [[f64; 3]; 24] = [
@@ -235,6 +241,15 @@ impl RotorAero {
         Ok(())
     }
 
+    pub(crate) fn advance_sample(&self, axial: f64, omega: f64) -> Option<(f64, f64, f64)> {
+        self.advance_ratio.filter(|_| omega > 0.0).map(|_| {
+            let (diameter, scale) = self.pitch_to_diameter.map_or((DIAMETER_M, 1.0),
+                |pitch| (2.0 * self.radius_m, PITCH_RATIO / pitch));
+            (axial / (omega / (2.0 * PI) * diameter) * scale,
+                APC_SF_10X47[0][0], APC_SF_10X47[APC_SF_10X47.len() - 1][0])
+        })
+    }
+
     /// Thrust and torque of this rotor relative to static, at `axial` m/s.
     pub fn advance_ratios(&self, axial: f64, omega: f64) -> (f64, f64) {
         self.advance_ratio.map_or((1.0, 1.0), |data| match self.pitch_to_diameter {
@@ -263,10 +278,10 @@ impl RotorAero {
     /// Torque factor of a rotor from its neighbours at (lateral, axial) offsets.
     pub(crate) fn neighbour_torque(&self, offsets: impl Iterator<Item = (f64, f64)>) -> f64 {
         let r = self.radius_m;
-        1.0 + offsets.filter(|&(_, axial)| axial.abs() < 0.5 * r).map(|(lateral, _)| {
+        1.0 + offsets.filter(|&(_, axial)| axial.abs() < NEIGHBOUR_HEIGHT_R * r).map(|(lateral, _)| {
             let theory = (SQRT_2 - 1.0) * overlap(r, r, lateral) / (PI * r * r);
             let spacing = lateral / (2.0 * r);
-            theory.max(NEIGHBOUR_LOSS * (2.0 - spacing).clamp(0.0, 1.0))
+            theory.max(NEIGHBOUR_LOSS * (NEIGHBOUR_REACH_DIAMETERS - spacing).clamp(0.0, 1.0))
         }).sum::<f64>()
     }
 
@@ -281,26 +296,25 @@ impl RotorAero {
         (thrust.max(0.0) / (2.0 * rho * PI * self.radius_m * self.radius_m)).sqrt()
     }
 
-    /// Quasi-steady thrust and induced velocity of an isolated rotor. `static_n`
-    /// is the loaded thrust at this speed, `wake_mps` the downwash from above.
-    pub(crate) fn quasi_steady(&self, rho: f64, omega: f64, static_n: f64, axial: f64, wake: f64) -> (f64, f64) {
-        let hover = self.hover_inflow(rho, static_n);
+    /// Quasi-steady loads using advance-corrected thrust, static hover inflow,
+    /// and the downwash from above.
+    pub(crate) fn quasi_steady(
+        &self, rho: f64, omega: f64, mut thrust: f64, hover: f64, axial: f64, wake: f64,
+    ) -> (f64, f64) {
         let slope = self.thrust_per_inflow(rho, omega);
-        let momentum = |v: f64, thrust: f64| {
-            let h = self.hover_inflow(rho, thrust);
+        let momentum = |v: f64, h: f64| {
             -v / 2.0 + (v * v / 4.0 + h * h).sqrt()
         };
-        let mut thrust = static_n * self.advance_ratios(axial, omega).0;
         let inflow = if self.descent && axial < 0.0 {
-            let v = axial.max(-2.0 * hover);
+            let v = axial.max(MIN_DESCENT_RATIO * hover);
             let induced = descent_inflow(v, hover);
             thrust -= slope * (v + induced - hover);
             induced
         } else {
-            momentum(axial.max(0.0), thrust)
+            momentum(axial.max(0.0), self.hover_inflow(rho, thrust))
         };
         if wake > 0.0 {
-            thrust -= slope * (wake + momentum(wake, static_n) - hover);
+            thrust -= slope * (wake + momentum(wake, hover) - hover);
         }
         (thrust, inflow)
     }
@@ -320,7 +334,7 @@ impl RotorAero {
 
     /// Ceiling thrust ratio with the ceiling `distance_m` above the disc.
     pub fn ceiling_ratio(&self, distance_m: f64) -> f64 {
-        let near = self.radius_m / distance_m.max(0.25 * self.radius_m);
+        let near = self.radius_m / distance_m.max(MIN_CEILING_R * self.radius_m);
         (0.5 + 0.5 * (1.0 + near * near / 8.0).sqrt()).powf(2.0 / 3.0)
     }
 }
@@ -336,7 +350,7 @@ pub fn descent_inflow(axial: f64, hover: f64) -> f64 {
     if !(hover > 0.0) {
         return 0.0;
     }
-    let x = (axial / hover).clamp(-2.0, 0.0);
+    let x = (axial / hover).clamp(MIN_DESCENT_RATIO, 0.0);
     hover * (1.0 + x * (-1.125 + x * (-1.372 + x * (-1.718 + x * -0.655))))
 }
 

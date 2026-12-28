@@ -17,7 +17,7 @@ use std::fmt;
 pub(crate) const METRES_PER_FOOT: f64 = 0.3048;
 const CATEGORY_C_M: f64 = 0.15 * METRES_PER_FOOT;
 const OTHER_PHASES_M: f64 = 2.0 * METRES_PER_FOOT;
-const MIN_SHEAR_HEIGHT_M: f64 = 3.0 * METRES_PER_FOOT;
+pub(crate) const MIN_SHEAR_HEIGHT_M: f64 = 3.0 * METRES_PER_FOOT;
 const REFERENCE_HEIGHT_M: f64 = 20.0 * METRES_PER_FOOT;
 pub(crate) const MAX_SHEAR_HEIGHT_M: f64 = 1000.0 * METRES_PER_FOOT;
 
@@ -200,6 +200,10 @@ impl Wind {
         };
         let (sin, cos) = (input.from_deg % 360.0).to_radians().sin_cos();
         Ok(Self { direction: Vector::new(-cos, sin, 0.0), mean, gust, turbulence })
+    }
+
+    pub(crate) fn uses_shear(&self) -> bool {
+        matches!(self.mean, Some(Mean::Shear { .. }))
     }
 
     pub(crate) fn direction(&self) -> Vector { self.direction }

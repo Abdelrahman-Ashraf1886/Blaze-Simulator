@@ -25,6 +25,9 @@ Register for `A00.4`, checked on 24 December 2026, Linux x86-64. **open** needs 
 | KI-19 | The engine flies one vehicle | Noise can now differ per vehicle through `entity`. [Seeds](frames-and-time.md#random-seeds) | limit | P01, P17 |
 | KI-20 | Copper heating, ESC conditioning and `rotorAero` had no control in the app | **Setup → Detailed physics**, on by default. [Board power](board-power.md) · [Propulsion](propulsion.md) · [Airflow](airflow.md) | closed | P03, P04, P08 |
 | KI-21 | ROS 2 delivery can lose data on an overloaded host | Final harness: 19 of 20 repeats lossless, one lost 100 IMU samples during a compile. [Live check](sensors.md#live-graph-check) | limit | P05 |
+| KI-22 | Thrust turns negative at a high advance ratio | The measured APC curve crosses zero between J = 0.636 and 0.661, and the last row is held beyond J = 0.782. [S03](../validation/S03/README.md#ablation-and-screening) | limit | P04 |
+| KI-23 | Ground effect in strong crosswind misses the loss of lift reported above about the hover inflow speed | [S03 crosswind screen](../validation/S03/README.md#ablation-and-screening) | open | P04 |
+| KI-24 | Thrust predicted at 14.8 V from 11.1 V data is up to 30.3% high | RMSE 1.382 N. [S03 bench pair](../validation/S03/README.md#different-voltage-bench-pair) | open | P03 |
 
 ```sh
 npm run engine:build

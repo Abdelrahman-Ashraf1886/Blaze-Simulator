@@ -1,0 +1,24 @@
+﻿{
+  "screen": {
+    "rates_hz": [500, 1000, 2000],
+    "reference_hz": 2000,
+    "duration_s": 0.5,
+    "max_relative_rate_error": 0.02,
+    "max_relative_continuity_jump": 0.001,
+    "continuity_probe_delta_radii": 0.000001,
+    "minimum_thrust_n": 0,
+    "minimum_shaft_power_w": 0,
+    "runtime_budget": "Reported only. No timing threshold."
+  },
+  "neurobem": {
+    "protocol": "../../alamein/evidence/P08/neurobem-protocol.json",
+    "max_rmse_g": 0.1,
+    "max_abs_bias_g": 0.05,
+    "bootstrap_resamples": 10000,
+    "bootstrap_seed": 8
+  },
+  "voltage": {
+    "published_max_positive_error_pct": 33.23,
+    "report": "Predicted minus measured. Compare paired errors at 14.8 V. Diagnostic only."
+  }
+}

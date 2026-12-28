@@ -1,0 +1,2370 @@
+{
+  "schema_version": 1,
+  "scope": "Engine physical rotor and wind models, loaded propulsion parameters, and opt-in research calibrations. Pure numeric solver settings and damage model excluded.",
+  "classification_note": "Class describes the cited quantity or its usual provenance. Runtime entries have no engine default (null); a supplied value can have different provenance.",
+  "coefficients": [
+    {
+      "id": "thrust_coef_ns2",
+      "classification": "fitted",
+      "value": null,
+      "unit": "N s?",
+      "source": "src/domain/propulsion.ts; catalog/bench conditions vary by motor and propeller",
+      "valid_range": "Per supplied rotor fit; no universal RPM or voltage range",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "MotorPropulsion.thrust_coef_ns2",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "torque_coef_nms2",
+      "classification": "fitted",
+      "value": null,
+      "unit": "N m s?",
+      "source": "src/domain/propulsion.ts; catalog/bench conditions vary by motor and propeller",
+      "valid_range": "Per supplied rotor fit; catalogue torque inferred from current",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "MotorPropulsion.torque_coef_nms2",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "throttle_map",
+      "classification": "fitted",
+      "value": null,
+      "unit": "command vs effective duty, fractions",
+      "source": "src/domain/propulsion.ts; catalog/bench conditions vary by motor and propeller",
+      "valid_range": "Command range from first to last knot; zero is explicit idle",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "MotorPropulsion.throttle_map",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "kv_rad_per_sv",
+      "classification": "measured",
+      "value": null,
+      "unit": "rad/(s V)",
+      "source": "src/domain/propulsion.ts; catalog/bench conditions vary by motor and propeller",
+      "valid_range": "Per manufacturer or loaded motor; test condition may be unknown",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "MotorPropulsion.kv_rad_per_sv",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "resistance_ohm",
+      "classification": "measured",
+      "value": null,
+      "unit": "ohm",
+      "source": "src/domain/propulsion.ts; catalog/bench conditions vary by motor and propeller",
+      "valid_range": "Per manufacturer or loaded motor; winding temperature range unknown",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "MotorPropulsion.resistance_ohm",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "no_load_current_a",
+      "classification": "measured",
+      "value": null,
+      "unit": "A",
+      "source": "src/domain/propulsion.ts; catalog/bench conditions vary by motor and propeller",
+      "valid_range": "At supplied data test voltage, which is absent from engine inputs",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "MotorPropulsion.no_load_current_a",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "inertia_kg_m2",
+      "classification": "assumed",
+      "value": null,
+      "unit": "kg m?",
+      "source": "src/domain/propulsion.ts; catalog/bench conditions vary by motor and propeller",
+      "valid_range": "Actual rotor/prop geometry or supplied inertia; aircraft range unknown",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "MotorPropulsion.inertia_kg_m2",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "reference_density_kg_m3",
+      "classification": "assumed",
+      "value": null,
+      "unit": "kg/m?",
+      "source": "src/domain/propulsion.ts; catalog/bench conditions vary by motor and propeller",
+      "valid_range": "Per source or loaded reference, positive; transfer unvalidated",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "MotorPropulsion.reference_density_kg_m3",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "open_circuit_voltage_v",
+      "classification": "measured",
+      "value": null,
+      "unit": "V",
+      "source": "Loaded pack. Thevenin model in propulsion.rs.",
+      "valid_range": "Supplied nominal or measured value. SOC dependence unavailable",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "BatteryParams.open_circuit_voltage_v",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "internal_resistance_ohm",
+      "classification": "measured",
+      "value": null,
+      "unit": "ohm",
+      "source": "Loaded pack. Thevenin model in propulsion.rs.",
+      "valid_range": "Supplied pack value; SOC and temperature envelope unknown",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "BatteryParams.internal_resistance_ohm",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "capacity_c",
+      "classification": "measured",
+      "value": null,
+      "unit": "C",
+      "source": "Loaded pack. Thevenin model in propulsion.rs.",
+      "valid_range": "Supplied pack rating; discharge conditions vary",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "BatteryParams.capacity_c",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "board_resistance_ohm",
+      "classification": "assumed",
+      "value": null,
+      "unit": "ohm",
+      "source": "S06 board model or supplied values",
+      "valid_range": "Optional equivalent loop at solved temperature",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "PropulsionDefinition.board_resistance_ohm",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "board_ports_ohm",
+      "classification": "assumed",
+      "value": null,
+      "unit": "ohm",
+      "source": "S06 board model or supplied values",
+      "valid_range": "Optional transfer matrix at solved temperature",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "PropulsionDefinition.board_ports_ohm",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "solved_temp_c",
+      "classification": "assumed",
+      "value": null,
+      "unit": "?C",
+      "source": "Supplied board thermal scenario; IEC 60028 coefficient separate",
+      "valid_range": "[-50,150] at input",
+      "file": "simulation-engine/engine-core/src/propulsion/thermal.rs",
+      "symbol": "BoardThermal.solved_temp_c",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "ambient_c",
+      "classification": "assumed",
+      "value": null,
+      "unit": "?C",
+      "source": "Supplied board thermal scenario; IEC 60028 coefficient separate",
+      "valid_range": "[-50,150] at input",
+      "file": "simulation-engine/engine-core/src/propulsion/thermal.rs",
+      "symbol": "BoardThermal.ambient_c",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "thermal_resistance_k_per_w",
+      "classification": "assumed",
+      "value": null,
+      "unit": "K/W",
+      "source": "Supplied board thermal scenario; IEC 60028 coefficient separate",
+      "valid_range": "Positive; aircraft envelope unknown",
+      "file": "simulation-engine/engine-core/src/propulsion/thermal.rs",
+      "symbol": "BoardThermal.thermal_resistance_k_per_w",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "heat_capacity_j_per_k",
+      "classification": "assumed",
+      "value": null,
+      "unit": "J/K",
+      "source": "Supplied board thermal scenario; IEC 60028 coefficient separate",
+      "valid_range": "Positive; aircraft envelope unknown",
+      "file": "simulation-engine/engine-core/src/propulsion/thermal.rs",
+      "symbol": "BoardThermal.heat_capacity_j_per_k",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "COPPER_ALPHA_20C",
+      "classification": "measured",
+      "value": 0.00393,
+      "unit": "1/K",
+      "source": "IEC 60028, annealed copper",
+      "valid_range": "Resistance referenced to 20 ?C; installed board unverified",
+      "file": "simulation-engine/engine-core/src/propulsion/thermal.rs",
+      "symbol": "COPPER_ALPHA_20C",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "copper-temperature-reference",
+      "classification": "assumed",
+      "value": "1.0 + COPPER_ALPHA_20C * (temp_c - 20.0)",
+      "unit": "?C reference",
+      "source": "IEC 60028",
+      "valid_range": "Installed board range unknown",
+      "file": "simulation-engine/engine-core/src/propulsion/thermal.rs",
+      "symbol": "factor",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "thrust-law",
+      "classification": "assumed",
+      "value": "self.k_thrust * omega * omega",
+      "unit": "N",
+      "source": "Quadratic static law, propulsion.rs",
+      "valid_range": "Per loaded fit; voltage-independent at a specified measured speed",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "thrust",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "shaft-torque-law",
+      "classification": "assumed",
+      "value": "self.k_torque * omega * omega",
+      "unit": "N m",
+      "source": "Quadratic static law, propulsion.rs",
+      "valid_range": "Per loaded fit",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "drag_torque",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "winding-voltage",
+      "classification": "assumed",
+      "value": "(v_m - omega / self.kv) / self.r",
+      "unit": "A",
+      "source": "Ideal brushless DC winding; fixed resistance and back EMF",
+      "valid_range": "No universal measured voltage/temperature span",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "motor_current",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "torque-constant",
+      "classification": "assumed",
+      "value": "kt: 1.0 / m.kv_rad_per_sv",
+      "unit": "N m/A",
+      "source": "Ideal brushless DC torque constant",
+      "valid_range": "No universal measured voltage/temperature span",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "new",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "voltage-dependence",
+      "classification": "assumed",
+      "value": "2.0 * c / (b + (b * b + 4.0 * a * c).sqrt())",
+      "unit": "rad/s",
+      "source": "Steady ideal winding and quadratic propeller load",
+      "valid_range": "Use the electrical results only at the identified supply/command conditions",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "steady_omega",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "pack-voltage-sag",
+      "classification": "assumed",
+      "value": "num / den",
+      "unit": "V",
+      "source": "Shared series resistance and ideal PWM averaging in propulsion.rs",
+      "valid_range": "Fixed resistance, no pack polarization or SOC curve",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "bus_voltage_at",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "duty-map-below",
+      "classification": "assumed",
+      "value": "(first[1] / first[0] * t).min(1.0)",
+      "unit": "duty fraction",
+      "source": "src/domain/propulsion.ts effectiveDuty",
+      "valid_range": "Extrapolation below first positive command",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "effective_duty",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "duty-map-above",
+      "classification": "assumed",
+      "value": "(last[1] / last[0] * t).min(1.0)",
+      "unit": "duty fraction",
+      "source": "src/domain/propulsion.ts effectiveDuty",
+      "valid_range": "Extrapolation above last command",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "effective_duty",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "delay_ticks",
+      "classification": "assumed",
+      "value": null,
+      "unit": "ticks",
+      "source": "Supplied ESC settings, esc.rs. Generic delay and command conditioning.",
+      "valid_range": "[0,4096]; test dt matters",
+      "file": "simulation-engine/engine-core/src/esc.rs",
+      "symbol": "EscConfig.delay_ticks",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "idle",
+      "classification": "assumed",
+      "value": null,
+      "unit": "command fraction",
+      "source": "Supplied ESC settings, esc.rs. Generic delay and command conditioning.",
+      "valid_range": "[0,1)",
+      "file": "simulation-engine/engine-core/src/esc.rs",
+      "symbol": "EscConfig.idle",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "rise_per_s",
+      "classification": "assumed",
+      "value": null,
+      "unit": "command fraction/s",
+      "source": "Supplied ESC settings, esc.rs. Generic delay and command conditioning.",
+      "valid_range": "Positive; no measured limit",
+      "file": "simulation-engine/engine-core/src/esc.rs",
+      "symbol": "EscConfig.rise_per_s",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "fall_per_s",
+      "classification": "assumed",
+      "value": null,
+      "unit": "command fraction/s",
+      "source": "Supplied ESC settings, esc.rs. Generic delay and command conditioning.",
+      "valid_range": "Positive; no measured limit",
+      "file": "simulation-engine/engine-core/src/esc.rs",
+      "symbol": "EscConfig.fall_per_s",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "esc-delay-cap",
+      "classification": "assumed",
+      "value": "config.delay_ticks > 4096",
+      "unit": "ticks",
+      "source": "Implementation queue limit",
+      "valid_range": "[0,4096]",
+      "file": "simulation-engine/engine-core/src/esc.rs",
+      "symbol": "new",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "esc-reference-lag",
+      "classification": "assumed",
+      "value": "omega + (target_rad_s - omega) * -(-dt_s / tau_s).exp_m1()",
+      "unit": "rad/s; supplied tau in s",
+      "source": "Alternative first-order speed reference in esc.rs",
+      "valid_range": "Finite nonnegative speeds and positive dt and tau",
+      "file": "simulation-engine/engine-core/src/esc.rs",
+      "symbol": "reference_omega",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "solidity",
+      "classification": "assumed",
+      "value": null,
+      "unit": "ratio",
+      "source": "Supplied prop data. Module header records validation on a different prop.",
+      "valid_range": "Positive; installed propeller value unknown",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "Blade.solidity",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "lift_slope_per_rad",
+      "classification": "assumed",
+      "value": null,
+      "unit": "1/rad",
+      "source": "Supplied prop data. Module header records validation on a different prop.",
+      "valid_range": "Positive; installed propeller value unknown",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "Blade.lift_slope_per_rad",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "radius_m",
+      "classification": "measured",
+      "value": null,
+      "unit": "m",
+      "source": "Supplied prop configuration, rotor_aero.rs",
+      "valid_range": "Positive; APC mode requires 0.127 m unless scaled",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "RotorAero.radius_m",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "pitch_to_diameter",
+      "classification": "assumed",
+      "value": null,
+      "unit": "ratio",
+      "source": "Supplied prop configuration, rotor_aero.rs",
+      "valid_range": "[0.2,1.5], heuristic transfer",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "RotorAero.pitch_to_diameter",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "rotor_drag_ns_per_m_rad",
+      "classification": "assumed",
+      "value": null,
+      "unit": "N s?/(m rad)",
+      "source": "Supplied prop configuration, rotor_aero.rs",
+      "valid_range": "Positive, no default or measured range listed",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "RotorAero.rotor_drag_ns_per_m_rad",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "DIAMETER_M",
+      "classification": "measured",
+      "value": 0.254,
+      "unit": "m",
+      "source": "UIUC APC Slow Flyer 10x4.7, source in rotor_aero.rs",
+      "valid_range": "APC reference propeller",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "DIAMETER_M",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "PITCH_RATIO",
+      "classification": "measured",
+      "value": 0.47,
+      "unit": "ratio",
+      "source": "UIUC APC Slow Flyer 10x4.7, source in rotor_aero.rs",
+      "valid_range": "APC nominal geometry; scaling other pitches is assumed",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "PITCH_RATIO",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "MAX_BLADE_CLIMB_RATIO",
+      "classification": "assumed",
+      "value": 1.3,
+      "unit": "axial/hover inflow",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "Approximate documented climb bound",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "MAX_BLADE_CLIMB_RATIO",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "MIN_DESCENT_RATIO",
+      "classification": "fitted",
+      "value": -2.0,
+      "unit": "axial/hover inflow",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "[-2,0], before windmill brake",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "MIN_DESCENT_RATIO",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "COAXIAL_MIN_HEIGHT_R",
+      "classification": "assumed",
+      "value": 1.0,
+      "unit": "radii",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "Developed wake at gap >= 1R",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "COAXIAL_MIN_HEIGHT_R",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "MIN_CEILING_R",
+      "classification": "assumed",
+      "value": 0.25,
+      "unit": "radii",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "d/R >= 0.25",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "MIN_CEILING_R",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "WALL_RAYS",
+      "classification": "assumed",
+      "value": 16.0,
+      "unit": "count",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "Horizontal quadrature",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "WALL_RAYS",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "WALL_FORCE",
+      "classification": "fitted",
+      "value": 0.005,
+      "unit": "F/(rho n? D?)",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "Half measured vehicle upper coefficient at 1.2R; split assumed",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "WALL_FORCE",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "WALL_MOMENT",
+      "classification": "fitted",
+      "value": 0.009,
+      "unit": "M/(rho n? D?)",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "Half measured vehicle upper coefficient at 1.2R; split assumed",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "WALL_MOMENT",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "WALL_NEAREST_R",
+      "classification": "measured",
+      "value": 1.2,
+      "unit": "radii",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "Closest measured hub distance; model holds closer",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "WALL_NEAREST_R",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "WALL_LENGTH_R",
+      "classification": "assumed",
+      "value": 0.8,
+      "unit": "radii",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "1.2R to 4R",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "WALL_LENGTH_R",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "WALL_RANGE_R",
+      "classification": "assumed",
+      "value": 4.0,
+      "unit": "radii",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "Ray reach; no ray force beyond",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "WALL_RANGE_R",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "NEIGHBOUR_LOSS",
+      "classification": "assumed",
+      "value": 0.03,
+      "unit": "shaft load fraction",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "3% near 1D, fades to zero at 2D",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "NEIGHBOUR_LOSS",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "NEIGHBOUR_HEIGHT_R",
+      "classification": "assumed",
+      "value": 0.5,
+      "unit": "radii",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "Nearly coplanar, < 0.5R separation",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "NEIGHBOUR_HEIGHT_R",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "NEIGHBOUR_REACH_DIAMETERS",
+      "classification": "assumed",
+      "value": 2.0,
+      "unit": "diameters",
+      "source": "Leishman and APC comparison in rotor_aero.rs; Hsiao and Chirarattananon IROS 2018; Paz et al. 2024; Zhou et al. 2017; Brazinskas et al. 2016",
+      "valid_range": "No load beyond 2D",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "NEIGHBOUR_REACH_DIAMETERS",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "static-table-pitch-transfer",
+      "classification": "assumed",
+      "value": "PITCH_RATIO / pitch",
+      "unit": "ratio",
+      "source": "Preserve helix angle, engineering assumption",
+      "valid_range": "Only APC 10x4.7 checked",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "advance_ratios",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "blade-element-sensitivity",
+      "classification": "assumed",
+      "value": "rho * PI * r * r * omega * r * b.solidity * b.lift_slope_per_rad / 4.0",
+      "unit": "N s/m",
+      "source": "Leishman 2nd ed. ch. 3",
+      "valid_range": "Approximate climb limit 1.3 v_h; no measured lateral range",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "thrust_per_inflow",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "hover-induced-velocity",
+      "classification": "assumed",
+      "value": "(thrust.max(0.0) / (2.0 * rho * PI * self.radius_m * self.radius_m)).sqrt()",
+      "unit": "m/s",
+      "source": "Uniform actuator disc momentum theory",
+      "valid_range": "Positive density and radius",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "hover_inflow",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "apparent-mass",
+      "classification": "assumed",
+      "value": "8.0 / 3.0 * rho * r * r * r / damping",
+      "unit": "s",
+      "source": "Pitt and Peters, Vertica 5 (1981), linearized",
+      "valid_range": "Positive damping",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "inflow_time_constant",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "descent-polynomial",
+      "classification": "fitted",
+      "value": "hover * (1.0 + x * (-1.125 + x * (-1.372 + x * (-1.718 + x * -0.655))))",
+      "unit": "induced/hover inflow",
+      "source": "Leishman fit, Flow 3 E7 2023 eq. 2.2, kappa 1",
+      "valid_range": "-2 <= axial/hover <= 0",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "descent_inflow",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "coaxial-wake-radius",
+      "classification": "assumed",
+      "value": "overlap(self.radius_m * FRAC_1_SQRT_2, self.radius_m, offset_m)",
+      "unit": "m?",
+      "source": "Leishman ch. 2, developed wake of R/sqrt(2)",
+      "valid_range": "Aligned wake developed above one radius",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "wake_coverage",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "coaxial-wake-speed",
+      "classification": "assumed",
+      "value": "wake += 2.0 * inflow * config.wake_coverage",
+      "unit": "m/s",
+      "source": "Leishman ch. 2, developed wake speed double the hover inflow",
+      "valid_range": "Axis dot >= 0.99 and separation >= R",
+      "file": "simulation-engine/engine-core/src/flight.rs",
+      "symbol": "aero_step",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "coaxial-parallel-axis",
+      "classification": "assumed",
+      "value": "upper.axis.dot(motor.axis) < 0.99",
+      "unit": "cosine",
+      "source": "Code geometry approximation",
+      "valid_range": "Axes dot >= 0.99",
+      "file": "simulation-engine/engine-core/src/flight.rs",
+      "symbol": "aero_step",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "neighbour-parallel-axis",
+      "classification": "assumed",
+      "value": "other.axis.dot(motor.axis) > 0.99",
+      "unit": "cosine",
+      "source": "Code geometry approximation",
+      "valid_range": "Axes dot > 0.99",
+      "file": "simulation-engine/engine-core/src/flight.rs",
+      "symbol": "aero_step",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "neighbour-overlap-theory",
+      "classification": "assumed",
+      "value": "(SQRT_2 - 1.0) * overlap(r, r, lateral) / (PI * r * r)",
+      "unit": "load fraction",
+      "source": "Leishman, momentum theory",
+      "valid_range": "Overlapping near-coplanar rotor discs",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "neighbour_torque",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "rotor-plane-drag",
+      "classification": "assumed",
+      "value": "((air - axis * axial) * (-c * omega))",
+      "unit": "N",
+      "source": "Mahony, Kumar, Corke 2012",
+      "valid_range": "No installed coefficient or trusted airspeed range",
+      "file": "simulation-engine/engine-core/src/flight.rs",
+      "symbol": "aero_step",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "ceiling-ratio",
+      "classification": "assumed",
+      "value": "(0.5 + 0.5 * (1.0 + near * near / 8.0).sqrt()).powf(2.0 / 3.0)",
+      "unit": "ratio",
+      "source": "Hsiao and Chirarattananon IROS 2018, alpha 1",
+      "valid_range": "At distances >= 0.25R",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "ceiling_ratio",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "ceiling-query-reach",
+      "classification": "assumed",
+      "value": "10.0 * config.radius_m",
+      "unit": "radii",
+      "source": "Engine approximation",
+      "valid_range": "10R ray reach",
+      "file": "simulation-engine/engine-core/src/flight.rs",
+      "symbol": "aero_step",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "wall-angle",
+      "classification": "assumed",
+      "value": "hit.normal.z.abs() < 0.5",
+      "unit": "direction cosine",
+      "source": "Engine surface selection",
+      "valid_range": "Fixed surfaces within 30 degrees of vertical",
+      "file": "simulation-engine/engine-core/src/environment/rotor_surface.rs",
+      "symbol": "walls",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "ceiling-angle",
+      "classification": "assumed",
+      "value": "hit.normal.z <= -std::f64::consts::FRAC_1_SQRT_2",
+      "unit": "direction cosine",
+      "source": "Engine surface selection",
+      "valid_range": "Fixed ceilings within 45 degrees of horizontal",
+      "file": "simulation-engine/engine-core/src/environment/rotor_surface.rs",
+      "symbol": "ceiling",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "N",
+      "classification": "assumed",
+      "value": 32.0,
+      "unit": "samples",
+      "source": "Engine disc quadrature",
+      "valid_range": "4 equal-area annuli by 8 azimuths",
+      "file": "simulation-engine/engine-core/src/environment/rotor_surface.rs",
+      "symbol": "N",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "MIN_HEIGHT_RATIO",
+      "classification": "measured",
+      "value": 0.5,
+      "unit": "radii",
+      "source": "Sanchez-Cuevas et al. ROBOT 2017; engine holds below their nearest test",
+      "valid_range": "Height >= 0.5R",
+      "file": "simulation-engine/engine-core/src/ground_effect.rs",
+      "symbol": "MIN_HEIGHT_RATIO",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "ground-image-thrust",
+      "classification": "assumed",
+      "value": "1.0 / (1.0 - 1.0 / (16.0 * h * h) / (1.0 + speed_ratio * speed_ratio))",
+      "unit": "ratio",
+      "source": "Cheeseman and Bennett ARC R&M 3021 Eq. 4",
+      "valid_range": "h >= 0.5R; adverse ground effect above V/v_h ~1 at Z/R 0.88 is missing",
+      "file": "simulation-engine/engine-core/src/ground_effect.rs",
+      "symbol": "thrust_ratio",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "ground-induced-velocity",
+      "classification": "assumed",
+      "value": "hover * (2.0 / (s + (s * s + 4.0).sqrt())).sqrt()",
+      "unit": "m/s",
+      "source": "Glauert, ARC R&M 1111 Eq. 11",
+      "valid_range": "Edge-on disc assumption",
+      "file": "simulation-engine/engine-core/src/ground_effect.rs",
+      "symbol": "induced_velocity",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "APC-static-row",
+      "classification": "fitted",
+      "value": [
+        [
+          0.0,
+          0.122929,
+          0.04967
+        ]
+      ],
+      "unit": "J, C_T, C_P dimensionless",
+      "source": "UIUC APC Slow Flyer 10x4.7 at ~5000 RPM, two wind-tunnel runs and a separately interpolated static row; see rotor_aero.rs",
+      "valid_range": "J=0, interpolated at 5000 RPM from UIUC static data",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "APC_SF_10X47",
+      "validated_on_project_aircraft": false,
+      "check": "array",
+      "rows": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "APC-dynamic-rows",
+      "classification": "measured",
+      "value": [
+        [
+          0.115,
+          0.1077,
+          0.0476
+        ],
+        [
+          0.143,
+          0.1038,
+          0.0472
+        ],
+        [
+          0.172,
+          0.0993,
+          0.0465
+        ],
+        [
+          0.199,
+          0.0953,
+          0.0459
+        ],
+        [
+          0.231,
+          0.0908,
+          0.0452
+        ],
+        [
+          0.262,
+          0.0856,
+          0.0442
+        ],
+        [
+          0.289,
+          0.0811,
+          0.0433
+        ],
+        [
+          0.318,
+          0.0766,
+          0.0426
+        ],
+        [
+          0.349,
+          0.0709,
+          0.0413
+        ],
+        [
+          0.376,
+          0.066,
+          0.0401
+        ],
+        [
+          0.408,
+          0.0597,
+          0.0383
+        ],
+        [
+          0.432,
+          0.0549,
+          0.037
+        ],
+        [
+          0.46,
+          0.0486,
+          0.0351
+        ],
+        [
+          0.487,
+          0.0428,
+          0.0334
+        ],
+        [
+          0.519,
+          0.0352,
+          0.0312
+        ],
+        [
+          0.547,
+          0.028,
+          0.0291
+        ],
+        [
+          0.576,
+          0.0206,
+          0.0268
+        ],
+        [
+          0.604,
+          0.0125,
+          0.0242
+        ],
+        [
+          0.636,
+          0.004,
+          0.0215
+        ],
+        [
+          0.661,
+          -0.0032,
+          0.0191
+        ],
+        [
+          0.692,
+          -0.012,
+          0.0161
+        ],
+        [
+          0.719,
+          -0.0198,
+          0.0134
+        ],
+        [
+          0.782,
+          -0.0386,
+          0.0073
+        ]
+      ],
+      "unit": "J, C_T, C_P dimensionless",
+      "source": "UIUC APC Slow Flyer 10x4.7 at ~5000 RPM, two wind-tunnel runs and a separately interpolated static row; see rotor_aero.rs",
+      "valid_range": "0.115 <= J <= 0.782, wind tunnel at about 5,000 RPM",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "APC_SF_10X47",
+      "validated_on_project_aircraft": false,
+      "check": "array",
+      "rows": [
+        1,
+        null
+      ]
+    },
+    {
+      "id": "METRES_PER_FOOT",
+      "classification": "assumed",
+      "value": 0.3048,
+      "unit": "m/ft",
+      "source": "MIL-F-8785C and MathWorks; engine unit conversion and hold",
+      "valid_range": "Exact unit conversion",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "METRES_PER_FOOT",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "CATEGORY_C_M",
+      "classification": "assumed",
+      "value": "0.15 * METRES_PER_FOOT",
+      "unit": "m",
+      "source": "MIL-F-8785C and MathWorks; engine unit conversion and hold",
+      "valid_range": "Category C roughness, 0.15 ft",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "CATEGORY_C_M",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "OTHER_PHASES_M",
+      "classification": "assumed",
+      "value": "2.0 * METRES_PER_FOOT",
+      "unit": "m",
+      "source": "MIL-F-8785C and MathWorks; engine unit conversion and hold",
+      "valid_range": "Other phases roughness, 2 ft",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "OTHER_PHASES_M",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "MIN_SHEAR_HEIGHT_M",
+      "classification": "assumed",
+      "value": "3.0 * METRES_PER_FOOT",
+      "unit": "m",
+      "source": "MIL-F-8785C and MathWorks; engine unit conversion and hold",
+      "valid_range": "3 ft lower hold",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "MIN_SHEAR_HEIGHT_M",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "MAX_SHEAR_HEIGHT_M",
+      "classification": "assumed",
+      "value": "1000.0 * METRES_PER_FOOT",
+      "unit": "m",
+      "source": "MIL-F-8785C and MathWorks; engine unit conversion and hold",
+      "valid_range": "1000 ft upper hold in Flight",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "MAX_SHEAR_HEIGHT_M",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "REFERENCE_HEIGHT_M",
+      "classification": "assumed",
+      "value": "20.0 * METRES_PER_FOOT",
+      "unit": "m",
+      "source": "MIL-F-8785C and MathWorks; engine unit conversion and hold",
+      "valid_range": "Input speed at 20 ft",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "REFERENCE_HEIGHT_M",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "amplitude_mps",
+      "classification": "assumed",
+      "value": null,
+      "unit": "m/s",
+      "source": "MIL-F-8785C deterministic discrete gust, wind.rs",
+      "valid_range": "Supplied, finite nonnegative amplitude",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "Gust.amplitude_mps",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "length_m",
+      "classification": "assumed",
+      "value": null,
+      "unit": "m",
+      "source": "MIL-F-8785C deterministic discrete gust, wind.rs",
+      "valid_range": "Positive length; terminal gust held after completion by definition",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "Gust.length_m",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "start_s",
+      "classification": "assumed",
+      "value": null,
+      "unit": "s",
+      "source": "MIL-F-8785C deterministic discrete gust, wind.rs",
+      "valid_range": "Supplied, nonnegative start",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "Gust.start_s",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "cosine-gust",
+      "classification": "assumed",
+      "value": "let sine = (0.5 * PI * (distance_m / self.length_m)).sin()",
+      "unit": "dimensionless",
+      "source": "MIL-F-8785C 1-cos gust law",
+      "valid_range": "Spatial rise from 0 to supplied gust length",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "speed",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "MIN_HEIGHT_M",
+      "classification": "assumed",
+      "value": "10.0 * METRES_PER_FOOT",
+      "unit": "m",
+      "source": "MIL-F-8785C Dryden low altitude",
+      "valid_range": "10 ft lower hold",
+      "file": "simulation-engine/engine-core/src/turbulence.rs",
+      "symbol": "MIN_HEIGHT_M",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "MAX_HEIGHT_M",
+      "classification": "assumed",
+      "value": "1000.0 * METRES_PER_FOOT",
+      "unit": "m",
+      "source": "MIL-F-8785C Dryden low altitude",
+      "valid_range": "1000 ft upper hold",
+      "file": "simulation-engine/engine-core/src/turbulence.rs",
+      "symbol": "MAX_HEIGHT_M",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "dryden-scale",
+      "classification": "assumed",
+      "value": "0.177 + 0.000823 * h_ft",
+      "unit": "dimensionless, h in ft",
+      "source": "MIL-F-8785C via MathWorks",
+      "valid_range": "10?1000 ft AGL",
+      "file": "simulation-engine/engine-core/src/turbulence.rs",
+      "symbol": "at_height",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "dryden-horizontal-length",
+      "classification": "assumed",
+      "value": "ComplexField::powf(scale, 1.2)",
+      "unit": "dimensionless exponent",
+      "source": "MIL-F-8785C via MathWorks",
+      "valid_range": "10?1000 ft AGL",
+      "file": "simulation-engine/engine-core/src/turbulence.rs",
+      "symbol": "at_height",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "dryden-vertical-sigma",
+      "classification": "assumed",
+      "value": "0.1 * w20_mps",
+      "unit": "m/s",
+      "source": "MIL-F-8785C via MathWorks",
+      "valid_range": "10?1000 ft AGL",
+      "file": "simulation-engine/engine-core/src/turbulence.rs",
+      "symbol": "at_height",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "dryden-horizontal-sigma",
+      "classification": "assumed",
+      "value": "ComplexField::powf(scale, 0.4)",
+      "unit": "dimensionless exponent",
+      "source": "MIL-F-8785C via MathWorks",
+      "valid_range": "10?1000 ft AGL",
+      "file": "simulation-engine/engine-core/src/turbulence.rs",
+      "symbol": "at_height",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "campus-smoothing",
+      "classification": "assumed",
+      "value": "u * u * (3.0 - 2.0 * u)",
+      "unit": "fraction",
+      "source": "Synthetic smoothstep interpolation",
+      "valid_range": "[0,1] interpolation weights",
+      "file": "simulation-engine/engine-core/src/airflow.rs",
+      "symbol": "smooth",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "campus-height-layers",
+      "classification": "assumed",
+      "value": [
+        [
+          0,
+          0.7
+        ],
+        [
+          3,
+          0.85
+        ],
+        [
+          10,
+          1.0
+        ],
+        [
+          30,
+          1.0
+        ]
+      ],
+      "unit": "m AGL, fraction",
+      "source": "documentation/alamein/airflow.md, Engineering geometry and synthetic wind coefficients",
+      "valid_range": "0?30 m AGL, endpoints held",
+      "file": "documentation/alamein/wind-field.yaml",
+      "symbol": "/layersAglM",
+      "validated_on_project_aircraft": false,
+      "check": "json",
+      "embedded_at": [
+        "simulation-engine/engine-core/src/airflow.rs",
+        "../../../documentation/alamein/wind-field.yaml"
+      ]
+    },
+    {
+      "id": "campus-gust-interval",
+      "classification": "assumed",
+      "value": 1.5,
+      "unit": "s",
+      "source": "documentation/alamein/airflow.md, Engineering geometry and synthetic wind coefficients",
+      "valid_range": "Positive interval",
+      "file": "documentation/alamein/wind-field.yaml",
+      "symbol": "/gustIntervalS",
+      "validated_on_project_aircraft": false,
+      "check": "json",
+      "embedded_at": [
+        "simulation-engine/engine-core/src/airflow.rs",
+        "../../../documentation/alamein/wind-field.yaml"
+      ]
+    },
+    {
+      "id": "campus-gust-fraction",
+      "classification": "assumed",
+      "value": 0.15,
+      "unit": "fraction",
+      "source": "documentation/alamein/airflow.md, Engineering geometry and synthetic wind coefficients",
+      "valid_range": "Synthetic additional gust in [-0.15,+0.15] of base",
+      "file": "documentation/alamein/wind-field.yaml",
+      "symbol": "/gustFraction",
+      "validated_on_project_aircraft": false,
+      "check": "json",
+      "embedded_at": [
+        "simulation-engine/engine-core/src/airflow.rs",
+        "../../../documentation/alamein/wind-field.yaml"
+      ]
+    },
+    {
+      "id": "engineering-shelter",
+      "classification": "assumed",
+      "value": [
+        {
+          "floor": "alm-B1-346",
+          "centerM": [
+            408.748974,
+            117.400143
+          ],
+          "halfExtentsM": [
+            15.9,
+            19.125
+          ],
+          "yawRad": 1.029744259,
+          "roofM": 25.19,
+          "blendM": 3.0,
+          "insideFraction": 0.12,
+          "leeFraction": 0.55,
+          "leeLengthM": 24.0
+        }
+      ],
+      "unit": "floor ID; centre and half extents m; yaw rad; roof/blend/lee length m; inside and lee fraction",
+      "source": "documentation/alamein/airflow.md, Engineering geometry and synthetic wind coefficients",
+      "valid_range": "Registered Engineering envelope",
+      "file": "documentation/alamein/wind-field.yaml",
+      "symbol": "/shelters",
+      "validated_on_project_aircraft": false,
+      "check": "json",
+      "embedded_at": [
+        "simulation-engine/engine-core/src/airflow.rs",
+        "../../../documentation/alamein/wind-field.yaml"
+      ]
+    },
+    {
+      "id": "campus-shelters",
+      "classification": "assumed",
+      "value": [
+        {
+          "id": "LOG",
+          "parts": [
+            {
+              "floor": "alm-LOG-350",
+              "centerM": [
+                376.908897,
+                142.364758
+              ],
+              "halfExtentsM": [
+                13.5,
+                20.0
+              ],
+              "yawRad": 1.029744259,
+              "roofM": 23.35,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-LOG-351",
+              "centerM": [
+                378.097128,
+                122.984663
+              ],
+              "halfExtentsM": [
+                4.8,
+                9.0
+              ],
+              "yawRad": 1.029744259,
+              "roofM": 23.35,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-LOG-352",
+              "centerM": [
+                361.987547,
+                140.83071
+              ],
+              "halfExtentsM": [
+                11.0,
+                8.0
+              ],
+              "yawRad": 1.029744259,
+              "roofM": 21.2,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "A1",
+          "parts": [
+            {
+              "floor": "alm-A1-198",
+              "centerM": [
+                250.829693,
+                221.115712
+              ],
+              "halfExtentsM": [
+                30.72,
+                16.0
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 20.4,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "A2",
+          "parts": [
+            {
+              "floor": "alm-A2-211",
+              "centerM": [
+                196.799624,
+                175.929134
+              ],
+              "halfExtentsM": [
+                8.32,
+                39.04
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 20.8,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-A2-212",
+              "centerM": [
+                212.934737,
+                202.782471
+              ],
+              "halfExtentsM": [
+                8.32,
+                7.712
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 4.48,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-A2-213",
+              "centerM": [
+                185.451146,
+                168.225734
+              ],
+              "halfExtentsM": [
+                2.56,
+                26.592
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 4.48,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-A2-214",
+              "centerM": [
+                190.423739,
+                160.347372
+              ],
+              "halfExtentsM": [
+                5.76,
+                22.4
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 4.48,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-A2-215",
+              "centerM": [
+                236.297893,
+                152.196179
+              ],
+              "halfExtentsM": [
+                8.32,
+                39.04
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 20.8,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-A2-216",
+              "centerM": [
+                233.359601,
+                192.040597
+              ],
+              "halfExtentsM": [
+                14.72,
+                6.4
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 20.8,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-A2-217",
+              "centerM": [
+                199.737916,
+                136.084716
+              ],
+              "halfExtentsM": [
+                14.72,
+                6.4
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 20.8,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "A4",
+          "parts": [
+            {
+              "floor": "alm-A4-297",
+              "centerM": [
+                179.630829,
+                102.620904
+              ],
+              "halfExtentsM": [
+                30.08,
+                16.64
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 21.3,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "AI",
+          "parts": [
+            {
+              "floor": "alm-AI-310",
+              "centerM": [
+                324.778286,
+                175.189624
+              ],
+              "halfExtentsM": [
+                20.48,
+                15.36
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 18.2,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-AI-311",
+              "centerM": [
+                301.723465,
+                166.642996
+              ],
+              "halfExtentsM": [
+                5.12,
+                8.32
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 16.5,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-AI-314",
+              "centerM": [
+                328.055645,
+                150.821027
+              ],
+              "halfExtentsM": [
+                5.12,
+                8.32
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 16.5,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "M",
+          "parts": [
+            {
+              "floor": "alm-M-968",
+              "centerM": [
+                167.293378,
+                32.382874
+              ],
+              "halfExtentsM": [
+                12.1344,
+                10.88
+              ],
+              "yawRad": -0.785398163,
+              "roofM": 12.4,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "G",
+          "parts": [
+            {
+              "floor": "alm-G-975",
+              "centerM": [
+                12.087801,
+                22.602732
+              ],
+              "halfExtentsM": [
+                3.2,
+                3.84
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 4.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-G-976",
+              "centerM": [
+                -6.371164,
+                -8.118144
+              ],
+              "halfExtentsM": [
+                3.2,
+                3.84
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 4.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-G-977",
+              "centerM": [
+                -18.237641,
+                -27.867279
+              ],
+              "halfExtentsM": [
+                3.2,
+                3.84
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 4.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "W1",
+          "parts": [
+            {
+              "floor": "alm-W1-739",
+              "centerM": [
+                118.353745,
+                52.829027
+              ],
+              "halfExtentsM": [
+                27.52,
+                15.36
+              ],
+              "yawRad": -0.331612558,
+              "roofM": 13.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "W2",
+          "parts": [
+            {
+              "floor": "alm-W2-744",
+              "centerM": [
+                217.758667,
+                -5.406185
+              ],
+              "halfExtentsM": [
+                19.84,
+                12.8
+              ],
+              "yawRad": -0.767944871,
+              "roofM": 10.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "D1",
+          "parts": [
+            {
+              "floor": "alm-D1-749",
+              "centerM": [
+                67.586872,
+                -39.116999
+              ],
+              "halfExtentsM": [
+                14.08,
+                14.08
+              ],
+              "yawRad": -0.296705973,
+              "roofM": 8.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "D2",
+          "parts": [
+            {
+              "floor": "alm-D2-755",
+              "centerM": [
+                53.29528,
+                -75.328467
+              ],
+              "halfExtentsM": [
+                12.16,
+                14.08
+              ],
+              "yawRad": -0.296705973,
+              "roofM": 8.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "D3",
+          "parts": [
+            {
+              "floor": "alm-D3-760",
+              "centerM": [
+                195.767972,
+                -66.857379
+              ],
+              "halfExtentsM": [
+                5.76,
+                22.4
+              ],
+              "yawRad": -0.296705973,
+              "roofM": 7.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "D4",
+          "parts": [
+            {
+              "floor": "alm-D4-766",
+              "centerM": [
+                -18.51562,
+                -120.284279
+              ],
+              "halfExtentsM": [
+                30.08,
+                26.88
+              ],
+              "yawRad": -0.750491578,
+              "roofM": 13.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "H",
+          "parts": [
+            {
+              "floor": "alm-H-763",
+              "centerM": [
+                135.842434,
+                -62.209589
+              ],
+              "halfExtentsM": [
+                35.2,
+                49.92
+              ],
+              "yawRad": -0.296705973,
+              "roofM": 10.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "S1",
+          "parts": [
+            {
+              "floor": "alm-S1-771",
+              "centerM": [
+                -78.478927,
+                -175.345425
+              ],
+              "halfExtentsM": [
+                10.88,
+                37.12
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 18.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "S2",
+          "parts": [
+            {
+              "floor": "alm-S2-776",
+              "centerM": [
+                -7.398095,
+                -243.44104
+              ],
+              "halfExtentsM": [
+                36.48,
+                12.16
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 19.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-S2-786",
+              "centerM": [
+                12.158044,
+                -213.379413
+              ],
+              "halfExtentsM": [
+                35.84,
+                13.44
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 7.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "S3",
+          "parts": [
+            {
+              "floor": "alm-S3-781",
+              "centerM": [
+                57.12802,
+                -262.799462
+              ],
+              "halfExtentsM": [
+                10.88,
+                35.84
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 17.0,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        },
+        {
+          "id": "Medical_4",
+          "parts": [
+            {
+              "floor": "alm-Medical_4-1185",
+              "centerM": [
+                217.678981,
+                215.648726
+              ],
+              "halfExtentsM": [
+                5.76,
+                5.76
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 20.4,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            },
+            {
+              "floor": "alm-Medical_4-1186",
+              "centerM": [
+                170.377884,
+                136.926481
+              ],
+              "halfExtentsM": [
+                5.76,
+                8.032
+              ],
+              "yawRad": -0.541052068,
+              "roofM": 20.4,
+              "blendM": 3.0,
+              "insideFraction": 0.12,
+              "leeFraction": 0.55,
+              "leeLengthM": 24.0
+            }
+          ]
+        }
+      ],
+      "unit": "floor ID; centre and half extents m; yaw rad; roof/blend/lee length m; inside and lee fraction",
+      "source": "documentation/alamein/airflow.md, V8 geometry and synthetic wind coefficients",
+      "valid_range": "Registered V8 geometry only; shelter fractions, decay and roof blends uncalibrated",
+      "file": "documentation/alamein/wind-field-campus.yaml",
+      "symbol": "/buildings",
+      "validated_on_project_aircraft": false,
+      "check": "json",
+      "embedded_at": [
+        "simulation-engine/engine-core/src/airflow.rs",
+        "../../../documentation/alamein/wind-field-campus.yaml"
+      ]
+    },
+    {
+      "id": "neurobem.json-weights",
+      "classification": "fitted",
+      "value": {
+        "rotor_square": 7.1932865932,
+        "rotor_cubic": 0.39672612982,
+        "axial_rotor": -0.3106175795,
+        "forward_square": 0.0058359091107,
+        "lateral_square": 0.032059834773,
+        "axial_square": 0.1329761642,
+        "axial_speed": 0.16494294886,
+        "forward_rotor": 0.25397324089,
+        "lateral_rotor": -0.31208810142,
+        "axial_inflow": -1.1909498887,
+        "axial_cubic": -0.25272768671,
+        "forward_axial": -0.27182583743,
+        "lateral_axial": -0.19567225482,
+        "side_axial": -0.0081930470043,
+        "rotor_variance": 6.570113513,
+        "roll_square": -0.022438211821,
+        "pitch_square": -0.039034740293,
+        "yaw_square": -0.052158649803,
+        "rotor_slew": 0.077411153762
+      },
+      "unit": "m/s? per basis feature (basis units vary)",
+      "source": "P08 calibration dates only, documentation/alamein/rotor-calibration.md or dshot-calibration.md",
+      "valid_range": {
+        "lower": [
+          272.10107940421676,
+          -12.8338297018532,
+          -15.599648085217547,
+          -10.093383834689616,
+          -8.295964262036172,
+          -8.734812625380497,
+          -3.7957973874232938,
+          -23.767168669881265
+        ],
+        "upper": [
+          2661.7091891717796,
+          13.624981541025944,
+          15.604121846982906,
+          12.868125923176134,
+          7.589660910212692,
+          7.598476018632073,
+          3.396825590528573,
+          21.486904583097655
+        ]
+      },
+      "file": "simulation-engine/engine-core/profiles/p08/neurobem.json",
+      "symbol": "/coefficients",
+      "validated_on_project_aircraft": false,
+      "check": "json",
+      "embedded_at": [
+        "simulation-engine/engine-core/src/neurobem.rs",
+        "../profiles/p08/neurobem.json"
+      ]
+    },
+    {
+      "id": "neurobem-history.json-weights",
+      "classification": "fitted",
+      "value": {
+        "rotor_square": 7.183446142,
+        "rotor_cubic": 0.41341764909,
+        "axial_rotor": -0.26601783037,
+        "forward_square": 0.0097428479274,
+        "lateral_square": 0.034933558096,
+        "axial_square": 0.10664259499,
+        "axial_speed": 0.10441676331,
+        "forward_rotor": 0.2136186937,
+        "lateral_rotor": -0.44046039852,
+        "axial_inflow": -0.94621810867,
+        "axial_cubic": -0.17546568707,
+        "forward_axial": -0.19531559348,
+        "lateral_axial": -0.12392750168,
+        "side_axial": -0.0052809280796,
+        "rotor_variance": 2.6112897034,
+        "roll_square": 0.0029020439599,
+        "pitch_square": -0.021261517659,
+        "yaw_square": -0.050560305034,
+        "rotor_slew": 0.4616419777
+      },
+      "unit": "m/s? per basis feature (basis units vary)",
+      "source": "P08 calibration dates only, documentation/alamein/rotor-calibration.md or dshot-calibration.md",
+      "valid_range": {
+        "lower": [
+          272.10107940421676,
+          -12.8338297018532,
+          -15.599648085217547,
+          -10.093383834689616,
+          -8.295964262036172,
+          -8.734812625380497,
+          -3.7957973874232938,
+          -23.767168669881265
+        ],
+        "upper": [
+          2661.7091891717796,
+          13.624981541025944,
+          15.604121846982906,
+          12.868125923176134,
+          7.589660910212692,
+          7.598476018632073,
+          3.396825590528573,
+          21.486904583097655
+        ]
+      },
+      "file": "simulation-engine/engine-core/profiles/p08/neurobem-history.json",
+      "symbol": "/coefficients",
+      "validated_on_project_aircraft": false,
+      "check": "json",
+      "embedded_at": [
+        "simulation-engine/engine-core/src/neurobem.rs",
+        "../profiles/p08/neurobem-history.json"
+      ]
+    },
+    {
+      "id": "neurobem-history.json-history",
+      "classification": "fitted",
+      "value": [
+        -82.513068475,
+        -0.47300190974,
+        1.50847492,
+        0.6503414058,
+        0.29124750899,
+        1.3468255084,
+        0.13322709313,
+        -0.060924539297,
+        -0.39497787544,
+        -2.2664891151,
+        -2.3338961689,
+        0.25917016305,
+        -1.8214052417,
+        0.089387889054
+      ],
+      "unit": "m/s? per basis feature (basis units vary)",
+      "source": "P08 calibration dates only, documentation/alamein/rotor-calibration.md or dshot-calibration.md",
+      "valid_range": {
+        "lower": [
+          272.10107940421676,
+          -12.8338297018532,
+          -15.599648085217547,
+          -10.093383834689616,
+          -8.295964262036172,
+          -8.734812625380497,
+          -3.7957973874232938,
+          -23.767168669881265
+        ],
+        "upper": [
+          2661.7091891717796,
+          13.624981541025944,
+          15.604121846982906,
+          12.868125923176134,
+          7.589660910212692,
+          7.598476018632073,
+          3.396825590528573,
+          21.486904583097655
+        ]
+      },
+      "file": "simulation-engine/engine-core/profiles/p08/neurobem-history.json",
+      "symbol": "/history",
+      "validated_on_project_aircraft": false,
+      "check": "json",
+      "embedded_at": [
+        "simulation-engine/engine-core/src/neurobem.rs",
+        "../profiles/p08/neurobem-history.json"
+      ]
+    },
+    {
+      "id": "research-dshot-weights",
+      "classification": "fitted",
+      "value": [
+        -7.805385561496689,
+        79.16396062455968,
+        134.43526571248682
+      ],
+      "unit": "rad/(s V)",
+      "source": "P08 calibration dates only, documentation/alamein/rotor-calibration.md or dshot-calibration.md",
+      "valid_range": {
+        "min_v_code": [
+          12.24,
+          157.0
+        ],
+        "max_v_code": [
+          16.81,
+          2047.0
+        ]
+      },
+      "file": "simulation-engine/engine-core/profiles/p08/dshot.json",
+      "symbol": "/weights",
+      "validated_on_project_aircraft": false,
+      "check": "json",
+      "embedded_at": [
+        "simulation-engine/engine-core/src/neurobem_dshot.rs",
+        "../profiles/p08/dshot.json"
+      ]
+    },
+    {
+      "id": "research-dshot-lag",
+      "classification": "fitted",
+      "value": 25,
+      "unit": "ms",
+      "source": "P08 calibration dates only, documentation/alamein/rotor-calibration.md or dshot-calibration.md",
+      "valid_range": "See research-dshot-weights voltage and DShot range",
+      "file": "simulation-engine/engine-core/profiles/p08/dshot.json",
+      "symbol": "/tau_ms",
+      "validated_on_project_aircraft": false,
+      "check": "json",
+      "embedded_at": [
+        "simulation-engine/engine-core/src/neurobem_dshot.rs",
+        "../profiles/p08/dshot.json"
+      ]
+    },
+    {
+      "id": "body-cd_body",
+      "classification": "assumed",
+      "value": null,
+      "unit": "dimensionless",
+      "source": "Supplied Cd or area projected from body geometry in src/domain/aero.ts",
+      "valid_range": "Positive. Aircraft range unknown.",
+      "file": "simulation-engine/engine-core/src/aero.rs",
+      "symbol": "BodyDrag.cd_body",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "body-area_m2",
+      "classification": "assumed",
+      "value": null,
+      "unit": "m?",
+      "source": "Supplied Cd or area projected from body geometry in src/domain/aero.ts",
+      "valid_range": "Positive. Aircraft range unknown.",
+      "file": "simulation-engine/engine-core/src/aero.rs",
+      "symbol": "BodyDrag.area_m2",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "body-drag-law",
+      "classification": "assumed",
+      "value": "-0.5 * rho * self.cd_body[i] * self.area_m2[i] * v * v.abs()",
+      "unit": "N",
+      "source": "Quadratic drag on each body axis",
+      "valid_range": "No verified aircraft speed range",
+      "file": "simulation-engine/engine-core/src/aero.rs",
+      "symbol": "force_world",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "rotor-air-density",
+      "classification": "assumed",
+      "value": null,
+      "unit": "kg/m?",
+      "source": "Environment air density (flight constructor or density scaling)",
+      "valid_range": "Positive. Aircraft density transfer unverified.",
+      "file": "simulation-engine/engine-core/src/ground_effect.rs",
+      "symbol": "RotorInput.air_density_kg_m3",
+      "validated_on_project_aircraft": false,
+      "check": "input"
+    },
+    {
+      "id": "Mean.Constant.speed_mps",
+      "classification": "assumed",
+      "value": null,
+      "unit": "m/s",
+      "source": "Supplied wind settings, MIL-F-8785C reference",
+      "valid_range": "Finite nonnegative; uniform with height",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "Mean.Constant.speed_mps",
+      "validated_on_project_aircraft": false,
+      "check": "enum_input"
+    },
+    {
+      "id": "Mean.Shear.speed_at_20_ft_mps",
+      "classification": "assumed",
+      "value": null,
+      "unit": "m/s",
+      "source": "Supplied wind settings, MIL-F-8785C reference",
+      "valid_range": "Finite nonnegative at 20 ft; height clamps range independently",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "Mean.Shear.speed_at_20_ft_mps",
+      "validated_on_project_aircraft": false,
+      "check": "enum_input"
+    },
+    {
+      "id": "Roughness.Custom.length_m",
+      "classification": "assumed",
+      "value": null,
+      "unit": "m",
+      "source": "Supplied wind settings, MIL-F-8785C reference",
+      "valid_range": "Positive, below 20 ft reference height",
+      "file": "simulation-engine/engine-core/src/wind.rs",
+      "symbol": "Roughness.Custom.length_m",
+      "validated_on_project_aircraft": false,
+      "check": "enum_input"
+    },
+    {
+      "id": "p08-history-filter-spans",
+      "classification": "assumed",
+      "value": "let (fast, slow) = (gain(4.), gain(60.));",
+      "unit": "samples at 400 Hz",
+      "source": "P08 causal history protocol",
+      "valid_range": "400 Hz evidence only",
+      "file": "simulation-engine/engine-core/src/neurobem.rs",
+      "symbol": "update",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "p08-history-gain",
+      "classification": "assumed",
+      "value": "let alpha = 2.0 / (span + 1.0);",
+      "unit": "fraction",
+      "source": "P08 causal history protocol",
+      "valid_range": "Exponential average. Nominal spans 4 and 60 samples.",
+      "file": "simulation-engine/engine-core/src/neurobem.rs",
+      "symbol": "update",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "p08-airflow-basis-scale",
+      "classification": "assumed",
+      "value": "(speed * speed + 36. * square).sqrt()",
+      "unit": "m/s",
+      "source": "P08 nonlinear feature normalization",
+      "valid_range": "Only 400 Hz and the pinned calibration envelope",
+      "file": "simulation-engine/engine-core/src/neurobem.rs",
+      "symbol": "predict",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "p08-dshot-voltage-basis",
+      "classification": "assumed",
+      "value": "terminal_v * (a + b * u.sqrt() + c * u)",
+      "unit": "rad/s",
+      "source": "P08 DShot fit from calibration blackbox traces",
+      "valid_range": "See dshot.json min_v_code and max_v_code",
+      "file": "simulation-engine/engine-core/src/neurobem_dshot.rs",
+      "symbol": "advance",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "p08-dshot-command-transform",
+      "classification": "assumed",
+      "value": "f64::from(code - 48) / 1999.",
+      "unit": "dimensionless",
+      "source": "DShot has armed codes 48?2047; P08 fitting excludes low codes",
+      "valid_range": "157?2047 accepted by engine before fitted range",
+      "file": "simulation-engine/engine-core/src/neurobem_dshot.rs",
+      "symbol": "advance",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "thrust-density-rule",
+      "classification": "assumed",
+      "value": "|(rho, reference)| rho / reference",
+      "unit": "ratio",
+      "source": "Linear density scaling; rotor speed and shaft load subsequently re-solved",
+      "valid_range": "Positive reference and new densities",
+      "file": "simulation-engine/engine-core/src/flight.rs",
+      "symbol": "refresh_coefficients",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "bus-voltage-current-feedback",
+      "classification": "assumed",
+      "value": "num += r * d * w / (m.kv * m.r);",
+      "unit": "V",
+      "source": "Thevenin source and ideal PWM averaging",
+      "valid_range": "Fixed resistance and motor constants; pack envelope unknown",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "bus_voltage_at",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "bus-voltage-duty-feedback",
+      "classification": "assumed",
+      "value": "den += r * d * d / m.r;",
+      "unit": "dimensionless",
+      "source": "Thevenin source and ideal PWM averaging",
+      "valid_range": "Fixed resistance and motor constants; pack envelope unknown",
+      "file": "simulation-engine/engine-core/src/propulsion.rs",
+      "symbol": "bus_voltage_at",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    }
+  ]
+}

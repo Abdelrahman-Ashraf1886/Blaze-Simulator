@@ -1,5 +1,14 @@
 # Development log
 
+## 2026-12-28 — S03: propulsion and airflow, still open
+
+- **Ranges.** The engine counts each time an airflow or motor model leaves its valid range. A strict mode stops the run there. It is off by default and has no switch in the app.
+- **Coefficients.** All 116 are listed as measured, fitted or assumed, and a script checks them against the code.
+- **Voltage.** Predicting 14.8 V thrust from 11.1 V data lowers the worst overestimate from 33.2% to 30.3% and raises the typical error from 0.94 N to 1.38 N.
+- **Propeller limit.** The measured curve gives negative thrust at high forward speed along the shaft.
+
+Results are the same as before in all 15 stored cases. Not done. The 13 public flights, because the data server does not answer. [Evidence](validation/S03/README.md).
+
 ## 2026-12-28 — Version 1.0.0
 
 The [release notes](release/1.0.0.md) list what is new and the known limits. The engine gives the same results as 0.8.0 in all 15 stored cases, so only its version changed.

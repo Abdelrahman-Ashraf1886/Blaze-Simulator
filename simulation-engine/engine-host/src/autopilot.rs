@@ -29,7 +29,7 @@ const UNREAL_DESTINATION: &str = "127.0.0.1:14681";
 const SIMULATION_TIMEOUT: Duration = Duration::from_secs(2);
 const DEFAULT_MODEL: &str = include_str!("../../../scripts/release/fixtures/self-check.json");
 const LIDAR_MODE: &str = "lidar is only available in sensor-stream";
-const HELP: &str = "Usage: BlazeUAV.AppImage --autopilot MODE ENDPOINT [MODEL.json]
+const HELP: &str = "Usage: Vinci.AppImage --autopilot MODE ENDPOINT [MODEL.json]
   custom-sitl    P06 IMU / Quad X TCP listener on loopback, e.g. 127.0.0.1:4570
   custom-hitl    P06 isolated serial bench at 921600 baud. Requires --isolated-bench.
   sensor-stream  Number of physics ticks, then a P05 Alamein model. Motors idle.
@@ -121,7 +121,7 @@ impl SensorProfile {
     }
 
     fn ardupilot_params(self) -> String {
-        let mut params = String::from("# Blaze UAV simulated vehicle. Use on SITL or dedicated Simulation on Hardware firmware.\n");
+        let mut params = String::from("# Vinci simulated vehicle. Use on SITL or dedicated Simulation on Hardware firmware.\n");
         let gps_position = if self.waypoint_aiding() { 3 } else { 0 };
         let height = if self.barometer { 1 } else { gps_position };
         let heading = i32::from(self.compass && self.imu);
@@ -722,7 +722,7 @@ pub(super) fn run(args: impl Iterator<Item = OsString>) -> Result<()> {
 /// The pose stream for the desktop and the Unreal viewer, when the model comes from a Blaze project.
 fn twin_stream(model: &mut Model, mode: &str, unreal_view: bool) -> Result<Option<TwinStream>> {
     let Some(project_id) = model.twin_project_id.take() else {
-        return if unreal_view { Err("--unreal-view requires a model exported from a Blaze project".into()) } else { Ok(None) };
+        return if unreal_view { Err("--unreal-view requires a model exported from a Vinci project".into()) } else { Ok(None) };
     };
     let mut twin = TwinStream::new(project_id, mode, TWIN_DESTINATION.parse()?, model.twin_world_id)?;
     if unreal_view {

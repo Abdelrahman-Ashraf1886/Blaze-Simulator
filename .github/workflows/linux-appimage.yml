@@ -40,6 +40,6 @@ jobs:
           test -f squashfs-root/resources/app.asar.unpacked/node_modules/better-sqlite3/prebuilds/linux-x64.node
       - uses: actions/upload-artifact@v4
         with:
-          name: BlazeUAV-linux-x64
+          name: Vinci-linux-x64
           path: release/*/*.AppImage
           if-no-files-found: error

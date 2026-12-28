@@ -73,7 +73,7 @@ export function AutopilotSetup({ choice, onChange, plan, sensors, onSensorChange
   return <div className="space-y-3">
     <Checkbox role="switch" checked={on} onChange={(event) => onChange({ on: event.currentTarget.checked, profile })}>Use an autopilot</Checkbox>
     {!on ? <div className="space-y-2 text-label text-fg-muted">
-      <p>Blaze flies the drone with its own controller. You steer with the keyboard or a gamepad.</p>
+      <p>Vinci flies the drone with its own controller. You steer with the keyboard or a gamepad.</p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <FlightModeSelect mode={input.mode} running={false} device={input.selected !== null} onMode={onMode} />
         <FlightInputSelector {...input} compact />
@@ -108,7 +108,7 @@ export function AutopilotSetup({ choice, onChange, plan, sensors, onSensorChange
         </label>
         <p>{stack === 'ardupilot' ? 'The board needs ArduPilot’s Simulation on Hardware firmware, with the parameters for the sensors below.'
           : stack === 'px4' ? 'The board needs PX4 with hardware-in-the-loop turned on.' : 'The board needs firmware that speaks the Blaze link.'}</p>
-        <p className="text-warn">Blaze has not been tested with a real board yet.</p>
+        <p className="text-warn">Vinci has not been tested with a real board yet.</p>
         <Checkbox checked={profile.propellersOff ?? false} onChange={(event) => update({ propellersOff: event.currentTarget.checked })}>
           The propellers are off the real drone
         </Checkbox>

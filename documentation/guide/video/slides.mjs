@@ -13,7 +13,7 @@ const css = await readFile(join(root, 'src/styles/globals.css'), 'utf8');
 const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 for (const [index,s] of segments.entries()) {
 if(s.kind !== 'slide') continue
-const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${escape(s.title)}</title><link rel="stylesheet" href="../slides.css"><main><div class="label">Blaze UAV / ${escape(s.chapter)}</div><h1>${escape(s.title)}</h1><ul>${s.bullets.map(b=>`<li>${escape(b)}</li>`).join('')}</ul><footer><span>${escape(s.caption)}</span><span>${String(index+1).padStart(2,'0')} / ${segments.length}</span></footer></main></html>`
+const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${escape(s.title)}</title><link rel="stylesheet" href="../slides.css"><main><div class="label">Vinci / ${escape(s.chapter)}</div><h1>${escape(s.title)}</h1><ul>${s.bullets.map(b=>`<li>${escape(b)}</li>`).join('')}</ul><footer><span>${escape(s.caption)}</span><span>${String(index+1).padStart(2,'0')} / ${segments.length}</span></footer></main></html>`
 await writeFile(join(out,s.id+'.html'),html)
 }
 }

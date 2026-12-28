@@ -1,5 +1,5 @@
 /**
- * Blaze UAV MCP server. An AI app (Claude Desktop, Claude Code, Cursor, …) starts it and talks to it over
+ * Vinci MCP server. An AI app (Claude Desktop, Claude Code, Cursor, …) starts it and talks to it over
  * standard input and output, one JSON message per line. It opens no network port and never writes a file.
  */
 import { createInterface } from 'node:readline'

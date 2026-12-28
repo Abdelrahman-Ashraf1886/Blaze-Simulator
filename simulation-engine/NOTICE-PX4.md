@@ -2,7 +2,7 @@
 
 Upstream source: https://github.com/PX4/PX4-Autopilot/tree/v1.13.3
 
-Blaze UAV incorporates code and parameter data from PX4-Autopilot.
+Vinci incorporates code and parameter data from PX4-Autopilot.
 The application files below give upstream line locators in their comments or in the cited reference table.
 The upstream paths are relative to the tagged PX4 repository. Copyright statements
 from file headers are on line 3 of the files listed in each group below.

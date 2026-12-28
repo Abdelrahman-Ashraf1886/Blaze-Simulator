@@ -75,7 +75,7 @@ export function SummaryReport({ project, doc, a, onSettled }: { project: Project
       <header className="sum-head">
         <h1 data-testid="summary-name">{project.name}</h1>
         <span data-testid="summary-type">{spec.name} · {spec.rotors} rotors</span>
-        <span className="sum-date">Blaze UAV build summary · {new Date().toLocaleDateString()}</span>
+        <span className="sum-date">Vinci build summary · {new Date().toLocaleDateString()}</span>
       </header>
       <div className="sum-top">
         <TopView geo={geo} a={a} diagonal={doc.frame.motorDiagonal} plate={doc.frame.plateSize} armWidth={doc.frame.armWidth} />

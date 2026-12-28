@@ -11,16 +11,16 @@
 
 ## Choose who flies
 
-Leave **Use an autopilot** off to fly with Blaze's own controller, using the keyboard or a gamepad. Turn it on to hand the drone to a flight stack, which then has full control. You fly it from its ground station.
+Leave **Use an autopilot** off to fly with Vinci's own controller, using the keyboard or a gamepad. Turn it on to hand the drone to a flight stack, which then has full control. You fly it from its ground station.
 
-- **SITL** runs the flight stack on this computer. Blaze starts ArduCopter itself on Windows, and Mission Planner connects by TCP to 127.0.0.1, port 5760. The first ArduCopter flight needs the internet, to download it. PX4, ESP32 and custom firmware are programs you start yourself. The setup window shows the port to connect them to.
+- **SITL** runs the flight stack on this computer. Vinci starts ArduCopter itself on Windows, and Mission Planner connects by TCP to 127.0.0.1, port 5760. The first ArduCopter flight needs the internet, to download it. PX4, ESP32 and custom firmware are programs you start yourself. The setup window shows the port to connect them to.
 - **HITL** lets a real flight board fly the simulated drone. Take the propellers off the real drone first. This path has not been flown with a real board yet.
 - Betaflight and INAV are listed, but cannot fly in the app yet. [Autopilot choices](../../electron/ipc/firmware.ts)
 
 ## Calibrate a gamepad
 
 1. Connect a gamepad and open **Input devices**. Press a button to make it appear under **Connected devices**, then select it. The diagram shows live stick movement and button presses. Select a control in the list or on the diagram to highlight its label and connection.
-2. On a recognized PlayStation gamepad, choose a **PlayStation stick mode**. The description beside it shows what each stick does. A DualShock 4 starts in Mode 3 when it has no saved calibration. Select **Start guided setup**, then follow each arrow and hold the stick near the end of its travel. If you push the other way, the prompt shows which way to push and stays on that step. Release both sticks when prompted so Blaze can measure their centres and dead zones.
+2. On a recognized PlayStation gamepad, choose a **PlayStation stick mode**. The description beside it shows what each stick does. A DualShock 4 starts in Mode 3 when it has no saved calibration. Select **Start guided setup**, then follow each arrow and hold the stick near the end of its travel. If you push the other way, the prompt shows which way to push and stays on that step. Release both sticks when prompted so Vinci can measure their centres and dead zones.
 3. Open **Advanced** to calibrate a generic device or edit the guided measurements. Pick an **Axis**, select **Start sweep**, move to both ends, and select **Finish sweep**. Use **Capture centre** with the stick released. For throttle that does not centre, choose **No, use measured midpoint**. Check the live preview and adjust **Reverse** and **Dead zone** as needed. Guided setup keeps your **Reverse** setting for a stick control when its axis stays the same. Button actions are fixed. Stick controls can be changed.
 4. Select **Save calibration**. In **Flight Simulator**, select the device under **Input source** before starting and choose a PX4 mode. If the run pauses after a disconnect, reconnect and follow the message on the screen. [Calibration](../../src/features/input/CalibrationPanel.tsx) · [Flight input controls](../../src/features/flight/FlightControls.tsx)
 
@@ -45,11 +45,11 @@ A flight shows only the world. Crashes, a low battery and lost connections appea
 
 ## ArduCopter: location, missions and practice failures
 
-These work with **ArduCopter** in **SITL**, which Blaze starts itself. Press **F** in flight to find them.
+These work with **ArduCopter** in **SITL**, which Vinci starts itself. Press **F** in flight to find them.
 
 - **Location.** In the two AAST New Alamein worlds, Mission Planner shows the drone at the campus's estimated position, about 30.8293° N, 28.8847° E at the start point. Other worlds are not real places, so their map position means nothing.
 - **Sensors.** Without GPS, a compass or position estimation, ArduCopter itself refuses waypoint missions.
-- **Settings.** Blaze keeps the parameters you change in the ground station, for each project, and sets them again on the next flight. Its own values for the simulated drone and sensors always win. If a change stops the drone from flying, use **Reset autopilot settings** under **Advanced** in the setup window.
+- **Settings.** Vinci keeps the parameters you change in the ground station, for each project, and sets them again on the next flight. Its own values for the simulated drone and sensors always win. If a change stops the drone from flying, use **Reset autopilot settings** under **Advanced** in the setup window.
 - **Missions.** Write a mission from your ground station, then name it and choose **Save mission**. This keeps the waypoints, geofence and rally points for this project and world. **Load** puts them back on another flight, only while the drone is disarmed. It never arms the drone or starts the mission. Read the mission in your ground station to see it.
 - **Practice failures.** Fail the GPS, one motor or the radio link, now or after 10 or 30 seconds, and restore it. The failure also appears in the ground station's messages. A new flight starts with everything working.
 

@@ -252,7 +252,7 @@ function AccuracySection({ acc }: { acc: AeroAccuracy }) {
       </Tiles>
       <ul className="rep-list mt-3 text-label text-fg-muted">
         <li>Checked against OpenFOAM airflow simulations{d.cross_validated_error_pct !== null && `; ${num(d.cross_validated_error_pct)} with each of ${d.cross_validated_drones ?? '?'} training drones hidden in turn`}.</li>
-        <li>Blaze ready-made quads: ±{num(d.blaze_error_pct)}{trained && d.blaze_formula_error_pct !== null && d.blaze_error_pct !== null && d.blaze_formula_error_pct < d.blaze_error_pct ? ` (formulas alone: ±${d.blaze_formula_error_pct}%)` : ''}.</li>
+        <li>Vinci ready-made quads: ±{num(d.blaze_error_pct)}{trained && d.blaze_formula_error_pct !== null && d.blaze_error_pct !== null && d.blaze_formula_error_pct < d.blaze_error_pct ? ` (formulas alone: ±${d.blaze_formula_error_pct}%)` : ''}.</li>
         <li>Real drones in NASA&apos;s wind tunnel had {acc.real_world.under_predicted_pct[0]}–{acc.real_world.under_predicted_pct[1]}% more drag than predicted (cables and fittings are left out).</li>
         <li>Downwash and rotor interference are formulas, not yet checked against simulation.</li>
       </ul>

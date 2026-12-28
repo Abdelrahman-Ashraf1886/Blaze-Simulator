@@ -34,12 +34,12 @@ export async function printCurrentReportPdf(
     if (contents.getURL() !== url) throw new Error('The current report changed before printing.')
   }
   assertCurrentReport()
-  const path = await pickDestination(safeFileName((title || 'Blaze UAV flight') + ' report') + '.pdf')
+  const path = await pickDestination(safeFileName((title || 'Vinci flight') + ' report') + '.pdf')
   if (!path) return null
   assertCurrentReport()
   const bytes = await contents.printToPDF({
     pageSize: 'A4', preferCSSPageSize: true,
-    displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: footer(title || 'Blaze UAV flight'),
+    displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: footer(title || 'Vinci flight'),
   })
   assertCurrentReport()
   return { path: await writeConfirmedFile(path, '.pdf', (target) => write(target, bytes)) }

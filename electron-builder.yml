@@ -1,5 +1,5 @@
 appId: com.blazeuav.app
-productName: Blaze UAV
+productName: Vinci
 copyright: Copyright © 2026 Blaze UAV contributors. All rights reserved.
 directories:
   output: release/${version}
@@ -69,7 +69,7 @@ win:
         - '!**/Saved/**'
     - from: unreal-renderer/WorldSources/ATTRIBUTION.txt
       to: worlds/ATTRIBUTION.txt
-  icon: build/icon.png
+  icon: build/icon.ico
   target:
     - target: nsis
       arch: [x64]
@@ -100,7 +100,7 @@ linux:
       arch: [x64]
   icon: build/icon.png
   category: Science
-  artifactName: BlazeUAV-${version}-${arch}.AppImage
+  artifactName: Vinci-${version}-${arch}.AppImage
 nsis:
   oneClick: false
   perMachine: false
@@ -108,8 +108,8 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Blaze UAV
-  artifactName: BlazeUAV-Setup-${version}.${ext}
+  shortcutName: Vinci
+  artifactName: Vinci-Setup-${version}.${ext}
   deleteAppDataOnUninstall: false
 portable:
-  artifactName: BlazeUAV-Portable-${version}.${ext}
+  artifactName: Vinci-Portable-${version}.${ext}

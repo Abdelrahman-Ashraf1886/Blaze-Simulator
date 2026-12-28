@@ -27,9 +27,9 @@ The wiring page and **Checks** flag a power module when the motors it feeds can 
 ## Microcontrollers and Arduino sketches
 
 1. Under **Microcontrollers**, choose Arduino UNO R3 or ESP32-DevKitC V4, then **Add**. The board is on the bench only and adds no weight to the drone.
-2. Join its contacts one wire at a time. Blaze allows a wrong wire on the bench but warns about it.
+2. Join its contacts one wire at a time. Vinci allows a wrong wire on the bench but warns about it.
 3. Select the board. **Software for this board** says which flight stacks run on it, with the source. **Not verified** means that no source we read settles it. [Board details](../../src/features/electrical/BenchPanel.tsx#L110)
-4. Choose **Arduino sketch** to write code. **Open .ino** loads a sketch, **Update pins from wiring** writes the wired pins at the top and keeps your own code, and **Export .ino** saves it in a folder that the Arduino IDE opens. Blaze does not compile, upload or run sketches. [Sketch editor](../../src/features/electrical/SketchEditor.tsx#L13)
+4. Choose **Arduino sketch** to write code. **Open .ino** loads a sketch, **Update pins from wiring** writes the wired pins at the top and keeps your own code, and **Export .ino** saves it in a folder that the Arduino IDE opens. Vinci does not compile, upload or run sketches. [Sketch editor](../../src/features/electrical/SketchEditor.tsx#L13)
 
 ## PCB and power distribution
 

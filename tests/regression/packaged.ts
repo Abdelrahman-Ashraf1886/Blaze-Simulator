@@ -7,8 +7,8 @@ import { createInterface } from 'node:readline'
 import { chromium, expect, type BrowserContext, type Page } from '@playwright/test'
 import { root } from '../e2e/helpers'
 
-const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-const executable = join(root, 'release', version, 'win-unpacked', 'Blaze UAV.exe')
+const { version, productName } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const executable = join(root, 'release', version, 'win-unpacked', `${productName}.exe`)
 
 export async function withPackagedApp(work: (page: Page, profile: string) => Promise<void>) {
   if (!existsSync(executable)) throw new Error(`Packaged app missing: ${executable}. Run npm run release.`)

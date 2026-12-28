@@ -76,7 +76,7 @@ it.runIf(firmware && python)('keeps the place, settings and missions, and practi
       await expect(sitl.autopilot({ type: 'loadMission', id: missions[0]!.id })).rejects.toThrow(/disarm/)
       await sitl.autopilot({ type: 'failure', kind: 'gps', failed: true })
       steps.gpsLost = await gcs.do('wait-mode', { modes: [9], seconds: 30 })
-      steps.note = await gcs.do('wait-text', { text: 'Blaze practice: GPS failed', seconds: 5 })
+      steps.note = await gcs.do('wait-text', { text: 'Vinci practice: GPS failed', seconds: 5 })
       await sitl.autopilot({ type: 'failure', kind: 'motor', motor: 1, failed: true })
       // The physics stream tells what really happened, whatever ArduCopter makes of it.
       let fastestFall = 0

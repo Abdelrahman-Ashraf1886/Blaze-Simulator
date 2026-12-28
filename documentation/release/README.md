@@ -1,6 +1,6 @@
-# Blaze UAV Windows releases
+# Vinci Windows releases
 
-Blaze UAV is copyright © 2026 Blaze UAV contributors. All rights reserved. This unsigned Windows x64 build is for you and people you give it to directly. Third-party terms are available under **Help → Third-party notices**. The release decisions are recorded in [Phase 8](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#decisions).
+Vinci is copyright © 2026 Blaze UAV contributors. All rights reserved. This unsigned Windows x64 build is for you and people you give it to directly. Third-party terms are available under **Help → Third-party notices**. The release decisions are recorded in [Phase 8](https://github.com/Abdelrahman-Ashraf1886/Blaze-Simulator/blob/ad35d57eecd8be1f91b923d670dafafc668dc1a3/documentation/plans/phase-8-quality.md#decisions).
 
 ## Build
 
@@ -19,8 +19,8 @@ Get the executable and its expected hash from the person who gave you the releas
 
 ```powershell
 Get-Content .\SHA256SUMS.txt
-Get-FileHash .\BlazeUAV-Setup-1.0.0.exe -Algorithm SHA256
-Get-FileHash .\BlazeUAV-Portable-1.0.0.exe -Algorithm SHA256
+Get-FileHash .\Vinci-Setup-1.0.0.exe -Algorithm SHA256
+Get-FileHash .\Vinci-Portable-1.0.0.exe -Algorithm SHA256
 ```
 
 Use the line that matches the file you received. Hexadecimal letter case does not matter. Stop if the hashes differ.
@@ -39,4 +39,4 @@ The installed app and engine both report 1.0.0. Recordings made with an older en
 
 Open **Help → Check this computer** to run the three saved engine inputs in separate sidecar processes. The dialog shows the CPU name and compares each final state hash with its saved value. The result applies to those inputs on that machine. It makes no network request.
 
-[Blaze UAV user guide](../guide/README.md)
+[Vinci user guide](../guide/README.md)

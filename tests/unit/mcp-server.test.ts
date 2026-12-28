@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -8,6 +8,7 @@ import { createRepositories } from '../../electron/main/db/repositories'
 import { loadBuiltIns } from '../../electron/main/components/seed'
 import { SCHEMA_VERSION, dataFolder, openProjects } from '../../electron/mcp/data'
 import { createServer } from '../../electron/mcp/protocol'
+import { workspaceFolder } from '../../electron/main/workspace-folder'
 import { DRONE_PRESETS, presetAssembly } from '../../src/features/projects/presets'
 
 let folder: string
@@ -44,7 +45,7 @@ describe('MCP server', () => {
   })
 
   it('introduces itself and agrees on a protocol version', async () => {
-    expect(await request('initialize', { protocolVersion: '2025-03-26' })).toMatchObject({ result: { protocolVersion: '2025-03-26', serverInfo: { name: 'blaze-uav' } } })
+    expect(await request('initialize', { protocolVersion: '2025-03-26' })).toMatchObject({ result: { protocolVersion: '2025-03-26', serverInfo: { name: 'blaze-uav', title: 'Vinci' } } })
     expect(await request('initialize', { protocolVersion: '1999-01-01' })).toMatchObject({ result: { protocolVersion: '2025-06-18' } })
     expect(await handle({ jsonrpc: '2.0', method: 'notifications/initialized' })).toBeNull()
   })
@@ -83,9 +84,22 @@ describe('MCP server', () => {
     expect(await request('resources/list')).toMatchObject({ error: { code: -32601 } })
   })
 
+  it.each(['Blaze UAV', 'blaze-uav'])('reuses a %s workspace in place unless Vinci already has its own database', (name) => {
+    const base = mkdtempSync(join(folder, 'profiles-'))
+    const legacy = join(base, name)
+    const current = join(base, 'Vinci')
+    mkdirSync(current)
+    expect(workspaceFolder(base)).toBeUndefined()
+    mkdirSync(legacy)
+    writeFileSync(join(legacy, 'blaze-uav.db'), '')
+    expect(workspaceFolder(base)).toBe(legacy)
+    writeFileSync(join(current, 'blaze-uav.db'), '')
+    expect(workspaceFolder(base)).toBe(current)
+  })
+
   it('asks for a folder that holds the projects', () => {
     expect(dataFolder(['--data', folder])).toBe(folder)
     expect(() => dataFolder(['--data', '/nowhere'])).toThrow(/Settings/)
-    expect(() => dataFolder([], { APPDATA: '/nowhere', XDG_CONFIG_HOME: '/nowhere' })).toThrow(/No Blaze UAV projects/)
+    expect(() => dataFolder([], { APPDATA: '/nowhere', XDG_CONFIG_HOME: '/nowhere' })).toThrow(/No Vinci projects/)
   })
 })

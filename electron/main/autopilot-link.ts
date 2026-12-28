@@ -188,7 +188,7 @@ export class AutopilotLink {
     else await this.setParameter(kind === 'gps' ? 'SIM_GPS1_ENABLE' : 'SIM_RC_FAIL', kind === 'gps' ? Number(!failed) : Number(failed))
     this.failures.push({ kind, motor, label, state: failed ? 'failed' : 'restored', at: Date.now() })
     // ArduPilot passes this on to the ground station, so it also shows in that recording.
-    this.send('STATUSTEXT', { severity: failed ? 4 : 5, text: `Blaze practice: ${label} ${failed ? 'failed' : 'restored'}` })
+    this.send('STATUSTEXT', { severity: failed ? 4 : 5, text: `Vinci practice: ${label} ${failed ? 'failed' : 'restored'}` })
   }
 
   close() {

@@ -2,7 +2,7 @@
 
 ## Engine not connected
 
-Open **Dashboard → Simulation engine** and check **State**, **Restarts**, and any error under them. If the engine is starting or restarting, wait for **Connected**. If the error persists, close and reopen Blaze UAV. If you launched from the checkout, run `npm run dev` from the repository root so the app builds the local engine first. For the Windows release, confirm you are opening the verified installed or portable build. Use **Settings → Logs and diagnostics** to save the error details. [Dashboard status and errors](../../src/features/dashboard/DashboardPage.tsx#L138) · [Engine restart handling](../../electron/main/engine/supervisor.ts#L275) · [Development command](../../package.json#L9) · [Engine locations](../../electron/main/index.ts#L105) · [Diagnostics](settings.md#logs-and-diagnostics)
+Open **Dashboard → Simulation engine** and check **State**, **Restarts**, and any error under them. If the engine is starting or restarting, wait for **Connected**. If the error persists, close and reopen Vinci. If you launched from the checkout, run `npm run dev` from the repository root so the app builds the local engine first. For the Windows release, confirm you are opening the verified installed or portable build. Use **Settings → Logs and diagnostics** to save the error details. [Dashboard status and errors](../../src/features/dashboard/DashboardPage.tsx#L138) · [Engine restart handling](../../electron/main/engine/supervisor.ts#L275) · [Development command](../../package.json#L9) · [Engine locations](../../electron/main/index.ts#L105) · [Diagnostics](settings.md#logs-and-diagnostics)
 
 ## SmartScreen
 

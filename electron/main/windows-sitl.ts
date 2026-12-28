@@ -18,7 +18,7 @@ import { savedParameterLines, type AutopilotStore } from './autopilot-store'
 const run = promisify(execFile)
 const host = '127.0.0.1'
 const telemetryPort = 5760
-const simulationRateHz = 500 // Two 1 ms Blaze steps per virtual sensor update.
+const simulationRateHz = 500 // Two 1 ms Vinci steps per virtual sensor update.
 const flightLoopRateHz = 250 // ArduCopter requires gyro updates above 1.8× this rate.
 const base = 'https://firmware.ardupilot.org/Tools/MissionPlanner/sitl/CopterStable/'
 type FirmwareFile = readonly [remote: string, local: string, sha256: string]
@@ -87,7 +87,7 @@ async function firmware(root: string, signal: AbortSignal) {
     })
     if (!response.ok) throw new Error(`Download failed (${response.status}) for ${remote}.`)
     const bytes = Buffer.from(await response.arrayBuffer())
-    if (sha256(bytes) !== hash) throw new Error(`ArduPilot changed ${remote}. Update Blaze to get a verified SITL build.`)
+    if (sha256(bytes) !== hash) throw new Error(`ArduPilot changed ${remote}. Update Vinci to get a verified SITL build.`)
     const temporary = path + '.download'
     await writeFile(temporary, bytes)
     await rename(temporary, path)
@@ -241,7 +241,7 @@ export class WindowsSitl {
       await writeFile(join(cwd, 'defaults.parm'), [own.trimEnd(), ...savedParameterLines(saved, own), ''].join('\n'), 'ascii')
       signal.throwIfAborted()
 
-      const bridge = this.launch(session, 'Blaze bridge', engine,
+      const bridge = this.launch(session, 'Vinci bridge', engine,
         ['--autopilot', 'ardupilot-sitl', host + ':9002', model, '--sensor-profile-applied', '--unreal-view', '--practice-failures'], cwd, 'pipe')
       let bridgeReady = false
       let physicsConnected = false
@@ -251,7 +251,7 @@ export class WindowsSitl {
         bridgeReady ||= bridgeOutput.includes('Waiting for ArduPilot JSON at')
         physicsConnected ||= bridgeOutput.includes('ArduPilot JSON connected from')
       })
-      await this.waitFor(session, () => bridgeReady, 'The Blaze physics bridge did not start.')
+      await this.waitFor(session, () => bridgeReady, 'The Vinci physics bridge did not start.')
       // The upstream Windows build exits when a client disconnects from SERIAL0.
       // Use its secondary MAVLink UART at the same Mission Planner TCP port.
       const linkPort = await freePort()
@@ -267,7 +267,7 @@ export class WindowsSitl {
         copterOutput = (copterOutput + chunk.toString()).slice(-1024)
         serialReady ||= copterOutput.includes(`SERIAL1 on TCP port ${telemetryPort}`)
       })
-      await this.waitFor(session, () => serialReady && physicsConnected, 'ArduCopter did not connect to Blaze physics and open the Mission Planner port.')
+      await this.waitFor(session, () => serialReady && physicsConnected, 'ArduCopter did not connect to Vinci physics and open the Mission Planner port.')
       if (projectId) this.linkCopter(session, bridge, linkPort, projectId, modelData)
       session.ready = true
     } catch (error) {

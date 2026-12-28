@@ -16,9 +16,9 @@ function Snap($name) {
     $bmp.Save((Join-Path $out "$name.png"))
   } catch { Write-Output "screenshot failed: $_" }
 }
-$programDir = Join-Path $env:LOCALAPPDATA 'Programs\Blaze UAV'
-$exe = Join-Path $programDir 'Blaze UAV.exe'
-$userData = Join-Path $env:APPDATA 'Blaze UAV'
+$programDir = Join-Path $env:LOCALAPPDATA 'Programs\Vinci'
+$exe = Join-Path $programDir 'Vinci.exe'
+$userData = Join-Path $env:APPDATA 'Vinci'
 function Install($file) {
   $p = Start-Process (Join-Path $root $file) -ArgumentList '/S' -Wait -PassThru
   Step "install $file" ($p.ExitCode -eq 0 -and (Test-Path $exe)) "exit $($p.ExitCode); exe present $(Test-Path $exe)"
@@ -31,9 +31,9 @@ function RunApp($label, $seconds) {
   Step "$label engine process" ($null -ne $engine) "drone-engine running: $($null -ne $engine)"
   Step "$label app alive" (-not $app.HasExited) "app running: $(-not $app.HasExited)"
   Snap $label
-  Get-Process 'Blaze UAV' -ErrorAction SilentlyContinue | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+  Get-Process $app.ProcessName -ErrorAction SilentlyContinue | ForEach-Object { $_.CloseMainWindow() | Out-Null }
   Start-Sleep -Seconds 8
-  Get-Process 'Blaze UAV', drone-engine -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Get-Process $app.ProcessName, drone-engine -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 2
 }
 function SaveData($label) {
@@ -44,7 +44,7 @@ function SaveData($label) {
 
 if ($Mode -eq 'clean') {
   Step 'user data absent at start' (-not (Test-Path $userData)) $userData
-  Install 'BlazeUAV-Setup-0.8.0.exe'
+  Install 'Vinci-Setup-0.8.0.exe'
   RunApp 'first-start' 30
   SaveData 'after-first-start'
   $uninstaller = Get-ChildItem $programDir -Filter 'Uninstall*.exe' | Select-Object -First 1
@@ -56,6 +56,9 @@ if ($Mode -eq 'clean') {
   Step 'user data kept after uninstall' (Test-Path $userData) $userData
 }
 elseif ($Mode -eq 'upgrade') {
+  $programDir = Join-Path $env:LOCALAPPDATA 'Programs\Blaze UAV'
+  $exe = Join-Path $programDir 'Blaze UAV.exe'
+  $userData = Join-Path $env:APPDATA 'Blaze UAV'
   Install 'BlazeUAV-Setup-0.1.0.exe'
   RunApp 'old-version-start' 25
   Get-ChildItem (Join-Path $root 'old-userdata') -ErrorAction SilentlyContinue | Out-Null
@@ -64,7 +67,8 @@ elseif ($Mode -eq 'upgrade') {
     Copy-Item (Join-Path $root 'old-userdata') $userData -Recurse -Force
     Step 'old user data placed' (Test-Path (Join-Path $userData 'blaze-uav.db')) $userData
   } else { Step 'old user data placed' $false 'missing C:\sbx\old-userdata' }
-  Install 'BlazeUAV-Setup-0.8.0.exe'
+  $exe = Join-Path $programDir 'Vinci.exe'
+  Install 'Vinci-Setup-0.8.0.exe'
   RunApp 'after-upgrade' 30
   SaveData 'after-upgrade'
 }

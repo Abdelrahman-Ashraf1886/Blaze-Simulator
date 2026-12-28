@@ -124,7 +124,7 @@ async function main() {
     throw new Error('Packaged notices differ from the strictly checked copy')
   }
 
-  const artifacts = [`BlazeUAV-Setup-${version}.exe`, `BlazeUAV-Portable-${version}.exe`]
+  const artifacts = [`${pkg.productName}-Setup-${version}.exe`, `${pkg.productName}-Portable-${version}.exe`]
   await verifyArtifacts(artifacts, staged)
   const files = await Promise.all(artifacts.map(async (name) => {
     const path = join(output, name)

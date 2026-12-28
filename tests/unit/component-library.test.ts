@@ -52,7 +52,7 @@ describe('component packs', () => {
 
   it.each([
     ['not JSON', '{ nope', 'The file is not valid JSON.'],
-    ['another format', JSON.stringify({ format: 'something-else', version: 1, components: [] }), 'This is not a Blaze UAV component pack'],
+    ['another format', JSON.stringify({ format: 'something-else', version: 1, components: [] }), 'This is not a Vinci component pack'],
     ['a newer version', JSON.stringify({ format: 'blaze-uav.components', version: 2, components: [] }), 'Only pack version 1 is supported'],
   ])('refuses %s', (_n, text, message) => {
     expect(() => parsePack(text)).toThrow(new PackError(message))

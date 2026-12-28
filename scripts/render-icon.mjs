@@ -1,6 +1,5 @@
-// Renders build/icon.svg to build/icon.png (512×512, transparent) with Electron's
-// own Chromium, so no image library is needed. electron-builder converts the PNG
-// into the Windows .ico at package time. Usage: npm run icon
+// Rebuild the desktop PNG from build/icon.svg with npm run icon.
+// The artwork comes from documentation/brand/vinci-counter-rotating/build.py, which reads the theme.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

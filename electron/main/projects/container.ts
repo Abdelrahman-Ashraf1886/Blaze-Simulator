@@ -166,7 +166,7 @@ export async function readProjectFile<T>(path: string, consume: (reader: Project
   try {
     const { size } = await file.stat()
     const prefix = await readExactly(file, PREFIX_BYTES, 0)
-    if (!prefix.subarray(0, MAGIC.length).equals(MAGIC)) throw new ValidationError('Invalid Blaze project file signature.')
+    if (!prefix.subarray(0, MAGIC.length).equals(MAGIC)) throw new ValidationError('Invalid Vinci project file signature.')
     const length = prefix.readUInt32LE(MAGIC.length)
     if (length === 0 || length > MAX_PACK_BYTES) throw new ValidationError('Invalid or oversized project manifest.')
     const manifest = checked(manifestSchema, parseJson(await readExactly(file, length, PREFIX_BYTES), 'manifest'), 'Manifest')

@@ -4,7 +4,7 @@ import { MAX_SKETCH } from '../ipc/schemas'
 
 export async function readSketch(path: string): Promise<{ name: string; text: string }> {
   if (extname(path).toLowerCase() !== '.ino') throw new Error('Choose an Arduino sketch (.ino).')
-  if ((await stat(path)).size > MAX_SKETCH) throw new Error('This sketch is too large. Blaze takes up to 200,000 bytes.')
+  if ((await stat(path)).size > MAX_SKETCH) throw new Error('This sketch is too large. Vinci takes up to 200,000 bytes.')
   const text = (await readFile(path, 'utf8')).replace(/^\uFEFF/, '')
   if (text.includes('\0')) throw new Error('This file is not a text sketch.')
   return { name: basename(path, extname(path)), text }

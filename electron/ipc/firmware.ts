@@ -27,7 +27,7 @@ export type BenchModel = {
   sensorProfile: { imu: boolean; compass: boolean; gps: boolean; barometer: boolean; positionEstimator: boolean }
 }
 
-// Blaze uses forward, left, up. PX4 10016 and ArduCopter use FR, RL, FL, RR.
+// Vinci uses forward, left, up. PX4 10016 and ArduCopter use FR, RL, FL, RR.
 // Custom controllers use that same explicitly documented pinout in this panel.
 export function quadChannels(motors: readonly Motor[]) {
   const channels = motors.map(({ position, spin }) => {
@@ -134,8 +134,8 @@ export function benchRecord(profile: Profile, model: BenchModel, plan: Autopilot
     adapter: plan.adapter, control: 'External firmware', mixing: 'External firmware',
     sensors: { imu: true, compass: full && requested.compass, pressure: full && requested.barometer,
       range: full, gnss: full && requested.compass && requested.gps && requested.positionEstimator },
-    frames: px4 ? 'FRD and geodetic' : 'FLU and local ENU', simulation: 'Blaze',
-    noise: plan.sensorSuite ?? null, home: isCampusWorld(model.twinWorldId) ? ALAMEIN_HOME : null, clock: 'Blaze 1 ms physics, 4 ms IMU', motorChannels: plan.motorChannels,
+    frames: px4 ? 'FRD and geodetic' : 'FLU and local ENU', simulation: 'Vinci',
+    noise: plan.sensorSuite ?? null, home: isCampusWorld(model.twinWorldId) ? ALAMEIN_HOME : null, clock: 'Vinci 1 ms physics, 4 ms IMU', motorChannels: plan.motorChannels,
     output: profile.mode === 'HITL' ? 'Real board, virtual motors' : 'Virtual only', state: 'requested',
   }
 }

@@ -197,7 +197,7 @@ export async function printAnalysisPdf(
   try {
     const bytes = await contents.printToPDF({
       pageSize: 'A4', preferCSSPageSize: true,
-      displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: footer(p.data.title || 'Blaze UAV analysis'),
+      displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: footer(p.data.title || 'Vinci analysis'),
     })
     return { ok: true, data: { path: await writeConfirmedFile(target, '.pdf', (path) => writeFile(path, bytes)) } }
   } catch (e) {

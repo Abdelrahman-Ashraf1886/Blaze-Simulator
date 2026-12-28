@@ -24,9 +24,9 @@ For freer conversation, or another language, install [Ollama](https://ollama.com
 The MCP server gives apps such as Claude Desktop, Claude Code or Cursor the same read-only tools.
 
 1. Install [Node.js](https://nodejs.org) 22.13 or newer.
-2. In Blaze UAV, open **Settings → Assistant** and click **Copy**.
+2. In Vinci, open **Settings → Assistant** and click **Copy**.
 3. Paste it into the MCP settings of the AI app, then restart that app.
-4. Ask it, for example, "Check my drone in Blaze UAV".
+4. Ask it, for example, "Check my drone in Vinci".
 
 | Tool | What it does |
 | --- | --- |

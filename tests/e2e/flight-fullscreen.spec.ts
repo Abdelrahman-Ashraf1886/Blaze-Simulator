@@ -127,7 +127,7 @@ test('the app window keeps the full screen choice, and Esc never leaves it', asy
   await expect(button(first.page, 'Minimize')).toHaveCount(0)
   await button(first.page, 'Full screen (F11)').click()
   await expect.poll(() => windowFullScreen(first.app)).toBe(true)
-  for (const name of ['Minimize', 'Exit full screen (F11)', 'Close Blaze UAV']) await expect(button(first.page, name)).toBeVisible()
+  for (const name of ['Minimize', 'Exit full screen (F11)', 'Close Vinci']) await expect(button(first.page, name)).toBeVisible()
   await first.page.keyboard.press('Escape')
   expect(await windowFullScreen(first.app)).toBe(true)
   await first.app.close()

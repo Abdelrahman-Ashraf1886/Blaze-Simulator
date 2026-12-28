@@ -7,10 +7,10 @@ import type { ProjectData } from './data'
 const PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05']
 
 const PROJECT = { type: 'string', description: 'Project name or id from list_projects. Without it, the project changed last.' }
-const LIST_PROJECTS: ToolSpec = { name: 'list_projects', description: 'The drone projects saved in Blaze UAV, last changed first.', inputSchema: { type: 'object', properties: {} } }
+const LIST_PROJECTS: ToolSpec = { name: 'list_projects', description: 'The drone projects saved in Vinci, last changed first.', inputSchema: { type: 'object', properties: {} } }
 
 const INSTRUCTIONS = [
-  'Blaze UAV is a drone design app and flight simulator. These tools read the user\'s saved drone builds and check them with the app\'s own calculations.',
+  'Vinci is a drone design app and flight simulator. These tools read the user\'s saved drone builds and check them with the app\'s own calculations.',
   'Start with check_build. For each problem, say what is wrong, why, and what to do. Then use explain_problem or suggest_improvements for parts that were tried on a copy of the build.',
   'Use only numbers these tools return. When a value is unknown, say so. They are estimates for the simulator, not proof that a real drone is safe.',
   'Every tool only reads: the user makes changes in the app. Use the tools only for questions about drones and this app.',
@@ -56,7 +56,7 @@ export function createServer(open: () => ProjectData) {
       switch (m.method) {
         case 'initialize': {
           const asked = (m.params as { protocolVersion?: unknown } | undefined)?.protocolVersion
-          return { jsonrpc: '2.0', id, result: { protocolVersion: PROTOCOLS.find((p) => p === asked) ?? PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: 'blaze-uav', title: 'Blaze UAV', version: appVersion }, instructions: INSTRUCTIONS } }
+          return { jsonrpc: '2.0', id, result: { protocolVersion: PROTOCOLS.find((p) => p === asked) ?? PROTOCOLS[0], capabilities: { tools: {} }, serverInfo: { name: 'blaze-uav', title: 'Vinci', version: appVersion }, instructions: INSTRUCTIONS } }
         }
         case 'ping':
           return { jsonrpc: '2.0', id, result: {} }

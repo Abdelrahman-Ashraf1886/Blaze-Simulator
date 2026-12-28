@@ -49,6 +49,7 @@ import { createCrashHandlers } from './logging/crashes'
 import { createDiagnostics } from './logging/diagnostics'
 import { captureConsole, createLogger } from './logging/logger'
 import { GPU_PREFERENCE_FILE, gpuSwitchFor, readGpuPreference, writeGpuPreference } from './gpu-preference'
+import { workspaceFolder } from './workspace-folder'
 
 const APP_ID = 'com.blazeuav.app'
 /** Fits a 1366×768 laptop at 125 % scaling (1093×566 DIP work area). */
@@ -57,10 +58,14 @@ const MAX_INITIAL_SIZE = { width: 1680, height: 1050 }
 /** Matches --color-bg so the window never flashes white while loading. */
 const WINDOW_BACKGROUND = '#131518'
 
-// Test isolation: Playwright points this at a temp directory. Must run before the
-// single-instance lock, which is scoped to the userData directory.
+// Resolve the workspace before the single-instance lock. Keep explicit profiles
+// (including Playwright's isolated --user-data-dir) separate from real projects.
 const launchOptions = releaseLaunchOptions(app.isPackaged, process.env)
 if (launchOptions.userData) app.setPath('userData', launchOptions.userData)
+else if (!app.commandLine.hasSwitch('user-data-dir')) {
+  const folder = workspaceFolder(app.getPath('appData'))
+  if (folder) app.setPath('userData', folder)
+}
 
 const autopilotArg = process.argv.indexOf('--autopilot', app.isPackaged ? 1 : 2)
 const ownsUserData = autopilotArg < 0 && app.requestSingleInstanceLock()
@@ -201,7 +206,7 @@ function createWindow(): BrowserWindow {
     show: false,
     fullscreen: opensFullScreen(),
     backgroundColor: WINDOW_BACKGROUND,
-    title: 'Blaze UAV',
+    title: app.name,
     autoHideMenuBar: true, // menu stays available on Alt; keeps vertical space for content
     ...(app.isPackaged ? {} : { icon: join(app.getAppPath(), 'build', 'icon.png') }),
     webPreferences: {
@@ -269,8 +274,8 @@ function showAbout(): void {
     : `Engine not connected (${e?.state ?? 'stopped'})`
   const options = {
     type: 'info' as const,
-    title: 'About Blaze UAV',
-    message: `Blaze UAV ${app.getVersion()}`,
+    title: `About ${app.name}`,
+    message: `${app.name} ${app.getVersion()}`,
     detail: [
       engineLine,
       `Electron ${process.versions.electron} · Chromium ${process.versions.chrome} · Node ${process.versions.node}`,
@@ -325,7 +330,7 @@ function buildMenu(): void {
       {
         label: 'Help',
         submenu: [
-          { label: 'About Blaze UAV', click: showAbout },
+          { label: `About ${app.name}`, click: showAbout },
           { label: 'Check this computer', click: () => void showComputerCheck() },
           {
             label: 'Third-party notices',
@@ -405,13 +410,13 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       const { response } = await dialog.showMessageBox({
         type: 'error',
         title: 'Database integrity check failed',
-        message: 'Blaze UAV found a problem in its database.',
+        message: 'Vinci found a problem in its database.',
         detail: [
           error.message,
           newest
             ? `Restore replaces the database with the verified copy from ${newest.time} and saves the current file beside it. This covers the database only.`
             : 'No usable database copy was found.',
-          'Quit closes Blaze UAV without continuing.',
+          'Quit closes Vinci without continuing.',
           'Continue read-only opens whatever data SQLite can still read. Some projects may fail to open, and changes cannot be saved.',
         ].join('\n\n'),
         buttons: ['Quit', ...restore, 'Continue read-only at own risk'],
@@ -425,7 +430,7 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       db = newest && response === 1 ? await restoreDatabase(dbPath, newest.id) : openDatabaseForRecovery(dbPath)
     }
   } catch (error) {
-    dialog.showErrorBox('Blaze UAV cannot open its database', `${dbPath}\n\n${(error as Error).message}`)
+    dialog.showErrorBox('Vinci cannot open its database', `${dbPath}\n\n${(error as Error).message}`)
     app.exit(1)
     return
   }
@@ -535,7 +540,7 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
       const options = {
         title: 'Export components',
         defaultPath: join(app.getPath('documents'), `${safeFileName(parsed.data.name)}.json`),
-        filters: [{ name: 'Blaze UAV component pack', extensions: ['json'] }],
+        filters: [{ name: 'Vinci component pack', extensions: ['json'] }],
       }
       const picked = await (win ? dialog.showSaveDialog(win, options) : dialog.showSaveDialog(options))
       if (picked.canceled || !picked.filePath) return { ok: true, data: null }
@@ -565,7 +570,7 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     const options = {
       title: 'Import components',
       properties: ['openFile' as const],
-      filters: [{ name: 'Blaze UAV component pack', extensions: ['json'] }],
+      filters: [{ name: 'Vinci component pack', extensions: ['json'] }],
     }
     const picked = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options))
     if (picked.canceled || !picked.filePaths[0]) return { ok: true, data: null }
@@ -659,8 +664,8 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     const win = BrowserWindow.fromWebContents(event.sender)
     const options = {
       title: 'Export autopilot model',
-      defaultPath: join(app.getPath('documents'), 'blaze-autopilot-model.json'),
-      filters: [{ name: 'Blaze autopilot model', extensions: ['json'] }],
+      defaultPath: join(app.getPath('documents'), 'vinci-autopilot-model.json'),
+      filters: [{ name: 'Vinci autopilot model', extensions: ['json'] }],
     }
     const picked = await (win ? dialog.showSaveDialog(win, options) : dialog.showSaveDialog(options))
     if (picked.canceled || !picked.filePath) return { ok: true, data: null }
@@ -778,7 +783,7 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     return diagnosticsHandlers.save(payload, async () => {
       const picked = await dialog.showSaveDialog(win, {
         title: 'Save diagnostics',
-        defaultPath: join(app.getPath('documents'), 'blaze-uav-diagnostics.zip'),
+        defaultPath: join(app.getPath('documents'), 'vinci-diagnostics.zip'),
         filters: [{ name: 'ZIP archive', extensions: ['zip'] }],
       })
       return picked.canceled ? undefined : picked.filePath
@@ -794,7 +799,7 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
     if (!engineVersion) throw new Error('The engine version is unavailable.')
     return { appVersion: app.getVersion(), engineVersion }
   })
-  const projectFilters = [{ name: 'Blaze UAV project', extensions: [PROJECT_EXTENSION] }]
+  const projectFilters = [{ name: 'Vinci project', extensions: [PROJECT_EXTENSION] }]
   let restoring = false
   const dataSafetyHandlers = createDataSafetyHandlers({
     listBackups: () => listDatabaseBackups(copies),

@@ -37,7 +37,7 @@ export function StatusBar({ assistant, onAssistant }: { assistant: boolean; onAs
         <span role="group" aria-label="Window" className="-mr-2 flex items-center">
           {fullScreen && <WindowButton label="Minimize" onClick={() => void getApi().window.command('minimize')}><Minus /></WindowButton>}
           <WindowButton label={fullScreen ? 'Exit full screen (F11)' : 'Full screen (F11)'} onClick={toggle}>{fullScreen ? <Minimize /> : <Maximize />}</WindowButton>
-          {fullScreen && <WindowButton label="Close Blaze UAV" onClick={() => void getApi().window.command('close')}><X /></WindowButton>}
+          {fullScreen && <WindowButton label="Close Vinci" onClick={() => void getApi().window.command('close')}><X /></WindowButton>}
         </span>
       </span>
     </footer>

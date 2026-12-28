@@ -50,7 +50,7 @@ export function buildPack(components: readonly Component[], exportedAt: Date = n
 }
 
 const headerSchema = z.object({
-  format: z.literal(PACK_FORMAT, { message: 'This is not a Blaze UAV component pack' }),
+  format: z.literal(PACK_FORMAT, { message: 'This is not a Vinci component pack' }),
   version: z.literal(PACK_VERSION, { message: `Only pack version ${PACK_VERSION} is supported` }),
   components: z.array(z.unknown()).max(MAX_PACK_ENTRIES, `A pack can hold at most ${MAX_PACK_ENTRIES} components`),
 })

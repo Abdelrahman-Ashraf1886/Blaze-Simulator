@@ -1,4 +1,4 @@
-=== Source references in Blaze UAV ===
+=== Source references in Vinci ===
 
 MIL-F-8785C (5 November 1980), Military Specification: Flying Qualities of Piloted Airplanes
 Public U.S. military specification. Source for the shear and discrete gust equations in

@@ -1,6 +1,6 @@
-# Blaze UAV
+# <picture><source media="(prefers-color-scheme: dark)" srcset="src/assets/vinci.svg"><img src="src/assets/vinci-print.svg" width="268" alt="Vinci"></picture>
 
-Blaze UAV is a Windows desktop app for designing hobby multicopters and flying them in a simulation. Use it to build a model, check the design, tune the simulated controller, and review recorded runs. The app runs locally. All flight controls act on the simulation.
+Vinci is a Windows desktop app for designing hobby multicopters and flying them in a simulation. Use it to build a model, check the design, tune the simulated controller, and review recorded runs. The app runs locally. All flight controls act on the simulation.
 
 **Development** · [Final roadmap and acceptance gates](documentation/ROADMAP.md). The desktop, V9 flight integration and physical validation have separate release checks.
 
@@ -40,4 +40,4 @@ Use Node.js 22.12+, Python 3.12+, stable Rust, and Visual Studio C++ build tools
 
 `electron/` contains the main process, preload and IPC. `src/` contains the React interface. `simulation-engine/` contains the Rust workspace. `database/migrations/` holds the database schema changes. `tests/` holds the tests, and `build/` holds packaging assets. See the [architecture](documentation/ARCHITECTURE.md), [roadmap](documentation/ROADMAP.md), and [design language](documentation/DESIGN.md).
 
-Blaze UAV is copyright © 2026 Blaze UAV contributors. All rights reserved. [Release terms](documentation/release/README.md#L3)
+Vinci is copyright © 2026 Blaze UAV contributors. All rights reserved. [Release terms](documentation/release/README.md#L3)

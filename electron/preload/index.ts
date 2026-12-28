@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, sharedTexture } from 'electron'
-import type { DesktopApiWithRecordings, EngineStatus, RecordingVerifyProgress } from '../ipc/contract'
+import type { DesktopApiWithRecordings, EngineStatus, MeasuredApi, RecordingVerifyProgress } from '../ipc/contract'
 
 // Channel names are duplicated as literals on purpose: importing the contract
 // module at runtime would bundle zod into the sandboxed preload.
@@ -30,7 +30,19 @@ if (process.isMainFrame) {
 }
 
 let lastRendererError = -Infinity
-const api: DesktopApiWithRecordings = {
+const api: DesktopApiWithRecordings & { measured: MeasuredApi } = {
+  measured: {
+    capture: (input) => ipcRenderer.invoke('measured:capture', input),
+    configurations: (projectId) => ipcRenderer.invoke('measured:configurations', { projectId }),
+    importLog: (input) => ipcRenderer.invoke('measured:importLog', input),
+    logs: (projectId) => ipcRenderer.invoke('measured:logs', { projectId }),
+    samples: (input) => ipcRenderer.invoke('measured:samples', input),
+    setOffset: (input) => ipcRenderer.invoke('measured:setOffset', input),
+    compare: (input) => ipcRenderer.invoke('measured:compare', input),
+    deleteLog: (id) => ipcRenderer.invoke('measured:deleteLog', { id }),
+    exportSnapshot: (input) => ipcRenderer.invoke('measured:exportSnapshot', input),
+    importSnapshot: () => ipcRenderer.invoke('measured:importSnapshot'),
+  },
   analysis: {
     exportCsv: (input) => ipcRenderer.invoke('analysis:exportCsv', input),
     exportDesign: (input) => ipcRenderer.invoke('analysis:exportDesign', input),

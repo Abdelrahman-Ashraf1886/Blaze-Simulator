@@ -333,12 +333,14 @@ export class RecordingReader {
   }
 
   /** Used by Verify to compare every stored row without loading the recording into memory. */
-  async *sampleValues(): AsyncGenerator<(number | null)[]> {
+  async *sampleValues(channel?: string): AsyncGenerator<(number | null)[]> {
     const file = await this.openFile()
     try {
       const { summary: { header, sampleCount }, samples } = await this.index(file)
       if (!header) return
-      for await (const row of sampleRows(file, samples, header, header.channels.map((_, index) => index), 0, sampleCount)) {
+      const columns = channel === undefined ? header.channels.map((_, index) => index) : [header.channels.findIndex(({ name }) => name === channel)]
+      if (columns[0] === -1) throw new RecordingQueryError(`Unknown recording channel: ${channel}`)
+      for await (const row of sampleRows(file, samples, header, columns, 0, sampleCount)) {
         yield row.map(({ value }) => value)
       }
     } finally {

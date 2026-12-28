@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { recordingFileName } from '../telemetry/format'
+import { removeUnreferencedMeasuredFiles } from './measured-files'
 import { TRIANGLE_WARNING } from '../../ipc/contract'
 import { validateOverrides, type ParamError, type TuningOverrides } from '../../../src/domain/controller-params'
 import {
@@ -248,7 +249,7 @@ function toRun(row: RunRow): StoredRun {
   }
 }
 
-export function createRepositories(source: Db | (() => Db), now: () => Date = () => new Date(), recordingsDir?: string) {
+export function createRepositories(source: Db | (() => Db), now: () => Date = () => new Date(), recordingsDir?: string, measuredDir?: string) {
   // A failed live restore may reopen the original connection while these repositories are in use.
   const connection = typeof source === 'function' ? source : () => source
   const db = {
@@ -361,7 +362,11 @@ export function createRepositories(source: Db | (() => Db), now: () => Date = ()
       },
       delete(id: string): void {
         removeRunFiles(projectRuns(id))
+        const digests = measuredDir
+          ? db.prepare('SELECT DISTINCT sha256 FROM measured_logs WHERE project_id = ?').pluck().all(id) as string[]
+          : []
         db.prepare('DELETE FROM projects WHERE id = ?').run(id)
+        if (measuredDir) removeUnreferencedMeasuredFiles(connection(), measuredDir, digests)
       },
     },
     runs: {

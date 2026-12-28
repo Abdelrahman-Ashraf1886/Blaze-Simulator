@@ -70,7 +70,7 @@ describe('recording persistence', () => {
 
     const upgraded = openDatabase(oldPath)
     try {
-      expect(schemaVersion(upgraded)).toBe(16)
+      expect(schemaVersion(upgraded)).toBe(17)
       expect(createRepositories(upgraded).runs.get(id)).toMatchObject({
         id, projectId, startedAt: stamp, durationS: 1, status: 'completed', kind: null, fileName: null, open: false,
       })

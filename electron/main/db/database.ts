@@ -15,11 +15,12 @@ import m0013 from '../../../database/migrations/0013_controller_tuning.sql?raw'
 import m0014 from '../../../database/migrations/0014_camera_fov.sql?raw'
 import m0015 from '../../../database/migrations/0015_terrain.sql?raw'
 import m0016 from '../../../database/migrations/0016_recordings.sql?raw'
+import m0017 from '../../../database/migrations/0017_measured_replay.sql?raw'
 
 export type Db = Database.Database
 
 /** Ordered list of migrations. Append only; never edit a shipped migration. */
-export const MIGRATIONS: readonly string[] = [m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011, m0012, m0013, m0014, m0015, m0016]
+export const MIGRATIONS: readonly string[] = [m0001, m0002, m0003, m0004, m0005, m0006, m0007, m0008, m0009, m0010, m0011, m0012, m0013, m0014, m0015, m0016, m0017]
 
 /**
  * Open (or create) the database and bring it to the latest schema version.

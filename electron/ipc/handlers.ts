@@ -47,6 +47,14 @@ import { MAX_NODE_DEPTH } from '../main/assets/gltf'
 import { MAX_IMAGE_BYTES, savePngSchema, writeConfirmedFile } from '../main/screenshot'
 import { RecordingQueryError } from '../main/telemetry/reader'
 import type { RecordingStore } from '../main/telemetry/store'
+import { BoundedFileError } from '../main/assets/bounded-file'
+import { MeasuredLogError } from '../../src/domain/measured-log'
+import { TraceComparisonError } from '../../src/domain/trace-compare'
+import { SNAPSHOT_EXTENSION, type MeasuredStore } from '../main/measured/store'
+import {
+  captureAircraftSchema, configurationKeySchema, importMeasuredSchema, measuredCompareSchema, measuredIdSchema,
+  measuredOffsetSchema, measuredProjectSchema, measuredSamplesSchema,
+} from './measured'
 import { verifyRecording } from '../main/telemetry/verify'
 import { flightStart, flightStartSchema, flightStep, type EngineForFlight } from '../main/engine/flight-session'
 import { RECORD_EVERY_STEPS, type SessionRecorder } from '../main/telemetry/session-recorder'
@@ -256,6 +264,36 @@ export function createRecordingHandlers(store: RecordingStore) {
   }
 }
 
+export function createMeasuredHandlers(
+  store: MeasuredStore,
+  pickOpen: (kind: 'log' | 'snapshot') => Promise<string | undefined>,
+  pickSave: (name: string) => Promise<string | undefined>,
+) {
+  return {
+    [Channels.measuredCapture]: (p: unknown) => validated(captureAircraftSchema, p, (i) => store.capture(i)),
+    [Channels.measuredConfigurations]: (p: unknown) => validated(measuredProjectSchema, p, (i) => store.configurations(i.projectId)),
+    [Channels.measuredImportLog]: (p: unknown) => validatedAsync(importMeasuredSchema, p, async (i) => {
+      const path = await pickOpen('log')
+      return path ? store.importLog(i, path) : null
+    }, true),
+    [Channels.measuredLogs]: (p: unknown) => validated(measuredProjectSchema, p, (i) => store.logs(i.projectId)),
+    [Channels.measuredSamples]: (p: unknown) => validated(measuredSamplesSchema, p, (i) => store.samples(i)),
+    [Channels.measuredSetOffset]: (p: unknown) => validated(measuredOffsetSchema, p, (i) => store.setOffset(i.id, i.clockOffsetS)),
+    [Channels.measuredCompare]: (p: unknown) => validatedAsync(measuredCompareSchema, p, (i) => store.compare(i)),
+    [Channels.measuredDeleteLog]: (p: unknown) => validated(measuredIdSchema, p, (i) => store.deleteLog(i.id)),
+    [Channels.measuredExportSnapshot]: (p: unknown) => validatedAsync(configurationKeySchema, p, async (i) => {
+      const picked = await pickSave(`aircraft-${i.identityId.slice(0, 12)}.${SNAPSHOT_EXTENSION}`)
+      if (!picked) return null
+      const path = await writeConfirmedFile(picked, `.${SNAPSHOT_EXTENSION}`, (target) => store.exportSnapshot(i, target))
+      return { path }
+    }, true),
+    [Channels.measuredImportSnapshot]: (p: unknown) => validatedAsync(z.undefined(), p, async () => {
+      const path = await pickOpen('snapshot')
+      return path ? store.importSnapshot(path) : null
+    }, true),
+  }
+}
+
 export function createRecordingVerifyHandlers(store: RecordingStore, binaryPath: string) {
   const active = new Map<string, { sender: WebContents; controller: AbortController }>()
   return {
@@ -460,7 +498,8 @@ function handlerError(e: unknown, showDetails = false): IpcResult<never> {
   if (e instanceof NotFoundError) return { ok: false, error: { code: 'NOT_FOUND', message: e.message } }
   if (e instanceof ConflictError) return { ok: false, error: { code: 'CONFLICT', message: e.message } }
   if (e instanceof TuningValidationError) return { ok: false, error: { code: 'VALIDATION', message: e.message, errors: e.errors } }
-  if (e instanceof ValidationError || e instanceof RecordingQueryError || e instanceof RecordingFormatError) {
+  if (e instanceof ValidationError || e instanceof RecordingQueryError || e instanceof RecordingFormatError ||
+    e instanceof BoundedFileError || e instanceof MeasuredLogError || e instanceof TraceComparisonError) {
     return { ok: false, error: { code: 'VALIDATION', message: e.message } }
   }
   console.error('[ipc] handler failed', e)

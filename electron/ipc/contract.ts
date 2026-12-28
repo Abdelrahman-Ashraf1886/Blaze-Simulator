@@ -9,8 +9,11 @@
 
 import type { BoardImport } from './board'
 import type { Component, ComponentCategory, ComponentInput, SpecValue } from './component-fields'
+import type { AircraftCalibration, AircraftFirmware } from '../../src/domain/aircraft-identity'
 import type { ControllerParam, ParamError, TuningOverrides } from '../../src/domain/controller-params'
+import type { MeasuredChannel, MeasuredLog, UlogWorld } from '../../src/domain/measured-log'
 import type { SensorSettings } from '../../src/domain/sensors'
+import type { TraceComparison } from '../../src/domain/trace-compare'
 import type { TwinWorldId } from '../../src/domain/twin-worlds'
 export type * from './component-fields'
 import type { FlightSessionEndResult, FlightSessionStartParams, FlightSessionStartResult, FlightSessionStepParams, FlightSessionStepResult, ScenarioConfigParams, ScenarioRequest, ScenarioRunResult, StepTestRunParams, StepTestRunResult } from '../main/engine/protocol'
@@ -59,6 +62,83 @@ export interface Project {
   frameType: FrameType
   createdAt: string
   updatedAt: string
+}
+
+export interface AircraftConfigurationKey { projectId: string; identityId: string }
+
+export interface CaptureAircraftInput {
+  projectId: string
+  name?: string
+  reason: string
+  firmware?: AircraftFirmware
+  calibration?: AircraftCalibration
+}
+
+export interface AircraftConfiguration extends AircraftConfigurationKey {
+  canonicalJson: string
+  name: string
+  reason: string
+  createdAt: string
+  readOnly: boolean
+}
+
+export interface MeasuredImportOptions {
+  ulogWorld?: UlogWorld
+  vinciExport?: boolean
+  requiredChannels?: string[]
+}
+
+export interface ImportMeasuredInput extends AircraftConfigurationKey {
+  /** Simulation time = log-relative time + clockOffsetS. */
+  clockOffsetS: number
+  options?: MeasuredImportOptions
+}
+
+export type MeasuredSummary = Pick<MeasuredLog, 'sourceKind' | 'clock' | 'diagnostics' | 'firmware' | 'initialParametersSha256'> & {
+  channels: (Omit<MeasuredChannel, 'samples' | 'gaps' | 'resets'> & { samples: number; gaps: number; resets: number })[]
+}
+
+export interface StoredMeasuredLog extends AircraftConfigurationKey {
+  id: string
+  filename: string
+  sha256: string
+  bytes: number
+  clockOffsetS: number
+  options: MeasuredImportOptions
+  summary: MeasuredSummary
+  createdAt: string
+  readOnly: boolean
+}
+
+export interface MeasuredSampleQuery {
+  id: string
+  channel: string
+  fromS?: number
+  toS?: number
+  maxPoints?: number
+}
+
+export interface MeasuredCompareInput {
+  id: string
+  channel: string
+  runId: string
+  recordingChannel: string
+  /** Required for ULog channels mapped into world axes. */
+  recordingWorld?: UlogWorld
+  maxPoints?: number
+}
+
+export interface MeasuredApi {
+  capture(input: CaptureAircraftInput): Promise<IpcResult<AircraftConfiguration>>
+  configurations(projectId: string): Promise<IpcResult<AircraftConfiguration[]>>
+  importLog(input: ImportMeasuredInput): Promise<IpcResult<StoredMeasuredLog | null>>
+  logs(projectId: string): Promise<IpcResult<StoredMeasuredLog[]>>
+  samples(input: MeasuredSampleQuery): Promise<IpcResult<MeasuredChannel>>
+  setOffset(input: { id: string; clockOffsetS: number }): Promise<IpcResult<StoredMeasuredLog>>
+  compare(input: MeasuredCompareInput): Promise<IpcResult<TraceComparison>>
+  deleteLog(id: string): Promise<IpcResult<null>>
+  exportSnapshot(input: AircraftConfigurationKey): Promise<IpcResult<{ path: string } | null>>
+  importSnapshot(): Promise<IpcResult<{ project: Project; configuration: AircraftConfiguration; logs: StoredMeasuredLog[] } | null>>
 }
 
 export type RunStatus = 'completed' | 'aborted' | 'failed'
@@ -922,6 +1002,16 @@ export const windowCommands = ['state', 'toggleFullScreen', 'minimize', 'close']
 export type WindowCommand = typeof windowCommands[number]
 
 export const Channels = {
+  measuredCapture: 'measured:capture',
+  measuredConfigurations: 'measured:configurations',
+  measuredImportLog: 'measured:importLog',
+  measuredLogs: 'measured:logs',
+  measuredSamples: 'measured:samples',
+  measuredSetOffset: 'measured:setOffset',
+  measuredCompare: 'measured:compare',
+  measuredDeleteLog: 'measured:deleteLog',
+  measuredExportSnapshot: 'measured:exportSnapshot',
+  measuredImportSnapshot: 'measured:importSnapshot',
   dataOverview: 'settings:dataOverview',
   diagnosticsOpenLogFolder: 'diagnostics:openLogFolder',
   diagnosticsSave: 'diagnostics:save',
@@ -1179,6 +1269,7 @@ export interface PriceRefresh {
 }
 
 export interface DesktopApi {
+  measured?: MeasuredApi
   assistant: AssistantApi
   analysis?: {
     exportCsv(input: { csv: string; name: string }): Promise<IpcResult<{ path: string } | null>>

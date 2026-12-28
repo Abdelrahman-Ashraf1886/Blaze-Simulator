@@ -16,6 +16,8 @@ import { ASSET_SCHEME, Channels, MAX_ASSET_BYTES, windowCommands, type AssetInfo
 import { createDataOverviewHandler, createDataSafetyHandlers, createDiagnosticsHandlers, createGraphicsHandlers, createHandlers, createIpcGuard, createRecordingCsvHandler, createRecordingHandlers, createRecordingVerifyHandlers, createTerrainHandlers, flightStartForView, flightStepForView, handlePrintReportPdf, importTerrain } from '../ipc/handlers'
 import { createRecordingCsvExporter } from './telemetry/csv'
 import { RecordingStore } from './telemetry/store'
+import { createMeasuredHandlers } from '../ipc/handlers'
+import { MeasuredStore, SNAPSHOT_EXTENSION } from './measured/store'
 import { printCurrentReportPdf } from './telemetry/report-pdf'
 import { analyserFolder, createAnalysisHandlers, printAnalysisPdf } from './analysis'
 import { SessionRecorder } from './telemetry/session-recorder'
@@ -445,7 +447,8 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
   const folders = { root, assets: assetsDir, recordings: recordingsDir }
   const readOnly = db.readonly
   const readOnlyError = { ok: false, error: { code: 'VALIDATION', message: 'Data recovery mode is read-only.' } } as const
-  const repos = createRepositories(() => db!, undefined, recordingsDir)
+  const measuredDir = join(root, 'measured')
+  const repos = createRepositories(() => db!, undefined, recordingsDir, measuredDir)
   const recordings = new RecordingStore(recordingsDir, repos.runs)
   if (!readOnly) {
     try {
@@ -802,12 +805,38 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
   if (!readOnly) recorder = new SessionRecorder(recordings, (id) => repos.projects.get(id).name, app.getVersion(), () => engine!.status)
   if (!existsSync(binaryPath)) logger.write('error', 'engine', `[engine] binary not found at ${binaryPath}`)
 
-  const projectTransfer = new ProjectTransfer(() => db!, repos, folders, () => {
+  const versions = () => {
     // engine-core/src/lib.rs:40 takes its version from the workspace Cargo manifest.
     const engineVersion = engine!.status.engineVersion ?? /^version\s*=\s*"([^"]+)"/m.exec(engineManifest)?.[1]
     if (!engineVersion) throw new Error('The engine version is unavailable.')
     return { appVersion: app.getVersion(), engineVersion }
+  }
+  const projectTransfer = new ProjectTransfer(() => db!, repos, folders, versions)
+  const measured = new MeasuredStore(() => db!, repos, measuredDir, versions, recordings)
+  if (!readOnly) {
+    try {
+      measured.recover()
+    } catch (error) {
+      console.error('[measured] log recovery failed', error)
+    }
+  }
+  const snapshotFilters = [{ name: 'Vinci aircraft snapshot', extensions: [SNAPSHOT_EXTENSION] }]
+  const measuredHandlers = createMeasuredHandlers(measured, async (kind) => {
+    const options = {
+      title: kind === 'log' ? 'Import measured log' : 'Import aircraft snapshot',
+      properties: ['openFile' as const],
+      filters: kind === 'log' ? [{ name: 'Measured flight log', extensions: ['ulg', 'csv'] }] : snapshotFilters,
+    }
+    const picked = await (mainWindow ? dialog.showOpenDialog(mainWindow, options) : dialog.showOpenDialog(options))
+    return picked.canceled ? undefined : picked.filePaths[0]
+  }, async (defaultPath) => {
+    const options = { title: 'Export aircraft snapshot', defaultPath, filters: snapshotFilters }
+    const picked = await (mainWindow ? dialog.showSaveDialog(mainWindow, options) : dialog.showSaveDialog(options))
+    return picked.canceled ? undefined : picked.filePath
   })
+  for (const [channel, handler] of Object.entries(measuredHandlers)) {
+    handle(channel, (_event, payload) => handler(payload))
+  }
   const projectFilters = [{ name: 'Vinci project', extensions: [PROJECT_EXTENSION] }]
   let restoring = false
   const dataSafetyHandlers = createDataSafetyHandlers({

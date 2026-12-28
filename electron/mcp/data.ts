@@ -14,7 +14,7 @@ import { createRepositories } from '../main/db/repositories'
 import { workspaceFolder } from '../main/workspace-folder'
 
 /** Schema this build reads. Checked against MIGRATIONS in tests/unit/mcp-server.test.ts. */
-export const SCHEMA_VERSION = 16
+export const SCHEMA_VERSION = 17
 const FILE = 'blaze-uav.db'
 
 /** An explicit folder takes precedence over the desktop app's workspace. */

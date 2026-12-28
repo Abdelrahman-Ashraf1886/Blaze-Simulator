@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { Channels, type IpcResult, type Project } from '../../electron/ipc/contract'
-import { createDataSafetyHandlers, createHandlers, createRecordingHandlers, createTerrainHandlers } from '../../electron/ipc/handlers'
+import { createDataSafetyHandlers, createHandlers, createMeasuredHandlers, createRecordingHandlers, createTerrainHandlers } from '../../electron/ipc/handlers'
+import { MeasuredStore } from '../../electron/main/measured/store'
 import { RecordingStore } from '../../electron/main/telemetry/store'
 import { openDatabase } from '../../electron/main/db/database'
 import { createRepositories } from '../../electron/main/db/repositories'
@@ -12,7 +13,9 @@ import { version } from '../../package.json'
 let handlers: Record<string, (payload: unknown) => IpcResult<unknown> | Promise<IpcResult<unknown>>>
 
 beforeEach(() => {
-  const repos = createRepositories(openDatabase(':memory:'))
+  const db = openDatabase(':memory:')
+  const repos = createRepositories(db)
+  const measured = new MeasuredStore(() => db, repos, __dirname, () => ({ appVersion: version, engineVersion: version }))
   handlers = { ...createHandlers(repos, () => ({
     engine: {
       state: 'connected',
@@ -27,6 +30,7 @@ beforeEach(() => {
     database: { path: ':memory:', schemaVersion: 1 },
     app: { version, electron: 'x', chrome: 'x', node: 'x', platform: 'test' },
   })), ...createTerrainHandlers(repos, __dirname), ...createRecordingHandlers(new RecordingStore(__dirname, repos.runs)),
+    ...createMeasuredHandlers(measured, async () => undefined, async () => undefined),
     ...createDataSafetyHandlers({
       listBackups: () => [], restore: async () => null, exportProject: async () => null, importProject: async () => null,
     }),

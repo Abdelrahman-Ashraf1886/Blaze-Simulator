@@ -15,6 +15,7 @@ import { lstat, open, rename, rm, type FileHandle } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { getDefaultHighWaterMark } from 'node:stream'
 import { z } from 'zod'
+import { MAX_MEASURED_BYTES } from '../../../src/domain/measured-log'
 import { MAX_ASSET_BYTES } from '../../ipc/contract'
 import { MAX_PACK_BYTES } from '../components/pack'
 import { ValidationError } from '../db/repositories'
@@ -22,6 +23,8 @@ import { MAX_FRAME_PAYLOAD, RECORDING_EXTENSION, recordingFileName, runIdSchema 
 
 export const PROJECT_EXTENSION = 'blazeproj'
 export const PROJECT_FILE = 'project.json'
+export const SNAPSHOT_FILE = 'snapshot.json'
+type MetadataFile = typeof PROJECT_FILE | typeof SNAPSHOT_FILE
 const FORMAT_VERSION = 1
 const MAGIC = Buffer.from('BLAZEPROJ', 'ascii')
 const PREFIX_BYTES = MAGIC.length + Uint32Array.BYTES_PER_ELEMENT
@@ -31,10 +34,13 @@ const recordingPrefix = 'recordings/'
 export const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/)
 export const recordingEntry = (id: string): string => recordingPrefix + recordingFileName(id)
 
-function checkEntry(name: string, bytes: number): void {
+function checkEntry(name: string, bytes: number, metadata: MetadataFile): void {
   let limit: number
-  if (name === PROJECT_FILE) limit = MAX_PACK_BYTES
-  else if (/^assets\/[a-f0-9]{64}\.(asc|glb|gltf)$/.test(name)) limit = MAX_ASSET_BYTES
+  if (name === metadata) limit = MAX_PACK_BYTES
+  else if (metadata === SNAPSHOT_FILE) {
+    if (!/^measured\/[a-f0-9]{64}$/.test(name)) throw new ValidationError(`Invalid snapshot entry "${name}".`)
+    limit = MAX_MEASURED_BYTES
+  } else if (/^assets\/[a-f0-9]{64}\.(asc|glb|gltf)$/.test(name)) limit = MAX_ASSET_BYTES
   else if (
     name.startsWith(recordingPrefix) && name.endsWith(RECORDING_EXTENSION) &&
     runIdSchema.safeParse(name.slice(recordingPrefix.length, -RECORDING_EXTENSION.length)).success
@@ -111,9 +117,9 @@ async function transfer(blocks: AsyncIterable<Buffer>, destination?: FileHandle)
   return hash.digest('hex')
 }
 
-async function transferSource(source: EntrySource, destination?: FileHandle): Promise<Entry> {
+async function transferSource(source: EntrySource, metadata: MetadataFile, destination?: FileHandle): Promise<Entry> {
   if ('bytes' in source) {
-    checkEntry(source.name, source.bytes.length)
+    checkEntry(source.name, source.bytes.length, metadata)
     await destination?.writeFile(source.bytes)
     return { name: source.name, bytes: source.bytes.length, sha256: sha256(source.bytes) }
   }
@@ -121,7 +127,7 @@ async function transferSource(source: EntrySource, destination?: FileHandle): Pr
   try {
     const { size } = await file.stat()
     if (size !== source.size) throw new ValidationError(`"${source.name}" changed size or is incomplete.`)
-    checkEntry(source.name, size)
+    checkEntry(source.name, size, metadata)
     const digest = await transfer(fileBlocks(file, size), destination)
     if (source.sha256 !== undefined && digest !== source.sha256) {
       throw new ValidationError(`SHA-256 mismatch for "${source.name}".`)
@@ -132,9 +138,9 @@ async function transferSource(source: EntrySource, destination?: FileHandle): Pr
   }
 }
 
-export async function writeProjectFile(path: string, versions: ProjectVersions, sources: EntrySource[]): Promise<void> {
+export async function writeProjectFile(path: string, versions: ProjectVersions, sources: EntrySource[], metadata: MetadataFile = PROJECT_FILE): Promise<void> {
   const entries: Entry[] = []
-  for (const source of sources) entries.push(await transferSource(source))
+  for (const source of sources) entries.push(await transferSource(source, metadata))
   const manifest = Buffer.from(JSON.stringify({ version: FORMAT_VERSION, ...versions, entries }))
   if (manifest.length > MAX_PACK_BYTES) throw new ValidationError('The project manifest is too large.')
   const prefix = Buffer.alloc(PREFIX_BYTES)
@@ -148,7 +154,7 @@ export async function writeProjectFile(path: string, versions: ProjectVersions, 
       await file.writeFile(prefix)
       await file.writeFile(manifest)
       for (const [index, source] of sources.entries()) {
-        const entry = await transferSource(source, file)
+        const entry = await transferSource(source, metadata, file)
         if (entry.sha256 !== entries[index]!.sha256) throw new ValidationError(`"${entry.name}" changed during export.`)
       }
       await file.sync()
@@ -161,7 +167,7 @@ export async function writeProjectFile(path: string, versions: ProjectVersions, 
   }
 }
 
-export async function readProjectFile<T>(path: string, consume: (reader: ProjectFileReader) => Promise<T>): Promise<T> {
+export async function readProjectFile<T>(path: string, consume: (reader: ProjectFileReader) => Promise<T>, metadata: MetadataFile = PROJECT_FILE): Promise<T> {
   const file = await openRegular(path)
   try {
     const { size } = await file.stat()
@@ -170,31 +176,37 @@ export async function readProjectFile<T>(path: string, consume: (reader: Project
     const length = prefix.readUInt32LE(MAGIC.length)
     if (length === 0 || length > MAX_PACK_BYTES) throw new ValidationError('Invalid or oversized project manifest.')
     const manifest = checked(manifestSchema, parseJson(await readExactly(file, length, PREFIX_BYTES), 'manifest'), 'Manifest')
-    if (manifest.entries[0]?.name !== PROJECT_FILE) throw new ValidationError('project.json must come first.')
+    if (manifest.entries[0]?.name !== metadata) throw new ValidationError(`${metadata} must come first.`)
     let offset = PREFIX_BYTES + length
     const entries = new Map<string, Entry & { offset: number }>()
     for (const entry of manifest.entries) {
-      checkEntry(entry.name, entry.bytes)
+      checkEntry(entry.name, entry.bytes, metadata)
       if (entries.has(entry.name)) throw new ValidationError(`Duplicate project entry "${entry.name}".`)
       entries.set(entry.name, { ...entry, offset })
       offset += entry.bytes
       if (offset > size) throw new ValidationError('The project file is truncated.')
     }
     if (offset !== size) throw new ValidationError('Unexpected bytes after the project entries.')
-    return await consume(new ProjectFileReader(file, entries))
+    return await consume(new ProjectFileReader(file, entries, metadata, manifest))
   } finally {
     await file.close()
   }
 }
 
 class ProjectFileReader {
-  constructor(private readonly file: FileHandle, readonly entries: ReadonlyMap<string, Entry & { offset: number }>) {}
+  constructor(private readonly file: FileHandle, readonly entries: ReadonlyMap<string, Entry & { offset: number }>,
+    private readonly metadataName: MetadataFile, readonly versions: ProjectVersions) {}
 
   async metadata(): Promise<unknown> {
-    const entry = this.entries.get(PROJECT_FILE)!
+    return parseJson(await this.entryBytes(this.metadataName), this.metadataName)
+  }
+
+  async entryBytes(name: string): Promise<Buffer> {
+    const entry = this.entries.get(name)
+    if (!entry || (name !== this.metadataName && this.metadataName !== SNAPSHOT_FILE)) throw new ValidationError(`Invalid buffered entry "${name}".`)
     const bytes = await readExactly(this.file, entry.bytes, entry.offset)
     this.checkHash(entry, sha256(bytes))
-    return parseJson(bytes, PROJECT_FILE)
+    return bytes
   }
 
   async extract(name: string, path: string): Promise<void> {

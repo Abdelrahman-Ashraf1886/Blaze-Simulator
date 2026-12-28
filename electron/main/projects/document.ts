@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { canonical } from '../../../src/domain/canonical-json'
 import type { SaveAssemblyInput } from '../../ipc/contract'
 import { COMPONENT_SCHEMA_VERSION, fieldDef, isOverridable, type Component } from '../../ipc/component-fields'
 import { componentInputSchema, userSpecSchema } from '../../ipc/component-schemas'
@@ -58,15 +59,10 @@ export type ArchivedComponent = ProjectDocument['components'][number]
 export type ArchivedAsset = ProjectDocument['assets'][number]
 export type ArchivedRecording = ProjectDocument['recordings'][number]
 
+export { canonical }
+
 /** Built-in revision numbers depend on which app releases an install has seen.
  * Fingerprint the catalog content to identify the same revision on a fresh install. */
-export function canonical(value: unknown): string {
-  return JSON.stringify(value, (_key, item: unknown) => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) return item
-    return Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
-  })
-}
-
 export function archiveComponent(component: Component): ArchivedComponent {
   const { id, origin, schemaVersion, revision, createdAt, updatedAt, fills, ...input } = component
   return origin === 'built-in'

@@ -47,7 +47,7 @@ def build(source, target):
             kind = f"student_{(int(name.split('-')[1]) - 1) % 8 + 1}"; clips = [x for x in (C.ASSETS.load_asset(p) for p in C.ASSETS.list_assets(f'{P.ART}/{kind}', True)) if isinstance(x, unreal.AnimSequence)]
             walk, idle = ([c for c in clips if (c.get_play_length() > 2) == long] for long in (False, True))
             if len(walk) != 1 or len(idle) != 1: raise RuntimeError(f'{kind}: expected one walk and one idle clip, found {[c.get_name() for c in clips]}')
-            tags += [f'BlazeWalk_{walk[0].get_path_name()}', f'BlazeIdle_{idle[0].get_path_name()}', f"BlazePace_{round(P.PEOPLE[kind]['walk_speed'] * 1000)}"]
+            tags += [f'BlazeWalk_{walk[0].get_path_name()}', f'BlazeIdle_{idle[0].get_path_name()}', f"BlazeStride_{round(P.PEOPLE[kind]['stride_m'] * 1000)}"]
         else:
             for end in ('FL', 'FR', 'RL', 'RR'): w = by[f'{name}_wheel_{end}']; w.tags = [*w.tags, f'BlazeWheel_{end}']; wheels += 1
         a.tags = tags

@@ -2,15 +2,16 @@
 
     py "<repo>/unreal-renderer/campus_v9/build_people.py" 30          step 05, students at second 30
     py "<repo>/unreal-renderer/campus_v9/build_people.py" 30 move     step 06, buses too, and the sequence Traffic that moves them all in a 280 s loop
+    py "<repo>/unreal-renderer/campus_v9/build_people.py" 30 walk     after make_walk.py: bring in the new walk and shoes and time Traffic to them. Everybody stays where they are
 
-The number is the second of the traffic cycle to show. Students that walk at that moment play their walk, at the speed of their path so feet do not
-slide; the others stand. Running it again replaces only its own actors. The students come from make_people.py.
+The number is the second of the traffic cycle to show. Students that walk at that moment play their walk, one clip for every stride_m of
+their path so feet do not slide; the others stand. Running it again replaces only its own actors. The students come from make_people.py and make_walk.py.
 """
 import importlib, json, math, sys
 from pathlib import Path
 import unreal
 HERE = Path(__file__).resolve().parent; ART = '/Game/Blaze/CampusV9/People'; TAG = 'BlazeCampusV9People'; CORNER = (195, 0, 480, 230)
-SECOND = float(sys.argv[1]) if len(sys.argv) > 1 else 30.0; MOVE = 'move' in sys.argv; LEVEL = 'busy'         # the level the target pictures use
+SECOND = float(sys.argv[1]) if len(sys.argv) > 1 else 30.0; WALK = 'walk' in sys.argv; MOVE = 'move' in sys.argv or WALK; LEVEL = 'busy'         # the level the target pictures use
 PEOPLE = json.loads((HERE / 'people/people.json').read_text(encoding='utf8')); MOVERS = json.loads((HERE.parents[1] / 'src/domain/campus-traffic.json').read_text(encoding='utf8'))['levels'][LEVEL]
 ASSETS = unreal.EditorAssetLibrary; TOOLS = unreal.AssetToolsHelpers.get_asset_tools(); SHADER = unreal.MaterialEditingLibrary; ACTORS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); LEVELS = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
@@ -21,8 +22,8 @@ def ghost(c): c.set_editor_property('use_default_collision', False); c.set_colli
 def linear(color): return [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in (int(color[i:i + 2], 16) / 255 for i in (0, 2, 4))]
 
 
-def bring(file, folder, options=None):
-    t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(file), destination_path=folder, automated=True, replace_existing=True, save=False).items()]
+def bring(file, folder, options=None, name=''):
+    t = unreal.AssetImportTask(); [t.set_editor_property(k, v) for k, v in dict(filename=str(file), destination_path=folder, destination_name=name, automated=True, replace_existing=True, save=False).items()]
     if options: t.set_editor_property('options', options)
     TOOLS.import_asset_tasks([t]); return [ASSETS.load_asset(str(p)) for p in t.get_editor_property('imported_object_paths')]
 
@@ -72,8 +73,8 @@ def look(key, info, other=0):
 
 
 def fbx(skeleton=None):
-    """Skeletal mesh with its walk, or only an animation for a skeleton that exists."""
-    o = unreal.FbxImportUI(); [o.set_editor_property(k, v) for k, v in dict(automated_import_should_detect_type=False, import_materials=False, import_textures=False, import_animations=True, import_as_skeletal=True, import_mesh=not skeleton, create_physics_asset=False, mesh_type_to_import=unreal.FBXImportType.FBXIT_ANIMATION if skeleton else unreal.FBXImportType.FBXIT_SKELETAL_MESH).items()]
+    """Skeletal mesh, or only an animation for a skeleton that exists."""
+    o = unreal.FbxImportUI(); [o.set_editor_property(k, v) for k, v in dict(automated_import_should_detect_type=False, import_materials=False, import_textures=False, import_animations=bool(skeleton), import_as_skeletal=True, import_mesh=not skeleton, create_physics_asset=False, mesh_type_to_import=unreal.FBXImportType.FBXIT_ANIMATION if skeleton else unreal.FBXImportType.FBXIT_SKELETAL_MESH).items()]
     if skeleton: o.set_editor_property('skeleton', skeleton)
     return o
 
@@ -82,9 +83,13 @@ def fbx(skeleton=None):
 def person(name):
     """Mesh, walk and idle. Checks the size, so a wrong unit or axis cannot slip through."""
     row = PEOPLE[name]; folder = f'{ART}/{name}'; found = lambda cls: [a for a in (ASSETS.load_asset(p) for p in ASSETS.list_assets(folder)) if isinstance(a, cls)]
-    if not found(unreal.SkeletalMesh): bring(HERE / f'people/{name}.fbx', folder, fbx())
-    mesh = found(unreal.SkeletalMesh)[0]
-    if len(found(unreal.AnimSequence)) < 2: bring(HERE / f'people/{name}_idle.fbx', folder, fbx(mesh.get_editor_property('skeleton')))
+    if WALK or not found(unreal.SkeletalMesh): bring(HERE / f'people/{name}.fbx', folder, fbx())
+    mesh = found(unreal.SkeletalMesh)[0]; bones = mesh.get_editor_property('skeleton')
+    if not ASSETS.does_asset_exist(f'{folder}/{name}_idle'): bring(HERE / f'people/{name}_idle.fbx', folder, fbx(bones))
+    if WALK or not ASSETS.does_asset_exist(f'{folder}/{name}_Anim'): bring(HERE / f'people/{name}_walk.fbx', folder, fbx(bones), f'{name}_Anim')
+    if WALK:              # as build_speed.py makes them
+        S = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem)
+        if not S.regenerate_lod(mesh, 4, False, False) or S.get_lod_count(mesh) != 4: raise RuntimeError(f'{name}: LODs were not made')
     clips = {('idle' if a.get_play_length() > 2 else 'walk'): a for a in found(unreal.AnimSequence)}
     if set(clips) != {'idle', 'walk'}: raise RuntimeError(f'{name}: clips are {[(a.get_name(), a.get_play_length()) for a in found(unreal.AnimSequence)]}')
     b = mesh.get_bounds(); high = 2 * b.box_extent.z
@@ -97,7 +102,7 @@ def person(name):
         s.set_editor_property('material_interface', look(key, row['materials'][key])); slots[i] = s
     mesh.set_editor_property('materials', slots); wrong = [str(s.get_editor_property('material_slot_name')) for s in mesh.get_editor_property('materials') if not s.get_editor_property('material_interface') or not s.get_editor_property('material_interface').get_name().startswith('MI_')]
     if wrong: raise RuntimeError(f'{name}: no material on {wrong}')
-    [ASSETS.save_loaded_asset(a, False) for a in (mesh, mesh.get_editor_property('skeleton'), *clips.values())]; return mesh, clips, row['walk_speed']
+    [ASSETS.save_loaded_asset(a, False) for a in (mesh, mesh.get_editor_property('skeleton'), *clips.values())]; return mesh, clips, row['stride_m']
 
 
 def sample(m, second):
@@ -180,10 +185,10 @@ def roll(m):
 
 
 def direct(actors, rims):
-    """One level sequence that moves every actor along its path, with walk and idle clips at the right pace."""
+    """One level sequence that moves every actor along its path, with walk and idle clips. The walk goes with the distance: one clip for every stride."""
     if ASSETS.does_asset_exist(SEQUENCE): ASSETS.delete_asset(SEQUENCE)            # only this script makes it
     s = TOOLS.create_asset('Traffic', SEQUENCE.rsplit('/', 1)[0], unreal.LevelSequence, unreal.LevelSequenceFactoryNew()); s.set_display_rate(unreal.FrameRate(FPS, 1)); last = 0; I = unreal.MovieSceneKeyInterpolation.LINEAR; U = unreal.MovieSceneTimeUnit.DISPLAY_RATE
-    for a, m, clips, pace, size in actors:
+    for a, m, clips, stride, size in actors:
         x, y, z, yaw, runs, end = keys(m); last = max(last, round(end * FPS)); b = s.add_possessable(a); sec = b.add_track(unreal.MovieScene3DTransformTrack).add_section(); sec.set_range(0, round(end * FPS)); channel = {str(c.get_name()).split('_')[0]: c for c in sec.get_all_channels()}
         for name, rows in {'Location.X': x, 'Location.Y': y, 'Location.Z': z, 'Rotation.Z': yaw, 'Rotation.X': [(0, 0)], 'Rotation.Y': [(0, 0)], 'Scale.X': [(0, size)], 'Scale.Y': [(0, size)], 'Scale.Z': [(0, size)]}.items():
             for t, v in rows: f = t * FPS; channel[name].add_key(unreal.FrameNumber(int(f)), v, f - int(f), U, I)
@@ -194,16 +199,35 @@ def direct(actors, rims):
                 for name, rows in {'Location.X': [(0, wx * 100)], 'Location.Y': [(0, -wy * 100)], 'Location.Z': [(0, wz * 100)], 'Rotation.X': [(0, 0)], 'Rotation.Y': [(t, -side * v) for t, v in spin], 'Rotation.Z': [(t, v + (0 if side > 0 else 180)) for t, v in (steer if wx > 0 else [(0, 0)])], 'Scale.X': [(0, 1)], 'Scale.Y': [(0, 1)], 'Scale.Z': [(0, 1)]}.items():
                     for t, v in rows: f = t * FPS; channel[name].add_key(unreal.FrameNumber(int(f)), v, f - int(f), U, I)
             continue
-        track = b.add_track(unreal.MovieSceneSkeletalAnimationTrack)
+        track = b.add_track(unreal.MovieSceneSkeletalAnimationTrack); steps = int(m['id'].split('-')[1]) * .618; tick = s.get_tick_resolution()
         for t0, t1, speed in runs:
-            c = track.add_section(); c.set_range(round(t0 * FPS), max(round(t0 * FPS) + 1, round(t1 * FPS))); q = c.get_editor_property('params'); q.set_editor_property('animation', clips['walk' if speed > .05 else 'idle']); rate = speed / size / pace if speed > .05 else 1.0; w = q.get_editor_property('play_rate')
+            c = track.add_section(); c.set_range(round(t0 * FPS), max(round(t0 * FPS) + 1, round(t1 * FPS))); q = c.get_editor_property('params'); q.set_editor_property('animation', clips['walk' if speed > .05 else 'idle']); long = clips['walk'].get_play_length(); rate = speed / (size * stride) * long if speed > .05 else 1.0; w = q.get_editor_property('play_rate')
             if isinstance(w, float): w = rate
             else: w.set_fixed_play_rate(rate)
-            q.set_editor_property('play_rate', w); c.set_editor_property('params', q)
+            q.set_editor_property('play_rate', w)
+            if speed > .05: q.set_editor_property('first_loop_start_frame_offset', unreal.FrameNumber(round(steps % 1 * long * tick.numerator / tick.denominator))); steps += speed * (t1 - t0) / (size * stride)
+            c.set_editor_property('params', q)
     s.set_playback_start(0); s.set_playback_end(last); ASSETS.save_loaded_asset(s, False); p = ACTORS.spawn_actor_from_class(unreal.LevelSequenceActor, unreal.Vector(0, 0, 0)); p.set_sequence(s); p.set_actor_label('Traffic'); p.tags = [TAG]; o = p.get_editor_property('playback_settings'); o.set_editor_property('auto_play', True); loop = o.get_editor_property('loop_count'); loop.set_editor_property('value', -1); o.set_editor_property('loop_count', loop); p.set_editor_property('playback_settings', o); return last / FPS
 
 
+def renew():
+    """New walk for the actors that stand in the level already."""
+    unreal.LevelSequenceEditorBlueprintLibrary.close_level_sequence(); by = {a.get_actor_label(): a for a in ACTORS.get_all_level_actors() if TAG in [str(t) for t in a.tags]}; ready = {}; cast = []; rims = {}
+    for m in MOVERS:
+        a = by[m['id']]; k = int(m['id'].split('-')[1]) - 1
+        if m['type'] != 'cylinder': rims[m['id']] = [(by[f'{m["id"]}_wheel_{"F" if x > 0 else "R"}{"L" if y > 0 else "R"}'], x, y, z) for x, y, z in WHEELS['at']]; cast.append((a, m, None, 1, 1.0)); continue
+        name = f'student_{k % 8 + 1}'; ready[name] = ready.get(name) or person(name); mesh, clips, stride = ready[name]; size = m['height'] / 1.75; c = a.skeletal_mesh_component; c.set_skinned_asset_and_update(mesh); pose(c, clips, sample(m, SECOND)[2], size, stride, k); cast.append((a, m, clips, stride, size))
+    ACTORS.destroy_actor(by['Traffic']); long = direct(cast, rims); LEVELS.save_current_level(); unreal.log(f'V9 walk: PASS, {len(ready)} students with a new walk, {len(cast)} actors kept, sequence {long:g} s')
+
+
+def pose(c, clips, speed, size, stride, k):
+    """What the student does while Traffic does not run."""
+    moving = speed > .05; clip = clips['walk' if moving else 'idle']; d = unreal.SingleAnimationPlayData(); [d.set_editor_property(p, v) for p, v in dict(anim_to_play=clip, saved_looping=True, saved_playing=True, saved_position=(k * .37) % clip.get_play_length(), saved_play_rate=speed / (size * stride) * clip.get_play_length() if moving else 1.0).items()]
+    c.set_editor_property('animation_mode', unreal.AnimationMode.ANIMATION_SINGLE_NODE); c.set_editor_property('animation_data', d)
+
+
 def main():
+    if WALK: return renew()
     unreal.LevelSequenceEditorBlueprintLibrary.close_level_sequence(); [ACTORS.destroy_actor(a) for a in ACTORS.get_all_level_actors() if TAG in [str(t) for t in a.tags]]; ready = {}; walking = bags = 0; cast = []; rims = {}
     for m in MOVERS:
         k = int(m['id'].split('-')[1]) - 1
@@ -211,10 +235,9 @@ def main():
             if not MOVE: continue
             name = LIVERY[k % 4] + '_body'; ready[name] = ready.get(name) or bus(name); at, yaw = place(m, SECOND)
             a = ACTORS.spawn_actor_from_class(unreal.StaticMeshActor, at, yaw); c = a.static_mesh_component; c.set_mobility(unreal.ComponentMobility.MOVABLE); c.set_static_mesh(ready[name]); ghost(c); a.set_actor_label(m['id']); a.tags = [TAG]; ready['wheel'] = ready.get('wheel') or bus('bus_wheel'); rims[m['id']] = wheels(a, m['id'], ready['wheel']); cast.append((a, m, None, 1, 1.0)); continue
-        name = f'student_{k % 8 + 1}'; ready[name] = ready.get(name) or person(name); mesh, clips, pace = ready[name]; size = m['height'] / 1.75; speed = sample(m, SECOND)[2]; moving = speed > .05
-        a = ACTORS.spawn_actor_from_class(unreal.SkeletalMeshActor, *place(m, SECOND)); a.set_actor_scale3d(unreal.Vector(size, size, size)); a.set_actor_label(m['id']); a.tags = [TAG]; c = a.skeletal_mesh_component; c.set_skinned_asset_and_update(mesh); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); clip = clips['walk' if moving else 'idle']
-        d = unreal.SingleAnimationPlayData(); [d.set_editor_property(p, v) for p, v in dict(anim_to_play=clip, saved_looping=True, saved_playing=True, saved_position=(k * .37) % clip.get_play_length(), saved_play_rate=speed / size / pace if moving else 1.0).items()]
-        c.set_editor_property('animation_mode', unreal.AnimationMode.ANIMATION_SINGLE_NODE); c.set_editor_property('animation_data', d); c.set_editor_property('visibility_based_anim_tick_option', unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED); c.set_update_animation_in_editor(True); walking += moving; cast.append((a, m, clips, pace, size))
+        name = f'student_{k % 8 + 1}'; ready[name] = ready.get(name) or person(name); mesh, clips, stride = ready[name]; size = m['height'] / 1.75; speed = sample(m, SECOND)[2]; moving = speed > .05
+        a = ACTORS.spawn_actor_from_class(unreal.SkeletalMeshActor, *place(m, SECOND)); a.set_actor_scale3d(unreal.Vector(size, size, size)); a.set_actor_label(m['id']); a.tags = [TAG]; c = a.skeletal_mesh_component; c.set_skinned_asset_and_update(mesh); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        pose(c, clips, speed, size, stride, k); c.set_editor_property('visibility_based_anim_tick_option', unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED); c.set_update_animation_in_editor(True); walking += moving; cast.append((a, m, clips, stride, size))
         if k >= 8: other = 1 + (k // 8 * 2 + k) % 5; rows = PEOPLE[name]['materials']; [c.set_material(i, look(str(s.get_editor_property('material_slot_name')), rows[str(s.get_editor_property('material_slot_name'))], other)) for i, s in enumerate(mesh.get_editor_property('materials'))]
         if k >= 8 and k * 7 % 5 < 2: bags += 1; ready['bag'] = ready.get('bag') or bus('backpack'); wear(a, c, ready['bag'], m['id'], size)
     long = direct(cast, rims) if MOVE else 0; LEVELS.save_current_level(); buses = sum(c[2] is None for c in cast); unreal.log(f'V9 people: {len(cast) - buses} students, {walking} walking, {bags} with a bag, {buses} buses, {len(ready)} kinds, at second {SECOND:g}, sequence {long:g} s')

@@ -130,10 +130,10 @@ def car(id, look, at):
     a.set_folder_path('OldTown/Cars')
 
 
-def body(id, mesh, clips, at, yaw, scale=1, pace=None, tall=None):
-    a = ACTORS.spawn_actor_from_class(unreal.SkeletalMeshActor, at, unreal.Rotator(roll=0, pitch=0, yaw=yaw)); a.set_actor_scale3d(unreal.Vector(scale, scale, scale)); a.set_actor_label(id); a.set_folder_path('OldTown/Living'); c = a.skeletal_mesh_component; c.set_skinned_asset_and_update(mesh); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); d = unreal.SingleAnimationPlayData(); [d.set_editor_property(k, v) for k, v in dict(anim_to_play=clips['walk' if pace else 'idle'], saved_looping=True, saved_playing=True, saved_position=(sum(map(ord, id)) % 40) / 10, saved_play_rate=1.0).items()]
+def body(id, mesh, clips, at, yaw, scale=1, pace=None, tall=None, stride=None):
+    a = ACTORS.spawn_actor_from_class(unreal.SkeletalMeshActor, at, unreal.Rotator(roll=0, pitch=0, yaw=yaw)); a.set_actor_scale3d(unreal.Vector(scale, scale, scale)); a.set_actor_label(id); a.set_folder_path('OldTown/Living'); c = a.skeletal_mesh_component; c.set_skinned_asset_and_update(mesh); c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION); d = unreal.SingleAnimationPlayData(); [d.set_editor_property(k, v) for k, v in dict(anim_to_play=clips['walk' if pace or stride else 'idle'], saved_looping=True, saved_playing=True, saved_position=(sum(map(ord, id)) % 40) / 10, saved_play_rate=1.0).items()]
     c.set_editor_property('animation_mode', unreal.AnimationMode.ANIMATION_SINGLE_NODE); c.set_editor_property('animation_data', d); c.set_editor_property('visibility_based_anim_tick_option', unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED); c.set_cull_distance(16000)
-    if pace: a.tags = [f'BlazeMover_{id}', f"BlazeWalk_{clips['walk'].get_path_name()}", f"BlazeIdle_{clips['idle'].get_path_name()}", f'BlazePace_{round(pace * 1000)}', f'BlazeTall_{round(tall * 1000)}']
+    if pace or stride: a.tags = [f'BlazeMover_{id}', f"BlazeWalk_{clips['walk'].get_path_name()}", f"BlazeIdle_{clips['idle'].get_path_name()}", f'BlazeStride_{round(stride * 1000)}' if stride else f'BlazePace_{round(pace * 1000)}', f'BlazeTall_{round(tall * 1000)}']
     return c
 
 
@@ -143,7 +143,7 @@ sys.argv = sys.argv[:1]; sys.path.insert(0, str(HERE.parent / 'campus_v9')); imp
 def person(who):
     folder = f'{CAMPUS}/People/student_{who}'; mesh = assets(folder, unreal.SkeletalMesh)[0]; clips = clips_of(folder)
     if set(clips) != {'idle', 'walk'}: raise RuntimeError(f'{folder}: clips {list(clips)}')
-    return mesh, clips, B.PEOPLE[f'student_{who}']['walk_speed']
+    return mesh, clips, B.PEOPLE[f'student_{who}']['stride_m']
 
 
 def clothes(c, mesh, who, other):
@@ -185,7 +185,7 @@ def cast():
         x, y, _ = DOC['starts'][id]['positionM']; at = unreal.Vector(x * 100, -y * 100, 0)
         if 'mesh' in look: car(id, look, at); continue
         tall = sizes[id]['height']
-        if 'person' in look: mesh, clips, pace = person(look['person']); c = body(id, mesh, clips, at, 0, tall / 1.75, pace, 1.75); clothes(c, mesh, look['person'], look['clothes'])
+        if 'person' in look: mesh, clips, stride = person(look['person']); c = body(id, mesh, clips, at, 0, tall / 1.75, None, 1.75, stride); clothes(c, mesh, look['person'], look['clothes'])
         else: mesh, clips, pace = animal(look['animal']); c = body(id, mesh, clips, at, 0, 1, pace, tall); [c.set_material(i, coat(look['coat'], look['animal'])) for i, s in enumerate(mesh.get_editor_property('materials')) if 'fur' in str(s.get_editor_property('material_slot_name'))]
     for i, s in enumerate(DOC['standing']): mesh, clips, _ = person(s['person']); c = body(f'standing-{i + 1}', mesh, clips, unreal.Vector(s['x'] * 100, -s['y'] * 100, 0), -s['yaw'] - 90); clothes(c, mesh, s['person'], s['clothes'])
 

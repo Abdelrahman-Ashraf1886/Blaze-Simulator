@@ -9,7 +9,7 @@ channel between the desktop and a viewer that the desktop launched. Rust and Rap
   `-BlazeControl=127.0.0.1:<port>` and `-BlazeControlToken=<32 lowercase hex characters>`.
 - One UTF-8 JSON object per line, ending in `\n`. A line may not exceed 65,536 bytes including the newline.
   A longer line, invalid JSON, a non-object or an unknown `type` is a `bad-message` error and closes the connection.
-- Images never travel on this channel.
+- Images never travel on this channel. With shared video it carries handles and frame numbers, never pixels.
 - Without `-BlazeControl` the viewer runs in legacy mode: UDP version 1 with no verification.
 - One authenticated viewer at a time. A new authenticated connection replaces the previous one.
 - At most 64 outbound messages may be queued on either side. Snapshots replace an unsent snapshot.
@@ -86,6 +86,56 @@ The V9 campus (`worldId: "alamein-v9"`) works the same way with the `alamein-v9`
 `/Game/Blaze/Worlds/AlameinV9`, or `AlameinV9Night` when the model has `visualization.campusNight`, and one `BlazeCampusV9_<collidersDigest>` tag. There is no coach tag. Every mover in
 `flightStart.environment.movers` needs an actor tagged `BlazeMover_<id>` in the level. The viewer moves those,
 hides the rest and refuses the flight if one is missing. `visualization.campusEffects` switches the pictures-only effects.
+
+## Shared video
+
+Optional. The viewer sends and accepts these messages only when it was launched with `-BlazeVideo=shared`. Otherwise they are
+unknown messages, and a desktop that does not know them never sees one. The protocol version stays 2. `hello` then has the
+capability `shared-video-v1`.
+
+Launch options, all optional:
+
+| Option | Meaning |
+| --- | --- |
+| `-BlazeVideo=shared` | Share the finished frame as Direct3D textures. JPEG pictures at the same size run until `videoReady` and after `videoFallback`, if `-BlazePreview` is given |
+| `-BlazeVideo=jpeg` | JPEG pictures of the main view at the requested size, in every world |
+| (no `-BlazeVideo`) | As before: JPEG at `-ResX` by `-ResY` for authored campus and town levels, 960 by 540 without Lumen for other worlds |
+| `-BlazeVideoSize=1920x1080` | Picture size, 320x180 to 3840x2160. The default is 1920x1080. It wins over `-ResX` and `-ResY` |
+| `-BlazeVideoScale=67` | Share of the width and height that Unreal really draws before it scales up, 33 to 100. Without it Unreal's own choice for the picture size |
+| `-BlazeVideoFps=60` | Highest frame rate, shared mode only |
+| `-BlazeVideoBuffers=3` | Textures in the ring, 2 to 4 |
+
+Messages, all after an accepted `worldStatus`. Before that they are a `bad-message`.
+
+| Direction | Message |
+| --- | --- |
+| desktop to viewer | `{"type":"videoStart","gpu":{"vendorId":4318,"deviceId":9632}}` |
+| viewer to desktop | `{"type":"videoReady","stream":1,"width":1920,"height":1080,"pixelFormat":"bgra","colorSpace":"srgb","handles":["3912","3904","1724"],"gpu":{"vendorId":4318,"deviceId":9632,"name":"...","luid":"0:74426"}}` |
+| viewer to desktop | `{"type":"videoFrame","stream":1,"buffer":0,"frame":17,"step":1200,"poseDelayMs":21.4}` |
+| desktop to viewer | `{"type":"videoRelease","stream":1,"buffer":0,"frame":17}` |
+| desktop to viewer | `{"type":"videoStop","reason":"..."}` |
+| viewer to desktop | `{"type":"videoFallback","code":"gpu-mismatch","reason":"...","jpeg":true}` |
+
+- `gpu` in `videoStart` is the GPU that Chromium draws with. The viewer compares it with its own. Different GPUs give
+  `videoFallback` with `gpu-mismatch`. The other codes are `unavailable` (no Direct3D 12, or a texture or handle could not be
+  made) and `stopped` (the answer to `videoStop`). `jpeg` tells whether JPEG pictures continue.
+- `videoStart` may be sent again at any time. It ends the running stream and begins one with a new `stream` number, new
+  textures and new handles. Messages about an older stream are ignored.
+- **Handles** are Windows NT handles as decimal text, one per texture, in `buffer` order. They are valid only in the process
+  that holds the desktop end of this authenticated connection. The viewer asks Windows which process that is and duplicates
+  the handles into it. The desktop cannot name another process, and other programs cannot use the numbers.
+- The desktop never closes the handles. The viewer closes them when the stream ends. Electron duplicates a handle on import,
+  so a picture that is still being drawn stays valid.
+- **Textures**: `DXGI_FORMAT_B8G8R8A8_UNORM`, one mip, top row first, sRGB-encoded values, alpha always 1, no keyed mutex.
+- **Synchronisation**: `videoFrame` is sent only after a Direct3D fence shows that the GPU finished the copy, so the texture
+  is ready to read. The viewer does not touch it again until `videoRelease` with the same `buffer` and `frame`. A release
+  with another frame number is ignored.
+- If no texture is free, the viewer drops the new picture. Nothing is queued.
+- `step` is the flight step shown in the picture, or `null` before the first pose. `poseDelayMs` runs from reading that pose
+  to this message, and is `null` when an earlier picture already showed the pose.
+- A lost connection ends the stream. After reconnecting the desktop sends `videoStart` again.
+- When the desktop's process ends after a stream was started, the viewer exits. It has no window, and would otherwise keep the GPU
+  and the pose port.
 
 ## Collider digest
 

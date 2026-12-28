@@ -7,6 +7,8 @@
 #include "BlazeControlClient.h"
 #include "BlazeCampusPath.h"
 #include "BlazeCampusTraffic.h"
+#include "BlazeFollowCamera.h"
+#include "BlazeVideoStream.h"
 #include "BlazeRenderGameMode.generated.h"
 
 class ACameraActor;
@@ -50,6 +52,8 @@ private:
     bool CreateAircraftMesh(const FString& Encoded);
     bool CreateAircraft(const TSharedPtr<FJsonObject>& Model);
     void CreateCaptures(const FTransform& CameraMount, float HorizontalFov);
+    void PrepareFollowCamera(const FJsonObject& Model);
+    void MoveFollowCamera(float DeltaSeconds);
     void ReceivePose();
     void StartControl(const FJsonObject& Model);
     void PollControl();
@@ -58,6 +62,13 @@ private:
     void SavePreview(int32 SizeX, int32 SizeY, const TArray<FColor>& Pixels);
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
     void UpdatePreview(ACameraActor* Camera);
+    // Both use the main view at the requested size in every world. None keeps the launch without -BlazeVideo as it was.
+    enum class EVideoMode { None, Jpeg, Shared };
+    void ReadVideoOptions();
+    void ReceiveVideo(const BlazeControl::FInbound& Message);
+    void VideoFallback(const char* Code, const FString& Reason);
+    void StopVideo();
+    void WatchVideo();
     void SaveCapture(double SimTime, int64 Step);
     void AddBoxInstances(const TArray<FTransform>& Instances, FLinearColor Color);
     UStaticMeshComponent* AddBox(AActor* ParentActor, FVector CenterCm, FQuat Rotation, FVector SizeCm, FLinearColor Color);
@@ -87,10 +98,27 @@ private:
     {
         std::atomic<bool> bBusy{false};
         std::atomic<int32> Saved{0};
+        std::atomic<int32> SizeX{0};
+        std::atomic<int32> SizeY{0};
+        FCriticalSection Lock;
+        TArray<double> PoseDelayS;
     };
     TSharedPtr<FPreviewWriter, ESPMode::ThreadSafe> PreviewWriter = MakeShared<FPreviewWriter, ESPMode::ThreadSafe>();
     // The campus sends the main view, which has Lumen light. Other worlds use PreviewCapture.
     bool bPreviewMainView = false;
+    // Real time at which the pose now on screen was received, until a picture shows it. 0 when one already did.
+    double PoseReceivedS = 0;
+    double PreviewPoseS = 0;
+    int32 PreviewsMissed = 0;
+    bool bPreviewMissed = false;
+    EVideoMode VideoMode = EVideoMode::None;
+    FIntPoint VideoSize = FIntPoint(1920, 1080);
+    int32 VideoBuffers = 3;
+    std::int64_t VideoStreams = 0;
+    int32 VideoConnection = 0;
+    // The process that asked for shared video. Watched after the stream too, since the connection is lost first.
+    FProcHandle Desktop;
+    TSharedPtr<FBlazeVideoStream, ESPMode::ThreadSafe> Video;
     FDelegateHandle MainViewHandle;
     FSocket* Receiver = nullptr;
     // Null in legacy mode, and also when control was requested with unusable arguments.
@@ -107,6 +135,7 @@ private:
     int64 LastStep = -1;
     double LastCaptureTime = -1.0;
     float CameraFov = 90.0f;
+    BlazeFollow::FFollowCamera FollowCamera;
     bool bSaveCaptures = false;
     bool bOnboardView = false;
 };

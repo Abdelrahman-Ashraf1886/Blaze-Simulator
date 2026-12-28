@@ -248,6 +248,35 @@ export function pitch(): Placement {
   return { center: [x, y, 0.005], yaw: a.obstacle.yaw!, parts }
 }
 
+/** Two steps of a person of 1.75 m, as stride_m in unreal-renderer/campus_v9/people/people.json. */
+export const STRIDE_M = 1.4
+/** Height of the hip above the middle of walkerParts, which is 1.8 m tall. */
+export const HIP_Z = 0.02
+const LEG = 0.9 + HIP_Z
+const STANCE = 0.6
+
+/**
+ * Legs of walkerParts after a distance in its own metres: how far forward each one swings from the hip, how much longer it gets, and how far the
+ * body sinks. A foot is on the ground for 60 % of the cycle and then goes back exactly as fast as the body goes forward.
+ */
+export function walkerStep(distanceM: number, startPhase = 0) {
+  const stride = STRIDE_M * 1.8 / 1.75
+  const cycle = distanceM / stride + startPhase
+  const sink = 0.0175 * (1 - Math.cos(4 * Math.PI * (cycle - STANCE / 2)))
+  const legs = sides.map((_, i) => {
+    const p = (((cycle + i / 2) % 1) + 1) % 1
+    const t = Math.max(0, (p - STANCE) / (1 - STANCE))
+    const half = STANCE / 2 * stride
+    const back = (1 - STANCE) * stride
+    // In the air it comes forward again, without a jump in speed at either end.
+    const ahead = p <= STANCE ? half - p * stride
+      : -half * (2 * t ** 3 - 3 * t ** 2 + 1) + half * (3 * t ** 2 - 2 * t ** 3) - back * (2 * t ** 3 - 3 * t ** 2 + t)
+    const height = LEG - sink - 0.07 * Math.sin(Math.PI * t) ** 2
+    return { angle: Math.atan2(ahead, height), longer: Math.hypot(ahead, height) - LEG }
+  })
+  return { sink, legs }
+}
+
 export function walkerParts(shirt: string) {
   const skin = '#ae7553'
   const parts = [

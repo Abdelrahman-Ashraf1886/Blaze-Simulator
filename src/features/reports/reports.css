@@ -138,3 +138,43 @@
 
 /* Two tiles a row (the accuracy block sits in a half-width column). */
 .analysis-report .rep-tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+
+/* ---- Summary report (header › Export report): dense, one page --------------------------- */
+.sum { font-size: 10px; line-height: 1.3; color: var(--color-fg); display: flex; flex-direction: column; gap: 6px; }
+.sum-head { display: flex; align-items: baseline; gap: 8px; border-bottom: 1.5px solid var(--color-fg); padding-bottom: 3px; }
+.sum-head h1 { font-size: 16px; font-weight: 700; line-height: 1.1; }
+.sum-head > span { color: var(--color-fg-muted); font-size: 11px; }
+.sum-head .sum-date { margin-left: auto; font-size: 9px; color: var(--color-fg-subtle); }
+.sum-top { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: start; }
+.sum-topview { margin: 0; text-align: center; }
+.sum-topview svg { width: 130px; height: 130px; display: block; }
+.sum-topview figcaption { font-size: 8px; color: var(--color-fg-subtle); }
+.sum-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.sum-sec { min-width: 0; break-inside: avoid; }
+.sum-sec h2 { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--color-line-strong); padding-bottom: 1px; margin-bottom: 2px; }
+.sum-aside { margin-left: auto; font-size: 9px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--color-fg-muted); }
+.sum-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+.sum-cols .sum-kv { grid-template-columns: 1fr; }
+.sum-kv > div { display: flex; gap: 6px; padding: 1px 0; border-bottom: 1px solid var(--color-line); }
+.sum-kv dt { color: var(--color-fg-muted); flex: 0 0 92px; }
+.sum-kv dd { min-width: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sum-table { width: 100%; border-collapse: collapse; }
+.sum-table th { text-align: start; font-weight: 400; color: var(--color-fg-muted); border-bottom: 1px solid var(--color-line-strong); padding: 1px 4px; }
+.sum-table td { padding: 1px 4px; border-bottom: 1px solid var(--color-line); }
+.sum-table .n { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sum-muted { color: var(--color-fg-subtle); }
+.sum .rep-chip { font-size: 9px; text-transform: none; letter-spacing: 0; }
+.sum p { margin-top: 2px; }
+
+/* Rendered off-screen: only the PDF shows it. */
+@media screen {
+  .summary-print-root { position: fixed; left: -100000px; top: 0; width: 900px; pointer-events: none; }
+}
+
+@media print {
+  html:has(.summary-print-root), body:has(.summary-print-root) { height: auto; overflow: visible; color-scheme: light; color: black; background: white; }
+  body:has(.summary-print-root) > :not(.summary-print-root) { display: none !important; }
+  .summary-print-root { position: static; width: auto; --color-setpoint: #a3127a; }
+  @page { margin: 8mm 9mm 10mm; }
+}

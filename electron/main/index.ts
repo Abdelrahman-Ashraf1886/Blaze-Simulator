@@ -921,11 +921,16 @@ async function start(preferencePath: string, startupPreference: GpuPreference): 
   handle(Channels.analysisExportDesign, (_event, payload) => analysis.exportDesign(payload))
   handle(Channels.analysisRunAero, (_event, payload) => analysis.runAero(payload))
   handle(Channels.analysisExportInputs, (_event, payload) => analysis.exportInputs(payload))
-  handle(Channels.analysisPrintPdf, (event, payload) => printAnalysisPdf(event.sender, payload, async (fileName) => {
-    const options = { title: 'Save analysis report as PDF', defaultPath: join(app.getPath('documents'), fileName), filters: [{ name: 'PDF document', extensions: ['pdf'] }] }
-    const picked = await (mainWindow ? dialog.showSaveDialog(mainWindow, options) : dialog.showSaveDialog(options))
-    return picked.canceled ? undefined : picked.filePath
-  }))
+  handle(Channels.analysisPrintPdf, async (event, payload) => {
+    const result = await printAnalysisPdf(event.sender, payload, async (fileName) => {
+      const options = { title: 'Save analysis report as PDF', defaultPath: join(app.getPath('documents'), fileName), filters: [{ name: 'PDF document', extensions: ['pdf'] }] }
+      const picked = await (mainWindow ? dialog.showSaveDialog(mainWindow, options) : dialog.showSaveDialog(options))
+      return picked.canceled ? undefined : picked.filePath
+    })
+    // The header's Export report opens the saved PDF at once, in the system's PDF viewer.
+    if (result.ok && result.data && (payload as { summary?: unknown }).summary === true) void shell.openPath(result.data.path)
+    return result
+  })
   // Same validation and storage as the async save; used only while a window unloads.
   on(Channels.assemblySaveSync, (event, payload: unknown) => {
     event.returnValue = db?.open && !readOnly ? handlers[Channels.assemblySave]!(payload) : readOnlyError

@@ -28,7 +28,8 @@ export const runAeroSchema = z.strictObject({
   formulas: z.boolean().optional(),
   airDensity: z.number().min(0.5).max(1.6).optional(),
 })
-export const printPdfSchema = z.strictObject({ name: z.string().min(1).max(200), title: z.string().max(200) })
+/** `summary`: the Export report summary (a dialog over any page), so the open page need not be a report. */
+export const printPdfSchema = z.strictObject({ name: z.string().min(1).max(200), title: z.string().max(200), summary: z.boolean().optional() })
 export const exportInputsSchema = z.strictObject({ design: z.string().min(2).max(MAX_CSV_BYTES) })
 
 const invalid = (error: z.ZodError): IpcResult<never> => ({ ok: false, error: { code: 'VALIDATION', message: error.issues[0]?.message ?? 'Invalid input.' } })
@@ -86,7 +87,12 @@ async function analyse(folder: string, design: string, extra: string[], timeoutM
         } catch {
           return failed(`The analyser's answer was cut off or is not valid JSON (${command}, exit ${out.code}).`)
         }
-        if (!parsed.ok) return { ok: false, error: { code: 'VALIDATION', message: parsed.error ?? 'The analyser failed.' } }
+        if (!parsed.ok) {
+          // blaze_aero.py reports its own failed imports as JSON: say how to install them.
+          const lib = /No module named '([^']+)'/.exec(parsed.error ?? '')?.[1]
+          const message = lib ? `The analyser's Python libraries are missing (${lib}). Run \`npm run aero:setup\` in the project folder.` : parsed.error ?? 'The analyser failed.'
+          return { ok: false, error: { code: 'VALIDATION', message } }
+        }
         return { ok: true, data: { report: parsed.report!, accuracy: parsed.accuracy!, ...(parsed.parts ? { parts: parsed.parts } : {}), markdown: parsed.markdown ?? '', model: parsed.model ?? { trained: false }, spec: parsed.spec ?? {} } }
       }
       const module = /No module named '([^']+)'/.exec(out.stderr)?.[1]
@@ -184,7 +190,7 @@ export async function printAnalysisPdf(
   const p = printPdfSchema.safeParse(payload)
   if (!p.success) return invalid(p.error)
   const url = contents.getURL()
-  if (!isReportUrl(url)) return { ok: false, error: { code: 'VALIDATION', message: 'Open an Analysis report to save a PDF.' } }
+  if (!p.data.summary && !isReportUrl(url)) return { ok: false, error: { code: 'VALIDATION', message: 'Open an Analysis report to save a PDF.' } }
   const target = await pick(`${safeFileName(p.data.name) || 'analysis report'}.pdf`)
   if (!target) return { ok: true, data: null }
   if (contents.getURL() !== url) return { ok: false, error: { code: 'CONFLICT', message: 'The report changed before printing.' } }

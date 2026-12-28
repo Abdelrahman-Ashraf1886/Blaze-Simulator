@@ -6,6 +6,7 @@ import { usePrices } from '@/stores/prices'
 import { useProjects } from '@/stores/projects'
 import { useSystem } from '@/stores/system'
 import { projectInPath } from './nav'
+import { AppHeader } from './AppHeader'
 import { AppShortcuts } from './shortcuts'
 import { PageErrorBoundary } from './PageErrorBoundary'
 import { Sidebar } from './Sidebar'
@@ -44,11 +45,14 @@ export function AppShell() {
       <div className="relative flex min-h-0 flex-1">
         <Sidebar />
         {/* The work area is a size container: pages lay out against its width, not the window's. */}
-        <main className="@container relative min-w-0 flex-1 overflow-y-auto">
-          <PageErrorBoundary resetKey={pathname}>
-            <Outlet />
-          </PageErrorBoundary>
-        </main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <AppHeader />
+          <main className="@container relative min-h-0 min-w-0 flex-1 overflow-y-auto">
+            <PageErrorBoundary resetKey={pathname}>
+              <Outlet />
+            </PageErrorBoundary>
+          </main>
+        </div>
         {assistant && <Suspense fallback={null}><AssistantPanel onClose={() => showAssistant(false)} /></Suspense>}
       </div>
       <StatusBar assistant={assistant} onAssistant={() => showAssistant(!assistant)} />

@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Component } from '../../electron/ipc/component-fields'
 import type { AssemblyDocument, FrameParams } from '../../electron/ipc/contract'
-import { createAnalysisHandlers } from '../../electron/main/analysis'
+import { createAnalysisHandlers, printAnalysisPdf } from '../../electron/main/analysis'
 import { analyseArm, DEFAULT_ARM_MATERIAL, vibrationReport, type ArmInput } from '../../src/domain/vibration'
 import { analyse } from '../../src/features/analysis/analysis'
 import { aeroDesign } from '../../src/features/analysis/aero-design'
@@ -232,5 +232,16 @@ describe('saving a report as a PDF', () => {
     expect(isReportUrl('app://blaze/index.html#/analysis/abc')).toBe(false)
     expect(isReportUrl('app://blaze/index.html#/analysis/abc?view=engineering')).toBe(false)
     expect(isReportUrl('app://blaze/index.html#/workshop/abc?view=reports')).toBe(false)
+  })
+})
+
+describe('PDF printing', () => {
+  const contents = (url: string) => ({ getURL: () => url, printToPDF: async () => Buffer.from('%PDF') })
+  it('prints only an open Analysis report, unless it is the header summary', async () => {
+    const page = 'file:///app/index.html#/flight/p1'
+    const refused = await printAnalysisPdf(contents(page), { name: 'x', title: 'x' }, async () => undefined)
+    expect(refused.ok).toBe(false)
+    const cancelled = await printAnalysisPdf(contents(page), { name: 'x', title: 'x', summary: true }, async () => undefined)
+    expect(cancelled).toEqual({ ok: true, data: null })
   })
 })

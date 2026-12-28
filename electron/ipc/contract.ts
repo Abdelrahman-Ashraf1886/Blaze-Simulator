@@ -1185,7 +1185,7 @@ export interface DesktopApi {
     exportDesign(input: { json: string; name: string }): Promise<IpcResult<{ path: string } | null>>
     runAero(input: { design: string; speedMs?: number; formulas?: boolean; airDensity?: number }): Promise<IpcResult<AeroRunResult>>
     exportInputs(input: { design: string }): Promise<IpcResult<{ path: string } | null>>
-    printPdf(input: { name: string; title: string }): Promise<IpcResult<{ path: string } | null>>
+    printPdf(input: { name: string; title: string; summary?: boolean }): Promise<IpcResult<{ path: string } | null>>
   }
   dataOverview(action: 'read'): Promise<IpcResult<DataOverview>>
   dataOverview(action: 'open-folder' | 'open-notices'): Promise<IpcResult<null>>

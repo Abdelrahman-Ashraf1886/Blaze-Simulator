@@ -13,7 +13,7 @@ import { Block, Callout, Delta, Facts, ShareBar, Stat, Tiles } from './blocks'
 import { RatingChip } from './rating'
 
 /** The last run per project, kept while the app is open so switching tabs does not lose it. */
-const lastRuns = new Map<string, { result: AeroRunResult; design: string; at: string }>()
+export const lastRuns = new Map<string, { result: AeroRunResult; design: string; at: string }>()
 
 const PART_NAMES: Record<string, string> = { body: 'Body', payload: 'Payload', mast: 'Mast and GPS', arms: 'Arms', motors: 'Motors', legs: 'Legs', gear: 'Landing gear' }
 const MEASURES: [keyof AeroReport['measures'], string, string, string][] = [

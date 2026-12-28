@@ -5,6 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { buildQuad, chooseWorld, commit, launchApp, openFlight, root, startFlight } from './helpers'
+import { unrealJpeg, unrealPictureRate } from './unreal-picture'
 
 const shots = join(root, 'release', 'v9-flight')
 const viewerLog = join(root, 'release/blaze-unreal/Windows/BlazeUnreal/Saved/Logs/BlazeUnreal.log')
@@ -29,7 +30,7 @@ for (const time of ['day', 'night']) test(`a local flight in V9 shows in the coo
     await page.getByTestId('flight-mode').selectOption('position')
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
-    const preview = page.getByAltText('Unreal flight view')
+    const preview = page.getByRole('img', { name: 'Unreal flight view' })
     const track: string[] = []
     const note = async (name: string) => {
       const read = (id: string) => page.getByTestId(`flight-instrument-${id}`).innerText()
@@ -37,12 +38,11 @@ for (const time of ['day', 'night']) test(`a local flight in V9 shows in the coo
       track.push([name, await read('altitude'), await read('speed'), await damage.count() ? await damage.innerText() : ''].join(' | ').replace(/\s+/g, ' '))
     }
     const shoot = async (name: string) => {
-      const src = await preview.getAttribute('src')
-      writeFileSync(join(shots, `${time}-${name}.jpg`), Buffer.from(src!.split(',')[1]!, 'base64'))
+      writeFileSync(join(shots, `${time}-${name}.jpg`), await unrealJpeg(preview))
     }
     await startFlight(page)
     await expect(preview).toBeVisible()
-    await expect.poll(() => preview.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(time === 'day' ? 1920 : 1280)
+    await expect.poll(() => preview.evaluate((element) => element instanceof HTMLCanvasElement ? element.width : (element as HTMLImageElement).naturalWidth)).toBe(time === 'day' ? 1920 : 1280)
     await shoot('1-ground')
     await page.getByTestId('flight-takeoff-altitude').fill('6')
     await page.getByRole('button', { name: 'Takeoff', exact: true }).click()
@@ -55,12 +55,7 @@ for (const time of ['day', 'night']) test(`a local flight in V9 shows in the coo
     await page.keyboard.down('ArrowUp')
     try {
       // Different pictures shown in the app, over twelve seconds of flight.
-      const shown = preview.evaluate((element) => new Promise<number>((resolve) => {
-        let count = 0
-        const watch = new MutationObserver(() => { count++ })
-        watch.observe(element, { attributes: true, attributeFilter: ['src'] })
-        setTimeout(() => { watch.disconnect(); resolve(count / 12) }, 12_000)
-      }))
+      const shown = unrealPictureRate(preview, 12)
       for (let second = 1; second <= 6; second++) { await page.waitForTimeout(1000); await note(`forward ${second} s`) }
       await shoot('3-forward')
       const memory = execFileSync('nvidia-smi', ['--query-gpu=memory.used', '--format=csv,noheader,nounits'], { encoding: 'utf8' }).trim()

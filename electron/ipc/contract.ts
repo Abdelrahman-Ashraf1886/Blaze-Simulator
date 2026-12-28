@@ -1270,7 +1270,11 @@ export interface DesktopApi {
   viewport: {
     /** Starts the chosen flight stack's link: the managed ArduCopter, or a listener for the user's own firmware or board. */
     startSitl(profile: import('./firmware').Profile, json: string): Promise<IpcResult<null>>
-    localUnrealStatus(): Promise<IpcResult<{ open: boolean; error?: string; world?: 'checking' | 'verified' | 'unverified' | 'refused'; preview?: string }>>
+    localUnrealStatus(picture?: 'shared' | 'failed'): Promise<IpcResult<{
+      open: boolean; error?: string; world?: 'checking' | 'verified' | 'unverified' | 'refused'; preview?: string
+      videoFallback?: { reason: string; jpeg: boolean }
+    }>>
+    onUnrealFrame(callback?: (frame?: VideoFrame) => void): void
     closeLocalUnreal(): Promise<IpcResult<null>>
     openUnreal(capture: boolean, model?: string): Promise<IpcResult<boolean>>
     stopSitl(): Promise<IpcResult<null>>

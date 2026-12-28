@@ -1,4 +1,4 @@
-import type { ComponentProps, KeyboardEventHandler, ReactNode, Ref } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type KeyboardEventHandler, type ReactNode, type Ref } from 'react'
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
 import { Loading } from '@/components/loading'
 import { HelpTip } from '@/components/ui/help-tip'
@@ -8,6 +8,8 @@ import { FlightModeStatus } from './FlightModeStatus'
 import { FlightViewport, propellerBlurHint } from './FlightViewport'
 import type { FlightFrame, FlightMode } from './frame'
 import { mapPx4Sticks, mapSticks } from './sticks'
+import { getApi } from '@/services/api'
+import { drawUnrealVideo } from './unreal-picture'
 import { useDocumentTitle } from '@/lib/use-document-title'
 
 type FlightViewProps = Pick<ComponentProps<typeof FlightViewport>, 'projectId' | 'worldId' | 'movers'> & {
@@ -24,6 +26,10 @@ type FlightViewProps = Pick<ComponentProps<typeof FlightViewport>, 'projectId' |
   nextCamera: ComponentProps<typeof FlightViewport>['nextCamera']
   unrealOpen: boolean
   unrealPreview?: string
+  unrealPicture?: 'shared' | 'failed'
+  unrealFallback?: { reason: string; jpeg: boolean }
+  pictureAboveControls: boolean
+  onUnrealPicture: (picture?: 'shared' | 'failed') => void
   region: Ref<HTMLDivElement>
   onViewFocus?: (focused: boolean) => void
   onBlur: () => void
@@ -42,8 +48,19 @@ export function StickPreview({ mode, pressed, heldHeading }: { mode: FlightMode;
 }
 
 export function FlightView({ doc, geo, projectId, projectName, worldId, movers, frame, idle, running, device, mode, clean, nextCamera,
-  unrealOpen, unrealPreview, region, onViewFocus, onBlur, onKeyDown, onKeyUp }: FlightViewProps) {
+  unrealOpen, unrealPreview, unrealPicture, unrealFallback, pictureAboveControls, onUnrealPicture, region, onViewFocus, onBlur, onKeyDown, onKeyUp }: FlightViewProps) {
   useDocumentTitle(`${projectName} · Flight Simulator`)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [lastPicture, setLastPicture] = useState<string>()
+  useEffect(() => {
+    if (!unrealOpen || !canvas.current) return
+    const stop = drawUnrealVideo(canvas.current, getApi().viewport.onUnrealFrame, onUnrealPicture, setLastPicture)
+    return () => { stop(); setLastPicture(undefined) }
+  }, [unrealOpen, onUnrealPicture])
+  const jpeg = unrealPreview ?? lastPicture
+  const shared = unrealPicture === 'shared'
+  const lowGraphics = unrealOpen && unrealFallback?.jpeg === false && !jpeg && !shared
+  const pictureClass = 'absolute inset-0 h-full w-full object-cover' + (pictureAboveControls ? ' object-bottom' : '')
   const status = <FlightModeStatus frame={frame} />
   const title = <h1 className="break-words text-title font-semibold">{projectName} · Flight Simulator</h1>
   const help = (cameraHelp?: ReactNode) => <HelpTip topic="Flight controls" className="pointer-events-auto bg-chrome/90">
@@ -66,18 +83,24 @@ export function FlightView({ doc, geo, projectId, projectName, worldId, movers, 
     className="relative min-h-0 min-w-0 flex-1 outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-accent"
     onFocus={(event) => onViewFocus?.(event.currentTarget === event.target)}
     onBlur={() => { onViewFocus?.(false); onBlur() }} onKeyDown={onKeyDown} onKeyUp={onKeyUp}>
-    {unrealOpen ? <>
-      {unrealPreview && <img className="absolute inset-0 h-full w-full object-cover" src={unrealPreview} alt="Unreal flight view" />}
+    {(!unrealOpen || lowGraphics) && <FlightViewport doc={doc} geo={geo} projectId={projectId} worldId={worldId} movers={movers}
+      frame={!running && frame.timeS === 0 ? idle : frame} running={running} clean={clean} nextCamera={nextCamera}
+      liveOverlay={unrealOpen ? undefined : { title, status, help }} />}
+    {unrealOpen && <>
+      {jpeg && <img className={pictureClass} hidden={shared} src={jpeg} alt="Unreal flight view" />}
+      <canvas ref={canvas} className={pictureClass} hidden={!shared} role="img" aria-label="Unreal flight view" />
       <div className={clean ? 'hidden' : 'relative flex w-[calc(100%-var(--flight-data))] items-start justify-between gap-2 p-3'}>
         <div className="rounded-sm bg-panel/75 px-1.5 py-0.5">
           {title}
-          {worldId === 'alamein' && unrealPreview && <p className="w-fit rounded-sm bg-chrome/90 px-1.5 py-0.5 text-caption text-fg">Alamein · Unreal Engine</p>}
-          {!unrealPreview && <Loading className="text-title text-fg-muted">Loading Unreal world…</Loading>}
+          {worldId === 'alamein' && (jpeg || shared) && <p className="w-fit rounded-sm bg-chrome/90 px-1.5 py-0.5 text-caption text-fg">Alamein · Unreal Engine</p>}
+          {!jpeg && !shared && unrealFallback?.jpeg !== false && <Loading className="text-title text-fg-muted">Loading Unreal world…</Loading>}
+          {unrealFallback && !shared && <p role="status" className="text-caption text-warn">
+            {unrealFallback.jpeg ? 'Using JPEG pictures.' : jpeg ? 'Showing the last JPEG picture.' : 'Using low graphics.'} {unrealFallback.reason}
+          </p>}
           {status}
         </div>
         {help()}
       </div>
-    </> : <FlightViewport doc={doc} geo={geo} projectId={projectId} worldId={worldId} movers={movers}
-      frame={!running && frame.timeS === 0 ? idle : frame} running={running} clean={clean} nextCamera={nextCamera} liveOverlay={{ title, status, help }} />}
+    </>}
   </div>
 }

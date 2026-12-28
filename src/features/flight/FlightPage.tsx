@@ -89,11 +89,13 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   const transitionUnreal = useRef(Promise.resolve())
   const [aircraftMesh, setAircraftMesh] = useState<string>()
   const [unrealPreview, setUnrealPreview] = useState<string>()
+  const [unrealPicture, setUnrealPicture] = useState<'shared' | 'failed'>()
+  const [unrealFallback, setUnrealFallback] = useState<{ reason: string; jpeg: boolean }>()
   const [recordUnreal, setRecordUnreal] = useState(false)
   useEffect(() => {
     if (!localUnrealOpen) return
-    return pollLocalUnreal(setLocalUnrealOpen, setLocalUnrealError, setUnrealPreview, setUnrealUnverified)
-  }, [localUnrealOpen])
+    return pollLocalUnreal(setLocalUnrealOpen, setLocalUnrealError, setUnrealPreview, setUnrealUnverified, setUnrealFallback, unrealPicture)
+  }, [localUnrealOpen, unrealPicture])
   const [unrealTooSlow, setUnrealTooSlow] = useState(false)
   const [phase, setPhase] = useState<'setup' | 'loading' | 'flight'>('setup')
   const [autopilot, setAutopilot] = useState(() => readAutopilot(project.id))
@@ -487,6 +489,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
         await getApi().viewport.closeLocalUnreal()
         setLocalUnrealOpen(false)
         setUnrealPreview(undefined)
+        setUnrealFallback(undefined)
       }).catch(console.error)
     }
   }, [project.id, showUnreal, worldId, aircraftMesh, movers, campusView, pictureHeight, campusLook])
@@ -529,7 +532,7 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
     historyRef.current = []
   }
   // The viewer can fail or take too long. The flight then goes ahead in low graphics.
-  const loaded = autopilot.on ? managedSitl && autopilotShown : !wantsUnreal || Boolean(unrealPreview) || Boolean(localUnrealError)
+  const loaded = autopilot.on ? managedSitl && autopilotShown : !wantsUnreal || Boolean(unrealPreview) || unrealPicture === 'shared' || unrealFallback?.jpeg === false || Boolean(localUnrealError)
   const waitsForFirmware = autopilot.on && managedSitl && !autopilotJoined
     && !(autopilot.profile.stack === 'ardupilot' && autopilot.profile.mode === 'SITL')
   useEffect(() => {
@@ -678,6 +681,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
   if (phase === 'loading' && autopilot.on) return <div className="h-full" data-testid="flight-test" data-phase={phase}>{aircraft}{loadingScreen}</div>
   const ended = reason ? `Run ended: ${reason} at ${frame.timeS.toFixed(3)} s` : null
   const lastDamage = frame.damage?.at(-1)
+  const unrealVisible = wantsUnreal && !localUnrealError && (phase === 'loading' || localUnrealOpen || openingLocalUnreal)
+  const followLayout = unrealVisible && campusView !== 'onboard'
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden [--flight-data:min(40%,400px)]" data-testid="flight-test" data-phase={phase}>
       {aircraft}
@@ -687,7 +692,9 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
         onStop={() => { stopSource(); setRunning(false) }} />}
       <FlightView doc={display} geo={geo} projectId={project.id} projectName={project.name} worldId={worldId} movers={movers} frame={frame} idle={idle}
         running={running} mode={mode} device={device !== null} clean={!dataShown} nextCamera={nextCamera}
-        unrealOpen={wantsUnreal && !localUnrealError && (phase === 'loading' || localUnrealOpen || openingLocalUnreal)} unrealPreview={unrealPreview} region={sticksRegion} onViewFocus={setViewFocused} onBlur={clearKeys}
+        unrealOpen={unrealVisible} unrealPreview={unrealPreview} unrealPicture={unrealPicture}
+        unrealFallback={localUnrealOpen ? unrealFallback : undefined} pictureAboveControls={followLayout && dataShown}
+        onUnrealPicture={setUnrealPicture} region={sticksRegion} onViewFocus={setViewFocused} onBlur={clearKeys}
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget || !running || device || inputStatus.paused || !STICK_KEYS.includes(event.code) || event.ctrlKey || event.metaKey || event.altKey) return
           event.preventDefault(); keys.current.add(event.code); setPressed(new Set(keys.current))
@@ -715,8 +722,8 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
             <Button size="sm" onClick={focusView}>Resume control</Button>
           </div>}
       </FlightNotices>}
-      {phase === 'flight' && dataShown && <div className="pointer-events-none absolute inset-0 z-10 flex items-end [&>aside]:self-stretch" data-testid="flight-data">
-        <div className="pointer-events-auto min-w-0 flex-1 bg-panel/75">
+      {phase === 'flight' && dataShown && <div className={followLayout ? 'z-10 flex shrink-0 bg-panel' : 'pointer-events-none absolute inset-0 z-10 flex items-end [&_aside]:self-stretch'} data-testid="flight-data">
+        <div className={followLayout ? 'w-[calc(100%-var(--flight-data))] min-w-0' : 'pointer-events-auto min-w-0 flex-1 bg-panel/75'}>
           <FlightStatusBar running={running} paused={inputStatus.paused} engineError={engineError} ended={ended} input={input} onMode={chooseMode} />
           {running && device === null && <StickPreview mode={mode} pressed={pressed} heldHeading={heldHeading} />}
           {/* Until the engine's first frame, the idle frame's battery reads 0 V. */}
@@ -727,9 +734,11 @@ function FlightRun({ project, doc, display, geo, mass, components }: FlightBuild
               onHeight: (height) => { liveTakeoffHeight.current = height; setTakeoffHeight(height) },
               onCommand: (next) => runDeviceControls.current?.command(next) }} />}
         </div>
-        <FlightSidePanel alerts={alerts} tab={panelTab} onTabChange={choosePanelTab}
-          recording={{ ...recordingChoice, runBytes, totalBytes, graphs: { source: liveTelemetry.source, hasBoard: !!doc.boardFeed, needsNewFlight: running && !samplesEnabled } }}
-          debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode), partNames }} />
+        <div className={followLayout ? 'absolute inset-y-0 right-0 flex w-(--flight-data) bg-panel [&>aside]:w-full' : 'contents'}>
+          <FlightSidePanel alerts={alerts} tab={panelTab} onTabChange={choosePanelTab}
+            recording={{ ...recordingChoice, runBytes, totalBytes, graphs: { source: liveTelemetry.source, hasBoard: !!doc.boardFeed, needsNewFlight: running && !samplesEnabled } }}
+            debug={{ frame, mass: mass.mp, indicators, source: 'live', rateLoop: rateLoopLabel(runSensorMode), partNames }} />
+        </div>
       </div>}
       {menu && <FlightMenu title={engineError ? 'The flight stopped' : running ? 'Paused' : ended ? 'Run ended' : 'The flight has stopped'}
         description={engineError ? `Engine: ${engineError}` : ended ?? (running ? undefined : startReason ?? undefined)}

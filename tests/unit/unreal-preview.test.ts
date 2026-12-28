@@ -28,3 +28,12 @@ it('draws the picture at the chosen size, and at the old size for anything else'
   expect(size()).toEqual(['-ResX=960', '-ResY=540'])
   expect(size('1080 -Exec')).toEqual(['-ResX=960', '-ResY=540'])
 })
+
+it('requests shared video only for the local preview and respects the picture setting', () => {
+  const args = (path?: string, height?: number, shared?: boolean) =>
+    unrealViewerArgs('model.json', undefined, path, undefined, height, shared).filter((arg) => arg.startsWith('-BlazeVideo'))
+  expect(args('preview.jpg')).toEqual(['-BlazeVideo=shared', '-BlazeVideoSize=1920x1080'])
+  expect(args('preview.jpg', 720)).toEqual(['-BlazeVideo=shared', '-BlazeVideoSize=1280x720'])
+  expect(args('preview.jpg', 1080, false)).toEqual([])
+  expect(args()).toEqual([])
+})

@@ -5,6 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { buildQuad, chooseWorld, commit, launchApp, openFlight, root, startFlight } from './helpers'
+import { unrealJpeg } from './unreal-picture'
 
 const shots = join(root, 'release', 'pine-valley-flight')
 const viewerLog = join(root, 'release/blaze-unreal/Windows/BlazeUnreal/Saved/Logs/BlazeUnreal.log')
@@ -25,12 +26,11 @@ for (const view of ['follow', 'onboard']) test(`a local flight in Pine Valley sh
     await page.getByTestId('flight-mode').selectOption('position')
     await commit(page, 'flight-altitude', '0')
     await commit(page, 'flight-cutoff-value', '12')
-    const preview = page.getByAltText('Unreal flight view')
+    const preview = page.getByRole('img', { name: 'Unreal flight view' })
     const read = async (id: string) => (await page.getByTestId(`flight-instrument-${id}`).innerText()).replace(/\s+/g, ' ')
     const track: string[] = []
     const shoot = async (name: string) => {
-      const src = await preview.getAttribute('src')
-      writeFileSync(join(shots, `${view}-${name}.jpg`), Buffer.from(src!.split(',')[1]!, 'base64'))
+      writeFileSync(join(shots, `${view}-${name}.jpg`), await unrealJpeg(preview))
       track.push([name, await read('altitude'), await read('speed')].join(' | '))
     }
     await startFlight(page)

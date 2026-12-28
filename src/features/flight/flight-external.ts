@@ -137,17 +137,24 @@ export function flightExternalActions({ projectId, doc, geo, components, assets,
 export const picturePollMs = 30
 
 export function pollLocalUnreal(onOpen: (open: boolean) => void, onError: (error: string | undefined) => void, onPreview: (preview: string | undefined) => void,
-  onUnverified: (unverified: boolean) => void) {
+  onUnverified: (unverified: boolean) => void, onFallback: (fallback?: { reason: string; jpeg: boolean }) => void,
+  picture?: 'shared' | 'failed') {
   let active = true
   let timer: ReturnType<typeof setTimeout>
+  let lastFallback: Parameters<typeof onFallback>[0] | null = null
   const poll = () => {
-    void getApi().viewport.localUnrealStatus().then((result) => {
+    void getApi().viewport.localUnrealStatus(picture).then((result) => {
       if (!active) return
       const status = unwrap(result)
       onOpen(status.open)
       onError(status.error)
       onUnverified(status.open && status.world === 'unverified')
-      if (status.preview || !status.open || status.error || status.world === 'checking') onPreview(status.preview)
+      const fallback = status.videoFallback
+      if (lastFallback === null || fallback?.reason !== lastFallback?.reason || fallback?.jpeg !== lastFallback?.jpeg) {
+        lastFallback = fallback
+        onFallback(fallback)
+      }
+      if (status.preview || !status.open || status.error || (status.world === 'checking' && !status.videoFallback)) onPreview(status.preview)
     }).catch((error) => { if (active) onError(String(error)) }).finally(() => {
       if (active) timer = setTimeout(poll, picturePollMs)
     })

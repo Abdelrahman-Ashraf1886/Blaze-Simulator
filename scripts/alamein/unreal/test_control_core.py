@@ -87,7 +87,7 @@ class ControlCoreTests(unittest.TestCase):
     def test_protocol_core(self):
         result = subprocess.run([str(self.program)], capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, "\n" + result.stdout + result.stderr)
-        self.assertEqual(result.stdout.count("ok "), 14, result.stdout)
+        self.assertEqual(result.stdout.count("ok "), 15, result.stdout)
 
     def test_shared_digest_vector(self):
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))

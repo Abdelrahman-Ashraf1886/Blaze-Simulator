@@ -11,7 +11,7 @@ PX4, ArduPilot and local flights run in V9 with its own collision and traffic: c
 3. Install the Windows C++ tools (Visual Studio Build Tools with **Desktop development with C++**), with MSVC 14.50, which Unreal 5.9 prefers. The drone's materials in `Content/Blaze/Aircraft` come from `../build_aircraft_materials.py`; without them the viewer shows nothing. Close Unreal and run `python package_viewer.py`. It builds, cooks and packs the viewer with the campus levels into `release/blaze-unreal`.
 4. In Blaze choose **Local view > Unreal · Follow**, then day or night, and dust, birds and leaves on or off. Or start SITL with that view chosen.
 
-The viewer moves the buses and students from the flight's own paths and clock, so what you see is what the drone can hit. Dust under the drone follows its real throttle, height and the floor below. Air conditioners, pipes and other fittings are drawn but not solid. It closes with exit code 42 if the level is missing, carries another collision source, or has no body for a mover.
+The viewer moves the buses and students from the flight's own paths and clock, so what you see is what the drone can hit. The students' legs follow the distance they have walked, see [Walking](#walking). Dust under the drone follows its real throttle, height and the floor below. Air conditioners, pipes and other fittings are drawn but not solid. It closes with exit code 42 if the level is missing, carries another collision source, or has no body for a mover.
 
 **Tested without Unreal:** the C++ traffic code against stand-in headers, the shared path code, the tags' digest against the app, and PX4 and ArduCopter flights in the V9 physics. **Tested in Unreal 5.9:** `build_flight.py`, the C++ build, the cook, and local flights by day and by night (`tests/e2e/alamein-v9-unreal.spec.ts`, with `BLAZE_TEST_WINDOWS_ALAMEIN=1`). **Not run yet:** SITL flights in the Unreal view.
 
@@ -62,7 +62,7 @@ Run in the editor, in this order. Each script replaces only its own actors.
 10. `build_fly.py`: the drone to fly, its display and its game mode. Needs an empty folder `Content/Blaze/CampusV9/Fly`: close Unreal and delete that folder first
 11. `check_traffic.py`, then `take_shots.py <name>` and `measure.py <name>`
 
-`make_plants.py`, `make_people.py` and `make_details.py` make the meshes in Blender and are only needed to change them. After `make_plants.py` run `make_grass.py`: the first one still writes the old, thinner lawn.
+`make_plants.py`, `make_people.py` and `make_details.py` make the meshes in Blender and are only needed to change them. For a new walk alone, see [Walking](#walking). After `make_plants.py` run `make_grass.py`: the first one still writes the old, thinner lawn.
 
 Finished materials are reused. After changing one in a script, delete it in the Content Browser before building again. Keep the editor window unminimised while pictures or measurements run.
 
@@ -158,6 +158,22 @@ Unreal 5.9 does two things to look out for. A system made by script starts on th
 - The same eight bodies wear other colours from the ninth student on, and 15 carry a bag. There are still only eight different people.
 - 56 birds circle over the mosque, the garden and the AI building. They count as an effect: `build_effects.py on` shows them, and they are off otherwise.
 - `CampusV9_Night` has a moon, stars, lit rooms, 108 street lamps, 5 porch lights and 4 on the mosque. The lamps cast no shadows. The garden has no lamps in V9, so it is dark. Buses have bright headlights but throw no light on the road.
+
+## Walking
+
+A planted foot stays where it is, at any speed. `people_walk.py` works out the clip with leg IK: each foot is on the ground for 60 % of the cycle and goes back at one constant speed, from the heel over the flat foot to the toes. Two steps are 1.4 m for a person of 1.75 m and scale with height. `stride_m` in `people/people.json` holds that length.
+
+The viewer sets the pose from the distance, not from time: `phase = TravelM / (Scale * StrideM)`. So the legs stop when the simulation is paused and slow down with it. `build_flight.py` passes the stride as the tag `BlazeStride_1400`, in mm. Animals in Old Town keep `BlazePace_`, the speed of their clip in mm/s, and are driven by distance too. Between walking and standing the poses blend over 0.25 s, and a student turns over 0.4 s while standing. Both come from the path and the simulation time (`Gait` in `BlazeCampusPath.h`). The app's own 3D view uses the same stride (`walkerStep` in `src/domain/alamein-look.ts`).
+
+To change the walk, MPFB is not needed:
+
+1. `blender -b -P make_walk.py`: writes `student_N_walk.fbx`, ties the shoes to the foot bones in `student_N.fbx`, and writes `people.json`
+2. `python test_walk.py --blender <blender.exe>`: a planted foot may move less than 3 cm per step at 0.9, 1.3 and 1.5 m/s
+3. In the editor, with `CampusV9_All` open: `build_people.py 30 walk`, `check_walk.py`, `check_traffic.py`, `build_night.py`, `build_flight.py`, then `../city_block/update_walk.py`
+
+Short students take more steps per minute than tall ones at the same speed, because their steps are shorter. In the long dresses the trousers show through the cloth at the widest part of a step, as they did with the older clip. There is no cloth simulation.
+
+The viewer loads its world before the game begins, so Unreal does not start the actors in it. `BlazeCampusTraffic.cpp` therefore starts the skeletons' updates itself. Without that people glide on stiff legs, whatever the clip. Beyond 40 m a pose is made 30 times a second, beyond 80 m 15 times.
 
 ## Flying around (step 15)
 

@@ -42,8 +42,8 @@
    "male_casualsuit06",
    "shoes05"
   ],
-  "walk_speed": 0.958,
-  "bones": 53
+  "bones": 53,
+  "stride_m": 1.4
  },
  "student_2": {
   "triangles": 27354,
@@ -88,8 +88,8 @@
    "male_casualsuit05",
    "shoes03"
   ],
-  "walk_speed": 0.961,
-  "bones": 53
+  "bones": 53,
+  "stride_m": 1.4
  },
  "student_3": {
   "triangles": 39278,
@@ -134,8 +134,8 @@
    "male_casualsuit01",
    "shoes02"
   ],
-  "walk_speed": 0.95,
-  "bones": 53
+  "bones": 53,
+  "stride_m": 1.4
  },
  "student_4": {
   "triangles": 25350,
@@ -180,8 +180,8 @@
    "male_casualsuit03",
    "shoes04"
   ],
-  "walk_speed": 0.97,
-  "bones": 53
+  "bones": 53,
+  "stride_m": 1.4
  },
  "student_5": {
   "triangles": 26876,
@@ -231,8 +231,8 @@
    "trousers_dark",
    "scarf_5"
   ],
-  "walk_speed": 0.932,
-  "bones": 53
+  "bones": 53,
+  "stride_m": 1.4
  },
  "student_6": {
   "triangles": 26460,
@@ -277,8 +277,8 @@
    "shoes06",
    "scarf_6"
   ],
-  "walk_speed": 0.932,
-  "bones": 53
+  "bones": 53,
+  "stride_m": 1.4
  },
  "student_7": {
   "triangles": 27602,
@@ -323,8 +323,8 @@
    "male_casualsuit04",
    "shoes05"
   ],
-  "walk_speed": 0.952,
-  "bones": 53
+  "bones": 53,
+  "stride_m": 1.4
  },
  "student_8": {
   "triangles": 27920,
@@ -374,7 +374,7 @@
    "trousers_dark",
    "scarf_8"
   ],
-  "walk_speed": 0.929,
-  "bones": 53
+  "bones": 53,
+  "stride_m": 1.4
  }
 }

@@ -117,6 +117,22 @@ export function moverHeading({ path, loop }: SimMover, timeMs: number): { yawRad
   return { yawRad: 0, moving: false }
 }
 
+/** Metres covered since time 0, over all loops. */
+export function moverDistance({ path, loop }: SimMover, timeMs: number): number {
+  const end = path[path.length - 1]!.timeMs
+  const ms = loop && end > 0 ? timeMs % end : Math.min(timeMs, end)
+  let lap = 0
+  let now = 0
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1]!
+    const b = path[i]!
+    const leg = Math.hypot(b.positionM[0] - a.positionM[0], b.positionM[1] - a.positionM[1])
+    lap += leg
+    now += leg * Math.min(1, Math.max(0, (ms - a.timeMs) / (b.timeMs - a.timeMs)))
+  }
+  return now + (loop && end > 0 ? lap * Math.floor(timeMs / end) : 0)
+}
+
 /** Adds movers to a flight start request. Without movers the request is returned unchanged. */
 export const withMovers = <T extends { environment: unknown }>(input: T, movers: SimMover[] | undefined): T =>
   movers ? { ...input, environment: { ...(input.environment as object), movers } } : input

@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline'
 import { describe, expect, it } from 'vitest'
 import { EnvironmentSchema } from '../../electron/main/engine/protocol'
 import { simEnvironment } from '../../src/domain/environment'
-import { ALAMEIN_MOVERS, flightMovers, moverHeading, moverPose, trafficLevels, unrealShowsTraffic, withMovers, type SimMover, type TrafficLevel } from '../../src/domain/movers'
+import { ALAMEIN_MOVERS, flightMovers, moverDistance, moverHeading, moverPose, trafficLevels, unrealShowsTraffic, withMovers, type SimMover, type TrafficLevel } from '../../src/domain/movers'
 import { TWIN_WORLDS, type TwinWorldId } from '../../src/domain/twin-worlds'
 
 const mover = (loop: boolean): SimMover => ({
@@ -31,6 +31,16 @@ describe('moverPose', () => {
     expect(moverPose(mover(true), 4500).positionM).toEqual([2, 1, 1])
     expect(moverPose(mover(false), 4500)).toEqual({ positionM: [0, 0, 1], yawRad: 3 })
     expect(moverPose(mover(false), 1000)).toEqual({ positionM: [4, 2, 1], yawRad: -3 })
+  })
+})
+
+describe('moverDistance', () => {
+  it('counts whole loops, so nothing jumps at the end of one', () => {
+    const leg = Math.hypot(4, 2)
+    expect(moverDistance(mover(true), 250)).toBeCloseTo(leg / 4, 12)
+    expect(moverDistance(mover(true), 2000)).toBeCloseTo(2 * leg, 12)
+    expect(moverDistance(mover(true), 4500)).toBeCloseTo(4.5 * leg, 12)
+    expect(moverDistance(mover(false), 9000)).toBeCloseTo(2 * leg, 12)
   })
 })
 

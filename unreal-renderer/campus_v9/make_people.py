@@ -4,16 +4,15 @@
     blender -b --factory-startup --python-exit-code 1 -P make_people.py            all eight
     blender -b --factory-startup --python-exit-code 1 -P make_people.py -- 5 8     only these
 
-Writes people/student_N.fbx (mesh, bones, walk), student_N_idle.fbx, textures and people.json. Outfits follow STUDENTS in the kit. The walk is made
-here from joint angles, in place; people.json holds the speed at which its feet do not slide.
+Writes people/student_N.fbx (mesh and bones), student_N_walk.fbx, student_N_idle.fbx, textures and people.json. Outfits follow STUDENTS in the kit. The
+clips come from people_walk.py; people.json holds the length of two steps. For a new walk only, use make_walk.py: it needs no MPFB.
 """
 import importlib, json, math, pathlib, sys
 import bpy
-from mathutils import Quaternion, Vector
-HERE = pathlib.Path(__file__).resolve().parent; OUT = HERE / 'people'; (OUT / 'textures').mkdir(parents=True, exist_ok=True)
+from mathutils import Vector
+HERE = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(HERE)); import people_walk as W; FPS, WALK, IDLE = W.FPS, W.WALK, W.IDLE; OUT = HERE / 'people'; (OUT / 'textures').mkdir(parents=True, exist_ok=True)
 bpy.ops.preferences.addon_enable(module='bl_ext.user_default.mpfb'); service = lambda file, name: getattr(importlib.import_module(f'bl_ext.user_default.mpfb.services.{file}'), name)
 Human, Target, Data = service('humanservice', 'HumanService'), service('targetservice', 'TargetService'), pathlib.Path(service('locationservice', 'LocationService').get_user_data())
-FPS, WALK, IDLE = 30, 32, 120       # frames in one step cycle and in one idle loop
 MAN, WOMAN = 1.0, 0.0
 PEOPLE = {   # gender, race (african, asian, caucasian), weight, skin, hair, clothes, shoes, cloth colour of dress and scarf
     1: (MAN, (.25, .1, .65), .5, 'young_caucasian_male2', 'short02', 'male_casualsuit06', 'shoes05', None, None),
@@ -25,72 +24,6 @@ PEOPLE = {   # gender, race (african, asian, caucasian), weight, skin, hair, clo
     7: (MAN, (.6, .1, .3), .5, 'young_african_male', 'short01', 'male_casualsuit04', 'shoes05', None, None),
     8: (WOMAN, (.4, .1, .5), .52, 'young_caucasian_female', None, None, 'shoes03', '6b5340', '2c2c30'),
 }
-
-
-def curve(points, t):
-    """Smooth closed curve through (time 0..1, value)."""
-    t %= 1; n = len(points)
-    for i in range(n):
-        (a, u), (b, v) = points[i], points[(i + 1) % n]; b += (b <= a); s = t + (t < a) * 1
-        if a <= s <= b: break
-    (p, o), (q, w) = points[i - 1], points[(i + 2) % n]; p -= (p >= a); q += (q <= b) * (1 + (q + 1 <= b))
-    f = (s - a) / (b - a); m0, m1 = (v - o) / (b - p) * (b - a), (w - u) / (q - a) * (b - a); return (2 * f**3 - 3 * f**2 + 1) * u + (f**3 - 2 * f**2 + f) * m0 + (3 * f**2 - 2 * f**3) * v + (f**3 - f**2) * m1
-
-
-# Joint angles of normal walking in degrees over one cycle, from heel strike to the next heel strike of the same foot. Forward and bending are positive.
-HIP = [(0, 26), (.12, 22), (.3, 5), (.5, -11), (.62, -4), (.75, 17), (.87, 28)]; KNEE = [(0, 4), (.13, 16), (.38, 4), (.5, 10), (.62, 36), (.73, 58), (.87, 22)]; FOOT = [(0, 1), (.07, -5), (.3, 6), (.46, 10), (.62, -15), (.75, -2), (.88, 2)]; TOE = [(0, 0), (.4, 0), (.55, 24), (.66, 8), (.76, 0)]
-
-
-class Rig:
-    def __init__(self, rig):
-        self.o = rig; self.rest = {b.name: (rig.matrix_world @ b.matrix_local).to_quaternion() for b in rig.data.bones}
-        for b in rig.pose.bones: b.rotation_mode = 'QUATERNION'
-        self.down = {}
-        for s in 'lr':        # bring the arms from the modelling pose to the sides
-            a, e, h = (rig.matrix_world @ rig.data.bones[f'{k}_{s}'].head_local for k in ('upperarm', 'lowerarm', 'hand')); out = 1 if a.x > 0 else -1
-            q = (e - a).normalized().rotation_difference(Vector((out * .13, .02, -1)).normalized()); self.down[s] = q; self.down['e' + s] = (q @ (h - e)).normalized().rotation_difference(Vector((out * .05, -.02, -1)).normalized())
-    def turn(self, bone, q, frame):
-        """q is a turn in world axes, seen from the resting pose of the bone's parent."""
-        r = self.rest[bone]; p = self.o.pose.bones[bone]; p.rotation_quaternion = r.inverted() @ q @ r; p.keyframe_insert('rotation_quaternion', frame=frame, group=bone)
-
-
-X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)); deg = lambda axis, angle: Quaternion(axis, math.radians(angle))       # the body looks along -Y, so a positive turn about X swings a hanging limb backwards
-
-
-def foot_points(rig):
-    """Lowest points under heel, ball and toe tip of both feet, in world space, from the bones."""
-    M = rig.o.matrix_world; out = {}
-    for s in 'lr': f, b = rig.o.pose.bones[f'foot_{s}'], rig.o.pose.bones[f'ball_{s}']; out[s] = [M @ (f.matrix @ rig.under[s][0]), M @ (f.matrix @ rig.under[s][1]), M @ (b.matrix @ rig.under[s][2])]
-    return out
-
-
-def animate(rig, name, frames, kind):
-    o = rig.o; o.animation_data_clear(); o.animation_data_create(); o.animation_data.action = bpy.data.actions.new(name); scene = bpy.context.scene; pelvis = o.pose.bones['pelvis']; feet = []
-    if not hasattr(rig, 'under'):
-        rig.under = {}
-        for s in 'lr':
-            f, b = o.data.bones[f'foot_{s}'], o.data.bones[f'ball_{s}']; W = o.matrix_world; a, c, t = W @ f.head_local, W @ b.head_local, W @ b.tail_local
-            low = [Vector((a.x, a.y + rig.unit * .045, 0)), Vector((c.x, c.y, 0)), Vector((t.x, t.y, 0))]; rig.under[s] = [(W @ f.matrix_local).inverted() @ low[0], (W @ f.matrix_local).inverted() @ low[1], (W @ b.matrix_local).inverted() @ low[2]]
-    for n in range(frames + 1):
-        t = n / frames; w = math.tau * t; turn = lambda b, q: rig.turn(b, q, n)
-        for k, s in (('l', 1), ('r', -1)):
-            if kind == 'walk':
-                f = t if s > 0 else t + .5; h, k2, a, toe = curve(HIP, f), curve(KNEE, f), curve(FOOT, f), curve(TOE, f); swing = -19 * math.cos(math.tau * f)      # an arm goes with the other leg
-                turn(f'thigh_{k}', deg(X, -h)); turn(f'calf_{k}', deg(X, k2)); turn(f'foot_{k}', deg(X, -a)); turn(f'ball_{k}', deg(X, -toe)); arm, bend = swing + 3, 17 + .35 * swing
-            else: arm, bend = 1.5 + .8 * math.sin(w + s), 13 + 1.2 * math.sin(w + s * .7); turn(f'thigh_{k}', deg(X, -1.2)); turn(f'calf_{k}', deg(X, 2.4)); turn(f'foot_{k}', deg(X, -1.2)); turn(f'ball_{k}', Quaternion())
-            q = deg(X, -arm) @ rig.down[k]; turn(f'upperarm_{k}', q); straight = rig.down['e' + k]; turn(f'lowerarm_{k}', rig.down[k].inverted() @ deg(X, -bend) @ straight @ rig.down[k])
-            for finger in ('index', 'middle', 'ring', 'pinky'):
-                for j in (1, 2, 3): b = f'{finger}_0{j}_{k}'; p = o.pose.bones[b]; axis = rig.curl[k]; turn(b, Quaternion(axis, math.radians((14, 20, 14)[j - 1])))
-        if kind == 'walk': twist, lean, nod = 4.5 * math.cos(w), 2.5, 0
-        else: twist, lean, nod = 1.2 * math.sin(w), .5 + .5 * math.sin(2 * w), 3 * math.sin(w + .6)
-        turn('pelvis', deg(Z, twist) @ deg(Y, (2.2 if kind == 'walk' else .4) * math.sin(w))); turn('spine_01', deg(X, lean) @ deg(Z, -twist)); turn('spine_02', deg(Z, -twist * .5) @ deg(Y, (-2.2 if kind == 'walk' else -.4) * math.sin(w))); turn('spine_03', deg(Z, -twist * .5) @ deg(X, .5 * math.sin(2 * w))); turn('neck_01', deg(Z, twist * .5) @ deg(X, -lean * .5)); turn('head', deg(Z, twist * .5 + nod) @ deg(X, -lean * .5))
-        pelvis.location = (0, 0, 0); scene.frame_set(n); bpy.context.view_layer.update(); points = foot_points(rig); low = min(p.z for s in 'lr' for p in points[s]); side = rig.unit * (.018 * math.sin(w) if kind == 'walk' else .006 * math.sin(w))
-        pelvis.location = rig.rest['pelvis'].inverted() @ Vector((side, 0, -low)); pelvis.keyframe_insert('location', frame=n, group='pelvis'); feet.append(points)
-    for c in o.animation_data.action.fcurves:
-        for q in c.keyframe_points: q.interpolation = 'LINEAR'
-    if kind != 'walk': return 0
-    # Speed of the foot that stands: how fast its ball moves backwards while it is flat.
-    speed = [(feet[n + 1][s][1].y - feet[n][s][1].y) * FPS / rig.unit for n in range(frames) for s, shift in (('l', 0), ('r', .5)) if .12 < (n / frames + shift) % 1 < .42]; return sum(speed) / len(speed)
 
 
 # The maker's logo on three shirts: middle x, y from the top and radius, in 512ths of the picture.
@@ -174,22 +107,16 @@ def make(number):
     for o in (rig, body): o.parent = None; o.scale = (k,) * 3; o.location = (0, 0, -lo * k)
     bpy.ops.object.select_all(action='DESELECT'); rig.select_set(True); body.select_set(True); bpy.context.view_layer.objects.active = rig; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); body.parent = rig
     loose = sum(1 for v in me.vertices if not v.groups); assert not loose, f'{name}: {loose} vertices without a bone'
-    SLOTS_NOW.clear(); SLOTS_NOW.update(slots); r = Rig(rig); r.unit = 100; r.curl = {s: finger_axis(rig, r, s) for s in 'lr'}; rig.name = 'Armature'; row = dict(triangles=sum(len(p.vertices) - 2 for p in me.polygons), materials=slots, order=[m.name for m in me.materials])
-    options = dict(use_selection=True, object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, bake_anim=True, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False, bake_anim_simplify_factor=0, mesh_smooth_type='FACE', use_armature_deform_only=False, path_mode='STRIP', embed_textures=False)
-    scene.frame_start, scene.frame_end = 0, IDLE; animate(r, 'idle', IDLE, 'idle'); 
+    SLOTS_NOW.clear(); SLOTS_NOW.update(slots); r = W.Rig(rig, .01); W.fit_shoes(body, r); rig.name = 'Armature'; row = dict(triangles=sum(len(p.vertices) - 2 for p in me.polygons), materials=slots, order=[m.name for m in me.materials])
+    bones = lambda clip: bpy.ops.export_scene.fbx(filepath=str(OUT / f'{name}_{clip}.fbx'), object_types={'ARMATURE'}, **W.EXPORT); bpy.ops.export_scene.fbx(filepath=str(OUT / f'{name}.fbx'), object_types={'ARMATURE', 'MESH'}, **{**W.EXPORT, 'bake_anim': False})
+    scene.frame_start, scene.frame_end = 0, IDLE; W.animate(r, 'idle', IDLE, 'idle')
     if PREVIEW: preview(name + '_idle', 0)
-    bpy.ops.export_scene.fbx(filepath=str(OUT / f'{name}_idle.fbx'), **{**options, 'object_types': {'ARMATURE'}})
-    scene.frame_end = WALK; row['walk_speed'] = round(animate(r, 'walk', WALK, 'walk'), 3)
+    bones('idle'); scene.frame_end = WALK; W.animate(r, 'walk', WALK, 'walk', W.soles(body, r)); row['stride_m'] = W.STRIDE
     if PREVIEW: preview(name + '_walk', 1); preview(name + '_walk2', 10)
-    bpy.ops.export_scene.fbx(filepath=str(OUT / f'{name}.fbx'), **options); row['bones'] = len(rig.data.bones); print('PERSON', name, row['triangles'], 'triangles', row['walk_speed'], 'm/s', row['order']); return name, row
+    bones('walk'); row['bones'] = len(rig.data.bones); print('PERSON', name, row['triangles'], 'triangles', row['stride_m'], 'm in two steps', row['order']); return name, row
 
 
 def is_hand(c, rig): return any((c - (rig.matrix_world @ rig.data.bones[f'hand_{s}'].head_local)).length < .03 or (c - (rig.matrix_world @ rig.data.bones[f'middle_01_{s}'].head_local)).length < .13 for s in 'lr')
-
-
-def finger_axis(rig, r, s):
-    """Axis that closes the fingers, in resting world axes: across the palm."""
-    p = lambda b: rig.matrix_world @ rig.data.bones[b].head_local; across = (p(f'pinky_01_{s}') - p(f'index_01_{s}')).normalized(); along = (p(f'middle_01_{s}') - p(f'hand_{s}')).normalized(); palm = across.cross(along); return across * (1 if (Quaternion(across, .3) @ along - along).dot(Vector((-1 if p(f'hand_{s}').x > 0 else 1, 0, -.6))) > 0 else -1)
 
 
 def headscarf(body, material, H):

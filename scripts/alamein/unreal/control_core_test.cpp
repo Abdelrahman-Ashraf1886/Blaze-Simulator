@@ -573,6 +573,47 @@ void TestCampusMotion()
     CHECK(!ValidLoop(Bus));
 }
 
+void TestCampusGait()
+{
+    using namespace BlazeCampus;
+    const double Pi = std::acos(-1.0);
+    // 10 m out at 1.25 m/s, 2 s still, back, 1 s still.
+    const FPath Walk{{0, {0, 0, 1}, 0}, {8000, {10, 0, 1}, 0}, {10000, {10, 0, 1}, 0}, {18000, {0, 0, 1}, 0}, {19000, {0, 0, 1}, 0}};
+    CHECK(ValidLoop(Walk));
+    const auto Turned = [&](double From, double To) { return std::abs(ShortTurn(From, To)); };
+    // Full walk and one heading from the first step to the last.
+    for (const double T : {0.0, 0.01, 4.0, 7.99}) CHECK(Gait(Walk, T).Walk == 1 && Turned(Gait(Walk, T).YawRad, 0) < 1e-9);
+    for (const double T : {10.0, 10.01, 14.0, 17.99}) CHECK(Gait(Walk, T).Walk == 1 && Turned(Gait(Walk, T).YawRad, Pi) < 1e-9);
+    // Fades within 0.25 s of standing, turns in the last 0.4 s of it.
+    CHECK(Gait(Walk, 8.125).Walk == 0.5 && Gait(Walk, 8.25).Walk == 0 && Gait(Walk, 9.7).Walk == 0 && Gait(Walk, 9.875).Walk == 0.5);
+    CHECK(Turned(Gait(Walk, 9.6).YawRad, 0) < 1e-9 && std::abs(Turned(Gait(Walk, 9.8).YawRad, 0) - Pi / 2) < 1e-9);
+    // Distance goes on over the loop, so the legs do not jump there, and stands still in a stand.
+    CHECK(std::abs(Gait(Walk, 4).DistanceM - 5) < 1e-9 && Gait(Walk, 8.5).DistanceM == Gait(Walk, 9.9).DistanceM);
+    CHECK(std::abs(Gait(Walk, 19 + 4).DistanceM - 25) < 1e-9 && std::abs(Gait(Walk, 190).DistanceM - 200) < 1e-9);
+    // The same time gives the same pose, in any order: pause, reset and slow motion.
+    const FGait A = Gait(Walk, 12.345), B = Gait(Walk, 3), C = Gait(Walk, 12.345);
+    CHECK(A.DistanceM == C.DistanceM && A.YawRad == C.YawRad && A.Walk == C.Walk && B.DistanceM < A.DistanceM);
+    // Nothing jumps, also with corners, a reversal without a stand and a very short stand.
+    const FPath Hard{{0, {0, 0, 1}, 0}, {4000, {5, 0, 1}, 0}, {8000, {5, 5, 1}, 0}, {12000, {5, 0, 1}, 0}, {12100, {5, 0, 1}, 0}, {12700, {5.75, 0, 1}, 0}, {17300, {0, 0, 1}, 0}};
+    CHECK(ValidLoop(Hard));
+    for (const FPath* Path : {&Walk, &Hard})
+    {
+        FGait Old = Gait(*Path, 0);
+        for (int N = 1; N < 40000; ++N)
+        {
+            const FGait Now = Gait(*Path, N * 0.001);
+            if (Turned(Old.YawRad, Now.YawRad) > 0.0125 || std::abs(Now.Walk - Old.Walk) > 0.035 || Now.DistanceM < Old.DistanceM || Now.DistanceM - Old.DistanceM > 0.0014)
+            {
+                std::cout << "jump at " << N << " ms\n";
+                CHECK(false);
+                break;
+            }
+            Old = Now;
+        }
+    }
+    CHECK(Gait({{0, {1, 1, 1}, 0}, {1000, {1, 1, 1}, 0}}, 3.5).Walk == 0);
+}
+
 void TestDigestText()
 {
     std::string Text = "x";
@@ -640,6 +681,7 @@ int main(int Count, char** Arguments)
         {"reset and snapshots", TestResetAndSnapshots}, {"reconnect", TestReconnect}, {"timeouts", TestTimeouts},
         {"overflow", TestOverflow}, {"placement", TestPlacement}, {"digest text", TestDigestText},
         {"campus motion", TestCampusMotion},
+        {"campus gait", TestCampusGait},
     };
     for (const auto& Test : Tests)
     {

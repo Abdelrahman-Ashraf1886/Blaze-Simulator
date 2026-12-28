@@ -1,0 +1,1328 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-kakute-f4-v2-4",
+  "componentIds": [
+    "4028eb4d-4697-5aaa-a65a-4d05601f4ef4"
+  ],
+  "kind": "flight-controller",
+  "name": "Holybro Kakute F4 V2.4 (MPU6000)",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": "11066",
+  "mainChips": [
+    {
+      "part": "STM32F405",
+      "role": "Processor",
+      "source": "spec"
+    },
+    {
+      "part": "MPU6000",
+      "role": "Motion sensor",
+      "source": "spec"
+    }
+  ],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points towards the arrow, +Y left.",
+    "origin": "Centre of the mounting hole pattern; heights not set.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      37,
+      37,
+      null
+    ],
+    "stated": "37 x 37 mm",
+    "source": "spec",
+    "notes": null,
+    "notVerified": [
+      "height"
+    ]
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        15.0,
+        15.0
+      ],
+      "diameter": 4.0,
+      "source": "spec"
+    },
+    {
+      "position": [
+        15.0,
+        -15.0
+      ],
+      "diameter": 4.0,
+      "source": "spec"
+    },
+    {
+      "position": [
+        -15.0,
+        15.0
+      ],
+      "diameter": 4.0,
+      "source": "spec"
+    },
+    {
+      "position": [
+        -15.0,
+        -15.0
+      ],
+      "diameter": 4.0,
+      "source": "spec"
+    }
+  ],
+  "mountingNotes": "30 x 30 mm.",
+  "ratings": [
+    {
+      "name": "Battery input",
+      "value": "2S to 8S",
+      "unit": null,
+      "condition": null,
+      "source": "spec"
+    },
+    {
+      "name": "9 V output",
+      "value": 3,
+      "unit": "A",
+      "condition": null,
+      "source": "spec"
+    },
+    {
+      "name": "5 V output",
+      "value": 2,
+      "unit": "A",
+      "condition": null,
+      "source": "spec"
+    },
+    {
+      "name": "3.3 V output",
+      "value": 0.2,
+      "unit": "A",
+      "condition": "maximum",
+      "source": "pinout"
+    }
+  ],
+  "sources": {
+    "pinout": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/Holybro_Kakute_F4_V2.4_Manual.pdf",
+      "title": "Holybro Kakute F4 V2.4 manual",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "spec": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/Holybro_Kakute_F4_V2.4_Manual.pdf",
+      "title": "Holybro Kakute F4 V2.4 manual",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "shop": {
+      "url": "https://holybro.com/products/kakute-f4-v2-4",
+      "title": "Holybro Kakute F4 V2.4 shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "ESC",
+      "name": "4-in-1 ESC",
+      "printedLabel": null,
+      "type": "JST SH, 8 contacts",
+      "contactCount": 8,
+      "pitch": 1.0,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "",
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "VTX",
+      "name": "Digital video transmitter",
+      "printedLabel": null,
+      "type": "JST SH, 6 contacts",
+      "contactCount": 6,
+      "pitch": 1.0,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "",
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "PADS",
+      "name": "Solder pads, one row per name",
+      "printedLabel": null,
+      "type": "Solder holes",
+      "contactCount": 26,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "The board repeats GND and 5V; each name is listed once. Numbering is ours.",
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "USB",
+      "name": "USB port",
+      "printedLabel": null,
+      "type": "Micro USB",
+      "contactCount": 0,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "connector type: read from the photo",
+        "contacts not published",
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "ESC_BP",
+      "connector": "ESC",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "Battery positive",
+      "position": null,
+      "voltage": "2S-6S battery (see conflicts)",
+      "direction": "power input",
+      "functions": [
+        "Battery positive"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "ESC_R5",
+      "connector": "ESC",
+      "number": 2,
+      "printedLabel": "R5",
+      "signal": "UART5 RX",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART5 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "ESC_GND",
+      "connector": "ESC",
+      "number": 3,
+      "printedLabel": "GND",
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "ESC_CUR",
+      "connector": "ESC",
+      "number": 4,
+      "printedLabel": "CUR",
+      "signal": "Current sensor input",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "Current sensor input"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "ESC_M1",
+      "connector": "ESC",
+      "number": 5,
+      "printedLabel": "M1",
+      "signal": "Motor 1 signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 1 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "ESC_M2",
+      "connector": "ESC",
+      "number": 6,
+      "printedLabel": "M2",
+      "signal": "Motor 2 signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 2 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "ESC_M3",
+      "connector": "ESC",
+      "number": 7,
+      "printedLabel": "M3",
+      "signal": "Motor 3 signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 3 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "ESC_M4",
+      "connector": "ESC",
+      "number": 8,
+      "printedLabel": "M4",
+      "signal": "Motor 4 signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 4 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "VTX_R3",
+      "connector": "VTX",
+      "number": 1,
+      "printedLabel": "R3",
+      "signal": "UART3 RX",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART3 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "VTX_G",
+      "connector": "VTX",
+      "number": 2,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "VTX_R6",
+      "connector": "VTX",
+      "number": 3,
+      "printedLabel": "R6",
+      "signal": "UART6 RX",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART6 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "VTX_T6",
+      "connector": "VTX",
+      "number": 4,
+      "printedLabel": "T6",
+      "signal": "UART6 TX",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "UART6 TX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "VTX_G_5",
+      "connector": "VTX",
+      "number": 5,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "VTX_9V",
+      "connector": "VTX",
+      "number": 6,
+      "printedLabel": "9V",
+      "signal": "9V supply output",
+      "position": null,
+      "voltage": "9 V",
+      "direction": "power output",
+      "functions": [
+        "9V supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_BP",
+      "connector": "PADS",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "Battery positive",
+      "position": null,
+      "voltage": "2S-6S battery (see conflicts)",
+      "direction": "power input",
+      "functions": [
+        "Battery positive"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_G",
+      "connector": "PADS",
+      "number": 2,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_5V",
+      "connector": "PADS",
+      "number": 3,
+      "printedLabel": "5V",
+      "signal": "5V supply output",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "5V supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_3V3",
+      "connector": "PADS",
+      "number": 4,
+      "printedLabel": "3V3",
+      "signal": "3V3 supply output",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "power output",
+      "functions": [
+        "3V3 supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_VI",
+      "connector": "PADS",
+      "number": 5,
+      "printedLabel": "Vi",
+      "signal": "Camera video input",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "Camera video input"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_VO",
+      "connector": "PADS",
+      "number": 6,
+      "printedLabel": "VO",
+      "signal": "Video output",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Video output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_BUZ",
+      "connector": "PADS",
+      "number": 7,
+      "printedLabel": "Buz-",
+      "signal": "Buzzer negative",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Buzzer negative"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_LED",
+      "connector": "PADS",
+      "number": 8,
+      "printedLabel": "LED",
+      "signal": "LED signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "LED signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_SP",
+      "connector": "PADS",
+      "number": 9,
+      "printedLabel": "SP",
+      "signal": "SmartPort telemetry (UART1, inverted)",
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "SmartPort telemetry (UART1, inverted)"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_R3",
+      "connector": "PADS",
+      "number": 10,
+      "printedLabel": "R3",
+      "signal": "UART3 RX",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART3 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_T3",
+      "connector": "PADS",
+      "number": 11,
+      "printedLabel": "T3",
+      "signal": "UART3 TX",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "UART3 TX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_R4",
+      "connector": "PADS",
+      "number": 12,
+      "printedLabel": "R4",
+      "signal": "UART4 RX",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART4 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_T4",
+      "connector": "PADS",
+      "number": 13,
+      "printedLabel": "T4",
+      "signal": "UART4 TX",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "UART4 TX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_R5",
+      "connector": "PADS",
+      "number": 14,
+      "printedLabel": "R5",
+      "signal": "UART5 RX",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART5 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_R6",
+      "connector": "PADS",
+      "number": 15,
+      "printedLabel": "R6",
+      "signal": "UART6 RX",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART6 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_T6",
+      "connector": "PADS",
+      "number": 16,
+      "printedLabel": "T6",
+      "signal": "UART6 TX",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "UART6 TX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_SCL",
+      "connector": "PADS",
+      "number": 17,
+      "printedLabel": "Scl",
+      "signal": "SCL",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "SCL"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_SDA",
+      "connector": "PADS",
+      "number": 18,
+      "printedLabel": "Sda",
+      "signal": "SDA",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "SDA"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_RSI",
+      "connector": "PADS",
+      "number": 19,
+      "printedLabel": "Rsi",
+      "signal": "RSSI input",
+      "position": null,
+      "voltage": "0-3.3 V",
+      "direction": "input",
+      "functions": [
+        "RSSI input"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_IDET",
+      "connector": "PADS",
+      "number": 20,
+      "printedLabel": "Idet",
+      "signal": "Current sensor input",
+      "position": null,
+      "voltage": "0-3.3 V",
+      "direction": "input",
+      "functions": [
+        "Current sensor input"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_M1",
+      "connector": "PADS",
+      "number": 21,
+      "printedLabel": "M1",
+      "signal": "Motor 1 signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 1 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_M2",
+      "connector": "PADS",
+      "number": 22,
+      "printedLabel": "M2",
+      "signal": "Motor 2 signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 2 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_M3",
+      "connector": "PADS",
+      "number": 23,
+      "printedLabel": "M3",
+      "signal": "Motor 3 signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 3 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_M4",
+      "connector": "PADS",
+      "number": 24,
+      "printedLabel": "M4",
+      "signal": "Motor 4 signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 4 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_M5",
+      "connector": "PADS",
+      "number": 25,
+      "printedLabel": "M5",
+      "signal": "Motor 5 signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 5 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_M6",
+      "connector": "PADS",
+      "number": 26,
+      "printedLabel": "M6",
+      "signal": "Motor 6 signal",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 6 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [
+    "Battery input: 2S to 8S in the specification, 2S to 6S in the pad table of the same manual. Use 2S to 6S until settled.",
+    "5 V output: 2 A in the specification, 1.0 A maximum in the pad table.",
+    "VTX socket: \"JST-SH1.0 6pin\" in the specification; a \"JST GH 6 Pin Port\" label also appears on the pinout page."
+  ],
+  "notVerified": [
+    "Socket and pad positions.",
+    "Contact 1 side of the sockets.",
+    "Mounting: stated as 30 x 30 mm; other Kakute boards state 30.5 mm.",
+    "Signal voltages of the serial, motor and I2C contacts are not published in the pages read.",
+    "Directions follow from the usual meaning of the names."
+  ]
+}

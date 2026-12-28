@@ -1,0 +1,2030 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-kakute-f405-wing-mini",
+  "componentIds": [
+    "b3e59b87-574f-53f1-af26-5ec6a0921e25"
+  ],
+  "kind": "flight-controller",
+  "name": "Holybro Kakute F405-Wing Mini",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": null,
+  "mainChips": [
+    {
+      "part": "STM32F405",
+      "role": "Processor",
+      "source": "spec"
+    }
+  ],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points towards the arrow, +Y left.",
+    "origin": "Centre of the mounting hole pattern; heights not set.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      30,
+      25,
+      20
+    ],
+    "stated": "25 x 30 x 20 mm",
+    "source": "spec",
+    "notes": "Two stacked boards: flight controller and power board. The outline reaches from x = 12.5 to x = -17.5 on the picture.",
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        10.0,
+        10.0
+      ],
+      "diameter": null,
+      "source": "spec"
+    },
+    {
+      "position": [
+        10.0,
+        -10.0
+      ],
+      "diameter": null,
+      "source": "spec"
+    },
+    {
+      "position": [
+        -10.0,
+        10.0
+      ],
+      "diameter": null,
+      "source": "spec"
+    },
+    {
+      "position": [
+        -10.0,
+        -10.0
+      ],
+      "diameter": null,
+      "source": "spec"
+    }
+  ],
+  "mountingNotes": "20 x 20 mm, M2.",
+  "ratings": [
+    {
+      "name": "Battery input",
+      "value": "7.4 to 36 V (2S to 8S)",
+      "unit": null,
+      "condition": null,
+      "source": "spec"
+    },
+    {
+      "name": "ESC current",
+      "value": 110,
+      "unit": "A",
+      "condition": "continuous; 132 A peak (current sensor)",
+      "source": "shop"
+    },
+    {
+      "name": "5 V output",
+      "value": 3,
+      "unit": "A",
+      "condition": "continuous; 4.8 A peak",
+      "source": "shop"
+    },
+    {
+      "name": "Servo output, 5.3 V (7.2 V with jumper)",
+      "value": 3,
+      "unit": "A",
+      "condition": "continuous; 4.8 A peak",
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "pinout": {
+      "url": "https://docs.holybro.com/autopilot/kakute-f405-wing-mini/pinout",
+      "title": "Holybro Kakute F405-Wing Mini pinout",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "spec": {
+      "url": "https://docs.holybro.com/autopilot/kakute-f405-wing-mini/overview",
+      "title": "Holybro Kakute F405-Wing Mini overview",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "shop": {
+      "url": "https://holybro.com/products/kakute-f405-wing-mini",
+      "title": "Holybro Kakute F405-Wing Mini shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "FC_REAR_1",
+      "name": "Flight controller, inner rear row",
+      "printedLabel": null,
+      "type": "Solder holes at the board edge",
+      "contactCount": 10,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": " Numbering is ours.",
+      "sources": {
+        "position": "pinout",
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "FC_REAR_2",
+      "name": "Flight controller, outer rear row",
+      "printedLabel": null,
+      "type": "Solder holes at the board edge",
+      "contactCount": 10,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": " Numbering is ours.",
+      "sources": {
+        "position": "pinout",
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "FC_RIGHT",
+      "name": "Flight controller, right block",
+      "printedLabel": null,
+      "type": "Solder holes",
+      "contactCount": 10,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": " Numbering is ours.",
+      "sources": {
+        "position": "pinout",
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "USB",
+      "name": "Cable to the USB board",
+      "printedLabel": null,
+      "type": "6 contacts, 1 mm pitch",
+      "contactCount": 6,
+      "pitch": 1.0,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "",
+      "sources": {
+        "position": "pinout",
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "connector type"
+      ]
+    },
+    {
+      "id": "PWR_SERVO",
+      "name": "Power board, servo outputs 3 to 6",
+      "printedLabel": null,
+      "type": "Solder holes",
+      "contactCount": 12,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": " Numbering is ours.",
+      "sources": {
+        "position": "pinout",
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "PWR_M12",
+      "name": "Power board, outputs 1 and 2",
+      "printedLabel": null,
+      "type": "Solder holes",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": " Numbering is ours.",
+      "sources": {
+        "position": "pinout",
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "PWR_MAIN",
+      "name": "Power board, battery and ESC pads",
+      "printedLabel": null,
+      "type": "Large solder pads",
+      "contactCount": 6,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": " Numbering is ours.",
+      "sources": {
+        "position": "pinout",
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "USB_C",
+      "name": "USB port on the separate USB board",
+      "printedLabel": null,
+      "type": "USB-C",
+      "contactCount": 0,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "contacts not published",
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "FC_REAR_1_T5",
+      "connector": "FC_REAR_1",
+      "number": 1,
+      "printedLabel": "T5",
+      "signal": "UART5 TX",
+      "position": [
+        -13.74,
+        11.41,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "UART5 TX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_1_R5",
+      "connector": "FC_REAR_1",
+      "number": 2,
+      "printedLabel": "R5",
+      "signal": "UART5 RX",
+      "position": [
+        -13.74,
+        8.87,
+        null
+      ],
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART5 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_1_5V",
+      "connector": "FC_REAR_1",
+      "number": 3,
+      "printedLabel": "5V",
+      "signal": "5V supply output",
+      "position": [
+        -13.74,
+        6.33,
+        null
+      ],
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "5V supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_1_G",
+      "connector": "FC_REAR_1",
+      "number": 4,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        -13.74,
+        3.79,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_1_SDA",
+      "connector": "FC_REAR_1",
+      "number": 5,
+      "printedLabel": "SDA",
+      "signal": "SDA",
+      "position": [
+        -13.74,
+        1.26,
+        null
+      ],
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "SDA"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_1_SCL",
+      "connector": "FC_REAR_1",
+      "number": 6,
+      "printedLabel": "SCL",
+      "signal": "SCL",
+      "position": [
+        -13.74,
+        -1.28,
+        null
+      ],
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "SCL"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_1_T1",
+      "connector": "FC_REAR_1",
+      "number": 7,
+      "printedLabel": "T1",
+      "signal": "UART1 TX",
+      "position": [
+        -13.74,
+        -3.82,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "UART1 TX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_1_R1",
+      "connector": "FC_REAR_1",
+      "number": 8,
+      "printedLabel": "R1",
+      "signal": "UART1 RX",
+      "position": [
+        -13.74,
+        -6.36,
+        null
+      ],
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART1 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_1_4V5",
+      "connector": "FC_REAR_1",
+      "number": 9,
+      "printedLabel": "4V5",
+      "signal": "USB supply output",
+      "position": [
+        -13.74,
+        -8.9,
+        null
+      ],
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "USB supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_1_G_10",
+      "connector": "FC_REAR_1",
+      "number": 10,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        -13.74,
+        -11.43,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_2_T6",
+      "connector": "FC_REAR_2",
+      "number": 1,
+      "printedLabel": "T6",
+      "signal": "UART6 TX",
+      "position": [
+        -16.26,
+        11.41,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "UART6 TX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_2_R6",
+      "connector": "FC_REAR_2",
+      "number": 2,
+      "printedLabel": "R6",
+      "signal": "UART6 RX",
+      "position": [
+        -16.26,
+        8.87,
+        null
+      ],
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART6 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_2_5V",
+      "connector": "FC_REAR_2",
+      "number": 3,
+      "printedLabel": "5V",
+      "signal": "5V supply output",
+      "position": [
+        -16.26,
+        6.33,
+        null
+      ],
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "5V supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_2_G",
+      "connector": "FC_REAR_2",
+      "number": 4,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        -16.26,
+        3.79,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_2_IO2",
+      "connector": "FC_REAR_2",
+      "number": 5,
+      "printedLabel": "IO2",
+      "signal": "Switched output 2",
+      "position": [
+        -16.26,
+        1.26,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Switched output 2"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_2_IO1",
+      "connector": "FC_REAR_2",
+      "number": 6,
+      "printedLabel": "IO1",
+      "signal": "Switched output 1",
+      "position": [
+        -16.26,
+        -1.28,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Switched output 1"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_2_T3",
+      "connector": "FC_REAR_2",
+      "number": 7,
+      "printedLabel": "T3",
+      "signal": "UART3 TX",
+      "position": [
+        -16.26,
+        -3.82,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "UART3 TX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_2_R3",
+      "connector": "FC_REAR_2",
+      "number": 8,
+      "printedLabel": "R3",
+      "signal": "UART3 RX",
+      "position": [
+        -16.26,
+        -6.36,
+        null
+      ],
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART3 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_2_4V5",
+      "connector": "FC_REAR_2",
+      "number": 9,
+      "printedLabel": "4V5",
+      "signal": "USB supply output",
+      "position": [
+        -16.26,
+        -8.9,
+        null
+      ],
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "USB supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_REAR_2_G_10",
+      "connector": "FC_REAR_2",
+      "number": 10,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        -16.26,
+        -11.43,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "FC_RIGHT_VO",
+      "connector": "FC_RIGHT",
+      "number": 1,
+      "printedLabel": "VO",
+      "signal": "Video output",
+      "position": [
+        7.13,
+        -8.74,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Video output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_RIGHT_VI",
+      "connector": "FC_RIGHT",
+      "number": 2,
+      "printedLabel": "VI",
+      "signal": "Camera video input",
+      "position": [
+        7.13,
+        -11.26,
+        null
+      ],
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "Camera video input"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_RIGHT_VBAT",
+      "connector": "FC_RIGHT",
+      "number": 3,
+      "printedLabel": "Vbat",
+      "signal": "Battery voltage",
+      "position": [
+        4.59,
+        -8.74,
+        null
+      ],
+      "voltage": "7.4-36 V",
+      "direction": "power input",
+      "functions": [
+        "Battery voltage"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_RIGHT_5V",
+      "connector": "FC_RIGHT",
+      "number": 4,
+      "printedLabel": "5V",
+      "signal": "5V supply output",
+      "position": [
+        4.59,
+        -11.26,
+        null
+      ],
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "5V supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_RIGHT_G",
+      "connector": "FC_RIGHT",
+      "number": 5,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        2.05,
+        -8.74,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "FC_RIGHT_G_6",
+      "connector": "FC_RIGHT",
+      "number": 6,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        2.05,
+        -11.26,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "FC_RIGHT_T2",
+      "connector": "FC_RIGHT",
+      "number": 7,
+      "printedLabel": "T2",
+      "signal": "UART2 TX",
+      "position": [
+        -0.48,
+        -8.74,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "UART2 TX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_RIGHT_LED",
+      "connector": "FC_RIGHT",
+      "number": 8,
+      "printedLabel": "LED",
+      "signal": "LED signal",
+      "position": [
+        -0.48,
+        -11.26,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "LED signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_RIGHT_R2",
+      "connector": "FC_RIGHT",
+      "number": 9,
+      "printedLabel": "R2",
+      "signal": "UART2 RX",
+      "position": [
+        -3.02,
+        -8.74,
+        null
+      ],
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "UART2 RX"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "FC_RIGHT_5V_10",
+      "connector": "FC_RIGHT",
+      "number": 10,
+      "printedLabel": "5V",
+      "signal": "5V supply output",
+      "position": [
+        -3.02,
+        -11.26,
+        null
+      ],
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "5V supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "USB_3V3",
+      "connector": "USB",
+      "number": 1,
+      "printedLabel": "3V3",
+      "signal": "3V3 supply output",
+      "position": [
+        5.76,
+        7.47,
+        null
+      ],
+      "voltage": "3.3 V",
+      "direction": "power output",
+      "functions": [
+        "3V3 supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height",
+        "contact order along the socket"
+      ]
+    },
+    {
+      "id": "USB_BOOT",
+      "connector": "USB",
+      "number": 2,
+      "printedLabel": "BOOT",
+      "signal": "Boot input",
+      "position": [
+        4.75,
+        7.47,
+        null
+      ],
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "Boot input"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height",
+        "contact order along the socket"
+      ]
+    },
+    {
+      "id": "USB_USB_VBUS",
+      "connector": "USB",
+      "number": 3,
+      "printedLabel": "USB_VBUS",
+      "signal": "USB supply input",
+      "position": [
+        3.75,
+        7.47,
+        null
+      ],
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "USB supply input"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height",
+        "contact order along the socket"
+      ]
+    },
+    {
+      "id": "USB_D",
+      "connector": "USB",
+      "number": 4,
+      "printedLabel": "D-",
+      "signal": "USB D-",
+      "position": [
+        2.75,
+        7.47,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "USB D-"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height",
+        "contact order along the socket"
+      ]
+    },
+    {
+      "id": "USB_DP",
+      "connector": "USB",
+      "number": 5,
+      "printedLabel": "D+",
+      "signal": "USB D+",
+      "position": [
+        1.74,
+        7.47,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "USB D+"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height",
+        "contact order along the socket"
+      ]
+    },
+    {
+      "id": "USB_GND",
+      "connector": "USB",
+      "number": 6,
+      "printedLabel": "GND",
+      "signal": "GND",
+      "position": [
+        0.74,
+        7.47,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height",
+        "contact order along the socket"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_G",
+      "connector": "PWR_SERVO",
+      "number": 1,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        11.05,
+        3.82,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_VS",
+      "connector": "PWR_SERVO",
+      "number": 2,
+      "printedLabel": "VS",
+      "signal": "Servo supply output",
+      "position": [
+        8.49,
+        3.82,
+        null
+      ],
+      "voltage": "5.3 V (7.2 V with jumper)",
+      "direction": "power output",
+      "functions": [
+        "Servo supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_M3",
+      "connector": "PWR_SERVO",
+      "number": 3,
+      "printedLabel": "M3",
+      "signal": "Motor 3 signal",
+      "position": [
+        5.97,
+        3.82,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 3 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_G_4",
+      "connector": "PWR_SERVO",
+      "number": 4,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        11.05,
+        1.29,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_VS_5",
+      "connector": "PWR_SERVO",
+      "number": 5,
+      "printedLabel": "VS",
+      "signal": "Servo supply output",
+      "position": [
+        8.49,
+        1.29,
+        null
+      ],
+      "voltage": "5.3 V (7.2 V with jumper)",
+      "direction": "power output",
+      "functions": [
+        "Servo supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_M4",
+      "connector": "PWR_SERVO",
+      "number": 6,
+      "printedLabel": "M4",
+      "signal": "Motor 4 signal",
+      "position": [
+        5.97,
+        1.29,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 4 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_G_7",
+      "connector": "PWR_SERVO",
+      "number": 7,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        11.05,
+        -1.25,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_VS_8",
+      "connector": "PWR_SERVO",
+      "number": 8,
+      "printedLabel": "VS",
+      "signal": "Servo supply output",
+      "position": [
+        8.49,
+        -1.25,
+        null
+      ],
+      "voltage": "5.3 V (7.2 V with jumper)",
+      "direction": "power output",
+      "functions": [
+        "Servo supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_M5",
+      "connector": "PWR_SERVO",
+      "number": 9,
+      "printedLabel": "M5",
+      "signal": "Motor 5 signal",
+      "position": [
+        5.97,
+        -1.25,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 5 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_G_10",
+      "connector": "PWR_SERVO",
+      "number": 10,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        11.05,
+        -3.78,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_VS_11",
+      "connector": "PWR_SERVO",
+      "number": 11,
+      "printedLabel": "VS",
+      "signal": "Servo supply output",
+      "position": [
+        8.49,
+        -3.78,
+        null
+      ],
+      "voltage": "5.3 V (7.2 V with jumper)",
+      "direction": "power output",
+      "functions": [
+        "Servo supply output"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_SERVO_M6",
+      "connector": "PWR_SERVO",
+      "number": 12,
+      "printedLabel": "M6",
+      "signal": "Motor 6 signal",
+      "position": [
+        5.97,
+        -3.78,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 6 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_M12_M2",
+      "connector": "PWR_M12",
+      "number": 1,
+      "printedLabel": "M2",
+      "signal": "Motor 2 signal",
+      "position": [
+        -9.48,
+        -3.29,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 2 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_M12_M1",
+      "connector": "PWR_M12",
+      "number": 2,
+      "printedLabel": "M1",
+      "signal": "Motor 1 signal",
+      "position": [
+        -9.48,
+        -6.16,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Motor 1 signal"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_MAIN_BP",
+      "connector": "PWR_MAIN",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "Battery positive",
+      "position": [
+        -14.96,
+        10.39,
+        null
+      ],
+      "voltage": "7.4-36 V",
+      "direction": "power input",
+      "functions": [
+        "Battery positive"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_MAIN_ESCP",
+      "connector": "PWR_MAIN",
+      "number": 2,
+      "printedLabel": "ESC+",
+      "signal": "ESC supply output, battery positive",
+      "position": [
+        -14.96,
+        6.24,
+        null
+      ],
+      "voltage": "7.4-36 V",
+      "direction": "power output",
+      "functions": [
+        "ESC supply output, battery positive"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_MAIN_ESCP_3",
+      "connector": "PWR_MAIN",
+      "number": 3,
+      "printedLabel": "ESC+",
+      "signal": "ESC supply output, battery positive",
+      "position": [
+        -14.96,
+        2.09,
+        null
+      ],
+      "voltage": "7.4-36 V",
+      "direction": "power output",
+      "functions": [
+        "ESC supply output, battery positive"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_MAIN_ESC",
+      "connector": "PWR_MAIN",
+      "number": 4,
+      "printedLabel": "ESC-",
+      "signal": "GND",
+      "position": [
+        -14.96,
+        -2.06,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_MAIN_ESC_5",
+      "connector": "PWR_MAIN",
+      "number": 5,
+      "printedLabel": "ESC-",
+      "signal": "GND",
+      "position": [
+        -14.96,
+        -6.21,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "PWR_MAIN_B",
+      "connector": "PWR_MAIN",
+      "number": 6,
+      "printedLabel": "B-",
+      "signal": "GND",
+      "position": [
+        -14.96,
+        -10.36,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": "pinout",
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "height"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "notVerified": [
+    "Which board is on top, and the distance between them.",
+    "Hole diameter (M2 is stated).",
+    "Contact 1 side of the USB cable socket.",
+    "Positions are measured from Holybro's pinout picture, scaled by the mounting holes, to about 0.2 mm. Pad heights are not set.",
+    "Signal voltages of the serial, motor and I2C contacts are not published in the pages read.",
+    "Directions follow from the usual meaning of the names."
+  ]
+}

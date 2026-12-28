@@ -1,0 +1,957 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-pm06-v2",
+  "componentIds": [
+    "d3e0ee7d-a4ae-5d7c-99e7-16e7c283a504"
+  ],
+  "kind": "power-module",
+  "name": "Holybro Micro Power Module PM06 V2",
+  "maker": "Holybro",
+  "revision": "Sold as 10S and 14S versions",
+  "productCode": "15019",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points from the battery pads to the GH socket, +Y left.",
+    "origin": "Centre of the 35 x 35 mm board; heights not set.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      35,
+      35,
+      5
+    ],
+    "stated": "35 x 35 x 5 mm",
+    "source": "shop",
+    "notes": "The comparison table says 35 x 35 x 10 mm.",
+    "notVerified": [
+      "height: 5 or 10 mm"
+    ]
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        15.25,
+        15.25
+      ],
+      "diameter": null,
+      "source": "shop"
+    },
+    {
+      "position": [
+        15.25,
+        -15.25
+      ],
+      "diameter": null,
+      "source": "shop"
+    },
+    {
+      "position": [
+        -15.25,
+        15.25
+      ],
+      "diameter": null,
+      "source": "shop"
+    },
+    {
+      "position": [
+        -15.25,
+        -15.25
+      ],
+      "diameter": null,
+      "source": "shop"
+    }
+  ],
+  "mountingNotes": "30.5 x 30.5 mm pattern. Hole diameter not published.",
+  "ratings": [
+    {
+      "name": "Battery",
+      "value": "2S to 10S or 2S to 14S",
+      "unit": null,
+      "condition": "depends on the version",
+      "source": "shop"
+    },
+    {
+      "name": "Circuit board, continuous",
+      "value": 70,
+      "unit": "A",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Circuit board, burst",
+      "value": 120,
+      "unit": "A",
+      "condition": "under 60 seconds",
+      "source": "shop"
+    },
+    {
+      "name": "XT60 plug and 12 AWG wire, continuous",
+      "value": 30,
+      "unit": "A",
+      "condition": "4 hours, temperature rise under 60 °C",
+      "source": "wire"
+    },
+    {
+      "name": "XT60 plug and 12 AWG wire, burst",
+      "value": 60,
+      "unit": "A",
+      "condition": "1 minute, temperature rise under 60 °C",
+      "source": "wire"
+    },
+    {
+      "name": "Current sensing, maximum",
+      "value": 120,
+      "unit": "A",
+      "condition": null,
+      "source": "compare"
+    },
+    {
+      "name": "Regulated output",
+      "value": 5.2,
+      "unit": "V",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Regulated output current",
+      "value": 3,
+      "unit": "A",
+      "condition": "maximum",
+      "source": "shop"
+    },
+    {
+      "name": "Regulated output power",
+      "value": 18,
+      "unit": "W",
+      "condition": "maximum",
+      "source": "shop"
+    },
+    {
+      "name": "Voltage divider",
+      "value": 18.182,
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Amperes per volt",
+      "value": 36.364,
+      "unit": "A/V",
+      "condition": null,
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "shop": {
+      "url": "https://holybro.com/products/micro-power-module-pm06-v2",
+      "title": "Holybro PM06 V2 shop page (text and photos)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "pinmap": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/pm06_pinout.png",
+      "title": "Holybro PM06 pin map drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "compare": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module-comparison",
+      "title": "Holybro Power Module Comparison",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "wire": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+      "title": "Holybro Connector & Wire Rating",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "jstGH": {
+      "url": "https://www.jst-connector.com/datasheet/jst-connector/BM06B-GHS-TBT(LF)(SN)(N).pdf",
+      "title": "JST GH connector drawing (read by the boards session; pitch only used here)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "pinTable": {
+      "url": "https://docs.px4.io/main/en/assembly/quick_start_pixhawk4",
+      "title": "PX4 Pixhawk 4 Wiring Quick Start (power port pin table)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "POWER",
+      "name": "Flight controller power and battery sensing",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts, side entry",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "Positions are the solder tails. The drawing prints 5v, 5v, I, V, Gnd, Gnd. Sense voltage range is for the Pixhawk 4 and 6C port.",
+      "sources": {
+        "position": "pinmap",
+        "type": "compare",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "BAT_IN",
+      "name": "Battery lead",
+      "printedLabel": null,
+      "type": "XT60 on a cable, male (accepts the battery plug)",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Red wire is positive, black is negative. Contact numbers are ours.",
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "lead length",
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_PADS",
+      "name": "Battery lead solder pads",
+      "printedLabel": null,
+      "type": "Solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "The XT60 lead is already soldered here.",
+      "sources": {
+        "position": "pinmap",
+        "type": "pinmap",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CAP",
+      "name": "Capacitor pads",
+      "printedLabel": "CAP",
+      "type": "Solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "A capacitor is already fitted.",
+      "sources": {
+        "position": "pinmap",
+        "type": "pinmap",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "ESC1",
+      "name": "ESC power pads (front left)",
+      "printedLabel": null,
+      "type": "Edge solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        1,
+        0
+      ],
+      "notes": "Pad numbers are ours.",
+      "sources": {
+        "position": "pinmap",
+        "type": "pinmap",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "ESC2",
+      "name": "ESC power pads (rear left)",
+      "printedLabel": null,
+      "type": "Edge solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        1,
+        0
+      ],
+      "notes": "Pad numbers are ours.",
+      "sources": {
+        "position": "pinmap",
+        "type": "pinmap",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "ESC3",
+      "name": "ESC power pads (rear right)",
+      "printedLabel": null,
+      "type": "Edge solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        -1,
+        0
+      ],
+      "notes": "Pad numbers are ours.",
+      "sources": {
+        "position": "pinmap",
+        "type": "pinmap",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "ESC4",
+      "name": "ESC power pads (front right)",
+      "printedLabel": null,
+      "type": "Edge solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        -1,
+        0
+      ],
+      "notes": "Pad numbers are ours.",
+      "sources": {
+        "position": "pinmap",
+        "type": "pinmap",
+        "height": null
+      },
+      "notVerified": []
+    }
+  ],
+  "contacts": [
+    {
+      "id": "POWER_5V_1",
+      "connector": "POWER",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": [
+        12.58,
+        1.86,
+        null
+      ],
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Flight controller supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_5V_2",
+      "connector": "POWER",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": [
+        12.58,
+        3.1,
+        null
+      ],
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Flight controller supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_CURRENT",
+      "connector": "POWER",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "CURRENT",
+      "position": [
+        12.58,
+        4.34,
+        null
+      ],
+      "voltage": "0-3.3 V",
+      "direction": "output",
+      "functions": [
+        "Analog battery current"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinTable",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_VOLTAGE",
+      "connector": "POWER",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "VOLTAGE",
+      "position": [
+        12.58,
+        5.58,
+        null
+      ],
+      "voltage": "0-3.3 V",
+      "direction": "output",
+      "functions": [
+        "Analog battery voltage"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinTable",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_GND_1",
+      "connector": "POWER",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        12.58,
+        6.82,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_GND_2",
+      "connector": "POWER",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        12.58,
+        8.06,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "BAT_IN_POS",
+      "connector": "BAT_IN",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "B+",
+      "position": null,
+      "voltage": "Battery voltage",
+      "direction": "power input",
+      "functions": [
+        "Battery positive in"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_IN_NEG",
+      "connector": "BAT_IN",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Battery negative"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_PADS_POS",
+      "connector": "BAT_PADS",
+      "number": 1,
+      "printedLabel": "BAT+",
+      "signal": "B+",
+      "position": [
+        -14.18,
+        -3.5,
+        null
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power input",
+      "functions": [
+        "Battery positive"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": "pinmap",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "BAT_PADS_NEG",
+      "connector": "BAT_PADS",
+      "number": 2,
+      "printedLabel": "BAT-",
+      "signal": "GND",
+      "position": [
+        -14.18,
+        3.06,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Battery negative"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": "pinmap",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "CAP_POS",
+      "connector": "CAP",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        -14.44,
+        -8.06,
+        null
+      ],
+      "voltage": "Battery voltage",
+      "direction": null,
+      "functions": [
+        "Capacitor positive"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": null,
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "CAP_NEG",
+      "connector": "CAP",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        -14.44,
+        -10.86,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Capacitor negative"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": null,
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "ESC1_POS",
+      "connector": "ESC1",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        4.21,
+        15.51,
+        null
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ESC1_NEG",
+      "connector": "ESC1",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        8.68,
+        15.51,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ESC2_POS",
+      "connector": "ESC2",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        -4.79,
+        15.51,
+        null
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ESC2_NEG",
+      "connector": "ESC2",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        -8.86,
+        15.51,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ESC3_POS",
+      "connector": "ESC3",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        -4.79,
+        -15.46,
+        null
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ESC3_NEG",
+      "connector": "ESC3",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        -8.86,
+        -15.46,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ESC4_POS",
+      "connector": "ESC4",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        4.21,
+        -15.46,
+        null
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "ESC4_NEG",
+      "connector": "ESC4",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        8.68,
+        -15.46,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": null,
+        "voltage": "pinmap",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "height"
+      ]
+    }
+  ],
+  "conflicts": [
+    "Height: shop page 5 mm, comparison table 10 mm.",
+    "Output: 5.2 V x 3 A is 15.6 W, but the shop also states 18 W maximum."
+  ],
+  "notVerified": [
+    "Pad positions are measured from the pin map drawing, to about 0.3 mm.",
+    "All heights and the hole diameter.",
+    "Battery lead length.",
+    "Holybro's CAD file pcba-pm06-0702.stp has a 2.0 mm pitch socket, so it is the PM06D, not this board."
+  ],
+  "suitability": {
+    "question": "Can it replace a PM02 V3 plus a distribution board?",
+    "answer": "It has four built-in ESC pad pairs, an analog output that suits the Pixhawk 6C, and 70 A continuous on the board. The same 30 A continuous limit applies to its XT60 plug and 12 AWG wire.",
+    "source": "shop"
+  }
+}

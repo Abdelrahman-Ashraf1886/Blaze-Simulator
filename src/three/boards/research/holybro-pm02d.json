@@ -1,0 +1,575 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-pm02d",
+  "componentIds": [
+    "449ddaa6-f14c-5d41-9e9c-3797933c702c"
+  ],
+  "kind": "power-module",
+  "name": "Holybro PM02D Power Module",
+  "maker": "Holybro",
+  "revision": "LV (2S to 6S) and HV (2S to 12S) share this shape; the library part is HV. CAD is V12.",
+  "productCode": "15013",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points from the battery lead to the output lead (the \"Current Flow\" arrow), +Y left.",
+    "origin": "Centre of the board outline in the wiring drawing; Z = 0 on the lower face of the board.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      25,
+      25,
+      10
+    ],
+    "stated": "25 x 25 x 10 mm",
+    "source": "compare",
+    "notes": "The wiring drawing is about 28 mm along X when its 2.0 mm contact pitch sets the scale.",
+    "notVerified": [
+      "length"
+    ]
+  },
+  "bounds": null,
+  "mountingHoles": [],
+  "mountingNotes": "No mounting holes (the comparison table says N/A).",
+  "ratings": [
+    {
+      "name": "Battery, HV version",
+      "value": "2S to 12S",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Battery, LV version",
+      "value": "2S to 6S",
+      "unit": null,
+      "condition": null,
+      "source": "compare"
+    },
+    {
+      "name": "Circuit board, continuous",
+      "value": 60,
+      "unit": "A",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Circuit board, burst",
+      "value": 100,
+      "unit": "A",
+      "condition": "under 60 seconds",
+      "source": "shop"
+    },
+    {
+      "name": "XT60 plugs and 14 AWG wire, continuous",
+      "value": 30,
+      "unit": "A",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "XT60 plugs and 14 AWG wire, burst",
+      "value": 60,
+      "unit": "A",
+      "condition": "under 1 minute",
+      "source": "shop"
+    },
+    {
+      "name": "Current sensing, maximum (HV)",
+      "value": 327,
+      "unit": "A",
+      "condition": null,
+      "source": "compare"
+    },
+    {
+      "name": "Current sensing, maximum (LV)",
+      "value": 164,
+      "unit": "A",
+      "condition": null,
+      "source": "compare"
+    },
+    {
+      "name": "Regulated output",
+      "value": 5.2,
+      "unit": "V",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Regulated output current",
+      "value": 3,
+      "unit": "A",
+      "condition": "maximum",
+      "source": "shop"
+    },
+    {
+      "name": "CLIK-Mate contact",
+      "value": 3.0,
+      "unit": "A",
+      "condition": "per contact",
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "shop": {
+      "url": "https://holybro.com/products/pm02d-power-module",
+      "title": "Holybro PM02D shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "pinmap": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/PM02D-Wiring.jpg",
+      "title": "Holybro PM02D pin map drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "compare": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module-comparison",
+      "title": "Holybro Power Module Comparison",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "cad": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module/download",
+      "title": "Holybro pm02d-full_asm.stp (CAD, measured only)",
+      "licence": "No licence stated; measured only, file not copied",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "POWER",
+      "name": "Flight controller power and battery monitor",
+      "printedLabel": null,
+      "type": "Molex CLIK-Mate, 6 contacts, side entry (502494-0670 in the CAD)",
+      "contactCount": 6,
+      "pitch": 2.0,
+      "bounds": {
+        "min": [
+          6.5,
+          -4,
+          1.55
+        ],
+        "max": [
+          15,
+          12,
+          8.45
+        ]
+      },
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "Positions are the solder tails.",
+      "sources": {
+        "position": "pinmap",
+        "type": "shop",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "BAT_IN",
+      "name": "Battery lead",
+      "printedLabel": null,
+      "type": "XT60 on a cable, male (accepts the battery plug)",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Red wire is positive, black is negative. Contact numbers are ours.",
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "lead length",
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_OUT",
+      "name": "Output lead, to the distribution board or ESC",
+      "printedLabel": null,
+      "type": "XT60 on a cable, female",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Red wire is positive, black is negative. Contact numbers are ours.",
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "lead length",
+        "position"
+      ]
+    },
+    {
+      "id": "B_PADS",
+      "name": "Positive lead solder pads",
+      "printedLabel": null,
+      "type": "Solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": "pinmap",
+        "type": "pinmap",
+        "height": "cad"
+      },
+      "notVerified": []
+    }
+  ],
+  "contacts": [
+    {
+      "id": "POWER_5V_1",
+      "connector": "POWER",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": [
+        7.2,
+        -1,
+        1.6
+      ],
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Flight controller supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "POWER_5V_2",
+      "connector": "POWER",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": [
+        7.2,
+        1,
+        1.6
+      ],
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Flight controller supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "POWER_SCL",
+      "connector": "POWER",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "SCL",
+      "position": [
+        7.2,
+        3,
+        1.6
+      ],
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "I2C clock"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": "cad",
+        "voltage": null,
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "voltage"
+      ]
+    },
+    {
+      "id": "POWER_SDA",
+      "connector": "POWER",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "SDA",
+      "position": [
+        7.2,
+        5,
+        1.6
+      ],
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "I2C data"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": "cad",
+        "voltage": null,
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": [
+        "voltage"
+      ]
+    },
+    {
+      "id": "POWER_GND_1",
+      "connector": "POWER",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        7.2,
+        7,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "POWER_GND_2",
+      "connector": "POWER",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        7.2,
+        9,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "pinmap"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "BAT_IN_POS",
+      "connector": "BAT_IN",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "B+",
+      "position": null,
+      "voltage": "Battery voltage",
+      "direction": "power input",
+      "functions": [
+        "Battery positive in"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_IN_NEG",
+      "connector": "BAT_IN",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Battery negative"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_OUT_POS",
+      "connector": "BAT_OUT",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "B+",
+      "position": null,
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Battery positive out, through the current sensor"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_OUT_NEG",
+      "connector": "BAT_OUT",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Battery negative"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "B_PADS_IN",
+      "connector": "B_PADS",
+      "number": 1,
+      "printedLabel": "B+ IN",
+      "signal": "B+ IN",
+      "position": [
+        -8.42,
+        -9.52,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power input",
+      "functions": [
+        "Battery positive in"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": "cad",
+        "voltage": "pinmap",
+        "direction": "pinmap",
+        "functions": "pinmap"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "B_PADS_OUT",
+      "connector": "B_PADS",
+      "number": 2,
+      "printedLabel": "B+ Out",
+      "signal": "B+ OUT",
+      "position": [
+        8.47,
+        -8.67,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Positive out after the sensor"
+      ],
+      "sources": {
+        "label": "pinmap",
+        "number": "pinmap",
+        "signal": "pinmap",
+        "positionXY": "pinmap",
+        "height": "cad",
+        "voltage": "pinmap",
+        "direction": "pinmap",
+        "functions": "pinmap"
+      },
+      "notVerified": []
+    }
+  ],
+  "conflicts": [
+    "Lead wire: the PM02D shop page says 14 AWG, the general rating page says 12 AWG for all Holybro power modules.",
+    "Length: 25 mm stated, about 28 mm in the drawing."
+  ],
+  "notVerified": [
+    "I2C signal voltage.",
+    "Lead length. The CAD draws leads to 50 mm from the centre, which may only be a stub.",
+    "Black (negative) leads join on the underside; read from CAD wire positions and the drawing, which shows only the two B+ pads.",
+    "Plug genders on the leads."
+  ]
+}

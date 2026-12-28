@@ -1,0 +1,458 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-dronecan-rm3100",
+ "componentIds": [
+  "0d157f29-0429-537d-9f29-6cd5cfd9d64e"
+ ],
+ "kind": "compass",
+ "name": "Holybro DroneCAN RM3100 Compass (IP66)",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": null,
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points away from the cable, +Y left.",
+  "origin": "Centre of the 34.1 x 25.8 mm case body; Z = 0 on the mounting face.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   34.1,
+   36.2,
+   12.7
+  ],
+  "stated": "34.1 x 25.8 x 12.7 mm body, 36.2 mm across the tabs",
+  "source": "dimensions",
+  "notes": null,
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -29.05,
+   -18.1,
+   0
+  ],
+  "max": [
+   17.05,
+   18.1,
+   12.7
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    null,
+    15.5
+   ],
+   "diameter": 2.2,
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    null,
+    -15.5
+   ],
+   "diameter": 2.2,
+   "source": "dimensions"
+  }
+ ],
+ "mountingNotes": "Two holes 31 mm apart. Their position along X is not dimensioned (nearly central on the drawing).",
+ "ratings": [],
+ "sources": {
+  "page": {
+   "url": "https://docs.holybro.com/peripherals/rm3100-compass-dronecan",
+   "title": "Holybro DroneCAN RM3100 page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "dimensions": {
+   "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/DroneCAN_RM3100_Dimension.png",
+   "title": "Holybro DroneCAN RM3100 dimensions drawing",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "shop": {
+   "url": "https://holybro.com/products/dronecan-rm3100-compass",
+   "title": "Holybro DroneCAN RM3100 shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "fcPort": {
+   "url": "https://docs.holybro.com/autopilot/pixhawk-6c/pixhawk-6c-ports",
+   "title": "Holybro Pixhawk 6C ports (CAN port at the other end of the cable)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PLUG",
+   "name": "CAN cable plug",
+   "printedLabel": null,
+   "type": "JST GH, 4 contacts, cable plug",
+   "contactCount": 4,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -29.05,
+     -2.875,
+     4.6
+    ],
+    "max": [
+     -16.85,
+     2.875,
+     8.1
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "page",
+    "height": null
+   },
+   "notVerified": [
+    "contact order",
+    "position: free plug on a cable",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "housingBounds": {
+    "min": [
+     -29.05,
+     -2.875,
+     4.6
+    ],
+    "max": [
+     -25.55,
+     2.875,
+     8.1
+    ]
+   },
+   "drawingContacts": [
+    {
+     "position": [
+      -29.05,
+      -1.875,
+      6.35
+     ]
+    },
+    {
+     "position": [
+      -29.05,
+      -0.625,
+      6.35
+     ]
+    },
+    {
+     "position": [
+      -29.05,
+      0.625,
+      6.35
+     ]
+    },
+    {
+     "position": [
+      -29.05,
+      1.875,
+      6.35
+     ]
+    }
+   ],
+   "shapes": [
+    {
+     "wire": [
+      [
+       -16.85,
+       0,
+       6.35
+      ],
+      [
+       -19.85,
+       0,
+       6.35
+      ],
+      [
+       -23.55,
+       0,
+       6.35
+      ],
+      [
+       -25.55,
+       0,
+       6.35
+      ]
+     ],
+     "d": 3.5,
+     "m": "wireBlack",
+     "smooth": 1
+    }
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PLUG_5V",
+   "connector": "PLUG",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC 5V",
+   "position": [
+    -29.05,
+    -1.875,
+    6.35
+   ],
+   "voltage": "5 V",
+   "direction": "power input",
+   "functions": [
+    "Module supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "fcPort",
+    "signal": "fcPort",
+    "positionXY": null,
+    "height": null,
+    "voltage": "fcPort",
+    "direction": null,
+    "functions": "fcPort",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PLUG_CANH",
+   "connector": "PLUG",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "CAN-H",
+   "position": [
+    -29.05,
+    -0.625,
+    6.35
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "CAN high"
+   ],
+   "sources": {
+    "label": null,
+    "number": "fcPort",
+    "signal": "fcPort",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "fcPort",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PLUG_CANL",
+   "connector": "PLUG",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "CAN-L",
+   "position": [
+    -29.05,
+    0.625,
+    6.35
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "CAN low"
+   ],
+   "sources": {
+    "label": null,
+    "number": "fcPort",
+    "signal": "fcPort",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "fcPort",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PLUG_GND",
+   "connector": "PLUG",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -29.05,
+    1.875,
+    6.35
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "fcPort",
+    "signal": "fcPort",
+    "positionXY": null,
+    "height": null,
+    "voltage": "fcPort",
+    "direction": null,
+    "functions": "fcPort",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [],
+ "notVerified": [
+  "Contact order. Holybro gives only \"4-pin JST-GH1.25\". The order listed is the Pixhawk 6C CAN port it plugs into.",
+  "Supply voltage."
+ ],
+ "cable": {
+  "length": null,
+  "diameter": 3.5,
+  "source": "dimensions",
+  "notes": "Sold with a 27 cm or 42 cm cable."
+ },
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -17.05,
+     17.05,
+     -12.9,
+     12.9,
+     0,
+     11.2
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "enclosure0",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "plate": [
+     -16.8,
+     16.8,
+     -12.65,
+     12.65,
+     11.2,
+     11.42
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "dark",
+    "node": "enclosure1",
+    "chamfer": 0,
+    "edgeBevel": 0
+   },
+   {
+    "plate": [
+     -17.05,
+     17.05,
+     -12.9,
+     12.9,
+     11.42,
+     12.7
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "enclosure2",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "plate": [
+     -17.05,
+     17.05,
+     -18.1,
+     18.1,
+     0,
+     1.05
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "mountingFlange",
+    "slots": []
+   }
+  ],
+  "recesses": [],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

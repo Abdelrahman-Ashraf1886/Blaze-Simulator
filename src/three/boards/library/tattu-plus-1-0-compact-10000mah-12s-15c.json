@@ -1,0 +1,308 @@
+{
+ "schemaVersion": 1,
+ "id": "tattu-plus-1-0-compact-10000mah-12s-15c",
+ "kind": "battery",
+ "generator": "catalog_library.py",
+ "name": "Tattu Plus 1.0 Compact 10000mAh 12S 15C",
+ "maker": "Tattu",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Leads exit toward -X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Pack envelope and connector identities come from the listed sources. Case finish, lead routing, plug shells and contact positions are schematic. Leads are drawn shortened where needed. Cell count describes the pack. Balance pin assignments are unverified. The smart balance connector is on the pack. This drawing omits the separate converter."
+ },
+ "bounds": {
+  "min": [
+   -172.315,
+   -74.66,
+   -40.095
+  ],
+  "max": [
+   109.315,
+   74.66,
+   40.095
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://genstattu.com/tattu-plus-battery.html",
+   "read": "2026-12-24",
+   "title": "Tattu Plus 1.0 Compact 10000mAh 12S 15C",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://genstattu.com/tattu-plus-1-0-compact-version-10000mah-44-4v-15c-12s1p-lipo-smart-battery-pack-with-as150uplug/",
+   "read": "2026-12-28",
+   "title": "Tattu Plus 1.0 Compact 10000mAh 12S 15C",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "series": {
+   "value": 12,
+   "source": "source1"
+  },
+  "connector": {
+   "value": "AS150U",
+   "source": "source1"
+  },
+  "packEnvelopeMm": {
+   "value": [
+    218.63,
+    149.32,
+    80.19
+   ],
+   "source": "source2"
+  },
+  "balanceConnector": {
+   "value": "Molex 43045-1600",
+   "source": "source2"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MAIN",
+   "name": "Main discharge lead",
+   "type": "AS150U",
+   "style": "batteryPlug",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -172.315,
+     -47.3436,
+     -6.5
+    ],
+    "max": [
+     -149.315,
+     -21.343600000000002,
+     6.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "wireDiameter": 4.8
+  },
+  {
+   "id": "BALANCE",
+   "name": "12S balance interface",
+   "type": "Molex 43045-1600",
+   "style": "signal",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -116.315,
+     29.33,
+     -3.5
+    ],
+    "max": [
+     -108.315,
+     45.33,
+     3.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "notes": "12 series cells. Physical pinout and polarity are unverified."
+  }
+ ],
+ "contacts": [
+  {
+   "id": "MAIN_1",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -172.315,
+    -40.7136,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "MAIN_2",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -172.315,
+    -27.9736,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case details",
+  "lead routing",
+  "plug geometry and contact placement",
+  "connector polarity and balance pinout"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -109.315,
+     109.315,
+     -74.66,
+     74.66,
+     -40.095,
+     35.68455
+    ],
+    "m": "darkMetal",
+    "node": "pack",
+    "chamfer": 2.5
+   },
+   {
+    "box": [
+     -108.615,
+     108.615,
+     -73.96,
+     73.96,
+     34.68455,
+     40.095
+    ],
+    "m": "grey",
+    "node": "cap",
+    "chamfer": 1.375
+   },
+   {
+    "wire": [
+     [
+      -108.315,
+      -40.7136,
+      0
+     ],
+     [
+      -127.315,
+      -40.7136,
+      -1.4
+     ],
+     [
+      -149.315,
+      -40.7136,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -108.315,
+      -27.9736,
+      0
+     ],
+     [
+      -127.315,
+      -27.9736,
+      -1.4
+     ],
+     [
+      -149.315,
+      -27.9736,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "leads": [
+    [
+     -1,
+     0,
+     0
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  }
+ },
+ "size": {
+  "mm": [
+   218.63,
+   149.32,
+   80.19
+  ],
+  "source": "source2",
+  "notes": "AS150U version. The XT90-S version has different stated dimensions. Pack only, excluding the leads.",
+  "notVerified": []
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

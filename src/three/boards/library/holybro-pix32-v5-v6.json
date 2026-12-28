@@ -1,0 +1,688 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-pix32-v5-v6",
+ "componentIds": [
+  "1ed69db8-7b8c-585b-a2bd-9feaab77b29f",
+  "128213ad-f539-5ea9-a44e-43d3426ba4f0"
+ ],
+ "kind": "flight-controller",
+ "name": "Holybro Pix32 v5 and Pix32 v6 (module)",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": null,
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points towards the arrow on the lid, +Y left.",
+  "origin": "Centre of the 44.8 x 44.8 mm case; Z = 0 on the lower face.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   44.8,
+   44.8,
+   13.5
+  ],
+  "stated": "44.8 x 44.8 x 13.5 mm",
+  "source": "dimensions",
+  "notes": "A memory card slot sticks out 1 mm at the front. The v5 and v6 drawings give the same sizes.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -22.4,
+   -23.15,
+   0
+  ],
+  "max": [
+   23.41,
+   22.4,
+   13.5
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    18.75,
+    18.75
+   ],
+   "diameter": 2.0,
+   "thread": "M2, 4 mm deep",
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    18.75,
+    -18.75
+   ],
+   "diameter": 2.0,
+   "thread": "M2, 4 mm deep",
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    -18.75,
+    18.75
+   ],
+   "diameter": 2.0,
+   "thread": "M2, 4 mm deep",
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    -18.75,
+    -18.75
+   ],
+   "diameter": 2.0,
+   "thread": "M2, 4 mm deep",
+   "source": "dimensions"
+  }
+ ],
+ "mountingNotes": "37.5 x 37.5 mm.",
+ "ratings": [
+  {
+   "name": "Maximum input",
+   "value": 6,
+   "unit": "V",
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "USB supply",
+   "value": "4.75 to 5.25 V",
+   "unit": null,
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Servo rail",
+   "value": "0 to 36 V",
+   "unit": null,
+   "condition": "input, on the baseboard",
+   "source": "shop"
+  }
+ ],
+ "sources": {
+  "dimensions": {
+   "url": "https://docs.holybro.com/autopilot/pix32-v6/dimensions",
+   "title": "Holybro Pix32 v6 dimensions",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "dimensionsV5": {
+   "url": "https://docs.px4.io/main/en/flight_controller/holybro_pix32_v5",
+   "title": "PX4: Holybro Pix32 v5 (dimensions drawing)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "shop": {
+   "url": "https://holybro.com/products/pix32-v6",
+   "title": "Holybro Pix32 v6 shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "shopV5": {
+   "url": "https://holybro.com/products/pix32-v5",
+   "title": "Holybro Pix32 v5 shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "ports": {
+   "url": "https://docs.holybro.com/autopilot/pix32-v6/pix32-v6-baseboard-ports",
+   "title": "Holybro Pix32 v6 baseboard ports",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "BUS100",
+   "name": "Baseboard connector",
+   "printedLabel": null,
+   "type": "Panasonic AXK5S/AXK6S series, 100 contacts",
+   "contactCount": 100,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -16.5,
+     -15.0,
+     0
+    ],
+    "max": [
+     -9.5,
+     15.0,
+     2
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    -1
+   ],
+   "notes": "On the lower face near the rear edge, 30 x 7 mm opening.",
+   "sources": {
+    "position": "dimensions",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "part number on the module side; the baseboard drawing marks the mating part \"Socket\"",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "mezzanine",
+   "drawingDirection": [
+    0,
+    0,
+    -1
+   ]
+  },
+  {
+   "id": "FMU_DEBUG",
+   "name": "FMU debug",
+   "printedLabel": null,
+   "type": "JST SH, 6 contacts",
+   "contactCount": 6,
+   "pitch": 1.0,
+   "bounds": {
+    "min": [
+     6.5,
+     -23.15,
+     5.0
+    ],
+    "max": [
+     13.5,
+     -19.65,
+     8.5
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "Right side, 7.85 to 16.95 mm from the front edge. Contact 1 is the one nearest the USB port (Holybro picture).",
+   "sources": {
+    "position": null,
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "USB",
+   "name": "USB port",
+   "printedLabel": null,
+   "type": "USB-C",
+   "contactCount": 0,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -8.25,
+     -23.15,
+     5.25
+    ],
+    "max": [
+     0.25,
+     -19.15,
+     8.25
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "Right side.",
+   "sources": {
+    "position": null,
+    "type": "dimensions",
+    "height": null
+   },
+   "notVerified": [
+    "connector type: read from the drawing",
+    "contacts not published",
+    "position",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "usb",
+   "drawingDirection": [
+    0,
+    -1,
+    0
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "FMU_DEBUG_FMU_VDD_3V3",
+   "connector": "FMU_DEBUG",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "FMU_VDD_3V3",
+   "position": [
+    7.5,
+    -23.15,
+    6.75
+   ],
+   "voltage": "3.3 V",
+   "direction": "power output",
+   "functions": [
+    "FMU_VDD_3V3"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_DEBUG_FMU_USART3_TX",
+   "connector": "FMU_DEBUG",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "FMU_USART3_TX",
+   "position": [
+    8.5,
+    -23.15,
+    6.75
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "FMU_USART3_TX"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_DEBUG_FMU_USART3_RX",
+   "connector": "FMU_DEBUG",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "FMU_USART3_RX",
+   "position": [
+    9.5,
+    -23.15,
+    6.75
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "FMU_USART3_RX"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_DEBUG_FMU_SWD_IO",
+   "connector": "FMU_DEBUG",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "FMU_SWD_IO",
+   "position": [
+    10.5,
+    -23.15,
+    6.75
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "FMU_SWD_IO"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_DEBUG_FMU_SWD_CK",
+   "connector": "FMU_DEBUG",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "FMU_SWD_CK",
+   "position": [
+    11.5,
+    -23.15,
+    6.75
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "FMU_SWD_CK"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_DEBUG_GND",
+   "connector": "FMU_DEBUG",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    12.5,
+    -23.15,
+    6.75
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [
+  "Pix32 v5 size: drawing 44.8 x 44.8 x 13.5 mm, shop page 45 x 45 x 13.5 mm."
+ ],
+ "notVerified": [
+  "Signals of the 100 contacts underneath. Holybro publishes them for v5; the user never wires them. Some differ between v5 and v6.",
+  "The older v5 standard baseboard (106 x 49 mm) has no file: its contact table was not found, only its schematic."
+ ],
+ "carrierBoards": [
+  "holybro-pix32-v6-baseboard",
+  "holybro-pix32-mini-baseboard"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -22.4,
+     22.4,
+     -22.4,
+     22.4,
+     2,
+     12.0
+    ],
+    "r": 2,
+    "holes": [
+     [
+      18.75,
+      18.75,
+      2.0
+     ],
+     [
+      18.75,
+      -18.75,
+      2.0
+     ],
+     [
+      -18.75,
+      18.75,
+      2.0
+     ],
+     [
+      -18.75,
+      -18.75,
+      2.0
+     ]
+    ],
+    "m": "darkMetal",
+    "node": "enclosure0",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "plate": [
+     -22.15,
+     22.15,
+     -22.15,
+     22.15,
+     12.0,
+     12.22
+    ],
+    "r": 2,
+    "holes": [
+     [
+      18.75,
+      18.75,
+      2.0
+     ],
+     [
+      18.75,
+      -18.75,
+      2.0
+     ],
+     [
+      -18.75,
+      18.75,
+      2.0
+     ],
+     [
+      -18.75,
+      -18.75,
+      2.0
+     ]
+    ],
+    "m": "dark",
+    "node": "enclosure1",
+    "chamfer": 0,
+    "edgeBevel": 0
+   },
+   {
+    "plate": [
+     -22.4,
+     22.4,
+     -22.4,
+     22.4,
+     12.22,
+     13.5
+    ],
+    "r": 2,
+    "holes": [
+     [
+      18.75,
+      18.75,
+      2.0
+     ],
+     [
+      18.75,
+      -18.75,
+      2.0
+     ],
+     [
+      -18.75,
+      18.75,
+      2.0
+     ],
+     [
+      -18.75,
+      -18.75,
+      2.0
+     ]
+    ],
+    "m": "darkMetal",
+    "node": "enclosure2",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "box": [
+     22,
+     23.4,
+     -5,
+     5,
+     3.3,
+     4.9
+    ],
+    "m": "darkMetal",
+    "node": "cardSlot"
+   },
+   {
+    "box": [
+     23.39,
+     23.41,
+     -4.5,
+     4.5,
+     3.6,
+     4.6
+    ],
+    "m": "dark",
+    "node": "cardSlot"
+   }
+  ],
+  "recesses": [
+   [
+    6.43,
+    13.57,
+    -24.15,
+    -19.57,
+    4.93,
+    8.57
+   ],
+   [
+    -8.32,
+    0.32,
+    -24.15,
+    -19.07,
+    5.18,
+    8.32
+   ]
+  ],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6,
+   "padding": 1.15
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ],
+   "bottom": [
+    [
+     0.3,
+     -0.4,
+     -1
+    ],
+    false
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

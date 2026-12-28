@@ -4,6 +4,9 @@ import seed from '../../database/seed/components.v1.json'
 import type { Component } from '../../electron/ipc/component-fields'
 import { boardOfComponent, contactsOfPort } from '../../src/domain/boards'
 import { calculate, cableResistance, DEFAULT_LOAD_CASE } from '../../src/domain/electrical'
+import { benchLayout, drawnWires } from '../../src/features/electrical/bench-layout'
+import type { Board } from '../../src/domain/boards'
+import motorModel from '../../src/three/boards/library/tmotor-mn5008.json'
 import { DRONE_PRESETS, presetAssembly, type DronePreset } from '../../src/features/projects/presets'
 import { shapeExtent, worldMatrix } from '../../src/features/workshop/assembly-ops'
 import { effectiveShape, type ComponentIndex } from '../../src/features/workshop/links'
@@ -317,4 +320,27 @@ describe('workshop wire routes', () => {
     expect(resistance()).not.toMatchObject({ formula: expect.stringContaining('routed') })
     expect(doc.wires![0]!.lengthMm).toBeNull()
   })
+})
+
+
+it('moves the existing motor cable endpoints to physical contacts when the model arrives', () => {
+  const { doc, geo } = build(endurance)
+  const motor = doc.parts.find((p) => p.kind === 'motor')!
+  const componentId = Object.values(components).find((c) => c?.name.includes('MN5008'))!.id
+  const assembly = { ...doc, parts: doc.parts.map((p) => p.id === motor.id ? { ...p, componentId } : p) }
+  const wiring = wiringParts(assembly, geo, components)
+  const fallback = benchLayout(assembly, wiring, geo, components, {})
+  const loaded = benchLayout(assembly, wiring, geo, components, {}, new Map([['library/tmotor-mn5008', motorModel as unknown as Board]]))
+  const placed = loaded.parts.find((p) => p.bench.id === motor.id)!
+  const start = fallback.parts.find((p) => p.bench.id === motor.id)!
+  expect(placed.pins.map((pin) => pin.id)).toEqual(start.pins.map((pin) => pin.id))
+  const [pin] = placed.pins
+  const contact = motorModel.contacts.find((c) => c.id === 'PHASE_1')!
+  const expected = new Vector3(...contact.position).multiplyScalar(0.001)
+    .applyAxisAngle(new Vector3(0, 0, 1), placed.yaw)
+    .add(new Vector3(placed.position[0], placed.position[1], 0))
+  expect(new Vector3(...pin!.at).distanceTo(expected)).toBeLessThan(EPS)
+  expect(pin!.at).not.toEqual(start.pins[0]!.at)
+  expect(loaded.index.pin({ partId: motor.id, pin: 'phases:A' })!.notVerified).toContain('positionXY')
+  expect(drawnWires(assembly, loaded).map((wire) => wire.key)).toEqual(drawnWires(assembly, fallback).map((wire) => wire.key))
 })

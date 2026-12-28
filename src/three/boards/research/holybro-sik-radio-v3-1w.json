@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-sik-radio-v3-1w",
+  "componentIds": [
+    "bc36a1cb-2cec-5eb0-8ed4-0f08b6d280fd"
+  ],
+  "kind": "telemetry-radio",
+  "name": "Holybro SiK Telemetry Radio V3 1W",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": null,
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points towards the end with two mounting tabs, +Y left.",
+    "origin": "Centre of the 53.6 x 31.6 mm case body; Z = 0 on the mounting face.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      65.6,
+      31.6,
+      16.2
+    ],
+    "stated": "65.6 mm across the tabs, body 53.6 x 31.6 x 16.2 mm",
+    "source": "drawing",
+    "notes": null,
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        -29.8,
+        0
+      ],
+      "diameter": null,
+      "source": "drawing"
+    },
+    {
+      "position": [
+        29.8,
+        10.3
+      ],
+      "diameter": null,
+      "source": "drawing"
+    },
+    {
+      "position": [
+        29.8,
+        -10.3
+      ],
+      "diameter": null,
+      "source": "drawing"
+    }
+  ],
+  "mountingNotes": "One tab at one end, two at the other: 59.6 mm apart lengthwise, the pair 20.6 mm apart. Hole diameter is not given. The offset between body centre and hole centres is assumed zero.",
+  "ratings": [
+    {
+      "name": "Supply",
+      "value": "7 to 28 V",
+      "unit": null,
+      "condition": "through the XT30",
+      "source": "spec"
+    }
+  ],
+  "sources": {
+    "spec": {
+      "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3",
+      "title": "Holybro SiK Telemetry Radio V3 (overview and specification)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "drawing": {
+      "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3/dimension-and-pinout",
+      "title": "Holybro SiK Radio V3 dimension and pinout drawings",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "UART",
+      "name": "Telemetry serial port",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts, side entry",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Seen from outside with the latch side of the socket up, contact 1 is on the left.",
+      "sources": {
+        "position": null,
+        "type": "drawing",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "POWER",
+      "name": "Supply input",
+      "printedLabel": null,
+      "type": "XT30",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "spec",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "ANT",
+      "name": "Antenna",
+      "printedLabel": null,
+      "type": "RP-SMA female",
+      "contactCount": 1,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "spec",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "UART_5V",
+      "connector": "UART",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "5V",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "Module supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "drawing",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART_RX",
+      "connector": "UART",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "RX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "Serial receive"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "spec",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART_TX",
+      "connector": "UART",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "TX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Serial transmit"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "spec",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART_CTS",
+      "connector": "UART",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "CTS",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "Clear to send"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "spec",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART_RTS",
+      "connector": "UART",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "RTS",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Ready to send"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "spec",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART_GND",
+      "connector": "UART",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "drawing",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "POWER_A",
+      "connector": "POWER",
+      "number": 1,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Supply; polarity not published in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "spec",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "POWER_B",
+      "connector": "POWER",
+      "number": 2,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Supply; polarity not published in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "spec",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [
+    "Size: specification table 66.5 x 32 x 16.5 mm; drawing 65.6 x 31.6 x 16.2 mm. The drawing is used."
+  ],
+  "notVerified": [
+    "Which contact of the XT30 is positive.",
+    "Whether the 5V contact of the UART socket is connected inside; the specification gives only the 7 to 28 V supply.",
+    "Socket positions and which end is contact 1 on the case.",
+    "Signal directions."
+  ]
+}

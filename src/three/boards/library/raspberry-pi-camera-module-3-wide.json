@@ -1,0 +1,220 @@
+{
+ "schemaVersion": 1,
+ "id": "raspberry-pi-camera-module-3-wide",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "Camera Module 3 Wide",
+ "maker": "Raspberry Pi",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts."
+ },
+ "bounds": {
+  "min": [
+   -12.5,
+   -6.2,
+   -12.0
+  ],
+  "max": [
+   12.5,
+   7.8,
+   12.0
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://www.raspberrypi.com/products/camera-module-3/",
+   "read": "2026-12-28",
+   "title": "Camera Module 3 Wide",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://blog.arducam.com/official-camera-module-3-a-closer-look/",
+   "read": "2026-12-24",
+   "title": "Camera Module 3 Wide",
+   "licence": "No licence stated. Facts only."
+  },
+  "source3": {
+   "url": "https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-008151-DS-1-camera-module-3-product-brief.pdf#page=4",
+   "read": "2026-12-28",
+   "title": "Camera Module 3 Wide",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "bodyEnvelopeMm": {
+   "value": [
+    25,
+    12.4,
+    24
+   ],
+   "source": "source1"
+  },
+  "interface": {
+   "value": "MIPI CSI",
+   "source": "source2"
+  },
+  "lensCount": {
+   "value": 1,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "15_PIN_MIPI_CSI",
+   "name": "15-pin MIPI CSI",
+   "type": "15-pin MIPI CSI",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -8.7,
+     3.8000000000000007,
+     -8.309999999999999
+    ],
+    "max": [
+     8.7,
+     7.800000000000001,
+     -5.609999999999999
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source3",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  }
+ ],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -12.5,
+     12.5,
+     3.7,
+     5.2,
+     -12.0,
+     12.0
+    ],
+    "m": "pcbGreen",
+    "node": "board",
+    "chamfer": 0.5
+   },
+   {
+    "box": [
+     -5.5,
+     5.5,
+     -4.2,
+     3.9000000000000004,
+     -5.5,
+     5.5
+    ],
+    "m": "black",
+    "node": "sensor",
+    "chamfer": 0.4
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     0,
+     -6.2,
+     -3.6500000000000004,
+     4.7,
+     3.384
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     0,
+     -6.0,
+     -3.7800000000000002,
+     3.3369999999999997
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6,
+   "padding": 1.26
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  }
+ },
+ "size": {
+  "mm": [
+   25,
+   12.4,
+   24
+  ],
+  "source": "source1",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height. Shares the standard PCB outline. The wide lens has a different sourced outer depth.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    0,
+    -6.2,
+    0
+   ]
+  ],
+  "stereoPair": [],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

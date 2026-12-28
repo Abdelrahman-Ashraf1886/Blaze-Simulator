@@ -1,0 +1,407 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-sik-v3-100mw",
+ "kind": "radio",
+ "name": "Holybro SiK Telemetry Radio V3, 100 mW",
+ "maker": "Holybro",
+ "revision": "V3, 100 mW (433 or 915 MHz)",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "The catalog model sikv3 has the serial socket on a long side. Holybro's drawing puts the serial and USB sockets together on one short end and the antenna connector on the other. So it is built new."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up (the label side). +X is the antenna end, -X the cable end.",
+  "origin": "Centre of the 47.3 x 27.8 x 10.4 mm case.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [47.3, 27.8, 10.4],
+  "stated": "47.3 x 27.8 x 10.4 mm, 53.2 mm with the antenna connector",
+  "source": "drawing",
+  "notes": "The specification table says 28 x 53 x 10.7 mm.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-23.67, -13.9, -5.2],
+  "max": [29.55, 13.9, 5.25],
+  "notes": "Case, sockets and antenna connector."
+ },
+ "sources": {
+  "drawing": {
+   "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3/dimension-and-pinout",
+   "title": "Holybro SiK V3 dimension and pinout drawings, 100 mW",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "connection": {
+   "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3/led-and-connection",
+   "title": "Holybro SiK V3 connection",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "spec": {
+   "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3",
+   "title": "Holybro SiK Telemetry Radio V3 specification",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "px4": {
+   "url": "https://docs.px4.io/main/en/telemetry/holybro_sik_radio.html",
+   "title": "PX4: Holybro SiK radio",
+   "licence": "CC BY 4.0",
+   "read": "2026-12-28"
+  },
+  "jstGH": {
+   "url": "https://www.jst-connector.com/datasheet/jst-connector/BM06B-GHS-TBT(LF)(SN)(N).pdf",
+   "title": "JST GH connector data sheet",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "UART",
+   "name": "Flight controller cable",
+   "printedLabel": "UART",
+   "type": "JST GH, 6 contacts, side entry",
+   "style": "signal",
+   "pitch": 1.25,
+   "bounds": {
+    "min": [-23.65, -10.05, -0.7],
+    "max": [-19.6, 0.88, 3.55]
+   },
+   "wireDirection": [-1, 0, 0],
+   "sources": {
+    "type": "drawing",
+    "position": "drawing",
+    "height": "drawing"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "USB",
+   "name": "USB port",
+   "printedLabel": null,
+   "type": "USB Micro-B",
+   "style": "usb",
+   "pitch": null,
+   "bounds": {
+    "min": [-23.67, 1.8, -0.55],
+    "max": [-18.67, 9.85, 2.2]
+   },
+   "wireDirection": [-1, 0, 0],
+   "sources": {
+    "type": "connection",
+    "position": "drawing",
+    "height": "drawing"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "ANTENNA",
+   "name": "Antenna connector",
+   "printedLabel": null,
+   "type": "RP-SMA, threaded",
+   "style": "coax",
+   "pitch": null,
+   "bounds": {
+    "min": [23.65, 4.35, -2.55],
+    "max": [29.55, 9.85, 2.95]
+   },
+   "wireDirection": [1, 0, 0],
+   "sources": {
+    "type": "px4",
+    "position": "drawing",
+    "height": "drawing"
+   },
+   "notVerified": []
+  }
+ ],
+ "contacts": [
+  {
+   "id": "UART_VCC",
+   "connector": "UART",
+   "number": 1,
+   "printedLabel": "5V",
+   "signal": "5V",
+   "position": [-23.65, -1.48, 0.57],
+   "voltage": "5 V",
+   "direction": "power input",
+   "wireColour": null,
+   "functions": [
+    "Radio supply"
+   ],
+   "sources": {
+    "label": "drawing",
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": "drawing",
+    "height": "drawing",
+    "voltage": "spec",
+    "direction": "drawing",
+    "functions": "drawing"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "UART_RX",
+   "connector": "UART",
+   "number": 2,
+   "printedLabel": "RX",
+   "signal": "RX",
+   "position": [-23.65, -2.73, 0.57],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Serial receive"
+   ],
+   "sources": {
+    "label": "drawing",
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": "drawing",
+    "height": "drawing",
+    "voltage": "spec",
+    "direction": "drawing",
+    "functions": "drawing"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "UART_TX",
+   "connector": "UART",
+   "number": 3,
+   "printedLabel": "TX",
+   "signal": "TX",
+   "position": [-23.65, -3.98, 0.57],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Serial transmit"
+   ],
+   "sources": {
+    "label": "drawing",
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": "drawing",
+    "height": "drawing",
+    "voltage": "spec",
+    "direction": "drawing",
+    "functions": "drawing"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "UART_CTS",
+   "connector": "UART",
+   "number": 4,
+   "printedLabel": "CTS",
+   "signal": "CTS",
+   "position": [-23.65, -5.23, 0.57],
+   "voltage": "3.3 V",
+   "direction": null,
+   "wireColour": null,
+   "functions": [
+    "Flow control"
+   ],
+   "sources": {
+    "label": "drawing",
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": "drawing",
+    "height": "drawing",
+    "voltage": "spec",
+    "direction": null,
+    "functions": "drawing"
+   },
+   "notVerified": [
+    "direction"
+   ],
+   "notes": "The drawing prints CTS here, the same name as contact 4 on the Pixhawk. The straight cable joins the two, so one of the names must be seen from the other side."
+  },
+  {
+   "id": "UART_RTS",
+   "connector": "UART",
+   "number": 5,
+   "printedLabel": "PTS",
+   "signal": "RTS",
+   "position": [-23.65, -6.48, 0.57],
+   "voltage": "3.3 V",
+   "direction": null,
+   "wireColour": null,
+   "functions": [
+    "Flow control"
+   ],
+   "sources": {
+    "label": "drawing",
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": "drawing",
+    "height": "drawing",
+    "voltage": "spec",
+    "direction": null,
+    "functions": "drawing"
+   },
+   "notVerified": [
+    "direction"
+   ],
+   "notes": "The drawing prints \"PTS\", most likely a slip for RTS."
+  },
+  {
+   "id": "UART_GND",
+   "connector": "UART",
+   "number": 6,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [-23.65, -7.73, 0.57],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "drawing",
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": "drawing",
+    "height": "drawing",
+    "voltage": "drawing",
+    "direction": "drawing",
+    "functions": "drawing"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "USB_PORT",
+   "connector": "USB",
+   "number": null,
+   "printedLabel": null,
+   "signal": "USB 2.0",
+   "position": [-23.67, 5.8, 0.8],
+   "voltage": "5 V",
+   "direction": "input/output",
+   "wireColour": null,
+   "functions": [
+    "Link to a computer on the ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "connection",
+    "positionXY": "drawing",
+    "height": "drawing",
+    "voltage": "spec",
+    "direction": "connection",
+    "functions": "connection"
+   },
+   "notVerified": [
+    "number"
+   ],
+   "notes": "One marker for the whole USB port. Not used on the drone."
+  },
+  {
+   "id": "ANT",
+   "connector": "ANTENNA",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Antenna",
+   "position": [29.55, 7.1, 0.2],
+   "voltage": null,
+   "direction": "input/output",
+   "wireColour": null,
+   "functions": [
+    "Radio antenna"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "px4",
+    "positionXY": "drawing",
+    "height": "drawing",
+    "voltage": null,
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "number",
+    "voltage"
+   ]
+  }
+ ],
+ "notVerified": [
+  "The direction of contacts 4 and 5 (flow control). See their notes.",
+  "The antenna: its length and shape are not stated, so it is not drawn.",
+  "The case colour and label. The model has plain text, no logo."
+ ],
+ "drawing": {
+  "materials": {},
+  "shapes": [
+   {
+    "plate": [-18.349999999999998, 23.65, -13.9, 13.9, -5.2, 5.2],
+    "m": "darkMetal",
+    "chamfer": 0.5
+   },
+   {
+    "box": [-23.65, -18.349999999999998, -13.9, 13.9, -5.2, -0.72],
+    "m": "darkMetal"
+   },
+   {
+    "box": [-23.65, -18.349999999999998, -13.9, 13.9, 3.57, 5.2],
+    "m": "darkMetal"
+   },
+   {
+    "box": [-23.65, -18.349999999999998, -13.9, -10.07, -0.72, 3.57],
+    "m": "darkMetal"
+   },
+   {
+    "box": [-23.65, -18.349999999999998, 9.87, 13.9, -0.72, 3.57],
+    "m": "darkMetal"
+   },
+   {
+    "box": [-23.45, -18.349999999999998, 0.9, 9.87, 2.22, 3.57],
+    "m": "darkMetal"
+   },
+   {
+    "plate": [-22.049999999999997, 22.049999999999997, -12.3, 12.3, 5.2, 5.25],
+    "m": "shrink",
+    "ink": "#17181b",
+    "labels": [
+     [
+      "SiK Radio V3",
+      0,
+      2,
+      3.4
+     ],
+     [
+      "TELEM / USB >",
+      -13,
+      -6,
+      1.6,
+      180
+     ],
+     [
+      "915 / 433 MHz",
+      4,
+      -5,
+      2.2
+     ]
+    ]
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [-1, -0.75, 0.7],
+    false
+   ]
+  }
+ }
+}

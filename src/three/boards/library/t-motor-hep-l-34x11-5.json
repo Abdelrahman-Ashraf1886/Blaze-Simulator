@@ -1,0 +1,171 @@
+{
+ "schemaVersion": 1,
+ "id": "t-motor-hep-l-34x11-5",
+ "kind": "propeller",
+ "generator": "catalog_library.py",
+ "name": "HEP-L 34x11.5",
+ "maker": "T-Motor",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Sourced diameter and pitch. Twist is derived from pitch. The airfoil, tip and sweep are drawing aids. The hub outline, any unsourced thickness and the folding hinge hardware are schematic. Only a sourced bore is cut. The propeller is shown extended."
+ },
+ "bounds": {
+  "min": [
+   -434.04999,
+   -55.28945,
+   -19.76701
+  ],
+  "max": [
+   434.04999,
+   55.28945,
+   11.15849
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://3dxr.co.uk/product-category/t-motor/?product_count=24&product_order=desc&product_orderby=popularity&product_view=list",
+   "read": "2026-12-24",
+   "title": "HEP-L 34x11.5",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://store.tmotor.com/product/hep-l-34-11-5-carbon-fiber-multirotor-propeller.html",
+   "read": "2026-12-28",
+   "title": "HEP-L 34x11.5",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "diameter": {
+   "value": 34,
+   "source": "source1",
+   "unit": "in"
+  },
+  "pitch": {
+   "value": 11.5,
+   "source": "source1",
+   "unit": "in"
+  },
+  "hubBoreMm": {
+   "value": 10,
+   "source": "source2"
+  },
+  "diameterMm": {
+   "value": 868.1,
+   "source": "source2"
+  },
+  "pitchMm": {
+   "value": 292.1,
+   "source": "source1"
+  }
+ },
+ "connectors": [],
+ "contacts": [],
+ "notVerified": [
+  "airfoil and sweep",
+  "hub diameter",
+  "hub thickness",
+  "blade count"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "prop": {
+     "diameter": 868.1,
+     "pitch": 292.1,
+     "blades": 2,
+     "spin": 1,
+     "z": 0,
+     "hub": {
+      "diameter": 53.8222,
+      "height": 11,
+      "bore": 10
+     },
+     "chord": [
+      [
+       0.05828,
+       0.053
+      ],
+      [
+       0.23,
+       0.166
+      ],
+      [
+       0.4,
+       0.203
+      ],
+      [
+       0.63,
+       0.155
+      ],
+      [
+       0.82,
+       0.104
+      ],
+      [
+       0.96,
+       0.054
+      ],
+      [
+       0.995,
+       0.02
+      ],
+      [
+       1,
+       0.002
+      ]
+     ]
+    },
+    "m": "carbon",
+    "node": "propeller"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     0.18,
+     -0.7,
+     1.08
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  }
+ },
+ "size": {
+  "mm": [
+   868.1,
+   null,
+   null
+  ],
+  "source": "source2",
+  "notes": "Swept diameter. Width and height in the static pose are drawing dimensions.",
+  "notVerified": [
+   "static width",
+   "overall height"
+  ]
+ },
+ "rotation": {
+  "drawn": "CCW",
+  "viewedFrom": "+Z looking toward the hub",
+  "opposite": "The pair includes the opposite clockwise propeller."
+ }
+}

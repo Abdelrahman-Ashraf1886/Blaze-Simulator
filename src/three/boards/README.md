@@ -31,6 +31,40 @@ These boards are kept out of `../catalog` because its rules forbid text on model
 - `printedLabel` is `null` when nothing is printed beside that contact. The Pixhawk prints socket names only.
 - Pixhawk ESC signal wires go to `MAIN_1` to `MAIN_8` (socket `I/O PWM OUT`). `AUX_1` to `AUX_8` are on `FMU PWM OUT`.
 
+## Connectable parts
+
+These use the same axes, units, marker names and `notVerified` rules as the boards. `kind` says what the part is, and `modelBasis` says whether the catalog model was reused.
+
+| Part | Contacts | Triangles | GLB | Body |
+| --- | --- | --- | --- | --- |
+| Holybro M10 GPS (`holybro-m10-gps`), V2 with 10-contact plug | 10 | 8,594 | 279 kB | Catalog `m10gps`, unchanged, plus cable and plug |
+| Holybro Tekko32 F4 45A ESC (`holybro-tekko32-f4-45a`) | 8 | 2,108 | 122 kB | New: the catalog `tekko45a` shows a signal socket and side-by-side battery pads, but the real board has three solder pads between two corner battery pads |
+| T-Motor MN3110 KV470 (`tmotor-mn3110-kv470`) | 3 | 16,356 | 561 kB | Catalog `mn3110`, unchanged, plus shaft ends and wires |
+| FrSky X4R-SB receiver (`frsky-x4r-sb`) | 16 | 952 | 75 kB | New: the catalog has no receiver |
+
+- **Cables are drawn short.** `cable` gives the real length, the drawn length and where the cable leaves the part.
+- **GPS plug markers sit on the mating face**, not at the wire end. `matingDirection` points into the socket and `latchDirection` towards the latch.
+- **The receiver is an example.** PX4 names the X4R-SB as a recommended receiver, and FrSky's manual gives its pin labels, size and voltage. It uses the Pixhawk's `RC` socket (PPM/SBUS RC).
+- Rebuild a part by running its script in `build/`. A changed catalog body reaches the part only after a rebuild.
+
+## Standard connections
+
+`example-pixhawk-quad.connections.json` lists the first example, contact to contact. `kind` is `plug` when a connector goes straight into a socket, and `wires` otherwise.
+
+| From | To |
+| --- | --- |
+| GPS plug | `GPS1`, all ten contacts; `seatedPose` places the plug in the socket |
+| `MAIN_1` | ESC and motor 1, front right, counter-clockwise |
+| `MAIN_2` | ESC and motor 2, rear left, counter-clockwise |
+| `MAIN_3` | ESC and motor 3, front left, clockwise |
+| `MAIN_4` | ESC and motor 4, rear right, clockwise |
+| `MAIN_GND` | `GND` on all four ESCs |
+| Receiver S.BUS, + and - | `RC_SIGNAL`, `RC_5V`, `RC_GND` |
+
+The motor order agrees with PX4 airframe 4001, ArduPilot's motor table, Holybro's wiring diagram and `quadChannels` in the app. Motor wires are marked `interchangeable`: any order works, and swapping two reverses the motor. `leftOut` lists what is not connected yet, mainly power.
+
+`npx vitest run tests/unit/board-parts.test.ts` checks the parts like the boards. It also checks that both ends of every connection exist, that outputs meet inputs, that the plug and socket match in type, count and position, and that `MAIN_1` to `MAIN_4` reach the right corners.
+
 ## Rebuilding and testing
 
 Blender 5.3.1, from the repository root:
@@ -95,3 +129,18 @@ Printed text uses DejaVu Sans Mono, which ships with Blender. It is stored only 
 - Receiver: signal voltages, Smart Port socket type and spacing, case length and inner heights.
 
 Small resistors, capacitors and their exact shapes are for looks only.
+
+
+## Component library in the app
+
+`library-parts.json` records which component IDs share each model. The runtime lookup in `library-models.ts` carries only those IDs and asset names. The model unit tests compare the lookup with the manifest and load every listed GLB.
+
+The bench uses these GLBs. Workshop and built-in Flight use them when the existing catalog renderer has no matching model. Model chunks and new bench contact data load on demand. The existing wiring rules still use the original first-drone and microcontroller pin tables. The library transforms preserve the authored origins. Models authored at the mounting face are placed at the bottom of the stated envelope, cameras turn from local ?Y to +X, and CW propellers mirror about the hub.
+
+New bench contact mappings live in `../../features/electrical/library-contacts.ts`. They keep the original saved contact IDs and map a port only when every conductor has a known physical match. On a 4-in-1 ESC with multiple signal grounds, the throttle port retains its generic contacts unless a ground is uniquely identified. The bench uses generic contacts for ambiguous power outputs, battery leads with unconfirmed polarity, and flight-controller ports where the library lacks the matching interface definition.
+
+The first-drone M10 keeps its saved contact IDs and uses the ten-contact plug in the shared M9N/M10 V2 drawing. The six-contact alternative is visible for reference. No automatic match is made for components that do not specify which plug they use.
+
+The generated battery packs keep generic power contacts because their main lead polarity is unconfirmed. The newer flight controllers keep generic contacts because their library entries omit the port definitions needed to select sockets and PWM banks. The bench also keeps generic contacts for unresolved power-module outputs and peripherals with unspecified or alternative sockets.
+
+ESC throttle ports stay generic on Kotleta20 (CAN), F55A PRO III (two signal-ground markers), and the FLAME 60A HV, FLAME 80A HV V2, FLAME 100A 6S, AT 75A, AT 115A, Air 40A and FPV F35A models (unconfirmed signal contacts). A throttle fallback does not prevent an independently identified battery or motor port from matching.

@@ -1,0 +1,555 @@
+{
+ "schemaVersion": 1,
+ "id": "gens-ace-adventure-g-tech-3600mah-4s-60c",
+ "kind": "battery",
+ "generator": "catalog_library.py",
+ "name": "Gens ace Adventure G-Tech 3600mAh 4S 60C",
+ "maker": "Gens ace",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Leads exit toward -X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Pack envelope and connector identities come from the listed sources. Case finish, lead routing, plug shells and contact positions are schematic. Leads are drawn shortened where needed. Cell count describes the pack. Balance pin assignments are unverified."
+ },
+ "bounds": {
+  "min": [
+   -120.93,
+   -22.06,
+   -12.025
+  ],
+  "max": [
+   67.93,
+   22.06,
+   12.025
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://genstattu.com/gens-ace-3600mah-4s-60c-14-8v-adventure-g-tech-lipo-battery-with-xt60-plug/",
+   "read": "2026-11-21",
+   "title": "Gens ace Adventure G-Tech 3600mAh 4S 60C",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://genstattu.com/gens-ace-3600mah-4s-60c-14-8v-adventure-g-tech-lipo-battery-with-xt60-plug/",
+   "read": "2026-12-28",
+   "title": "Gens ace Adventure G-Tech 3600mAh 4S 60C",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "series": {
+   "value": 4,
+   "source": "source1",
+   "locator": "Specifications table"
+  },
+  "connector": {
+   "value": "XT60",
+   "source": "source1",
+   "locator": "Specifications table"
+  },
+  "length": {
+   "value": 135.86,
+   "source": "source1",
+   "unit": "mm",
+   "locator": "Specifications table"
+  },
+  "width": {
+   "value": 44.12,
+   "source": "source1",
+   "unit": "mm",
+   "locator": "Specifications table"
+  },
+  "height": {
+   "value": 24.05,
+   "source": "source1",
+   "unit": "mm",
+   "locator": "Specifications table"
+  },
+  "balanceConnector": {
+   "value": "G-Tech-5P",
+   "source": "source2"
+  },
+  "mainLeadLengthMm": {
+   "value": 120,
+   "source": "source2"
+  },
+  "balanceLeadLengthMm": {
+   "value": 60,
+   "source": "source2"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MAIN",
+   "name": "Main discharge lead",
+   "type": "XT60",
+   "style": "batteryPlug",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -120.93,
+     -18.1476,
+     -4.0
+    ],
+    "max": [
+     -107.93,
+     -2.1476000000000006,
+     4.0
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "wireDiameter": 3.1
+  },
+  {
+   "id": "BALANCE",
+   "name": "4S balance interface",
+   "type": "G-Tech-5P",
+   "style": "signal",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -99.93,
+     4.654999999999999,
+     -2.5
+    ],
+    "max": [
+     -93.93,
+     17.405,
+     2.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "notes": "4 series cells. Physical pinout and polarity are unverified."
+  }
+ ],
+ "contacts": [
+  {
+   "id": "MAIN_1",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -120.93,
+    -14.0676,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "MAIN_2",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -120.93,
+    -6.227600000000001,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_1",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -99.93,
+    6.7299999999999995,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_2",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -99.93,
+    8.879999999999999,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_3",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -99.93,
+    11.03,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_4",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -99.93,
+    13.18,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_5",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -99.93,
+    15.329999999999998,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case details",
+  "lead routing",
+  "plug geometry and contact placement",
+  "connector polarity and balance pinout"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -67.93,
+     67.93,
+     -22.06,
+     22.06,
+     -12.025,
+     12.025
+    ],
+    "m": "shrink",
+    "node": "pack",
+    "chamfer": 1.9240000000000002
+   },
+   {
+    "wire": [
+     [
+      -66.93,
+      -14.0676,
+      0
+     ],
+     [
+      -85.93,
+      -14.0676,
+      -1.4
+     ],
+     [
+      -107.93,
+      -14.0676,
+      0
+     ]
+    ],
+    "d": 3.1,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -66.93,
+      -6.227600000000001,
+      0
+     ],
+     [
+      -85.93,
+      -6.227600000000001,
+      -1.4
+     ],
+     [
+      -107.93,
+      -6.227600000000001,
+      0
+     ]
+    ],
+    "d": 3.1,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -66.93,
+      8.665,
+      0
+     ],
+     [
+      -80.93,
+      6.7299999999999995,
+      1.7
+     ],
+     [
+      -93.93,
+      6.7299999999999995,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   },
+   {
+    "wire": [
+     [
+      -66.93,
+      9.847499999999998,
+      0
+     ],
+     [
+      -80.93,
+      8.879999999999999,
+      1.7
+     ],
+     [
+      -93.93,
+      8.879999999999999,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   },
+   {
+    "wire": [
+     [
+      -66.93,
+      11.03,
+      0
+     ],
+     [
+      -80.93,
+      11.03,
+      1.7
+     ],
+     [
+      -93.93,
+      11.03,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   },
+   {
+    "wire": [
+     [
+      -66.93,
+      12.2125,
+      0
+     ],
+     [
+      -80.93,
+      13.18,
+      1.7
+     ],
+     [
+      -93.93,
+      13.18,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   },
+   {
+    "wire": [
+     [
+      -66.93,
+      13.395,
+      0
+     ],
+     [
+      -80.93,
+      15.329999999999998,
+      1.7
+     ],
+     [
+      -93.93,
+      15.329999999999998,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "leads": [
+    [
+     -1,
+     0,
+     0
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  }
+ },
+ "size": {
+  "mm": [
+   135.86,
+   44.12,
+   24.05
+  ],
+  "source": "source1",
+  "notes": "Seed pack dimensions. Pack only, excluding the leads.",
+  "notVerified": []
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

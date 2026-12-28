@@ -1,0 +1,721 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-pdb-60a",
+  "componentIds": [
+    "d06749a6-1584-56cc-9731-cbeba800fea5"
+  ],
+  "kind": "power-distribution-board",
+  "name": "Holybro Power Distribution Board (PDB) 60A",
+  "maker": "Holybro",
+  "revision": "PDB01-V1.3 on the board in the shop photos",
+  "productCode": "18069 (bare outputs) / 18069A (six XT30 fitted)",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points away from the battery (XT60) input, +Y left.",
+    "origin": "Centre of the 50 x 50 mm board outline; Z = 0 on the lower face of the board.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      50,
+      50,
+      1.65
+    ],
+    "stated": null,
+    "source": "cad",
+    "notes": "Bare board. With the XT60 the assembly is 10.05 mm above the lower face; with XT30s fitted it is 58.2 mm wide (±29.1 mm) and reaches x = +29.1 mm.",
+    "notVerified": [
+      "maker states no outside size in text; measured from its CAD"
+    ]
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        22.5,
+        22.5
+      ],
+      "diameter": 3.0,
+      "source": "cad"
+    },
+    {
+      "position": [
+        22.5,
+        -22.5
+      ],
+      "diameter": 3.0,
+      "source": "cad"
+    },
+    {
+      "position": [
+        -22.5,
+        22.5
+      ],
+      "diameter": 3.0,
+      "source": "cad"
+    },
+    {
+      "position": [
+        -22.5,
+        -22.5
+      ],
+      "diameter": 3.0,
+      "source": "cad"
+    }
+  ],
+  "mountingNotes": "45 x 45 mm pattern is stated on the shop page; diameter measured from the CAD.",
+  "ratings": [
+    {
+      "name": "Rated current",
+      "value": 60,
+      "unit": "A",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Maximum current",
+      "value": 120,
+      "unit": "A",
+      "condition": "under 60 seconds",
+      "source": "shop"
+    },
+    {
+      "name": "XT60, continuous",
+      "value": 30,
+      "unit": "A",
+      "condition": "with 12 AWG wire, 4 hours",
+      "source": "wire"
+    },
+    {
+      "name": "XT60, burst",
+      "value": 60,
+      "unit": "A",
+      "condition": "with 12 AWG wire, 1 minute",
+      "source": "wire"
+    },
+    {
+      "name": "Each XT30 output",
+      "value": null,
+      "unit": "A",
+      "condition": "not published by Holybro",
+      "source": null
+    },
+    {
+      "name": "Input voltage",
+      "value": null,
+      "unit": "V",
+      "condition": "not published by Holybro",
+      "source": null
+    }
+  ],
+  "sources": {
+    "shop": {
+      "url": "https://holybro.com/products/power-distribution-board-pdb",
+      "title": "Holybro PDB 60A shop page (text and photos)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "cad": {
+      "url": "https://docs.holybro.com/power-distribution-board-pdb",
+      "title": "Holybro 18069A-PDB_asm.stp (CAD, measured only)",
+      "licence": "No licence stated; measured only, file not copied",
+      "read": "2026-12-28"
+    },
+    "wire": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+      "title": "Holybro Connector & Wire Rating",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "BAT_IN",
+      "name": "Battery input, from the power module output",
+      "printedLabel": "BAT IN",
+      "type": "XT60PW-M, male, right angle",
+      "contactCount": 2,
+      "pitch": 7.2,
+      "bounds": {
+        "min": [
+          -25,
+          -7.95,
+          -0.4
+        ],
+        "max": [
+          -6.75,
+          7.95,
+          10.05
+        ]
+      },
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": "Markers are on the mating face. Solder joints are at x = -8.5, y = ±3.6. Contact numbers are ours; the plug is marked + and -. The PM02 V3 output lead ends in a female XT60, which fits.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT1",
+      "name": "Power output (left side, rear)",
+      "printedLabel": "Out",
+      "type": "Two solder holes and two edge solder pads; XT30PW-F, female, right angle, on 18069A",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        1,
+        0
+      ],
+      "notes": "Position is the round solder hole. With an XT30 fitted the plug face is 29.1 mm from the board centre. Output numbers are ours; the board prints only \"Out\". Contact numbers are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT2",
+      "name": "Power output (left side, front)",
+      "printedLabel": "Out",
+      "type": "Two solder holes and two edge solder pads; XT30PW-F, female, right angle, on 18069A",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        1,
+        0
+      ],
+      "notes": "Position is the round solder hole. With an XT30 fitted the plug face is 29.1 mm from the board centre. Output numbers are ours; the board prints only \"Out\". Contact numbers are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT3",
+      "name": "Power output (front, left)",
+      "printedLabel": "Out",
+      "type": "Two solder holes and two edge solder pads; XT30PW-F, female, right angle, on 18069A",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "Position is the round solder hole. With an XT30 fitted the plug face is 29.1 mm from the board centre. Output numbers are ours; the board prints only \"Out\". Contact numbers are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT4",
+      "name": "Power output (front, right)",
+      "printedLabel": "Out",
+      "type": "Two solder holes and two edge solder pads; XT30PW-F, female, right angle, on 18069A",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "Position is the round solder hole. With an XT30 fitted the plug face is 29.1 mm from the board centre. Output numbers are ours; the board prints only \"Out\". Contact numbers are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT5",
+      "name": "Power output (right side, front)",
+      "printedLabel": "Out",
+      "type": "Two solder holes and two edge solder pads; XT30PW-F, female, right angle, on 18069A",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        -1,
+        0
+      ],
+      "notes": "Position is the round solder hole. With an XT30 fitted the plug face is 29.1 mm from the board centre. Output numbers are ours; the board prints only \"Out\". Contact numbers are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT6",
+      "name": "Power output (right side, rear)",
+      "printedLabel": "Out",
+      "type": "Two solder holes and two edge solder pads; XT30PW-F, female, right angle, on 18069A",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        -1,
+        0
+      ],
+      "notes": "Position is the round solder hole. With an XT30 fitted the plug face is 29.1 mm from the board centre. Output numbers are ours; the board prints only \"Out\". Contact numbers are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    }
+  ],
+  "contacts": [
+    {
+      "id": "BAT_IN_POS",
+      "connector": "BAT_IN",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        -25.0,
+        3.6,
+        5.83
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power input",
+      "functions": [
+        "Battery positive in"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "BAT_IN_NEG",
+      "connector": "BAT_IN",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        -25.0,
+        -3.6,
+        5.83
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Battery negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT1_POS",
+      "connector": "OUT1",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        -7.5,
+        15,
+        1.65
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (-8.25, 20.8, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT1_NEG",
+      "connector": "OUT1",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        -12.5,
+        15,
+        1.65
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (-11.75, 20.8, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT2_POS",
+      "connector": "OUT2",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        12.5,
+        15,
+        1.65
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (11.75, 20.8, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT2_NEG",
+      "connector": "OUT2",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        7.5,
+        15,
+        1.65
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (8.25, 20.8, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT3_POS",
+      "connector": "OUT3",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        15,
+        5,
+        1.65
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (20.75, 5.75, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT3_NEG",
+      "connector": "OUT3",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        15,
+        10,
+        1.65
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (20.75, 9.25, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT4_POS",
+      "connector": "OUT4",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        15,
+        -10,
+        1.65
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (20.75, -9.25, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT4_NEG",
+      "connector": "OUT4",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        15,
+        -5,
+        1.65
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (20.75, -5.75, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT5_POS",
+      "connector": "OUT5",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        7.5,
+        -15,
+        1.65
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (8.25, -20.8, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT5_NEG",
+      "connector": "OUT5",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        12.5,
+        -15,
+        1.65
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (11.75, -20.8, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT6_POS",
+      "connector": "OUT6",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        -12.5,
+        -15,
+        1.65
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (-11.75, -20.8, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "OUT6_NEG",
+      "connector": "OUT6",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        -7.5,
+        -15,
+        1.65
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To one ESC",
+        "Edge solder pad for the same net at (-8.25, -20.8, 1.65)"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    }
+  ],
+  "conflicts": [],
+  "notVerified": [
+    "Input voltage limit. Holybro does not state one.",
+    "Current rating of a single output or XT30.",
+    "The CAD is the 18069A assembly; the shop photo of 18069 shows the same board.",
+    "Direction of every power contact follows from the \"BAT IN\" and \"Out\" labels.",
+    "Board mass: 13.6 g bare and 21.7 g with XT30s are readings on a scale in Holybro's photos, not stated values."
+  ],
+  "variants": [
+    {
+      "productCode": "18069",
+      "outputs": "Six solder-pad outputs, no plugs"
+    },
+    {
+      "productCode": "18069A",
+      "outputs": "Six outputs with XT30PW-F plugs fitted"
+    }
+  ],
+  "suitability": {
+    "question": "Can it feed four 45 A ESCs from a Holybro PM02 V3?",
+    "answer": "Yes for connection, not for full ESC current. Holybro states this board is made for the PM02 and PM02D, its XT60 is the fitted input, and it has six outputs. The board is rated 60 A continuous and 120 A for under 60 seconds in total. Four 45 A ESCs could draw 180 A, so the motors must keep the total below 60 A continuous. The PM02 V3 is also 60 A continuous, and the XT60 plug and 12 AWG wire on its leads only 30 A continuous and 60 A for one minute.",
+    "source": "shop"
+  }
+}

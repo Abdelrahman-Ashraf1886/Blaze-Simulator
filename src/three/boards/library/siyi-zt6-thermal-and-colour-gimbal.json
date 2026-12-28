@@ -1,0 +1,352 @@
+{
+ "schemaVersion": 1,
+ "id": "siyi-zt6-thermal-and-colour-gimbal",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "ZT6 thermal and colour gimbal",
+ "maker": "SIYI",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts. Unspecified shell details are depicted as generic recessed openings."
+ },
+ "bounds": {
+  "min": [
+   -36.75,
+   -37.5,
+   -65.75
+  ],
+  "max": [
+   36.75,
+   39.1,
+   65.75
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://www.siyi.biz/en/product/tri-axis-multi-sensor-gimbal-pod/zt6/spec/",
+   "read": "2026-12-28",
+   "title": "ZT6 thermal and colour gimbal",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://www.siyi.biz/en/product/tri-axis-multi-sensor-gimbal-pod/zt6/spec/",
+   "read": "2026-12-24",
+   "title": "ZT6 thermal and colour gimbal",
+   "licence": "No licence stated. Facts only."
+  },
+  "source3": {
+   "url": "https://www.siyi.biz/en/product/tri-axis-multi-sensor-gimbal-pod/zt6/",
+   "read": "2026-12-28",
+   "title": "ZT6 thermal and colour gimbal",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "length": {
+   "value": 73.5,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "width": {
+   "value": 75,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "height": {
+   "value": 131.5,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "bodyEnvelopeMm": {
+   "value": [
+    73.5,
+    75,
+    131.5
+   ],
+   "source": "source2"
+  },
+  "lensCount": {
+   "value": 2,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "ETHERNET_SHELL_UNSPECIFIED",
+   "name": "Ethernet (shell unspecified)",
+   "type": "Ethernet (shell unspecified)",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -10.4,
+     35.1,
+     47.57
+    ],
+    "max": [
+     -0.40000000000000036,
+     39.1,
+     52.37
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source3",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  },
+  {
+   "id": "HDMI_SIZE_UNSPECIFIED",
+   "name": "HDMI (size unspecified)",
+   "type": "HDMI (size unspecified)",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     1.5999999999999996,
+     35.1,
+     48.42
+    ],
+    "max": [
+     10.4,
+     39.1,
+     51.519999999999996
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source3",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  }
+ ],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions",
+  "arm geometry and pose"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -29.767500000000002,
+     29.767500000000002,
+     -21.000000000000004,
+     37.5,
+     34.847500000000004,
+     65.75
+    ],
+    "m": "darkMetal",
+    "node": "base",
+    "chamfer": 1.8936
+   },
+   {
+    "cyl": [
+     "z",
+     0,
+     0,
+     17.7525,
+     36.82,
+     15.78
+    ],
+    "m": "grey",
+    "node": "yawJoint",
+    "chamfer": 1.578
+   },
+   {
+    "box": [
+     -36.75,
+     -24.990000000000002,
+     -17.625,
+     21.374999999999996,
+     -36.346599999999995,
+     24.985
+    ],
+    "m": "darkMetal",
+    "node": "arm",
+    "chamfer": 2.0514
+   },
+   {
+    "box": [
+     -34.544999999999995,
+     8.085,
+     -17.625,
+     21.374999999999996,
+     13.8075,
+     24.985
+    ],
+    "m": "darkMetal",
+    "node": "arm",
+    "chamfer": 1.578
+   },
+   {
+    "cyl": [
+     "x",
+     0,
+     -24.985,
+     -36.75,
+     -19.845000000000002,
+     11.3616
+    ],
+    "m": "grey",
+    "node": "pitchJoint",
+    "chamfer": 0
+   },
+   {
+    "box": [
+     -24.990000000000002,
+     36.75,
+     -30.75,
+     28.125,
+     -65.75,
+     7.89
+    ],
+    "m": "carbon",
+    "node": "camera",
+    "chamfer": 2.6826
+   },
+   {
+    "tube": [
+     "y",
+     -24.985,
+     -13.5975,
+     -37.5,
+     -30.2,
+     10.290000000000001,
+     7.4088
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     -24.985,
+     -13.5975,
+     -37.3,
+     -30.33,
+     7.3059
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "tube": [
+     "y",
+     -24.985,
+     18.0075,
+     -37.5,
+     -30.2,
+     10.290000000000001,
+     7.4088
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     -24.985,
+     18.0075,
+     -37.3,
+     -30.33,
+     7.3059
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6,
+   "padding": 1.26
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  }
+ },
+ "size": {
+  "mm": [
+   73.5,
+   75,
+   131.5
+  ],
+  "source": "source2",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height. One visible and one thermal camera. Optical spacing is schematic.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    -13.5975,
+    -37.5,
+    -24.985
+   ],
+   [
+    18.0075,
+    -37.5,
+    -24.985
+   ]
+  ],
+  "stereoPair": [],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

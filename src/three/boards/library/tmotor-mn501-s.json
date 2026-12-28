@@ -1,0 +1,325 @@
+{
+ "schemaVersion": 1,
+ "id": "tmotor-mn501-s",
+ "kind": "motor",
+ "name": "T-Motor MN501-S",
+ "maker": "T-Motor",
+ "revision": "KV240, KV300 and KV360 share this body.",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "No catalog model of this motor exists."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up (the propeller side). The wires leave along +X.",
+  "origin": "Centre of the mounting face.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [55.6, 55.6, 29],
+  "stated": "Diameter 55.6 mm; body 29 mm, 33.9 mm with the shaft ends",
+  "source": "product",
+  "notes": "Body only. The shaft adds 4.9 mm above and 0 mm below.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-27.8, -27.8, -0.4],
+  "max": [67.8, 27.8, 33.9],
+  "notes": "Body, shaft ends and shortened wires."
+ },
+ "cable": {
+  "length": 150,
+  "drawnLength": 52.3,
+  "diameter": 3.0,
+  "exit": [27.8, 0, 1.7],
+  "source": "product",
+  "notes": "150 mm of 16AWG stated. The wiring page should draw the rest."
+ },
+ "mounting": {
+  "propellerSide": {
+   "holes": "8 x M3 on 12 mm and 18 mm circles",
+   "shaft": "4 mm",
+   "source": "product"
+  },
+  "frameSide": {
+   "holes": "4 x M3 on a 25 mm circle",
+   "source": "product"
+  }
+ },
+ "sources": {
+  "product": {
+   "url": "https://store.tmotor.com/goods.php?id=697",
+   "title": "T-Motor MN501-S product page (specification table and drawing)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "actuators": {
+   "url": "https://docs.px4.io/main/en/config/actuators.html",
+   "title": "PX4: actuator configuration, reversing motors",
+   "licence": "CC BY 4.0",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PHASE_WIRES",
+   "name": "Motor wires",
+   "printedLabel": null,
+   "type": "Three loose wires, end type not stated",
+   "style": "leads",
+   "pitch": null,
+   "bounds": {
+    "min": [61.8, -4.76, 0.44],
+    "max": [67.8, 4.76, 2.96]
+   },
+   "wireDirection": [1, 0, 0],
+   "wireDiameter": 3.0,
+   "sources": {
+    "position": null,
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height",
+    "end type"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PHASE_1",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [64.8, -3.5, 1.7],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "actuators"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ],
+   "notes": "The maker does not name the three wires, so the numbers only tell them apart. PX4: to reverse the motor, swap any 2 of the 3."
+  },
+  {
+   "id": "PHASE_2",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [64.8, 0.0, 1.7],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "actuators"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ],
+   "notes": "The maker does not name the three wires, so the numbers only tell them apart. PX4: to reverse the motor, swap any 2 of the 3."
+  },
+  {
+   "id": "PHASE_3",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [64.8, 3.5, 1.7],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "actuators"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ],
+   "notes": "The maker does not name the three wires, so the numbers only tell them apart. PX4: to reverse the motor, swap any 2 of the 3."
+  }
+ ],
+ "notVerified": [
+  "Wire ends: the page does not say whether they are bare or fitted with plugs. Tinned ends are drawn.",
+  "Wire diameter: 3.0 mm is drawn; only 16AWG is stated.",
+  "Height of the wire exit. Its direction, between two mounting holes, is from the drawing.",
+  "Details drawn by eye from the drawing: slope and width of the bell arms, hub size, rim height, coil shape."
+ ],
+ "drawing": {
+  "materials": {},
+  "shapes": [
+   {
+    "disc": [0, 0, 0, 2.2, 15.5],
+    "holes": [
+     [8.839, 8.839, 2.6],
+     [-8.839, 8.839, 2.6],
+     [-8.839, -8.839, 2.6],
+     [8.839, -8.839, 2.6]
+    ],
+    "m": "black"
+   },
+   {
+    "tube": [
+     "z",
+     0,
+     0,
+     2.1900000000000004,
+     26.9,
+     11.120000000000001,
+     2.2
+    ],
+    "m": "darkMetal",
+    "n": 24
+   },
+   {
+    "tube": [
+     "z",
+     0,
+     0,
+     3,
+     27.4,
+     27.8,
+     26.1
+    ],
+    "m": "black",
+    "n": 56
+   },
+   {
+    "lathe": [
+     [27.79, 27.38],
+     [26.6, 27.279999999999998],
+     [12, 27.2]
+    ],
+    "m": "black",
+    "n": 48,
+    "open": true
+   },
+   {
+    "tube": [
+     "z",
+     0,
+     0,
+     3.2,
+     4.2,
+     26.1,
+     15.3
+    ],
+    "m": "black",
+    "n": 40
+   },
+   {
+    "disc": [0, 0, 27.2, 29, 12],
+    "holes": [
+     [6.0, 0.0, 2.6],
+     [0.0, 6.0, 2.6],
+     [-6.0, 0.0, 2.6],
+     [-0.0, -6.0, 2.6],
+     [6.364, 6.364, 2.6],
+     [-6.364, 6.364, 2.6],
+     [-6.364, -6.364, 2.6],
+     [6.364, -6.364, 2.6]
+    ],
+    "m": "darkMetal"
+   },
+   {
+    "cyl": [
+     "z",
+     0,
+     0,
+     26.2,
+     33.9,
+     2.0
+    ],
+    "m": "alu",
+    "n": 20,
+    "chamfer": 0.3
+   },
+   {
+    "wire": [
+     [12.5, -3.5, 1.7],
+     [61.9, -3.5, 1.7]
+    ],
+    "d": 3.0,
+    "m": "shrink",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [12.5, 0.0, 1.7],
+     [61.9, 0.0, 1.7]
+    ],
+    "d": 3.0,
+    "m": "shrink",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [12.5, 3.5, 1.7],
+     [61.9, 3.5, 1.7]
+    ],
+    "d": 3.0,
+    "m": "shrink",
+    "n": 8,
+    "smooth": 1
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [0.75, -1, 0.8],
+    false
+   ]
+  }
+ }
+}

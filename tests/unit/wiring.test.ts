@@ -5,7 +5,7 @@ import type { Component, SpecValue } from '../../electron/ipc/component-fields'
 import type { AssemblyDocument, Wire } from '../../electron/ipc/contract'
 import { runChecks, type CheckInput } from '../../src/domain/checks'
 import { autoWire, canConnect, escOfMotor, portsOf, wireIndex, wiresAt, wiringFindings, type WiringPart } from '../../src/domain/wiring'
-import { calculate, DEFAULT_LOAD_CASE } from '../../src/domain/electrical'
+import { calculate, DEFAULT_LOAD_CASE, powerModuleFindings } from '../../src/domain/electrical'
 import { addWire, movePort, placeNode, removeWire } from '../../src/features/electrical/wiring-ops'
 import { deletePart } from '../../src/features/workshop/assembly-ops'
 
@@ -111,6 +111,66 @@ describe('auto-wire', () => {
     expect(notes).toEqual(['No battery: ESC power was not wired.', 'No flight controller: ESC signals were not wired.'])
     const two = autoWire([part('B1', 'battery', null), part('B2', 'battery', null), part('E', 'esc', null)], id)
     expect(two.notes[0]).toBe('2 batteries: series or parallel is your choice, so only B1 was wired.')
+  })
+})
+
+describe('power module continuous current', () => {
+  function branch(amps: number | null) {
+    const { parts, by } = hex()
+    const pdb = part('Distribution board', 'payload', lib('Power Distribution Board 60A'))
+    const pm = by('Power module')
+    const { wires } = autoWire(parts, id)
+    const motors = parts.filter((p) => p.kind === 'motor')
+    for (const motor of motors.slice(0, 2)) {
+      const specs = { ...motor.component!.specs }
+      if (amps === null) delete specs.maxCurrent
+      else specs.maxCurrent = { value: amps, unit: 'A', source: 'user' }
+      motor.component = { ...motor.component!, specs }
+    }
+    // Two motors run through PM02 and the PDB. The other four are fed by the battery directly.
+    const battery = by('Battery 1')
+    const from = { partId: pm.id, port: 'out' }
+    const to = { partId: pdb.id, port: 'in' }
+    const routed = wires.map((w) => {
+      if (w.from.partId !== pm.id || w.from.port !== 'out') return w
+      if (w.to.partId === by('ESC 1').id) return { ...w, from: { partId: pdb.id, port: 'out2' } }
+      if (w.to.partId === by('ESC 2').id) return { ...w, from: { partId: pdb.id, port: 'out6' } }
+      return { ...w, from: { partId: battery.id, port: 'power' } }
+    })
+    // Reverse the stored ends to exercise a cable created from either end on the bench.
+    routed.push({ id: id(), from: to, to: from, color: null, gaugeAwg: null, lengthMm: null })
+    return { parts: [...parts, pdb], wires: routed, pm }
+  }
+
+  it.each([14, 15])('passes when two motors draw %s A each, up to the continuous limit', (amps) => {
+    const { parts, wires } = branch(amps)
+    expect(powerModuleFindings(parts, wires)).toEqual([])
+  })
+
+  it('warns above the lead rating and says what to change', () => {
+    const { parts, wires, pm } = branch(16)
+    expect(powerModuleFindings(parts, wires)).toEqual([expect.objectContaining({
+      rule: 'power-module-current', severity: 'warning', partIds: [pm.id],
+      message: expect.stringMatching(/32 A combined.*30 A continuous.*reduce the motor load or use a higher-rated power module/i),
+    })])
+  })
+
+  it('reports missing motor current or module rating as cannot check', () => {
+    const unknown = branch(null)
+    expect(powerModuleFindings(unknown.parts, unknown.wires)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ severity: 'cannot-check', partIds: [unknown.pm.id], message: expect.stringContaining('maximum current not specified') }),
+    ]))
+    const { parts, wires, pm } = branch(15)
+    const specs = { ...pm.component!.specs }
+    delete specs.leadContinuousCurrent
+    pm.component = { ...pm.component!, specs }
+    expect(powerModuleFindings(parts, wires)).toEqual([expect.objectContaining({
+      severity: 'cannot-check', partIds: [pm.id], message: expect.stringContaining('lead and connector continuous current not specified'),
+    })])
+    pm.component = { ...pm.component!, specs: {} }
+    expect(powerModuleFindings(parts, wires)).toEqual([expect.objectContaining({
+      severity: 'cannot-check', partIds: [pm.id], message: expect.stringContaining('continuous current not specified'),
+    })])
   })
 })
 

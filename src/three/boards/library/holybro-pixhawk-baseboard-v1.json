@@ -1,0 +1,7277 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-pixhawk-baseboard-v1",
+ "componentIds": [],
+ "kind": "flight-controller-baseboard",
+ "name": "Holybro Pixhawk Baseboard v1 (standard)",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": null,
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points towards the arrow on the flight controller, +Y left.",
+  "origin": "Centre of the case; Z = 0 on the mounting face.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   103.4,
+   52.4,
+   16.7
+  ],
+  "stated": "103.4 x 52.4 x 16.7 mm",
+  "source": "dimensions",
+  "notes": null,
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -51.7,
+   -26.2,
+   0
+  ],
+  "max": [
+   51.7,
+   26.2,
+   16.7
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    29.5,
+    21.5
+   ],
+   "diameter": 2.0,
+   "thread": "M2, 2.3 mm deep",
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    29.5,
+    -21.5
+   ],
+   "diameter": 2.0,
+   "thread": "M2, 2.3 mm deep",
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    -28.5,
+    21.5
+   ],
+   "diameter": 2.0,
+   "thread": "M2, 2.3 mm deep",
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    -28.5,
+    -21.5
+   ],
+   "diameter": 2.0,
+   "thread": "M2, 2.3 mm deep",
+   "source": "dimensions"
+  }
+ ],
+ "mountingNotes": "Four M2 threads underneath, 58 x 43 mm, the rear pair 23.2 mm from the rear edge. The flight controller is held by four screws from below, 31.4 x 24.4 mm.",
+ "ratings": [
+  {
+   "name": "Servo rail",
+   "value": "0 to 36 V",
+   "unit": null,
+   "condition": "input; the board does not power it",
+   "source": "ports"
+  }
+ ],
+ "sources": {
+  "ports": {
+   "url": "https://docs.holybro.com/autopilot/pixhawk-baseboards/pixhawk-baseboard-v1-ports",
+   "title": "Holybro Pixhawk Baseboard v1 ports (tables and drawing)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "dimensions": {
+   "url": "https://docs.holybro.com/autopilot/pixhawk-6x/dimensions/rev-3-and-4",
+   "title": "Holybro standard baseboard dimensions, Rev 3 and 4",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "dimensions8": {
+   "url": "https://docs.holybro.com/autopilot/pixhawk-6x/dimensions/rev-8-current",
+   "title": "Holybro standard baseboard v1 dimensions, Rev 8 page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "power": {
+   "url": "https://docs.px4.io/main/en/flight_controller/pixhawk6x-rt",
+   "title": "PX4: Pixhawk 6X-RT (names the power socket: Molex CLIK-Mate 5024430670)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "POWER1",
+   "name": "Main power module",
+   "printedLabel": null,
+   "type": "Molex CLIK-Mate 2.00 mm, 6 contacts",
+   "contactCount": 6,
+   "pitch": 2.0,
+   "bounds": {
+    "min": [
+     -30.84,
+     -14.89,
+     14.2
+    ],
+    "max": [
+     -27.24,
+     -3.19,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "contact 1 side",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "POWER2",
+   "name": "Backup power module",
+   "printedLabel": null,
+   "type": "Molex CLIK-Mate 2.00 mm, 6 contacts",
+   "contactCount": 6,
+   "pitch": 2.0,
+   "bounds": {
+    "min": [
+     -30.84,
+     3.19,
+     14.2
+    ],
+    "max": [
+     -27.24,
+     14.89,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "contact 1 side",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "TELEM1",
+   "name": "Telemetry 1",
+   "printedLabel": null,
+   "type": "JST GH, 6 contacts",
+   "contactCount": 6,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     43.78,
+     -21.67,
+     14.2
+    ],
+    "max": [
+     47.38,
+     -13.72,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "TELEM2",
+   "name": "Telemetry 2",
+   "printedLabel": null,
+   "type": "JST GH, 6 contacts",
+   "contactCount": 6,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     43.78,
+     -8.97,
+     14.2
+    ],
+    "max": [
+     47.38,
+     -1.03,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "TELEM3",
+   "name": "Telemetry 3",
+   "printedLabel": null,
+   "type": "JST GH, 6 contacts",
+   "contactCount": 6,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     43.78,
+     3.53,
+     14.2
+    ],
+    "max": [
+     47.38,
+     11.47,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "GPS1",
+   "name": "GPS 1 with safety switch",
+   "printedLabel": null,
+   "type": "JST GH, 10 contacts",
+   "contactCount": 10,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     27.82,
+     1.03,
+     14.2
+    ],
+    "max": [
+     31.42,
+     13.97,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "GPS2",
+   "name": "GPS 2",
+   "printedLabel": null,
+   "type": "JST GH, 6 contacts",
+   "contactCount": 6,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     35.89,
+     3.72,
+     14.2
+    ],
+    "max": [
+     39.49,
+     11.67,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "CAN1",
+   "name": "CAN 1",
+   "printedLabel": null,
+   "type": "JST GH, 4 contacts",
+   "contactCount": 4,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     43.78,
+     16.13,
+     14.2
+    ],
+    "max": [
+     47.38,
+     21.58,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "CAN2",
+   "name": "CAN 2",
+   "printedLabel": null,
+   "type": "JST GH, 4 contacts",
+   "contactCount": 4,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     35.89,
+     16.13,
+     14.2
+    ],
+    "max": [
+     39.49,
+     21.58,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "UART4_I2C",
+   "name": "UART 4 and I2C",
+   "printedLabel": null,
+   "type": "JST GH, 7 contacts",
+   "contactCount": 7,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     35.89,
+     -10.18,
+     14.2
+    ],
+    "max": [
+     39.49,
+     -0.98,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "SPI",
+   "name": "External SPI",
+   "printedLabel": null,
+   "type": "JST GH, 11 contacts",
+   "contactCount": 11,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     19.74,
+     -11.91,
+     14.2
+    ],
+    "max": [
+     23.34,
+     2.29,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "USB",
+   "name": "USB on a GH socket",
+   "printedLabel": null,
+   "type": "JST GH, 4 contacts",
+   "contactCount": 4,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     19.74,
+     -21.58,
+     14.2
+    ],
+    "max": [
+     23.34,
+     -16.13,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "I2C",
+   "name": "I2C",
+   "printedLabel": null,
+   "type": "JST GH, 4 contacts",
+   "contactCount": 4,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     19.74,
+     6.51,
+     14.2
+    ],
+    "max": [
+     23.34,
+     11.96,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "ETH",
+   "name": "Ethernet",
+   "printedLabel": null,
+   "type": "JST GH, 4 contacts",
+   "contactCount": 4,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     19.74,
+     16.13,
+     14.2
+    ],
+    "max": [
+     23.34,
+     21.58,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "AD_IO",
+   "name": "Analog inputs and IO",
+   "printedLabel": null,
+   "type": "JST GH, 8 contacts",
+   "contactCount": 8,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     27.82,
+     -14.07,
+     14.2
+    ],
+    "max": [
+     31.42,
+     -3.62,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+   "sources": {
+    "position": "ports",
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Based on the contact positions in the research. Housing geometry is schematic.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "DSM",
+   "name": "Spektrum receiver",
+   "printedLabel": null,
+   "type": "JST ZH, 3 contacts",
+   "contactCount": 3,
+   "pitch": 1.5,
+   "bounds": {
+    "min": [
+     -50.7,
+     20.2,
+     14.2
+    ],
+    "max": [
+     -47.1,
+     25.2,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. Socket coordinates, facing and contact 1 side are unverified.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "IO_DEBUG",
+   "name": "IO debug",
+   "printedLabel": null,
+   "type": "JST SH, 10 contacts",
+   "contactCount": 10,
+   "pitch": 1.0,
+   "bounds": {
+    "min": [
+     -45.7,
+     14.2,
+     14.2
+    ],
+    "max": [
+     -42.1,
+     25.2,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. Socket coordinates, facing and contact 1 side are unverified.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "FMU_DEBUG",
+   "name": "FMU debug",
+   "printedLabel": null,
+   "type": "JST SH, 10 contacts",
+   "contactCount": 10,
+   "pitch": 1.0,
+   "bounds": {
+    "min": [
+     -40.7,
+     14.2,
+     14.2
+    ],
+    "max": [
+     -37.1,
+     25.2,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. Socket coordinates, facing and contact 1 side are unverified.",
+   "style": "signal",
+   "colour": "yellow"
+  },
+  {
+   "id": "USB_C",
+   "name": "USB port",
+   "printedLabel": null,
+   "type": "USB-C",
+   "contactCount": 0,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -35.7,
+     16.2,
+     14.2
+    ],
+    "max": [
+     -31.7,
+     25.2,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "Right side.",
+   "sources": {
+    "position": null,
+    "type": "dimensions",
+    "height": null
+   },
+   "notVerified": [
+    "contacts not published",
+    "position",
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. Socket coordinates, facing and contact 1 side are unverified.",
+   "style": "usb",
+   "colour": "yellow"
+  },
+  {
+   "id": "RC_IN",
+   "name": "Receiver input (S.BUS or PPM)",
+   "printedLabel": null,
+   "type": "2.54 mm pin header, 1 columns of 3",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -26.7,
+     18.12,
+     14.2
+    ],
+    "max": [
+     -24.7,
+     25.2,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours: S, +, -.",
+   "sources": {
+    "position": null,
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "header pitch: read from the look of the drawing",
+    "position",
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. Socket coordinates, facing and contact 1 side are unverified.",
+   "style": "header",
+   "colour": "yellow"
+  },
+  {
+   "id": "RSSI",
+   "name": "S.BUS output or RSSI input",
+   "printedLabel": null,
+   "type": "2.54 mm pin header, 1 columns of 3",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -23.7,
+     18.12,
+     14.2
+    ],
+    "max": [
+     -21.7,
+     25.2,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours: per column S, +, -. The servo rail (+) is not powered by the flight controller.",
+   "sources": {
+    "position": null,
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "header pitch: read from the look of the drawing",
+    "position",
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. Socket coordinates, facing and contact 1 side are unverified.",
+   "style": "header",
+   "colour": "yellow"
+  },
+  {
+   "id": "FMU_PWM",
+   "name": "AUX outputs",
+   "printedLabel": null,
+   "type": "2.54 mm pin header, 8 columns of 3",
+   "contactCount": 24,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -20.7,
+     18.12,
+     14.2
+    ],
+    "max": [
+     -0.92,
+     25.2,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours: per column S, +, -. The servo rail (+) is not powered by the flight controller.",
+   "sources": {
+    "position": null,
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "header pitch: read from the look of the drawing",
+    "position",
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. Socket coordinates, facing and contact 1 side are unverified.",
+   "style": "header",
+   "colour": "yellow"
+  },
+  {
+   "id": "IO_PWM",
+   "name": "MAIN outputs",
+   "printedLabel": null,
+   "type": "2.54 mm pin header, 8 columns of 3",
+   "contactCount": 24,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -25.7,
+     10.12,
+     14.2
+    ],
+    "max": [
+     -5.92,
+     17.2,
+     16.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours: per column S, +, -. The servo rail (+) is not powered by the flight controller.",
+   "sources": {
+    "position": null,
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "header pitch: read from the look of the drawing",
+    "position",
+    "wireDirection",
+    "bounds",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. Socket coordinates, facing and contact 1 side are unverified.",
+   "style": "header",
+   "colour": "yellow"
+  }
+ ],
+ "contacts": [
+  {
+   "id": "POWER1_VDD5V_BRICK1",
+   "connector": "POWER1",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VDD5V_BRICK1",
+   "position": [
+    -29.04,
+    -4.04,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power input",
+   "functions": [
+    "VDD5V_BRICK1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER1_VDD5V_BRICK1_2",
+   "connector": "POWER1",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "VDD5V_BRICK1",
+   "position": [
+    -29.04,
+    -6.04,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power input",
+   "functions": [
+    "VDD5V_BRICK1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER1_SCL1",
+   "connector": "POWER1",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "SCL1",
+   "position": [
+    -29.04,
+    -8.04,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SCL1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER1_SDA1",
+   "connector": "POWER1",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "SDA1",
+   "position": [
+    -29.04,
+    -10.04,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SDA1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER1_GND",
+   "connector": "POWER1",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -29.04,
+    -12.04,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER1_GND_6",
+   "connector": "POWER1",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -29.04,
+    -14.04,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER2_VDD5V_BRICK2",
+   "connector": "POWER2",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VDD5V_BRICK2",
+   "position": [
+    -29.04,
+    14.04,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power input",
+   "functions": [
+    "VDD5V_BRICK2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER2_VDD5V_BRICK2_2",
+   "connector": "POWER2",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "VDD5V_BRICK2",
+   "position": [
+    -29.04,
+    12.04,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power input",
+   "functions": [
+    "VDD5V_BRICK2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER2_SCL2",
+   "connector": "POWER2",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "SCL2",
+   "position": [
+    -29.04,
+    10.04,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SCL2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER2_SDA2",
+   "connector": "POWER2",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "SDA2",
+   "position": [
+    -29.04,
+    8.04,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SDA2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER2_GND",
+   "connector": "POWER2",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -29.04,
+    6.04,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "POWER2_GND_6",
+   "connector": "POWER2",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -29.04,
+    4.04,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "contact order along the socket",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only. Research coordinates use a candidate contact order. The contact 1 side is unverified."
+  },
+  {
+   "id": "TELEM1_VCC",
+   "connector": "TELEM1",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    45.58,
+    -14.57,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM1_TX7",
+   "connector": "TELEM1",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "TX7",
+   "position": [
+    45.58,
+    -15.82,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "TX7"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM1_RX7",
+   "connector": "TELEM1",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "RX7",
+   "position": [
+    45.58,
+    -17.07,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "RX7"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM1_CTS7",
+   "connector": "TELEM1",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "CTS7",
+   "position": [
+    45.58,
+    -18.32,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "CTS7"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM1_RTS7",
+   "connector": "TELEM1",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "RTS7",
+   "position": [
+    45.58,
+    -19.57,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "RTS7"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM1_GND",
+   "connector": "TELEM1",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    45.58,
+    -20.82,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM2_VCC",
+   "connector": "TELEM2",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    45.58,
+    -1.88,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM2_TX5",
+   "connector": "TELEM2",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "TX5",
+   "position": [
+    45.58,
+    -3.12,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "TX5"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM2_RX5",
+   "connector": "TELEM2",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "RX5",
+   "position": [
+    45.58,
+    -4.38,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "RX5"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM2_CTS5",
+   "connector": "TELEM2",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "CTS5",
+   "position": [
+    45.58,
+    -5.62,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "CTS5"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM2_RTS5",
+   "connector": "TELEM2",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "RTS5",
+   "position": [
+    45.58,
+    -6.88,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "RTS5"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM2_GND",
+   "connector": "TELEM2",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    45.58,
+    -8.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM3_VCC",
+   "connector": "TELEM3",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    45.58,
+    10.62,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM3_TX2",
+   "connector": "TELEM3",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "TX2",
+   "position": [
+    45.58,
+    9.38,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "TX2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM3_RX2",
+   "connector": "TELEM3",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "RX2",
+   "position": [
+    45.58,
+    8.12,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "RX2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM3_CTS2",
+   "connector": "TELEM3",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "CTS2",
+   "position": [
+    45.58,
+    6.88,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "CTS2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM3_RTS2",
+   "connector": "TELEM3",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "RTS2",
+   "position": [
+    45.58,
+    5.62,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "RTS2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "TELEM3_GND",
+   "connector": "TELEM3",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    45.58,
+    4.38,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS1_VCC",
+   "connector": "GPS1",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    29.62,
+    13.12,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS1_TX1",
+   "connector": "GPS1",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "TX1",
+   "position": [
+    29.62,
+    11.88,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "TX1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS1_RX1",
+   "connector": "GPS1",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "RX1",
+   "position": [
+    29.62,
+    10.62,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "RX1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS1_SCL1",
+   "connector": "GPS1",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "SCL1",
+   "position": [
+    29.62,
+    9.38,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SCL1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS1_SDA1",
+   "connector": "GPS1",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "SDA1",
+   "position": [
+    29.62,
+    8.12,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SDA1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS1_SAFETY_SWITCH",
+   "connector": "GPS1",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "SAFETY_SWITCH",
+   "position": [
+    29.62,
+    6.88,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "SAFETY_SWITCH"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS1_SAFETY_SWITCH_LED",
+   "connector": "GPS1",
+   "number": 7,
+   "printedLabel": null,
+   "signal": "SAFETY_SWITCH_LED",
+   "position": [
+    29.62,
+    5.62,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "SAFETY_SWITCH_LED"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS1_VDD_3V3",
+   "connector": "GPS1",
+   "number": 8,
+   "printedLabel": null,
+   "signal": "VDD_3V3",
+   "position": [
+    29.62,
+    4.38,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "power output",
+   "functions": [
+    "VDD_3V3"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS1_BUZZER",
+   "connector": "GPS1",
+   "number": 9,
+   "printedLabel": null,
+   "signal": "BUZZER-",
+   "position": [
+    29.62,
+    3.12,
+    16.7
+   ],
+   "voltage": "0 to 5 V",
+   "direction": "output",
+   "functions": [
+    "BUZZER-"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS1_GND",
+   "connector": "GPS1",
+   "number": 10,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    29.62,
+    1.88,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS2_VCC",
+   "connector": "GPS2",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    37.69,
+    10.82,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS2_TX8",
+   "connector": "GPS2",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "TX8",
+   "position": [
+    37.69,
+    9.57,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "TX8"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS2_RX8",
+   "connector": "GPS2",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "RX8",
+   "position": [
+    37.69,
+    8.32,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "RX8"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS2_SCL2",
+   "connector": "GPS2",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "SCL2",
+   "position": [
+    37.69,
+    7.07,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SCL2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS2_SDA2",
+   "connector": "GPS2",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "SDA2",
+   "position": [
+    37.69,
+    5.82,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SDA2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "GPS2_GND",
+   "connector": "GPS2",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    37.69,
+    4.57,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "CAN1_VCC",
+   "connector": "CAN1",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    45.58,
+    20.73,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "CAN1_CANH1",
+   "connector": "CAN1",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "CANH1",
+   "position": [
+    45.58,
+    19.48,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "CANH1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "CAN1_CANL1",
+   "connector": "CAN1",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "CANL1",
+   "position": [
+    45.58,
+    18.23,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "CANL1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "CAN1_GND",
+   "connector": "CAN1",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    45.58,
+    16.98,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "CAN2_VCC",
+   "connector": "CAN2",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    37.69,
+    20.73,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "CAN2_CANH2",
+   "connector": "CAN2",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "CANH2",
+   "position": [
+    37.69,
+    19.48,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "CANH2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "CAN2_CANL2",
+   "connector": "CAN2",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "CANL2",
+   "position": [
+    37.69,
+    18.23,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "CANL2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "CAN2_GND",
+   "connector": "CAN2",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    37.69,
+    16.98,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "UART4_I2C_VCC",
+   "connector": "UART4_I2C",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    37.69,
+    -1.83,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "UART4_I2C_TX4",
+   "connector": "UART4_I2C",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "TX4",
+   "position": [
+    37.69,
+    -3.08,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "TX4"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "UART4_I2C_RX4",
+   "connector": "UART4_I2C",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "RX4",
+   "position": [
+    37.69,
+    -4.33,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "RX4"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "UART4_I2C_SCL3",
+   "connector": "UART4_I2C",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "SCL3",
+   "position": [
+    37.69,
+    -5.58,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SCL3"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "UART4_I2C_SDA3",
+   "connector": "UART4_I2C",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "SDA3",
+   "position": [
+    37.69,
+    -6.83,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SDA3"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "UART4_I2C_NFC_GPIO",
+   "connector": "UART4_I2C",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "NFC_GPIO",
+   "position": [
+    37.69,
+    -8.08,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "NFC_GPIO"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "UART4_I2C_GND",
+   "connector": "UART4_I2C",
+   "number": 7,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    37.69,
+    -9.33,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_VCC",
+   "connector": "SPI",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    21.54,
+    1.44,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_SPI6_SCK",
+   "connector": "SPI",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "SPI6_SCK",
+   "position": [
+    21.54,
+    0.19,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "SPI6_SCK"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_SPI6_MISO",
+   "connector": "SPI",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "SPI6_MISO",
+   "position": [
+    21.54,
+    -1.06,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "SPI6_MISO"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_SPI6_MOSI",
+   "connector": "SPI",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "SPI6_MOSI",
+   "position": [
+    21.54,
+    -2.31,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "SPI6_MOSI"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_SPI6_CS1",
+   "connector": "SPI",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "SPI6_CS1",
+   "position": [
+    21.54,
+    -3.56,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "SPI6_CS1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_SPI6_CS2",
+   "connector": "SPI",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "SPI6_CS2",
+   "position": [
+    21.54,
+    -4.81,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "SPI6_CS2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_SPIX_SYNC",
+   "connector": "SPI",
+   "number": 7,
+   "printedLabel": null,
+   "signal": "SPIX_SYNC",
+   "position": [
+    21.54,
+    -6.06,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "SPIX_SYNC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_SPI6_DRDY1",
+   "connector": "SPI",
+   "number": 8,
+   "printedLabel": null,
+   "signal": "SPI6_DRDY1",
+   "position": [
+    21.54,
+    -7.31,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "SPI6_DRDY1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_SPI6_DRDY2",
+   "connector": "SPI",
+   "number": 9,
+   "printedLabel": null,
+   "signal": "SPI6_DRDY2",
+   "position": [
+    21.54,
+    -8.56,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "SPI6_DRDY2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_SPI6_NRESET",
+   "connector": "SPI",
+   "number": 10,
+   "printedLabel": null,
+   "signal": "SPI6_nRESET",
+   "position": [
+    21.54,
+    -9.81,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "SPI6_nRESET"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "SPI_GND",
+   "connector": "SPI",
+   "number": 11,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    21.54,
+    -11.06,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "USB_VBUS",
+   "connector": "USB",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VBUS",
+   "position": [
+    21.54,
+    -16.98,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power input",
+   "functions": [
+    "VBUS"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "USB_DM",
+   "connector": "USB",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "DM",
+   "position": [
+    21.54,
+    -18.23,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "DM"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "USB_DP",
+   "connector": "USB",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "DP",
+   "position": [
+    21.54,
+    -19.48,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "DP"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "USB_GND",
+   "connector": "USB",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    21.54,
+    -20.73,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "I2C_VCC",
+   "connector": "I2C",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    21.54,
+    11.11,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "I2C_SCL3",
+   "connector": "I2C",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "SCL3",
+   "position": [
+    21.54,
+    9.86,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SCL3"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "I2C_SDA3",
+   "connector": "I2C",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "SDA3",
+   "position": [
+    21.54,
+    8.61,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "SDA3"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "I2C_GND",
+   "connector": "I2C",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    21.54,
+    7.36,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "ETH_RXN",
+   "connector": "ETH",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "RXN",
+   "position": [
+    21.54,
+    20.73,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "RXN"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "ETH_RXP",
+   "connector": "ETH",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "RXP",
+   "position": [
+    21.54,
+    19.48,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "RXP"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "ETH_TXN",
+   "connector": "ETH",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "TXN",
+   "position": [
+    21.54,
+    18.23,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "TXN"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "ETH_TXP",
+   "connector": "ETH",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "TXP",
+   "position": [
+    21.54,
+    16.98,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "TXP"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "AD_IO_VCC",
+   "connector": "AD_IO",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    29.62,
+    -4.47,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "VCC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "AD_IO_FMU_CAP1",
+   "connector": "AD_IO",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "FMU_CAP1",
+   "position": [
+    29.62,
+    -5.72,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "FMU_CAP1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "AD_IO_FMU_BOOTLOADER",
+   "connector": "AD_IO",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "FMU_BOOTLOADER",
+   "position": [
+    29.62,
+    -6.97,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "FMU_BOOTLOADER"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "AD_IO_FMU_RST_REQ",
+   "connector": "AD_IO",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "FMU_RST_REQ",
+   "position": [
+    29.62,
+    -8.22,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "FMU_RST_REQ"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "AD_IO_NARMED",
+   "connector": "AD_IO",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "NARMED",
+   "position": [
+    29.62,
+    -9.47,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "NARMED"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "AD_IO_ADC1_3V3",
+   "connector": "AD_IO",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "ADC1_3V3",
+   "position": [
+    29.62,
+    -10.72,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "ADC1_3V3"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "AD_IO_ADC1_6V6",
+   "connector": "AD_IO",
+   "number": 7,
+   "printedLabel": null,
+   "signal": "ADC1_6V6",
+   "position": [
+    29.62,
+    -11.97,
+    16.7
+   ],
+   "voltage": "6.6 V",
+   "direction": "input",
+   "functions": [
+    "ADC1_6V6"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "AD_IO_GND",
+   "connector": "AD_IO",
+   "number": 8,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    29.62,
+    -13.22,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": "ports",
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Research XY with a drawing-aid height. The contact height is unverified."
+  },
+  {
+   "id": "DSM_VDD_3V3_SPEKTRUM",
+   "connector": "DSM",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VDD_3V3_SPEKTRUM",
+   "position": [
+    -48.9,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "power output",
+   "functions": [
+    "VDD_3V3_SPEKTRUM"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "DSM_GND",
+   "connector": "DSM",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -48.9,
+    22.7,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "DSM_DSM_SPEKTRUM",
+   "connector": "DSM",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "DSM/SPEKTRUM IN",
+   "position": [
+    -48.9,
+    21.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "DSM/SPEKTRUM IN"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_DEBUG_IO_VDD_3V3",
+   "connector": "IO_DEBUG",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "IO_VDD_3V3",
+   "position": [
+    -43.9,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "power output",
+   "functions": [
+    "IO_VDD_3V3"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_DEBUG_IO_USART1_TX",
+   "connector": "IO_DEBUG",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "IO_USART1_TX",
+   "position": [
+    -43.9,
+    23.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "IO_USART1_TX"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_DEBUG_NC",
+   "connector": "IO_DEBUG",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "NC",
+   "position": [
+    -43.9,
+    22.2,
+    16.7
+   ],
+   "voltage": null,
+   "direction": "not connected",
+   "functions": [
+    "NC"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_DEBUG_IO_SWD_IO",
+   "connector": "IO_DEBUG",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "IO_SWD_IO",
+   "position": [
+    -43.9,
+    21.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "IO_SWD_IO"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_DEBUG_IO_SWD_CK",
+   "connector": "IO_DEBUG",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "IO_SWD_CK",
+   "position": [
+    -43.9,
+    20.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "IO_SWD_CK"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_DEBUG_IO_SWO",
+   "connector": "IO_DEBUG",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "IO_SWO",
+   "position": [
+    -43.9,
+    19.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "IO_SWO"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_DEBUG_IO_SPARE_GPIO1",
+   "connector": "IO_DEBUG",
+   "number": 7,
+   "printedLabel": null,
+   "signal": "IO_SPARE_GPIO1",
+   "position": [
+    -43.9,
+    18.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "IO_SPARE_GPIO1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_DEBUG_IO_SPARE_GPIO2",
+   "connector": "IO_DEBUG",
+   "number": 8,
+   "printedLabel": null,
+   "signal": "IO_SPARE_GPIO2",
+   "position": [
+    -43.9,
+    17.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "IO_SPARE_GPIO2"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_DEBUG_IO_NRST",
+   "connector": "IO_DEBUG",
+   "number": 9,
+   "printedLabel": null,
+   "signal": "IO_nRST",
+   "position": [
+    -43.9,
+    16.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "IO_nRST"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_DEBUG_GND",
+   "connector": "IO_DEBUG",
+   "number": 10,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -43.9,
+    15.2,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_DEBUG_FMU_VDD_3V3",
+   "connector": "FMU_DEBUG",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "FMU_VDD_3V3",
+   "position": [
+    -38.9,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "power output",
+   "functions": [
+    "FMU_VDD_3V3"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_DEBUG_FMU_USART3_TX",
+   "connector": "FMU_DEBUG",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "FMU_USART3_TX",
+   "position": [
+    -38.9,
+    23.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "FMU_USART3_TX"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_DEBUG_FMU_USART3_RX",
+   "connector": "FMU_DEBUG",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "FMU_USART3_RX",
+   "position": [
+    -38.9,
+    22.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "FMU_USART3_RX"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_DEBUG_FMU_SWD_IO",
+   "connector": "FMU_DEBUG",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "FMU_SWD_IO",
+   "position": [
+    -38.9,
+    21.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "bidirectional",
+   "functions": [
+    "FMU_SWD_IO"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_DEBUG_FMU_SWD_CK",
+   "connector": "FMU_DEBUG",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "FMU_SWD_CK",
+   "position": [
+    -38.9,
+    20.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "FMU_SWD_CK"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_DEBUG_SPI6_SCK_EXTERNAL1",
+   "connector": "FMU_DEBUG",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "SPI6_SCK_EXTERNAL1",
+   "position": [
+    -38.9,
+    19.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "SPI6_SCK_EXTERNAL1"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_DEBUG_NFC_GPIO",
+   "connector": "FMU_DEBUG",
+   "number": 7,
+   "printedLabel": null,
+   "signal": "NFC_GPIO",
+   "position": [
+    -38.9,
+    18.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "NFC_GPIO"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_DEBUG_PH11",
+   "connector": "FMU_DEBUG",
+   "number": 8,
+   "printedLabel": null,
+   "signal": "PH11",
+   "position": [
+    -38.9,
+    17.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "PH11"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_DEBUG_FMU_NRST",
+   "connector": "FMU_DEBUG",
+   "number": 9,
+   "printedLabel": null,
+   "signal": "FMU_nRST",
+   "position": [
+    -38.9,
+    16.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": null,
+   "functions": [
+    "FMU_nRST"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_DEBUG_GND",
+   "connector": "FMU_DEBUG",
+   "number": 10,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -38.9,
+    15.2,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "RC_IN_SBUS_PPM_IN_S",
+   "connector": "RC_IN",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "SBUS_PPM_IN",
+   "position": [
+    -25.7,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "RC_IN_SBUS_PPM_IN_P",
+   "connector": "RC_IN",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "VDD_5V_RC",
+   "position": [
+    -25.7,
+    21.66,
+    16.7
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "RC_IN_SBUS_PPM_IN_N",
+   "connector": "RC_IN",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -25.7,
+    19.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "RSSI_SBUS_OUT_RSSI_IN_S",
+   "connector": "RSSI",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "SBUS_OUT_RSSI_IN",
+   "position": [
+    -22.7,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "RSSI_SBUS_OUT_RSSI_IN_P",
+   "connector": "RSSI",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -22.7,
+    21.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "RSSI_SBUS_OUT_RSSI_IN_N",
+   "connector": "RSSI",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -22.7,
+    19.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH1_S",
+   "connector": "FMU_PWM",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "FMU_CH1",
+   "position": [
+    -19.7,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH1_P",
+   "connector": "FMU_PWM",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -19.7,
+    21.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH1_N",
+   "connector": "FMU_PWM",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -19.7,
+    19.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH2_S",
+   "connector": "FMU_PWM",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "FMU_CH2",
+   "position": [
+    -17.16,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH2_P",
+   "connector": "FMU_PWM",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -17.16,
+    21.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH2_N",
+   "connector": "FMU_PWM",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -17.16,
+    19.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH3_S",
+   "connector": "FMU_PWM",
+   "number": 7,
+   "printedLabel": null,
+   "signal": "FMU_CH3",
+   "position": [
+    -14.62,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH3_P",
+   "connector": "FMU_PWM",
+   "number": 8,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -14.62,
+    21.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH3_N",
+   "connector": "FMU_PWM",
+   "number": 9,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -14.62,
+    19.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH4_S",
+   "connector": "FMU_PWM",
+   "number": 10,
+   "printedLabel": null,
+   "signal": "FMU_CH4",
+   "position": [
+    -12.08,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH4_P",
+   "connector": "FMU_PWM",
+   "number": 11,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -12.08,
+    21.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH4_N",
+   "connector": "FMU_PWM",
+   "number": 12,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -12.08,
+    19.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH5_S",
+   "connector": "FMU_PWM",
+   "number": 13,
+   "printedLabel": null,
+   "signal": "FMU_CH5",
+   "position": [
+    -9.54,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH5_P",
+   "connector": "FMU_PWM",
+   "number": 14,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -9.54,
+    21.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH5_N",
+   "connector": "FMU_PWM",
+   "number": 15,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -9.54,
+    19.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH6_S",
+   "connector": "FMU_PWM",
+   "number": 16,
+   "printedLabel": null,
+   "signal": "FMU_CH6",
+   "position": [
+    -7.0,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH6_P",
+   "connector": "FMU_PWM",
+   "number": 17,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -7.0,
+    21.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH6_N",
+   "connector": "FMU_PWM",
+   "number": 18,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -7.0,
+    19.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH7_S",
+   "connector": "FMU_PWM",
+   "number": 19,
+   "printedLabel": null,
+   "signal": "FMU_CH7",
+   "position": [
+    -4.46,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH7_P",
+   "connector": "FMU_PWM",
+   "number": 20,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -4.46,
+    21.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH7_N",
+   "connector": "FMU_PWM",
+   "number": 21,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -4.46,
+    19.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH8_S",
+   "connector": "FMU_PWM",
+   "number": 22,
+   "printedLabel": null,
+   "signal": "FMU_CH8",
+   "position": [
+    -1.92,
+    24.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH8_P",
+   "connector": "FMU_PWM",
+   "number": 23,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -1.92,
+    21.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "FMU_PWM_FMU_CH8_N",
+   "connector": "FMU_PWM",
+   "number": 24,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -1.92,
+    19.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH1_S",
+   "connector": "IO_PWM",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "IO_CH1",
+   "position": [
+    -24.7,
+    16.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH1_P",
+   "connector": "IO_PWM",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -24.7,
+    13.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH1_N",
+   "connector": "IO_PWM",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -24.7,
+    11.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH2_S",
+   "connector": "IO_PWM",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "IO_CH2",
+   "position": [
+    -22.16,
+    16.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH2_P",
+   "connector": "IO_PWM",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -22.16,
+    13.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH2_N",
+   "connector": "IO_PWM",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -22.16,
+    11.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH3_S",
+   "connector": "IO_PWM",
+   "number": 7,
+   "printedLabel": null,
+   "signal": "IO_CH3",
+   "position": [
+    -19.62,
+    16.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH3_P",
+   "connector": "IO_PWM",
+   "number": 8,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -19.62,
+    13.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH3_N",
+   "connector": "IO_PWM",
+   "number": 9,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -19.62,
+    11.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH4_S",
+   "connector": "IO_PWM",
+   "number": 10,
+   "printedLabel": null,
+   "signal": "IO_CH4",
+   "position": [
+    -17.08,
+    16.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH4_P",
+   "connector": "IO_PWM",
+   "number": 11,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -17.08,
+    13.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH4_N",
+   "connector": "IO_PWM",
+   "number": 12,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -17.08,
+    11.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH5_S",
+   "connector": "IO_PWM",
+   "number": 13,
+   "printedLabel": null,
+   "signal": "IO_CH5",
+   "position": [
+    -14.54,
+    16.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH5_P",
+   "connector": "IO_PWM",
+   "number": 14,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -14.54,
+    13.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH5_N",
+   "connector": "IO_PWM",
+   "number": 15,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -14.54,
+    11.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH6_S",
+   "connector": "IO_PWM",
+   "number": 16,
+   "printedLabel": null,
+   "signal": "IO_CH6",
+   "position": [
+    -12.0,
+    16.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH6_P",
+   "connector": "IO_PWM",
+   "number": 17,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -12.0,
+    13.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH6_N",
+   "connector": "IO_PWM",
+   "number": 18,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -12.0,
+    11.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH7_S",
+   "connector": "IO_PWM",
+   "number": 19,
+   "printedLabel": null,
+   "signal": "IO_CH7",
+   "position": [
+    -9.46,
+    16.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH7_P",
+   "connector": "IO_PWM",
+   "number": 20,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -9.46,
+    13.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH7_N",
+   "connector": "IO_PWM",
+   "number": 21,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -9.46,
+    11.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH8_S",
+   "connector": "IO_PWM",
+   "number": 22,
+   "printedLabel": null,
+   "signal": "IO_CH8",
+   "position": [
+    -6.92,
+    16.2,
+    16.7
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH8_P",
+   "connector": "IO_PWM",
+   "number": 23,
+   "printedLabel": null,
+   "signal": "VDD_SERVO",
+   "position": [
+    -6.92,
+    13.66,
+    16.7
+   ],
+   "voltage": "0 to 36 V",
+   "direction": "passive",
+   "functions": [
+    "Middle row, marked +"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": null,
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  },
+  {
+   "id": "IO_PWM_IO_CH8_N",
+   "connector": "IO_PWM",
+   "number": 24,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -6.92,
+    11.12,
+    16.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Row marked -"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": "ports",
+    "positionXY": null,
+    "height": null,
+    "voltage": "ports",
+    "direction": "ports",
+    "functions": "ports",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only. The research has no complete socket position and contact 1 orientation from which to derive this point."
+  }
+ ],
+ "conflicts": [
+  "Size: Rev 3 drawing 103.4 x 52.4 x 16.7 mm; Rev 8 drawing 101.9 x 52 x 16.4 mm; shop page 102 x 52.4 x 16.7 mm (aluminium case). The Rev 3 drawing is used."
+ ],
+ "notVerified": [
+  "Socket centres are measured from the drawing, to about 0.5 mm. Heights are not measured. Sockets on the sides have no position.",
+  "Verify the socket and contact 1 on the real hardware before wiring."
+ ],
+ "usedWithComponentIds": [
+  "5828e7a5-a6e7-5121-bf47-207ccedbda8a",
+  "7ba3a49a-f4b6-5511-a435-aaef806988d8",
+  "09f461e1-5347-519a-8b74-0b05e8a12af2",
+  "06b550ae-e742-5bad-a256-af54b9ba422d",
+  "b78e6ce9-6323-5001-960a-f97a6f3bf12d"
+ ],
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Simplified geometry from local research. Corner radii, bevels, lid seams, case recesses, screw heads, underside bus contact detail, outlines and labels are drawing aids, as are connector housing shapes and unverified positions."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow socket bodies indicate unverified contact placement. The JSON positionBasis field describes each marker.",
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -51.7,
+     51.7,
+     -26.2,
+     26.2,
+     0.61,
+     12.7
+    ],
+    "m": "darkMetal",
+    "ink": "#272d34",
+    "holes": [
+     [
+      29.5,
+      21.5,
+      2.0
+     ],
+     [
+      29.5,
+      -21.5,
+      2.0
+     ],
+     [
+      -28.5,
+      21.5,
+      2.0
+     ],
+     [
+      -28.5,
+      -21.5,
+      2.0
+     ]
+    ],
+    "r": 1.2,
+    "chamfer": 0.25,
+    "edgeBevel": 0.25
+   },
+   {
+    "plate": [
+     -51.45,
+     51.45,
+     -25.95,
+     25.95,
+     12.7,
+     12.92
+    ],
+    "m": "dark",
+    "ink": "#272d34",
+    "holes": [
+     [
+      29.5,
+      21.5,
+      2.0
+     ],
+     [
+      29.5,
+      -21.5,
+      2.0
+     ],
+     [
+      -28.5,
+      21.5,
+      2.0
+     ],
+     [
+      -28.5,
+      -21.5,
+      2.0
+     ]
+    ],
+    "r": 1.2,
+    "chamfer": 0,
+    "edgeBevel": 0
+   },
+   {
+    "plate": [
+     -51.7,
+     51.7,
+     -26.2,
+     26.2,
+     12.92,
+     14.2
+    ],
+    "m": "darkMetal",
+    "ink": "#272d34",
+    "holes": [],
+    "r": 1.2,
+    "chamfer": 0.25,
+    "edgeBevel": 0.25,
+    "labels": [
+     [
+      "POWER1",
+      -29.04,
+      -16.14,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "POWER2",
+      -29.04,
+      1.94,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "TELEM1",
+      45.58,
+      -22.92,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "TELEM2",
+      45.58,
+      -10.22,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "TELEM3",
+      45.58,
+      2.28,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "GPS1",
+      29.62,
+      -0.21999999999999997,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "GPS2",
+      37.69,
+      2.47,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "CAN1",
+      45.58,
+      14.879999999999999,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "CAN2",
+      37.69,
+      14.879999999999999,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "UART4_I2C",
+      37.69,
+      -11.43,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "SPI",
+      21.54,
+      -13.16,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "USB",
+      21.54,
+      -22.83,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "I2C",
+      21.54,
+      5.26,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "ETH",
+      21.54,
+      14.879999999999999,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "AD_IO",
+      29.62,
+      -15.32,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "IO_DEBUG",
+      -43.900000000000006,
+      12.95,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "USB_C",
+      -33.7,
+      14.95,
+      1.05,
+      0,
+      "#ffd67a"
+     ],
+     [
+      "RC_IN",
+      -27.95,
+      21.66,
+      1.05,
+      90,
+      "#ffd67a"
+     ],
+     [
+      "IO_PWM",
+      -15.809999999999999,
+      8.87,
+      1.05,
+      0,
+      "#ffd67a"
+     ]
+    ]
+   },
+   {
+    "plate": [
+     -51.7,
+     51.7,
+     -26.2,
+     26.2,
+     0,
+     0.61
+    ],
+    "m": "darkMetal",
+    "ink": "#272d34",
+    "holes": [
+     [
+      29.5,
+      21.5,
+      3.2
+     ],
+     [
+      29.5,
+      -21.5,
+      3.2
+     ],
+     [
+      -28.5,
+      21.5,
+      3.2
+     ],
+     [
+      -28.5,
+      -21.5,
+      3.2
+     ]
+    ],
+    "r": 1.2,
+    "chamfer": 0,
+    "edgeBevel": 0
+   },
+   {
+    "lathe": [
+     [
+      1.4700000000000002,
+      0.14
+     ],
+     [
+      1.2,
+      0.61
+     ],
+     [
+      0.98,
+      0.66
+     ]
+    ],
+    "at": [
+     29.5,
+     21.5
+    ],
+    "n": 20,
+    "m": "grey",
+    "node": "fasteners"
+   },
+   {
+    "box": [
+     28.54,
+     30.46,
+     21.36,
+     21.64,
+     0.125,
+     0.15
+    ],
+    "m": "dark",
+    "node": "fasteners"
+   },
+   {
+    "lathe": [
+     [
+      1.4700000000000002,
+      0.14
+     ],
+     [
+      1.2,
+      0.61
+     ],
+     [
+      0.98,
+      0.66
+     ]
+    ],
+    "at": [
+     29.5,
+     -21.5
+    ],
+    "n": 20,
+    "m": "grey",
+    "node": "fasteners"
+   },
+   {
+    "box": [
+     28.54,
+     30.46,
+     -21.64,
+     -21.36,
+     0.125,
+     0.15
+    ],
+    "m": "dark",
+    "node": "fasteners"
+   },
+   {
+    "lathe": [
+     [
+      1.4700000000000002,
+      0.14
+     ],
+     [
+      1.2,
+      0.61
+     ],
+     [
+      0.98,
+      0.66
+     ]
+    ],
+    "at": [
+     -28.5,
+     21.5
+    ],
+    "n": 20,
+    "m": "grey",
+    "node": "fasteners"
+   },
+   {
+    "box": [
+     -29.46,
+     -27.54,
+     21.36,
+     21.64,
+     0.125,
+     0.15
+    ],
+    "m": "dark",
+    "node": "fasteners"
+   },
+   {
+    "lathe": [
+     [
+      1.4700000000000002,
+      0.14
+     ],
+     [
+      1.2,
+      0.61
+     ],
+     [
+      0.98,
+      0.66
+     ]
+    ],
+    "at": [
+     -28.5,
+     -21.5
+    ],
+    "n": 20,
+    "m": "grey",
+    "node": "fasteners"
+   },
+   {
+    "box": [
+     -29.46,
+     -27.54,
+     -21.64,
+     -21.36,
+     0.125,
+     0.15
+    ],
+    "m": "dark",
+    "node": "fasteners"
+   }
+  ],
+  "render": {
+   "width": 1000,
+   "samples": 8,
+   "padding": 1.13
+  },
+  "views": {
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ],
+   "angle": [
+    [
+     0.85,
+     -1,
+     0.95
+    ],
+    false
+   ]
+  }
+ }
+}

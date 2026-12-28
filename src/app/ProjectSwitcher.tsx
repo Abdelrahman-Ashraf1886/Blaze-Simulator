@@ -28,7 +28,8 @@ export function ProjectSwitcher({ collapsed }: { collapsed: boolean }) {
       onChange={(e) => {
         // A focused select takes arrow and letter keys meant for the page, and would switch project again.
         e.currentTarget.blur()
-        void navigate(switchTarget(pathname, e.target.value))
+        // The address changes before a page that is still loading renders, so ask the address where the user is.
+        void navigate(switchTarget(window.location.hash.slice(1) || pathname, e.target.value))
       }}>
       {!current && <option value="">No project open</option>}
       {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

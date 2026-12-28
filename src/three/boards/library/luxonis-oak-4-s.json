@@ -1,0 +1,567 @@
+{
+ "schemaVersion": 1,
+ "id": "luxonis-oak-4-s",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "OAK 4 S",
+ "maker": "Luxonis",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts."
+ },
+ "bounds": {
+  "min": [
+   -29.1,
+   -35.6,
+   -29.1
+  ],
+  "max": [
+   29.1,
+   40.29,
+   29.18
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://checkout.luxonis.com/products/oak-4-s-ea",
+   "read": "2026-12-28",
+   "title": "OAK 4 S",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://docs.luxonis.com/hardware/products/oak-4-d",
+   "read": "2026-12-28",
+   "title": "OAK 4 S",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "bodyEnvelopeMm": {
+   "value": [
+    58.2,
+    71.2,
+    58.2
+   ],
+   "source": "source1"
+  },
+  "lensCount": {
+   "value": 1,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "M12_X_CODED_ETHERNET",
+   "name": "M12 X-coded Ethernet",
+   "type": "M12 X-coded Ethernet",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -17.9,
+     33.29,
+     -6.75
+    ],
+    "max": [
+     -4.399999999999999,
+     40.29,
+     6.75
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  },
+  {
+   "id": "M8_A_CODED_AUX_RVC4",
+   "name": "M8 A-coded AUX RVC4",
+   "type": "M8 A-coded AUX RVC4",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -2.3999999999999986,
+     33.95,
+     -4.65
+    ],
+    "max": [
+     6.900000000000002,
+     38.95,
+     4.65
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Electrical assignments are sourced. Placement is schematic.",
+   "colour": "yellow"
+  },
+  {
+   "id": "USB_C",
+   "name": "USB-C",
+   "type": "USB-C",
+   "style": "usb",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     8.900000000000002,
+     32.800000000000004,
+     -1.7
+    ],
+    "max": [
+     17.900000000000002,
+     37.2,
+     1.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  }
+ ],
+ "contacts": [
+  {
+   "id": "M8_A_CODED_AUX_RVC4_1",
+   "connector": "M8_A_CODED_AUX_RVC4",
+   "number": 1,
+   "signal": "GPIO_20/5V_RX",
+   "printedLabel": null,
+   "position": [
+    4.482000000000002,
+    38.95,
+    0.0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source2",
+    "signal": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "M8_A_CODED_AUX_RVC4_2",
+   "connector": "M8_A_CODED_AUX_RVC4",
+   "number": 2,
+   "signal": "FSYNC/STROBE_5V",
+   "printedLabel": null,
+   "position": [
+    3.8282623356083763,
+    38.95,
+    1.5782623356083743
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source2",
+    "signal": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "M8_A_CODED_AUX_RVC4_3",
+   "connector": "M8_A_CODED_AUX_RVC4",
+   "number": 3,
+   "signal": "USB D+",
+   "printedLabel": null,
+   "position": [
+    2.2500000000000018,
+    38.95,
+    2.232
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source2",
+    "signal": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "M8_A_CODED_AUX_RVC4_4",
+   "connector": "M8_A_CODED_AUX_RVC4",
+   "number": 4,
+   "signal": "USB D-",
+   "printedLabel": null,
+   "position": [
+    0.6717376643916277,
+    38.95,
+    1.5782623356083743
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source2",
+    "signal": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "M8_A_CODED_AUX_RVC4_5",
+   "connector": "M8_A_CODED_AUX_RVC4",
+   "number": 5,
+   "signal": "5V",
+   "printedLabel": null,
+   "position": [
+    0.01800000000000157,
+    38.95,
+    2.7334116556968927e-16
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source2",
+    "signal": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "M8_A_CODED_AUX_RVC4_6",
+   "connector": "M8_A_CODED_AUX_RVC4",
+   "number": 6,
+   "signal": "GPIO_21/5V_TX",
+   "printedLabel": null,
+   "position": [
+    0.6717376643916273,
+    38.95,
+    -1.578262335608374
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source2",
+    "signal": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "M8_A_CODED_AUX_RVC4_7",
+   "connector": "M8_A_CODED_AUX_RVC4",
+   "number": 7,
+   "signal": "DET_PIN",
+   "printedLabel": null,
+   "position": [
+    2.2500000000000013,
+    38.95,
+    -2.232
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source2",
+    "signal": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "M8_A_CODED_AUX_RVC4_8",
+   "connector": "M8_A_CODED_AUX_RVC4",
+   "number": 8,
+   "signal": "GND",
+   "printedLabel": null,
+   "position": [
+    3.8282623356083754,
+    38.95,
+    -1.5782623356083745
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source2",
+    "signal": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -29.1,
+     29.1,
+     -31.988000000000003,
+     35.6,
+     -29.1,
+     29.1
+    ],
+    "m": "grey",
+    "node": "enclosure",
+    "chamfer": 5.238
+   },
+   {
+    "box": [
+     -24.6477,
+     24.6477,
+     -32.870000000000005,
+     -31.3,
+     -24.6477,
+     24.6477
+    ],
+    "m": "carbon",
+    "node": "face",
+    "chamfer": 2.9332800000000003
+   },
+   {
+    "box": [
+     -26.19,
+     26.19,
+     -9.256,
+     -5.34,
+     28.3,
+     29.18
+    ],
+    "m": "darkMetal",
+    "node": "heatSink",
+    "chamfer": 0.12
+   },
+   {
+    "box": [
+     -26.19,
+     26.19,
+     -1.0679999999999996,
+     2.8480000000000008,
+     28.3,
+     29.18
+    ],
+    "m": "darkMetal",
+    "node": "heatSink",
+    "chamfer": 0.12
+   },
+   {
+    "box": [
+     -26.19,
+     26.19,
+     7.120000000000001,
+     11.036000000000001,
+     28.3,
+     29.18
+    ],
+    "m": "darkMetal",
+    "node": "heatSink",
+    "chamfer": 0.12
+   },
+   {
+    "box": [
+     -26.19,
+     26.19,
+     15.308000000000003,
+     19.224000000000004,
+     28.3,
+     29.18
+    ],
+    "m": "darkMetal",
+    "node": "heatSink",
+    "chamfer": 0.12
+   },
+   {
+    "box": [
+     -26.19,
+     26.19,
+     23.496000000000002,
+     27.412000000000003,
+     28.3,
+     29.18
+    ],
+    "m": "darkMetal",
+    "node": "heatSink",
+    "chamfer": 0.12
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     0,
+     -35.6,
+     -31.150000000000002,
+     18.624000000000002,
+     13.40928
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     0,
+     -35.4,
+     -31.28,
+     13.223040000000001
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6,
+   "padding": 1.26
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  },
+  "recesses": [
+   [
+    -17.82,
+    -4.479999999999999,
+    33.089999999999996,
+    40.339999999999996,
+    -6.67,
+    6.67
+   ],
+   [
+    -2.3199999999999985,
+    6.820000000000002,
+    33.75,
+    39.0,
+    -4.57,
+    4.57
+   ],
+   [
+    8.980000000000002,
+    17.820000000000004,
+    32.6,
+    37.25,
+    -1.6199999999999999,
+    1.6199999999999999
+   ]
+  ]
+ },
+ "size": {
+  "mm": [
+   58.2,
+   71.2,
+   58.2
+  ],
+  "source": "source1",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    0,
+    -35.6,
+    0
+   ]
+  ],
+  "stereoPair": [],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

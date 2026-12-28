@@ -1,0 +1,2430 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-kakute-h7-mini",
+ "componentIds": [
+  "c3beb74d-e4fd-5a26-b9cc-41c280901125"
+ ],
+ "kind": "flight-controller",
+ "name": "Holybro Kakute H7 Mini",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": null,
+ "mainChips": [
+  {
+   "part": "STM32H743",
+   "role": "Processor",
+   "source": "spec"
+  }
+ ],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points towards the arrow, +Y left.",
+  "origin": "Centre of the mounting hole pattern; heights not set.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   31,
+   30,
+   6
+  ],
+  "stated": "31 x 30 x 6 mm",
+  "source": "spec",
+  "notes": null,
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -15.665,
+   -15.0,
+   0
+  ],
+  "max": [
+   15.5,
+   15.0,
+   6
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    10.0,
+    10.0
+   ],
+   "diameter": 3.6,
+   "source": "spec"
+  },
+  {
+   "position": [
+    10.0,
+    -10.0
+   ],
+   "diameter": 3.6,
+   "source": "spec"
+  },
+  {
+   "position": [
+    -10.0,
+    10.0
+   ],
+   "diameter": 3.6,
+   "source": "spec"
+  },
+  {
+   "position": [
+    -10.0,
+    -10.0
+   ],
+   "diameter": 3.6,
+   "source": "spec"
+  }
+ ],
+ "mountingNotes": "20 x 20 mm.",
+ "ratings": [
+  {
+   "name": "Battery input",
+   "value": "2S to 6S",
+   "unit": null,
+   "condition": null,
+   "source": "spec"
+  },
+  {
+   "name": "5 V output",
+   "value": 1.5,
+   "unit": "A",
+   "condition": "maximum",
+   "source": "pinout"
+  },
+  {
+   "name": "3.3 V output",
+   "value": 0.25,
+   "unit": "A",
+   "condition": "maximum",
+   "source": "pinout"
+  }
+ ],
+ "sources": {
+  "pinout": {
+   "url": "https://docs.holybro.com/autopilot/kakute-h7-v1-v2-mini/kakute-h7-mini/pinout",
+   "title": "Holybro Kakute H7 Mini pinout",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "spec": {
+   "url": "https://docs.holybro.com/autopilot/kakute-h7-v1-v2-mini/kakute-h7-mini/overview",
+   "title": "Holybro Kakute H7 Mini overview",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "shop": {
+   "url": "https://holybro.com/products/kakute-h7-mini",
+   "title": "Holybro Kakute H7 Mini shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "ESC",
+   "name": "4-in-1 ESC",
+   "printedLabel": null,
+   "type": "JST SH, 8 contacts",
+   "contactCount": 8,
+   "pitch": 1.0,
+   "bounds": {
+    "min": [
+     8.2,
+     -5.765,
+     1.6
+    ],
+    "max": [
+     10.0,
+     2.335,
+     4.0
+    ]
+   },
+   "wireDirection": [
+    1,
+    0,
+    0
+   ],
+   "notes": "",
+   "sources": {
+    "position": "pinout",
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "VTX",
+   "name": "Digital video transmitter",
+   "printedLabel": null,
+   "type": "JST SH, 6 contacts",
+   "contactCount": 6,
+   "pitch": 1.0,
+   "bounds": {
+    "min": [
+     -10.96,
+     -3.545,
+     1.6
+    ],
+    "max": [
+     -9.16,
+     2.555,
+     4.0
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": "",
+   "sources": {
+    "position": "pinout",
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "PADS_LEFT",
+   "name": "Left edge",
+   "printedLabel": null,
+   "type": "Solder holes at the board edge",
+   "contactCount": 13,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -12.655,
+     13.325,
+     1.6
+    ],
+    "max": [
+     12.695,
+     14.675,
+     1.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours.",
+   "sources": {
+    "position": "pinout",
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "padHole": 0.65,
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "PADS_FRONT_LEFT",
+   "name": "Camera pads",
+   "printedLabel": null,
+   "type": "Solder holes at the board edge",
+   "contactCount": 4,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     13.325,
+     6.305,
+     1.6
+    ],
+    "max": [
+     14.675,
+     13.645,
+     1.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours.",
+   "sources": {
+    "position": "pinout",
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "padHole": 0.65,
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "PADS_FRONT_RIGHT",
+   "name": "LED pads",
+   "printedLabel": null,
+   "type": "Solder holes at the board edge",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     13.325,
+     -13.685,
+     1.6
+    ],
+    "max": [
+     14.675,
+     -8.295,
+     1.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours.",
+   "sources": {
+    "position": "pinout",
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "padHole": 0.65,
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "PADS_BUZZER",
+   "name": "Buzzer pads",
+   "printedLabel": null,
+   "type": "Solder holes at the board edge",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     9.325,
+     -14.675,
+     1.6
+    ],
+    "max": [
+     12.695,
+     -13.325,
+     1.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours.",
+   "sources": {
+    "position": "pinout",
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "padHole": 0.65,
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "PADS_RIGHT",
+   "name": "Extra motors and T6",
+   "printedLabel": null,
+   "type": "Solder holes at the board edge",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -12.655,
+     -14.675,
+     1.6
+    ],
+    "max": [
+     -7.305,
+     -13.325,
+     1.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours.",
+   "sources": {
+    "position": "pinout",
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "padHole": 0.65,
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "PADS_REAR_LEFT",
+   "name": "Analog video pads",
+   "printedLabel": null,
+   "type": "Solder holes at the board edge",
+   "contactCount": 4,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -15.665,
+     6.305,
+     1.6
+    ],
+    "max": [
+     -14.315,
+     13.645,
+     1.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours.",
+   "sources": {
+    "position": "pinout",
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "padHole": 0.65,
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "PADS_REAR_RIGHT",
+   "name": "Receiver pads",
+   "printedLabel": null,
+   "type": "Solder holes at the board edge",
+   "contactCount": 4,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -15.665,
+     -13.685,
+     1.6
+    ],
+    "max": [
+     -14.315,
+     -6.315,
+     1.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": " Numbering is ours.",
+   "sources": {
+    "position": "pinout",
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "padHole": 0.65,
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "USB",
+   "name": "USB port",
+   "printedLabel": null,
+   "type": "USB-C",
+   "contactCount": 0,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -4.25,
+     -15.0,
+     1.6
+    ],
+    "max": [
+     4.25,
+     -11.0,
+     4.6
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "connector type: read from the picture",
+    "contacts not published",
+    "position",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "usb",
+   "drawingDirection": [
+    0,
+    -1,
+    0
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "ESC_BP",
+   "connector": "ESC",
+   "number": 1,
+   "printedLabel": "B+",
+   "signal": "Battery positive",
+   "position": [
+    10.0,
+    1.79,
+    2.8
+   ],
+   "voltage": "2S-6S battery",
+   "direction": "power input",
+   "functions": [
+    "Battery positive"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "ESC_R7",
+   "connector": "ESC",
+   "number": 2,
+   "printedLabel": "R7",
+   "signal": "UART7 RX",
+   "position": [
+    10.0,
+    0.79,
+    2.8
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "UART7 RX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "ESC_GND",
+   "connector": "ESC",
+   "number": 3,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    10.0,
+    -0.22,
+    2.8
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": "pinout",
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "ESC_CUR",
+   "connector": "ESC",
+   "number": 4,
+   "printedLabel": "CUR",
+   "signal": "Current sensor input",
+   "position": [
+    10.0,
+    -1.22,
+    2.8
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "Current sensor input"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "ESC_M1",
+   "connector": "ESC",
+   "number": 5,
+   "printedLabel": "M1",
+   "signal": "Motor 1 signal",
+   "position": [
+    10.0,
+    -2.22,
+    2.8
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Motor 1 signal"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "ESC_M2",
+   "connector": "ESC",
+   "number": 6,
+   "printedLabel": "M2",
+   "signal": "Motor 2 signal",
+   "position": [
+    10.0,
+    -3.22,
+    2.8
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Motor 2 signal"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "ESC_M3",
+   "connector": "ESC",
+   "number": 7,
+   "printedLabel": "M3",
+   "signal": "Motor 3 signal",
+   "position": [
+    10.0,
+    -4.22,
+    2.8
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Motor 3 signal"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "ESC_M4",
+   "connector": "ESC",
+   "number": 8,
+   "printedLabel": "M4",
+   "signal": "Motor 4 signal",
+   "position": [
+    10.0,
+    -5.22,
+    2.8
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Motor 4 signal"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "VTX_VTXP",
+   "connector": "VTX",
+   "number": 1,
+   "printedLabel": "VTX+",
+   "signal": "VTX supply output, battery voltage, switched",
+   "position": [
+    -10.96,
+    2.0,
+    2.8
+   ],
+   "voltage": "battery voltage",
+   "direction": "power output",
+   "functions": [
+    "VTX supply output, battery voltage, switched"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "VTX_GND",
+   "connector": "VTX",
+   "number": 2,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    -10.96,
+    1.0,
+    2.8
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": "pinout",
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "VTX_T1",
+   "connector": "VTX",
+   "number": 3,
+   "printedLabel": "T1",
+   "signal": "UART1 TX",
+   "position": [
+    -10.96,
+    0.0,
+    2.8
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "UART1 TX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "VTX_R1",
+   "connector": "VTX",
+   "number": 4,
+   "printedLabel": "R1",
+   "signal": "UART1 RX",
+   "position": [
+    -10.96,
+    -0.99,
+    2.8
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "UART1 RX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "VTX_GND_5",
+   "connector": "VTX",
+   "number": 5,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    -10.96,
+    -1.99,
+    2.8
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": "pinout",
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "VTX_R6",
+   "connector": "VTX",
+   "number": 6,
+   "printedLabel": "R6",
+   "signal": "UART6 RX",
+   "position": [
+    -10.96,
+    -2.99,
+    2.8
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "UART6 RX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_M8",
+   "connector": "PADS_LEFT",
+   "number": 1,
+   "printedLabel": "M8",
+   "signal": "Motor 8 signal",
+   "position": [
+    12.02,
+    14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Motor 8 signal"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_M7",
+   "connector": "PADS_LEFT",
+   "number": 2,
+   "printedLabel": "M7",
+   "signal": "Motor 7 signal",
+   "position": [
+    10.02,
+    14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Motor 7 signal"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_T4",
+   "connector": "PADS_LEFT",
+   "number": 3,
+   "printedLabel": "T4",
+   "signal": "UART4 TX",
+   "position": [
+    8.02,
+    14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "UART4 TX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_R4",
+   "connector": "PADS_LEFT",
+   "number": 4,
+   "printedLabel": "R4",
+   "signal": "UART4 RX",
+   "position": [
+    6.02,
+    14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "UART4 RX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_G",
+   "connector": "PADS_LEFT",
+   "number": 5,
+   "printedLabel": "G",
+   "signal": "GND",
+   "position": [
+    4.02,
+    14.0,
+    1.72
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": "pinout",
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_5V",
+   "connector": "PADS_LEFT",
+   "number": 6,
+   "printedLabel": "5V",
+   "signal": "5V supply output",
+   "position": [
+    2.02,
+    14.0,
+    1.72
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "5V supply output"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_RSI",
+   "connector": "PADS_LEFT",
+   "number": 7,
+   "printedLabel": "Rsi",
+   "signal": "RSSI input",
+   "position": [
+    0.02,
+    14.0,
+    1.72
+   ],
+   "voltage": "0-3.3 V",
+   "direction": "input",
+   "functions": [
+    "RSSI input"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_T3",
+   "connector": "PADS_LEFT",
+   "number": 8,
+   "printedLabel": "T3",
+   "signal": "UART3 TX",
+   "position": [
+    -1.98,
+    14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "UART3 TX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_R3",
+   "connector": "PADS_LEFT",
+   "number": 9,
+   "printedLabel": "R3",
+   "signal": "UART3 RX",
+   "position": [
+    -3.98,
+    14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "UART3 RX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_G_10",
+   "connector": "PADS_LEFT",
+   "number": 10,
+   "printedLabel": "G",
+   "signal": "GND",
+   "position": [
+    -5.98,
+    14.0,
+    1.72
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": "pinout",
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_SDA",
+   "connector": "PADS_LEFT",
+   "number": 11,
+   "printedLabel": "Sda",
+   "signal": "SDA",
+   "position": [
+    -7.98,
+    14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "SDA"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_SCL",
+   "connector": "PADS_LEFT",
+   "number": 12,
+   "printedLabel": "Scl",
+   "signal": "SCL",
+   "position": [
+    -9.98,
+    14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "SCL"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_LEFT_R2",
+   "connector": "PADS_LEFT",
+   "number": 13,
+   "printedLabel": "R2",
+   "signal": "UART2 RX",
+   "position": [
+    -11.98,
+    14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "UART2 RX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_FRONT_LEFT_5V",
+   "connector": "PADS_FRONT_LEFT",
+   "number": 1,
+   "printedLabel": "5V",
+   "signal": "5V supply output",
+   "position": [
+    14.0,
+    12.97,
+    1.72
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "5V supply output"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_FRONT_LEFT_G",
+   "connector": "PADS_FRONT_LEFT",
+   "number": 2,
+   "printedLabel": "G",
+   "signal": "GND",
+   "position": [
+    14.0,
+    10.98,
+    1.72
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": "pinout",
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_FRONT_LEFT_VI",
+   "connector": "PADS_FRONT_LEFT",
+   "number": 3,
+   "printedLabel": "Vi",
+   "signal": "Camera video input",
+   "position": [
+    14.0,
+    8.98,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "Camera video input"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_FRONT_LEFT_CAM",
+   "connector": "PADS_FRONT_LEFT",
+   "number": 4,
+   "printedLabel": "CAM",
+   "signal": "Camera control",
+   "position": [
+    14.0,
+    6.98,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Camera control"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_FRONT_RIGHT_G",
+   "connector": "PADS_FRONT_RIGHT",
+   "number": 1,
+   "printedLabel": "G",
+   "signal": "GND",
+   "position": [
+    14.0,
+    -8.97,
+    1.72
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": "pinout",
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_FRONT_RIGHT_LED",
+   "connector": "PADS_FRONT_RIGHT",
+   "number": 2,
+   "printedLabel": "Led",
+   "signal": "LED signal",
+   "position": [
+    14.0,
+    -10.99,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "LED signal"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_FRONT_RIGHT_5V",
+   "connector": "PADS_FRONT_RIGHT",
+   "number": 3,
+   "printedLabel": "5V",
+   "signal": "5V supply output",
+   "position": [
+    14.0,
+    -13.01,
+    1.72
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "5V supply output"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_BUZZER_BUZP",
+   "connector": "PADS_BUZZER",
+   "number": 1,
+   "printedLabel": "Buz+",
+   "signal": "Buzzer positive",
+   "position": [
+    12.02,
+    -14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Buzzer positive"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_BUZZER_BUZ",
+   "connector": "PADS_BUZZER",
+   "number": 2,
+   "printedLabel": "Buz-",
+   "signal": "Buzzer negative",
+   "position": [
+    10.0,
+    -14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Buzzer negative"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_RIGHT_M6",
+   "connector": "PADS_RIGHT",
+   "number": 1,
+   "printedLabel": "M6",
+   "signal": "Motor 6 signal",
+   "position": [
+    -7.98,
+    -14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Motor 6 signal"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_RIGHT_M5",
+   "connector": "PADS_RIGHT",
+   "number": 2,
+   "printedLabel": "M5",
+   "signal": "Motor 5 signal",
+   "position": [
+    -9.98,
+    -14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Motor 5 signal"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_RIGHT_T6",
+   "connector": "PADS_RIGHT",
+   "number": 3,
+   "printedLabel": "T6",
+   "signal": "UART6 TX",
+   "position": [
+    -11.98,
+    -14.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "UART6 TX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_REAR_LEFT_T2",
+   "connector": "PADS_REAR_LEFT",
+   "number": 1,
+   "printedLabel": "T2",
+   "signal": "UART2 TX",
+   "position": [
+    -14.99,
+    12.97,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "UART2 TX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_REAR_LEFT_VO",
+   "connector": "PADS_REAR_LEFT",
+   "number": 2,
+   "printedLabel": "VO",
+   "signal": "Video output",
+   "position": [
+    -14.99,
+    10.98,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Video output"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_REAR_LEFT_G",
+   "connector": "PADS_REAR_LEFT",
+   "number": 3,
+   "printedLabel": "G",
+   "signal": "GND",
+   "position": [
+    -14.99,
+    8.98,
+    1.72
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": "pinout",
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_REAR_LEFT_VTXP",
+   "connector": "PADS_REAR_LEFT",
+   "number": 4,
+   "printedLabel": "VTX+",
+   "signal": "VTX supply output, battery voltage, switched",
+   "position": [
+    -14.99,
+    6.98,
+    1.72
+   ],
+   "voltage": "battery voltage",
+   "direction": "power output",
+   "functions": [
+    "VTX supply output, battery voltage, switched"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_REAR_RIGHT_G",
+   "connector": "PADS_REAR_RIGHT",
+   "number": 1,
+   "printedLabel": "G",
+   "signal": "GND",
+   "position": [
+    -14.99,
+    -6.99,
+    1.72
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "GND"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": "pinout",
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_REAR_RIGHT_R6",
+   "connector": "PADS_REAR_RIGHT",
+   "number": 2,
+   "printedLabel": "R6",
+   "signal": "UART6 RX",
+   "position": [
+    -14.99,
+    -9.0,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "UART6 RX"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_REAR_RIGHT_5V",
+   "connector": "PADS_REAR_RIGHT",
+   "number": 3,
+   "printedLabel": "5V",
+   "signal": "5V supply output",
+   "position": [
+    -14.99,
+    -11.01,
+    1.72
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "5V supply output"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_REAR_RIGHT_3V",
+   "connector": "PADS_REAR_RIGHT",
+   "number": 4,
+   "printedLabel": "3V",
+   "signal": "3V3 supply output",
+   "position": [
+    -14.99,
+    -13.01,
+    1.72
+   ],
+   "voltage": "3.3 V",
+   "direction": "power output",
+   "functions": [
+    "3V3 supply output"
+   ],
+   "sources": {
+    "label": "pinout",
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": "pinout",
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [
+  "5 V output: pinout page 1.5 A maximum, shop page 2 A."
+ ],
+ "notVerified": [
+  "Positions are measured from Holybro's pinout picture, scaled by the mounting holes, to about 0.2 mm. Pad heights are not set.",
+  "Signal voltages of the serial, motor and I2C contacts are not published in the pages read.",
+  "Directions follow from the usual meaning of the names."
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -15.5,
+     15.5,
+     -15.0,
+     15.0,
+     0,
+     1.6
+    ],
+    "r": 0.8,
+    "holes": [
+     [
+      10.0,
+      10.0,
+      3.6
+     ],
+     [
+      10.0,
+      -10.0,
+      3.6
+     ],
+     [
+      -10.0,
+      10.0,
+      3.6
+     ],
+     [
+      -10.0,
+      -10.0,
+      3.6
+     ]
+    ],
+    "m": "pcb",
+    "node": "board"
+   },
+   {
+    "box": [
+     -3.0,
+     3.0,
+     -2.75,
+     3.25,
+     1.6,
+     3.0
+    ],
+    "m": "chip",
+    "node": "components"
+   },
+   {
+    "box": [
+     -2.07,
+     -1.77,
+     -3.11,
+     -2.39,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -1.1099999999999999,
+     -0.8099999999999999,
+     -3.11,
+     -2.39,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -0.15,
+     0.15,
+     -3.11,
+     -2.39,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     0.8099999999999999,
+     1.1099999999999999,
+     -3.11,
+     -2.39,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     1.77,
+     2.07,
+     -3.11,
+     -2.39,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -2.07,
+     -1.77,
+     2.89,
+     3.61,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -1.1099999999999999,
+     -0.8099999999999999,
+     2.89,
+     3.61,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -0.15,
+     0.15,
+     2.89,
+     3.61,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     0.8099999999999999,
+     1.1099999999999999,
+     2.89,
+     3.61,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     1.77,
+     2.07,
+     2.89,
+     3.61,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   }
+  ],
+  "recesses": [],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

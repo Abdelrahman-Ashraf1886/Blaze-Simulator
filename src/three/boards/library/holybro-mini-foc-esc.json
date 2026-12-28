@@ -1,0 +1,1101 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-mini-foc-esc",
+ "kind": "esc",
+ "name": "Holybro Mini FOC ESC",
+ "maker": "Holybro",
+ "revision": "Based on VESC 6",
+ "productCode": "31095",
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "No catalog model of this ESC exists."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up (the side with the power stage). Motor pads at -X.",
+  "origin": "Centre of the board, on its underside.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   65,
+   18,
+   null
+  ],
+  "stated": "18 x 65 mm; thickness not stated",
+  "source": "manual",
+  "notes": "",
+  "notVerified": [
+   "height"
+  ]
+ },
+ "bounds": {
+  "min": [-32.55, -9.0, -0.05],
+  "max": [32.5, 9.0, 3.6],
+  "notes": ""
+ },
+ "rating": {
+  "continuous": "20 A",
+  "peak": "40 A",
+  "source": "manual"
+ },
+ "sources": {
+  "manual": {
+   "url": "https://docs.holybro.com/company/user-manuals/esc",
+   "title": "Holybro documentation, ESC manuals: Mini FOC ESC manual",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "SENSOR",
+   "name": "Motor sensor pads",
+   "printedLabel": "5V TEMP Hall 1 Hall 2 Hall 3 GND",
+   "type": "Six solder pads in a row",
+   "style": "pads",
+   "pitch": 1.55,
+   "bounds": {
+    "min": [11.15, -4.425, 1.6],
+    "max": [12.25, 4.425, 1.68]
+   },
+   "wireDirection": [0, 0, 1],
+   "padSize": [1.1, 1.1],
+   "padHole": 0.6,
+   "sources": {
+    "position": "manual",
+    "type": "manual",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "USB_SWD",
+   "name": "USB, debug and ADC pads",
+   "printedLabel": "GND1 DP DM SWC SWD A2",
+   "type": "Six solder pads in a row",
+   "style": "pads",
+   "pitch": 1.55,
+   "bounds": {
+    "min": [26.75, -4.425, 1.6],
+    "max": [27.85, 4.425, 1.68]
+   },
+   "wireDirection": [0, 0, 1],
+   "padSize": [1.1, 1.1],
+   "padHole": 0.6,
+   "sources": {
+    "position": "manual",
+    "type": "manual",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "CONTROL",
+   "name": "Control pads",
+   "printedLabel": "GND2 PPM +5V RX TX A1",
+   "type": "Six solder pads in a row",
+   "style": "pads",
+   "pitch": 1.55,
+   "bounds": {
+    "min": [30.45, -4.425, 1.6],
+    "max": [31.55, 4.425, 1.68]
+   },
+   "wireDirection": [0, 0, 1],
+   "padSize": [1.1, 1.1],
+   "padHole": 0.6,
+   "sources": {
+    "position": "manual",
+    "type": "manual",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "MOTOR",
+   "name": "Motor pads",
+   "printedLabel": null,
+   "type": "Three solder pads",
+   "style": "pads",
+   "pitch": 5.9,
+   "bounds": {
+    "min": [-32.55, -7.6, -0.05],
+    "max": [-30.2, 7.6, 1.65]
+   },
+   "wireDirection": [-1, 0, 0],
+   "padSize": [3.4, 1.7],
+   "sources": {
+    "position": "manual",
+    "type": "manual",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "BATTERY_P",
+   "name": "Battery + pad",
+   "printedLabel": null,
+   "type": "Solder pad",
+   "style": "pads",
+   "pitch": null,
+   "bounds": {
+    "min": [10.6, 5.9, 1.6],
+    "max": [13.6, 8.7, 1.68]
+   },
+   "wireDirection": [0, 0, 1],
+   "padSize": [3, 2.8],
+   "sources": {
+    "position": "manual",
+    "type": "manual",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "BATTERY_N",
+   "name": "Battery - pad",
+   "printedLabel": null,
+   "type": "Solder pad",
+   "style": "pads",
+   "pitch": null,
+   "bounds": {
+    "min": [10.6, -8.7, 1.6],
+    "max": [13.6, -5.9, 1.68]
+   },
+   "wireDirection": [0, 0, 1],
+   "padSize": [3, 2.8],
+   "sources": {
+    "position": "manual",
+    "type": "manual",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "SENS_5V",
+   "connector": "SENSOR",
+   "number": null,
+   "printedLabel": "5V",
+   "signal": "5 V for the sensor",
+   "position": [11.7, 3.875, 1.64],
+   "voltage": "5 V",
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "5 V for the sensor"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": "manual",
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "SENS_TEMP",
+   "connector": "SENSOR",
+   "number": null,
+   "printedLabel": "TEMP",
+   "signal": "Motor temperature",
+   "position": [11.7, 2.325, 1.64],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Motor temperature"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "HALL_1",
+   "connector": "SENSOR",
+   "number": null,
+   "printedLabel": "Hall 1",
+   "signal": "Hall sensor 1",
+   "position": [11.7, 0.775, 1.64],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Hall sensor 1"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "HALL_2",
+   "connector": "SENSOR",
+   "number": null,
+   "printedLabel": "Hall 2",
+   "signal": "Hall sensor 2",
+   "position": [11.7, -0.775, 1.64],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Hall sensor 2"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "HALL_3",
+   "connector": "SENSOR",
+   "number": null,
+   "printedLabel": "Hall 3",
+   "signal": "Hall sensor 3",
+   "position": [11.7, -2.325, 1.64],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Hall sensor 3"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "SENS_GND",
+   "connector": "SENSOR",
+   "number": null,
+   "printedLabel": "GND",
+   "signal": "Ground",
+   "position": [11.7, -3.875, 1.64],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "GND1",
+   "connector": "USB_SWD",
+   "number": null,
+   "printedLabel": "GND1",
+   "signal": "Ground",
+   "position": [27.3, 3.875, 1.64],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "USB_DP",
+   "connector": "USB_SWD",
+   "number": null,
+   "printedLabel": "DP",
+   "signal": "USB data plus",
+   "position": [27.3, 2.325, 1.64],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": null,
+   "functions": [
+    "USB data plus"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "USB_DM",
+   "connector": "USB_SWD",
+   "number": null,
+   "printedLabel": "DM",
+   "signal": "USB data minus",
+   "position": [27.3, 0.775, 1.64],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": null,
+   "functions": [
+    "USB data minus"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "SWCLK",
+   "connector": "USB_SWD",
+   "number": null,
+   "printedLabel": "SWC",
+   "signal": "Debug clock",
+   "position": [27.3, -0.775, 1.64],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Debug clock"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "SWDIO",
+   "connector": "USB_SWD",
+   "number": null,
+   "printedLabel": "SWD",
+   "signal": "Debug data",
+   "position": [27.3, -2.325, 1.64],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": null,
+   "functions": [
+    "Debug data"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "ADC2",
+   "connector": "USB_SWD",
+   "number": null,
+   "printedLabel": "A2",
+   "signal": "Analog input 2",
+   "position": [27.3, -3.875, 1.64],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Analog input 2"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "GND2",
+   "connector": "CONTROL",
+   "number": null,
+   "printedLabel": "GND2",
+   "signal": "Ground",
+   "position": [31.0, 3.875, 1.64],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "PPM",
+   "connector": "CONTROL",
+   "number": null,
+   "printedLabel": "PPM",
+   "signal": "Throttle signal (PWM/PPM)",
+   "position": [31.0, 2.325, 1.64],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Throttle signal (PWM/PPM)"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "CTRL_5V",
+   "connector": "CONTROL",
+   "number": null,
+   "printedLabel": "+5V",
+   "signal": "5 V",
+   "position": [31.0, 0.775, 1.64],
+   "voltage": "5 V",
+   "direction": "bidirectional",
+   "wireColour": null,
+   "functions": [
+    "5 V"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": "manual",
+    "direction": null,
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "direction"
+   ]
+  },
+  {
+   "id": "UART_RX",
+   "connector": "CONTROL",
+   "number": null,
+   "printedLabel": "RX",
+   "signal": "Serial receive",
+   "position": [31.0, -0.775, 1.64],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Serial receive"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "UART_TX",
+   "connector": "CONTROL",
+   "number": null,
+   "printedLabel": "TX",
+   "signal": "Serial transmit",
+   "position": [31.0, -2.325, 1.64],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Serial transmit"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "ADC1",
+   "connector": "CONTROL",
+   "number": null,
+   "printedLabel": "A1",
+   "signal": "Analog input 1",
+   "position": [31.0, -3.875, 1.64],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Analog input 1"
+   ],
+   "sources": {
+    "label": "manual",
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "PHASE_1",
+   "connector": "MOTOR",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [-31.4, 5.9, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "PHASE_2",
+   "connector": "MOTOR",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [-31.4, 0.0, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "PHASE_3",
+   "connector": "MOTOR",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [-31.4, -5.9, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "BAT_P",
+   "connector": "BATTERY_P",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [12.1, 7.3, 1.64],
+   "voltage": "Up to 8S",
+   "direction": "input",
+   "wireColour": "red",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": "manual",
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "BAT_N",
+   "connector": "BATTERY_N",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [12.1, -7.3, 1.64],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "manual",
+    "positionXY": "manual",
+    "height": null,
+    "voltage": "manual",
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  }
+ ],
+ "notVerified": [
+  "Thickness and heights: not stated.",
+  "Pad positions are measured in the manual's photo, to about 0.3 mm.",
+  "The manual gives \"48V (8S)\" as input. A full 8S battery is 33.6 V, so ask Holybro before using more than 8S.",
+  "Whether the +5V pad next to PPM is an input or an output."
+ ],
+ "drawing": {
+  "materials": {},
+  "shapes": [
+   {
+    "plate": [-32.5, 32.5, -9, 9, 0, 1.6],
+    "r": 1.2,
+    "m": "pcb",
+    "ink": "#1c1e21"
+   },
+   {
+    "box": [-20.2, -13, -7.8, -3.0, 1.6, 2.7],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "box": [-28, -24.5, -7.2, -3.4, 1.6, 2.6],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "box": [-20.2, -13, -2.3999999999999995, 2.4000000000000004, 1.6, 2.7],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "box": [-28, -24.5, -1.7999999999999998, 2.0000000000000004, 1.6, 2.6],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "box": [-20.2, -13, 3.000000000000001, 7.800000000000001, 1.6, 2.7],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "box": [-28, -24.5, 3.6000000000000005, 7.4, 1.6, 2.6],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "smd": [-9.3, -6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-9.3, -3.6, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-9.3, -1.2000000000000002, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-9.3, 1.1999999999999993, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-9.3, 3.5999999999999996, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-9.3, 6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-6.200000000000001, -6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-6.200000000000001, -3.6, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-6.200000000000001, -1.2000000000000002, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-6.200000000000001, 1.1999999999999993, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-6.200000000000001, 3.5999999999999996, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-6.200000000000001, 6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-3.1000000000000005, -6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-3.1000000000000005, -3.6, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-3.1000000000000005, -1.2000000000000002, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-3.1000000000000005, 1.1999999999999993, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-3.1000000000000005, 3.5999999999999996, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-3.1000000000000005, 6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [0.0, -6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [0.0, -3.6, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [0.0, -1.2000000000000002, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [0.0, 1.1999999999999993, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [0.0, 3.5999999999999996, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [0.0, 6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [3.0999999999999996, -6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [3.0999999999999996, -3.6, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [3.0999999999999996, -1.2000000000000002, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [3.0999999999999996, 1.1999999999999993, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [3.0999999999999996, 3.5999999999999996, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [3.0999999999999996, 6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [6.199999999999999, -6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [6.199999999999999, -3.6, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [6.199999999999999, -1.2000000000000002, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [6.199999999999999, 1.1999999999999993, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [6.199999999999999, 3.5999999999999996, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [6.199999999999999, 6.0, 1.6, 2.8, 1.5, 1.4],
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "box": [15.5, 20, -3, 1.6, 1.6, 3.6],
+    "m": "grey",
+    "node": "components",
+    "chamfer": 0.2
+   },
+   {
+    "box": [18, 23, -8, -5, 1.6, 2.8],
+    "m": "steel",
+    "node": "components"
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [0.7, -1, 0.95],
+    false
+   ]
+  }
+ }
+}

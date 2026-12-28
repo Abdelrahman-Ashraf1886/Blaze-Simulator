@@ -1,0 +1,1090 @@
+{
+  "schemaVersion": 1,
+  "id": "example-pixhawk-quad",
+  "name": "First example: Pixhawk 6C quadcopter",
+  "description": "Standard connections for a quad X with a Pixhawk 6C, one GPS, four single ESCs, four motors, one receiver, a power module, a battery, a power distribution board and a telemetry radio.",
+  "frame": {
+    "type": "Quad X",
+    "axes": "direction is [forward, left] as signs only: +1 is front or left, -1 is rear or right.",
+    "spin": "Seen from above.",
+    "sources": [
+      "px4QuadX",
+      "px4Allocator",
+      "arduMotors",
+      "wiring"
+    ]
+  },
+  "parts": [
+    {
+      "id": "fc",
+      "model": "holybro-pixhawk-6c",
+      "name": "Flight controller"
+    },
+    {
+      "id": "gps",
+      "model": "holybro-m10-gps",
+      "name": "GPS and compass"
+    },
+    {
+      "id": "esc1",
+      "model": "holybro-tekko32-f4-45a",
+      "name": "ESC 1, front right"
+    },
+    {
+      "id": "motor1",
+      "model": "tmotor-mn3110-kv470",
+      "name": "Motor 1, front right",
+      "output": "MAIN_1",
+      "corner": "front right",
+      "direction": [
+        1,
+        -1
+      ],
+      "spin": "ccw"
+    },
+    {
+      "id": "esc2",
+      "model": "holybro-tekko32-f4-45a",
+      "name": "ESC 2, rear left"
+    },
+    {
+      "id": "motor2",
+      "model": "tmotor-mn3110-kv470",
+      "name": "Motor 2, rear left",
+      "output": "MAIN_2",
+      "corner": "rear left",
+      "direction": [
+        -1,
+        1
+      ],
+      "spin": "ccw"
+    },
+    {
+      "id": "esc3",
+      "model": "holybro-tekko32-f4-45a",
+      "name": "ESC 3, front left"
+    },
+    {
+      "id": "motor3",
+      "model": "tmotor-mn3110-kv470",
+      "name": "Motor 3, front left",
+      "output": "MAIN_3",
+      "corner": "front left",
+      "direction": [
+        1,
+        1
+      ],
+      "spin": "cw"
+    },
+    {
+      "id": "esc4",
+      "model": "holybro-tekko32-f4-45a",
+      "name": "ESC 4, rear right"
+    },
+    {
+      "id": "motor4",
+      "model": "tmotor-mn3110-kv470",
+      "name": "Motor 4, rear right",
+      "output": "MAIN_4",
+      "corner": "rear right",
+      "direction": [
+        -1,
+        -1
+      ],
+      "spin": "cw"
+    },
+    {
+      "id": "battery",
+      "model": "tattu-5200-4s-35c",
+      "name": "Battery, 4S"
+    },
+    {
+      "id": "power",
+      "model": "holybro-pm02-v3",
+      "name": "Power module"
+    },
+    {
+      "id": "pdb",
+      "model": "holybro-pdb-60a",
+      "name": "Power distribution board"
+    },
+    {
+      "id": "radio",
+      "model": "holybro-sik-v3-100mw",
+      "name": "Telemetry radio"
+    },
+    {
+      "id": "receiver",
+      "model": "frsky-x4r-sb",
+      "name": "Radio receiver"
+    }
+  ],
+  "connections": [
+    {
+      "id": "gps-to-fc",
+      "kind": "plug",
+      "name": "GPS plug into GPS1",
+      "from": {
+        "part": "gps",
+        "connector": "PLUG"
+      },
+      "to": {
+        "part": "fc",
+        "connector": "GPS1"
+      },
+      "contacts": [
+        {
+          "from": "GPS_VCC",
+          "to": "GPS1_VCC"
+        },
+        {
+          "from": "GPS_RX",
+          "to": "GPS1_TX"
+        },
+        {
+          "from": "GPS_TX",
+          "to": "GPS1_RX"
+        },
+        {
+          "from": "GPS_SCL",
+          "to": "GPS1_SCL"
+        },
+        {
+          "from": "GPS_SDA",
+          "to": "GPS1_SDA"
+        },
+        {
+          "from": "GPS_NC_6",
+          "to": "GPS1_SAFETY_SWITCH"
+        },
+        {
+          "from": "GPS_NC_7",
+          "to": "GPS1_SAFETY_LED"
+        },
+        {
+          "from": "GPS_NC_8",
+          "to": "GPS1_3V3"
+        },
+        {
+          "from": "GPS_NC_9",
+          "to": "GPS1_BUZZER"
+        },
+        {
+          "from": "GPS_GND",
+          "to": "GPS1_GND"
+        }
+      ],
+      "seatedPose": {
+        "rotation": [
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "translation": [
+          -20.975,
+          10.755,
+          92.5
+        ],
+        "notes": "Moves a point of the GPS model (mm) to the plugged-in place in the Pixhawk model (mm): p = rotation x point + translation. Use it for the plug node only. The depth comes from the 7.3 mm mated height in the JST drawing."
+      },
+      "notes": "RX goes to TX and TX to RX; the plug already does this. Contacts 6 to 9 of the V2 plug are empty.",
+      "sources": [
+        "wiring",
+        "ports",
+        "gpsPinout",
+        "jstGH",
+        "px4Quick"
+      ],
+      "notVerified": []
+    },
+    {
+      "id": "esc1-signal",
+      "kind": "wires",
+      "name": "MAIN 1 to ESC 1 (front right)",
+      "from": {
+        "part": "fc",
+        "connector": "IO_PWM_OUT"
+      },
+      "to": {
+        "part": "esc1",
+        "connector": "SIGNAL"
+      },
+      "contacts": [
+        {
+          "from": "MAIN_1",
+          "to": "PWM"
+        },
+        {
+          "from": "MAIN_GND",
+          "to": "GND"
+        }
+      ],
+      "notes": "The socket has one ground contact, shared by all four ESCs. Holybro shows its PWM breakout board doing this split.",
+      "sources": [
+        "wiring",
+        "ports",
+        "px4Quick",
+        "px4QuadX",
+        "arduMotors",
+        "arduEsc",
+        "px4Pwm",
+        "esc"
+      ],
+      "notVerified": []
+    },
+    {
+      "id": "esc1-motor1",
+      "kind": "wires",
+      "name": "ESC 1 to motor 1 (front right)",
+      "from": {
+        "part": "esc1",
+        "connector": "PHASES"
+      },
+      "to": {
+        "part": "motor1",
+        "connector": "PHASE_WIRES"
+      },
+      "contacts": [
+        {
+          "from": "PHASE_1",
+          "to": "PHASE_1"
+        },
+        {
+          "from": "PHASE_2",
+          "to": "PHASE_2"
+        },
+        {
+          "from": "PHASE_3",
+          "to": "PHASE_3"
+        }
+      ],
+      "interchangeable": true,
+      "notes": "Any order is allowed. If the motor does not turn counter-clockwise seen from above, swap any two of the three wires, or reverse it in the ESC settings.",
+      "sources": [
+        "px4Actuators",
+        "holybroDshot"
+      ],
+      "notVerified": []
+    },
+    {
+      "id": "esc2-signal",
+      "kind": "wires",
+      "name": "MAIN 2 to ESC 2 (rear left)",
+      "from": {
+        "part": "fc",
+        "connector": "IO_PWM_OUT"
+      },
+      "to": {
+        "part": "esc2",
+        "connector": "SIGNAL"
+      },
+      "contacts": [
+        {
+          "from": "MAIN_2",
+          "to": "PWM"
+        },
+        {
+          "from": "MAIN_GND",
+          "to": "GND"
+        }
+      ],
+      "notes": "The socket has one ground contact, shared by all four ESCs. Holybro shows its PWM breakout board doing this split.",
+      "sources": [
+        "wiring",
+        "ports",
+        "px4Quick",
+        "px4QuadX",
+        "arduMotors",
+        "arduEsc",
+        "px4Pwm",
+        "esc"
+      ],
+      "notVerified": []
+    },
+    {
+      "id": "esc2-motor2",
+      "kind": "wires",
+      "name": "ESC 2 to motor 2 (rear left)",
+      "from": {
+        "part": "esc2",
+        "connector": "PHASES"
+      },
+      "to": {
+        "part": "motor2",
+        "connector": "PHASE_WIRES"
+      },
+      "contacts": [
+        {
+          "from": "PHASE_1",
+          "to": "PHASE_1"
+        },
+        {
+          "from": "PHASE_2",
+          "to": "PHASE_2"
+        },
+        {
+          "from": "PHASE_3",
+          "to": "PHASE_3"
+        }
+      ],
+      "interchangeable": true,
+      "notes": "Any order is allowed. If the motor does not turn counter-clockwise seen from above, swap any two of the three wires, or reverse it in the ESC settings.",
+      "sources": [
+        "px4Actuators",
+        "holybroDshot"
+      ],
+      "notVerified": []
+    },
+    {
+      "id": "esc3-signal",
+      "kind": "wires",
+      "name": "MAIN 3 to ESC 3 (front left)",
+      "from": {
+        "part": "fc",
+        "connector": "IO_PWM_OUT"
+      },
+      "to": {
+        "part": "esc3",
+        "connector": "SIGNAL"
+      },
+      "contacts": [
+        {
+          "from": "MAIN_3",
+          "to": "PWM"
+        },
+        {
+          "from": "MAIN_GND",
+          "to": "GND"
+        }
+      ],
+      "notes": "The socket has one ground contact, shared by all four ESCs. Holybro shows its PWM breakout board doing this split.",
+      "sources": [
+        "wiring",
+        "ports",
+        "px4Quick",
+        "px4QuadX",
+        "arduMotors",
+        "arduEsc",
+        "px4Pwm",
+        "esc"
+      ],
+      "notVerified": []
+    },
+    {
+      "id": "esc3-motor3",
+      "kind": "wires",
+      "name": "ESC 3 to motor 3 (front left)",
+      "from": {
+        "part": "esc3",
+        "connector": "PHASES"
+      },
+      "to": {
+        "part": "motor3",
+        "connector": "PHASE_WIRES"
+      },
+      "contacts": [
+        {
+          "from": "PHASE_1",
+          "to": "PHASE_1"
+        },
+        {
+          "from": "PHASE_2",
+          "to": "PHASE_2"
+        },
+        {
+          "from": "PHASE_3",
+          "to": "PHASE_3"
+        }
+      ],
+      "interchangeable": true,
+      "notes": "Any order is allowed. If the motor does not turn clockwise seen from above, swap any two of the three wires, or reverse it in the ESC settings.",
+      "sources": [
+        "px4Actuators",
+        "holybroDshot"
+      ],
+      "notVerified": []
+    },
+    {
+      "id": "esc4-signal",
+      "kind": "wires",
+      "name": "MAIN 4 to ESC 4 (rear right)",
+      "from": {
+        "part": "fc",
+        "connector": "IO_PWM_OUT"
+      },
+      "to": {
+        "part": "esc4",
+        "connector": "SIGNAL"
+      },
+      "contacts": [
+        {
+          "from": "MAIN_4",
+          "to": "PWM"
+        },
+        {
+          "from": "MAIN_GND",
+          "to": "GND"
+        }
+      ],
+      "notes": "The socket has one ground contact, shared by all four ESCs. Holybro shows its PWM breakout board doing this split.",
+      "sources": [
+        "wiring",
+        "ports",
+        "px4Quick",
+        "px4QuadX",
+        "arduMotors",
+        "arduEsc",
+        "px4Pwm",
+        "esc"
+      ],
+      "notVerified": []
+    },
+    {
+      "id": "esc4-motor4",
+      "kind": "wires",
+      "name": "ESC 4 to motor 4 (rear right)",
+      "from": {
+        "part": "esc4",
+        "connector": "PHASES"
+      },
+      "to": {
+        "part": "motor4",
+        "connector": "PHASE_WIRES"
+      },
+      "contacts": [
+        {
+          "from": "PHASE_1",
+          "to": "PHASE_1"
+        },
+        {
+          "from": "PHASE_2",
+          "to": "PHASE_2"
+        },
+        {
+          "from": "PHASE_3",
+          "to": "PHASE_3"
+        }
+      ],
+      "interchangeable": true,
+      "notes": "Any order is allowed. If the motor does not turn clockwise seen from above, swap any two of the three wires, or reverse it in the ESC settings.",
+      "sources": [
+        "px4Actuators",
+        "holybroDshot"
+      ],
+      "notVerified": []
+    },
+    {
+      "id": "receiver-to-fc",
+      "kind": "wires",
+      "name": "Receiver S.BUS to PPM/SBUS RC",
+      "from": {
+        "part": "receiver",
+        "connector": "SBUS"
+      },
+      "to": {
+        "part": "fc",
+        "connector": "RC"
+      },
+      "contacts": [
+        {
+          "from": "SBUS_SIGNAL",
+          "to": "RC_SIGNAL"
+        },
+        {
+          "from": "SBUS_VCC",
+          "to": "RC_5V"
+        },
+        {
+          "from": "SBUS_GND",
+          "to": "RC_GND"
+        }
+      ],
+      "notes": "Needs a cable from a 3-contact servo plug to a 5-contact JST GH plug. The signal and voltage columns of Holybro's RC table give contact 1 as 5 V, and its wiring diagram shows the red wire there. The colour column of the same table puts red on contact 4, which is marked not connected. Check the cable with a meter before plugging it in.",
+      "sources": [
+        "ports",
+        "wiring",
+        "px4Quick",
+        "px4Rc",
+        "arduRc",
+        "receiver"
+      ],
+      "notVerified": [
+        "which wire colour the supplied RC cable has on contact 1"
+      ]
+    },
+    {
+      "id": "battery-to-power",
+      "kind": "plug",
+      "name": "Battery into power module",
+      "from": {
+        "part": "battery",
+        "connector": "MAIN"
+      },
+      "to": {
+        "part": "power",
+        "connector": "BATTERY"
+      },
+      "contacts": [
+        {
+          "from": "BATT_POS",
+          "to": "BATT_POS"
+        },
+        {
+          "from": "BATT_NEG",
+          "to": "BATT_NEG"
+        }
+      ],
+      "notes": "Both are XT60. Connect this last, with the propellers off.",
+      "sources": [
+        "battery",
+        "pm02",
+        "x500"
+      ],
+      "notVerified": []
+    },
+    {
+      "id": "power-to-pdb",
+      "kind": "plug",
+      "name": "Power module into distribution board",
+      "from": {
+        "part": "power",
+        "connector": "OUTPUT"
+      },
+      "to": {
+        "part": "pdb",
+        "connector": "XT60_IN"
+      },
+      "contacts": [
+        {
+          "from": "OUT_POS",
+          "to": "IN_POS"
+        },
+        {
+          "from": "OUT_NEG",
+          "to": "IN_NEG"
+        }
+      ],
+      "notes": "Both are XT60. Holybro's X500 v2 kit is wired this way.",
+      "sources": [
+        "x500",
+        "pm02",
+        "pdbCad"
+      ],
+      "notVerified": [
+        "the gender of the board's XT60 contacts"
+      ]
+    },
+    {
+      "id": "power-to-fc",
+      "kind": "cable",
+      "name": "Power module to POWER1",
+      "from": {
+        "part": "power",
+        "connector": "POWER"
+      },
+      "to": {
+        "part": "fc",
+        "connector": "POWER1"
+      },
+      "contacts": [
+        {
+          "from": "PWR_VDD_1",
+          "to": "POWER1_VDD_1"
+        },
+        {
+          "from": "PWR_VDD_2",
+          "to": "POWER1_VDD_2"
+        },
+        {
+          "from": "PWR_CURRENT",
+          "to": "POWER1_CURRENT"
+        },
+        {
+          "from": "PWR_VOLTAGE",
+          "to": "POWER1_VOLTAGE"
+        },
+        {
+          "from": "PWR_GND_1",
+          "to": "POWER1_GND_1"
+        },
+        {
+          "from": "PWR_GND_2",
+          "to": "POWER1_GND_2"
+        }
+      ],
+      "cable": {
+        "length": 150,
+        "plugs": "JST GH, 6 contacts, both ends",
+        "supplied": true,
+        "source": "pm02"
+      },
+      "notes": "Straight cable, contact 1 to contact 1. Carries 5.2 V, never battery voltage.",
+      "sources": [
+        "pmCompare",
+        "pm02",
+        "ports",
+        "px4Quick"
+      ],
+      "notVerified": [
+        "the PM02 V3 contact order, taken from the POWER1 socket and the sister board PM02D"
+      ]
+    },
+    {
+      "id": "radio-to-fc",
+      "kind": "cable",
+      "name": "Telemetry radio to TELEM1",
+      "from": {
+        "part": "radio",
+        "connector": "UART"
+      },
+      "to": {
+        "part": "fc",
+        "connector": "TELEM1"
+      },
+      "contacts": [
+        {
+          "from": "UART_VCC",
+          "to": "TELEM1_VCC"
+        },
+        {
+          "from": "UART_RX",
+          "to": "TELEM1_TX"
+        },
+        {
+          "from": "UART_TX",
+          "to": "TELEM1_RX"
+        },
+        {
+          "from": "UART_CTS",
+          "to": "TELEM1_CTS"
+        },
+        {
+          "from": "UART_RTS",
+          "to": "TELEM1_RTS"
+        },
+        {
+          "from": "UART_GND",
+          "to": "TELEM1_GND"
+        }
+      ],
+      "cable": {
+        "length": null,
+        "plugs": "JST GH, 6 contacts, both ends",
+        "supplied": true,
+        "source": "radioConnect"
+      },
+      "notes": "Straight cable, contact 1 to contact 1. This joins RX to TX and TX to RX.",
+      "sources": [
+        "radioPins",
+        "radioConnect",
+        "ports"
+      ],
+      "notVerified": [
+        "which way flow control runs on contacts 4 and 5: both drawings use the same names",
+        "cable length"
+      ]
+    },
+    {
+      "id": "pdb-esc1",
+      "kind": "wires",
+      "name": "Distribution board to ESC 1 (front right)",
+      "from": {
+        "part": "pdb",
+        "connector": "OUT5"
+      },
+      "to": {
+        "part": "esc1",
+        "connector": "BATTERY"
+      },
+      "contacts": [
+        {
+          "from": "OUT5_POS",
+          "to": "BATT_POS"
+        },
+        {
+          "from": "OUT5_NEG",
+          "to": "BATT_NEG"
+        }
+      ],
+      "connectorsDiffer": "The board has an XT30 plug and the ESC has bare solder pads. They do not join directly: solder an XT30 lead to the ESC.",
+      "notes": "Any of the six outputs works. Reversed + and - destroys the ESC.",
+      "sources": [
+        "x500",
+        "pdbCad",
+        "esc"
+      ],
+      "notVerified": [
+        "the XT30 rating of each output"
+      ]
+    },
+    {
+      "id": "pdb-esc2",
+      "kind": "wires",
+      "name": "Distribution board to ESC 2 (rear left)",
+      "from": {
+        "part": "pdb",
+        "connector": "OUT1"
+      },
+      "to": {
+        "part": "esc2",
+        "connector": "BATTERY"
+      },
+      "contacts": [
+        {
+          "from": "OUT1_POS",
+          "to": "BATT_POS"
+        },
+        {
+          "from": "OUT1_NEG",
+          "to": "BATT_NEG"
+        }
+      ],
+      "connectorsDiffer": "The board has an XT30 plug and the ESC has bare solder pads. They do not join directly: solder an XT30 lead to the ESC.",
+      "notes": "Any of the six outputs works. Reversed + and - destroys the ESC.",
+      "sources": [
+        "x500",
+        "pdbCad",
+        "esc"
+      ],
+      "notVerified": [
+        "the XT30 rating of each output"
+      ]
+    },
+    {
+      "id": "pdb-esc3",
+      "kind": "wires",
+      "name": "Distribution board to ESC 3 (front left)",
+      "from": {
+        "part": "pdb",
+        "connector": "OUT2"
+      },
+      "to": {
+        "part": "esc3",
+        "connector": "BATTERY"
+      },
+      "contacts": [
+        {
+          "from": "OUT2_POS",
+          "to": "BATT_POS"
+        },
+        {
+          "from": "OUT2_NEG",
+          "to": "BATT_NEG"
+        }
+      ],
+      "connectorsDiffer": "The board has an XT30 plug and the ESC has bare solder pads. They do not join directly: solder an XT30 lead to the ESC.",
+      "notes": "Any of the six outputs works. Reversed + and - destroys the ESC.",
+      "sources": [
+        "x500",
+        "pdbCad",
+        "esc"
+      ],
+      "notVerified": [
+        "the XT30 rating of each output"
+      ]
+    },
+    {
+      "id": "pdb-esc4",
+      "kind": "wires",
+      "name": "Distribution board to ESC 4 (rear right)",
+      "from": {
+        "part": "pdb",
+        "connector": "OUT6"
+      },
+      "to": {
+        "part": "esc4",
+        "connector": "BATTERY"
+      },
+      "contacts": [
+        {
+          "from": "OUT6_POS",
+          "to": "BATT_POS"
+        },
+        {
+          "from": "OUT6_NEG",
+          "to": "BATT_NEG"
+        }
+      ],
+      "connectorsDiffer": "The board has an XT30 plug and the ESC has bare solder pads. They do not join directly: solder an XT30 lead to the ESC.",
+      "notes": "Any of the six outputs works. Reversed + and - destroys the ESC.",
+      "sources": [
+        "x500",
+        "pdbCad",
+        "esc"
+      ],
+      "notVerified": [
+        "the XT30 rating of each output"
+      ]
+    }
+  ],
+  "leftOut": [
+    {
+      "what": "Battery balance lead",
+      "why": "For the charger only."
+    },
+    {
+      "what": "Radio USB port and antenna",
+      "why": "USB is for a computer on the ground. The antenna screws on."
+    },
+    {
+      "what": "Two outputs of the distribution board (OUT3, OUT4)",
+      "why": "Spare."
+    },
+    {
+      "what": "ESC serial output (TX)",
+      "why": "Optional. Holybro prints only \"TX\"; its use is not stated."
+    },
+    {
+      "what": "MAIN_SERVO_VDD",
+      "why": "Leave it empty. Nothing powers this rail in this drone and the ESCs do not need it. Never connect the battery to it."
+    }
+  ],
+  "alsoNeeded": [
+    {
+      "item": "XT30 lead, one per ESC",
+      "quantity": 4,
+      "why": "Joins each ESC's solder pads to the distribution board. The mating half of the board's XT30.",
+      "supplied": false
+    },
+    {
+      "item": "PWM breakout or a split signal cable",
+      "quantity": 1,
+      "why": "MAIN has one 10-contact socket and one ground for four ESCs.",
+      "supplied": null
+    },
+    {
+      "item": "Servo plug to 5-contact JST GH cable",
+      "quantity": 1,
+      "why": "Receiver S.BUS to the RC socket.",
+      "supplied": null
+    }
+  ],
+  "warnings": [
+    {
+      "id": "power-lead-rating",
+      "level": "warning",
+      "text": "Four motors can draw up to 60 A (15 A each, stated by T-Motor). The PM02 V3 circuit board is rated for 60 A, but Holybro rates its soldered XT60 plug and 12 AWG wire for only 30 A continuous, and 60 A for under one minute. Keep normal flight below 30 A in total, or fit a bigger plug and wire as Holybro advises.",
+      "sources": [
+        "pmCompare",
+        "pmRating",
+        "motor"
+      ]
+    },
+    {
+      "id": "esc-rating",
+      "level": "info",
+      "text": "Four 45 A ESCs could pass 180 A, more than the power module (60 A continuous, 100 A burst) and the 60 A distribution board. The motors set the real load, so this only matters if you fit larger motors.",
+      "sources": [
+        "pmCompare",
+        "esc",
+        "motor"
+      ]
+    },
+    {
+      "id": "main-rail",
+      "level": "danger",
+      "text": "Never connect battery voltage to MAIN_SERVO_VDD. The power module feeds the Pixhawk only through POWER1. The MAIN rail stays unpowered here; if servos are added, it needs its own 5 V regulator.",
+      "sources": [
+        "ports",
+        "p4"
+      ]
+    },
+    {
+      "text": "MAIN outputs suit ordinary PWM. Holybro recommends the AUX outputs (FMU PWM OUT) for DShot on boards with an I/O processor, and ArduPilot needs BRD_IO_DSHOT = 1 for DShot on MAIN.",
+      "sources": [
+        "holybroDshot",
+        "arduBoard"
+      ]
+    },
+    {
+      "text": "The numbers follow PX4 and ArduPilot quad X. In PX4 each output must also be assigned to its motor on the Actuators page. Test without propellers.",
+      "sources": [
+        "px4Actuators",
+        "arduEsc"
+      ]
+    }
+  ],
+  "sources": {
+    "wiring": {
+      "url": "https://docs.holybro.com/autopilot/pixhawk-6c/sample-wiring-diagram",
+      "title": "Holybro Pixhawk 6C sample wiring diagram",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "ports": {
+      "url": "https://docs.holybro.com/autopilot/pixhawk-6c/pixhawk-6c-ports",
+      "title": "Holybro Pixhawk 6C ports",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "gpsPinout": {
+      "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/pinout",
+      "title": "Holybro standard M10/M9N GPS pinout, V2 drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "jstGH": {
+      "url": "https://www.jst-connector.com/datasheet/jst-connector/BM06B-GHS-TBT(LF)(SN)(N).pdf",
+      "title": "JST GH connector data sheet (assembly layout)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "px4Quick": {
+      "url": "https://docs.px4.io/main/en/assembly/quick_start_pixhawk6c.html",
+      "title": "PX4: Pixhawk 6C wiring quick start",
+      "licence": "CC BY 4.0",
+      "read": "2026-12-28"
+    },
+    "px4QuadX": {
+      "url": "https://github.com/PX4/PX4-Autopilot/blob/main/ROMFS/px4fmu_common/init.d/airframes/4001_quad_x",
+      "title": "PX4 airframe 4001, generic quadcopter (motor positions and spin)",
+      "licence": "BSD-3-Clause",
+      "read": "2026-12-28"
+    },
+    "px4Allocator": {
+      "url": "https://github.com/PX4/PX4-Autopilot/blob/main/src/modules/control_allocator/module.yaml",
+      "title": "PX4 control allocator parameters (sign of the spin value)",
+      "licence": "BSD-3-Clause",
+      "read": "2026-12-28"
+    },
+    "px4Actuators": {
+      "url": "https://docs.px4.io/main/en/config/actuators.html",
+      "title": "PX4: actuator configuration, reversing motors",
+      "licence": "CC BY 4.0",
+      "read": "2026-12-28"
+    },
+    "px4Pwm": {
+      "url": "https://docs.px4.io/main/en/peripherals/pwm_escs_and_servo.html",
+      "title": "PX4: PWM ESCs, signal ground",
+      "licence": "CC BY 4.0",
+      "read": "2026-12-28"
+    },
+    "px4Rc": {
+      "url": "https://docs.px4.io/main/en/getting_started/rc_transmitter_receiver.html",
+      "title": "PX4: radio control systems",
+      "licence": "CC BY 4.0",
+      "read": "2026-12-28"
+    },
+    "arduMotors": {
+      "url": "https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Motors/AP_MotorsMatrix.cpp",
+      "title": "ArduPilot motor table, quad X",
+      "licence": "GPL-3.0; facts only",
+      "read": "2026-12-28"
+    },
+    "arduEsc": {
+      "url": "https://ardupilot.org/copter/docs/connect-escs-and-motors.html",
+      "title": "ArduPilot: connect ESCs and motors",
+      "licence": "CC BY-SA 3.0",
+      "read": "2026-12-28"
+    },
+    "arduRc": {
+      "url": "https://ardupilot.org/copter/docs/common-rc-systems.html",
+      "title": "ArduPilot: radio control systems",
+      "licence": "CC BY-SA 3.0",
+      "read": "2026-12-28"
+    },
+    "arduBoard": {
+      "url": "https://ardupilot.org/copter/docs/common-holybro-pixhawk6C.html",
+      "title": "ArduPilot: Holybro Pixhawk 6C",
+      "licence": "CC BY-SA 3.0",
+      "read": "2026-12-28"
+    },
+    "holybroDshot": {
+      "url": "https://docs.holybro.com/esc/motor-direction-setup-in-px4-and-ardupilot",
+      "title": "Holybro: motor direction setup in PX4 and ArduPilot",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "receiver": {
+      "url": "https://cdn.shopify.com/s/files/1/0088/4293/6379/files/X4R_X4RSB_CPPM_Manual.pdf",
+      "title": "FrSky X4R/X4R-SB CPPM manual",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "esc": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/Holybro_Tekko32_F4_45A_ESC_SPEC.pdf",
+      "title": "Holybro Tekko32 F4 45A ESC specification",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "pmCompare": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module-comparison",
+      "title": "Holybro power module comparison",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "pmRating": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+      "title": "Holybro connector and wire rating",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "pm02": {
+      "url": "https://docs.px4.io/main/en/power_module/holybro_pm02.html",
+      "title": "PX4: Holybro PM02 (V3) power module",
+      "licence": "CC BY 4.0",
+      "read": "2026-12-28"
+    },
+    "x500": {
+      "url": "https://docs.px4.io/main/en/frames_multicopter/holybro_x500v2_pixhawk6c.html",
+      "title": "PX4: Holybro X500 v2 with Pixhawk 6C",
+      "licence": "CC BY 4.0",
+      "read": "2026-12-28"
+    },
+    "battery": {
+      "url": "https://genstattu.com/tattu-5200mah-14-8v-35c-4s1p-lipo-battery-pack-with-xt60-plug.html",
+      "title": "Tattu 5200 mAh 4S 35C product page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "pdbCad": {
+      "url": "https://docs.holybro.com/power-distribution-board-pdb",
+      "title": "Holybro 60A PDB 3D file",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "radioPins": {
+      "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3/dimension-and-pinout",
+      "title": "Holybro SiK V3 pinout",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "radioConnect": {
+      "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3/led-and-connection",
+      "title": "Holybro SiK V3 connection",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "motor": {
+      "url": "https://store.tmotor.com/product/mn3110-motor-navigator-type.html",
+      "title": "T-Motor MN3110 product page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "p4": {
+      "url": "https://docs.px4.io/main/en/assembly/quick_start_pixhawk4.html",
+      "title": "PX4: Pixhawk 4 quick start, servo rail",
+      "licence": "CC BY 4.0",
+      "read": "2026-12-28"
+    }
+  },
+  "notVerified": [
+    "Whether the Tekko32 accepts the 3.3 V PWM signal; Holybro states no input level.",
+    "Which row of receiver pins carries S.BUS; read the label on the real part.",
+    "Which wire colour the supplied RC cable has on contact 1.",
+    "How PX4 and ArduPilot should be set up when the GPS has no safety switch (the V2 M10 has none).",
+    "The user's real receiver. The X4R-SB is only an example."
+  ]
+}

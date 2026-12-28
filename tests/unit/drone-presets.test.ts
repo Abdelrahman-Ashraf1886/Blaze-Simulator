@@ -1,6 +1,6 @@
 /**
  * Ready-to-fly presets: each builds a valid, fully linked and wired assembly from the
- * catalog that opens the flight gate with no workshop findings, and a real engine flies it.
+ * catalog that opens the flight gate, and a real engine flies it.
  */
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Box3, Vector3 } from 'three'
 import seed from '../../database/seed/components.v1.json'
 import type { Component, QuantityValue } from '../../electron/ipc/component-fields'
+import type { AssemblyDocument } from '../../electron/ipc/contract'
 import { saveAssemblySchema } from '../../electron/ipc/schemas'
 import { loadBuiltIns } from '../../electron/main/components/seed'
 import { openDatabase } from '../../electron/main/db/database'
@@ -40,8 +41,15 @@ function build(preset: DronePreset) {
   return { doc, geo, gate: flightGate(enginePayload(doc, geo, components, {}, {}), conditionsOf(doc)) }
 }
 
+function expectedFindings(doc: AssemblyDocument, library: ComponentIndex) {
+  const usesPm02 = doc.parts.some((p) => p.componentId && library[p.componentId]?.name === 'PM02 V3')
+  return usesPm02 ? [expect.objectContaining({
+    rule: 'power-module-current', severity: 'warning', message: expect.stringContaining('60 A combined, above the 30 A continuous limit'),
+  })] : []
+}
+
 describe('ready drone presets', () => {
-  it.each(DRONE_PRESETS.map((p) => [p.name, p] as const))('%s is valid, linked, wired, checked clean and ready to fly', (_name, preset) => {
+  it.each(DRONE_PRESETS.map((p) => [p.name, p] as const))('%s is valid, linked, wired and ready to fly', (_name, preset) => {
     const { doc, geo, gate } = build(preset)
     expect(doc.parts).toHaveLength(4 * 2 + preset.parts.length)
     for (const part of doc.parts) {
@@ -82,10 +90,19 @@ describe('ready drone presets', () => {
       const actualSi = toSI(inertiaSpec!.value, inertiaSpec!.unit)
       expect(Math.abs(actualSi - expectedSi) / expectedSi).toBeLessThanOrEqual(0.005)
     }
+    expect(doc.parts.filter((p) => p.componentId && components[p.componentId]?.category === 'power-module').map((p) => p.name)).toEqual(['Power module 1'])
     expect(doc.wires?.length).toBeGreaterThan(0)
     expect(saveAssemblySchema.safeParse({ ...doc, projectId: '00000000-0000-4000-8000-000000000000', baseRevision: 0 }).error).toBeUndefined()
-    expect(allFindings(doc, geo, components, 10)).toEqual([])
+    expect(allFindings(doc, geo, components, 10)).toEqual(expectedFindings(doc, components))
     expect(gate.ok ? [] : gate.blockers.map((b) => b.id)).toEqual([])
+  })
+
+  it('uses identical mass, inertia and engine input with a legacy power-module name', () => {
+    const { doc, geo } = build(endurance)
+    const legacy = { ...doc, parts: doc.parts.map((part) => part.name === 'Power module 1' ? { ...part, name: 'Payload 1' } : part) }
+    expect(massState(doc, geo, components)).toEqual(massState(legacy, geo, components))
+    expect(enginePayload(doc, geo, components, {})).toEqual(enginePayload(legacy, geo, components, {}))
+    expect(legacy.parts.some((part) => part.name === 'Payload 1')).toBe(true)
   })
 
   it('an unknown propeller gets only the bore', () => {
@@ -328,7 +345,7 @@ describe('ready drone presets through the database', () => {
       expect(saved.wires).toEqual(doc.wires)
       expect(saved.flight).toEqual(doc.flight)
       const geo = buildFrame(preset.frameType, saved.frame, saved.motors)
-      expect(allFindings(saved, geo, library, 10)).toEqual([])
+      expect(allFindings(saved, geo, library, 10)).toEqual(expectedFindings(saved, library))
       const gate = flightGate(enginePayload(saved, geo, library, {}, {}), conditionsOf(saved))
       expect(gate.ok ? [] : gate.blockers.map((b) => b.id)).toEqual([])
     } finally {

@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-m10-gps",
+  "kind": "gps",
+  "name": "Holybro M10 GPS (standard, 10-contact plug)",
+  "maker": "Holybro",
+  "revision": "V2 case (IP67). The older V1 has a safety switch and buzzer and uses contacts 6 to 9 as well.",
+  "productCode": null,
+  "modelBasis": {
+    "catalogModel": "m10gps",
+    "reason": "The catalog housing matches the V2 dimensions drawing, so it is reused unchanged. It has no cable or plug, so those are added here."
+  },
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points forward (the light slot), +Y left. The cable leaves towards -X.",
+    "origin": "Centre of the 51.03 x 51.03 x 18.49 mm housing, the same as the catalog model.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      51.03,
+      51.03,
+      18.49
+    ],
+    "stated": "Diameter 51.03 mm, height 18.49 mm",
+    "source": "dimensions",
+    "notes": "Housing only.",
+    "notVerified": []
+  },
+  "bounds": {
+    "min": [
+      -91.2,
+      -25.515,
+      -9.245
+    ],
+    "max": [
+      25.515,
+      25.515,
+      9.245
+    ],
+    "notes": "Housing, shortened cable and plug."
+  },
+  "cable": {
+    "length": 260,
+    "drawnLength": 60,
+    "diameter": 4.05,
+    "exit": [
+      -25.5,
+      0.0,
+      -6.4
+    ],
+    "source": "overview",
+    "notes": "260 mm is stated. The model draws only 60 mm from the housing edge to the plug, so the plug stays close. Diameter and exit height are measured from the dimensions drawing."
+  },
+  "sources": {
+    "pinout": {
+      "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/pinout",
+      "title": "Holybro standard M10/M9N GPS pinout, V2 drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "dimensions": {
+      "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/dimension",
+      "title": "Holybro GPS dimensions, V2 drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "overview": {
+      "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/overview",
+      "title": "Holybro GPS overview, specification and V2 changes",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "jstGH": {
+      "url": "https://www.jst-connector.com/datasheet/jst-connector/BM06B-GHS-TBT(LF)(SN)(N).pdf",
+      "title": "JST GH connector data sheet (housing GHR, header, assembly layout)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "PLUG",
+      "name": "GPS cable plug",
+      "printedLabel": null,
+      "type": "JST GH, 10 contacts, cable plug (GHR-10V)",
+      "pitch": 1.25,
+      "bounds": {
+        "min": [
+          -91.2,
+          -6.875,
+          -8.2
+        ],
+        "max": [
+          -85.5,
+          6.875,
+          -4.05
+        ]
+      },
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "matingDirection": [
+        -1,
+        0,
+        0
+      ],
+      "latchDirection": [
+        0,
+        0,
+        1
+      ],
+      "notes": "Markers are on the mating face, not at the wire end. The plug hangs on a cable: move this node and draw the cable to it.",
+      "sources": {
+        "position": "jstGH",
+        "type": "pinout",
+        "height": "jstGH"
+      },
+      "notVerified": [
+        "exact plug part number"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "GPS_VCC",
+      "connector": "PLUG",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC 5V",
+      "position": [
+        -91.2,
+        -5.625,
+        -6.4
+      ],
+      "voltage": "5 V",
+      "direction": "power input",
+      "wireColour": "red",
+      "functions": [
+        "Module supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "jstGH",
+        "height": "jstGH",
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction"
+      ]
+    },
+    {
+      "id": "GPS_RX",
+      "connector": "PLUG",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "RX",
+      "position": [
+        -91.2,
+        -4.375,
+        -6.4
+      ],
+      "voltage": null,
+      "direction": "input",
+      "wireColour": null,
+      "functions": [
+        "GPS serial receive"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "jstGH",
+        "height": "jstGH",
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "voltage"
+      ]
+    },
+    {
+      "id": "GPS_TX",
+      "connector": "PLUG",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "TX",
+      "position": [
+        -91.2,
+        -3.125,
+        -6.4
+      ],
+      "voltage": null,
+      "direction": "output",
+      "wireColour": null,
+      "functions": [
+        "GPS serial transmit"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "jstGH",
+        "height": "jstGH",
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "voltage"
+      ]
+    },
+    {
+      "id": "GPS_SCL",
+      "connector": "PLUG",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "SCL",
+      "position": [
+        -91.2,
+        -1.875,
+        -6.4
+      ],
+      "voltage": null,
+      "direction": "input",
+      "wireColour": null,
+      "functions": [
+        "Compass I2C clock"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "jstGH",
+        "height": "jstGH",
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "voltage"
+      ]
+    },
+    {
+      "id": "GPS_SDA",
+      "connector": "PLUG",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "SDA",
+      "position": [
+        -91.2,
+        -0.625,
+        -6.4
+      ],
+      "voltage": null,
+      "direction": "input/output",
+      "wireColour": null,
+      "functions": [
+        "Compass I2C data"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "jstGH",
+        "height": "jstGH",
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "voltage"
+      ]
+    },
+    {
+      "id": "GPS_NC_6",
+      "connector": "PLUG",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": [
+        -91.2,
+        0.625,
+        -6.4
+      ],
+      "voltage": null,
+      "direction": "none",
+      "wireColour": null,
+      "functions": [],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "jstGH",
+        "height": "jstGH",
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [],
+      "notes": "Empty on V2. On the older V1 module this contact is SAFETY_SWITCH."
+    },
+    {
+      "id": "GPS_NC_7",
+      "connector": "PLUG",
+      "number": 7,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": [
+        -91.2,
+        1.875,
+        -6.4
+      ],
+      "voltage": null,
+      "direction": "none",
+      "wireColour": null,
+      "functions": [],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "jstGH",
+        "height": "jstGH",
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [],
+      "notes": "Empty on V2. On the older V1 module this contact is SAFETY_SWITCH_LED."
+    },
+    {
+      "id": "GPS_NC_8",
+      "connector": "PLUG",
+      "number": 8,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": [
+        -91.2,
+        3.125,
+        -6.4
+      ],
+      "voltage": null,
+      "direction": "none",
+      "wireColour": null,
+      "functions": [],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "jstGH",
+        "height": "jstGH",
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [],
+      "notes": "Empty on V2. On the older V1 module this contact is VDD_3V3."
+    },
+    {
+      "id": "GPS_NC_9",
+      "connector": "PLUG",
+      "number": 9,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": [
+        -91.2,
+        4.375,
+        -6.4
+      ],
+      "voltage": null,
+      "direction": "none",
+      "wireColour": null,
+      "functions": [],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "jstGH",
+        "height": "jstGH",
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [],
+      "notes": "Empty on V2. On the older V1 module this contact is BUZZER-."
+    },
+    {
+      "id": "GPS_GND",
+      "connector": "PLUG",
+      "number": 10,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        -91.2,
+        5.625,
+        -6.4
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "wireColour": null,
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "jstGH",
+        "height": "jstGH",
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": []
+    }
+  ],
+  "notVerified": [
+    "Signal voltages of RX, TX, SCL and SDA. The pinout drawing gives only \"VCC 5V\".",
+    "Signal directions follow from the signal names; the drawing does not state them.",
+    "Colours of the wires other than contact 1 (red). The model draws them black.",
+    "The exact plug part. Holybro says only \"JST GHR1.25mm 10Pin\".",
+    "Split of the plug's 4.15 mm thickness either side of the contact row (read from the JST drawing, no dimension given).",
+    "V2 has no safety switch, but the Pixhawk still has a safety switch input. PX4 says the switch is on by default for modules that have one; how to set up flight software without one is not covered here."
+  ]
+}

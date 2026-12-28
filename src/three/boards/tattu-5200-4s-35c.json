@@ -1,0 +1,478 @@
+{
+ "schemaVersion": 1,
+ "id": "tattu-5200-4s-35c",
+ "kind": "battery",
+ "name": "Tattu 5200mAh 4S 35C LiPo",
+ "maker": "Tattu",
+ "revision": "Part TA-35C-5200-4S1P-XT60.",
+ "productCode": "TA4053",
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "The catalog model tattu5200 has the stated size, but its plugs sit in pockets cut into the side. The photos show both leads leaving one end. So it is built new."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up (the label side). The leads leave towards -X.",
+  "origin": "Centre of the 133 x 45 x 33.5 mm stated size.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [133, 45, 33.5],
+  "stated": "133.0 x 45.0 x 33.5 mm (length +/-5, width and height +/-2)",
+  "source": "product",
+  "notes": "Pack only, without leads.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-116.5, -22.5, -16.75],
+  "max": [66.5, 22.5, 16.76],
+  "notes": "Pack and shortened leads."
+ },
+ "cable": {
+  "length": 120,
+  "drawnLength": 35,
+  "diameter": 5.0,
+  "exit": [-66.5, -9.0, 0.0],
+  "source": "product",
+  "notes": "120 mm, 10 AWG main lead; 65 mm balance lead."
+ },
+ "ratings": [
+  {
+   "what": "Continuous discharge, 35C x 5.2 Ah",
+   "value": 182,
+   "unit": "A",
+   "source": "product",
+   "notes": "Worked out from the stated C rating and capacity. The plug and wire carry less."
+  }
+ ],
+ "sources": {
+  "product": {
+   "url": "https://genstattu.com/tattu-5200mah-14-8v-35c-4s1p-lipo-battery-pack-with-xt60-plug.html",
+   "title": "Tattu 5200 mAh 4S 35C product page, with photos",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "jstXH": {
+   "url": "https://www.jst-mfg.com/product/index.php?series=277",
+   "title": "JST XH series (2.5 mm pitch)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "pdbCad": {
+   "url": "https://docs.holybro.com/power-distribution-board-pdb",
+   "title": "Holybro 60A PDB 3D file (sizes measured; file not copied)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MAIN",
+   "name": "Main lead",
+   "printedLabel": null,
+   "type": "XT60, 2 contacts, female",
+   "style": "xt",
+   "pitch": 7.0,
+   "bounds": {
+    "min": [-116.5, -13.05, -7.95],
+    "max": [-100.5, -4.95, 7.95]
+   },
+   "wireDirection": [-1, 0, 0],
+   "gender": "female",
+   "sources": {
+    "type": "product",
+    "position": null,
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ]
+  },
+  {
+   "id": "BALANCE",
+   "name": "Balance lead",
+   "printedLabel": null,
+   "type": "JST XH, 5 contacts, cable plug (XHR-5)",
+   "style": "signal",
+   "pitch": 2.5,
+   "bounds": {
+    "min": [-92.3, 1.55, -2.9],
+    "max": [-85.3, 16.45, 2.9]
+   },
+   "wireDirection": [-1, 0, 0],
+   "colour": "white",
+   "sources": {
+    "type": "product",
+    "position": null,
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "BATT_POS",
+   "connector": "MAIN",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-116.5, -9.0, 3.5],
+   "voltage": "14.8 V nominal, 16.8 V full",
+   "direction": "power output",
+   "wireColour": "red",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "BATT_NEG",
+   "connector": "MAIN",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-116.5, -9.0, -3.5],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Battery return"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "BALANCE_0",
+   "connector": "BALANCE",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-92.3, 4.0, 0.0],
+   "voltage": null,
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Cell balancing while charging"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "For the charger only. Leave it unplugged in flight."
+  },
+  {
+   "id": "BALANCE_1",
+   "connector": "BALANCE",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Between cells 1 and 2",
+   "position": [-92.3, 6.5, 0.0],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Cell balancing while charging"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ],
+   "notes": "For the charger only. Leave it unplugged in flight."
+  },
+  {
+   "id": "BALANCE_2",
+   "connector": "BALANCE",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Between cells 2 and 3",
+   "position": [-92.3, 9.0, 0.0],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Cell balancing while charging"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ],
+   "notes": "For the charger only. Leave it unplugged in flight."
+  },
+  {
+   "id": "BALANCE_3",
+   "connector": "BALANCE",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Between cells 3 and 4",
+   "position": [-92.3, 11.5, 0.0],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Cell balancing while charging"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ],
+   "notes": "For the charger only. Leave it unplugged in flight."
+  },
+  {
+   "id": "BALANCE_4",
+   "connector": "BALANCE",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-92.3, 14.0, 0.0],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Cell balancing while charging"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ],
+   "notes": "For the charger only. Leave it unplugged in flight."
+  }
+ ],
+ "notVerified": [
+  "The order of the five balance contacts. The usual order for a 4S pack is drawn, but the maker does not state it.",
+  "Where on the end the leads leave, and which side of the XT60 is +.",
+  "The outside diameter of the 10 AWG wire (5 mm drawn)."
+ ],
+ "drawing": {
+  "materials": {},
+  "shapes": [
+   {
+    "plate": [-62, 66.5, -22.5, 22.5, -16.75, 16.75],
+    "m": "cell",
+    "chamfer": 2.0
+   },
+   {
+    "plate": [-60, 66.3, -20, 20, 16.74, 16.76],
+    "m": "shrink",
+    "ink": "#16171a",
+    "labels": [
+     [
+      "5200 mAh",
+      28,
+      -6,
+      9,
+      0,
+      "#e8c12a"
+     ],
+     [
+      "4S 14.8 V",
+      28,
+      6,
+      5.5
+     ],
+     [
+      "35C",
+      -6,
+      -6,
+      7
+     ]
+    ]
+   },
+   {
+    "box": [-66.5, -62, -17, 17, -12, 12],
+    "m": "white"
+   },
+   {
+    "wire": [
+     [-65, -9, 3.5],
+     [-78, -9, 3.6],
+     [-90, -9, 3.5],
+     [-102.5, -9, 3.5]
+    ],
+    "d": 5.0,
+    "m": "red",
+    "node": "components"
+   },
+   {
+    "wire": [
+     [-65, -9, -3.5],
+     [-78, -9, -3.6],
+     [-90, -9, -3.5],
+     [-102.5, -9, -3.5]
+    ],
+    "d": 5.0,
+    "m": "wireBlack",
+    "node": "components"
+   },
+   {
+    "wire": [
+     [-65, 5.4, 0],
+     [-74, 5, 0],
+     [-86, 4.0, 0]
+    ],
+    "d": 1.6,
+    "m": "wireBlack",
+    "n": 6,
+    "smooth": 3,
+    "node": "components"
+   },
+   {
+    "wire": [
+     [-65, 7.2, 0],
+     [-74, 7, 0],
+     [-86, 6.5, 0]
+    ],
+    "d": 1.6,
+    "m": "wireBlack",
+    "n": 6,
+    "smooth": 3,
+    "node": "components"
+   },
+   {
+    "wire": [
+     [-65, 9.0, 0],
+     [-74, 9, 0],
+     [-86, 9.0, 0]
+    ],
+    "d": 1.6,
+    "m": "wireBlack",
+    "n": 6,
+    "smooth": 3,
+    "node": "components"
+   },
+   {
+    "wire": [
+     [-65, 10.8, 0],
+     [-74, 11, 0],
+     [-86, 11.5, 0]
+    ],
+    "d": 1.6,
+    "m": "wireBlack",
+    "n": 6,
+    "smooth": 3,
+    "node": "components"
+   },
+   {
+    "wire": [
+     [-65, 12.6, 0],
+     [-74, 13, 0],
+     [-86, 14.0, 0]
+    ],
+    "d": 1.6,
+    "m": "red",
+    "n": 6,
+    "smooth": 3,
+    "node": "components"
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [-0.9, -0.8, 0.8],
+    false
+   ]
+  }
+ }
+}

@@ -1,7 +1,7 @@
 {
   "format": "blaze-uav.components",
   "version": 1,
-  "seedVersion": 12,
+  "seedVersion": 13,
   "note": "Built-in components. Every value was read on the maker's or shop's page given in its reference on the date shown. Prices are in US dollars for one piece, before shipping and tax.",
   "components": [
     {
@@ -241,6 +241,26 @@
           },
           "condition": "PCB continuous rating; burst 100 A"
         },
+          "leadContinuousCurrent": {
+            "value": 30,
+            "unit": "A",
+            "source": "manufacturer",
+            "reference": {
+              "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+              "retrieved": "2026-12-28"
+            },
+            "condition": "Pre-soldered XT60 plug and 12 AWG wire"
+          },
+          "leadBurstCurrent": {
+            "value": 60,
+            "unit": "A",
+            "source": "manufacturer",
+            "reference": {
+              "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+              "retrieved": "2026-12-28"
+            },
+            "condition": "Pre-soldered XT60 plug and 12 AWG wire, under 1 minute"
+          },
         "sensing": {
           "value": "analog",
           "source": "manufacturer",
@@ -14977,6 +14997,53 @@
             "url": "https://www.arducam.com/blog/product/1-58mp-imx296-color-global-shutter-camera-module-with-m12-lens-for-raspberry-pi/",
             "retrieved": "2026-12-24",
             "locator": "Shop price"
+          }
+        }
+      }
+    },
+    {
+      "id": "b192662e-b5ed-4cba-9d7f-71ddaa2cacc0",
+      "category": "peripheral",
+      "name": "X4R-SB",
+      "manufacturer": "FrSky",
+      "notes": "ACCST D16 receiver with S.BUS and Smart Port.",
+      "specs": {
+        "role": {
+          "value": "rc-receiver",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://cdn.shopify.com/s/files/1/0088/4293/6379/files/X4R_X4RSB_CPPM_Manual.pdf",
+            "retrieved": "2026-12-28",
+            "locator": "FrSky X4R/X4R-SB CPPM manual"
+          }
+        },
+        "requiredPort": {
+          "value": "rc",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://cdn.shopify.com/s/files/1/0088/4293/6379/files/X4R_X4RSB_CPPM_Manual.pdf",
+            "retrieved": "2026-12-28",
+            "locator": "FrSky X4R/X4R-SB CPPM manual, S.BUS output"
+          }
+        },
+        "supplyVoltageMin": {
+          "value": 4,
+          "unit": "V",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://cdn.shopify.com/s/files/1/0088/4293/6379/files/X4R_X4RSB_CPPM_Manual.pdf",
+            "retrieved": "2026-12-28",
+            "locator": "FrSky X4R/X4R-SB CPPM manual, specifications"
+          }
+        },
+        "supplyVoltageMax": {
+          "value": 10,
+          "unit": "V",
+          "source": "manufacturer",
+          "reference": {
+            "url": "https://cdn.shopify.com/s/files/1/0088/4293/6379/files/X4R_X4RSB_CPPM_Manual.pdf",
+            "retrieved": "2026-12-28",
+            "locator": "FrSky X4R/X4R-SB CPPM manual, specifications"
           }
         }
       }

@@ -1,5 +1,6 @@
 import type { AssemblyDocument } from '../../../electron/ipc/contract'
 import { runChecks, type Finding } from '../../domain/checks'
+import { powerModuleFindings } from '../../domain/electrical'
 import { massFindings } from '../../domain/mass'
 import { benchParts, pinFindings } from '../../domain/pins'
 import { escOfMotor, wiringFindings } from '../../domain/wiring'
@@ -60,5 +61,5 @@ function computeFindings(
   const { mp, motors, hover } = massState(doc, geo, components, assets)
   const mass = doc.parts.length > 0 ? massFindings(mp, motors, hover, balanceTolerance) : []
   const interference = assemblyInterferenceFindings(doc, geo, components, assets)
-  return [...assembly, ...wiringFindings(parts, wires), ...pinFindings(benchParts(parts, doc.boards), doc.pinWires ?? [], wires), ...mass, ...interference].sort((a, b) => ORDER[a.severity] - ORDER[b.severity])
+  return [...assembly, ...wiringFindings(parts, wires), ...powerModuleFindings(parts, wires), ...pinFindings(benchParts(parts, doc.boards), doc.pinWires ?? [], wires), ...mass, ...interference].sort((a, b) => ORDER[a.severity] - ORDER[b.severity])
 }

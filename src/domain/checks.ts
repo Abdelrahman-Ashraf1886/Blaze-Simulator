@@ -33,6 +33,7 @@ export type RuleId =
   | 'esc-current'
   | 'esc-outputs'
   | 'battery-current'
+  | 'power-module-current'
   | 'prop-bore'
   | 'prop-hand'
   | 'prop-clearance'
@@ -58,6 +59,7 @@ export const RULES: Record<RuleId, string> = {
   'esc-current': 'An ESC\'s continuous current per motor must cover the motor\'s maximum current, or the ESC overheats at full throttle.',
   'esc-outputs': 'The ESCs must provide one output per motor (a 4-in-1 ESC provides four).',
   'battery-current': 'The battery\'s continuous current (C rating × capacity) must cover all motors at their maximum current together.',
+  'power-module-current': 'A power module and its rated lead and connector must carry the combined maximum current of the motors they feed.',
   'prop-bore': 'The propeller\'s bore must fit the motor shaft: smaller does not fit, larger needs an adapter.',
   'prop-hand': 'A propeller\'s rotation must match its motor\'s spin, or it pushes air the wrong way.',
   'prop-clearance': `Swept propeller discs at the same height must not overlap; less than ${PROP_CLEARANCE * 1000} mm between tips is flagged.`,

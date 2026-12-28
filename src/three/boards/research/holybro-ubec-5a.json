@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-ubec-5a",
+  "componentIds": [
+    "4ecc8c49-e323-5491-b11e-bb3625663c38"
+  ],
+  "kind": "voltage-regulator",
+  "name": "Holybro UBEC 5A (3-14S)",
+  "maker": "Holybro",
+  "revision": "PW-B011 on the board",
+  "productCode": "15034",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points towards the row of four solder holes, +Y left.",
+    "origin": "Centre of the 35 x 24 mm board; heights not set.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      35,
+      24,
+      6.5
+    ],
+    "stated": "35 x 24 x 6.5 mm",
+    "source": "shop",
+    "notes": null,
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [],
+  "mountingNotes": "No mounting holes seen.",
+  "ratings": [
+    {
+      "name": "Battery",
+      "value": "3S to 14S",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Input voltage",
+      "value": "8 to 60 V",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Output at 5.2 V",
+      "value": 5,
+      "unit": "A",
+      "condition": "continuous",
+      "source": "shop"
+    },
+    {
+      "name": "Output at 8 V",
+      "value": 4,
+      "unit": "A",
+      "condition": "continuous",
+      "source": "shop"
+    },
+    {
+      "name": "Output at 12 V",
+      "value": 2.8,
+      "unit": "A",
+      "condition": "continuous; needs 14 V or more at the input",
+      "source": "shop"
+    },
+    {
+      "name": "Output, burst",
+      "value": 10,
+      "unit": "A",
+      "condition": null,
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "shop": {
+      "url": "https://holybro.com/products/ubec-5a-3-14s",
+      "title": "Holybro UBEC 5A shop page (text and photos)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "switch": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/ubec5a_v_switch.jpg",
+      "title": "Holybro UBEC 5A voltage setting picture",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "PADS",
+      "name": "Input and output holes",
+      "printedLabel": null,
+      "type": "Four solder holes",
+      "contactCount": 4,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Numbers count from OUT.",
+      "sources": {
+        "position": "shop",
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": []
+    }
+  ],
+  "contacts": [
+    {
+      "id": "PADS_OUT",
+      "connector": "PADS",
+      "number": 1,
+      "printedLabel": "OUT",
+      "signal": "V OUT",
+      "position": [
+        16.3,
+        9.9,
+        null
+      ],
+      "voltage": "5.2, 8 or 12 V",
+      "direction": "power output",
+      "functions": [
+        "Regulated output"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "shop",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "PADS_GND_1",
+      "connector": "PADS",
+      "number": 2,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        16.3,
+        6.0,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "shop",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "PADS_GND_2",
+      "connector": "PADS",
+      "number": 3,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": [
+        16.3,
+        2.3,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "shop",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "PADS_IN",
+      "connector": "PADS",
+      "number": 4,
+      "printedLabel": "IN",
+      "signal": "B+",
+      "position": [
+        16.3,
+        -1.6,
+        null
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power input",
+      "functions": [
+        "Battery positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "shop",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "notVerified": [
+    "Hole positions are measured from a photo, to about 0.3 mm.",
+    "Function of the round pad marked EN.",
+    "Hole spacing and size."
+  ],
+  "jumperTable": {
+    "rows": [
+      [
+        "5.2 V",
+        "both open"
+      ],
+      [
+        "8 V",
+        "8V pads bridged"
+      ],
+      [
+        "12 V",
+        "12V pads bridged"
+      ]
+    ],
+    "source": "switch"
+  }
+}

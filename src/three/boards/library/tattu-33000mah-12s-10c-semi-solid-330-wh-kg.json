@@ -1,0 +1,325 @@
+{
+ "schemaVersion": 1,
+ "id": "tattu-33000mah-12s-10c-semi-solid-330-wh-kg",
+ "kind": "battery",
+ "generator": "catalog_library.py",
+ "name": "Tattu 33000mAh 12S 10C semi-solid (330 Wh/kg)",
+ "maker": "Tattu",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Leads exit toward -X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Pack envelope and connector identities come from the listed sources. Case finish, lead routing, plug shells and contact positions are schematic. Leads are drawn shortened where needed. Cell count describes the pack. Balance pin assignments are unverified."
+ },
+ "bounds": {
+  "min": [
+   -169.0,
+   -45.75,
+   -58.6
+  ],
+  "max": [
+   106.0,
+   45.75,
+   58.6
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://genstattu.com/tattu-uav-battery.html?page=2",
+   "read": "2026-12-24",
+   "title": "Tattu 33000mAh 12S 10C semi-solid (330 Wh/kg)",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://genstattu.com/tattu-semi-solid-state-330wh-kg-33000mah-10c-44-4v-12s1p-lipo-battery-pack-with-as150u-f-plug/",
+   "read": "2026-12-28",
+   "title": "Tattu 33000mAh 12S 10C semi-solid (330 Wh/kg)",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "series": {
+   "value": 12,
+   "source": "source1"
+  },
+  "connector": {
+   "value": "AS150U-F",
+   "source": "source1"
+  },
+  "packEnvelopeMm": {
+   "value": [
+    212,
+    91.5,
+    117.2
+   ],
+   "source": "source2"
+  },
+  "balanceConnector": {
+   "value": "Molex 43025-1600",
+   "source": "source2"
+  },
+  "mainLeadLengthMm": {
+   "value": 200,
+   "source": "source2"
+  },
+  "balanceLeadLengthMm": {
+   "value": 150,
+   "source": "source2"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MAIN",
+   "name": "Main discharge lead",
+   "type": "AS150U-F",
+   "style": "batteryPlug",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -169.0,
+     -34.045,
+     -6.5
+    ],
+    "max": [
+     -146.0,
+     -8.045000000000002,
+     6.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "wireDiameter": 4.8
+  },
+  {
+   "id": "BALANCE",
+   "name": "12S balance interface",
+   "type": "Molex 43025-1600",
+   "style": "signal",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -140.0,
+     14.875,
+     -3.5
+    ],
+    "max": [
+     -132.0,
+     30.875,
+     3.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "notes": "12 series cells. Physical pinout and polarity are unverified."
+  }
+ ],
+ "contacts": [
+  {
+   "id": "MAIN_1",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -169.0,
+    -27.415000000000003,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "MAIN_2",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -169.0,
+    -14.675,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case details",
+  "lead routing",
+  "plug geometry and contact placement",
+  "connector polarity and balance pinout"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -106.0,
+     106.0,
+     -45.75,
+     45.75,
+     -58.6,
+     58.6
+    ],
+    "m": "shrink",
+    "node": "pack",
+    "chamfer": 2.5
+   },
+   {
+    "wire": [
+     [
+      -105.0,
+      -27.415000000000003,
+      0
+     ],
+     [
+      -124.0,
+      -27.415000000000003,
+      -1.4
+     ],
+     [
+      -146.0,
+      -27.415000000000003,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -105.0,
+      -14.675,
+      0
+     ],
+     [
+      -124.0,
+      -14.675,
+      -1.4
+     ],
+     [
+      -146.0,
+      -14.675,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -105.0,
+      22.875,
+      0
+     ],
+     [
+      -119.0,
+      22.875,
+      2
+     ],
+     [
+      -132.0,
+      22.875,
+      0
+     ]
+    ],
+    "d": 4.2,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "leads": [
+    [
+     -1,
+     0,
+     0
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  }
+ },
+ "size": {
+  "mm": [
+   212,
+   91.5,
+   117.2
+  ],
+  "source": "source2",
+  "notes": "330 Wh/kg version. Used the current complete L × W × T line because the separate height field is truncated. Pack only, excluding the leads.",
+  "notVerified": []
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

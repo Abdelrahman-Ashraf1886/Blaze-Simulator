@@ -1,0 +1,156 @@
+{
+ "schemaVersion": 1,
+ "id": "runcam-phoenix-2-spv5",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "Phoenix 2 SPV5",
+ "maker": "RunCam",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts. The physical connector or exposed wiring could not be verified."
+ },
+ "bounds": {
+  "min": [
+   -9.5,
+   -9.5,
+   -9.5
+  ],
+  "max": [
+   9.5,
+   9.5,
+   9.5
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://shop.runcam.com/runcam-phoenix-2-spv5-discontinued/",
+   "read": "2026-12-28",
+   "title": "Phoenix 2 SPV5",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "bodyEnvelopeMm": {
+   "value": [
+    19,
+    19,
+    19
+   ],
+   "source": "source1"
+  },
+  "lensCount": {
+   "value": 1,
+   "source": "source1"
+  }
+ },
+ "connectors": [],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions",
+  "connector type"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -9.5,
+     9.5,
+     -5.888,
+     9.5,
+     -9.5,
+     9.5
+    ],
+    "m": "darkMetal",
+    "node": "enclosure",
+    "chamfer": 2.47
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     0,
+     -9.5,
+     -5.05,
+     6.08,
+     4.3776
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     0,
+     -9.3,
+     -5.18,
+     4.3168
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6,
+   "padding": 1.26
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  },
+  "recesses": []
+ },
+ "size": {
+  "mm": [
+   19,
+   19,
+   19
+  ],
+  "source": "source1",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    0,
+    -9.5,
+    0
+   ]
+  ],
+  "stereoPair": [],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

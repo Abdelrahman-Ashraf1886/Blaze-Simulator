@@ -1,0 +1,1786 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-pm03d",
+  "componentIds": [
+    "2900062c-2c87-5d87-a3de-8f9722a3cd8f"
+  ],
+  "kind": "power-module",
+  "name": "Holybro PM03D Power Module",
+  "maker": "Holybro",
+  "revision": "PM03D-V1.1 on the board",
+  "productCode": "15017",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points from the battery lead to the flight controller socket, +Y left.",
+    "origin": "Centre of the 70 x 70 mm bare board; Z = 0 on the lower face of the board.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      78,
+      84,
+      12
+    ],
+    "stated": "84 x 78 x 12 mm, excluding wires",
+    "source": "manual",
+    "notes": "84 mm is across the two rows of XT30 plugs (Y). The bare board is 70 x 70 mm in the CAD. The assembly is not centred along X: the pin headers reach x = +43.6 mm.",
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        22.5,
+        22.5
+      ],
+      "diameter": 3.0,
+      "source": "cad"
+    },
+    {
+      "position": [
+        22.5,
+        -22.5
+      ],
+      "diameter": 3.0,
+      "source": "cad"
+    },
+    {
+      "position": [
+        -22.5,
+        22.5
+      ],
+      "diameter": 3.0,
+      "source": "cad"
+    },
+    {
+      "position": [
+        -22.5,
+        -22.5
+      ],
+      "diameter": 3.0,
+      "source": "cad"
+    }
+  ],
+  "mountingNotes": "45 x 45 mm pattern is stated; diameter from the CAD.",
+  "ratings": [
+    {
+      "name": "Battery",
+      "value": "2S to 6S",
+      "unit": null,
+      "condition": null,
+      "source": "compare"
+    },
+    {
+      "name": "Rated current",
+      "value": 60,
+      "unit": "A",
+      "condition": null,
+      "source": "manual"
+    },
+    {
+      "name": "Maximum current",
+      "value": 120,
+      "unit": "A",
+      "condition": "under 60 seconds",
+      "source": "manual"
+    },
+    {
+      "name": "XT60 plug and 12 AWG wire, continuous",
+      "value": 30,
+      "unit": "A",
+      "condition": "4 hours, temperature rise under 60 °C",
+      "source": "wire"
+    },
+    {
+      "name": "XT60 plug and 12 AWG wire, burst",
+      "value": 60,
+      "unit": "A",
+      "condition": "1 minute, temperature rise under 60 °C",
+      "source": "wire"
+    },
+    {
+      "name": "Current sensing, maximum",
+      "value": 164,
+      "unit": "A",
+      "condition": null,
+      "source": "manual"
+    },
+    {
+      "name": "Flight controller output",
+      "value": "5.2 V, 3 A",
+      "unit": null,
+      "condition": "separate regulator",
+      "source": "manual"
+    },
+    {
+      "name": "5.2 V accessory output",
+      "value": "5.2 V, 3 A",
+      "unit": null,
+      "condition": "shared by the GH socket and the 5 V pin headers",
+      "source": "manual"
+    },
+    {
+      "name": "Selectable output",
+      "value": "8 V or 12 V, 3 A",
+      "unit": null,
+      "condition": "set by a jumper",
+      "source": "manual"
+    }
+  ],
+  "sources": {
+    "manual": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/PM03D_Power_Module_Manual.pdf",
+      "title": "Holybro PM03D manual (diagram and specification)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "shop": {
+      "url": "https://holybro.com/products/pm03d-power-module",
+      "title": "Holybro PM03D shop page (photos)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "compare": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module-comparison",
+      "title": "Holybro Power Module Comparison",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "wire": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+      "title": "Holybro Connector & Wire Rating",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "cad": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module/download",
+      "title": "Holybro pm03d-full_asm.stp (CAD, measured only)",
+      "licence": "No licence stated; measured only, file not copied",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "POWER",
+      "name": "Flight controller power and battery monitor",
+      "printedLabel": null,
+      "type": "Molex CLIK-Mate, 6 contacts, side entry (502494-0670 in the CAD)",
+      "contactCount": 6,
+      "pitch": 2.0,
+      "bounds": {
+        "min": [
+          27.5,
+          4,
+          1.6
+        ],
+        "max": [
+          36,
+          20,
+          8.5
+        ]
+      },
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "Contact spacing is centred on the socket body. Contact height is mid-body, not measured.",
+      "sources": {
+        "position": "cad",
+        "type": "manual",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "AUX_5V",
+      "name": "5 V accessory socket",
+      "printedLabel": null,
+      "type": "JST GH, 4 contacts, side entry",
+      "contactCount": 4,
+      "pitch": 1.25,
+      "bounds": {
+        "min": [
+          30.05,
+          -6.62,
+          1.6
+        ],
+        "max": [
+          35,
+          1.62,
+          5.85
+        ]
+      },
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "Contact height is mid-body, not measured.",
+      "sources": {
+        "position": "cad",
+        "type": "manual",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "SERVO_5V",
+      "name": "5 V pin header",
+      "printedLabel": null,
+      "type": "2.54 mm pin header, 2 x 3, right angle",
+      "contactCount": 6,
+      "pitch": 2.54,
+      "bounds": null,
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "Three pins stacked per column; the row heights are not measured.",
+      "sources": {
+        "position": "cad",
+        "type": "manual",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "SERVO_VDD",
+      "name": "8 V or 12 V pin header",
+      "printedLabel": null,
+      "type": "2.54 mm pin header, 2 x 3, right angle",
+      "contactCount": 6,
+      "pitch": 2.54,
+      "bounds": null,
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "Three pins stacked per column; the row heights are not measured.",
+      "sources": {
+        "position": "cad",
+        "type": "manual",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "BAT_IN",
+      "name": "Battery lead",
+      "printedLabel": "BAT-IN",
+      "type": "XT60 on an 80 mm, 12 AWG cable, male",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "The positive joint is on the +Y side.",
+      "sources": {
+        "position": null,
+        "type": "manual",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "XT30_L1",
+      "name": "Battery-voltage output (left side, 1 from the front)",
+      "printedLabel": null,
+      "type": "XT30PW-F, female, right angle",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        1,
+        0
+      ],
+      "notes": "Position is the solder joint; the plug face is 42.1 mm from the board centre. Output names are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_R1",
+      "name": "Battery-voltage output (right side, 1 from the front)",
+      "printedLabel": null,
+      "type": "XT30PW-F, female, right angle",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        -1,
+        0
+      ],
+      "notes": "Position is the solder joint; the plug face is 42.1 mm from the board centre. Output names are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_L2",
+      "name": "Battery-voltage output (left side, 2 from the front)",
+      "printedLabel": null,
+      "type": "XT30PW-F, female, right angle",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        1,
+        0
+      ],
+      "notes": "Position is the solder joint; the plug face is 42.1 mm from the board centre. Output names are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_R2",
+      "name": "Battery-voltage output (right side, 2 from the front)",
+      "printedLabel": null,
+      "type": "XT30PW-F, female, right angle",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        -1,
+        0
+      ],
+      "notes": "Position is the solder joint; the plug face is 42.1 mm from the board centre. Output names are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_L3",
+      "name": "Battery-voltage output (left side, 3 from the front)",
+      "printedLabel": null,
+      "type": "XT30PW-F, female, right angle",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        1,
+        0
+      ],
+      "notes": "Position is the solder joint; the plug face is 42.1 mm from the board centre. Output names are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_R3",
+      "name": "Battery-voltage output (right side, 3 from the front)",
+      "printedLabel": null,
+      "type": "XT30PW-F, female, right angle",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        -1,
+        0
+      ],
+      "notes": "Position is the solder joint; the plug face is 42.1 mm from the board centre. Output names are ours.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_FL",
+      "name": "Corner solder pads at battery voltage",
+      "printedLabel": null,
+      "type": "Solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": "cad",
+        "type": "manual",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_FR",
+      "name": "Corner solder pads at battery voltage",
+      "printedLabel": null,
+      "type": "Solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": "cad",
+        "type": "manual",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_RL",
+      "name": "Corner solder pads at battery voltage",
+      "printedLabel": null,
+      "type": "Solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": "cad",
+        "type": "manual",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_RR",
+      "name": "Corner solder pads at battery voltage",
+      "printedLabel": null,
+      "type": "Solder pads",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": "cad",
+        "type": "manual",
+        "height": "cad"
+      },
+      "notVerified": []
+    }
+  ],
+  "contacts": [
+    {
+      "id": "POWER_5V_1",
+      "connector": "POWER",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": [
+        36.0,
+        7,
+        5.0
+      ],
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Flight controller supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "exact contact position"
+      ]
+    },
+    {
+      "id": "POWER_5V_2",
+      "connector": "POWER",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": [
+        36.0,
+        9,
+        5.0
+      ],
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Flight controller supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "exact contact position"
+      ]
+    },
+    {
+      "id": "POWER_SCL",
+      "connector": "POWER",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "SCL",
+      "position": [
+        36.0,
+        11,
+        5.0
+      ],
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "I2C clock"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": null,
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "voltage",
+        "exact contact position"
+      ]
+    },
+    {
+      "id": "POWER_SDA",
+      "connector": "POWER",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "SDA",
+      "position": [
+        36.0,
+        13,
+        5.0
+      ],
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "I2C data"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": null,
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "voltage",
+        "exact contact position"
+      ]
+    },
+    {
+      "id": "POWER_GND_1",
+      "connector": "POWER",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        36.0,
+        15,
+        5.0
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "exact contact position"
+      ]
+    },
+    {
+      "id": "POWER_GND_2",
+      "connector": "POWER",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        36.0,
+        17,
+        5.0
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "exact contact position"
+      ]
+    },
+    {
+      "id": "AUX_5V_5V_1",
+      "connector": "AUX_5V",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "5V",
+      "position": [
+        35.0,
+        -4.375,
+        3.7
+      ],
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Companion computer supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "exact contact position"
+      ]
+    },
+    {
+      "id": "AUX_5V_5V_2",
+      "connector": "AUX_5V",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "5V",
+      "position": [
+        35.0,
+        -3.125,
+        3.7
+      ],
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Companion computer supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "exact contact position"
+      ]
+    },
+    {
+      "id": "AUX_5V_GND_1",
+      "connector": "AUX_5V",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        35.0,
+        -1.875,
+        3.7
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "exact contact position"
+      ]
+    },
+    {
+      "id": "AUX_5V_GND_2",
+      "connector": "AUX_5V",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        35.0,
+        -0.625,
+        3.7
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "exact contact position"
+      ]
+    },
+    {
+      "id": "SERVO_5V_GND_1",
+      "connector": "SERVO_5V",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        43.56,
+        -11.32,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_5V_V_1",
+      "connector": "SERVO_5V",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "5V",
+      "position": [
+        43.56,
+        -11.32,
+        null
+      ],
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Accessory supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_5V_NC_1",
+      "connector": "SERVO_5V",
+      "number": 3,
+      "printedLabel": null,
+      "signal": null,
+      "position": [
+        43.56,
+        -11.32,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Not labelled in the manual"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": null,
+        "positionXY": "cad",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_5V_GND_2",
+      "connector": "SERVO_5V",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        43.56,
+        -13.86,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_5V_V_2",
+      "connector": "SERVO_5V",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "5V",
+      "position": [
+        43.56,
+        -13.86,
+        null
+      ],
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Accessory supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_5V_NC_2",
+      "connector": "SERVO_5V",
+      "number": 6,
+      "printedLabel": null,
+      "signal": null,
+      "position": [
+        43.56,
+        -13.86,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Not labelled in the manual"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": null,
+        "positionXY": "cad",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_VDD_GND_1",
+      "connector": "SERVO_VDD",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        43.56,
+        -18.32,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_VDD_V_1",
+      "connector": "SERVO_VDD",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "VDD",
+      "position": [
+        43.56,
+        -18.32,
+        null
+      ],
+      "voltage": "8 V or 12 V",
+      "direction": "power output",
+      "functions": [
+        "Accessory supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_VDD_NC_1",
+      "connector": "SERVO_VDD",
+      "number": 3,
+      "printedLabel": null,
+      "signal": null,
+      "position": [
+        43.56,
+        -18.32,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Not labelled in the manual"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": null,
+        "positionXY": "cad",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_VDD_GND_2",
+      "connector": "SERVO_VDD",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        43.56,
+        -20.86,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_VDD_V_2",
+      "connector": "SERVO_VDD",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "VDD",
+      "position": [
+        43.56,
+        -20.86,
+        null
+      ],
+      "voltage": "8 V or 12 V",
+      "direction": "power output",
+      "functions": [
+        "Accessory supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": "cad",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_VDD_NC_2",
+      "connector": "SERVO_VDD",
+      "number": 6,
+      "printedLabel": null,
+      "signal": null,
+      "position": [
+        43.56,
+        -20.86,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Not labelled in the manual"
+      ],
+      "sources": {
+        "label": null,
+        "number": "manual",
+        "signal": null,
+        "positionXY": "cad",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "BAT_IN_POS",
+      "connector": "BAT_IN",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": null,
+      "voltage": "Battery voltage",
+      "direction": "power input",
+      "functions": [
+        "Battery positive in"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": null,
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_IN_NEG",
+      "connector": "BAT_IN",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Battery negative"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": "manual",
+        "signal": "manual",
+        "positionXY": null,
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "XT30_L1_POS",
+      "connector": "XT30_L1",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        17.5,
+        28,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_L1_NEG",
+      "connector": "XT30_L1",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        12.5,
+        28,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_R1_POS",
+      "connector": "XT30_R1",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        12.5,
+        -28,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_R1_NEG",
+      "connector": "XT30_R1",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        17.5,
+        -28,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_L2_POS",
+      "connector": "XT30_L2",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        2.5,
+        28,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_L2_NEG",
+      "connector": "XT30_L2",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        -2.5,
+        28,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_R2_POS",
+      "connector": "XT30_R2",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        -2.5,
+        -28,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_R2_NEG",
+      "connector": "XT30_R2",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        2.5,
+        -28,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_L3_POS",
+      "connector": "XT30_L3",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        -12.5,
+        28,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_L3_NEG",
+      "connector": "XT30_L3",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        -17.5,
+        28,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_R3_POS",
+      "connector": "XT30_R3",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        -17.5,
+        -28,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_R3_NEG",
+      "connector": "XT30_R3",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        -12.5,
+        -28,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_FL_POS",
+      "connector": "CORNER_FL",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        27.5,
+        31.5,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_FL_NEG",
+      "connector": "CORNER_FL",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        31.5,
+        27.5,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_FR_POS",
+      "connector": "CORNER_FR",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        27.5,
+        -31.5,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_FR_NEG",
+      "connector": "CORNER_FR",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        31.5,
+        -27.5,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_RL_POS",
+      "connector": "CORNER_RL",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        -27.5,
+        31.5,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_RL_NEG",
+      "connector": "CORNER_RL",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        -31.5,
+        27.5,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_RR_POS",
+      "connector": "CORNER_RR",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "B+",
+      "position": [
+        -27.5,
+        -31.5,
+        1.6
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "To ESC positive"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "CORNER_RR_NEG",
+      "connector": "CORNER_RR",
+      "number": 2,
+      "printedLabel": "Gnd",
+      "signal": "GND",
+      "position": [
+        -31.5,
+        -27.5,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "To ESC negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "manual",
+        "functions": "shop"
+      },
+      "notVerified": []
+    }
+  ],
+  "conflicts": [
+    "Package list in the manual calls the board \"PM06\"; the rest of the manual says PM03D."
+  ],
+  "notVerified": [
+    "XT30 rating.",
+    "Row order on the two pin headers is read from the small side-view sketch in the manual: lowest pin ground, middle pin supply, top pin unlabelled.",
+    "I2C signal voltage.",
+    "Which of the library versions (with or without XT30 fitted) is meant; the comparison table calls the XT30s optional."
+  ],
+  "suitability": {
+    "question": "Can it replace a PM02 V3 plus a distribution board on a Pixhawk 6C?",
+    "answer": "No. It measures through I2C, and Holybro says it does not suit flight controllers that use an analog power module.",
+    "source": "manual"
+  }
+}

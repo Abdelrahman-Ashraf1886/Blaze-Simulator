@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-micro-m9n-m10-gps",
+  "componentIds": [
+    "d1c8f61e-ed5f-598b-a46f-a3d90b3a5134",
+    "37e319ae-a87e-52c5-ba83-fb2ed86ad496"
+  ],
+  "kind": "gps",
+  "name": "Holybro Micro M9N and Micro M10 GPS (with case)",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": null,
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points forward (the arrow); the socket faces -X, +Y left.",
+    "origin": "Centre of the case; Z = 0 on the lower face.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      34.5,
+      28,
+      10.8
+    ],
+    "stated": "34.5 x 28 x 10.8 mm with case",
+    "source": "dimensions",
+    "notes": "Without the case: 32 x 26 x 9 mm (shop). Holybro says the M9N and M10 versions share the same dimensions.",
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [],
+  "mountingNotes": "No mounting holes on the case drawing; the bare board has two holes beside the socket, not dimensioned.",
+  "ratings": [
+    {
+      "name": "Supply",
+      "value": "4.7 to 5.2 V",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Current",
+      "value": "under 200 mA at 5 V",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "pinout": {
+      "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/micro-m10-m9n-gps/pinout",
+      "title": "Holybro Micro GPS pinout picture",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "dimensions": {
+      "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/micro-m10-m9n-gps/dimension",
+      "title": "Holybro Micro GPS dimensions drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "shop": {
+      "url": "https://holybro.com/products/micro-m9n-gps",
+      "title": "Holybro Micro M9N GPS shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "shopM10": {
+      "url": "https://holybro.com/products/micro-m10-gps",
+      "title": "Holybro Micro M10 GPS shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "GPS",
+      "name": "GPS and compass",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts, side entry",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": "Positions are at the case face.",
+      "sources": {
+        "position": "dimensions",
+        "type": "dimensions",
+        "height": "dimensions"
+      },
+      "notVerified": []
+    }
+  ],
+  "contacts": [
+    {
+      "id": "GPS_5V",
+      "connector": "GPS",
+      "number": 1,
+      "printedLabel": "5V",
+      "signal": "VCC 5V",
+      "position": [
+        -17.25,
+        3.125,
+        6.6
+      ],
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "Module supply"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "dimensions",
+        "signal": "dimensions",
+        "positionXY": "dimensions",
+        "height": "dimensions",
+        "voltage": "dimensions",
+        "direction": null,
+        "functions": "dimensions"
+      },
+      "notVerified": [
+        "direction"
+      ]
+    },
+    {
+      "id": "GPS_RX",
+      "connector": "GPS",
+      "number": 2,
+      "printedLabel": "RX",
+      "signal": "RX",
+      "position": [
+        -17.25,
+        1.875,
+        6.6
+      ],
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "GPS serial receive"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "dimensions",
+        "signal": "dimensions",
+        "positionXY": "dimensions",
+        "height": "dimensions",
+        "voltage": null,
+        "direction": null,
+        "functions": "dimensions"
+      },
+      "notVerified": [
+        "voltage",
+        "direction"
+      ]
+    },
+    {
+      "id": "GPS_TX",
+      "connector": "GPS",
+      "number": 3,
+      "printedLabel": "TX",
+      "signal": "TX",
+      "position": [
+        -17.25,
+        0.625,
+        6.6
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "GPS serial transmit"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "dimensions",
+        "signal": "dimensions",
+        "positionXY": "dimensions",
+        "height": "dimensions",
+        "voltage": null,
+        "direction": null,
+        "functions": "dimensions"
+      },
+      "notVerified": [
+        "voltage",
+        "direction"
+      ]
+    },
+    {
+      "id": "GPS_SCL",
+      "connector": "GPS",
+      "number": 4,
+      "printedLabel": "SCL",
+      "signal": "SCL",
+      "position": [
+        -17.25,
+        -0.625,
+        6.6
+      ],
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "Compass I2C clock"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "dimensions",
+        "signal": "dimensions",
+        "positionXY": "dimensions",
+        "height": "dimensions",
+        "voltage": null,
+        "direction": null,
+        "functions": "dimensions"
+      },
+      "notVerified": [
+        "voltage",
+        "direction"
+      ]
+    },
+    {
+      "id": "GPS_SDA",
+      "connector": "GPS",
+      "number": 5,
+      "printedLabel": "SDA",
+      "signal": "SDA",
+      "position": [
+        -17.25,
+        -1.875,
+        6.6
+      ],
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "Compass I2C data"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "dimensions",
+        "signal": "dimensions",
+        "positionXY": "dimensions",
+        "height": "dimensions",
+        "voltage": null,
+        "direction": null,
+        "functions": "dimensions"
+      },
+      "notVerified": [
+        "voltage",
+        "direction"
+      ]
+    },
+    {
+      "id": "GPS_GND",
+      "connector": "GPS",
+      "number": 6,
+      "printedLabel": "GND",
+      "signal": "GND",
+      "position": [
+        -17.25,
+        -3.125,
+        6.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "dimensions",
+        "number": "dimensions",
+        "signal": "dimensions",
+        "positionXY": "dimensions",
+        "height": "dimensions",
+        "voltage": "dimensions",
+        "direction": null,
+        "functions": "dimensions"
+      },
+      "notVerified": [
+        "direction"
+      ]
+    }
+  ],
+  "conflicts": [
+    "Case size: shop page 34 x 28 x 11 mm, drawing 34.5 x 28 x 10.8 mm. The drawing is used."
+  ],
+  "notVerified": [
+    "Signal voltages and directions.",
+    "Contact height is measured from the drawing, to about 0.5 mm."
+  ],
+  "wireColours": {
+    "value": [
+      "red",
+      "white",
+      "blue",
+      "yellow",
+      "green",
+      "black"
+    ],
+    "source": "pinout",
+    "notes": "Colours in Holybro's pinout picture for contacts 1 to 6."
+  }
+}

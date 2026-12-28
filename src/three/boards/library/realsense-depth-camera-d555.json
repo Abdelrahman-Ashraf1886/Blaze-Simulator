@@ -1,0 +1,342 @@
+{
+ "schemaVersion": 1,
+ "id": "realsense-depth-camera-d555",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "RealSense Depth Camera D555",
+ "maker": "RealSense",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts."
+ },
+ "bounds": {
+  "min": [
+   -83.5,
+   -24.0,
+   -21.0
+  ],
+  "max": [
+   83.5,
+   26.8,
+   21.0
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://www.realsenseai.com/wp-content/uploads/2025/08/D555-Datasheet-v1.1.pdf#page=3",
+   "read": "2026-12-28",
+   "title": "RealSense Depth Camera D555",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "bodyEnvelopeMm": {
+   "value": [
+    167,
+    48,
+    42
+   ],
+   "source": "source1"
+  },
+  "baseline": {
+   "value": 95,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "lensCount": {
+   "value": 3,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "RJ45_ETHERNET",
+   "name": "RJ45 Ethernet",
+   "type": "RJ45 Ethernet",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -13.4,
+     18.8,
+     -6.9
+    ],
+    "max": [
+     2.4000000000000004,
+     26.8,
+     6.9
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  },
+  {
+   "id": "USB_C",
+   "name": "USB-C",
+   "type": "USB-C",
+   "style": "usb",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     4.4,
+     21.200000000000003,
+     -1.7
+    ],
+    "max": [
+     13.4,
+     25.6,
+     1.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  }
+ ],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -83.5,
+     83.5,
+     -20.388,
+     24.0,
+     -21.0,
+     21.0
+    ],
+    "m": "alu",
+    "node": "enclosure",
+    "chamfer": 3.78
+   },
+   {
+    "box": [
+     -80.287,
+     80.287,
+     -21.27,
+     -19.7,
+     -17.787,
+     17.787
+    ],
+    "m": "carbon",
+    "node": "face",
+    "chamfer": 2.1168
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     -47.5,
+     -24.0,
+     -19.55,
+     9.015300000000002,
+     6.491016000000001
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     -47.5,
+     -23.8,
+     -19.68,
+     6.400863000000001
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     47.5,
+     -24.0,
+     -19.55,
+     9.015300000000002,
+     6.491016000000001
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     47.5,
+     -23.8,
+     -19.68,
+     6.400863000000001
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     -22.8,
+     -24.0,
+     -19.55,
+     11.13,
+     8.0136
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     -22.8,
+     -23.8,
+     -19.68,
+     7.9023
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "cyl": [
+     "y",
+     -2.73,
+     21.85,
+     -23.53,
+     -19.6,
+     3.0
+    ],
+    "m": "brown",
+    "node": "illuminator",
+    "chamfer": 0.12
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  },
+  "recesses": [
+   [
+    -13.32,
+    2.3200000000000003,
+    18.6,
+    26.85,
+    -6.82,
+    6.82
+   ],
+   [
+    4.48,
+    13.32,
+    21.000000000000004,
+    25.650000000000002,
+    -1.6199999999999999,
+    1.6199999999999999
+   ]
+  ]
+ },
+ "size": {
+  "mm": [
+   167,
+   48,
+   42
+  ],
+  "source": "source1",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    -47.5,
+    -24.0,
+    0
+   ],
+   [
+    47.5,
+    -24.0,
+    0
+   ],
+   [
+    -22.8,
+    -24.0,
+    0
+   ]
+  ],
+  "stereoPair": [
+   0,
+   1
+  ],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

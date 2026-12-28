@@ -1,17 +1,15 @@
 import '@/three/setup'
 import { Html, Line, OrbitControls } from '@react-three/drei'
-import { Canvas, useLoader, useThree, type ThreeEvent } from '@react-three/fiber'
+import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react'
 import { CatmullRomCurve3, Color, Matrix4, Plane, TubeGeometry, Vector3, type InstancedMesh } from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { AssemblyDocument, PinEnd } from '../../../electron/ipc/contract'
 import type { Pin } from '../../domain/pins'
 import { join } from '../../domain/pins'
 import { Button } from '@/components/ui/button'
 import { registerTestHook, testHooksEnabled } from '@/lib/test-hooks'
-import { boardModelUrl } from '@/three/boards'
+import { LibraryModel } from '@/three/boards/LibraryModel'
 import type { FrameGeometry } from '@/three/frame-geometry'
-import { UP_ROTATION } from '@/three/model-units'
 import { SceneEnvironment } from '@/three/scene-environment'
 import type { ComponentIndex } from '../workshop/links'
 import { PartBody } from '../workshop/PartsModel'
@@ -25,8 +23,9 @@ const roleText: Record<Pin['role'], string> = {
   ground: 'Ground', 'supply-out': 'Gives power', 'supply-in': 'Takes power', 'supply-both': 'Gives or takes power', output: 'Output', input: 'Input',
   both: 'Input or output', phase: 'Motor phase', none: 'Not connected inside', unknown: 'Direction not verified',
 }
+export const CONTACT_CAUTION = "Check the maker's manual before wiring"
 export const voltsText = (pin: Pin) => pin.role === 'ground' ? '0 V'
-  : pin.volts ? `${pin.volts[0] === pin.volts[1] ? '' : `${Number(pin.volts[0].toFixed(1))} to `}${Number(pin.volts[1].toFixed(1))} V` : 'Voltage not verified'
+  : pin.voltageLabel ?? (pin.volts ? `${pin.volts[0] === pin.volts[1] ? '' : `${Number(pin.volts[0].toFixed(1))} to `}${Number(pin.volts[1].toFixed(1))} V` : 'Voltage not verified')
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -54,6 +53,7 @@ export function WiringBench({ doc, geo, components, layout, selection, start, on
 }) {
   const [hover, setHover] = useState<PinEnd | null>(null)
   const [cursor, setCursor] = useState<[number, number, number] | null>(null)
+  const byId = useMemo(() => new Map(doc.parts.map((part) => [part.id, part])), [doc.parts])
   const [fit, setFit] = useState(0)
   const [drag, setDrag] = useState<{ id: string; grab: [number, number]; by: [number, number] } | null>(null)
   const wires = useMemo(() => drawnWires(doc, layout), [doc, layout])
@@ -98,7 +98,7 @@ export function WiringBench({ doc, geo, components, layout, selection, start, on
           {layout.parts.map((p) => {
             const by = drag?.id === p.bench.id ? drag.by : null
             return (
-              <group key={p.bench.id} position={by ? [by[0], by[1], 0] : undefined}>
+              <group key={p.bench.id} position={by ? [by[0], by[1], 0] : [0, 0, 0]}>
                 <group position={p.position} rotation-z={p.yaw} name={`bench:${p.bench.name}`}
                   onPointerDown={(e: ThreeEvent<PointerEvent>) => {
                     if (e.button !== 0 || start) return
@@ -122,9 +122,11 @@ export function WiringBench({ doc, geo, components, layout, selection, start, on
                     else onMove(p.bench.id, (p.position[0] + dx) * 1000, (p.position[1] + dy) * 1000)
                   }}
                   onPointerCancel={() => setDrag(null)}
-                  onClick={(e: ThreeEvent<MouseEvent>) => e.stopPropagation()}>
+                  // While a wire is being drawn, a contact partly behind its board still takes the click it was hovered for.
+                  onClick={(e: ThreeEvent<MouseEvent>) => { if (!start) e.stopPropagation() }}>
                   <Suspense fallback={null}>
-                    {p.bench.board ? <BoardBody id={p.bench.board.id} /> : p.part && <PartBody part={p.part} geo={geo} components={components} connectors={p.connectors} />}
+                    {p.bench.board ? <LibraryModel id={p.model ?? p.bench.board.id} fallback={<BoardEnvelope board={p.bench.board} />} />
+                      : p.part && <PartBody part={p.part} geo={geo} components={components} connectors={p.connectors} byId={byId} model={p.model} />}
                   </Suspense>
                 </group>
                 <Pins placed={p} fits={fits} start={start} hover={hover} onHover={setHover} onPin={onPin} />
@@ -142,7 +144,7 @@ export function WiringBench({ doc, geo, components, layout, selection, start, on
       </SceneBoundary>
       <Button size="sm" className="absolute bottom-2 right-3" onClick={() => setFit((n) => n + 1)}>Show everything</Button>
       <p className="pointer-events-none absolute bottom-2 left-3 right-40 text-label text-fg-muted" role="status" data-testid="bench-readout">
-        {info && shown ? <><span className="text-fg">{layout.index.label(shown)}</span> · {roleText[info.role]} · <span className="num">{voltsText(info)}</span>{info.functions.length > 0 && ` · ${info.functions.slice(0, 3).join(', ')}`}</>
+        {info && shown ? <><span className="text-fg">{layout.index.label(shown)}</span> · {roleText[info.role]} · <span className="num">{voltsText(info)}</span>{info.functions.length > 0 && ` · ${info.functions.slice(0, 3).join(', ')}`}{info.notVerified.length > 0 && <span className="block text-warn">{CONTACT_CAUTION}</span>}</>
           : 'Click a contact, then another, to join them. Drag a part to move it.'}
         {start && ' · Esc cancels'}
       </p>
@@ -150,10 +152,11 @@ export function WiringBench({ doc, geo, components, layout, selection, start, on
   )
 }
 
-function BoardBody({ id }: { id: string }) {
-  const { scene } = useLoader(GLTFLoader, boardModelUrl(id))
-  const model = useMemo(() => scene.clone(), [scene])
-  return <group quaternion={UP_ROTATION.y} dispose={null}><primitive object={model} /></group>
+function BoardEnvelope({ board }: { board: NonNullable<PlacedPart['bench']['board']> }) {
+  return <mesh>
+    <boxGeometry args={board.size.mm.map((v) => v * 0.001) as [number, number, number]} />
+    <meshStandardMaterial color="#43534c" />
+  </mesh>
 }
 
 const COLORS = { idle: new Color('#c9a75a'), fit: new Color(ACCENT), dim: new Color('#4a4e54'), hot: new Color('#ffffff') }
@@ -244,10 +247,11 @@ function BenchCamera({ layout, focus, still, fit }: { layout: BenchLayout; focus
 
 function BenchProbe({ layout }: { layout: BenchLayout }) {
   const get = useThree((s) => s.get)
+  useEffect(() => registerTestHook('benchModel', (name: string) => !!get().scene.getObjectByName(`library:${name}`)), [get])
   useEffect(() => registerTestHook('benchPin', (part: string, pin: string) => {
     const placed = layout.parts.find((p) => p.bench.name === part)
-    // Without a contact: the part itself.
-    const at = pin ? placed?.pins.find((p) => p.id === pin) : placed && { at: placed.position }
+    // Without a contact: the part itself, where it is drawn.
+    const at = pin ? placed?.pins.find((p) => p.id === pin) : placed && { at: get().scene.getObjectByName(`bench:${part}`)?.getWorldPosition(new Vector3()).toArray() ?? placed.position }
     if (!at) return null
     const { camera, gl } = get()
     const v = new Vector3(...at.at).project(camera)

@@ -20,7 +20,9 @@ MM = 0.001
 
 
 def load(name):
-    with open(os.path.join(DATA, f"{name}.json"), encoding="utf8") as f:
+    # The three measured boards live in src/domain/boards; the other parts sit beside their models.
+    master = os.path.join(DATA, f"{name}.json")
+    with open(master if os.path.exists(master) else os.path.join(BOARDS, f"{name}.json"), encoding="utf8") as f:
         return json.load(f)
 
 
@@ -123,7 +125,7 @@ class Part:
     def prism(self, outline, w0, w1, mat, holes=(), axis="z", top_mat=None, uv=None, inset=0.0):
         """Extrude an outline, with optional through holes, from w0 to w1.
 
-        `inset` chamfers the w1 edge of an outline without holes; `uv(u, v)` maps the w1 face.
+        `inset` chamfers the outer w1 edge; `uv(u, v)` maps the w1 face.
         """
         loops = [list(outline) if area(outline) > 0 else list(outline)[::-1]]
         loops += [list(h) if area(h) < 0 else list(h)[::-1] for h in holes]
@@ -139,8 +141,8 @@ class Part:
                 fixed.append(tuple(t) if cross > 0 else tuple(t)[::-1])
         top = flat
         rings = [(flat, w0), (flat, w1)]
-        if inset and not holes:
-            top = offset(loops[0], inset)
+        if inset:
+            top = offset(loops[0], inset) + flat[len(loops[0]):]
             rings = [(flat, w0), (flat, w1 - inset), (top, w1)]
         verts = [to(x, y, w) for ring, w in rings for x, y in ring]
         faces = [t[::-1] for t in fixed]
@@ -432,7 +434,7 @@ def look(obj, target):
     obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def render(board, name, views, only=None, folder=None, width=1200, samples=16):
+def render(board, name, views, only=None, folder=None, width=1200, samples=16, padding=1.0):
     """Modest Cycles renders on a plain backdrop. `views` maps a name to (direction, up-roll)."""
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -478,7 +480,7 @@ def render(board, name, views, only=None, folder=None, width=1200, samples=16):
             cam.data.type = "PERSP"
             cam.data.lens = 70
             aspect = 0.75
-        cam.location = centre + d * reach * (2.05 if not ortho else 2)
+        cam.location = centre + d * reach * (2.05 * padding if not ortho else 2)
         look(cam, centre)
         if ortho and abs(d[2]) > 0.9:
             cam.rotation_euler = (0, 0, 0) if d[2] > 0 else (math.pi, 0, 0)
@@ -491,11 +493,11 @@ def render(board, name, views, only=None, folder=None, width=1200, samples=16):
 VIEWS = {"top": ((0, 0, 1), True), "angle": ((-0.75, -1.0, 0.95), False)}
 
 
-def finish(board, name, root, views=VIEWS):
+def finish(board, name, root, views=VIEWS, render_options=None):
     """Exports, then renders. Arguments after `--`: --no-render, --no-export, or view names."""
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if "--no-export" not in args:
         add_markers(board, root)
         export(board, name)
     if "--no-render" not in args:
-        render(board, name, views, only=[a for a in args if not a.startswith("--")])
+        render(board, name, views, only=[a for a in args if not a.startswith("--")], **(render_options or {}))

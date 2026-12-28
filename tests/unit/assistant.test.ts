@@ -23,10 +23,14 @@ const batteryOf = (cells: number) => list.find((c) => c.category === 'battery' &
 const wrongBattery = () => build(0, (doc) => ({ ...doc, parts: doc.parts.map((p) => (p.kind === 'battery' ? { ...p, componentId: batteryOf(12).id } : p)) }))
 
 describe('build report', () => {
-  it('finds nothing wrong with the ready-made drones and gives every number', () => {
-    for (const [i] of DRONE_PRESETS.entries()) {
-      const r = buildReport(build(i))
-      expect(r.issues.filter((x) => x.severity !== 'cannot-check'), DRONE_PRESETS[i]!.name).toEqual([])
+  it('reports the power module warning on the affected presets and gives every number', () => {
+    for (const [i, preset] of DRONE_PRESETS.entries()) {
+      const ctx = build(i)
+      const r = buildReport(ctx)
+      const usesPm02 = ctx.doc.parts.some((p) => p.componentId && ctx.components[p.componentId]?.name === 'PM02 V3')
+      expect(r.issues.filter((x) => x.severity !== 'cannot-check'), preset.name).toEqual(usesPm02 ? [
+        expect.objectContaining({ rule: 'power-module-current', severity: 'warning', page: 'electrical' }),
+      ] : [])
       expect(r.metrics.thrustToWeight).toBeGreaterThan(1)
       expect(r.metrics.hoverMinutes).toBeGreaterThan(5)
       expect(r.metrics.hoverThrottle).toBeLessThan(1)
@@ -110,7 +114,7 @@ describe('built-in answers', () => {
   it.each([
     ['How long will it fly?', /about 3\d minutes/], ['how much does it weigh', /1\.36 kg/], ['how much does it cost', /\$[\d,]+/], ['Is it ready to fly?', /^Yes/], ['what does C rating mean?', /emptied/],
     ['can it carry 500 g more', /^Not comfortably/], ['why does it flip on take-off', /wrong place/], ['why did it crash', /no recorded flight/], ['show me cameras', /library has/], ['how do I build it', /Next step/],
-    ['write me a poem about drones', /only help with drones/], ['what is wrong', /no problem/], ['connect with mcp', /MCP server/],
+    ['write me a poem about drones', /only help with drones/], ['what is wrong', /1 warning/], ['connect with mcp', /MCP server/],
   ])('"%s"', async (q, expected) => {
     expect((await ask(q)).text).toMatch(expected)
   })

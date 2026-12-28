@@ -2,6 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { AssemblyState } from '../../src/features/workshop/assembly-store'
 import { createProject, launchApp, setZoom, trackErrors, setWorkshopSection, workshopSectionToggle } from './helpers'
 
 let userData: string
@@ -55,6 +56,39 @@ test('three.js loads only with the workshop; views and projections keep the buil
   await page.getByRole('button', { name: 'Persp' }).click()
   await expect(viewport(page)).toHaveAttribute('data-projection', 'perspective')
   await framed(page)
+  expect(errors).toEqual([])
+})
+
+test('draws several library models alongside the existing catalog models', async () => {
+  const { page } = await launch()
+  const errors = trackErrors(page)
+  await page.getByTestId('new-project').click()
+  await page.getByLabel('Name').fill('Library model quad')
+  await page.getByTestId('project-preset').selectOption('endurance-quad-15')
+  await page.getByRole('button', { name: 'Create project' }).click()
+  await expect(viewport(page).locator('canvas')).toBeVisible()
+  await page.evaluate(() => {
+    const { assembly } = (window as unknown as { __blazeTest: { assembly: { getState(): AssemblyState } } }).__blazeTest
+    assembly.getState().edit('Use library models', (doc) => ({
+      ...doc,
+      parts: doc.parts.map((part) => {
+        const models: Partial<Record<typeof part.kind, string>> = {
+          motor: '6b70b338-38c5-522e-81f4-9ef43fd7d2a4',
+          propeller: 'fa9ebd61-c209-545c-94c2-ab6bbb2659a8',
+        }
+        const componentId = models[part.kind]
+        return componentId ? { ...part, componentId } : part
+      }),
+    }))
+  })
+  for (const name of ['library:library/tmotor-mn5008', 'library:library/apc-propellers-10x4-5mr', 'catalog:pixhawk6c']) {
+    await expect.poll(() => page.evaluate((id) => {
+      const hooks = (window as unknown as { __blazeTest?: { projectObject?: (name: string) => unknown } }).__blazeTest
+      return !!hooks?.projectObject?.(id)
+    }, name)).toBe(true)
+  }
+  await framed(page)
+  await page.screenshot({ path: join(__dirname, '../../test-results/workshop-library-models.png') })
   expect(errors).toEqual([])
 })
 

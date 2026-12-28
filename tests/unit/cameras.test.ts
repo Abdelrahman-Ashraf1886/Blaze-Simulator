@@ -1,4 +1,4 @@
-import { Quaternion, Vector3 } from 'three'
+import { Euler, Quaternion, Vector3 } from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import { chaseCameraPose, easeChaseHeading, fixedCameraPose, fpvCameraPose, orbitCameraPose, toThreeCameraQuaternion, type CameraPose } from '../../src/features/flight/cameras'
 import { CAMERA_MODES, cameraMount, cameraSettingsFromPref, hideCameraPart, initialDrag, startingCameraSettings, viewCameraPose, type CameraViewState } from '../../src/features/flight/camera-view'
@@ -131,6 +131,67 @@ describe('flight camera poses', () => {
 describe('flight camera view preferences and session isolation', () => {
   const follow = { distanceM: 4, heightM: 3, fovDeg: 45 }
   const settings = startingCameraSettings(follow)
+
+  const atHeading = (heading: number, timeS = 0, roll = 0, pitch = 0) => ({
+    ...demoFrame(timeS), positionM,
+    quaternion: new Quaternion().setFromEuler(new Euler(roll, pitch, heading * Math.PI / 180, 'ZYX')).toArray(),
+  })
+  const viewFollow = (state: CameraViewState, frame: ReturnType<typeof atHeading>, deltaS = 0, running = true) =>
+    viewCameraPose(state, frame, 'Follow', running, deltaS, follow, { distanceM: 7, heightM: 6, fovDeg: 70 }, initialDrag)
+  const radius = Math.hypot(4, 4)
+
+  it.each([
+    [0, [10 - radius, 20, 33]],
+    [90, [10, 20 - radius, 33]],
+    [180, [10 + radius, 20, 33]],
+    [-90, [10, 20 + radius, 33]],
+  ] as const)('starts Follow behind and above at yaw %s° with the original framing', (yaw, position) => {
+    const pose = viewFollow({}, atHeading(yaw))
+    expectVector(pose.positionM, position)
+    expect(pose.fovDeg).toBe(45)
+  })
+
+  it('swings Follow behind a left turn with the same lag at different frame rates', () => {
+    const state: CameraViewState = {}
+    const split: CameraViewState = {}
+    viewFollow(state, atHeading(0))
+    viewFollow(split, atHeading(0))
+    const elapsed = 0.25 * Math.log(2)
+    const turned = atHeading(90, 1)
+    const halfway = viewFollow(state, turned, elapsed)
+    expectVector(halfway.positionM, [6, 16, 33])
+    for (let index = 0; index < 9; index++) viewFollow(split, turned, elapsed / 10)
+    expectVector(viewFollow(split, turned, elapsed / 10).positionM, halfway.positionM)
+  })
+
+  it('takes the short way across ±180° and snaps at flight start and when time resets', () => {
+    const state: CameraViewState = {}
+    viewFollow(state, atHeading(0), 0, false)
+    const ready = viewFollow(state, atHeading(179), 0)
+    expectVector(ready.positionM, viewFollow({}, atHeading(179)).positionM)
+    const halfway = viewFollow(state, atHeading(-179, 1), 0.25 * Math.log(2))
+    expectVector(halfway.positionM, [10 + radius, 20, 33])
+    expectVector(viewFollow(state, atHeading(-90), 0).positionM, [10, 20 + radius, 33])
+  })
+
+  it('ignores aircraft roll and pitch in Follow', () => {
+    const level = viewFollow({}, atHeading(90))
+    const tilted = viewFollow({}, atHeading(90, 0, Math.PI / 3, Math.PI / 4))
+    expectVector(tilted.positionM, level.positionM)
+    expectVector(direction(tilted, [1, 0, 0]), direction(level, [1, 0, 0]))
+    expectVector(direction(tilted, [0, 0, 1]), direction(level, [0, 0, 1]))
+  })
+
+  it('keeps the world overview offset and snaps behind when returning to Follow', () => {
+    const state: CameraViewState = {}
+    viewFollow(state, atHeading(0))
+    const turned = atHeading(90, 1)
+    const overview = viewCameraPose(state, turned, 'Follow', true, 0, follow, settings, initialDrag,
+      undefined, { distanceM: 26, heightM: 25, fovDeg: 55 })
+    expectVector(overview.positionM, [-16, -6, 55])
+    expect(overview.fovDeg).toBe(55)
+    expectVector(viewFollow(state, turned).positionM, [10, 20 - radius, 33])
+  })
 
   it('falls back per field for invalid persisted preferences', () => {
     const stored = JSON.parse('{"distanceM":-1,"heightM":2,"fovDeg":"45"}')

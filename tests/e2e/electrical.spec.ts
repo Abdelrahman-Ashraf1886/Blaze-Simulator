@@ -109,7 +109,9 @@ test('auto-wire a hex, then move the GPS onto the telemetry port: a port conflic
   // 1 battery→PM, 6 PM→ESC, 6 ESC→motor, 6 PWM→ESC, PM sense, GPS, radio.
   await expect(wireRows(page)).toHaveCount(22)
   await expect(page.getByTestId('autowire-notes')).toHaveCount(0)
-  await expect(checks(page)).toContainText('No errors or warnings.')
+  const powerCheck = checks(page).locator('[data-testid=finding][data-rule=power-module-current]')
+  await expect(powerCheck).toHaveAttribute('data-severity', 'warning')
+  await expect(powerCheck).toContainText('126 A combined, above the 30 A continuous limit')
   await expect(wireRows(page).filter({ hasText: 'ESC 3 · Motor → Motor 3 · Phases' })).toHaveCount(1)
   await expect(
     wireRows(page).filter({
@@ -136,7 +138,7 @@ test('auto-wire a hex, then move the GPS onto the telemetry port: a port conflic
   await page.getByTestId('schematic').click({ position: { x: 10, y: 10 } })
   await page.keyboard.press('Control+z')
   await expect(conflict).toHaveCount(0)
-  await expect(checks(page)).toContainText('No errors or warnings.')
+  await expect(powerCheck).toHaveCount(1)
 
   // Wire properties are stored with the wire.
   await wireRows(page).filter({ hasText: 'Battery 1 · Power out → Power module · Power in' }).click()
@@ -215,7 +217,10 @@ test('calculations: a hex at maximum current overloads the PM02; cable drops fol
   await expect(page.getByTestId('calc-terminal')).toHaveAttribute('data-missing', 'true')
   await expect(page.getByTestId('calc-missing')).toContainText('internal resistance not specified')
   // PM02: 126 A through a 60 A continuous rating.
-  await expect(page.getByTestId('calc-rating').filter({ hasText: 'Power module' })).toHaveAttribute('data-within', 'false')
+  const boardRating = page.getByTestId('calc-rating').filter({ hasText: 'Power module · Continuous current' })
+  const leadRating = page.getByTestId('calc-rating').filter({ hasText: 'Power module · Lead and connector continuous current' })
+  await expect(boardRating).toHaveAttribute('data-within', 'false')
+  await expect(leadRating).toHaveAttribute('data-within', 'false')
   await expect(page.getByTestId('calc-rating').filter({ hasText: 'Battery 1' })).toHaveAttribute('data-within', 'true')
   await expect(page.getByTestId('calc-cable')).toHaveCount(7)
 
@@ -236,7 +241,8 @@ test('calculations: a hex at maximum current overloads the PM02; cable drops fol
   await page.getByTestId('load-mode').selectOption('fixed')
   await page.getByTestId('load-current').fill('8')
   await expect(page.getByTestId('calc-battery-current')).toHaveText('48.0 A')
-  await expect(page.getByTestId('calc-rating').filter({ hasText: 'Power module' })).toHaveAttribute('data-within', 'true')
+  await expect(boardRating).toHaveAttribute('data-within', 'true')
+  await expect(leadRating).toHaveAttribute('data-within', 'false')
   await calc.getByRole('button', { name: 'Help: Calculation method' }).click()
   await expect(page.getByRole('dialog', { name: 'Calculation method' }).getByTestId('calc-method')).toContainText('IEC 60028')
   expect(errors).toEqual([])

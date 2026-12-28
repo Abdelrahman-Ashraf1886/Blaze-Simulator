@@ -1,0 +1,332 @@
+{
+ "schemaVersion": 1,
+ "id": "tattu-10000mah-12s-30c",
+ "kind": "battery",
+ "generator": "catalog_library.py",
+ "name": "Tattu 10000mAh 12S 30C",
+ "maker": "Tattu",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Leads exit toward -X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Pack envelope and connector identities come from the listed sources. Case finish, lead routing, plug shells and contact positions are schematic. Leads are drawn shortened where needed. Cell count describes the pack. Balance pin assignments are unverified."
+ },
+ "bounds": {
+  "min": [
+   -154.0,
+   -33.5,
+   -57.5
+  ],
+  "max": [
+   91.0,
+   33.5,
+   57.5
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://genstattu.com/ta-30c-10000-12s1p-as150u.html",
+   "read": "2026-12-24",
+   "title": "Tattu 10000mAh 12S 30C",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://genstattu.com/ta-30c-10000-12s1p-as150u.html",
+   "read": "2026-12-28",
+   "title": "Tattu 10000mAh 12S 30C",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "series": {
+   "value": 12,
+   "source": "source1"
+  },
+  "connector": {
+   "value": "AS150U",
+   "source": "source1"
+  },
+  "length": {
+   "value": 182,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "width": {
+   "value": 67,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "height": {
+   "value": 115,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "balanceConnector": {
+   "value": "Molex (series unspecified)",
+   "source": "source2"
+  },
+  "mainLeadLengthMm": {
+   "value": 160,
+   "source": "source2"
+  },
+  "balanceLeadLengthMm": {
+   "value": 100,
+   "source": "source2"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MAIN",
+   "name": "Main discharge lead",
+   "type": "AS150U",
+   "style": "batteryPlug",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -154.0,
+     -28.41,
+     -6.5
+    ],
+    "max": [
+     -131.0,
+     -2.41,
+     6.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "wireDiameter": 4.8
+  },
+  {
+   "id": "BALANCE",
+   "name": "12S balance interface",
+   "type": "Molex (series unspecified)",
+   "style": "signal",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -125.0,
+     8.75,
+     -3.5
+    ],
+    "max": [
+     -117.0,
+     24.75,
+     3.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "notes": "12 series cells. Physical pinout and polarity are unverified."
+  }
+ ],
+ "contacts": [
+  {
+   "id": "MAIN_1",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -154.0,
+    -21.78,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "MAIN_2",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -154.0,
+    -9.04,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case details",
+  "lead routing",
+  "plug geometry and contact placement",
+  "connector polarity and balance pinout"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -91.0,
+     91.0,
+     -33.5,
+     33.5,
+     -57.5,
+     57.5
+    ],
+    "m": "shrink",
+    "node": "pack",
+    "chamfer": 2.5
+   },
+   {
+    "wire": [
+     [
+      -90.0,
+      -21.78,
+      0
+     ],
+     [
+      -109.0,
+      -21.78,
+      -1.4
+     ],
+     [
+      -131.0,
+      -21.78,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -90.0,
+      -9.04,
+      0
+     ],
+     [
+      -109.0,
+      -9.04,
+      -1.4
+     ],
+     [
+      -131.0,
+      -9.04,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -90.0,
+      16.75,
+      0
+     ],
+     [
+      -104.0,
+      16.75,
+      2
+     ],
+     [
+      -117.0,
+      16.75,
+      0
+     ]
+    ],
+    "d": 4.2,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "leads": [
+    [
+     -1,
+     0,
+     0
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  }
+ },
+ "size": {
+  "mm": [
+   182,
+   67,
+   115
+  ],
+  "source": "source1",
+  "notes": "Seed pack dimensions. Pack only, excluding the leads.",
+  "notVerified": []
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

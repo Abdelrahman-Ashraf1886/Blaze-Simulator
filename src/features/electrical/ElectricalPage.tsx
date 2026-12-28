@@ -27,7 +27,8 @@ import { ToolbarGroup } from '@/components/ui/toolbar'
 import { cn } from '@/lib/utils'
 import { useComponents } from '@/stores/components'
 import { useProjects } from '@/stores/projects'
-import { buildFrame, type FrameGeometry } from '@/three/frame-geometry'
+import { buildFrame } from '@/three/frame-geometry'
+import type { Finding } from '@/domain/checks'
 import { PORT_KIND_LABELS, canConnect, portsOf, type Port, type WiringPart } from '@/domain/wiring'
 import { openAssembly, useAssembly } from '../workshop/assembly-store'
 import { SEVERITY } from '../workshop/ChecksPanel'
@@ -44,6 +45,7 @@ import { KIND_COLOR, wireColor } from './wire-colors'
 import { addWire, applyAutoWire, movePort, placeNode, placeOnBench, removeWire, updateWire } from './wiring-ops'
 import { Segmented, SegmentButton } from '@/components/ui/toolbar'
 import { benchLayout } from './bench-layout'
+import { useLibraryContacts } from './use-library-contacts'
 import { BoardDetails, BoardShelf, EmptyBench, JoinContacts, joinContacts, PinWireInspector, PinWireList } from './BenchPanel'
 import { SketchEditor } from './SketchEditor'
 import { WiringBench, type BenchSelection } from './WiringBench'
@@ -106,6 +108,7 @@ function Designer({ project }: { project: Project }) {
   const redoTitle = redoLabel ? `Redo ${redoLabel.toLowerCase()} (Ctrl+Y)` : 'Nothing to redo'
   const components = useComponentIndex()
   const assets = useAssets((s) => s.assets)
+  const tolerance = useWorkshopView((s) => s.balanceTolerance)
   const [selection, setSelection] = useState<Selection>(null)
   const [notes, setNotes] = useState<string[]>([])
   const [confirmAuto, setConfirmAuto] = useState(false)
@@ -146,10 +149,15 @@ function Designer({ project }: { project: Project }) {
   }, [project.id])
 
   const geo = useMemo(() => (doc ? buildFrame(project.frameType, doc.frame, doc.motors) : null), [doc, project.frameType])
+  const findings = useMemo(() => doc && geo
+    ? allFindings(doc, geo, components, tolerance, assets).filter((f) => f.severity !== 'cannot-check' || f.rule === 'power-module-current')
+    : [], [doc, geo, components, tolerance, assets])
+  const powerNotice = findings.find((f) => f.rule === 'power-module-current')
   const parts = useMemo(() => (doc && geo ? wiringParts(doc, geo, components) : []), [doc, geo, components])
   const index = useMemo(() => portIndex(parts), [parts])
   const wires = doc?.wires ?? NO_WIRES
-  const layout = useMemo(() => (doc && geo ? benchLayout(doc, parts, geo, components, assets) : null), [doc, geo, parts, components, assets])
+  const libraryContacts = useLibraryContacts(doc?.parts)
+  const layout = useMemo(() => (doc && geo ? benchLayout(doc, parts, geo, components, assets, libraryContacts) : null), [doc, geo, parts, components, assets, libraryContacts])
   const bench = layout?.parts.map((p) => p.bench) ?? []
   const selectedPart = selection?.kind === 'part' ? layout?.index.part(selection.id) : undefined
   const sketchBoard = doc?.boards?.find((b) => b.id === sketchOf)
@@ -245,6 +253,7 @@ function Designer({ project }: { project: Project }) {
 
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
+          {powerNotice && <p role="status" data-testid="power-module-notice" className="shrink-0 border-b border-line bg-panel px-4 py-2 text-label text-warn">{powerNotice.message}</p>}
           <div className="relative min-h-[200px] flex-1" data-testid="schematic">
             {loadingBuild && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center text-body text-fg-muted"><Loading className="rounded-sm bg-chrome/90 px-2 py-1">Loading build…</Loading></div>}
             {view === '3d' && doc && geo && layout && <WiringBench doc={doc} geo={geo} components={components} layout={layout} selection={selection} start={start}
@@ -288,7 +297,7 @@ function Designer({ project }: { project: Project }) {
           {doc && layout && selection?.kind === 'pin-wire' && <PinWireInspector wire={doc.pinWires?.find((w) => w.id === selection.id)} index={layout.index} onDone={() => setSelection(null)} />}
           {layout && view === '3d' && selectedPart && <BoardDetails part={selectedPart} index={layout.index} onSketch={() => { setSketchOf(selectedPart.id); setJoinNote(null) }} onDone={() => { setSelection(null); setSketchOf(null) }} />}
           {doc && selection?.kind === 'part' && index.part(selection.id) && <PartPorts part={index.part(selection.id)} wires={wires} index={index} onSelectWire={selectWire} />}
-          {doc && geo && <Diagnostics doc={doc} geo={geo} onSelect={selectPart} />}
+          {doc && geo && <Diagnostics findings={findings} onSelect={selectPart} />}
           {doc && layout && view === '3d' ? <>
             <BoardShelf onAdded={selectPart} />
             <JoinContacts doc={doc} index={layout.index} parts={bench} start={start} onJoin={connect} />
@@ -769,14 +778,7 @@ function PartPorts({ part, wires, index, onSelectWire }: { part?: WiringPart; wi
   )
 }
 
-const Diagnostics = memo(function Diagnostics({ doc, geo, onSelect }: { doc: AssemblyDocument; geo: FrameGeometry; onSelect: (partId: string) => void }) {
-  const components = useComponentIndex()
-  const tolerance = useWorkshopView((s) => s.balanceTolerance)
-  const assets = useAssets((s) => s.assets)
-  const findings = useMemo(
-    () => allFindings(doc, geo, components, tolerance, assets).filter((f) => f.severity !== 'cannot-check'),
-    [doc, geo, components, tolerance, assets],
-  )
+const Diagnostics = memo(function Diagnostics({ findings, onSelect }: { findings: readonly Finding[]; onSelect: (partId: string) => void }) {
   return (
     <Section title="Checks" count={findings.length} testId="electrical-checks">
       {findings.length === 0 ? (

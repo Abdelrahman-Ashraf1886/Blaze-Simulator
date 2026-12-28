@@ -1,0 +1,772 @@
+{
+  "schemaVersion": 1,
+  "id": "frsky-x4r-sb",
+  "kind": "receiver",
+  "name": "FrSky X4R-SB receiver",
+  "maker": "FrSky",
+  "revision": "ACCST D16, version with header pins.",
+  "productCode": null,
+  "modelBasis": {
+    "catalogModel": null,
+    "reason": "The catalog has no receiver, so this model is built new."
+  },
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up (the label side). +X points towards the header pins, away from the antennas.",
+    "origin": "Centre of the 40 x 22.5 x 6 mm stated size.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      40.0,
+      22.5,
+      6.0
+    ],
+    "stated": "40*22.5*6mm (L x W x H)",
+    "source": "manual",
+    "notes": "Taken to include the header pins: scaling the maker's photo from the 2.54 mm pin spacing gives about 39 mm including the pins.",
+    "notVerified": [
+      "that 40 mm includes the pins"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -32.0,
+      -11.25,
+      -3.0
+    ],
+    "max": [
+      20.0,
+      11.25,
+      3.0
+    ],
+    "notes": "Receiver and shortened antenna leads."
+  },
+  "choice": {
+    "reason": "The user's receiver is not known. PX4 names the X4R-SB as a recommended receiver, both PX4 and ArduPilot accept its S.BUS output, and the maker's manual shows the pin labels, size and voltage.",
+    "pixhawkSocket": "RC (PPM/SBUS RC)",
+    "sources": [
+      "px4rc",
+      "ardupilotRc",
+      "manual"
+    ],
+    "notes": "It is an older model that needs a FrSky transmitter in D16 mode. Other S.BUS receivers use the same three wires."
+  },
+  "sources": {
+    "manual": {
+      "url": "https://cdn.shopify.com/s/files/1/0088/4293/6379/files/X4R_X4RSB_CPPM_Manual.pdf",
+      "title": "FrSky X4R/X4R-SB CPPM manual (pin labels, sizes, voltages), copy hosted by a shop",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "px4rc": {
+      "url": "https://docs.px4.io/main/en/getting_started/rc_transmitter_receiver.html",
+      "title": "PX4: radio control systems",
+      "licence": "CC BY 4.0",
+      "read": "2026-12-28"
+    },
+    "ardupilotRc": {
+      "url": "https://ardupilot.org/copter/docs/common-rc-systems.html",
+      "title": "ArduPilot: radio control systems",
+      "licence": "CC BY-SA 3.0",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "CH2",
+      "name": "Channel 2 output",
+      "printedLabel": "2",
+      "type": "2.54 mm pin header, 3 contacts",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          9.5,
+          2.6,
+          -2.54
+        ],
+        "max": [
+          20.0,
+          10.22,
+          0.0
+        ]
+      },
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "sources": {
+        "position": "manual",
+        "type": "manual",
+        "height": null
+      },
+      "notVerified": [
+        "height",
+        "which row (upper or lower)"
+      ]
+    },
+    {
+      "id": "CH1",
+      "name": "Channel 1 output",
+      "printedLabel": "1",
+      "type": "2.54 mm pin header, 3 contacts",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          9.5,
+          -5.02,
+          -2.54
+        ],
+        "max": [
+          20.0,
+          2.6,
+          0.0
+        ]
+      },
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "sources": {
+        "position": "manual",
+        "type": "manual",
+        "height": null
+      },
+      "notVerified": [
+        "height",
+        "which row (upper or lower)"
+      ]
+    },
+    {
+      "id": "CH3",
+      "name": "Channel 3 output",
+      "printedLabel": "3",
+      "type": "2.54 mm pin header, 3 contacts",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          9.5,
+          2.6,
+          0.0
+        ],
+        "max": [
+          20.0,
+          10.22,
+          2.54
+        ]
+      },
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "sources": {
+        "position": "manual",
+        "type": "manual",
+        "height": null
+      },
+      "notVerified": [
+        "height",
+        "which row (upper or lower)"
+      ]
+    },
+    {
+      "id": "SBUS",
+      "name": "S.BUS output, channels 1 to 16",
+      "printedLabel": "SB",
+      "type": "2.54 mm pin header, 3 contacts",
+      "pitch": 2.54,
+      "bounds": {
+        "min": [
+          9.5,
+          -5.02,
+          0.0
+        ],
+        "max": [
+          20.0,
+          2.6,
+          2.54
+        ]
+      },
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "sources": {
+        "position": "manual",
+        "type": "manual",
+        "height": null
+      },
+      "notVerified": [
+        "height",
+        "which row (upper or lower)"
+      ]
+    },
+    {
+      "id": "SPORT",
+      "name": "Smart Port and analogue input",
+      "printedLabel": null,
+      "type": "4-contact socket, type not stated",
+      "pitch": 1.68,
+      "bounds": {
+        "min": [
+          3.1,
+          -11.25,
+          0.5
+        ],
+        "max": [
+          10.0,
+          -6.7,
+          3.0
+        ]
+      },
+      "wireDirection": [
+        0,
+        -1,
+        0
+      ],
+      "sources": {
+        "position": "manual",
+        "type": null,
+        "height": null
+      },
+      "notVerified": [
+        "type",
+        "pitch",
+        "height"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "CH2_SIGNAL",
+      "connector": "CH2",
+      "number": null,
+      "printedLabel": "2",
+      "signal": "Channel 2 output",
+      "position": [
+        20.0,
+        8.95,
+        -1.27
+      ],
+      "voltage": null,
+      "direction": "output",
+      "wireColour": null,
+      "functions": [
+        "Channel 2 output"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": null,
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height",
+        "voltage"
+      ]
+    },
+    {
+      "id": "CH2_VCC",
+      "connector": "CH2",
+      "number": null,
+      "printedLabel": "+",
+      "signal": "Supply",
+      "position": [
+        20.0,
+        6.41,
+        -1.27
+      ],
+      "voltage": "4.0-10 V",
+      "direction": "power input",
+      "wireColour": null,
+      "functions": [
+        "Receiver supply"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height"
+      ]
+    },
+    {
+      "id": "CH2_GND",
+      "connector": "CH2",
+      "number": null,
+      "printedLabel": "-",
+      "signal": "Ground",
+      "position": [
+        20.0,
+        3.87,
+        -1.27
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "wireColour": null,
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height"
+      ]
+    },
+    {
+      "id": "CH1_SIGNAL",
+      "connector": "CH1",
+      "number": null,
+      "printedLabel": "1",
+      "signal": "Channel 1 output",
+      "position": [
+        20.0,
+        -3.75,
+        -1.27
+      ],
+      "voltage": null,
+      "direction": "output",
+      "wireColour": null,
+      "functions": [
+        "Channel 1 output"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": null,
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height",
+        "voltage"
+      ]
+    },
+    {
+      "id": "CH1_VCC",
+      "connector": "CH1",
+      "number": null,
+      "printedLabel": "+",
+      "signal": "Supply",
+      "position": [
+        20.0,
+        -1.21,
+        -1.27
+      ],
+      "voltage": "4.0-10 V",
+      "direction": "power input",
+      "wireColour": null,
+      "functions": [
+        "Receiver supply"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height"
+      ]
+    },
+    {
+      "id": "CH1_GND",
+      "connector": "CH1",
+      "number": null,
+      "printedLabel": "-",
+      "signal": "Ground",
+      "position": [
+        20.0,
+        1.33,
+        -1.27
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "wireColour": null,
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height"
+      ]
+    },
+    {
+      "id": "CH3_SIGNAL",
+      "connector": "CH3",
+      "number": null,
+      "printedLabel": "3",
+      "signal": "Channel 3 output",
+      "position": [
+        20.0,
+        8.95,
+        1.27
+      ],
+      "voltage": null,
+      "direction": "output",
+      "wireColour": null,
+      "functions": [
+        "Channel 3 output"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": null,
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height",
+        "voltage"
+      ]
+    },
+    {
+      "id": "CH3_VCC",
+      "connector": "CH3",
+      "number": null,
+      "printedLabel": "+",
+      "signal": "Supply",
+      "position": [
+        20.0,
+        6.41,
+        1.27
+      ],
+      "voltage": "4.0-10 V",
+      "direction": "power input",
+      "wireColour": null,
+      "functions": [
+        "Receiver supply"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height"
+      ]
+    },
+    {
+      "id": "CH3_GND",
+      "connector": "CH3",
+      "number": null,
+      "printedLabel": "-",
+      "signal": "Ground",
+      "position": [
+        20.0,
+        3.87,
+        1.27
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "wireColour": null,
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height"
+      ]
+    },
+    {
+      "id": "SBUS_SIGNAL",
+      "connector": "SBUS",
+      "number": null,
+      "printedLabel": "SB",
+      "signal": "S.BUS output, channels 1 to 16",
+      "position": [
+        20.0,
+        -3.75,
+        1.27
+      ],
+      "voltage": null,
+      "direction": "output",
+      "wireColour": null,
+      "functions": [
+        "S.BUS output, channels 1 to 16"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": null,
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height",
+        "voltage"
+      ]
+    },
+    {
+      "id": "SBUS_VCC",
+      "connector": "SBUS",
+      "number": null,
+      "printedLabel": "+",
+      "signal": "Supply",
+      "position": [
+        20.0,
+        -1.21,
+        1.27
+      ],
+      "voltage": "4.0-10 V",
+      "direction": "power input",
+      "wireColour": null,
+      "functions": [
+        "Receiver supply"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height"
+      ]
+    },
+    {
+      "id": "SBUS_GND",
+      "connector": "SBUS",
+      "number": null,
+      "printedLabel": "-",
+      "signal": "Ground",
+      "position": [
+        20.0,
+        1.33,
+        1.27
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "wireColour": null,
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "manual",
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height"
+      ]
+    },
+    {
+      "id": "SPORT_AIN",
+      "connector": "SPORT",
+      "number": null,
+      "printedLabel": null,
+      "signal": "Analogue telemetry input",
+      "position": [
+        3.85,
+        -11.25,
+        1.6
+      ],
+      "voltage": null,
+      "direction": "input",
+      "wireColour": null,
+      "functions": [
+        "Analogue telemetry input"
+      ],
+      "sources": {
+        "label": null,
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": null,
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height",
+        "voltage"
+      ]
+    },
+    {
+      "id": "SPORT_GND",
+      "connector": "SPORT",
+      "number": null,
+      "printedLabel": null,
+      "signal": "Ground",
+      "position": [
+        5.5,
+        -11.25,
+        1.6
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "wireColour": null,
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": "manual",
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height"
+      ]
+    },
+    {
+      "id": "SPORT_VCC",
+      "connector": "SPORT",
+      "number": null,
+      "printedLabel": null,
+      "signal": "Supply",
+      "position": [
+        7.2,
+        -11.25,
+        1.6
+      ],
+      "voltage": null,
+      "direction": "power input",
+      "wireColour": null,
+      "functions": [
+        "Supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": null,
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height",
+        "voltage"
+      ]
+    },
+    {
+      "id": "SPORT_SIGNAL",
+      "connector": "SPORT",
+      "number": null,
+      "printedLabel": null,
+      "signal": "Smart Port telemetry",
+      "position": [
+        8.9,
+        -11.25,
+        1.6
+      ],
+      "voltage": null,
+      "direction": "input/output",
+      "wireColour": null,
+      "functions": [
+        "Smart Port telemetry"
+      ],
+      "sources": {
+        "label": null,
+        "number": null,
+        "signal": "manual",
+        "positionXY": "manual",
+        "height": null,
+        "voltage": null,
+        "direction": "manual",
+        "functions": "manual"
+      },
+      "notVerified": [
+        "number",
+        "height",
+        "voltage"
+      ]
+    }
+  ],
+  "notVerified": [
+    "Which row of pins, upper or lower, carries S.BUS. The label gives the column but the drawing does not show which row each column means. Read the label on the real receiver before connecting.",
+    "Signal voltages of S.BUS, the channel outputs and Smart Port.",
+    "Smart Port socket type and spacing (1.68 mm measured from the drawing).",
+    "Length of the case without pins (30 mm, scaled from the photo; the drawing suggests about 32.6 mm).",
+    "Heights inside the 6 mm total, and the antenna length.",
+    "The RSSI pad is inside the case and is not modelled."
+  ]
+}

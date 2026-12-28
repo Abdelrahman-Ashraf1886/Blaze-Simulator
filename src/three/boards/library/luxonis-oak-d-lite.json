@@ -1,0 +1,322 @@
+{
+ "schemaVersion": 1,
+ "id": "luxonis-oak-d-lite",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "OAK-D Lite",
+ "maker": "Luxonis",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts."
+ },
+ "bounds": {
+  "min": [
+   -45.5,
+   -8.75,
+   -14.0
+  ],
+  "max": [
+   45.5,
+   10.35,
+   14.0
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://docs.luxonis.com/hardware/products/oak-d-lite",
+   "read": "2026-12-28",
+   "title": "OAK-D Lite",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://docs.luxonis.com/projects/hardware/en/latest/pages/DM9095/",
+   "read": "2026-12-24",
+   "title": "OAK-D Lite",
+   "licence": "No licence stated. Facts only."
+  },
+  "source3": {
+   "url": "https://shop.luxonis.com/products/oak-d-lite-1",
+   "read": "2026-12-24",
+   "title": "OAK-D Lite",
+   "licence": "No licence stated. Facts only."
+  },
+  "source4": {
+   "url": "https://checkout.luxonis.com/products/oak-d-lite-1",
+   "read": "2026-12-28",
+   "title": "OAK-D Lite",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "length": {
+   "value": 91,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "width": {
+   "value": 17.5,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "height": {
+   "value": 28,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "bodyEnvelopeMm": {
+   "value": [
+    91,
+    17.5,
+    28
+   ],
+   "source": "source2"
+  },
+  "baseline": {
+   "value": 75,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "interface": {
+   "value": "USB 3",
+   "source": "source3"
+  },
+  "lensCount": {
+   "value": 3,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "USB_C",
+   "name": "USB-C",
+   "type": "USB-C",
+   "style": "usb",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -4.5,
+     5.949999999999999,
+     -1.7
+    ],
+    "max": [
+     4.5,
+     10.35,
+     1.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source4",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  }
+ ],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -45.5,
+     45.5,
+     -7.320250000000001,
+     8.75,
+     -14.0,
+     14.0
+    ],
+    "m": "darkMetal",
+    "node": "enclosure",
+    "chamfer": 1.575
+   },
+   {
+    "box": [
+     -44.16125,
+     44.16125,
+     -7.6693750000000005,
+     -6.987500000000001,
+     -12.66125,
+     12.66125
+    ],
+    "m": "carbon",
+    "node": "face",
+    "chamfer": 0.882
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     -37.5,
+     -8.75,
+     -6.8375,
+     5.3784,
+     3.872448
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     -37.5,
+     -8.55,
+     -6.9675,
+     3.818664
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     37.5,
+     -8.75,
+     -6.8375,
+     5.3784,
+     3.872448
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     37.5,
+     -8.55,
+     -6.9675,
+     3.818664
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     0,
+     -8.75,
+     -6.8375,
+     6.64,
+     4.780799999999999
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     0,
+     -8.55,
+     -6.9675,
+     4.7143999999999995
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  },
+  "recesses": [
+   [
+    -4.42,
+    4.42,
+    5.749999999999999,
+    10.4,
+    -1.6199999999999999,
+    1.6199999999999999
+   ]
+  ]
+ },
+ "size": {
+  "mm": [
+   91,
+   17.5,
+   28
+  ],
+  "source": "source2",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    -37.5,
+    -8.75,
+    0
+   ],
+   [
+    37.5,
+    -8.75,
+    0
+   ],
+   [
+    0,
+    -8.75,
+    0
+   ]
+  ],
+  "stereoPair": [
+   0,
+   1
+  ],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

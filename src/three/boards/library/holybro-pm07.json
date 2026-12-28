@@ -1,0 +1,3799 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-pm07",
+ "componentIds": [
+  "5f0edc89-bb57-56da-99ba-dcd66ea2a566"
+ ],
+ "kind": "power-module",
+ "name": "Holybro PM07 Power Module (14S)",
+ "maker": "Holybro",
+ "revision": "Drawings show V2.1 and V2.3 (12S); shop photos show V2.4 (14S)",
+ "productCode": "15008",
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points from the battery pads to the two PWR sockets, +Y left.",
+  "origin": "Centre of the 68 x 50 mm board; Z = 0 on the lower face of the board.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   68,
+   50,
+   10
+  ],
+  "stated": "68 x 50 x 10 mm",
+  "source": "shop",
+  "notes": "The pin headers overhang to y = ±34 mm in the CAD.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -53.0,
+   -34.0,
+   -2.95
+  ],
+  "max": [
+   34.0,
+   34.0,
+   10
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    31.5,
+    22.5
+   ],
+   "diameter": 3.0,
+   "source": "cad"
+  },
+  {
+   "position": [
+    31.5,
+    -22.5
+   ],
+   "diameter": 3.0,
+   "source": "cad"
+  },
+  {
+   "position": [
+    -13.5,
+    22.5
+   ],
+   "diameter": 3.0,
+   "source": "cad"
+  },
+  {
+   "position": [
+    -13.5,
+    -22.5
+   ],
+   "diameter": 3.0,
+   "source": "cad"
+  }
+ ],
+ "mountingNotes": "45 x 45 mm pattern is stated; the pattern is offset 9 mm towards the PWR sockets.",
+ "ratings": [
+  {
+   "name": "Battery",
+   "value": "2S to 14S",
+   "unit": null,
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Circuit board, continuous",
+   "value": 90,
+   "unit": "A",
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Circuit board, burst",
+   "value": 140,
+   "unit": "A",
+   "condition": "under 60 seconds",
+   "source": "shop"
+  },
+  {
+   "name": "XT60 plug and 12 AWG wire, continuous",
+   "value": 30,
+   "unit": "A",
+   "condition": "4 hours, temperature rise under 60 °C",
+   "source": "wire"
+  },
+  {
+   "name": "XT60 plug and 12 AWG wire, burst",
+   "value": 60,
+   "unit": "A",
+   "condition": "1 minute, temperature rise under 60 °C",
+   "source": "wire"
+  },
+  {
+   "name": "Current sensing, maximum",
+   "value": 120,
+   "unit": "A",
+   "condition": null,
+   "source": "compare"
+  },
+  {
+   "name": "Regulated outputs",
+   "value": "2 x 5.2 V, 3 A",
+   "unit": null,
+   "condition": null,
+   "source": "compare"
+  },
+  {
+   "name": "Voltage divider",
+   "value": 18.182,
+   "unit": null,
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Amperes per volt",
+   "value": 36.364,
+   "unit": "A/V",
+   "condition": null,
+   "source": "shop"
+  }
+ ],
+ "sources": {
+  "guide": {
+   "url": "https://docs.holybro.com/power-module-and-pdb/power-module/pm07-quick-start-guide",
+   "title": "Holybro PM07 Quick Start Guide (pin table and board drawings)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "shop": {
+   "url": "https://holybro.com/products/pixhawk-4-power-module-pm07",
+   "title": "Holybro PM07 shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "compare": {
+   "url": "https://docs.holybro.com/power-module-and-pdb/power-module-comparison",
+   "title": "Holybro Power Module Comparison",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "wire": {
+   "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+   "title": "Holybro Connector & Wire Rating",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "px4": {
+   "url": "https://docs.px4.io/main/en/assembly/quick_start_pixhawk4",
+   "title": "PX4 Pixhawk 4 Wiring Quick Start (power port pin table)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "pinmap": {
+   "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/pm06_pinout.png",
+   "title": "Holybro PM06 pin map drawing (contact 1 end of the same socket)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "cad": {
+   "url": "https://docs.holybro.com/power-module-and-pdb/power-module/download",
+   "title": "Holybro pm07-pcba.stp (CAD, measured only)",
+   "licence": "No licence stated; measured only, file not copied",
+   "read": "2026-12-28"
+  },
+  "jstGH": {
+   "url": "https://www.jst-connector.com/datasheet/jst-connector/BM06B-GHS-TBT(LF)(SN)(N).pdf",
+   "title": "JST GH connector drawing (read by the boards session; pitch only used here)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PWR1",
+   "name": "Flight controller power and battery sensing",
+   "printedLabel": "PWR1",
+   "type": "JST GH, 6 contacts, side entry",
+   "contactCount": 6,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     30.0,
+     2.0,
+     1.95
+    ],
+    "max": [
+     33.5,
+     10.25,
+     5.45
+    ]
+   },
+   "wireDirection": [
+    1,
+    0,
+    0
+   ],
+   "notes": "Contact height is mid-body, not measured.",
+   "sources": {
+    "position": "cad",
+    "type": "compare",
+    "height": "cad"
+   },
+   "notVerified": [
+    "position"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "PWR2",
+   "name": "Flight controller power and battery sensing",
+   "printedLabel": "PWR2",
+   "type": "JST GH, 6 contacts, side entry",
+   "contactCount": 6,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     30.0,
+     -9.75,
+     1.95
+    ],
+    "max": [
+     33.5,
+     -1.5,
+     5.45
+    ]
+   },
+   "wireDirection": [
+    1,
+    0,
+    0
+   ],
+   "notes": "Contact height is mid-body, not measured.",
+   "sources": {
+    "position": "cad",
+    "type": "compare",
+    "height": "cad"
+   },
+   "notVerified": [
+    "position"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "BAT_PADS",
+   "name": "Battery lead",
+   "printedLabel": "2~12S",
+   "type": "Solder pads with an XT60 lead (80 mm, 12 AWG), male",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -31.265,
+     -3.785,
+     1.48
+    ],
+    "max": [
+     -29.915,
+     3.575,
+     1.68
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": "guide",
+    "type": "shop",
+    "height": "cad"
+   },
+   "notVerified": [
+    "wireDirection"
+   ],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "M1",
+   "name": "Motor 1 ESC pads",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     21.525,
+     -22.825,
+     1.48
+    ],
+    "max": [
+     29.095,
+     -18.265,
+     1.68
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "The B+ and GND pair is the one nearest the motor pad; all eight pairs are the same net.",
+   "sources": {
+    "position": "guide",
+    "type": "guide",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "M2",
+   "name": "Motor 2 ESC pads",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -32.505,
+     16.815,
+     1.48
+    ],
+    "max": [
+     -27.125,
+     22.935,
+     1.68
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "notes": "The B+ and GND pair is the one nearest the motor pad; all eight pairs are the same net.",
+   "sources": {
+    "position": "guide",
+    "type": "guide",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "M3",
+   "name": "Motor 3 ESC pads",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     21.525,
+     18.375,
+     1.48
+    ],
+    "max": [
+     29.095,
+     22.935,
+     1.68
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "notes": "The B+ and GND pair is the one nearest the motor pad; all eight pairs are the same net.",
+   "sources": {
+    "position": "guide",
+    "type": "guide",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "M4",
+   "name": "Motor 4 ESC pads",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -32.505,
+     -22.825,
+     1.48
+    ],
+    "max": [
+     -27.125,
+     -16.715,
+     1.68
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "The B+ and GND pair is the one nearest the motor pad; all eight pairs are the same net.",
+   "sources": {
+    "position": "guide",
+    "type": "guide",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "M5",
+   "name": "Motor 5 ESC pads",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     10.765,
+     -22.825,
+     1.48
+    ],
+    "max": [
+     18.845,
+     -18.265,
+     1.68
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "The B+ and GND pair is the one nearest the motor pad; all eight pairs are the same net.",
+   "sources": {
+    "position": "guide",
+    "type": "guide",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "M6",
+   "name": "Motor 6 ESC pads",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -24.535,
+     17.855,
+     1.48
+    ],
+    "max": [
+     -16.875,
+     22.935,
+     1.68
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "notes": "The B+ and GND pair is the one nearest the motor pad; all eight pairs are the same net.",
+   "sources": {
+    "position": "guide",
+    "type": "guide",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "M7",
+   "name": "Motor 7 ESC pads",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     11.795,
+     17.855,
+     1.48
+    ],
+    "max": [
+     18.845,
+     22.935,
+     1.68
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "notes": "The B+ and GND pair is the one nearest the motor pad; all eight pairs are the same net.",
+   "sources": {
+    "position": "guide",
+    "type": "guide",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "M8",
+   "name": "Motor 8 ESC pads",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -24.535,
+     -22.825,
+     1.48
+    ],
+    "max": [
+     -16.765,
+     -17.755,
+     1.68
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "The B+ and GND pair is the one nearest the motor pad; all eight pairs are the same net.",
+   "sources": {
+    "position": "guide",
+    "type": "guide",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "IO_PWM_IN",
+   "name": "I/O PWM input, from I/O PWM OUT",
+   "printedLabel": "I/O-PWM-in",
+   "type": "JST GH, 10 contacts, top entry",
+   "contactCount": 10,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -11.75,
+     19.5,
+     1.6
+    ],
+    "max": [
+     1.5,
+     23.0,
+     5.1
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": "cad",
+    "type": "shop",
+    "height": "cad"
+   },
+   "notVerified": [
+    "contact signals",
+    "position"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "FMU_PWM_IN",
+   "name": "FMU PWM input, from FMU PWM OUT",
+   "printedLabel": "FMU-PWM-in",
+   "type": "JST GH, 10 contacts, top entry",
+   "contactCount": 10,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -16.25,
+     15.75,
+     1.6
+    ],
+    "max": [
+     -3.0,
+     19.25,
+     5.1
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": "cad",
+    "type": "shop",
+    "height": "cad"
+   },
+   "notVerified": [
+    "contact signals",
+    "position"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "CAP_ADC_OUT",
+   "name": "Capture and ADC, to CAP & ADC IN",
+   "printedLabel": "CAP&ADC-out",
+   "type": "JST GH, 8 contacts, top entry",
+   "contactCount": 8,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -2.75,
+     15.75,
+     1.6
+    ],
+    "max": [
+     8.0,
+     19.25,
+     5.1
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": "cad",
+    "type": "shop",
+    "height": "cad"
+   },
+   "notVerified": [
+    "contact signals",
+    "position"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "FMU_PWM_OUT",
+   "name": "FMU PWM output pins",
+   "printedLabel": "FMU-PWM-out",
+   "type": "2.54 mm pin header, 8 x 3, right angle",
+   "contactCount": 24,
+   "pitch": 2.54,
+   "bounds": {
+    "min": [
+     -9.28,
+     23.75,
+     1.6
+    ],
+    "max": [
+     10.5,
+     34.0,
+     8.28
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "notes": "Channel 1 is nearest the PWR sockets. Numbers count S, +, - for each channel.",
+   "sources": {
+    "position": "cad",
+    "type": "guide",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "header",
+   "drawingDirection": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "id": "CAP_ADC_IN",
+   "name": "Capture and ADC pins",
+   "printedLabel": "CAP&ADC-in",
+   "type": "2.54 mm pin header, 6 x 3, right angle",
+   "contactCount": 18,
+   "pitch": 2.54,
+   "bounds": {
+    "min": [
+     -6.0,
+     -34.0,
+     1.6
+    ],
+    "max": [
+     8.7,
+     -23.75,
+     8.28
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": null,
+   "sources": {
+    "position": "cad",
+    "type": "guide",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "header",
+   "drawingDirection": [
+    0,
+    -1,
+    0
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PWR1_5V_1",
+   "connector": "PWR1",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    33.5,
+    3.0,
+    3.7
+   ],
+   "voltage": "5.2 V",
+   "direction": "power output",
+   "functions": [
+    "Flight controller supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR1_5V_2",
+   "connector": "PWR1",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    33.5,
+    4.25,
+    3.7
+   ],
+   "voltage": "5.2 V",
+   "direction": "power output",
+   "functions": [
+    "Flight controller supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR1_CURRENT",
+   "connector": "PWR1",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "CURRENT",
+   "position": [
+    33.5,
+    5.5,
+    3.7
+   ],
+   "voltage": "0-3.3 V",
+   "direction": "output",
+   "functions": [
+    "Analog battery current"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR1_VOLTAGE",
+   "connector": "PWR1",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "VOLTAGE",
+   "position": [
+    33.5,
+    6.75,
+    3.7
+   ],
+   "voltage": "0-3.3 V",
+   "direction": "output",
+   "functions": [
+    "Analog battery voltage"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR1_GND_1",
+   "connector": "PWR1",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    33.5,
+    8.0,
+    3.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR1_GND_2",
+   "connector": "PWR1",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    33.5,
+    9.25,
+    3.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR2_5V_1",
+   "connector": "PWR2",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    33.5,
+    -8.75,
+    3.7
+   ],
+   "voltage": "5.2 V",
+   "direction": "power output",
+   "functions": [
+    "Flight controller supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR2_5V_2",
+   "connector": "PWR2",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    33.5,
+    -7.5,
+    3.7
+   ],
+   "voltage": "5.2 V",
+   "direction": "power output",
+   "functions": [
+    "Flight controller supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR2_CURRENT",
+   "connector": "PWR2",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "CURRENT",
+   "position": [
+    33.5,
+    -6.25,
+    3.7
+   ],
+   "voltage": "0-3.3 V",
+   "direction": "output",
+   "functions": [
+    "Analog battery current"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR2_VOLTAGE",
+   "connector": "PWR2",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "VOLTAGE",
+   "position": [
+    33.5,
+    -5.0,
+    3.7
+   ],
+   "voltage": "0-3.3 V",
+   "direction": "output",
+   "functions": [
+    "Analog battery voltage"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR2_GND_1",
+   "connector": "PWR2",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    33.5,
+    -3.75,
+    3.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PWR2_GND_2",
+   "connector": "PWR2",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    33.5,
+    -2.5,
+    3.7
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "shop",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "which end is contact 1",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "BAT_PADS_POS",
+   "connector": "BAT_PADS",
+   "number": 1,
+   "printedLabel": "+",
+   "signal": "B+",
+   "position": [
+    -30.59,
+    -3.11,
+    1.6
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power input",
+   "functions": [
+    "Battery positive in"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "BAT_PADS_NEG",
+   "connector": "BAT_PADS",
+   "number": 2,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    -30.59,
+    2.9,
+    1.6
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Battery negative"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M1_SIG",
+   "connector": "M1",
+   "number": 1,
+   "printedLabel": "M1",
+   "signal": "I/O PWM OUT 1",
+   "position": [
+    28.42,
+    -18.94,
+    1.6
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal to the ESC of motor 1"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": null,
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "voltage"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M1_POS",
+   "connector": "M1",
+   "number": 2,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    22.2,
+    -22.15,
+    1.6
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M1_NEG",
+   "connector": "M1",
+   "number": 3,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    26.14,
+    -22.15,
+    1.6
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M2_SIG",
+   "connector": "M2",
+   "number": 1,
+   "printedLabel": "M2",
+   "signal": "I/O PWM OUT 2",
+   "position": [
+    -31.52,
+    17.49,
+    1.6
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal to the ESC of motor 2"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": null,
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "voltage"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M2_POS",
+   "connector": "M2",
+   "number": 2,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    -27.8,
+    22.26,
+    1.6
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M2_NEG",
+   "connector": "M2",
+   "number": 3,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    -31.83,
+    22.26,
+    1.6
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M3_SIG",
+   "connector": "M3",
+   "number": 1,
+   "printedLabel": "M3",
+   "signal": "I/O PWM OUT 3",
+   "position": [
+    28.42,
+    19.05,
+    1.6
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal to the ESC of motor 3"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": null,
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "voltage"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M3_POS",
+   "connector": "M3",
+   "number": 2,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    22.2,
+    22.26,
+    1.6
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M3_NEG",
+   "connector": "M3",
+   "number": 3,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    26.14,
+    22.26,
+    1.6
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M4_SIG",
+   "connector": "M4",
+   "number": 1,
+   "printedLabel": "M4",
+   "signal": "I/O PWM OUT 4",
+   "position": [
+    -31.52,
+    -17.39,
+    1.6
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal to the ESC of motor 4"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": null,
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "voltage"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M4_POS",
+   "connector": "M4",
+   "number": 2,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    -27.8,
+    -22.15,
+    1.6
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M4_NEG",
+   "connector": "M4",
+   "number": 3,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    -31.83,
+    -22.15,
+    1.6
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M5_SIG",
+   "connector": "M5",
+   "number": 1,
+   "printedLabel": "M5",
+   "signal": "I/O PWM OUT 5",
+   "position": [
+    11.44,
+    -18.94,
+    1.6
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal to the ESC of motor 5"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": null,
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "voltage"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M5_POS",
+   "connector": "M5",
+   "number": 2,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    18.17,
+    -22.15,
+    1.6
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M5_NEG",
+   "connector": "M5",
+   "number": 3,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    14.13,
+    -22.15,
+    1.6
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M6_SIG",
+   "connector": "M6",
+   "number": 1,
+   "printedLabel": "M6",
+   "signal": "I/O PWM OUT 6",
+   "position": [
+    -17.55,
+    18.53,
+    1.6
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal to the ESC of motor 6"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": null,
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "voltage"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M6_POS",
+   "connector": "M6",
+   "number": 2,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    -23.86,
+    22.26,
+    1.6
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M6_NEG",
+   "connector": "M6",
+   "number": 3,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    -19.82,
+    22.26,
+    1.6
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M7_SIG",
+   "connector": "M7",
+   "number": 1,
+   "printedLabel": "M7",
+   "signal": "I/O PWM OUT 7",
+   "position": [
+    12.47,
+    18.53,
+    1.6
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal to the ESC of motor 7"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": null,
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "voltage"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M7_POS",
+   "connector": "M7",
+   "number": 2,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    18.17,
+    22.26,
+    1.6
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M7_NEG",
+   "connector": "M7",
+   "number": 3,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    14.13,
+    22.26,
+    1.6
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M8_SIG",
+   "connector": "M8",
+   "number": 1,
+   "printedLabel": "M8",
+   "signal": "I/O PWM OUT 8",
+   "position": [
+    -17.44,
+    -18.43,
+    1.6
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal to the ESC of motor 8"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": null,
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "voltage"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M8_POS",
+   "connector": "M8",
+   "number": 2,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    -23.86,
+    -22.15,
+    1.6
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "M8_NEG",
+   "connector": "M8",
+   "number": 3,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    -19.82,
+    -22.15,
+    1.6
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "px4",
+    "signal": "px4",
+    "positionXY": "guide",
+    "height": "cad",
+    "voltage": "px4",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH1_S",
+   "connector": "FMU_PWM_OUT",
+   "number": 1,
+   "printedLabel": "S",
+   "signal": "FMU PWM OUT 1",
+   "position": [
+    9.5,
+    34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH1_POS",
+   "connector": "FMU_PWM_OUT",
+   "number": 2,
+   "printedLabel": "+",
+   "signal": "+ rail (not powered by the PM07)",
+   "position": [
+    9.5,
+    34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Servo rail; needs its own supply"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH1_NEG",
+   "connector": "FMU_PWM_OUT",
+   "number": 3,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    9.5,
+    34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH2_S",
+   "connector": "FMU_PWM_OUT",
+   "number": 4,
+   "printedLabel": "S",
+   "signal": "FMU PWM OUT 2",
+   "position": [
+    6.96,
+    34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH2_POS",
+   "connector": "FMU_PWM_OUT",
+   "number": 5,
+   "printedLabel": "+",
+   "signal": "+ rail (not powered by the PM07)",
+   "position": [
+    6.96,
+    34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Servo rail; needs its own supply"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH2_NEG",
+   "connector": "FMU_PWM_OUT",
+   "number": 6,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    6.96,
+    34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH3_S",
+   "connector": "FMU_PWM_OUT",
+   "number": 7,
+   "printedLabel": "S",
+   "signal": "FMU PWM OUT 3",
+   "position": [
+    4.42,
+    34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH3_POS",
+   "connector": "FMU_PWM_OUT",
+   "number": 8,
+   "printedLabel": "+",
+   "signal": "+ rail (not powered by the PM07)",
+   "position": [
+    4.42,
+    34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Servo rail; needs its own supply"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH3_NEG",
+   "connector": "FMU_PWM_OUT",
+   "number": 9,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    4.42,
+    34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH4_S",
+   "connector": "FMU_PWM_OUT",
+   "number": 10,
+   "printedLabel": "S",
+   "signal": "FMU PWM OUT 4",
+   "position": [
+    1.88,
+    34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH4_POS",
+   "connector": "FMU_PWM_OUT",
+   "number": 11,
+   "printedLabel": "+",
+   "signal": "+ rail (not powered by the PM07)",
+   "position": [
+    1.88,
+    34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Servo rail; needs its own supply"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH4_NEG",
+   "connector": "FMU_PWM_OUT",
+   "number": 12,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    1.88,
+    34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH5_S",
+   "connector": "FMU_PWM_OUT",
+   "number": 13,
+   "printedLabel": "S",
+   "signal": "FMU PWM OUT 5",
+   "position": [
+    -0.66,
+    34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH5_POS",
+   "connector": "FMU_PWM_OUT",
+   "number": 14,
+   "printedLabel": "+",
+   "signal": "+ rail (not powered by the PM07)",
+   "position": [
+    -0.66,
+    34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Servo rail; needs its own supply"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH5_NEG",
+   "connector": "FMU_PWM_OUT",
+   "number": 15,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    -0.66,
+    34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH6_S",
+   "connector": "FMU_PWM_OUT",
+   "number": 16,
+   "printedLabel": "S",
+   "signal": "FMU PWM OUT 6",
+   "position": [
+    -3.2,
+    34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH6_POS",
+   "connector": "FMU_PWM_OUT",
+   "number": 17,
+   "printedLabel": "+",
+   "signal": "+ rail (not powered by the PM07)",
+   "position": [
+    -3.2,
+    34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Servo rail; needs its own supply"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH6_NEG",
+   "connector": "FMU_PWM_OUT",
+   "number": 18,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    -3.2,
+    34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH7_S",
+   "connector": "FMU_PWM_OUT",
+   "number": 19,
+   "printedLabel": "S",
+   "signal": "FMU PWM OUT 7",
+   "position": [
+    -5.74,
+    34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH7_POS",
+   "connector": "FMU_PWM_OUT",
+   "number": 20,
+   "printedLabel": "+",
+   "signal": "+ rail (not powered by the PM07)",
+   "position": [
+    -5.74,
+    34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Servo rail; needs its own supply"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH7_NEG",
+   "connector": "FMU_PWM_OUT",
+   "number": 21,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    -5.74,
+    34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH8_S",
+   "connector": "FMU_PWM_OUT",
+   "number": 22,
+   "printedLabel": "S",
+   "signal": "FMU PWM OUT 8",
+   "position": [
+    -8.28,
+    34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH8_POS",
+   "connector": "FMU_PWM_OUT",
+   "number": 23,
+   "printedLabel": "+",
+   "signal": "+ rail (not powered by the PM07)",
+   "position": [
+    -8.28,
+    34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Servo rail; needs its own supply"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "FMU_PWM_OUT_CH8_NEG",
+   "connector": "FMU_PWM_OUT",
+   "number": 24,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    -8.28,
+    34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP1_S",
+   "connector": "CAP_ADC_IN",
+   "number": 1,
+   "printedLabel": "S",
+   "signal": "CAP1",
+   "position": [
+    -5.0,
+    -34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP1_POS",
+   "connector": "CAP_ADC_IN",
+   "number": 2,
+   "printedLabel": "+",
+   "signal": "+ (no output)",
+   "position": [
+    -5.0,
+    -34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "No 5 V output"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP1_NEG",
+   "connector": "CAP_ADC_IN",
+   "number": 3,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    -5.0,
+    -34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP2_S",
+   "connector": "CAP_ADC_IN",
+   "number": 4,
+   "printedLabel": "S",
+   "signal": "CAP2",
+   "position": [
+    -2.46,
+    -34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP2_POS",
+   "connector": "CAP_ADC_IN",
+   "number": 5,
+   "printedLabel": "+",
+   "signal": "+ (no output)",
+   "position": [
+    -2.46,
+    -34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "No 5 V output"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP2_NEG",
+   "connector": "CAP_ADC_IN",
+   "number": 6,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    -2.46,
+    -34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP3_S",
+   "connector": "CAP_ADC_IN",
+   "number": 7,
+   "printedLabel": "S",
+   "signal": "CAP3",
+   "position": [
+    0.08,
+    -34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP3_POS",
+   "connector": "CAP_ADC_IN",
+   "number": 8,
+   "printedLabel": "+",
+   "signal": "+ (no output)",
+   "position": [
+    0.08,
+    -34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "No 5 V output"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP3_NEG",
+   "connector": "CAP_ADC_IN",
+   "number": 9,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    0.08,
+    -34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP4_S",
+   "connector": "CAP_ADC_IN",
+   "number": 10,
+   "printedLabel": "S",
+   "signal": "CAP4",
+   "position": [
+    2.62,
+    -34,
+    2.4
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP4_POS",
+   "connector": "CAP_ADC_IN",
+   "number": 11,
+   "printedLabel": "+",
+   "signal": "+ (no output)",
+   "position": [
+    2.62,
+    -34,
+    4.94
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "No 5 V output"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_CAP4_NEG",
+   "connector": "CAP_ADC_IN",
+   "number": 12,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    2.62,
+    -34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_ADC_3V3_S",
+   "connector": "CAP_ADC_IN",
+   "number": 13,
+   "printedLabel": "S",
+   "signal": "ADC 3.3 V",
+   "position": [
+    5.16,
+    -34,
+    2.4
+   ],
+   "voltage": "0-3.3 V",
+   "direction": "input",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_ADC_3V3_POS",
+   "connector": "CAP_ADC_IN",
+   "number": 14,
+   "printedLabel": "+",
+   "signal": "5V",
+   "position": [
+    5.16,
+    -34,
+    4.94
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "Supplied by the flight controller, not the PM07"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_ADC_3V3_NEG",
+   "connector": "CAP_ADC_IN",
+   "number": 15,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    5.16,
+    -34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_ADC_6V6_S",
+   "connector": "CAP_ADC_IN",
+   "number": 16,
+   "printedLabel": "S",
+   "signal": "ADC 6.6 V",
+   "position": [
+    7.7,
+    -34,
+    2.4
+   ],
+   "voltage": "0-6.6 V",
+   "direction": "input",
+   "functions": [
+    "Signal"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_ADC_6V6_POS",
+   "connector": "CAP_ADC_IN",
+   "number": 17,
+   "printedLabel": "+",
+   "signal": "5V",
+   "position": [
+    7.7,
+    -34,
+    4.94
+   ],
+   "voltage": "5 V",
+   "direction": "power output",
+   "functions": [
+    "Supplied by the flight controller, not the PM07"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "CAP_ADC_IN_ADC_6V6_NEG",
+   "connector": "CAP_ADC_IN",
+   "number": 18,
+   "printedLabel": "-",
+   "signal": "GND",
+   "position": [
+    7.7,
+    -34,
+    7.48
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "guide",
+    "number": "guide",
+    "signal": "guide",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "guide",
+    "direction": "guide",
+    "functions": "guide",
+    "position": null
+   },
+   "notVerified": [
+    "height",
+    "position"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [
+  "Battery: the guide and drawings say 2S to 12S; the shop says the 12S version was replaced by 14S.",
+  "Weight: guide 40.3 g, shop 43.8 g.",
+  "Voltage signal range: Holybro's guide says \"0-60A\", PX4 says 0-60 V. PX4 is right by context."
+ ],
+ "notVerified": [
+  "Contact signals on the three PWM and CAP/ADC cable sockets. Holybro says only that they connect straight to the matching Pixhawk 4 ports.",
+  "Contact order on PWR1 and PWR2 is from the port table; which end is contact 1 follows the PM06 drawing for the same socket in the same position.",
+  "Pad positions are measured from the V2.1 drawing, to about 0.3 mm.",
+  "Pin header row heights."
+ ],
+ "suitability": {
+  "question": "Can it replace a PM02 V3 plus a distribution board on a Pixhawk 6C?",
+  "answer": "Yes for connection: Holybro lists it for the Pixhawk 6C, it has eight ESC pad pairs and carries the motor signals too. The board is 90 A continuous. Its XT60 plug and 12 AWG lead are still 30 A continuous.",
+  "source": "shop"
+ },
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -34.0,
+     34.0,
+     -25.0,
+     25.0,
+     0,
+     1.6
+    ],
+    "r": 0.8,
+    "holes": [
+     [
+      31.5,
+      22.5,
+      3.0
+     ],
+     [
+      31.5,
+      -22.5,
+      3.0
+     ],
+     [
+      -13.5,
+      22.5,
+      3.0
+     ],
+     [
+      -13.5,
+      -22.5,
+      3.0
+     ]
+    ],
+    "m": "pcb",
+    "node": "board"
+   },
+   {
+    "box": [
+     -2.75,
+     3.25,
+     -3.25,
+     2.75,
+     1.6,
+     3.0
+    ],
+    "m": "chip",
+    "node": "components"
+   },
+   {
+    "box": [
+     -1.8199999999999998,
+     -1.52,
+     -3.61,
+     -2.89,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -0.86,
+     -0.5599999999999999,
+     -3.61,
+     -2.89,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     0.1,
+     0.4,
+     -3.61,
+     -2.89,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     1.06,
+     1.3599999999999999,
+     -3.61,
+     -2.89,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     2.02,
+     2.32,
+     -3.61,
+     -2.89,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -1.8199999999999998,
+     -1.52,
+     2.39,
+     3.11,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -0.86,
+     -0.5599999999999999,
+     2.39,
+     3.11,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     0.1,
+     0.4,
+     2.39,
+     3.11,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     1.06,
+     1.3599999999999999,
+     2.39,
+     3.11,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     2.02,
+     2.32,
+     2.39,
+     3.11,
+     1.6,
+     1.76
+    ],
+    "m": "tin",
+    "node": "components"
+   }
+  ],
+  "recesses": [],
+  "cableHardware": [
+   {
+    "id": "fittedBatteryLead",
+    "type": "XT60 on a cable, male",
+    "pitch": 7.2,
+    "contactCount": 2,
+    "colour": "yellow",
+    "housingBounds": {
+     "min": [
+      -53.0,
+      -7.8,
+      -2.95
+     ],
+     "max": [
+      -40.0,
+      7.8,
+      5.95
+     ]
+    },
+    "drawingContacts": [
+     {
+      "position": [
+       -53.0,
+       -3.6,
+       1.5
+      ]
+     },
+     {
+      "position": [
+       -53.0,
+       3.6,
+       1.5
+      ]
+     }
+    ],
+    "gender": "male",
+    "shapes": [
+     {
+      "wire": [
+       [
+        -30.59,
+        -3.11,
+        2.35
+       ],
+       [
+        -33.59,
+        -3.11,
+        2.35
+       ],
+       [
+        -38.0,
+        -3.6,
+        1.5
+       ],
+       [
+        -40.0,
+        -3.6,
+        1.5
+       ]
+      ],
+      "d": 3,
+      "m": "red",
+      "smooth": 1
+     },
+     {
+      "wire": [
+       [
+        -30.59,
+        2.9,
+        2.35
+       ],
+       [
+        -33.59,
+        2.9,
+        2.35
+       ],
+       [
+        -38.0,
+        3.6,
+        1.5
+       ],
+       [
+        -40.0,
+        3.6,
+        1.5
+       ]
+      ],
+      "d": 3,
+      "m": "wireBlack",
+      "smooth": 1
+     }
+    ],
+    "bounds": {
+     "min": [
+      -53.0,
+      -7.8,
+      -2.95
+     ],
+     "max": [
+      -30.59,
+      7.8,
+      5.95
+     ]
+    },
+    "wireDirection": [
+     -1,
+     0,
+     0
+    ],
+    "style": "xt"
+   }
+  ],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

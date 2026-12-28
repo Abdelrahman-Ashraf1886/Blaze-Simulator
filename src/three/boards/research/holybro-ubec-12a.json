@@ -1,0 +1,691 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-ubec-12a",
+  "componentIds": [
+    "8746c4db-3473-55bb-beb3-5983b3c37ccb"
+  ],
+  "kind": "voltage-regulator",
+  "name": "Holybro UBEC 12A (3-14S)",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": null,
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points from the input cable to the output end, +Y left.",
+    "origin": "Centre of the 49 x 33.4 mm case body; Z = 0 on the mounting face.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      49,
+      46.4,
+      16.3
+    ],
+    "stated": "49 x 33.4 mm body, 46.4 mm across the mounting tabs, 16.3 mm high (13.3 mm at the lower part)",
+    "source": "drawing",
+    "notes": "The raised part is 29.2 mm long, at the input end on the +Y side.",
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        -0.5,
+        20
+      ],
+      "diameter": null,
+      "source": "drawing"
+    },
+    {
+      "position": [
+        -0.5,
+        -20
+      ],
+      "diameter": null,
+      "source": "drawing"
+    }
+  ],
+  "mountingNotes": "Holes are 40 mm apart along Y. Their X position is measured from the drawing, to about 0.3 mm; the diameter is not given.",
+  "ratings": [
+    {
+      "name": "Battery",
+      "value": "3S to 14S",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Output voltage",
+      "value": "6.0 / 7.2 / 8.0 / 9.2 V",
+      "unit": null,
+      "condition": "set by two switches",
+      "source": "shop"
+    },
+    {
+      "name": "Output current, continuous",
+      "value": 12,
+      "unit": "A",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Output current, burst",
+      "value": 24,
+      "unit": "A",
+      "condition": null,
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "shop": {
+      "url": "https://holybro.com/products/ubec-12a",
+      "title": "Holybro UBEC 12A shop page (text and photos)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "drawing": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/UBEC-CNC-Dimensions.jpg",
+      "title": "Holybro UBEC 12A dimensions drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "POWER_IN",
+      "name": "Battery input cable",
+      "printedLabel": "POWER IN",
+      "type": "XT30 on a cable",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": "Position is where each wire leaves the case. Red is positive.",
+      "sources": {
+        "position": "drawing",
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "SERVO_OUT",
+      "name": "Servo outputs",
+      "printedLabel": null,
+      "type": "Pin header, 4 x 3, upright",
+      "contactCount": 12,
+      "pitch": 2.54,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "notes": null,
+      "sources": {
+        "position": "drawing",
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "pitch: 2.54 mm fits the drawing scale but is not stated"
+      ]
+    },
+    {
+      "id": "POWER_OUT",
+      "name": "High-current output",
+      "printedLabel": "POWER OUT",
+      "type": "XT30, female, in the case end",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": null,
+      "sources": {
+        "position": "drawing",
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": []
+    }
+  ],
+  "contacts": [
+    {
+      "id": "POWER_IN_POS",
+      "connector": "POWER_IN",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "B+",
+      "position": [
+        -24.5,
+        4.04,
+        null
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power input",
+      "functions": [
+        "Battery positive in"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_IN_NEG",
+      "connector": "POWER_IN",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": [
+        -24.5,
+        -3.87,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Battery negative"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_1_S",
+      "connector": "SERVO_OUT",
+      "number": 1,
+      "printedLabel": "S",
+      "signal": "S",
+      "position": [
+        15.9,
+        13.33,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Servo signal position"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_1_POS",
+      "connector": "SERVO_OUT",
+      "number": 2,
+      "printedLabel": "+",
+      "signal": "V OUT",
+      "position": [
+        18.48,
+        13.33,
+        null
+      ],
+      "voltage": "6.0, 7.2, 8.0 or 9.2 V",
+      "direction": "power output",
+      "functions": [
+        "Servo supply"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_1_NEG",
+      "connector": "SERVO_OUT",
+      "number": 3,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        21.06,
+        13.33,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_2_S",
+      "connector": "SERVO_OUT",
+      "number": 4,
+      "printedLabel": "S",
+      "signal": "S",
+      "position": [
+        15.9,
+        10.75,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Servo signal position"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_2_POS",
+      "connector": "SERVO_OUT",
+      "number": 5,
+      "printedLabel": "+",
+      "signal": "V OUT",
+      "position": [
+        18.48,
+        10.75,
+        null
+      ],
+      "voltage": "6.0, 7.2, 8.0 or 9.2 V",
+      "direction": "power output",
+      "functions": [
+        "Servo supply"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_2_NEG",
+      "connector": "SERVO_OUT",
+      "number": 6,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        21.06,
+        10.75,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_3_S",
+      "connector": "SERVO_OUT",
+      "number": 7,
+      "printedLabel": "S",
+      "signal": "S",
+      "position": [
+        15.9,
+        8.17,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Servo signal position"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_3_POS",
+      "connector": "SERVO_OUT",
+      "number": 8,
+      "printedLabel": "+",
+      "signal": "V OUT",
+      "position": [
+        18.48,
+        8.17,
+        null
+      ],
+      "voltage": "6.0, 7.2, 8.0 or 9.2 V",
+      "direction": "power output",
+      "functions": [
+        "Servo supply"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_3_NEG",
+      "connector": "SERVO_OUT",
+      "number": 9,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        21.06,
+        8.17,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_4_S",
+      "connector": "SERVO_OUT",
+      "number": 10,
+      "printedLabel": "S",
+      "signal": "S",
+      "position": [
+        15.9,
+        5.76,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Servo signal position"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_4_POS",
+      "connector": "SERVO_OUT",
+      "number": 11,
+      "printedLabel": "+",
+      "signal": "V OUT",
+      "position": [
+        18.48,
+        5.76,
+        null
+      ],
+      "voltage": "6.0, 7.2, 8.0 or 9.2 V",
+      "direction": "power output",
+      "functions": [
+        "Servo supply"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "SERVO_OUT_4_NEG",
+      "connector": "SERVO_OUT",
+      "number": 12,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        21.06,
+        5.76,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_OUT_A",
+      "connector": "POWER_OUT",
+      "number": 1,
+      "printedLabel": null,
+      "signal": null,
+      "position": [
+        24.5,
+        -5.1,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Output; polarity not shown"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": null,
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_OUT_B",
+      "connector": "POWER_OUT",
+      "number": 2,
+      "printedLabel": null,
+      "signal": null,
+      "position": [
+        24.5,
+        -10.2,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Output; polarity not shown"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": null,
+        "positionXY": "drawing",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "height"
+      ]
+    }
+  ],
+  "conflicts": [
+    "Size: shop text 48 x 33.6 x 16.3 mm, drawing 49 x 33.4 x 16.3 mm. The drawing is used."
+  ],
+  "notVerified": [
+    "Which contact of the XT30 output is positive. It is not printed in the photos read.",
+    "Input cable length; plug gender.",
+    "Pin and XT30 heights.",
+    "Whether the header S pins connect to anything."
+  ],
+  "switchTable": {
+    "rows": [
+      [
+        "6.0 V",
+        "ON",
+        "ON"
+      ],
+      [
+        "7.2 V",
+        "ON",
+        "OFF"
+      ],
+      [
+        "8.0 V",
+        "OFF",
+        "ON"
+      ],
+      [
+        "9.2 V",
+        "OFF",
+        "OFF"
+      ]
+    ],
+    "source": "shop"
+  }
+}

@@ -1,0 +1,581 @@
+{
+ "schemaVersion": 1,
+ "id": "realsense-depth-camera-d435i",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "RealSense Depth Camera D435i",
+ "maker": "RealSense",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts."
+ },
+ "bounds": {
+  "min": [
+   -45.0,
+   -12.5,
+   -12.5
+  ],
+  "max": [
+   45.0,
+   14.1,
+   12.5
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf",
+   "read": "2026-12-28",
+   "title": "RealSense Depth Camera D435i",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://www.intelrealsense.com/compare-depth-cameras/",
+   "read": "2026-12-24",
+   "title": "RealSense Depth Camera D435i",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "length": {
+   "value": 90,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "width": {
+   "value": 25,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "height": {
+   "value": 25,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "bodyEnvelopeMm": {
+   "value": [
+    90,
+    25,
+    25
+   ],
+   "source": "source2"
+  },
+  "baseline": {
+   "value": 50,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "lensCount": {
+   "value": 3,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "USB_C",
+   "name": "USB-C",
+   "type": "USB-C",
+   "style": "usb",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -11.1,
+     9.7,
+     -1.7
+    ],
+    "max": [
+     -2.0999999999999996,
+     14.1,
+     1.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  },
+  {
+   "id": "JST_SH_9_PIN",
+   "name": "JST SH 9-pin",
+   "type": "JST SH 9-pin",
+   "style": "signal",
+   "pitch": 1,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -0.09999999999999964,
+     10.6,
+     -1.7
+    ],
+    "max": [
+     11.1,
+     14.1,
+     1.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Electrical assignments are sourced. Placement is schematic.",
+   "colour": "yellow"
+  }
+ ],
+ "contacts": [
+  {
+   "id": "JST_SH_9_PIN_1",
+   "connector": "JST_SH_9_PIN",
+   "number": 1,
+   "signal": "GPIO3",
+   "printedLabel": null,
+   "position": [
+    1.5,
+    14.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "JST_SH_9_PIN_2",
+   "connector": "JST_SH_9_PIN",
+   "number": 2,
+   "signal": "GPIO4",
+   "printedLabel": null,
+   "position": [
+    2.5,
+    14.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "JST_SH_9_PIN_3",
+   "connector": "JST_SH_9_PIN",
+   "number": 3,
+   "signal": "GPIO5",
+   "printedLabel": null,
+   "position": [
+    3.5,
+    14.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "JST_SH_9_PIN_4",
+   "connector": "JST_SH_9_PIN",
+   "number": 4,
+   "signal": "GPIO6",
+   "printedLabel": null,
+   "position": [
+    4.5,
+    14.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "JST_SH_9_PIN_5",
+   "connector": "JST_SH_9_PIN",
+   "number": 5,
+   "signal": "Z_VSYNC",
+   "printedLabel": null,
+   "position": [
+    5.5,
+    14.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "JST_SH_9_PIN_6",
+   "connector": "JST_SH_9_PIN",
+   "number": 6,
+   "signal": "LASER_PWM0",
+   "printedLabel": null,
+   "position": [
+    6.5,
+    14.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "JST_SH_9_PIN_7",
+   "connector": "JST_SH_9_PIN",
+   "number": 7,
+   "signal": "LASER_PWM1",
+   "printedLabel": null,
+   "position": [
+    7.5,
+    14.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "JST_SH_9_PIN_8",
+   "connector": "JST_SH_9_PIN",
+   "number": 8,
+   "signal": "VDD33V",
+   "printedLabel": null,
+   "position": [
+    8.5,
+    14.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "JST_SH_9_PIN_9",
+   "connector": "JST_SH_9_PIN",
+   "number": 9,
+   "signal": "GND",
+   "printedLabel": null,
+   "position": [
+    9.5,
+    14.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -45.0,
+     45.0,
+     -10.4575,
+     12.5,
+     -12.5,
+     12.5
+    ],
+    "m": "alu",
+    "node": "enclosure",
+    "chamfer": 2.25
+   },
+   {
+    "box": [
+     -43.0875,
+     43.0875,
+     -10.95625,
+     -10.025,
+     -10.5875,
+     10.5875
+    ],
+    "m": "carbon",
+    "node": "face",
+    "chamfer": 1.2600000000000002
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     -25.0,
+     -12.5,
+     -9.875,
+     4.802142857142858,
+     3.4575428571428577
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     -25.0,
+     -12.3,
+     -10.005,
+     3.409521428571429
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     25.0,
+     -12.5,
+     -9.875,
+     4.802142857142858,
+     3.4575428571428577
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     25.0,
+     -12.3,
+     -10.005,
+     3.409521428571429
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     -12.0,
+     -12.5,
+     -9.875,
+     5.928571428571429,
+     4.268571428571429
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     -12.0,
+     -12.3,
+     -10.005,
+     4.2092857142857145
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "cyl": [
+     "y",
+     -1.625,
+     11.5,
+     -12.03,
+     -9.925,
+     2.7864285714285715
+    ],
+    "m": "brown",
+    "node": "illuminator",
+    "chamfer": 0.12
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  },
+  "recesses": [
+   [
+    -11.02,
+    -2.1799999999999997,
+    9.5,
+    14.15,
+    -1.6199999999999999,
+    1.6199999999999999
+   ],
+   [
+    -0.019999999999999643,
+    11.02,
+    10.4,
+    14.15,
+    -1.6199999999999999,
+    1.6199999999999999
+   ]
+  ]
+ },
+ "size": {
+  "mm": [
+   90,
+   25,
+   25
+  ],
+  "source": "source2",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    -25.0,
+    -12.5,
+    0
+   ],
+   [
+    25.0,
+    -12.5,
+    0
+   ],
+   [
+    -12.0,
+    -12.5,
+    0
+   ]
+  ],
+  "stereoPair": [
+   0,
+   1
+  ],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

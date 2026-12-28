@@ -1,0 +1,671 @@
+{
+ "schemaVersion": 1,
+ "id": "tmotor-flame-100a-6s",
+ "kind": "esc",
+ "name": "T-Motor FLAME 100A 6S",
+ "maker": "T-Motor",
+ "revision": "4-6S",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "No catalog model of this ESC exists."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up (label or fins up). The motor wires leave along +X, the battery and signal wires along -X.",
+  "origin": "Centre of the underside of the stated body size.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [81.1, 41, 20.5],
+  "stated": "81.1 x 41 x 20.5 mm (drawing); case 67.3 x 36 mm",
+  "source": "product",
+  "notes": "Case only, without wires.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-70.55, -20.5, 0.0],
+  "max": [70.55, 20.5, 20.5],
+  "notes": ""
+ },
+ "cable": {
+  "battery": null,
+  "motor": null,
+  "drawnLength": 30,
+  "source": null,
+  "notes": "The model draws short wire ends; the wiring page should draw the rest."
+ },
+ "rating": {
+  "continuous": "50 A",
+  "peak": "100 A for 10 s",
+  "source": "product"
+ },
+ "sources": {
+  "product": {
+   "url": "https://store.tmotor.com/product/flame-100a-6s-esc.html",
+   "title": "T-Motor FLAME product page (user guide table and pictures)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PHASE_WIRES",
+   "name": "Motor wires",
+   "printedLabel": null,
+   "type": "Three loose wires, ends not stated",
+   "style": "leads",
+   "pitch": 12.9,
+   "bounds": {
+    "min": [65.55, -14.16, 7.35],
+    "max": [70.55, 14.16, 9.87]
+   },
+   "wireDirection": [1, 0, 0],
+   "wireDiameter": 3.0,
+   "sources": {
+    "position": null,
+    "type": null,
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height",
+    "type"
+   ]
+  },
+  {
+   "id": "BATTERY",
+   "name": "Battery wires",
+   "printedLabel": null,
+   "type": "Two loose wires, no plug stated",
+   "style": "leads",
+   "pitch": 25.8,
+   "bounds": {
+    "min": [-70.55, -14.37, 7.14],
+    "max": [-65.55, 14.37, 10.08]
+   },
+   "wireDirection": [-1, 0, 0],
+   "wireDiameter": 3.5,
+   "sources": {
+    "position": null,
+    "type": null,
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height",
+    "type"
+   ]
+  },
+  {
+   "id": "SIGNAL",
+   "name": "Signal wires",
+   "printedLabel": null,
+   "type": "Thin wires; the plug on their end is not drawn",
+   "style": "leads",
+   "pitch": null,
+   "bounds": {
+    "min": [-70.55, -1.204, 8.106],
+    "max": [-65.55, 1.204, 9.114]
+   },
+   "wireDirection": [-1, 0, 0],
+   "wireDiameter": 1.2,
+   "sources": {
+    "position": null,
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PHASE_1",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [68.05, 12.9, 8.61],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "PHASE_2",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [68.05, 0.0, 8.61],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "PHASE_3",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [68.05, -12.9, 8.61],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "BAT_P",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-68.05, -12.9, 8.61],
+   "voltage": "4-6S battery",
+   "direction": "input",
+   "wireColour": "red",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "BAT_N",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-68.05, 12.9, 8.61],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "SIG",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Throttle signal",
+   "position": [-68.05, 0.7, 8.61],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": "white",
+   "functions": [
+    "Throttle signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "SIG_GND",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Signal ground",
+   "position": [-68.05, -0.7, 8.61],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Signal ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height"
+   ]
+  }
+ ],
+ "notVerified": [
+  "Wire sizes and lengths: not stated.",
+  "Exact places of the wires on the case.",
+  "Which side the red battery wire is on.",
+  "The signal wires are pictured but not described; signal and ground are taken from the maker's wiring picture, which connects them to the receiver.",
+  "The table gives 78 mm length; the drawing gives 81.1 mm with the capacitor housing."
+ ],
+ "drawing": {
+  "materials": {
+   "phase": [
+    "#c4571c",
+    0,
+    0.5
+   ]
+  },
+  "shapes": [
+   {
+    "plate": [-40.55, 40.55, -18.0, 18.0, 0, 16.400000000000002],
+    "r": 2.2,
+    "chamfer": 0.5,
+    "m": "black"
+   },
+   {
+    "cyl": [
+     "z",
+     -18.0,
+     -18.0,
+     0,
+     15.088000000000003,
+     2.5
+    ],
+    "m": "black",
+    "n": 16
+   },
+   {
+    "cyl": [
+     "z",
+     -18.0,
+     -18.0,
+     15.088000000000003,
+     15.588000000000003,
+     1.6
+    ],
+    "m": "steel",
+    "n": 12
+   },
+   {
+    "cyl": [
+     "z",
+     -18.0,
+     18.0,
+     0,
+     15.088000000000003,
+     2.5
+    ],
+    "m": "black",
+    "n": 16
+   },
+   {
+    "cyl": [
+     "z",
+     -18.0,
+     18.0,
+     15.088000000000003,
+     15.588000000000003,
+     1.6
+    ],
+    "m": "steel",
+    "n": 12
+   },
+   {
+    "cyl": [
+     "z",
+     18.0,
+     -18.0,
+     0,
+     15.088000000000003,
+     2.5
+    ],
+    "m": "black",
+    "n": 16
+   },
+   {
+    "cyl": [
+     "z",
+     18.0,
+     -18.0,
+     15.088000000000003,
+     15.588000000000003,
+     1.6
+    ],
+    "m": "steel",
+    "n": 12
+   },
+   {
+    "cyl": [
+     "z",
+     18.0,
+     18.0,
+     0,
+     15.088000000000003,
+     2.5
+    ],
+    "m": "black",
+    "n": 16
+   },
+   {
+    "cyl": [
+     "z",
+     18.0,
+     18.0,
+     15.088000000000003,
+     15.588000000000003,
+     1.6
+    ],
+    "m": "steel",
+    "n": 12
+   },
+   {
+    "box": [-38.55, -15.419999999999998, -17.2, -15.8, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, -17.2, -15.8, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, -17.2, -15.8, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-38.55, -15.419999999999998, -13.899999999999999, -12.5, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, -13.899999999999999, -12.5, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, -13.899999999999999, -12.5, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-38.55, -15.419999999999998, -10.6, -9.200000000000001, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, -10.6, -9.200000000000001, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, -10.6, -9.200000000000001, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-38.55, -15.419999999999998, -7.3, -5.8999999999999995, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, -7.3, -5.8999999999999995, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, -7.3, -5.8999999999999995, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-38.55, -15.419999999999998, -4.000000000000001, -2.6000000000000005, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, -4.000000000000001, -2.6000000000000005, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, -4.000000000000001, -2.6000000000000005, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-38.55, -15.419999999999998, -0.7, 0.7, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, -0.7, 0.7, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, -0.7, 0.7, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-38.55, -15.419999999999998, 2.6000000000000005, 4.000000000000001, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, 2.6000000000000005, 4.000000000000001, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, 2.6000000000000005, 4.000000000000001, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-38.55, -15.419999999999998, 5.900000000000001, 7.300000000000002, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, 5.900000000000001, 7.300000000000002, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, 5.900000000000001, 7.300000000000002, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-38.55, -15.419999999999998, 9.2, 10.599999999999998, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, 9.2, 10.599999999999998, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, 9.2, 10.599999999999998, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-38.55, -15.419999999999998, 12.5, 13.899999999999999, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, 12.5, 13.899999999999999, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, 12.5, 13.899999999999999, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-38.55, -15.419999999999998, 15.8, 17.2, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [-11.565000000000001, 11.564999999999998, 15.8, 17.2, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "box": [15.419999999999995, 38.55, 15.8, 17.2, 16.39, 20.5],
+    "m": "black"
+   },
+   {
+    "wire": [
+     [38.55, 12.9, 8.61],
+     [65.64999999999999, 12.9, 8.61]
+    ],
+    "d": 3.0,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [38.55, 0.0, 8.61],
+     [65.64999999999999, 0.0, 8.61]
+    ],
+    "d": 3.0,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [38.55, -12.9, 8.61],
+     [65.64999999999999, -12.9, 8.61]
+    ],
+    "d": 3.0,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-38.55, -12.9, 8.61],
+     [-65.64999999999999, -12.9, 8.61]
+    ],
+    "d": 3.5,
+    "m": "red",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-38.55, 12.9, 8.61],
+     [-65.64999999999999, 12.9, 8.61]
+    ],
+    "d": 3.5,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-38.55, 0.7, 8.61],
+     [-65.64999999999999, 0.7, 8.61]
+    ],
+    "d": 1.2,
+    "m": "wireWhite",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-38.55, -0.7, 8.61],
+     [-65.64999999999999, -0.7, 8.61]
+    ],
+    "d": 1.2,
+    "m": "wireBlack",
+    "n": 8,
+    "smooth": 1
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [0.7, -1, 0.95],
+    false
+   ]
+  }
+ }
+}

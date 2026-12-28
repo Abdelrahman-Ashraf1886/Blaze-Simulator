@@ -1,0 +1,868 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-kotleta20",
+ "kind": "esc",
+ "name": "Holybro Kotleta20",
+ "maker": "Holybro",
+ "revision": "Datasheet v1.0",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "No catalog model of this ESC exists."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up, as in the datasheet's top view.",
+  "origin": "Centre of the board, on its underside.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   27,
+   40.2,
+   null
+  ],
+  "stated": "27 x 40.2 mm; thickness not stated",
+  "source": "datasheet",
+  "notes": "",
+  "notVerified": [
+   "height"
+  ]
+ },
+ "bounds": {
+  "min": [-13.8, -20.1, -1.6],
+  "max": [13.5, 20.4, 5.25],
+  "notes": ""
+ },
+ "rating": {
+  "continuous": "20 A",
+  "peak": "55 A",
+  "source": "datasheet"
+ },
+ "sources": {
+  "datasheet": {
+   "url": "https://docs.holybro.com/company/user-manuals/esc",
+   "title": "Holybro documentation, ESC manuals: Kotleta20 datasheet v1.0",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "debugPort": {
+   "url": "https://docs.px4.io/main/en/debug/swd_debug.html",
+   "title": "PX4: Pixhawk Debug Mini pinout",
+   "licence": "CC BY 4.0",
+   "read": "2026-12-28"
+  },
+  "jstGh": {
+   "url": "https://www.jst-connector.com/datasheet/jst-connector/BM06B-GHS-TBT(LF)(SN)(N).pdf",
+   "title": "JST GH connector data sheet",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "CAN_1",
+   "name": "CAN socket 1",
+   "printedLabel": null,
+   "type": "JST GH, 4 contacts, side entry",
+   "style": "signal",
+   "pitch": 1.25,
+   "bounds": {
+    "min": [-4.475, 16.3, 1.2],
+    "max": [4.275, 20.4, 5.25]
+   },
+   "wireDirection": [0, 1, 0],
+   "sources": {
+    "position": "datasheet",
+    "type": null,
+    "height": null
+   },
+   "notVerified": [
+    "type",
+    "height"
+   ]
+  },
+  {
+   "id": "CAN_2",
+   "name": "CAN socket 2",
+   "printedLabel": null,
+   "type": "JST GH, 4 contacts, side entry",
+   "style": "signal",
+   "pitch": 1.25,
+   "bounds": {
+    "min": [4.425, 16.3, 1.2],
+    "max": [13.175, 20.4, 5.25]
+   },
+   "wireDirection": [0, 1, 0],
+   "sources": {
+    "position": "datasheet",
+    "type": null,
+    "height": null
+   },
+   "notVerified": [
+    "type",
+    "height"
+   ]
+  },
+  {
+   "id": "DEBUG",
+   "name": "Debug port",
+   "printedLabel": null,
+   "type": "JST SH, 6 contacts (Pixhawk Debug Mini), side entry",
+   "style": "signal",
+   "pitch": 1.0,
+   "bounds": {
+    "min": [-13.8, 6.0, 1.2],
+    "max": [-9.5, 14.0, 4.15]
+   },
+   "wireDirection": [-1, 0, 0],
+   "sources": {
+    "position": "datasheet",
+    "type": "debugPort",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "BATTERY_P",
+   "name": "Battery + pad",
+   "printedLabel": "B+",
+   "type": "Solder pad",
+   "style": "pads",
+   "pitch": null,
+   "bounds": {
+    "min": [-13.4, -4.55, 1.2],
+    "max": [-10.8, 0.25, 1.28]
+   },
+   "wireDirection": [0, 0, 1],
+   "padSize": [2.6, 4.8],
+   "sources": {
+    "position": "datasheet",
+    "type": "datasheet",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "BATTERY_N",
+   "name": "Battery - pad",
+   "printedLabel": null,
+   "type": "Solder pad",
+   "style": "pads",
+   "pitch": null,
+   "bounds": {
+    "min": [-13.4, -4.55, -0.08],
+    "max": [-10.8, 0.25, 0.0]
+   },
+   "wireDirection": [0, 0, -1],
+   "padSize": [2.6, 4.8],
+   "sources": {
+    "position": "datasheet",
+    "type": "datasheet",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "MOTOR",
+   "name": "Motor pads (underside)",
+   "printedLabel": "A B C",
+   "type": "Three solder pads",
+   "style": "pads",
+   "pitch": 11.65,
+   "bounds": {
+    "min": [-13.2, -19.9, -0.08],
+    "max": [13.2, -14.4, 0.0]
+   },
+   "wireDirection": [0, 0, -1],
+   "padSize": [3.1, 5.5],
+   "sources": {
+    "position": "datasheet",
+    "type": "datasheet",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "CAN1_PWR",
+   "connector": "CAN_1",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "Bus power, passed through only",
+   "position": [-1.975, 18.4, 2.6],
+   "voltage": null,
+   "direction": "passive",
+   "wireColour": null,
+   "functions": [
+    "Bus power, passed through only"
+   ],
+   "sources": {
+    "label": null,
+    "number": "datasheet",
+    "signal": "datasheet",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "CAN1_CANH",
+   "connector": "CAN_1",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "CAN high",
+   "position": [-0.725, 18.4, 2.6],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": null,
+   "functions": [
+    "CAN high"
+   ],
+   "sources": {
+    "label": null,
+    "number": "datasheet",
+    "signal": "datasheet",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "CAN1_CANL",
+   "connector": "CAN_1",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "CAN low",
+   "position": [0.525, 18.4, 2.6],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": null,
+   "functions": [
+    "CAN low"
+   ],
+   "sources": {
+    "label": null,
+    "number": "datasheet",
+    "signal": "datasheet",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "CAN1_GND",
+   "connector": "CAN_1",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "Ground",
+   "position": [1.775, 18.4, 2.6],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "datasheet",
+    "signal": "datasheet",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "CAN2_PWR",
+   "connector": "CAN_2",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "Bus power, passed through only",
+   "position": [6.925, 18.4, 2.6],
+   "voltage": null,
+   "direction": "passive",
+   "wireColour": null,
+   "functions": [
+    "Bus power, passed through only"
+   ],
+   "sources": {
+    "label": null,
+    "number": "datasheet",
+    "signal": "datasheet",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "CAN2_CANH",
+   "connector": "CAN_2",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "CAN high",
+   "position": [8.175, 18.4, 2.6],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": null,
+   "functions": [
+    "CAN high"
+   ],
+   "sources": {
+    "label": null,
+    "number": "datasheet",
+    "signal": "datasheet",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "CAN2_CANL",
+   "connector": "CAN_2",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "CAN low",
+   "position": [9.425, 18.4, 2.6],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": null,
+   "functions": [
+    "CAN low"
+   ],
+   "sources": {
+    "label": null,
+    "number": "datasheet",
+    "signal": "datasheet",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "CAN2_GND",
+   "connector": "CAN_2",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "Ground",
+   "position": [10.675, 18.4, 2.6],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "datasheet",
+    "signal": "datasheet",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "DBG_VREF",
+   "connector": "DEBUG",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "Reference voltage",
+   "position": [-12.0, 12.5, 2.4],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Reference voltage"
+   ],
+   "sources": {
+    "label": null,
+    "number": "debugPort",
+    "signal": "debugPort",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "debugPort"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "DBG_TX",
+   "connector": "DEBUG",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "Serial transmit",
+   "position": [-12.0, 11.5, 2.4],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Serial transmit"
+   ],
+   "sources": {
+    "label": null,
+    "number": "debugPort",
+    "signal": "debugPort",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "debugPort"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "DBG_RX",
+   "connector": "DEBUG",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "Serial receive; also the PWM throttle input",
+   "position": [-12.0, 10.5, 2.4],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Serial receive; also the PWM throttle input"
+   ],
+   "sources": {
+    "label": null,
+    "number": "debugPort",
+    "signal": "debugPort",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "DBG_SWDIO",
+   "connector": "DEBUG",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "Debug data",
+   "position": [-12.0, 9.5, 2.4],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": null,
+   "functions": [
+    "Debug data"
+   ],
+   "sources": {
+    "label": null,
+    "number": "debugPort",
+    "signal": "debugPort",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "debugPort"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "DBG_SWCLK",
+   "connector": "DEBUG",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "Debug clock",
+   "position": [-12.0, 8.5, 2.4],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Debug clock"
+   ],
+   "sources": {
+    "label": null,
+    "number": "debugPort",
+    "signal": "debugPort",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "debugPort"
+   },
+   "notVerified": [
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "DBG_GND",
+   "connector": "DEBUG",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "Ground",
+   "position": [-12.0, 7.5, 2.4],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "debugPort",
+    "signal": "debugPort",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "debugPort"
+   },
+   "notVerified": [
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "BAT_P",
+   "connector": "BATTERY_P",
+   "number": null,
+   "printedLabel": "B+",
+   "signal": "Battery +",
+   "position": [-12.1, -2.15, 1.24],
+   "voltage": "9-26 V",
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": "datasheet",
+    "number": null,
+    "signal": "datasheet",
+    "positionXY": "datasheet",
+    "height": null,
+    "voltage": "datasheet",
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "BAT_N",
+   "connector": "BATTERY_N",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-12.1, -2.15, -0.04],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "datasheet",
+    "positionXY": "datasheet",
+    "height": null,
+    "voltage": "datasheet",
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "PHASE_A",
+   "connector": "MOTOR",
+   "number": null,
+   "printedLabel": "A",
+   "signal": "Motor phase A",
+   "position": [-11.65, -17.15, -0.04],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": "datasheet",
+    "number": null,
+    "signal": "datasheet",
+    "positionXY": "datasheet",
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "PHASE_B",
+   "connector": "MOTOR",
+   "number": null,
+   "printedLabel": "B",
+   "signal": "Motor phase B",
+   "position": [0.0, -17.15, -0.04],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": "datasheet",
+    "number": null,
+    "signal": "datasheet",
+    "positionXY": "datasheet",
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "PHASE_C",
+   "connector": "MOTOR",
+   "number": null,
+   "printedLabel": "C",
+   "signal": "Motor phase C",
+   "position": [11.65, -17.15, -0.04],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": "datasheet",
+    "number": null,
+    "signal": "datasheet",
+    "positionXY": "datasheet",
+    "height": null,
+    "voltage": null,
+    "direction": "datasheet",
+    "functions": "datasheet"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  }
+ ],
+ "notVerified": [
+  "Thickness and heights: not stated.",
+  "Which end of the CAN and debug sockets contact 1 is at.",
+  "The CAN socket family (JST GH drawn, as in the Dronecode standard).",
+  "The supplied 100 mm wires with 3.5 mm bullet plugs are not drawn.",
+  "The separate solder point for the PWM throttle input: the datasheet does not show where it is. The same signal is on DEBUG contact 3."
+ ],
+ "drawing": {
+  "materials": {},
+  "shapes": [
+   {
+    "plate": [-13.5, 13.5, -20.1, 20.1, 0, 1.2],
+    "r": 0.4,
+    "m": "pcb",
+    "ink": "#1c1e21",
+    "labels": [
+     [
+      "B+",
+      -9.2,
+      -1.0,
+      1.6
+     ],
+     [
+      "A",
+      -11.6,
+      -14.5,
+      1.6
+     ],
+     [
+      "B",
+      0,
+      -14.5,
+      1.6
+     ],
+     [
+      "C",
+      11.6,
+      -14.5,
+      1.6
+     ]
+    ]
+   },
+   {
+    "box": [-3.2, 6.4, 0.9, 10.6, 1.2, 2.2],
+    "m": "black",
+    "node": "components",
+    "chamfer": 0.2
+   },
+   {
+    "box": [-9.8, -4.6, -18.2, -12.6, 1.2, 2.2],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "box": [-9.8, -4.6, -11.6, -6.0, 1.2, 2.2],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "box": [-1.9000000000000004, 3.3000000000000007, -18.2, -12.6, 1.2, 2.2],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "box": [-1.9000000000000004, 3.3000000000000007, -11.6, -6.0, 1.2, 2.2],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "box": [6.0, 11.200000000000001, -18.2, -12.6, 1.2, 2.2],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "box": [6.0, 11.200000000000001, -11.6, -6.0, 1.2, 2.2],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "smd": [-8.0, -7.5, -1.6, 2.8, 1.8, 1.6],
+    "along": "y",
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-5.6, -7.5, -1.6, 2.8, 1.8, 1.6],
+    "along": "y",
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-3.2, -7.5, -1.6, 2.8, 1.8, 1.6],
+    "along": "y",
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-0.8000000000000007, -7.5, -1.6, 2.8, 1.8, 1.6],
+    "along": "y",
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [1.5999999999999996, -7.5, -1.6, 2.8, 1.8, 1.6],
+    "along": "y",
+    "m": "ceramic",
+    "node": "components"
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [0.7, -1, 0.95],
+    false
+   ]
+  }
+ }
+}

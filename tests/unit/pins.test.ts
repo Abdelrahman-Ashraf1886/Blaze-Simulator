@@ -9,6 +9,8 @@ import { BOARDS, boardOfComponent, contactsOfPort, stackRefusal } from '../../sr
 import { benchIndex, benchParts, conductorsOf, join, pinFindings, voltsOf } from '../../src/domain/pins'
 import { arduinoPin, newSketch, pinDefinitions, sketchName, withPins } from '../../src/domain/sketch'
 import { autoWire, type WiringPart } from '../../src/domain/wiring'
+import { boardModelUrl } from '../../src/three/boards'
+import example from '../../src/three/boards/example-pixhawk-quad.connections.json'
 import seed from '../../database/seed/components.v1.json?raw'
 import { parsePack } from '../../electron/main/components/pack'
 
@@ -44,6 +46,28 @@ describe('real contacts', () => {
   it('reads stated voltages only', () => {
     expect([voltsOf('5 V'), voltsOf('7-12 V'), voltsOf('4.75-5.25 V'), voltsOf(null), voltsOf('high')]).toEqual([[5, 5], [7, 12], [4.75, 5.25], null, null])
   })
+  it.each([
+    ['M10 GPS', 'holybro-m10-gps'],
+    ['X4R-SB', 'frsky-x4r-sb'],
+    ['Tekko32 F4 45A ESC (AM32)', 'holybro-tekko32-f4-45a'],
+    ['MN3110 KV470', 'tmotor-mn3110-kv470'],
+    ['PM02 V3', 'holybro-pm02-v3'],
+    ['Power Distribution Board 60A', 'holybro-pdb-60a'],
+    ['Tattu G-Tech 5200mAh 4S 35C', 'tattu-5200-4s-35c'],
+    ['SiK Telemetry Radio V3 100mW', 'holybro-sik-v3-100mw'],
+  ])('resolves %s to its measured model and contacts', async (name, model) => {
+    const [resolved] = benchParts([part('test', name, 'payload', name)])
+    expect(resolved?.board?.id).toBe(model)
+    const pins = benchIndex([resolved!]).pins('test')
+    expect(pins.map((p) => p.id)).toEqual(resolved!.board!.contacts.map((c) => c.id))
+    expect(pins.length).toBeGreaterThan(0)
+    const url = await boardModelUrl(model)
+    expect(url).toMatch(/^data:.*;base64,/)
+    const bytes = Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')
+    expect(bytes.toString('ascii', 0, 4)).toBe('glTF')
+    const gltf = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12))) as { nodes: { name: string }[] }
+    for (const contact of pins) expect(gltf.nodes.filter((node) => node.name === contact.id), contact.id).toHaveLength(1)
+  })
   it('says which stacks a board cannot run, and why', () => {
     expect(stackRefusal(pixhawk, 'px4')).toBeNull()
     expect(stackRefusal(pixhawk, 'betaflight')?.url).toMatch(/^https:/)
@@ -62,15 +86,39 @@ describe('the first example', () => {
   })
   it('crosses transmit and receive, and joins like with like', () => {
     const pairs = (w: Wire) => conductorsOf(index, w).map((c) => [c.from.pin, c.to.pin])
-    expect(pairs(cable('gps'))).toHaveLength(10)
-    expect(pairs(cable('gps'))).toEqual(expect.arrayContaining([['data:TX', 'GPS1_RX'], ['data:RX', 'GPS1_TX'], ['data:SCL', 'GPS1_SCL'], ['data:GND', 'GPS1_GND']]))
-    expect(pairs(cable('radio'))).toEqual(expect.arrayContaining([['data:TX', 'TELEM1_RX'], ['data:RX', 'TELEM1_TX'], ['data:RTS', 'TELEM1_CTS'], ['data:CTS', 'TELEM1_RTS']]))
+    expect(pairs(cable('gps'))).toEqual([
+      ['GPS_VCC', 'GPS1_VCC'], ['GPS_RX', 'GPS1_TX'], ['GPS_TX', 'GPS1_RX'], ['GPS_SCL', 'GPS1_SCL'], ['GPS_SDA', 'GPS1_SDA'], ['GPS_GND', 'GPS1_GND'],
+    ])
+    expect(pairs(cable('radio'))).toEqual(expect.arrayContaining([['UART_TX', 'TELEM1_RX'], ['UART_RX', 'TELEM1_TX'], ['UART_RTS', 'TELEM1_RTS'], ['UART_CTS', 'TELEM1_CTS']]))
+    expect(pairs(cable('pm'))).toEqual([
+      ['PWR_VDD_1', 'POWER1_VDD_1'], ['PWR_VDD_2', 'POWER1_VDD_2'], ['PWR_CURRENT', 'POWER1_CURRENT'],
+      ['PWR_VOLTAGE', 'POWER1_VOLTAGE'], ['PWR_GND_1', 'POWER1_GND_1'], ['PWR_GND_2', 'POWER1_GND_2'],
+    ])
     expect(pairs(cable('rx')).sort()).toEqual([['data:GND', 'TELEM2_GND'], ['data:RX', 'TELEM2_TX'], ['data:TX', 'TELEM2_RX'], ['data:VCC', 'TELEM2_VCC']])
     const signal = wires.find((w) => w.from.port === 'PWM2')!
-    expect(pairs(signal)).toEqual([['MAIN_2', 'sig1:S'], ['MAIN_GND', 'sig1:G']])
+    expect(pairs(signal)).toEqual([['MAIN_2', 'PWM'], ['MAIN_GND', 'GND']])
     const phases = wires.find((w) => w.to.port === 'phases')!
     expect(pairs(phases)).toHaveLength(3)
-    expect(pairs(wires.find((w) => w.from.partId === 'bat')!)).toEqual([['power:+', 'in:+'], ['power:-', 'in:-']])
+    expect(pairs(wires.find((w) => w.from.partId === 'bat')!)).toEqual([['BATT_POS', 'BATT_POS'], ['BATT_NEG', 'BATT_NEG']])
+  })
+  it('uses the reference contact pairs on both ends of every standard cable', () => {
+    const exemplar = benchIndex(benchParts(example.parts.map(({ id, name, model }) => {
+      const linked = library.find((c) => boardOfComponent(c.id)?.id === model)!
+      return part(id, name, 'payload', linked.name)
+    })))
+    for (const link of example.connections) {
+      const from = link.contacts.find((c) => exemplar.pin({ partId: link.from.part, pin: c.from })?.port)!
+      const to = link.contacts.find((c) => exemplar.pin({ partId: link.to.part, pin: c.to })?.port)!
+      const wire: Wire = {
+        id: link.id, color: null, gaugeAwg: null, lengthMm: null,
+        from: { partId: link.from.part, port: exemplar.pin({ partId: link.from.part, pin: from.from })!.port! },
+        to: { partId: link.to.part, port: exemplar.pin({ partId: link.to.part, pin: to.to })!.port! },
+      }
+      const expected = link.contacts.filter(({ from }) => exemplar.pin({ partId: link.from.part, pin: from })?.role !== 'none')
+      expect(conductorsOf(exemplar, wire).map((c) => ({ from: c.from.pin, to: c.to.pin })), link.id)
+        .toEqual(expect.arrayContaining(expected))
+      expect(conductorsOf(exemplar, wire), link.id).toHaveLength(expected.length)
+    }
   })
   it('names an output that drives another motor', () => {
     const swapped = wires.map((w) => (w.from.port === 'PWM1' ? { ...w, from: { ...w.from, port: 'PWM2' } } : w.from.port === 'PWM2' ? { ...w, from: { ...w.from, port: 'PWM1' } } : w))
@@ -81,9 +129,9 @@ describe('the first example', () => {
 describe('joining contacts', () => {
   const at = (partId: string, pin: string) => ({ partId, pin })
   it('plugs in a whole cable between drone parts, and refuses a plug that does not fit', () => {
-    expect(join(index, at('gps', 'data:TX'), at('fc', 'GPS1_RX'))).toMatchObject({ type: 'cable', from: { port: 'data' }, to: { port: 'GPS1' } })
-    expect(join(index, at('esc1', 'sig1:S'), at('fc', 'MAIN_4'))).toMatchObject({ type: 'cable', to: { port: 'PWM4' } })
-    const refused = join(index, at('gps', 'data:TX'), at('fc', 'MAIN_4'))
+    expect(join(index, at('gps', 'GPS_TX'), at('fc', 'GPS1_RX'))).toMatchObject({ type: 'cable', from: { port: 'data' }, to: { port: 'GPS1' } })
+    expect(join(index, at('esc1', 'PWM'), at('fc', 'MAIN_4'))).toMatchObject({ type: 'cable', to: { port: 'PWM4' } })
+    const refused = join(index, at('gps', 'GPS_TX'), at('fc', 'MAIN_4'))
     expect(refused).toMatchObject({ type: 'refused' })
     expect((refused as { reason: string }).reason).toMatch(/does not fit.*It fits/)
   })
@@ -96,6 +144,11 @@ describe('joining contacts', () => {
     expect(join(index, at('m1', 'phases:A'), at('uno', 'D9'))).toMatchObject({ type: 'refused' })
     expect(join(index, at('uno', 'NC'), at('uno', 'D9'))).toMatchObject({ type: 'refused' })
   })
+  it('resolves saved single-wire endpoints to the same contacts shown on the bench', () => {
+    expect(index.pin(at('esc1', 'sig1:S'))).toBe(index.pin(at('esc1', 'PWM')))
+    expect(index.pin(at('pm', 'sense:VOLTAGE'))).toBe(index.pin(at('pm', 'PWR_VOLTAGE')))
+    expect(index.pin(at('gps', 'data:TX'))).toBe(index.pin(at('gps', 'GPS_TX')))
+  })
   it('warns before damage', () => {
     expect(problems(single(['uno', 'D7'], ['esp', 'GPIO4']))).toEqual([['pin-voltage', 'error']])
     expect(problems(single(['uno', '5V'], ['esp', 'GPIO4']))).toEqual([['pin-voltage', 'error']])
@@ -105,7 +158,7 @@ describe('joining contacts', () => {
     expect(problems(single(['uno', '5V'], ['esp', '5V']))).toEqual([])
     expect(problems(single(['uno', '5V'], ['uno', 'VIN']))).toEqual([['pin-voltage', 'warning']])
     expect(problems(single(['bat', 'power:+'], ['uno', 'VIN']))).toEqual([['pin-voltage', 'error']])
-    expect(problems(single(['uno', 'D7'], ['gps', 'data:RX']))).toEqual([['pin-voltage', 'error']])
+    expect(index.pin(at('gps', 'GPS_RX'))).toMatchObject({ volts: null, notVerified: expect.arrayContaining(['voltage']) })
     expect(problems(single(['esp', 'GPIO4'], ['gps', 'data:RX']))).toEqual([])
     expect(problems(single(['fc', 'TELEM3_TX'], ['gps', 'data:TX']))).toEqual([['pin-conflict', 'error']])
   })
@@ -120,7 +173,7 @@ describe('sketches', () => {
   it('writes the wired pins and keeps the user’s own code', () => {
     const wires = [single(['esc1', 'sig1:S'], ['esp', 'GPIO25']), single(['esp', 'GND_1'], ['esc1', 'sig1:G'])]
     const pins = pinDefinitions(index, 'esp', wires)
-    expect(pins).toContain('const int ESC_1_SIGNAL = 25;')
+    expect(pins).toContain('const int ESC_1_PWM = 25;')
     expect(pins.match(/const int/g)).toHaveLength(1)
     const mine = newSketch(pins).replace('// Runs again and again.', 'digitalWrite(ESC_1_SIGNAL, HIGH);')
     const next = withPins(mine, pinDefinitions(index, 'esp', []))

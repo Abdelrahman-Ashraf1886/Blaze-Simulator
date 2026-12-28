@@ -1,0 +1,646 @@
+{
+ "schemaVersion": 1,
+ "id": "tattu-12000mah-6s-30c",
+ "kind": "battery",
+ "generator": "catalog_library.py",
+ "name": "Tattu 12000mAh 6S 30C",
+ "maker": "Tattu",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Leads exit toward -X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Pack envelope and connector identities come from the listed sources. Case finish, lead routing, plug shells and contact positions are schematic. Leads are drawn shortened where needed. Cell count describes the pack. Balance pin assignments are unverified."
+ },
+ "bounds": {
+  "min": [
+   -152.0,
+   -35.5,
+   -27.0
+  ],
+  "max": [
+   95.0,
+   35.5,
+   27.0
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://genstattu.com/tattu-30c-22.2v-12000-6s1p-ec5.html",
+   "read": "2026-12-24",
+   "title": "Tattu 12000mAh 6S 30C",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://genstattu.com/tattu-30c-22.2v-12000-6s1p-ec5.html",
+   "read": "2026-12-28",
+   "title": "Tattu 12000mAh 6S 30C",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "series": {
+   "value": 6,
+   "source": "source1"
+  },
+  "connector": {
+   "value": "EC5",
+   "source": "source1"
+  },
+  "length": {
+   "value": 190,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "width": {
+   "value": 71,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "height": {
+   "value": 54,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "balanceConnector": {
+   "value": "JST-XHR-7P",
+   "source": "source2"
+  },
+  "mainLeadLengthMm": {
+   "value": 150,
+   "source": "source2"
+  },
+  "balanceLeadLengthMm": {
+   "value": 65,
+   "source": "source2"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MAIN",
+   "name": "Main discharge lead",
+   "type": "EC5",
+   "style": "batteryPlug",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -152.0,
+     -25.830000000000002,
+     -5.5
+    ],
+    "max": [
+     -135.0,
+     -6.830000000000002,
+     5.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "wireDiameter": 4.8
+  },
+  {
+   "id": "BALANCE",
+   "name": "6S balance interface",
+   "type": "JST-XHR-7P",
+   "style": "signal",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -127.0,
+     9.225000000000001,
+     -2.5
+    ],
+    "max": [
+     -121.0,
+     26.275,
+     2.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "notes": "6 series cells. Physical pinout and polarity are unverified."
+  }
+ ],
+ "contacts": [
+  {
+   "id": "MAIN_1",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -152.0,
+    -20.985000000000003,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "MAIN_2",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -152.0,
+    -11.675,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_1",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -127.0,
+    11.3,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_2",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -127.0,
+    13.45,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_3",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -127.0,
+    15.6,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_4",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -127.0,
+    17.75,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_5",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -127.0,
+    19.9,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_6",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -127.0,
+    22.05,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "BALANCE_7",
+   "connector": "BALANCE",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -127.0,
+    24.2,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case details",
+  "lead routing",
+  "plug geometry and contact placement",
+  "connector polarity and balance pinout"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -95.0,
+     95.0,
+     -35.5,
+     35.5,
+     -27.0,
+     27.0
+    ],
+    "m": "shrink",
+    "node": "pack",
+    "chamfer": 2.5
+   },
+   {
+    "wire": [
+     [
+      -94.0,
+      -20.985000000000003,
+      0
+     ],
+     [
+      -113.0,
+      -20.985000000000003,
+      -1.4
+     ],
+     [
+      -135.0,
+      -20.985000000000003,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -94.0,
+      -11.675,
+      0
+     ],
+     [
+      -113.0,
+      -11.675,
+      -1.4
+     ],
+     [
+      -135.0,
+      -11.675,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -94.0,
+      14.2025,
+      0
+     ],
+     [
+      -108.0,
+      11.3,
+      1.7
+     ],
+     [
+      -121.0,
+      11.3,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   },
+   {
+    "wire": [
+     [
+      -94.0,
+      15.385,
+      0
+     ],
+     [
+      -108.0,
+      13.45,
+      1.7
+     ],
+     [
+      -121.0,
+      13.45,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   },
+   {
+    "wire": [
+     [
+      -94.0,
+      16.5675,
+      0
+     ],
+     [
+      -108.0,
+      15.6,
+      1.7
+     ],
+     [
+      -121.0,
+      15.6,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   },
+   {
+    "wire": [
+     [
+      -94.0,
+      17.75,
+      0
+     ],
+     [
+      -108.0,
+      17.75,
+      1.7
+     ],
+     [
+      -121.0,
+      17.75,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   },
+   {
+    "wire": [
+     [
+      -94.0,
+      18.932499999999997,
+      0
+     ],
+     [
+      -108.0,
+      19.9,
+      1.7
+     ],
+     [
+      -121.0,
+      19.9,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   },
+   {
+    "wire": [
+     [
+      -94.0,
+      20.115000000000002,
+      0
+     ],
+     [
+      -108.0,
+      22.05,
+      1.7
+     ],
+     [
+      -121.0,
+      22.05,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   },
+   {
+    "wire": [
+     [
+      -94.0,
+      21.2975,
+      0
+     ],
+     [
+      -108.0,
+      24.2,
+      1.7
+     ],
+     [
+      -121.0,
+      24.2,
+      0
+     ]
+    ],
+    "d": 1.25,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "leads": [
+    [
+     -1,
+     0,
+     0
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  }
+ },
+ "size": {
+  "mm": [
+   190,
+   71,
+   54
+  ],
+  "source": "source1",
+  "notes": "Seed pack dimensions. Pack only, excluding the leads.",
+  "notVerified": []
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

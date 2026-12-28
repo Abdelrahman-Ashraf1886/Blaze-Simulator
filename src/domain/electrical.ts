@@ -28,6 +28,7 @@
  */
 import type { Component, QuantityValue } from '../../electron/ipc/component-fields'
 import type { Wire, WireEnd } from '../../electron/ipc/contract'
+import type { Finding } from './checks'
 import { toSI } from './units'
 import { otherEnd, portsOf, wireIndex, type WiringPart } from './wiring'
 
@@ -51,6 +52,8 @@ export const DEFAULT_LOAD_CASE: LoadCase = {
   battery: 'nominal',
   conductorTempC: 20,
 }
+
+const LEAD_RATING_LABEL = 'Lead and connector continuous current'
 
 /** A number, or why it is missing. */
 export type Calc = { value: number; formula?: string } | { value: null; reason: string }
@@ -188,10 +191,14 @@ export function calculate(parts: readonly WiringPart[], wires: readonly Wire[], 
   const motorsOfEsc = new Map<string, string[]>()
   const at = wireIndex(wires)
   for (const e of parts.filter((p) => role(p) === 'esc')) {
-    const ms = (ports.get(e.id) ?? [])
+    const ms = [...new Set((ports.get(e.id) ?? [])
       .filter((p) => p.kind === 'phases')
-      .flatMap((p) => at({ partId: e.id, port: p.id }).map((w) => otherEnd(w, { partId: e.id, port: p.id }).partId))
-      .filter((id) => motorCurrent.has(id))
+      .flatMap((p) => {
+        const end = { partId: e.id, port: p.id }
+        return at(end).map((w) => otherEnd(w, end))
+      })
+      .filter((end) => end.port === 'phases' && motorCurrent.has(end.partId))
+      .map((end) => end.partId))]
     motorsOfEsc.set(e.id, ms)
     escCurrent.set(
       e.id,
@@ -203,7 +210,7 @@ export function calculate(parts: readonly WiringPart[], wires: readonly Wire[], 
   }
 
   // Walk the power tree from the battery. Nodes are ports; a power module joins in ↔ out.
-  const adjacency = new Map<string, { to: WireEnd; wire: Wire | null }[]>()
+  const adjacency = new Map<string, { to: WireEnd; wire: Wire | null; edgeId: string }[]>()
   // Lists are appended in place: copying them per cable made a power module feeding n ESCs O(n²).
   const append = <T,>(m: Map<string, T[]>, k: string, v: T) => {
     const list = m.get(k)
@@ -211,11 +218,16 @@ export function calculate(parts: readonly WiringPart[], wires: readonly Wire[], 
     else m.set(k, [v])
   }
   const link = (a: WireEnd, b: WireEnd, wire: Wire | null) => {
-    append(adjacency, key(a), { to: b, wire })
-    append(adjacency, key(b), { to: a, wire })
+    const edgeId = wire?.id ?? `pm:${key(b)}`
+    append(adjacency, key(a), { to: b, wire, edgeId })
+    append(adjacency, key(b), { to: a, wire, edgeId })
   }
   for (const w of powerWires) link(w.from, w.to, w)
-  for (const p of parts.filter((x) => role(x) === 'power-module')) link({ partId: p.id, port: 'in' }, { partId: p.id, port: 'out' }, null)
+  for (const p of parts.filter((x) => role(x) === 'power-module')) {
+    for (const port of ports.get(p.id) ?? []) {
+      if (port.kind === 'power' && port.side === 'right') link({ partId: p.id, port: 'in' }, { partId: p.id, port: port.id }, null)
+    }
+  }
 
   const root: WireEnd = { partId: battery.id, port: 'power' }
   const order: WireEnd[] = []
@@ -227,8 +239,7 @@ export function calculate(parts: readonly WiringPart[], wires: readonly Wire[], 
   for (let head = 0; head < queue.length; head++) {
     const node = queue[head]!
     order.push(node)
-    for (const { to, wire } of adjacency.get(key(node)) ?? []) {
-      const edgeId = wire?.id ?? `pm:${to.partId}`
+    for (const { to, wire, edgeId } of adjacency.get(key(node)) ?? []) {
       if (usedWires.has(edgeId)) continue
       usedWires.add(edgeId)
       if (seen.has(key(to))) return empty('The power wiring has a loop (two paths to the same port), so the current split cannot be calculated. Remove one of the cables.')
@@ -361,7 +372,7 @@ export function calculate(parts: readonly WiringPart[], wires: readonly Wire[], 
       what,
       current,
       rated,
-      within: current.value !== null && rated.value !== null ? current.value <= rated.value : null,
+      within: current.value !== null && rated.value !== null ? current.value - rated.value <= Math.abs(rated.value) * 1e-12 : null,
     })
   const capacity = si(battery.component, 'capacity')
   const cRate = si(battery.component, 'cRateContinuous')
@@ -375,7 +386,12 @@ export function calculate(parts: readonly WiringPart[], wires: readonly Wire[], 
     const n = { partId: pm.id, port: 'in' }
     if (!seen.has(key(n))) continue
     const rated = si(pm.component, 'continuousCurrent')
-    rate(pm, 'Continuous current', through.get(key(n))!, rated !== null ? ok(rated, 'stated') : missing(`${pm.name}: continuous current not specified.`))
+    const current = through.get(key(n))!
+    rate(pm, 'Continuous current', current, rated !== null ? ok(rated, 'stated') : missing(`${pm.name}: continuous current not specified.`))
+    const lead = si(pm.component, 'leadContinuousCurrent')
+    if (lead !== null || si(pm.component, 'leadBurstCurrent') !== null) {
+      rate(pm, LEAD_RATING_LABEL, current, lead !== null ? ok(lead, 'stated') : missing(`${pm.name}: lead and connector continuous current not specified.`))
+    }
   }
   for (const e of parts.filter((p) => role(p) === 'esc')) {
     const rated = si(e.component, 'continuousCurrent')
@@ -401,6 +417,33 @@ export function calculate(parts: readonly WiringPart[], wires: readonly Wire[], 
     ratings,
     totalLoss: sum([batteryLoss, ...cables.map((c) => c.loss)], 'losses'),
   }
+}
+
+/** Check the maximum wired motor load against the tightest continuous limit on each module. */
+export function powerModuleFindings(parts: readonly WiringPart[], wires: readonly Wire[]): Finding[] {
+  const at = wireIndex(wires)
+  const modules = parts.filter((p) => role(p) === 'power-module' &&
+    portsOf(p).some((port) => port.kind === 'power' && port.side === 'right' && at({ partId: p.id, port: port.id }).length > 0))
+  if (modules.length === 0) return []
+  const result = calculate(parts, wires, DEFAULT_LOAD_CASE)
+  return modules.flatMap((p): Finding[] => {
+    const ratings = result.ratings.filter((r) => r.partId === p.id)
+    const limit = ratings.filter((r) => r.rated.value !== null).sort((a, b) => a.rated.value! - b.rated.value!)[0]
+    const make = (severity: Finding['severity'], message: string): Finding =>
+      ({ rule: 'power-module-current', id: `power-module-current:${p.id}`, severity, message, partIds: [p.id] })
+    const unavailable = (reason: string) => [make('cannot-check', `Cannot check the continuous current limit for ${p.name}. ${reason}`)]
+    const current = ratings[0]?.current
+    if (!current) return unavailable(result.problem ?? 'Connect its power input to the battery so the motor load can be traced.')
+    if (current.value === null) return unavailable(current.reason)
+    if (limit?.within === false) {
+      const lead = limit.what === LEAD_RATING_LABEL
+      const hardware = lead ? 'its power lead and connector' : 'the power module'
+      const upgrade = lead ? ' You can also upgrade the lead and connector if the module itself is rated for the load.' : ''
+      return [make('warning', `Motors downstream of ${p.name} can draw ${fmt(current.value, 6)} A combined, above the ${fmt(limit.rated.value!, 6)} A continuous limit of ${hardware}. Reduce the motor load or use a higher-rated power module.${upgrade}`)]
+    }
+    const unknown = ratings.find((r) => r.rated.value === null)
+    return unknown && unknown.rated.value === null ? unavailable(unknown.rated.reason) : []
+  })
 }
 
 function describe(byId: Map<string, WiringPart>, e: WireEnd): string {

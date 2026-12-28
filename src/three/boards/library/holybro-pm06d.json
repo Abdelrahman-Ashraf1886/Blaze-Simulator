@@ -1,0 +1,1519 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-pm06d",
+ "componentIds": [
+  "b354c116-f9ee-5c56-b147-005c8765c89a"
+ ],
+ "kind": "power-module",
+ "name": "Holybro PM06D Power Module (14S)",
+ "maker": "Holybro",
+ "revision": "PM06D-14S-V1.0 on the pin map",
+ "productCode": "15020",
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points from the battery pads to the CLIK-Mate socket, +Y left.",
+  "origin": "Centre of the 35 x 35 mm board; Z = 0 on the lower face of the board.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   35,
+   35,
+   10
+  ],
+  "stated": "35 x 35 x 10 mm",
+  "source": "compare",
+  "notes": null,
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -36.5,
+   -17.5,
+   -2.95
+  ],
+  "max": [
+   17.5,
+   17.5,
+   10
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    15.25,
+    15.25
+   ],
+   "diameter": 3.0,
+   "source": "cad"
+  },
+  {
+   "position": [
+    15.25,
+    -15.25
+   ],
+   "diameter": 3.0,
+   "source": "cad"
+  },
+  {
+   "position": [
+    -15.25,
+    15.25
+   ],
+   "diameter": 3.0,
+   "source": "cad"
+  },
+  {
+   "position": [
+    -15.25,
+    -15.25
+   ],
+   "diameter": 3.0,
+   "source": "cad"
+  }
+ ],
+ "mountingNotes": "30.5 x 30.5 mm pattern is stated; diameter from the CAD.",
+ "ratings": [
+  {
+   "name": "Battery",
+   "value": "2S to 14S",
+   "unit": null,
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Circuit board, continuous",
+   "value": 70,
+   "unit": "A",
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Circuit board, burst",
+   "value": 120,
+   "unit": "A",
+   "condition": "under 60 seconds",
+   "source": "shop"
+  },
+  {
+   "name": "XT60 plug and 12 AWG wire, continuous",
+   "value": 30,
+   "unit": "A",
+   "condition": "4 hours, temperature rise under 60 °C",
+   "source": "wire"
+  },
+  {
+   "name": "XT60 plug and 12 AWG wire, burst",
+   "value": 60,
+   "unit": "A",
+   "condition": "1 minute, temperature rise under 60 °C",
+   "source": "wire"
+  },
+  {
+   "name": "Current sensing, maximum",
+   "value": 327,
+   "unit": "A",
+   "condition": null,
+   "source": "compare"
+  },
+  {
+   "name": "Regulated output",
+   "value": 5.2,
+   "unit": "V",
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Regulated output current",
+   "value": 3,
+   "unit": "A",
+   "condition": "maximum",
+   "source": "shop"
+  },
+  {
+   "name": "CLIK-Mate contact",
+   "value": 3.0,
+   "unit": "A",
+   "condition": "per contact",
+   "source": "shop"
+  }
+ ],
+ "sources": {
+  "shop": {
+   "url": "https://holybro.com/products/pm06d-power-module",
+   "title": "Holybro PM06D shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "pinmap": {
+   "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/PM06D_14S_PINMAP.jpg",
+   "title": "Holybro PM06D 14S pin map drawing",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "compare": {
+   "url": "https://docs.holybro.com/power-module-and-pdb/power-module-comparison",
+   "title": "Holybro Power Module Comparison",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "wire": {
+   "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+   "title": "Holybro Connector & Wire Rating",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "cad": {
+   "url": "https://docs.holybro.com/power-module-and-pdb/power-module/download",
+   "title": "Holybro pcba-pm06-0702.stp (CAD, measured only)",
+   "licence": "No licence stated; measured only, file not copied",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "POWER",
+   "name": "Flight controller power and battery monitor",
+   "printedLabel": null,
+   "type": "Molex CLIK-Mate, 6 contacts, side entry",
+   "contactCount": 6,
+   "pitch": 2.0,
+   "bounds": {
+    "min": [
+     12.0,
+     -1.83,
+     2.09
+    ],
+    "max": [
+     15.5,
+     10.17,
+     5.59
+    ]
+   },
+   "wireDirection": [
+    1,
+    0,
+    0
+   ],
+   "notes": null,
+   "sources": {
+    "position": "cad",
+    "type": "shop",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "BAT_IN",
+   "name": "Battery lead",
+   "printedLabel": null,
+   "type": "XT60 on a cable, male (accepts the battery plug)",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -36.5,
+     -7.8,
+     -2.95
+    ],
+    "max": [
+     -14.94,
+     7.8,
+     5.95
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": "Red wire is positive, black is negative. Contact numbers are ours.",
+   "sources": {
+    "position": null,
+    "type": "shop",
+    "height": null
+   },
+   "notVerified": [
+    "lead length",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "housingBounds": {
+    "min": [
+     -36.5,
+     -7.8,
+     -2.95
+    ],
+    "max": [
+     -23.5,
+     7.8,
+     5.95
+    ]
+   },
+   "drawingContacts": [
+    {
+     "position": [
+      -36.5,
+      -3.6,
+      1.5
+     ]
+    },
+    {
+     "position": [
+      -36.5,
+      3.6,
+      1.5
+     ]
+    }
+   ],
+   "gender": "male",
+   "shapes": [
+    {
+     "wire": [
+      [
+       -14.94,
+       -2.75,
+       1.95
+      ],
+      [
+       -17.939999999999998,
+       -2.75,
+       1.95
+      ],
+      [
+       -21.5,
+       -3.6,
+       1.5
+      ],
+      [
+       -23.5,
+       -3.6,
+       1.5
+      ]
+     ],
+     "d": 3,
+     "m": "red",
+     "smooth": 1
+    },
+    {
+     "wire": [
+      [
+       -14.94,
+       2.75,
+       1.95
+      ],
+      [
+       -17.939999999999998,
+       2.75,
+       1.95
+      ],
+      [
+       -21.5,
+       3.6,
+       1.5
+      ],
+      [
+       -23.5,
+       3.6,
+       1.5
+      ]
+     ],
+     "d": 3,
+     "m": "wireBlack",
+     "smooth": 1
+    }
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "xt",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "BAT_PADS",
+   "name": "Battery lead solder pads",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -15.615,
+     -3.425,
+     1.08
+    ],
+    "max": [
+     -14.265,
+     3.425,
+     1.28
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "The XT60 lead is already soldered here.",
+   "sources": {
+    "position": "cad",
+    "type": "pinmap",
+    "height": "cad"
+   },
+   "notVerified": [
+    "wireDirection"
+   ],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "ESC1",
+   "name": "ESC power pads (front left)",
+   "printedLabel": null,
+   "type": "Edge solder pads",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     3.6,
+     13.55,
+     1.13
+    ],
+    "max": [
+     10.4,
+     16.35,
+     1.33
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "notes": "Pad numbers are ours.",
+   "sources": {
+    "position": "cad",
+    "type": "pinmap",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    2.8,
+    2.8
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "ESC2",
+   "name": "ESC power pads (rear left)",
+   "printedLabel": null,
+   "type": "Edge solder pads",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -10.4,
+     13.55,
+     1.13
+    ],
+    "max": [
+     -3.6,
+     16.35,
+     1.33
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "notes": "Pad numbers are ours.",
+   "sources": {
+    "position": "cad",
+    "type": "pinmap",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    2.8,
+    2.8
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "ESC3",
+   "name": "ESC power pads (rear right)",
+   "printedLabel": null,
+   "type": "Edge solder pads",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -10.4,
+     -16.35,
+     1.13
+    ],
+    "max": [
+     -3.6,
+     -13.55,
+     1.33
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "Pad numbers are ours.",
+   "sources": {
+    "position": "cad",
+    "type": "pinmap",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    2.8,
+    2.8
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "ESC4",
+   "name": "ESC power pads (front right)",
+   "printedLabel": null,
+   "type": "Edge solder pads",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     3.6,
+     -16.35,
+     1.13
+    ],
+    "max": [
+     10.4,
+     -13.55,
+     1.33
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "Pad numbers are ours.",
+   "sources": {
+    "position": "cad",
+    "type": "pinmap",
+    "height": "cad"
+   },
+   "notVerified": [],
+   "padSize": [
+    2.8,
+    2.8
+   ],
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "I2C_PADS",
+   "name": "Battery monitor pads on the back",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 4,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -13.0,
+     15.4,
+     -0.55
+    ],
+    "max": [
+     -6.1,
+     16.75,
+     -0.35
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    -1
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "pinmap",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    -1
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "POWER_5V_1",
+   "connector": "POWER",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    15.5,
+    -0.83,
+    3.84
+   ],
+   "voltage": "5.2 V",
+   "direction": "power output",
+   "functions": [
+    "Flight controller supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [
+    "height"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "POWER_5V_2",
+   "connector": "POWER",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "VCC",
+   "position": [
+    15.5,
+    1.17,
+    3.84
+   ],
+   "voltage": "5.2 V",
+   "direction": "power output",
+   "functions": [
+    "Flight controller supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [
+    "height"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "POWER_SCL",
+   "connector": "POWER",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "SCL",
+   "position": [
+    15.5,
+    3.17,
+    3.84
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "I2C clock"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [
+    "voltage",
+    "height"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "POWER_SDA",
+   "connector": "POWER",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "SDA",
+   "position": [
+    15.5,
+    5.17,
+    3.84
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "I2C data"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": null,
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [
+    "voltage",
+    "height"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "POWER_GND_1",
+   "connector": "POWER",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    15.5,
+    7.17,
+    3.84
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [
+    "height"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "POWER_GND_2",
+   "connector": "POWER",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    15.5,
+    9.17,
+    3.84
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [
+    "height"
+   ],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "BAT_IN_POS",
+   "connector": "BAT_IN",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "B+",
+   "position": [
+    -36.5,
+    -3.6,
+    1.5
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power input",
+   "functions": [
+    "Battery positive in"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "BAT_IN_NEG",
+   "connector": "BAT_IN",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -36.5,
+    3.6,
+    1.5
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Battery negative"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "BAT_PADS_POS",
+   "connector": "BAT_PADS",
+   "number": 1,
+   "printedLabel": "BAT+",
+   "signal": "B+",
+   "position": [
+    -14.94,
+    -2.75,
+    1.2
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power input",
+   "functions": [
+    "Battery positive"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "pinmap",
+    "direction": "pinmap",
+    "functions": "pinmap"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "BAT_PADS_NEG",
+   "connector": "BAT_PADS",
+   "number": 2,
+   "printedLabel": "BAT-",
+   "signal": "GND",
+   "position": [
+    -14.94,
+    2.75,
+    1.2
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Battery negative"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "pinmap",
+    "direction": "pinmap",
+    "functions": "pinmap"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "ESC1_POS",
+   "connector": "ESC1",
+   "number": 1,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    5,
+    14.95,
+    1.25
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "pinmap",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "ESC1_NEG",
+   "connector": "ESC1",
+   "number": 2,
+   "printedLabel": "Gnd",
+   "signal": "GND",
+   "position": [
+    9,
+    14.95,
+    1.25
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "pinmap",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "ESC2_POS",
+   "connector": "ESC2",
+   "number": 1,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    -5,
+    14.95,
+    1.25
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "pinmap",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "ESC2_NEG",
+   "connector": "ESC2",
+   "number": 2,
+   "printedLabel": "Gnd",
+   "signal": "GND",
+   "position": [
+    -9,
+    14.95,
+    1.25
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "pinmap",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "ESC3_POS",
+   "connector": "ESC3",
+   "number": 1,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    -5,
+    -14.95,
+    1.25
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "pinmap",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "ESC3_NEG",
+   "connector": "ESC3",
+   "number": 2,
+   "printedLabel": "Gnd",
+   "signal": "GND",
+   "position": [
+    -9,
+    -14.95,
+    1.25
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "pinmap",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "ESC4_POS",
+   "connector": "ESC4",
+   "number": 1,
+   "printedLabel": "B+",
+   "signal": "B+",
+   "position": [
+    5,
+    -14.95,
+    1.25
+   ],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "functions": [
+    "To ESC positive"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "pinmap",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "ESC4_NEG",
+   "connector": "ESC4",
+   "number": 2,
+   "printedLabel": "Gnd",
+   "signal": "GND",
+   "position": [
+    9,
+    -14.95,
+    1.25
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "To ESC negative"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": "cad",
+    "height": "cad",
+    "voltage": "pinmap",
+    "direction": "shop",
+    "functions": "pinmap"
+   },
+   "notVerified": [],
+   "positionBasis": "Contact coordinates from local research."
+  },
+  {
+   "id": "I2C_PADS_5V",
+   "connector": "I2C_PADS",
+   "number": 1,
+   "printedLabel": "+5V",
+   "signal": "+5V",
+   "position": [
+    -12.325,
+    16.075,
+    -0.47
+   ],
+   "voltage": "5.2 V",
+   "direction": "power output",
+   "functions": [
+    "Supply"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": null,
+    "height": null,
+    "voltage": "pinmap",
+    "direction": null,
+    "functions": "pinmap",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "I2C_PADS_SCL",
+   "connector": "I2C_PADS",
+   "number": 2,
+   "printedLabel": "SCL",
+   "signal": "SCL",
+   "position": [
+    -10.475,
+    16.075,
+    -0.47
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "I2C clock"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinmap",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "I2C_PADS_SDA",
+   "connector": "I2C_PADS",
+   "number": 3,
+   "printedLabel": "SDA",
+   "signal": "SDA",
+   "position": [
+    -8.625,
+    16.075,
+    -0.47
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "I2C data"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinmap",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "I2C_PADS_GND",
+   "connector": "I2C_PADS",
+   "number": 4,
+   "printedLabel": "GND",
+   "signal": "GND",
+   "position": [
+    -6.775,
+    16.075,
+    -0.47
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "pinmap",
+    "number": "pinmap",
+    "signal": "pinmap",
+    "positionXY": null,
+    "height": null,
+    "voltage": "pinmap",
+    "direction": null,
+    "functions": "pinmap",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [
+  "Weight: shop page 24.5 g, comparison table 24 g."
+ ],
+ "notVerified": [
+  "The CAD file is named pcba-pm06-0702.stp. It is used here because its 2.0 mm socket pitch and position match the PM06D pin map, not the PM06 V2.",
+  "I2C signal voltage.",
+  "Battery lead length.",
+  "The four I2C pads on the back are listed without positions, measured only by order (+5V, SCL, SDA, GND)."
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -17.5,
+     17.5,
+     -17.5,
+     17.5,
+     -0.35,
+     1.2
+    ],
+    "r": 0.8,
+    "holes": [
+     [
+      15.25,
+      15.25,
+      3.0
+     ],
+     [
+      15.25,
+      -15.25,
+      3.0
+     ],
+     [
+      -15.25,
+      15.25,
+      3.0
+     ],
+     [
+      -15.25,
+      -15.25,
+      3.0
+     ]
+    ],
+    "m": "pcb",
+    "node": "board"
+   },
+   {
+    "box": [
+     -2.75,
+     3.25,
+     -3.25,
+     2.75,
+     1.2,
+     2.6
+    ],
+    "m": "chip",
+    "node": "components"
+   },
+   {
+    "box": [
+     -1.8199999999999998,
+     -1.52,
+     -3.61,
+     -2.89,
+     1.2,
+     1.3599999999999999
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -0.86,
+     -0.5599999999999999,
+     -3.61,
+     -2.89,
+     1.2,
+     1.3599999999999999
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     0.1,
+     0.4,
+     -3.61,
+     -2.89,
+     1.2,
+     1.3599999999999999
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     1.06,
+     1.3599999999999999,
+     -3.61,
+     -2.89,
+     1.2,
+     1.3599999999999999
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     2.02,
+     2.32,
+     -3.61,
+     -2.89,
+     1.2,
+     1.3599999999999999
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -1.8199999999999998,
+     -1.52,
+     2.39,
+     3.11,
+     1.2,
+     1.3599999999999999
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     -0.86,
+     -0.5599999999999999,
+     2.39,
+     3.11,
+     1.2,
+     1.3599999999999999
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     0.1,
+     0.4,
+     2.39,
+     3.11,
+     1.2,
+     1.3599999999999999
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     1.06,
+     1.3599999999999999,
+     2.39,
+     3.11,
+     1.2,
+     1.3599999999999999
+    ],
+    "m": "tin",
+    "node": "components"
+   },
+   {
+    "box": [
+     2.02,
+     2.32,
+     2.39,
+     3.11,
+     1.2,
+     1.3599999999999999
+    ],
+    "m": "tin",
+    "node": "components"
+   }
+  ],
+  "recesses": [],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ],
+   "bottom": [
+    [
+     0.3,
+     -0.4,
+     -1
+    ],
+    false
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

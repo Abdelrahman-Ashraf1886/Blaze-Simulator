@@ -1,0 +1,1169 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-pm08-can",
+ "componentIds": [
+  "9c0374f7-3c4e-52c1-aa44-63ace08b99a8"
+ ],
+ "kind": "power-module",
+ "name": "Holybro DroneCAN PM08 Power Module (14S 200A)",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": "15028 / 15029 / 15030 (three battery lead options)",
+ "mainChips": [
+  {
+   "part": "STM32F405RG",
+   "role": "CAN and measurement processor",
+   "source": "shop"
+  }
+ ],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. The cables run along X. Seen from above with the POWER sockets towards you, +X points right and +Y points away from you.",
+  "origin": "Centre of the 44.9 x 41.6 mm case body; Z = 0 on the mounting face.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   62.9,
+   41.6,
+   24.8
+  ],
+  "stated": "44.9 x 41.6 x 24.8 mm body, 62.9 mm across the mounting tabs",
+  "source": "drawing",
+  "notes": "The shop page rounds this to 45 x 41 x 26 mm.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -34.45,
+   -21.55,
+   0
+  ],
+  "max": [
+   34.45,
+   20.8,
+   24.8
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    26.95,
+    0
+   ],
+   "diameter": 3.1,
+   "slotLength": 5,
+   "source": "drawing"
+  },
+  {
+   "position": [
+    -26.95,
+    0
+   ],
+   "diameter": 3.1,
+   "slotLength": 5,
+   "source": "drawing"
+  }
+ ],
+ "mountingNotes": "Two slots, 53.9 mm apart, 3.1 mm wide with 5 mm between end centres along Y. The slot offset along Y is not dimensioned.",
+ "ratings": [
+  {
+   "name": "Battery",
+   "value": "2S to 14S (7 to 60.9 V)",
+   "unit": null,
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Continuous current",
+   "value": 200,
+   "unit": "A",
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Burst current",
+   "value": 400,
+   "unit": "A",
+   "condition": "1 second at 25 °C",
+   "source": "shop"
+  },
+  {
+   "name": "Burst current",
+   "value": 1000,
+   "unit": "A",
+   "condition": "under 1 second at 25 °C",
+   "source": "shop"
+  },
+  {
+   "name": "Current sensing, maximum",
+   "value": 376,
+   "unit": "A",
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Regulated outputs",
+   "value": "2 x 5.3 V, 3 A",
+   "unit": null,
+   "condition": null,
+   "source": "shop"
+  }
+ ],
+ "sources": {
+  "shop": {
+   "url": "https://holybro.com/products/dronecan-pm08-power-module-14s-200a",
+   "title": "Holybro PM08-CAN shop page (text, photos and pinout picture)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "drawing": {
+   "url": "https://cdn.shopifycdn.net/s/files/1/0604/5905/7341/files/PM08-CAN_Dimension_V001.pdf",
+   "title": "Holybro PM08-CAN dimension drawing",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "compare": {
+   "url": "https://docs.holybro.com/power-module-and-pdb/power-module-comparison",
+   "title": "Holybro Power Module Comparison",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "POWER1",
+   "name": "Flight controller power and CAN",
+   "printedLabel": "POWER1",
+   "type": "Molex CLIK-Mate, 6 contacts, side entry",
+   "contactCount": 6,
+   "pitch": 2.0,
+   "bounds": {
+    "min": [
+     3.0,
+     -21.55,
+     10.65
+    ],
+    "max": [
+     15.0,
+     -18.05,
+     14.15
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "Seen from outside, facing the sockets with the lid up, contact 1 (5V) is on the left. POWER1 is on the right, POWER2 on the left.",
+   "sources": {
+    "position": null,
+    "type": "shop",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "POWER2",
+   "name": "Flight controller power and CAN",
+   "printedLabel": "POWER2",
+   "type": "Molex CLIK-Mate, 6 contacts, side entry",
+   "contactCount": 6,
+   "pitch": 2.0,
+   "bounds": {
+    "min": [
+     -15.0,
+     -21.55,
+     10.65
+    ],
+    "max": [
+     -3.0,
+     -18.05,
+     14.15
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "Seen from outside, facing the sockets with the lid up, contact 1 (5V) is on the left. POWER1 is on the right, POWER2 on the left.",
+   "sources": {
+    "position": null,
+    "type": "shop",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "LEAD_A",
+   "name": "Battery cable",
+   "printedLabel": null,
+   "type": "8 AWG cable with XT90, tinned ends, or XT90 and ring terminals",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -34.45,
+     -15.75,
+     10.9
+    ],
+    "max": [
+     -22.25,
+     15.75,
+     13.9
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": "Red is positive, black is negative. The two cables leave opposite ends of the case; cable holes on one end are 28.5 mm apart along Y.",
+   "sources": {
+    "position": null,
+    "type": "shop",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "housingBounds": {
+    "min": [
+     -34.45,
+     -8.625,
+     10.9
+    ],
+    "max": [
+     -31.95,
+     8.625,
+     13.9
+    ]
+   },
+   "drawingContacts": [
+    {
+     "position": [
+      -34.45,
+      -7.125,
+      12.4
+     ]
+    },
+    {
+     "position": [
+      -34.45,
+      7.125,
+      12.4
+     ]
+    }
+   ],
+   "wireDiameter": 3.5714285714285716,
+   "shapes": [
+    {
+     "wire": [
+      [
+       -22.25,
+       -14.25,
+       12.4
+      ],
+      [
+       -25.25,
+       -14.25,
+       12.4
+      ],
+      [
+       -29.950000000000003,
+       -7.125,
+       12.4
+      ],
+      [
+       -31.950000000000003,
+       -7.125,
+       12.4
+      ]
+     ],
+     "d": 3,
+     "m": "red",
+     "smooth": 1
+    },
+    {
+     "wire": [
+      [
+       -22.25,
+       14.25,
+       12.4
+      ],
+      [
+       -25.25,
+       14.25,
+       12.4
+      ],
+      [
+       -29.950000000000003,
+       7.125,
+       12.4
+      ],
+      [
+       -31.950000000000003,
+       7.125,
+       12.4
+      ]
+     ],
+     "d": 3,
+     "m": "wireBlack",
+     "smooth": 1
+    }
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "leads",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "LEAD_B",
+   "name": "Load cable",
+   "printedLabel": null,
+   "type": "8 AWG cable with XT90 or tinned ends",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     22.25,
+     -15.75,
+     10.9
+    ],
+    "max": [
+     34.45,
+     15.75,
+     13.9
+    ]
+   },
+   "wireDirection": [
+    1,
+    0,
+    0
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "shop",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "housingBounds": {
+    "min": [
+     31.95,
+     -8.625,
+     10.9
+    ],
+    "max": [
+     34.45,
+     8.625,
+     13.9
+    ]
+   },
+   "drawingContacts": [
+    {
+     "position": [
+      34.45,
+      -7.125,
+      12.4
+     ]
+    },
+    {
+     "position": [
+      34.45,
+      7.125,
+      12.4
+     ]
+    }
+   ],
+   "wireDiameter": 3.5714285714285716,
+   "shapes": [
+    {
+     "wire": [
+      [
+       22.25,
+       -14.25,
+       12.4
+      ],
+      [
+       25.25,
+       -14.25,
+       12.4
+      ],
+      [
+       29.950000000000003,
+       -7.125,
+       12.4
+      ],
+      [
+       31.950000000000003,
+       -7.125,
+       12.4
+      ]
+     ],
+     "d": 3,
+     "m": "red",
+     "smooth": 1
+    },
+    {
+     "wire": [
+      [
+       22.25,
+       14.25,
+       12.4
+      ],
+      [
+       25.25,
+       14.25,
+       12.4
+      ],
+      [
+       29.950000000000003,
+       7.125,
+       12.4
+      ],
+      [
+       31.950000000000003,
+       7.125,
+       12.4
+      ]
+     ],
+     "d": 3,
+     "m": "wireBlack",
+     "smooth": 1
+    }
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "leads",
+   "drawingDirection": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "POWER1_5V_1",
+   "connector": "POWER1",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "5V",
+   "position": [
+    4.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": "5.3 V",
+   "direction": "power output",
+   "functions": [
+    "Flight controller supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER1_5V_2",
+   "connector": "POWER1",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "5V",
+   "position": [
+    6.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": "5.3 V",
+   "direction": "power output",
+   "functions": [
+    "Flight controller supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER1_CANH",
+   "connector": "POWER1",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "CAN-H",
+   "position": [
+    8.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "CAN high"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER1_CANL",
+   "connector": "POWER1",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "CAN-L",
+   "position": [
+    10.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "CAN low"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER1_GND_1",
+   "connector": "POWER1",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    12.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER1_GND_2",
+   "connector": "POWER1",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    14.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER2_5V_1",
+   "connector": "POWER2",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "5V",
+   "position": [
+    -14.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": "5.3 V",
+   "direction": "power output",
+   "functions": [
+    "Flight controller supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER2_5V_2",
+   "connector": "POWER2",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "5V",
+   "position": [
+    -12.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": "5.3 V",
+   "direction": "power output",
+   "functions": [
+    "Flight controller supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER2_CANH",
+   "connector": "POWER2",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "CAN-H",
+   "position": [
+    -10.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "CAN high"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER2_CANL",
+   "connector": "POWER2",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "CAN-L",
+   "position": [
+    -8.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "CAN low"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER2_GND_1",
+   "connector": "POWER2",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -6.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER2_GND_2",
+   "connector": "POWER2",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -4.0,
+    -21.55,
+    12.4
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": "shop",
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "LEAD_A_POS",
+   "connector": "LEAD_A",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "B+",
+   "position": [
+    -34.45,
+    -7.125,
+    12.4
+   ],
+   "voltage": "Battery voltage",
+   "direction": null,
+   "functions": [
+    "Battery positive"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": null,
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "LEAD_A_NEG",
+   "connector": "LEAD_A",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -34.45,
+    7.125,
+    12.4
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Battery negative"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": null,
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "LEAD_B_POS",
+   "connector": "LEAD_B",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "B+",
+   "position": [
+    34.45,
+    -7.125,
+    12.4
+   ],
+   "voltage": "Battery voltage",
+   "direction": null,
+   "functions": [
+    "Positive to the distribution board or ESCs"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": null,
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "LEAD_B_NEG",
+   "connector": "LEAD_B",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    34.45,
+    7.125,
+    12.4
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Negative"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": null,
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [
+  "Output voltage: shop page and case print 5.3 V; the comparison table says 5.2 V.",
+  "Height: drawing 24.8 mm, shop page and table 26 mm. Depth: drawing 41.6 mm, shop page 41 mm.",
+  "Input: shop 60.9 V, table 60 V."
+ ],
+ "notVerified": [
+  "Lead lengths and exact plug genders.",
+  "Contact positions inside the two sockets. Holybro's case CAD has no sockets.",
+  "Which lead is input and which is output: the case does not say in the pages read."
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -22.45,
+     22.45,
+     -20.8,
+     20.8,
+     0,
+     23.3
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "enclosure0",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "plate": [
+     -22.2,
+     22.2,
+     -20.55,
+     20.55,
+     23.3,
+     23.52
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "dark",
+    "node": "enclosure1",
+    "chamfer": 0,
+    "edgeBevel": 0
+   },
+   {
+    "plate": [
+     -22.45,
+     22.45,
+     -20.8,
+     20.8,
+     23.52,
+     24.8
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "enclosure2",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "plate": [
+     -31.45,
+     31.45,
+     -20.8,
+     20.8,
+     0,
+     1.05
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "mountingFlange",
+    "slots": [
+     [
+      26.95,
+      0,
+      3.1,
+      5
+     ],
+     [
+      -26.95,
+      0,
+      3.1,
+      5
+     ]
+    ]
+   }
+  ],
+  "recesses": [
+   [
+    2.93,
+    15.07,
+    -22.55,
+    -17.970000000000002,
+    10.58,
+    14.22
+   ],
+   [
+    -15.07,
+    -2.93,
+    -22.55,
+    -17.970000000000002,
+    10.58,
+    14.22
+   ]
+  ],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened. Shown with the documented tinned lead option."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

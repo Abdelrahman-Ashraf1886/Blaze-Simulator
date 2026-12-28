@@ -1,0 +1,699 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-px4flow",
+ "componentIds": [
+  "175a1af2-7a5b-5825-9f9a-b1d0fdc36739"
+ ],
+ "kind": "optical-flow-sensor",
+ "name": "Holybro PX4FLOW",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": "19001",
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points along the long side, +Y left.",
+  "origin": "Centre of the board; heights not set.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   45.5,
+   35,
+   null
+  ],
+  "stated": "45.5 mm x 35 mm",
+  "source": "px4",
+  "notes": "Height including the lens and sonar is not published.",
+  "notVerified": [
+   "height"
+  ]
+ },
+ "bounds": {
+  "min": [
+   -22.75,
+   -17.5,
+   0
+  ],
+  "max": [
+   22.75,
+   17.5,
+   7
+  ]
+ },
+ "mountingHoles": [],
+ "mountingNotes": "Not published in the pages read.",
+ "ratings": [],
+ "sources": {
+  "shop": {
+   "url": "https://holybro.com/products/px4flow",
+   "title": "Holybro PX4FLOW shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "px4": {
+   "url": "https://docs.px4.io/v1.13/en/sensor/px4flow",
+   "title": "PX4 v1.13: PX4FLOW (legacy page)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "I2C1",
+   "name": "I2C port",
+   "printedLabel": null,
+   "type": "Hirose DF13, 4 contacts",
+   "contactCount": 4,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -22.25,
+     13.5,
+     1.6
+    ],
+    "max": [
+     -16.5,
+     17.0,
+     5.1
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "px4",
+    "height": null
+   },
+   "notVerified": [
+    "exact type on the Holybro version",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "SERIAL",
+   "name": "Second port",
+   "printedLabel": null,
+   "type": "6 contacts, Molex 1.25 mm according to the supplied cable",
+   "contactCount": 6,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -16.25,
+     13.5,
+     1.6
+    ],
+    "max": [
+     -8.0,
+     17.0,
+     5.1
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "shop",
+    "height": null
+   },
+   "notVerified": [
+    "connector on the board itself",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "USB",
+   "name": "USB port",
+   "printedLabel": null,
+   "type": "Micro USB-B",
+   "contactCount": 0,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -7.25,
+     14.0,
+     1.6
+    ],
+    "max": [
+     1.25,
+     17.0,
+     5.6
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "px4",
+    "height": null
+   },
+   "notVerified": [
+    "contacts not published",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "usb",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "I2C1_1",
+   "connector": "I2C1",
+   "number": 1,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -21.25,
+    15.25,
+    5.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "I2C, supply and ground; order not published in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "px4",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "I2C1_2",
+   "connector": "I2C1",
+   "number": 2,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -20.0,
+    15.25,
+    5.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "I2C, supply and ground; order not published in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "px4",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "I2C1_3",
+   "connector": "I2C1",
+   "number": 3,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -18.75,
+    15.25,
+    5.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "I2C, supply and ground; order not published in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "px4",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "I2C1_4",
+   "connector": "I2C1",
+   "number": 4,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -17.5,
+    15.25,
+    5.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "I2C, supply and ground; order not published in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "px4",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "SERIAL_1",
+   "connector": "SERIAL",
+   "number": 1,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -15.25,
+    15.25,
+    5.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Not described in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "SERIAL_2",
+   "connector": "SERIAL",
+   "number": 2,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -14.0,
+    15.25,
+    5.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Not described in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "SERIAL_3",
+   "connector": "SERIAL",
+   "number": 3,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -12.75,
+    15.25,
+    5.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Not described in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "SERIAL_4",
+   "connector": "SERIAL",
+   "number": 4,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -11.5,
+    15.25,
+    5.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Not described in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "SERIAL_5",
+   "connector": "SERIAL",
+   "number": 5,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -10.25,
+    15.25,
+    5.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Not described in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "SERIAL_6",
+   "connector": "SERIAL",
+   "number": 6,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -9.0,
+    15.25,
+    5.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Not described in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "shop",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [],
+ "notVerified": [
+  "Contact order of every connector.",
+  "Whether Holybro's version uses the Hirose DF13 socket of the original design; its package lists \"Molex 1.25 mm\" cables.",
+  "Supply voltage.",
+  "Height, mounting holes and all positions."
+ ],
+ "status": "Discontinued. PX4 has not supported it since v1.13.",
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -22.75,
+     22.75,
+     -17.5,
+     17.5,
+     0,
+     1.6
+    ],
+    "r": 0.8,
+    "holes": [],
+    "m": "pcb",
+    "node": "board"
+   },
+   {
+    "cyl": [
+     "z",
+     -8,
+     0,
+     1.6,
+     6.85,
+     5
+    ],
+    "m": "darkMetal",
+    "node": "optics"
+   },
+   {
+    "cyl": [
+     "z",
+     -8,
+     0,
+     6.85,
+     7,
+     3.2
+    ],
+    "m": "glass",
+    "node": "optics"
+   },
+   {
+    "cyl": [
+     "z",
+     6,
+     -7,
+     1.6,
+     6.85,
+     5
+    ],
+    "m": "darkMetal",
+    "node": "optics"
+   },
+   {
+    "cyl": [
+     "z",
+     6,
+     -7,
+     6.85,
+     7,
+     3.2
+    ],
+    "m": "glass",
+    "node": "optics"
+   },
+   {
+    "cyl": [
+     "z",
+     6,
+     7,
+     1.6,
+     6.85,
+     5
+    ],
+    "m": "darkMetal",
+    "node": "optics"
+   },
+   {
+    "cyl": [
+     "z",
+     6,
+     7,
+     6.85,
+     7,
+     3.2
+    ],
+    "m": "glass",
+    "node": "optics"
+   }
+  ],
+  "recesses": [],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened.",
+  "drawingHeightMm": 7,
+  "heightBasis": "Drawing aid only. Research thickness is unknown."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

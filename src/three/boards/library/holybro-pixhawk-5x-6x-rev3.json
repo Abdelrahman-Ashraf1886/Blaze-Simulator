@@ -1,0 +1,547 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-pixhawk-5x-6x-rev3",
+ "componentIds": [
+  "b78e6ce9-6323-5001-960a-f97a6f3bf12d",
+  "7ba3a49a-f4b6-5511-a435-aaef806988d8"
+ ],
+ "kind": "flight-controller",
+ "name": "Holybro Pixhawk 5X and Pixhawk 6X Rev 3/4",
+ "maker": "Holybro",
+ "revision": "6X: Rev 3 and 4",
+ "productCode": null,
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points towards the arrow on the lid, +Y left.",
+  "origin": "Centre of the 38.8 x 31.8 mm case; Z = 0 on the lower face.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   38.8,
+   31.8,
+   14.6
+  ],
+  "stated": "38.8 x 31.8 x 14.6 mm",
+  "source": "dimensions",
+  "notes": "Holybro's drawing is titled \"Pixhawk 5X & 6X Flight Controller Module\".",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -19.4,
+   -15.9,
+   0
+  ],
+  "max": [
+   19.4,
+   15.9,
+   14.6
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    15.7,
+    12.2
+   ],
+   "diameter": 2.0,
+   "thread": "M2",
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    15.7,
+    -12.2
+   ],
+   "diameter": 2.0,
+   "thread": "M2",
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    -15.7,
+    12.2
+   ],
+   "diameter": 2.0,
+   "thread": "M2",
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    -15.7,
+    -12.2
+   ],
+   "diameter": 2.0,
+   "thread": "M2",
+   "source": "dimensions"
+  }
+ ],
+ "mountingNotes": "M2, 3.5 mm deep, 31.4 x 24.4 mm, 3.7 mm from the edges.",
+ "ratings": [
+  {
+   "name": "POWER1 / POWER2 supply",
+   "value": "4.9 to 5.5 V",
+   "unit": null,
+   "condition": "normal operation",
+   "source": "px4"
+  },
+  {
+   "name": "USB supply",
+   "value": "4.75 to 5.25 V",
+   "unit": null,
+   "condition": "normal operation",
+   "source": "px4"
+  },
+  {
+   "name": "Maximum input",
+   "value": 6,
+   "unit": "V",
+   "condition": null,
+   "source": "px4"
+  }
+ ],
+ "sources": {
+  "dimensions": {
+   "url": "https://docs.holybro.com/autopilot/pixhawk-6x/dimensions/rev-3-and-4",
+   "title": "Holybro Pixhawk 5X and 6X Rev 3 and 4 dimensions",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "shop": {
+   "url": "https://holybro.com/products/pixhawk-6x-rev3",
+   "title": "Holybro Pixhawk 6X Rev 3 shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "shop5X": {
+   "url": "https://holybro.com/products/pixhawk-5x",
+   "title": "Holybro Pixhawk 5X shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "px4": {
+   "url": "https://docs.px4.io/main/en/flight_controller/pixhawk6x",
+   "title": "PX4: Holybro Pixhawk 6X",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "px45X": {
+   "url": "https://docs.px4.io/main/en/flight_controller/pixhawk5x",
+   "title": "PX4: Holybro Pixhawk 5X",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "bus": {
+   "url": "https://holybro.com/products/pixhawk-jetson-baseboard",
+   "title": "Holybro Pixhawk Jetson Baseboard shop page (names the 100 and 50 pin Hirose DF40 bus sockets)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "BUS100",
+   "name": "Pixhawk Autopilot Bus, 100 contacts",
+   "printedLabel": null,
+   "type": "Hirose DF40, 100 contacts",
+   "contactCount": 100,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -12.3,
+     -10.0,
+     0
+    ],
+    "max": [
+     -9.5,
+     10.0,
+     0.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    -1
+   ],
+   "notes": "On the lower face, centre at x = -10.9, y = 0.",
+   "sources": {
+    "position": "dimensions",
+    "type": "bus",
+    "height": null
+   },
+   "notVerified": [
+    "contact signals",
+    "housing dimensions",
+    "height"
+   ],
+   "positionBasis": "Bus centre from research notes, housing footprint and depth are drawing aids.",
+   "style": "mezzanine"
+  },
+  {
+   "id": "BUS50",
+   "name": "Pixhawk Autopilot Bus, 50 contacts",
+   "printedLabel": null,
+   "type": "Hirose DF40, 50 contacts",
+   "contactCount": 50,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     13.6,
+     -5.0,
+     0
+    ],
+    "max": [
+     16.4,
+     5.0,
+     0.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    -1
+   ],
+   "notes": "On the lower face, centre at x = 15.0, y = 0.",
+   "sources": {
+    "position": "dimensions",
+    "type": "bus",
+    "height": null
+   },
+   "notVerified": [
+    "contact signals",
+    "housing dimensions",
+    "height"
+   ],
+   "positionBasis": "Bus centre from research notes, housing footprint and depth are drawing aids.",
+   "style": "mezzanine"
+  }
+ ],
+ "contacts": [],
+ "conflicts": [],
+ "notVerified": [
+  "Signals of the 100 and 50 bus contacts. They are defined in the Pixhawk Autopilot Bus standard; the user never wires them.",
+  "The module has no wireable socket. All cables go to a baseboard: see carrierBoards.",
+  "Ratings are taken from the PX4 Pixhawk 6X page."
+ ],
+ "carrierBoards": [
+  "holybro-pixhawk-baseboard-v1",
+  "holybro-pixhawk-baseboard-v2a",
+  "holybro-pixhawk-mini-baseboard"
+ ],
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Simplified geometry from local research. Corner radii, bevels, lid seams, case recesses, screw heads, underside bus contact detail, outlines and labels are drawing aids, as are connector housing shapes and unverified positions."
+ },
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -19.4,
+     19.4,
+     -15.9,
+     15.9,
+     1.4100000000000001,
+     13.1
+    ],
+    "m": "darkMetal",
+    "ink": "#272d34",
+    "holes": [
+     [
+      15.7,
+      12.2,
+      2.0
+     ],
+     [
+      15.7,
+      -12.2,
+      2.0
+     ],
+     [
+      -15.7,
+      12.2,
+      2.0
+     ],
+     [
+      -15.7,
+      -12.2,
+      2.0
+     ]
+    ],
+    "r": 1.5,
+    "chamfer": 0.25,
+    "edgeBevel": 0.25
+   },
+   {
+    "plate": [
+     -19.15,
+     19.15,
+     -15.65,
+     15.65,
+     13.1,
+     13.32
+    ],
+    "m": "dark",
+    "ink": "#272d34",
+    "holes": [
+     [
+      15.7,
+      12.2,
+      2.0
+     ],
+     [
+      15.7,
+      -12.2,
+      2.0
+     ],
+     [
+      -15.7,
+      12.2,
+      2.0
+     ],
+     [
+      -15.7,
+      -12.2,
+      2.0
+     ]
+    ],
+    "r": 1.5,
+    "chamfer": 0,
+    "edgeBevel": 0
+   },
+   {
+    "plate": [
+     -19.4,
+     19.4,
+     -15.9,
+     15.9,
+     13.32,
+     14.6
+    ],
+    "m": "darkMetal",
+    "ink": "#272d34",
+    "holes": [],
+    "r": 1.5,
+    "chamfer": 0.25,
+    "edgeBevel": 0.25,
+    "labels": [
+     [
+      "PIXHAWK 5X / 6X",
+      0,
+      0,
+      2.8
+     ]
+    ]
+   },
+   {
+    "plate": [
+     -19.4,
+     19.4,
+     -15.9,
+     15.9,
+     0.8,
+     1.4100000000000001
+    ],
+    "m": "darkMetal",
+    "ink": "#272d34",
+    "holes": [
+     [
+      15.7,
+      12.2,
+      3.2
+     ],
+     [
+      15.7,
+      -12.2,
+      3.2
+     ],
+     [
+      -15.7,
+      12.2,
+      3.2
+     ],
+     [
+      -15.7,
+      -12.2,
+      3.2
+     ]
+    ],
+    "r": 1.5,
+    "chamfer": 0,
+    "edgeBevel": 0
+   },
+   {
+    "lathe": [
+     [
+      1.4700000000000002,
+      0.9400000000000001
+     ],
+     [
+      1.2,
+      1.4100000000000001
+     ],
+     [
+      0.98,
+      1.46
+     ]
+    ],
+    "at": [
+     15.7,
+     12.2
+    ],
+    "n": 20,
+    "m": "grey",
+    "node": "fasteners"
+   },
+   {
+    "box": [
+     14.739999999999998,
+     16.66,
+     12.059999999999999,
+     12.34,
+     0.925,
+     0.9500000000000001
+    ],
+    "m": "dark",
+    "node": "fasteners"
+   },
+   {
+    "lathe": [
+     [
+      1.4700000000000002,
+      0.9400000000000001
+     ],
+     [
+      1.2,
+      1.4100000000000001
+     ],
+     [
+      0.98,
+      1.46
+     ]
+    ],
+    "at": [
+     15.7,
+     -12.2
+    ],
+    "n": 20,
+    "m": "grey",
+    "node": "fasteners"
+   },
+   {
+    "box": [
+     14.739999999999998,
+     16.66,
+     -12.34,
+     -12.059999999999999,
+     0.925,
+     0.9500000000000001
+    ],
+    "m": "dark",
+    "node": "fasteners"
+   },
+   {
+    "lathe": [
+     [
+      1.4700000000000002,
+      0.9400000000000001
+     ],
+     [
+      1.2,
+      1.4100000000000001
+     ],
+     [
+      0.98,
+      1.46
+     ]
+    ],
+    "at": [
+     -15.7,
+     12.2
+    ],
+    "n": 20,
+    "m": "grey",
+    "node": "fasteners"
+   },
+   {
+    "box": [
+     -16.66,
+     -14.739999999999998,
+     12.059999999999999,
+     12.34,
+     0.925,
+     0.9500000000000001
+    ],
+    "m": "dark",
+    "node": "fasteners"
+   },
+   {
+    "lathe": [
+     [
+      1.4700000000000002,
+      0.9400000000000001
+     ],
+     [
+      1.2,
+      1.4100000000000001
+     ],
+     [
+      0.98,
+      1.46
+     ]
+    ],
+    "at": [
+     -15.7,
+     -12.2
+    ],
+    "n": 20,
+    "m": "grey",
+    "node": "fasteners"
+   },
+   {
+    "box": [
+     -16.66,
+     -14.739999999999998,
+     -12.34,
+     -12.059999999999999,
+     0.925,
+     0.9500000000000001
+    ],
+    "m": "dark",
+    "node": "fasteners"
+   }
+  ],
+  "render": {
+   "width": 1000,
+   "samples": 8,
+   "padding": 1.13
+  },
+  "views": {
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ],
+   "angle": [
+    [
+     0.85,
+     -1,
+     0.95
+    ],
+    false
+   ],
+   "bottom": [
+    [
+     0.3,
+     -0.4,
+     -1
+    ],
+    false
+   ]
+  }
+ }
+}

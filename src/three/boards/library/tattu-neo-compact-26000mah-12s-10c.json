@@ -1,0 +1,339 @@
+{
+ "schemaVersion": 1,
+ "id": "tattu-neo-compact-26000mah-12s-10c",
+ "kind": "battery",
+ "generator": "catalog_library.py",
+ "name": "Tattu Neo Compact 26000mAh 12S 10C",
+ "maker": "Tattu",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Leads exit toward -X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Pack envelope and connector identities come from the listed sources. Case finish, lead routing, plug shells and contact positions are schematic. Leads are drawn shortened where needed. Cell count describes the pack. Balance pin assignments are unverified."
+ },
+ "bounds": {
+  "min": [
+   -121.5,
+   -48.0,
+   -122.0
+  ],
+  "max": [
+   58.5,
+   48.0,
+   122.0
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://genstattu.com/tattu-uav-battery.html?page=2",
+   "read": "2026-12-24",
+   "title": "Tattu Neo Compact 26000mAh 12S 10C",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://genstattu.com/tattu-neo-compact-26000mah-12s-44-4v-10c-smart-lipo-battery-with-as150u-f-plug-neo-compact/",
+   "read": "2026-12-28",
+   "title": "Tattu Neo Compact 26000mAh 12S 10C",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "series": {
+   "value": 12,
+   "source": "source1"
+  },
+  "connector": {
+   "value": "AS150U-F",
+   "source": "source1"
+  },
+  "packEnvelopeMm": {
+   "value": [
+    117,
+    96,
+    244
+   ],
+   "source": "source2"
+  },
+  "balanceConnector": {
+   "value": "AS150",
+   "source": "source2"
+  },
+  "mainLeadLengthMm": {
+   "value": 230,
+   "source": "source2"
+  },
+  "balanceLeadLengthMm": {
+   "value": 155,
+   "source": "source2"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MAIN",
+   "name": "Main discharge lead",
+   "type": "AS150U-F",
+   "style": "batteryPlug",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -121.5,
+     -35.08,
+     -6.5
+    ],
+    "max": [
+     -98.5,
+     -9.080000000000002,
+     6.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "wireDiameter": 4.8
+  },
+  {
+   "id": "BALANCE",
+   "name": "12S balance interface",
+   "type": "AS150",
+   "style": "signal",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -92.5,
+     16.0,
+     -3.5
+    ],
+    "max": [
+     -84.5,
+     32.0,
+     3.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "notes": "12 series cells. Physical pinout and polarity are unverified."
+  }
+ ],
+ "contacts": [
+  {
+   "id": "MAIN_1",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -121.5,
+    -28.450000000000003,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "MAIN_2",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -121.5,
+    -15.71,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case details",
+  "lead routing",
+  "plug geometry and contact placement",
+  "connector polarity and balance pinout"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -58.5,
+     58.5,
+     -48.0,
+     48.0,
+     -122.0,
+     116.0
+    ],
+    "m": "darkMetal",
+    "node": "pack",
+    "chamfer": 2.5
+   },
+   {
+    "box": [
+     -57.8,
+     57.8,
+     -47.3,
+     47.3,
+     115.0,
+     122.0
+    ],
+    "m": "grey",
+    "node": "cap",
+    "chamfer": 1.375
+   },
+   {
+    "wire": [
+     [
+      -57.5,
+      -28.450000000000003,
+      0
+     ],
+     [
+      -76.5,
+      -28.450000000000003,
+      -1.4
+     ],
+     [
+      -98.5,
+      -28.450000000000003,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -57.5,
+      -15.71,
+      0
+     ],
+     [
+      -76.5,
+      -15.71,
+      -1.4
+     ],
+     [
+      -98.5,
+      -15.71,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -57.5,
+      24.0,
+      0
+     ],
+     [
+      -71.5,
+      24.0,
+      2
+     ],
+     [
+      -84.5,
+      24.0,
+      0
+     ]
+    ],
+    "d": 4.2,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "leads": [
+    [
+     -1,
+     0,
+     0
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6,
+   "padding": 1.3
+  }
+ },
+ "size": {
+  "mm": [
+   117,
+   96,
+   244
+  ],
+  "source": "source2",
+  "notes": "Used the current page's repeated dimensions and the connector in its title and seed. Pack only, excluding the leads.",
+  "notVerified": []
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

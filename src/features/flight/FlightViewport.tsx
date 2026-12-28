@@ -16,6 +16,8 @@ import { MovingActors, TwinWorldScene } from './TwinWorldScene'
 import type { SimMover } from '@/domain/movers'
 import { useComponentIndex } from '../workshop/component-index'
 import { linkedComponent, type ComponentIndex } from '../workshop/links'
+import { LibraryModel } from '@/three/boards/LibraryModel'
+import { libraryModelFor } from '@/three/boards/library-models'
 import { catalogModelFor, catalogScaleX } from '@/three/catalog'
 import { CatalogModel } from '@/three/catalog/CatalogModel'
 import { PropellerModel } from '@/three/part-models'
@@ -321,6 +323,7 @@ function SpinningPropeller({ rotor, frame, geo, stalled, clip }: {
   })
   const { componentId, shape } = rotor.prop
   const catalog = shape.type === 'cylinder' ? catalogModelFor(componentId, shape) : null
+  const library = shape.type === 'cylinder' ? libraryModelFor(componentId) : undefined
   const fallback = shape.type === 'cylinder'
     ? <PropellerModel radius={shape.radius} height={shape.height} blades={rotor.blades} spin={rotor.spin} pitch={rotor.pitch} carbon={rotor.carbon} />
     : <PartsModel doc={rotor.localDoc} geo={geo} editable={false} />
@@ -328,7 +331,7 @@ function SpinningPropeller({ rotor, frame, geo, stalled, clip }: {
     <group ref={rotation}>
       <group quaternion={rotor.orientation}>
         <group ref={blades}>
-          {catalog ? <CatalogModel model={catalog} fallback={fallback} propellerSpin={rotor.spin} /> : fallback}
+          {catalog ? <CatalogModel model={catalog} fallback={fallback} propellerSpin={rotor.spin} /> : library ? <LibraryModel id={library} part={rotor.prop} spin={rotor.spin} fallback={fallback} /> : fallback}
         </group>
         <PartsModel doc={rotor.childrenDoc} geo={geo} editable={false} />
       </group>
@@ -453,7 +456,7 @@ export function FlightViewport({ frame, doc, geo, projectId, running = false, re
             <directionalLight position={[3, -2, 5]} intensity={2} />
             <directionalLight position={[-4, 3, 2]} intensity={1.2} />
           </>}
-          <CameraRig frame={frame} mode={activeMode} running={running} follow={showOverview ? worldOverview : follow} exterior={settings}
+          <CameraRig frame={frame} mode={activeMode} running={running} follow={follow} exterior={settings} overview={showOverview ? worldOverview : undefined}
             drag={pointerMode ? drag[pointerMode] ?? initialDrag : initialDrag} mount={mount} />
           {replay ? replay.environment : worldId ? <TwinWorldScene worldId={worldId} movers={movers} /> : <EnvironmentMeshes environment={doc?.environment} />}
           {movers && <MovingActors movers={movers} timeS={frame.timeS} />}

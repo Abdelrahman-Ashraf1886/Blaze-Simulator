@@ -17,7 +17,7 @@ import {
 import { toThreeCameraQuaternion, type CameraPose } from './cameras'
 import type { FlightFrame } from './frame'
 
-export function CameraRig({ frame, mode, running, follow, exterior, drag, mount }: {
+export function CameraRig({ frame, mode, running, follow, exterior, drag, mount, overview }: {
   frame: FlightFrame
   mode: CameraMode
   running: boolean
@@ -25,10 +25,11 @@ export function CameraRig({ frame, mode, running, follow, exterior, drag, mount 
   exterior: CameraSettings
   drag: CameraDrag
   mount?: CameraPose
+  overview?: CameraSettings
 }) {
   const view = useRef<CameraViewState>({})
   useFrame(({ camera }, deltaS) => {
-    const pose = viewCameraPose(view.current, frame, mode, running, deltaS, follow, exterior, drag, mount)
+    const pose = viewCameraPose(view.current, frame, mode, running, deltaS, follow, exterior, drag, mount, overview)
     camera.position.set(...pose.positionM)
     camera.quaternion.copy(toThreeCameraQuaternion(pose.quaternion))
     if (camera instanceof PerspectiveCamera && camera.fov !== pose.fovDeg) {

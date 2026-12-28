@@ -1,0 +1,447 @@
+{
+ "schemaVersion": 1,
+ "id": "tmotor-air-40a-6s",
+ "kind": "esc",
+ "name": "T-Motor AIR 40A 6S",
+ "maker": "T-Motor",
+ "revision": "2-6S, no BEC",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "No catalog model of this ESC exists."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up (label or fins up). The motor wires leave along +X, the battery and signal wires along -X.",
+  "origin": "Centre of the underside of the stated body size.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [55.6, 25.2, 11.3],
+  "stated": "55.6 x 25.2 x 11.3 mm",
+  "source": "product",
+  "notes": "Case only, without wires.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-57.8, -12.6, 0.0],
+  "max": [57.8, 12.6, 11.32],
+  "notes": ""
+ },
+ "cable": {
+  "battery": null,
+  "motor": null,
+  "drawnLength": 30,
+  "source": null,
+  "notes": "The model draws short wire ends; the wiring page should draw the rest."
+ },
+ "rating": {
+  "continuous": "40 A",
+  "peak": "60 A for 10 s",
+  "source": "product"
+ },
+ "sources": {
+  "product": {
+   "url": "https://store.tmotor.com/product/air-40a-6s-esc.html",
+   "title": "T-Motor AIR 40A product page (table)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PHASE_WIRES",
+   "name": "Motor wires",
+   "printedLabel": null,
+   "type": "Three loose wires, ends not stated",
+   "style": "leads",
+   "pitch": 6.5,
+   "bounds": {
+    "min": [52.8, -7.76, 3.49],
+    "max": [57.8, 7.76, 6.01]
+   },
+   "wireDirection": [1, 0, 0],
+   "wireDiameter": 3.0,
+   "sources": {
+    "position": null,
+    "type": null,
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height",
+    "type"
+   ]
+  },
+  {
+   "id": "BATTERY",
+   "name": "Battery wires",
+   "printedLabel": null,
+   "type": "Two loose wires, no plug stated",
+   "style": "leads",
+   "pitch": 17.0,
+   "bounds": {
+    "min": [-57.8, -9.97, 3.28],
+    "max": [-52.8, 9.97, 6.22]
+   },
+   "wireDirection": [-1, 0, 0],
+   "wireDiameter": 3.5,
+   "sources": {
+    "position": null,
+    "type": null,
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height",
+    "type"
+   ]
+  },
+  {
+   "id": "SIGNAL",
+   "name": "Signal wires",
+   "printedLabel": null,
+   "type": "Thin wires; the plug on their end is not drawn",
+   "style": "leads",
+   "pitch": null,
+   "bounds": {
+    "min": [-57.8, -1.204, 4.246],
+    "max": [-52.8, 1.204, 5.254]
+   },
+   "wireDirection": [-1, 0, 0],
+   "wireDiameter": 1.2,
+   "sources": {
+    "position": null,
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PHASE_1",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [55.3, 6.5, 4.75],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "PHASE_2",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [55.3, 0.0, 4.75],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "PHASE_3",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [55.3, -6.5, 4.75],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "BAT_P",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-55.3, -8.5, 4.75],
+   "voltage": "2-6S battery",
+   "direction": "input",
+   "wireColour": "red",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "BAT_N",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-55.3, 8.5, 4.75],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "SIG",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Throttle signal",
+   "position": [-55.3, 0.7, 4.75],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": "white",
+   "functions": [
+    "Throttle signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "SIG_GND",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Signal ground",
+   "position": [-55.3, -0.7, 4.75],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Signal ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height"
+   ]
+  }
+ ],
+ "notVerified": [
+  "Wire sizes and lengths: not stated.",
+  "Exact places of the wires on the case.",
+  "Which side the red battery wire is on.",
+  "The page states a twisted pair for the throttle signal, but not its colours."
+ ],
+ "drawing": {
+  "materials": {
+   "phase": [
+    "#c4571c",
+    0,
+    0.5
+   ]
+  },
+  "shapes": [
+   {
+    "plate": [-27.3, 27.3, -12.6, 12.6, 0, 11.3],
+    "r": 3,
+    "chamfer": 1.6,
+    "m": "shrink"
+   },
+   {
+    "plate": [-13.9, 21.128, -9.072, 9.072, 11.290000000000001, 11.32],
+    "r": 1.5,
+    "m": "grey"
+   },
+   {
+    "wire": [
+     [25.8, 6.5, 4.75],
+     [52.9, 6.5, 4.75]
+    ],
+    "d": 3.0,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [25.8, 0.0, 4.75],
+     [52.9, 0.0, 4.75]
+    ],
+    "d": 3.0,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [25.8, -6.5, 4.75],
+     [52.9, -6.5, 4.75]
+    ],
+    "d": 3.0,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-25.8, -8.5, 4.75],
+     [-52.9, -8.5, 4.75]
+    ],
+    "d": 3.5,
+    "m": "red",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-25.8, 8.5, 4.75],
+     [-52.9, 8.5, 4.75]
+    ],
+    "d": 3.5,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-25.8, 0.7, 4.75],
+     [-52.9, 0.7, 4.75]
+    ],
+    "d": 1.2,
+    "m": "wireWhite",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-25.8, -0.7, 4.75],
+     [-52.9, -0.7, 4.75]
+    ],
+    "d": 1.2,
+    "m": "wireBlack",
+    "n": 8,
+    "smooth": 1
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [0.7, -1, 0.95],
+    false
+   ]
+  }
+ }
+}

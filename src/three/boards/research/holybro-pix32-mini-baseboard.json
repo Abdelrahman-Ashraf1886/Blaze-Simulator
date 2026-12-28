@@ -1,0 +1,3299 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-pix32-mini-baseboard",
+  "componentIds": [],
+  "kind": "flight-controller-baseboard",
+  "name": "Holybro Pix32 v5 / v6 Mini Baseboard",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": null,
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points towards the arrow on the flight controller, +Y left.",
+    "origin": "Centre of the board outline; heights not set.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      60.5,
+      45.5,
+      null
+    ],
+    "stated": "60.5 x 45.5 mm",
+    "source": "dimensions",
+    "notes": null,
+    "notVerified": [
+      "height"
+    ]
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        26.5,
+        18.75
+      ],
+      "diameter": 2.4,
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        26.5,
+        -18.75
+      ],
+      "diameter": 2.4,
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        -11,
+        18.75
+      ],
+      "diameter": 2.4,
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        -11,
+        -18.75
+      ],
+      "diameter": 2.4,
+      "source": "dimensions"
+    }
+  ],
+  "mountingNotes": "37.5 x 37.5 mm, the rear pair 19.25 mm from the rear edge. These screws also hold the module.",
+  "ratings": [
+    {
+      "name": "Servo rail",
+      "value": "0 to 36 V",
+      "unit": null,
+      "condition": "input; the board does not power it",
+      "source": "ports"
+    }
+  ],
+  "sources": {
+    "ports": {
+      "url": "https://docs.holybro.com/autopilot/pix32-v6/pix32-v6-mini-base-ports",
+      "title": "Holybro Pix32 v6 mini base ports",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "dimensions": {
+      "url": "https://docs.holybro.com/autopilot/pix32-v6/dimensions",
+      "title": "Holybro Pix32 v5 mini baseboard dimensions",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "pinoutV5": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/Holybro_Pix32-V5-Base-Mini-Pinouts.pdf",
+      "title": "Holybro Pix32 v5 mini base pinouts",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "POWER1",
+      "name": "Power module (analog)",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM1",
+      "name": "Telemetry 1",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM2",
+      "name": "Telemetry 2",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM3_I2CA",
+      "name": "Telemetry 3 (with I2C on Pix32 v5)",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM4_GPS2",
+      "name": "Telemetry 4 or GPS 2",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1",
+      "name": "GPS 1 with safety switch",
+      "printedLabel": null,
+      "type": "JST GH, 10 contacts",
+      "contactCount": 10,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "DSM",
+      "name": "Spektrum receiver",
+      "printedLabel": null,
+      "type": "JST ZH, 3 contacts",
+      "contactCount": 3,
+      "pitch": 1.5,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "USB",
+      "name": "USB on a GH socket",
+      "printedLabel": null,
+      "type": "JST GH, 4 contacts",
+      "contactCount": 4,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "CAN1",
+      "name": "CAN 1",
+      "printedLabel": null,
+      "type": "JST GH, 4 contacts",
+      "contactCount": 4,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "CAN2",
+      "name": "CAN 2",
+      "printedLabel": null,
+      "type": "JST GH, 4 contacts",
+      "contactCount": 4,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Contact 1: hold the socket so that the latch side is up in the drawing; contact 1 is then on the left (Holybro pin number picture).",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "RC_IN",
+      "name": "Receiver input (S.BUS or PPM)",
+      "printedLabel": null,
+      "type": "2.54 mm pin header, 1 columns of 3",
+      "contactCount": 3,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": " Numbering is ours: S, +, -.",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "header pitch: read from the look of the drawing",
+        "position"
+      ]
+    },
+    {
+      "id": "RSSI",
+      "name": "S.BUS output or RSSI input",
+      "printedLabel": null,
+      "type": "2.54 mm pin header, 1 columns of 3",
+      "contactCount": 3,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": " Numbering is ours: per column S, +, -. The servo rail (+) is not powered by the flight controller.",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "header pitch: read from the look of the drawing",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM",
+      "name": "AUX outputs",
+      "printedLabel": null,
+      "type": "2.54 mm pin header, 8 columns of 3",
+      "contactCount": 24,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": " Numbering is ours: per column S, +, -. The servo rail (+) is not powered by the flight controller.",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "header pitch: read from the look of the drawing",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM",
+      "name": "MAIN outputs",
+      "printedLabel": null,
+      "type": "2.54 mm pin header, 8 columns of 3",
+      "contactCount": 24,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": " Numbering is ours: per column S, +, -. The servo rail (+) is not powered by the flight controller.",
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "header pitch: read from the look of the drawing",
+        "position"
+      ]
+    },
+    {
+      "id": "BUS100",
+      "name": "Module connector",
+      "printedLabel": null,
+      "type": "Panasonic, printed \"Socket AXK5S00347YG\", 100 contacts",
+      "contactCount": 100,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "ports",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "POWER1_VDD5V_BRICK1",
+      "connector": "POWER1",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VDD5V_BRICK1",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "VDD5V_BRICK1"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "POWER1_VDD5V_BRICK1_2",
+      "connector": "POWER1",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "VDD5V_BRICK1",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "VDD5V_BRICK1"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "POWER1_CURRENT1",
+      "connector": "POWER1",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "CURRENT1",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "CURRENT1"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "POWER1_VOLTAGE1",
+      "connector": "POWER1",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "VOLTAGE1",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "VOLTAGE1"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "POWER1_GND",
+      "connector": "POWER1",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "POWER1_GND_6",
+      "connector": "POWER1",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM1_VCC",
+      "connector": "TELEM1",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "VCC"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM1_UART7_TX",
+      "connector": "TELEM1",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "UART7_TX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "UART7_TX"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM1_UART7_RX",
+      "connector": "TELEM1",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "UART7_RX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "UART7_RX"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM1_UART7_CTS",
+      "connector": "TELEM1",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "UART7_CTS",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "UART7_CTS"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM1_UART7_RTS",
+      "connector": "TELEM1",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "UART7_RTS",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "UART7_RTS"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM1_GND",
+      "connector": "TELEM1",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM2_VCC",
+      "connector": "TELEM2",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "VCC"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM2_UART5_TX",
+      "connector": "TELEM2",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "UART5_TX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "UART5_TX"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM2_UART5_RX",
+      "connector": "TELEM2",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "UART5_RX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "UART5_RX"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM2_UART5_CTS",
+      "connector": "TELEM2",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "UART5_CTS",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "UART5_CTS"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM2_UART5_RTS",
+      "connector": "TELEM2",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "UART5_RTS",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "UART5_RTS"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM2_GND",
+      "connector": "TELEM2",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM3_I2CA_VCC",
+      "connector": "TELEM3_I2CA",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "VCC"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM3_I2CA_USART2_TX",
+      "connector": "TELEM3_I2CA",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "USART2_TX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "USART2_TX"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM3_I2CA_USART2_RX",
+      "connector": "TELEM3_I2CA",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "USART2_RX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "USART2_RX"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM3_I2CA_NC",
+      "connector": "TELEM3_I2CA",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": null,
+      "voltage": null,
+      "direction": "not connected",
+      "functions": [
+        "NC"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "voltage",
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM3_I2CA_NC_5",
+      "connector": "TELEM3_I2CA",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": null,
+      "voltage": null,
+      "direction": "not connected",
+      "functions": [
+        "NC"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "voltage",
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM3_I2CA_GND",
+      "connector": "TELEM3_I2CA",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM4_GPS2_VCC",
+      "connector": "TELEM4_GPS2",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "VCC"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM4_GPS2_TX",
+      "connector": "TELEM4_GPS2",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "TX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "TX"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM4_GPS2_RX",
+      "connector": "TELEM4_GPS2",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "RX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "RX"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM4_GPS2_SCL2",
+      "connector": "TELEM4_GPS2",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "SCL2",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "bidirectional",
+      "functions": [
+        "SCL2"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM4_GPS2_SDA2",
+      "connector": "TELEM4_GPS2",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "SDA2",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "bidirectional",
+      "functions": [
+        "SDA2"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "TELEM4_GPS2_GND",
+      "connector": "TELEM4_GPS2",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1_VCC",
+      "connector": "GPS1",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "VCC"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1_TX1",
+      "connector": "GPS1",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "TX1",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "TX1"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1_RX1",
+      "connector": "GPS1",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "RX1",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "RX1"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1_I2C1_SCL1",
+      "connector": "GPS1",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "I2C1_SCL1",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "bidirectional",
+      "functions": [
+        "I2C1_SCL1"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1_I2C1_SDA1",
+      "connector": "GPS1",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "I2C1_SDA1",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "bidirectional",
+      "functions": [
+        "I2C1_SDA1"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1_SAFETY_SWITCH",
+      "connector": "GPS1",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "SAFETY_SWITCH",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "SAFETY_SWITCH"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1_SAFETY_SWITCH_LED",
+      "connector": "GPS1",
+      "number": 7,
+      "printedLabel": null,
+      "signal": "SAFETY_SWITCH_LED",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "SAFETY_SWITCH_LED"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1_IO_VDD_3V3",
+      "connector": "GPS1",
+      "number": 8,
+      "printedLabel": null,
+      "signal": "IO_VDD_3V3",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "power output",
+      "functions": [
+        "IO_VDD_3V3"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1_BUZZER",
+      "connector": "GPS1",
+      "number": 9,
+      "printedLabel": null,
+      "signal": "BUZZER-",
+      "position": null,
+      "voltage": "0 to 5 V",
+      "direction": "output",
+      "functions": [
+        "BUZZER-"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "GPS1_GND",
+      "connector": "GPS1",
+      "number": 10,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "DSM_VDD_3V3_SPEKTRUM",
+      "connector": "DSM",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VDD_3V3_SPEKTRUM",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "power output",
+      "functions": [
+        "VDD_3V3_SPEKTRUM"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "DSM_GND",
+      "connector": "DSM",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "DSM_DSM_SPEKTRUM",
+      "connector": "DSM",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "DSM/Spektrum in",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "DSM/Spektrum in"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "USB_VBUS",
+      "connector": "USB",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VBUS",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "VBUS"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "USB_DM",
+      "connector": "USB",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "DM",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "bidirectional",
+      "functions": [
+        "DM"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "USB_DP",
+      "connector": "USB",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "DP",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "bidirectional",
+      "functions": [
+        "DP"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "USB_GND",
+      "connector": "USB",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "CAN1_VCC",
+      "connector": "CAN1",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "VCC"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "CAN1_CAN1_H",
+      "connector": "CAN1",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "CAN1_H",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "bidirectional",
+      "functions": [
+        "CAN1_H"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "CAN1_CAN1_L",
+      "connector": "CAN1",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "CAN1_L",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "bidirectional",
+      "functions": [
+        "CAN1_L"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "CAN1_GND",
+      "connector": "CAN1",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "CAN2_VCC",
+      "connector": "CAN2",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "VCC"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "CAN2_CAN2_H",
+      "connector": "CAN2",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "CAN2_H",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "bidirectional",
+      "functions": [
+        "CAN2_H"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "CAN2_CAN2_L",
+      "connector": "CAN2",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "CAN2_L",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "bidirectional",
+      "functions": [
+        "CAN2_L"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "CAN2_GND",
+      "connector": "CAN2",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "GND"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "RC_IN_SBUS_PPM_IN_S",
+      "connector": "RC_IN",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "SBUS_PPM_IN",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "RC_IN_SBUS_PPM_IN_P",
+      "connector": "RC_IN",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "VDD_5V_RC",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power output",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "RC_IN_SBUS_PPM_IN_N",
+      "connector": "RC_IN",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "RSSI_SBUS_OUT_RSSI_IN_S",
+      "connector": "RSSI",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "SBUS_OUT_RSSI_IN",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "RSSI_SBUS_OUT_RSSI_IN_P",
+      "connector": "RSSI",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": null,
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "RSSI_SBUS_OUT_RSSI_IN_N",
+      "connector": "RSSI",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH1_S",
+      "connector": "FMU_PWM",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "FMU_CH1",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH1_P",
+      "connector": "FMU_PWM",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH1_N",
+      "connector": "FMU_PWM",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH2_S",
+      "connector": "FMU_PWM",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "FMU_CH2",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH2_P",
+      "connector": "FMU_PWM",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH2_N",
+      "connector": "FMU_PWM",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH3_S",
+      "connector": "FMU_PWM",
+      "number": 7,
+      "printedLabel": null,
+      "signal": "FMU_CH3",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH3_P",
+      "connector": "FMU_PWM",
+      "number": 8,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH3_N",
+      "connector": "FMU_PWM",
+      "number": 9,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH4_S",
+      "connector": "FMU_PWM",
+      "number": 10,
+      "printedLabel": null,
+      "signal": "FMU_CH4",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH4_P",
+      "connector": "FMU_PWM",
+      "number": 11,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH4_N",
+      "connector": "FMU_PWM",
+      "number": 12,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH5_S",
+      "connector": "FMU_PWM",
+      "number": 13,
+      "printedLabel": null,
+      "signal": "FMU_CH5",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH5_P",
+      "connector": "FMU_PWM",
+      "number": 14,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH5_N",
+      "connector": "FMU_PWM",
+      "number": 15,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH6_S",
+      "connector": "FMU_PWM",
+      "number": 16,
+      "printedLabel": null,
+      "signal": "FMU_CH6",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH6_P",
+      "connector": "FMU_PWM",
+      "number": 17,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH6_N",
+      "connector": "FMU_PWM",
+      "number": 18,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH7_S",
+      "connector": "FMU_PWM",
+      "number": 19,
+      "printedLabel": null,
+      "signal": "FMU_CH7",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH7_P",
+      "connector": "FMU_PWM",
+      "number": 20,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH7_N",
+      "connector": "FMU_PWM",
+      "number": 21,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH8_S",
+      "connector": "FMU_PWM",
+      "number": 22,
+      "printedLabel": null,
+      "signal": "FMU_CH8",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH8_P",
+      "connector": "FMU_PWM",
+      "number": 23,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "FMU_PWM_FMU_CH8_N",
+      "connector": "FMU_PWM",
+      "number": 24,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH1_S",
+      "connector": "IO_PWM",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "IO_CH1",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH1_P",
+      "connector": "IO_PWM",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH1_N",
+      "connector": "IO_PWM",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH2_S",
+      "connector": "IO_PWM",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "IO_CH2",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH2_P",
+      "connector": "IO_PWM",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH2_N",
+      "connector": "IO_PWM",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH3_S",
+      "connector": "IO_PWM",
+      "number": 7,
+      "printedLabel": null,
+      "signal": "IO_CH3",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH3_P",
+      "connector": "IO_PWM",
+      "number": 8,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH3_N",
+      "connector": "IO_PWM",
+      "number": 9,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH4_S",
+      "connector": "IO_PWM",
+      "number": 10,
+      "printedLabel": null,
+      "signal": "IO_CH4",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH4_P",
+      "connector": "IO_PWM",
+      "number": 11,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH4_N",
+      "connector": "IO_PWM",
+      "number": 12,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH5_S",
+      "connector": "IO_PWM",
+      "number": 13,
+      "printedLabel": null,
+      "signal": "IO_CH5",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH5_P",
+      "connector": "IO_PWM",
+      "number": 14,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH5_N",
+      "connector": "IO_PWM",
+      "number": 15,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH6_S",
+      "connector": "IO_PWM",
+      "number": 16,
+      "printedLabel": null,
+      "signal": "IO_CH6",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH6_P",
+      "connector": "IO_PWM",
+      "number": 17,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH6_N",
+      "connector": "IO_PWM",
+      "number": 18,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH7_S",
+      "connector": "IO_PWM",
+      "number": 19,
+      "printedLabel": null,
+      "signal": "IO_CH7",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH7_P",
+      "connector": "IO_PWM",
+      "number": 20,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH7_N",
+      "connector": "IO_PWM",
+      "number": 21,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH8_S",
+      "connector": "IO_PWM",
+      "number": 22,
+      "printedLabel": null,
+      "signal": "IO_CH8",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Signal"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH8_P",
+      "connector": "IO_PWM",
+      "number": 23,
+      "printedLabel": null,
+      "signal": "VDD_SERVO",
+      "position": null,
+      "voltage": "0 to 36 V",
+      "direction": "passive",
+      "functions": [
+        "Middle row, marked +"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": null,
+        "functions": "ports"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "IO_PWM_IO_CH8_N",
+      "connector": "IO_PWM",
+      "number": 24,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Row marked -"
+      ],
+      "sources": {
+        "label": null,
+        "number": "ports",
+        "signal": "ports",
+        "positionXY": null,
+        "height": null,
+        "voltage": "ports",
+        "direction": "ports",
+        "functions": "ports"
+      },
+      "notVerified": [
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [
+    "TELEM3 / I2CA contacts 4 and 5: SCL4 and SDA4 with a Pix32 v5, not connected with a Pix32 v6. The v6 table is used."
+  ],
+  "notVerified": [
+    "Socket positions. They are on the lower side and not dimensioned.",
+    "CAN2 names: Holybro has one table with CAN1 names.",
+    "The SPI socket works only with a Pix32 v5 and is left out; its contacts are 5V, SCK, MISO, MOSI, CS1, CS2, GND."
+  ],
+  "usedWithComponentIds": [
+    "1ed69db8-7b8c-585b-a2bd-9feaab77b29f",
+    "128213ad-f539-5ea9-a44e-43d3426ba4f0"
+  ]
+}

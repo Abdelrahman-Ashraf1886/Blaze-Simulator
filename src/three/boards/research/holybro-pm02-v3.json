@@ -1,0 +1,493 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-pm02-v3",
+  "componentIds": [
+    "dca7630f-6f8a-5600-aa25-7ea420e099fb"
+  ],
+  "kind": "power-module",
+  "name": "Holybro PM02 V3 power module (12S)",
+  "maker": "Holybro",
+  "revision": "Board marked \"PM02 V3.3\" in shop photos (last digit not fully clear)",
+  "productCode": "15010",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points from the battery lead to the output lead, +Y left.",
+    "origin": "Centre of the 25 x 25 mm board.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      25,
+      25,
+      10
+    ],
+    "stated": "25 x 25 x 10 mm",
+    "source": "compare",
+    "notes": "Board only. The capacitor, shrink tubing and leads extend beyond it.",
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [],
+  "mountingNotes": "No mounting holes (the comparison table says N/A).",
+  "ratings": [
+    {
+      "name": "Battery",
+      "value": "2S to 12S",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Circuit board, continuous",
+      "value": 60,
+      "unit": "A",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Circuit board, burst",
+      "value": 100,
+      "unit": "A",
+      "condition": "under 60 seconds",
+      "source": "shop"
+    },
+    {
+      "name": "XT60 plug and 12 AWG wire, continuous",
+      "value": 30,
+      "unit": "A",
+      "condition": "4 hours, temperature rise under 60 °C",
+      "source": "wire"
+    },
+    {
+      "name": "XT60 plug and 12 AWG wire, burst",
+      "value": 60,
+      "unit": "A",
+      "condition": "1 minute, temperature rise under 60 °C",
+      "source": "wire"
+    },
+    {
+      "name": "Current sensing, maximum",
+      "value": 120,
+      "unit": "A",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Regulated output",
+      "value": 5.2,
+      "unit": "V",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Regulated output current",
+      "value": 3,
+      "unit": "A",
+      "condition": "maximum",
+      "source": "shop"
+    },
+    {
+      "name": "Voltage divider",
+      "value": 18.182,
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Amperes per volt",
+      "value": 36.364,
+      "unit": "A/V",
+      "condition": null,
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "shop": {
+      "url": "https://holybro.com/products/pm02-v3-12s-power-module",
+      "title": "Holybro PM02 V3 shop page (text and photos)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "compare": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module-comparison",
+      "title": "Holybro Power Module Comparison",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "wire": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+      "title": "Holybro Connector & Wire Rating",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "px4": {
+      "url": "https://docs.px4.io/main/en/power_module/holybro_pm02",
+      "title": "PX4: Holybro PM02 V3",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "pinTable": {
+      "url": "https://docs.px4.io/main/en/assembly/quick_start_pixhawk4",
+      "title": "PX4 Pixhawk 4 Wiring Quick Start (power port pin table)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "jstGH": {
+      "url": "https://www.jst-connector.com/datasheet/jst-connector/BM06B-GHS-TBT(LF)(SN)(N).pdf",
+      "title": "JST GH connector drawing (read by the boards session; pitch only used here)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "POWER",
+      "name": "Flight controller power and battery sensing",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts, side entry",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Output is 5.2 V per Holybro; the pin table says +5 V. The sense signals are 0-3.3 V at the flight controller.",
+      "sources": {
+        "position": null,
+        "type": "compare",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_IN",
+      "name": "Battery lead",
+      "printedLabel": null,
+      "type": "XT60 on a cable, male (accepts the battery plug)",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Red wire is positive, black is negative. Contact numbers are ours.",
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "lead length",
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_OUT",
+      "name": "Output lead, to the distribution board or ESC",
+      "printedLabel": null,
+      "type": "XT60 on a cable, female",
+      "contactCount": 2,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Red wire is positive, black is negative. Contact numbers are ours.",
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "lead length",
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "POWER_5V_1",
+      "connector": "POWER",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": null,
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Flight controller supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinTable",
+        "signal": "pinTable",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "pinTable"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "POWER_5V_2",
+      "connector": "POWER",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "VCC",
+      "position": null,
+      "voltage": "5.2 V",
+      "direction": "power output",
+      "functions": [
+        "Flight controller supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinTable",
+        "signal": "pinTable",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "pinTable"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "POWER_CURRENT",
+      "connector": "POWER",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "CURRENT",
+      "position": null,
+      "voltage": "0-3.3 V",
+      "direction": "output",
+      "functions": [
+        "Analog battery current"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinTable",
+        "signal": "pinTable",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinTable",
+        "direction": "shop",
+        "functions": "pinTable"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "POWER_VOLTAGE",
+      "connector": "POWER",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "VOLTAGE",
+      "position": null,
+      "voltage": "0-3.3 V",
+      "direction": "output",
+      "functions": [
+        "Analog battery voltage"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinTable",
+        "signal": "pinTable",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinTable",
+        "direction": "shop",
+        "functions": "pinTable"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "POWER_GND_1",
+      "connector": "POWER",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinTable",
+        "signal": "pinTable",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinTable",
+        "direction": "shop",
+        "functions": "pinTable"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "POWER_GND_2",
+      "connector": "POWER",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinTable",
+        "signal": "pinTable",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinTable",
+        "direction": "shop",
+        "functions": "pinTable"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_IN_POS",
+      "connector": "BAT_IN",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "B+",
+      "position": null,
+      "voltage": "Battery voltage",
+      "direction": "power input",
+      "functions": [
+        "Battery positive in"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_IN_NEG",
+      "connector": "BAT_IN",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Battery negative"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_OUT_POS",
+      "connector": "BAT_OUT",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "B+",
+      "position": null,
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Battery positive out, through the current sensor"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "BAT_OUT_NEG",
+      "connector": "BAT_OUT",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Battery negative"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": [
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [
+    "Burst current: Holybro says 100 A for under 60 seconds; PX4 says 120 A for under 60 seconds. Holybro is used."
+  ],
+  "notVerified": [
+    "Positions: Holybro publishes no drawing or CAD for the PM02 V3. Photos show the GH socket on the same end as the output lead and beside the red lead joint.",
+    "Lead lengths.",
+    "Contact order at the module end. It is taken from the flight controller port table (PX4) and agrees with Holybro's PM06 V2 drawing, which prints 5V, 5V, I, V, Gnd, Gnd.",
+    "Plug gender on the leads is read from the photos.",
+    "Direction of current on the leads is taken from the plug genders and the capacitor position (the PM02D drawing has the capacitor at the input)."
+  ],
+  "accessories": [
+    {
+      "name": "6-contact JST GH to JST GH cable, 15 cm",
+      "use": "To POWER1 on a Pixhawk 6C",
+      "source": "shop"
+    },
+    {
+      "name": "Molex 6-contact connector cable, 15 cm",
+      "use": null,
+      "source": "shop"
+    },
+    {
+      "name": "Electrolytic capacitor 220 uF 63 V, fitted",
+      "use": null,
+      "source": "shop"
+    }
+  ]
+}

@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-px4flow",
+  "componentIds": [
+    "175a1af2-7a5b-5825-9f9a-b1d0fdc36739"
+  ],
+  "kind": "optical-flow-sensor",
+  "name": "Holybro PX4FLOW",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": "19001",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points along the long side, +Y left.",
+    "origin": "Centre of the board; heights not set.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      45.5,
+      35,
+      null
+    ],
+    "stated": "45.5 mm x 35 mm",
+    "source": "px4",
+    "notes": "Height including the lens and sonar is not published.",
+    "notVerified": [
+      "height"
+    ]
+  },
+  "bounds": null,
+  "mountingHoles": [],
+  "mountingNotes": "Not published in the pages read.",
+  "ratings": [],
+  "sources": {
+    "shop": {
+      "url": "https://holybro.com/products/px4flow",
+      "title": "Holybro PX4FLOW shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "px4": {
+      "url": "https://docs.px4.io/v1.13/en/sensor/px4flow",
+      "title": "PX4 v1.13: PX4FLOW (legacy page)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "I2C1",
+      "name": "I2C port",
+      "printedLabel": null,
+      "type": "Hirose DF13, 4 contacts",
+      "contactCount": 4,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "px4",
+        "height": null
+      },
+      "notVerified": [
+        "exact type on the Holybro version",
+        "position"
+      ]
+    },
+    {
+      "id": "SERIAL",
+      "name": "Second port",
+      "printedLabel": null,
+      "type": "6 contacts, Molex 1.25 mm according to the supplied cable",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "connector on the board itself",
+        "position"
+      ]
+    },
+    {
+      "id": "USB",
+      "name": "USB port",
+      "printedLabel": null,
+      "type": "Micro USB-B",
+      "contactCount": 0,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "px4",
+        "height": null
+      },
+      "notVerified": [
+        "contacts not published",
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "I2C1_1",
+      "connector": "I2C1",
+      "number": 1,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "I2C, supply and ground; order not published in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "px4",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "I2C1_2",
+      "connector": "I2C1",
+      "number": 2,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "I2C, supply and ground; order not published in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "px4",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "I2C1_3",
+      "connector": "I2C1",
+      "number": 3,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "I2C, supply and ground; order not published in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "px4",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "I2C1_4",
+      "connector": "I2C1",
+      "number": 4,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "I2C, supply and ground; order not published in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "px4",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "SERIAL_1",
+      "connector": "SERIAL",
+      "number": 1,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Not described in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "SERIAL_2",
+      "connector": "SERIAL",
+      "number": 2,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Not described in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "SERIAL_3",
+      "connector": "SERIAL",
+      "number": 3,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Not described in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "SERIAL_4",
+      "connector": "SERIAL",
+      "number": 4,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Not described in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "SERIAL_5",
+      "connector": "SERIAL",
+      "number": 5,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Not described in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "SERIAL_6",
+      "connector": "SERIAL",
+      "number": 6,
+      "printedLabel": null,
+      "signal": null,
+      "position": null,
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "Not described in the pages read"
+      ],
+      "sources": {
+        "label": null,
+        "number": "shop",
+        "signal": null,
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "notVerified": [
+    "Contact order of every connector.",
+    "Whether Holybro's version uses the Hirose DF13 socket of the original design; its package lists \"Molex 1.25 mm\" cables.",
+    "Supply voltage.",
+    "Height, mounting holes and all positions."
+  ],
+  "status": "Discontinued. PX4 has not supported it since v1.13."
+}

@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "id": "radiomaster-rp3-v2",
+  "componentIds": [
+    "02497265-f6f7-4e17-bd1e-f5f3345e4c9b"
+  ],
+  "kind": "receiver",
+  "name": "RadioMaster RP3 V2 ExpressLRS 2.4GHz Nano Receiver",
+  "maker": "RadioMaster",
+  "revision": "V2.0 on the board",
+  "productCode": null,
+  "mainChips": [
+    {
+      "part": "SX1281 (marking 1281)",
+      "role": "2.4 GHz radio",
+      "source": "shop"
+    }
+  ],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points from the solder pads to the antenna sockets, +Y left.",
+    "origin": "Centre of the 22 x 13 mm board outline; heights not set.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      22,
+      13,
+      4
+    ],
+    "stated": "22 mm x 13 mm x 4 mm",
+    "source": "shop",
+    "notes": "4 mm includes the antenna sockets.",
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [],
+  "mountingNotes": "No mounting holes.",
+  "ratings": [
+    {
+      "name": "Supply",
+      "value": 5,
+      "unit": "V",
+      "condition": "DC",
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "shop": {
+      "url": "https://www.radiomasterrc.com/products/rp3-expresslrs-2-4ghz-nano-receiver",
+      "title": "RadioMaster RP3 V2 shop page (text and photos)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "PADS",
+      "name": "Power and serial pads",
+      "printedLabel": null,
+      "type": "Four half-hole solder pads",
+      "contactCount": 4,
+      "pitch": 2.54,
+      "bounds": null,
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": "Numbers count from R; they are ours.",
+      "sources": {
+        "position": "shop",
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "ANT1",
+      "name": "Antenna 1",
+      "printedLabel": null,
+      "type": "Micro coaxial antenna socket",
+      "contactCount": 1,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "exact socket type",
+        "position"
+      ]
+    },
+    {
+      "id": "ANT2",
+      "name": "Antenna 2",
+      "printedLabel": null,
+      "type": "Micro coaxial antenna socket",
+      "contactCount": 1,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "exact socket type",
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "PADS_RX",
+      "connector": "PADS",
+      "number": 1,
+      "printedLabel": "R",
+      "signal": "R",
+      "position": [
+        -9.85,
+        3.9,
+        null
+      ],
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "CRSF serial into the receiver"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "shop",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PADS_TX",
+      "connector": "PADS",
+      "number": 2,
+      "printedLabel": "T",
+      "signal": "T",
+      "position": [
+        -9.85,
+        1.33,
+        null
+      ],
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "CRSF serial from the receiver"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "shop",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PADS_5V",
+      "connector": "PADS",
+      "number": 3,
+      "printedLabel": "5V",
+      "signal": "5V",
+      "position": [
+        -9.85,
+        -1.2,
+        null
+      ],
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "Receiver supply"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "shop",
+        "height": null,
+        "voltage": "shop",
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "PADS_GND",
+      "connector": "PADS",
+      "number": 4,
+      "printedLabel": "-",
+      "signal": "-",
+      "position": [
+        -9.85,
+        -3.77,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "shop",
+        "height": null,
+        "voltage": "shop",
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "notVerified": [
+    "Signal level of R and T (not stated on the page read).",
+    "Pad positions are measured from RadioMaster's photo, to about 0.2 mm. The pitch measures 2.55 mm, so 2.54 mm is assumed.",
+    "Direction of R and T, and the wiring note, follow from the usual meaning of the labels; the page does not explain them.",
+    "Hole diameter and board thickness.",
+    "The fourth pad is marked with a minus sign.",
+    "The antenna sockets are listed without a contact table."
+  ],
+  "protocol": {
+    "value": "CRSF",
+    "source": "shop"
+  },
+  "wiring": {
+    "text": "Serial CRSF receiver: R is the receiver's input and goes to the flight controller's TX, T is its output and goes to the flight controller's RX. It needs a full serial port, not the S.BUS signal input.",
+    "source": null
+  }
+}

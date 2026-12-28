@@ -1,0 +1,994 @@
+{
+ "schemaVersion": 1,
+ "id": "tmotor-f66a-mini-6s",
+ "kind": "esc",
+ "name": "T-Motor F66A Mini 6S 4in1",
+ "maker": "T-Motor",
+ "revision": "3-6S, heatsinks on both sides",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "No catalog model of this ESC exists."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. The signal side is +X, the battery pads are at -X, the motor pads along +Y and -Y.",
+  "origin": "Middle of the four mounting holes, on the underside of the circuit board.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [43, 34, 13.5],
+  "stated": "43 x 34 x 13.5 mm",
+  "source": "product",
+  "notes": "",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-21.55, -17.0, -5.9],
+  "max": [21.5, 17.0, 7.6],
+  "notes": ""
+ },
+ "mounting": {
+  "holes": "4 holes, 20 x 20 mm",
+  "holeDiameter": 3,
+  "source": "product"
+ },
+ "rating": {
+  "continuous": "66 A per motor",
+  "source": "product"
+ },
+ "sources": {
+  "product": {
+   "url": "https://www.ligpower.com/product/f66a-mini-4in1-fpv-esc.html",
+   "title": "T-Motor F66A Mini product page (table and wiring pictures)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MOTOR_1",
+   "name": "Motor 1 pads",
+   "printedLabel": "M1",
+   "type": "Three solder pads",
+   "style": "pads",
+   "pitch": 6,
+   "bounds": {
+    "min": [-16.2, 13.4, -0.05],
+    "max": [0.2, 17.0, 1.65]
+   },
+   "wireDirection": [0, 1, 0],
+   "padSize": [1.7000000000000002, 4.4],
+   "sources": {
+    "position": "product",
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "MOTOR_2",
+   "name": "Motor 2 pads",
+   "printedLabel": "M2",
+   "type": "Three solder pads",
+   "style": "pads",
+   "pitch": 5.9,
+   "bounds": {
+    "min": [1.7, 13.4, -0.05],
+    "max": [17.9, 17.0, 1.65]
+   },
+   "wireDirection": [0, 1, 0],
+   "padSize": [1.7000000000000002, 4.4],
+   "sources": {
+    "position": "product",
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "MOTOR_3",
+   "name": "Motor 3 pads",
+   "printedLabel": "M3",
+   "type": "Three solder pads",
+   "style": "pads",
+   "pitch": 6,
+   "bounds": {
+    "min": [-16.2, -17.0, -0.05],
+    "max": [0.2, -13.4, 1.65]
+   },
+   "wireDirection": [0, -1, 0],
+   "padSize": [1.7000000000000002, 4.4],
+   "sources": {
+    "position": "product",
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "MOTOR_4",
+   "name": "Motor 4 pads",
+   "printedLabel": "M4",
+   "type": "Three solder pads",
+   "style": "pads",
+   "pitch": 5.9,
+   "bounds": {
+    "min": [1.7, -17.0, -0.05],
+    "max": [17.9, -13.4, 1.65]
+   },
+   "wireDirection": [0, -1, 0],
+   "padSize": [1.7000000000000002, 4.4],
+   "sources": {
+    "position": "product",
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "BATTERY",
+   "name": "Battery pads",
+   "printedLabel": "+ -",
+   "type": "Two solder pads",
+   "style": "pads",
+   "pitch": 8.64,
+   "bounds": {
+    "min": [-21.55, -7.68, -0.05],
+    "max": [-18.5, 7.68, 1.65]
+   },
+   "wireDirection": [-1, 0, 0],
+   "padSize": [6.72, 1.7000000000000002],
+   "sources": {
+    "position": "product",
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "SIGNAL",
+   "name": "Signal socket",
+   "printedLabel": null,
+   "type": "8-contact socket, 1 mm pitch by eye",
+   "style": "signal",
+   "pitch": 1.0,
+   "bounds": {
+    "min": [17.3, -5.0, 1.6],
+    "max": [21.5, 5.0, 4.55]
+   },
+   "wireDirection": [1, 0, 0],
+   "sources": {
+    "position": "product",
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "M1_1",
+   "connector": "MOTOR_1",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [-14.0, 15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M1_2",
+   "connector": "MOTOR_1",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [-8.0, 15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M1_3",
+   "connector": "MOTOR_1",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [-2.0, 15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M2_1",
+   "connector": "MOTOR_2",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [3.9, 15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M2_2",
+   "connector": "MOTOR_2",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [9.8, 15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M2_3",
+   "connector": "MOTOR_2",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [15.7, 15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M3_1",
+   "connector": "MOTOR_3",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [-14.0, -15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M3_2",
+   "connector": "MOTOR_3",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [-8.0, -15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M3_3",
+   "connector": "MOTOR_3",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [-2.0, -15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M4_1",
+   "connector": "MOTOR_4",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [3.9, -15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M4_2",
+   "connector": "MOTOR_4",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [9.8, -15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "M4_3",
+   "connector": "MOTOR_4",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [15.7, -15.2, 0.8],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three pads of one motor are not named apart. Swapping any 2 wires reverses the motor."
+  },
+  {
+   "id": "BAT_P",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": "+",
+   "signal": "Battery +",
+   "position": [-20.0, 4.32, 0.8],
+   "voltage": "3-6S battery",
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": "product",
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "BAT_N",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": "-",
+   "signal": "Battery -",
+   "position": [-20.0, -4.32, 0.8],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": "product",
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "SIG_GND",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": "-",
+   "signal": "Ground",
+   "position": [19.4, 3.5, 3.0],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "product",
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "SIG_VBAT",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": "+",
+   "signal": "Battery voltage out",
+   "position": [19.4, 2.5, 3.0],
+   "voltage": "3-6S battery",
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Battery voltage out"
+   ],
+   "sources": {
+    "label": "product",
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "SIG_M1",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": "1",
+   "signal": "Motor 1 throttle signal",
+   "position": [19.4, 1.5, 3.0],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Motor 1 throttle signal"
+   ],
+   "sources": {
+    "label": "product",
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "SIG_M2",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": "2",
+   "signal": "Motor 2 throttle signal",
+   "position": [19.4, 0.5, 3.0],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Motor 2 throttle signal"
+   ],
+   "sources": {
+    "label": "product",
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "SIG_M3",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": "3",
+   "signal": "Motor 3 throttle signal",
+   "position": [19.4, -0.5, 3.0],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Motor 3 throttle signal"
+   ],
+   "sources": {
+    "label": "product",
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "SIG_M4",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": "4",
+   "signal": "Motor 4 throttle signal",
+   "position": [19.4, -1.5, 3.0],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Motor 4 throttle signal"
+   ],
+   "sources": {
+    "label": "product",
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "SIG_CURR",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": "CURR",
+   "signal": "Current measurement",
+   "position": [19.4, -2.5, 3.0],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Current measurement"
+   ],
+   "sources": {
+    "label": "product",
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "SIG_TLM",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": "TELE",
+   "signal": "Telemetry",
+   "position": [19.4, -3.5, 3.0],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Telemetry"
+   ],
+   "sources": {
+    "label": "product",
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  }
+ ],
+ "notVerified": [
+  "The order of contacts is from the maker's wiring picture; the maker does not number them.",
+  "Voltage of the signal, telemetry and current contacts.",
+  "Small parts on the board are drawn by eye."
+ ],
+ "drawing": {
+  "materials": {},
+  "shapes": [
+   {
+    "plate": [-18.2, 21.2, -16.94, 16.94, 0, 1.6],
+    "r": 1.5,
+    "holes": [
+     [-10.0, -10.0, 3],
+     [-10.0, 10.0, 3],
+     [10.0, -10.0, 3],
+     [10.0, 10.0, 3]
+    ],
+    "m": "pcb",
+    "ink": "#1c1e21",
+    "labels": [
+     [
+      "+",
+      -15.6,
+      4.32,
+      2.2,
+      90
+     ],
+     [
+      "–",
+      -15.6,
+      -4.32,
+      2.2,
+      90
+     ],
+     [
+      "M1",
+      -8,
+      11.8,
+      1.9,
+      90
+     ],
+     [
+      "M2",
+      9.8,
+      11.8,
+      1.9,
+      90
+     ],
+     [
+      "M3",
+      -8,
+      -11.8,
+      1.9,
+      90
+     ],
+     [
+      "M4",
+      9.8,
+      -11.8,
+      1.9,
+      90
+     ]
+    ]
+   },
+   {
+    "plate": [-21.5, -17.7, -8.0, 8.0, 0.02, 1.58],
+    "r": 0.4,
+    "m": "pcb"
+   },
+   {
+    "plate": [-17.0, 16.0, -13.8, 13.8, 1.6, 4.300000000000001],
+    "r": 2,
+    "holes": [
+     [-10.0, -10.0, 4.2],
+     [-10.0, 10.0, 4.2],
+     [10.0, -10.0, 4.2],
+     [10.0, 10.0, 4.2]
+    ],
+    "m": "black"
+   },
+   {
+    "box": [-15.899999999999999, -14.5, -12.8, -3.2, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [-15.899999999999999, -14.5, 3.2, 12.8, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [-5.250000000000001, -3.8500000000000005, -12.8, -3.2, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [-5.250000000000001, -3.8500000000000005, 3.2, 12.8, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [-1.7, -0.30000000000000004, -12.8, -3.2, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [-1.7, -0.30000000000000004, 3.2, 12.8, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [1.8500000000000008, 3.250000000000001, -12.8, -3.2, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [1.8500000000000008, 3.250000000000001, 3.2, 12.8, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [5.399999999999998, 6.799999999999998, -12.8, -3.2, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [5.399999999999998, 6.799999999999998, 3.2, 12.8, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [12.5, 13.899999999999999, -12.8, -3.2, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "box": [12.5, 13.899999999999999, 3.2, 12.8, 4.300000000000001, 7.6],
+    "m": "black",
+    "node": "components"
+   },
+   {
+    "plate": [-17.2, 20.2, -14.0, 14.0, -5.9, 0],
+    "r": 2,
+    "holes": [
+     [-10.0, -10.0, 4.2],
+     [-10.0, 10.0, 4.2],
+     [10.0, -10.0, 4.2],
+     [10.0, 10.0, 4.2]
+    ],
+    "m": "black"
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [0.7, -1, 0.95],
+    false
+   ]
+  }
+ }
+}

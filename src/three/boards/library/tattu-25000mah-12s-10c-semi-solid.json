@@ -1,0 +1,325 @@
+{
+ "schemaVersion": 1,
+ "id": "tattu-25000mah-12s-10c-semi-solid",
+ "kind": "battery",
+ "generator": "catalog_library.py",
+ "name": "Tattu 25000mAh 12S 10C semi-solid",
+ "maker": "Tattu",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Leads exit toward -X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Pack envelope and connector identities come from the listed sources. Case finish, lead routing, plug shells and contact positions are schematic. Leads are drawn shortened where needed. Cell count describes the pack. Balance pin assignments are unverified."
+ },
+ "bounds": {
+  "min": [
+   -161.50001,
+   -38.25,
+   -58.6
+  ],
+  "max": [
+   98.5,
+   38.25,
+   58.6
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://genstattu.com/tattu-batteries/?page=4",
+   "read": "2026-12-24",
+   "title": "Tattu 25000mAh 12S 10C semi-solid",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://genstattu.com/tattu-semi-solid-state-330wh-kg-25000mah-10c-44-4v-12s1p-lipo-battery-pack-with-as150u-f-plug/",
+   "read": "2026-12-28",
+   "title": "Tattu 25000mAh 12S 10C semi-solid",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "series": {
+   "value": 12,
+   "source": "source1"
+  },
+  "connector": {
+   "value": "AS150U-F",
+   "source": "source1"
+  },
+  "packEnvelopeMm": {
+   "value": [
+    197,
+    76.5,
+    117.2
+   ],
+   "source": "source2"
+  },
+  "balanceConnector": {
+   "value": "Molex 43025-1600",
+   "source": "source2"
+  },
+  "mainLeadLengthMm": {
+   "value": 200,
+   "source": "source2"
+  },
+  "balanceLeadLengthMm": {
+   "value": 150,
+   "source": "source2"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MAIN",
+   "name": "Main discharge lead",
+   "type": "AS150U-F",
+   "style": "batteryPlug",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -161.5,
+     -30.595000000000002,
+     -6.5
+    ],
+    "max": [
+     -138.5,
+     -4.595000000000002,
+     6.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "wireDiameter": 4.8
+  },
+  {
+   "id": "BALANCE",
+   "name": "12S balance interface",
+   "type": "Molex 43025-1600",
+   "style": "signal",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -132.5,
+     11.125,
+     -3.5
+    ],
+    "max": [
+     -124.5,
+     27.125,
+     3.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "notes": "12 series cells. Physical pinout and polarity are unverified."
+  }
+ ],
+ "contacts": [
+  {
+   "id": "MAIN_1",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -161.5,
+    -23.965000000000003,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "MAIN_2",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -161.5,
+    -11.225000000000001,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case details",
+  "lead routing",
+  "plug geometry and contact placement",
+  "connector polarity and balance pinout"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -98.5,
+     98.5,
+     -38.25,
+     38.25,
+     -58.6,
+     58.6
+    ],
+    "m": "shrink",
+    "node": "pack",
+    "chamfer": 2.5
+   },
+   {
+    "wire": [
+     [
+      -97.5,
+      -23.965000000000003,
+      0
+     ],
+     [
+      -116.5,
+      -23.965000000000003,
+      -1.4
+     ],
+     [
+      -138.5,
+      -23.965000000000003,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -97.5,
+      -11.225000000000001,
+      0
+     ],
+     [
+      -116.5,
+      -11.225000000000001,
+      -1.4
+     ],
+     [
+      -138.5,
+      -11.225000000000001,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -97.5,
+      19.125,
+      0
+     ],
+     [
+      -111.5,
+      19.125,
+      2
+     ],
+     [
+      -124.5,
+      19.125,
+      0
+     ]
+    ],
+    "d": 4.2,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "leads": [
+    [
+     -1,
+     0,
+     0
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  }
+ },
+ "size": {
+  "mm": [
+   197,
+   76.5,
+   117.2
+  ],
+  "source": "source2",
+  "notes": "Used the complete L × W × T line. The separate height field is truncated. Pack only, excluding the leads.",
+  "notVerified": []
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

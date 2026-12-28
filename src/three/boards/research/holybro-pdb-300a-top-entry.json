@@ -1,0 +1,866 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-pdb-300a-top-entry",
+  "componentIds": [
+    "072f1f67-e9dc-5622-a155-7e45bbede02b"
+  ],
+  "kind": "power-distribution-board",
+  "name": "Holybro Power Distribution Board (PDB) 300A, top entry",
+  "maker": "Holybro",
+  "revision": "PDB_XT90PB-F V1.1 in photos",
+  "productCode": "18138",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points away from the battery terminals, +Y left.",
+    "origin": "Centre of the board outline; Z = 0 on the lower face of the board.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      80,
+      60,
+      23.5
+    ],
+    "stated": "80 x 60 mm board, 23.5 mm overall height",
+    "source": "drawing",
+    "notes": "Board 1.32 mm thick in the CAD. 23.5 mm is the overall height on the drawing, including parts below the board.",
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        -15,
+        25
+      ],
+      "diameter": 3.3,
+      "source": "cad"
+    },
+    {
+      "position": [
+        -15,
+        -25
+      ],
+      "diameter": 3.3,
+      "source": "cad"
+    },
+    {
+      "position": [
+        35,
+        25
+      ],
+      "diameter": 3.3,
+      "source": "cad"
+    },
+    {
+      "position": [
+        35,
+        -25
+      ],
+      "diameter": 3.3,
+      "source": "cad"
+    }
+  ],
+  "mountingNotes": "M3. 50 x 50 mm pattern, dimensioned on the drawing.",
+  "ratings": [
+    {
+      "name": "Continuous current",
+      "value": 300,
+      "unit": "A",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Burst current",
+      "value": 1000,
+      "unit": "A",
+      "condition": "duration not stated",
+      "source": "shop"
+    },
+    {
+      "name": "XT90 plug, continuous",
+      "value": 45,
+      "unit": "A",
+      "condition": "with 10 AWG wire, 4 hours",
+      "source": "wire"
+    },
+    {
+      "name": "XT90 plug, burst",
+      "value": 90,
+      "unit": "A",
+      "condition": "with 10 AWG wire, 1 minute",
+      "source": "wire"
+    },
+    {
+      "name": "XT30 output",
+      "value": null,
+      "unit": "A",
+      "condition": "not published by Holybro",
+      "source": null
+    },
+    {
+      "name": "Input voltage",
+      "value": null,
+      "unit": "V",
+      "condition": "not published by Holybro",
+      "source": null
+    }
+  ],
+  "sources": {
+    "shop": {
+      "url": "https://holybro.com/products/power-distribution-board-pdb-300a-top-entry",
+      "title": "Holybro PDB 300A top entry shop page (text and photos)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "cad": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/pdb-xt90pb-f.stp",
+      "title": "Holybro PDB 300A CAD (linked from the shop page, measured only)",
+      "licence": "No licence stated; measured only, file not copied",
+      "read": "2026-12-28"
+    },
+    "wire": {
+      "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+      "title": "Holybro Connector & Wire Rating",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "drawing": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/pdb-xt90pb-f.jpg",
+      "title": "Holybro PDB 300A top entry dimensions drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "BAT_IN_POS",
+      "name": "Battery terminal positive",
+      "printedLabel": "BAT-IN",
+      "type": "Screw terminal, M5",
+      "contactCount": 1,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": null,
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "BAT_IN_NEG",
+      "name": "Battery terminal negative",
+      "printedLabel": "BAT-IN",
+      "type": "Screw terminal, M5",
+      "contactCount": 1,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": null,
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_1",
+      "name": "XT90 power output",
+      "printedLabel": null,
+      "type": "XT90PB-F, female, upright",
+      "contactCount": 2,
+      "pitch": 11.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "notes": "Position is the plug face.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_2",
+      "name": "XT90 power output",
+      "printedLabel": null,
+      "type": "XT90PB-F, female, upright",
+      "contactCount": 2,
+      "pitch": 11.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "notes": "Position is the plug face.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_3",
+      "name": "XT90 power output",
+      "printedLabel": null,
+      "type": "XT90PB-F, female, upright",
+      "contactCount": 2,
+      "pitch": 11.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "notes": "Position is the plug face.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_4",
+      "name": "XT90 power output",
+      "printedLabel": null,
+      "type": "XT90PB-F, female, upright",
+      "contactCount": 2,
+      "pitch": 11.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "notes": "Position is the plug face.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_5",
+      "name": "XT90 power output",
+      "printedLabel": null,
+      "type": "XT90PB-F, female, upright",
+      "contactCount": 2,
+      "pitch": 11.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "notes": "Position is the plug face.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_6",
+      "name": "XT90 power output",
+      "printedLabel": null,
+      "type": "XT90PB-F, female, upright",
+      "contactCount": 2,
+      "pitch": 11.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "notes": "Position is the plug face.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_1",
+      "name": "XT30 power output",
+      "printedLabel": null,
+      "type": "XT30PB-F, female, upright",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "notes": "Position is the plug face.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_2",
+      "name": "XT30 power output",
+      "printedLabel": null,
+      "type": "XT30PB-F, female, upright",
+      "contactCount": 2,
+      "pitch": 5.0,
+      "bounds": null,
+      "wireDirection": [
+        0,
+        0,
+        1
+      ],
+      "notes": "Position is the plug face.",
+      "sources": {
+        "position": "cad",
+        "type": "cad",
+        "height": "cad"
+      },
+      "notVerified": []
+    }
+  ],
+  "contacts": [
+    {
+      "id": "BAT_IN_POS_T",
+      "connector": "BAT_IN_POS",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        -29.9,
+        -14.96,
+        13.32
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power input",
+      "functions": [
+        "Battery positive in"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": null,
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "BAT_IN_NEG_T",
+      "connector": "BAT_IN_NEG",
+      "number": 1,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        -29.9,
+        14.94,
+        13.32
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Battery negative"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": null,
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_1_POS",
+      "connector": "XT90_1",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        -5,
+        11.5,
+        21.32
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Power out"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_1_NEG",
+      "connector": "XT90_1",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        -5,
+        22.5,
+        21.32
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_2_POS",
+      "connector": "XT90_2",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        10,
+        11.5,
+        21.32
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Power out"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_2_NEG",
+      "connector": "XT90_2",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        10,
+        22.5,
+        21.32
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_3_POS",
+      "connector": "XT90_3",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        25,
+        11.5,
+        21.32
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Power out"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_3_NEG",
+      "connector": "XT90_3",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        25,
+        22.5,
+        21.32
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_4_POS",
+      "connector": "XT90_4",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        -5,
+        -11.5,
+        21.32
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Power out"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_4_NEG",
+      "connector": "XT90_4",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        -5,
+        -22.5,
+        21.32
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_5_POS",
+      "connector": "XT90_5",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        10,
+        -11.5,
+        21.32
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Power out"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_5_NEG",
+      "connector": "XT90_5",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        10,
+        -22.5,
+        21.32
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_6_POS",
+      "connector": "XT90_6",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        25,
+        -11.5,
+        21.32
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Power out"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT90_6_NEG",
+      "connector": "XT90_6",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        25,
+        -22.5,
+        21.32
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_1_POS",
+      "connector": "XT30_1",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        36,
+        6.5,
+        10.72
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Power out"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_1_NEG",
+      "connector": "XT30_1",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        36,
+        11.5,
+        10.72
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_2_POS",
+      "connector": "XT30_2",
+      "number": 1,
+      "printedLabel": "+",
+      "signal": "B+",
+      "position": [
+        36,
+        -6.5,
+        10.72
+      ],
+      "voltage": "Battery voltage",
+      "direction": "power output",
+      "functions": [
+        "Power out"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    },
+    {
+      "id": "XT30_2_NEG",
+      "connector": "XT30_2",
+      "number": 2,
+      "printedLabel": "-",
+      "signal": "GND",
+      "position": [
+        36,
+        -11.5,
+        10.72
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": "cad",
+        "height": "cad",
+        "voltage": "shop",
+        "direction": "shop",
+        "functions": "shop"
+      },
+      "notVerified": []
+    }
+  ],
+  "conflicts": [],
+  "notVerified": [
+    "Input voltage limit.",
+    "Rating of the XT30 outputs, and how long the 1000 A burst may last.",
+    "Screw thread M5 is read from the CAD part name, not stated.",
+    "Contact and output numbers are ours; the board prints only + and -."
+  ],
+  "suitability": {
+    "question": "Can it feed four 45 A ESCs from a Holybro PM02 V3?",
+    "answer": "Electrically yes: 6 XT90 outputs, each XT90 rated 45 A continuous, and 300 A in total. It is not plug-in with the PM02 V3: the input is two screw terminals, so the PM02 output lead would need ring terminals, and the PM02 V3 stays the limit at 60 A continuous. Holybro lists it for the PM08.",
+    "source": "shop"
+  }
+}

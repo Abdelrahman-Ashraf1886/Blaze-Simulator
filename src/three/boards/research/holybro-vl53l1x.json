@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-vl53l1x",
+  "componentIds": [
+    "6c78109c-d931-57d3-8113-201c11ad0825"
+  ],
+  "kind": "rangefinder",
+  "name": "Holybro ST VL53L1X Lidar",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": "19004",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points along the long side, +Y left.",
+    "origin": "Centre of the board; heights not set.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      25,
+      10.7,
+      3.2
+    ],
+    "stated": "25 x 10.7 x 3.2 mm",
+    "source": "shop",
+    "notes": null,
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [],
+  "mountingNotes": "One hole in a tab at each end; not dimensioned.",
+  "ratings": [
+    {
+      "name": "Supply",
+      "value": "3.3 to 5 V",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "shop": {
+      "url": "https://holybro.com/products/st-vl53l1x-lidar",
+      "title": "Holybro VL53L1X shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "manual": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/Holybro_VL53L1X_QuickStartGuide.pdf",
+      "title": "Holybro VL53L1X quick start guide",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "pinout": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/VL53L1XPinout.png",
+      "title": "Holybro VL53L1X pinout picture",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "PLUG",
+      "name": "I2C cable plug",
+      "printedLabel": null,
+      "type": "JST GH, 4 contacts, cable plug",
+      "contactCount": 4,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Wire colours in the picture: red, blue, yellow, black.",
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "position: free plug on a cable",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS",
+      "name": "Board pads",
+      "printedLabel": null,
+      "type": "Solder holes",
+      "contactCount": 6,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "The cable is already soldered to SDA, SCL, GND and VIN.",
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "PLUG_VIN",
+      "connector": "PLUG",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VIN",
+      "position": null,
+      "voltage": "3.3-5 V",
+      "direction": "power input",
+      "functions": [
+        "Sensor supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG_SCL",
+      "connector": "PLUG",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "SCL",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "I2C clock"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG_SDA",
+      "connector": "PLUG",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "SDA",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "I2C data"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG_GND",
+      "connector": "PLUG",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_XSHUT",
+      "connector": "PADS",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "XSHUT",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "Shutdown; not wired"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_GPIO",
+      "connector": "PADS",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "GPIO",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Interrupt; not wired"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_SDA",
+      "connector": "PADS",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "SDA",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "I2C data"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_SCL",
+      "connector": "PADS",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "SCL",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "I2C clock"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_GND",
+      "connector": "PADS",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_VIN",
+      "connector": "PADS",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "VIN",
+      "position": null,
+      "voltage": "3.3-5 V",
+      "direction": "power input",
+      "functions": [
+        "Sensor supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "shop",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "notVerified": [
+    "Contact numbers on the plug. The picture gives the order red (VIN), SCL, SDA, black (GND), which matches a Pixhawk I2C port.",
+    "Hole positions and pad positions.",
+    "Labels GPIO and XSHUT are partly hidden in the picture."
+  ],
+  "cable": {
+    "length": 200,
+    "diameter": null,
+    "source": "manual",
+    "notes": "Fitted 4-contact GH cable."
+  }
+}

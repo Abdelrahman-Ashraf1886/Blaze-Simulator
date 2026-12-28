@@ -1,0 +1,384 @@
+{
+ "schemaVersion": 1,
+ "id": "tmotor-f35a-6s",
+ "kind": "esc",
+ "name": "T-Motor F35A 6S",
+ "maker": "T-Motor",
+ "revision": "3-6S. The page describes the BLHeli_32 version; the library names the AM32 version",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "No catalog model of this ESC exists."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. Motor pads at +X, battery and signal pads at -X.",
+  "origin": "Centre of the board, on its underside.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [29, 17, 5],
+  "stated": "29 x 17 x 5 mm",
+  "source": "product",
+  "notes": "",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-14.55, -8.45, -0.03],
+  "max": [14.55, 8.45, 4.98],
+  "notes": ""
+ },
+ "rating": {
+  "continuous": "35 A",
+  "peak": "45 A for 10 s",
+  "source": "product"
+ },
+ "sources": {
+  "product": {
+   "url": "https://www.ligpower.com/product/f35a-fpv-esc.html",
+   "title": "T-Motor F35A product page (table and photo)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MOTOR",
+   "name": "Motor pads",
+   "printedLabel": null,
+   "type": "Three solder pads",
+   "style": "pads",
+   "pitch": 5.8,
+   "bounds": {
+    "min": [10.9, -7.5, -0.03],
+    "max": [14.55, 7.5, 1.25]
+   },
+   "wireDirection": [1, 0, 0],
+   "padSize": [3.4, 1.28],
+   "sources": {
+    "position": "product",
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "BATTERY",
+   "name": "Battery pads",
+   "printedLabel": null,
+   "type": "Two solder pads",
+   "style": "pads",
+   "pitch": 11.6,
+   "bounds": {
+    "min": [-14.55, -7.5, -0.03],
+    "max": [-11.0, 7.5, 1.25]
+   },
+   "wireDirection": [-1, 0, 0],
+   "padSize": [3.4, 1.28],
+   "sources": {
+    "position": "product",
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "SIGNAL",
+   "name": "Signal pads",
+   "printedLabel": null,
+   "type": "Two solder pads with a twisted pair",
+   "style": "pads",
+   "pitch": 2.4,
+   "bounds": {
+    "min": [-14.55, -2.0, -0.03],
+    "max": [-12.4, 2.0, 1.25]
+   },
+   "wireDirection": [-1, 0, 0],
+   "padSize": [1.6, 1.28],
+   "sources": {
+    "position": "product",
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PHASE_1",
+   "connector": "MOTOR",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [12.7, 5.8, 0.6],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "PHASE_2",
+   "connector": "MOTOR",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [12.7, 0.0, 0.6],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "PHASE_3",
+   "connector": "MOTOR",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [12.7, -5.8, 0.6],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "BAT_P",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-12.8, -5.8, 0.6],
+   "voltage": "3-6S battery",
+   "direction": "input",
+   "wireColour": "red",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "BAT_N",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-12.8, 5.8, 0.6],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": "product",
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "height"
+   ]
+  },
+  {
+   "id": "SIG",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Throttle signal",
+   "position": [-13.4, 1.2, 0.6],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": "white",
+   "functions": [
+    "Throttle signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "SIG_GND",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Signal ground",
+   "position": [-13.4, -1.2, 0.6],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Signal ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height"
+   ]
+  }
+ ],
+ "notVerified": [
+  "Whether the AM32 version has the same size and pads.",
+  "Which wire of the twisted pair is signal and which is ground.",
+  "Heights of the board and its parts."
+ ],
+ "drawing": {
+  "materials": {},
+  "shapes": [
+   {
+    "plate": [-14.5, 14.5, -8.45, 8.45, 0, 1.2],
+    "r": 0.4,
+    "m": "pcb"
+   },
+   {
+    "plate": [-4.5, 10.4, -7.2, 7.2, 1.2, 4.98],
+    "r": 0.4,
+    "m": "black"
+   },
+   {
+    "box": [-12, 10, -7, 7, -0.02, 0],
+    "m": "dark",
+    "node": "components"
+   },
+   {
+    "smd": [-6, -5.6, 1.2, 1.6, 2.4, 1.8],
+    "along": "y",
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-6, -2.8, 1.2, 1.6, 2.4, 1.8],
+    "along": "y",
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-6, 0.0, 1.2, 1.6, 2.4, 1.8],
+    "along": "y",
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-6, 2.799999999999999, 1.2, 1.6, 2.4, 1.8],
+    "along": "y",
+    "m": "ceramic",
+    "node": "components"
+   },
+   {
+    "smd": [-6, 5.6, 1.2, 1.6, 2.4, 1.8],
+    "along": "y",
+    "m": "ceramic",
+    "node": "components"
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [0.7, -1, 0.95],
+    false
+   ]
+  }
+ }
+}

@@ -9,16 +9,20 @@
 
 ## Electrical Designer
 
-1. Open **Electrical Designer** for the current project, or switch projects with the sidebar select. Every electrical part you added in Drone Workshop is on the 3D bench, with its real connectors. The **15-inch endurance quad** preset is a complete example: Pixhawk 6C, GPS, power module, four ESCs and motors, battery, receiver and telemetry radio.
+1. Open **Electrical Designer** for the current project, or switch projects with the sidebar select. The 3D bench shows the electrical parts you added in Drone Workshop. The **15-inch endurance quad** preset shows the Pixhawk 6C, M10 GPS, PM02 V3, Tekko32 ESCs, MN3110 motors, Tattu battery and SiK radio.
 2. Choose **Auto-wire** to build the reference harness, or click a contact and then another. On the drone's parts this fits a whole cable, so only matching plugs join. If they do not match, a note says why. **Join two contacts** does the same from lists, without the mouse. [Bench](../../src/features/electrical/WiringBench.tsx#L42) · [Join two contacts](../../src/features/electrical/BenchPanel.tsx#L46)
-3. Point at a contact to read its name, direction, voltage and use. Click a part to zoom in on it, drag it to move it, and choose **Show everything** to see the whole bench again.
+3. Point at a contact to read its name, direction, voltage and use. Click a part to zoom in and open **Contacts** to see its pinout. If a contact says **Check the maker's manual before wiring**, one or more details could not be verified. Drag a part to move it, and choose **Show everything** to see the whole bench again.
 4. Select a wire. Check its endpoints and enter its **Gauge (AWG)** and **Length (mm)**. Review **Checks** for problems, such as 5 V on a 3.3 V contact, a missing shared ground, or ESC signals in the wrong motor order. Open **Calculations** for current, voltage drop and losses where the required inputs are present. [Wire fields](../../src/features/electrical/ElectricalPage.tsx#L628) · [Calculations](../../src/features/electrical/CalculationsPanel.tsx)
 
 ![The complete example wired on the 3D bench in Electrical Designer](../screenshots/guide/electrical.png)
 
 **2D** shows the same cables as a diagram. It does not show microcontrollers or their single wires.
 
-The Pixhawk 6C, Arduino UNO R3 and ESP32-DevKitC V4 have their real contacts, measured from the makers' files. [Sources and values that are not verified](../../src/three/boards/README.md). For other parts, contact names and order follow the connector type, so check the maker's manual before you wire a real drone.
+The bench, Workshop and built-in Flight view load the selected project's library models as needed. Simple shapes appear while a model loads or when it is unavailable. The displayed model is independent of the part dimensions and mass used by the engineering checks and simulator. The bench shows parts without wiring ports in a separate row.
+
+The bench uses the measured contacts of the first-drone parts and microcontrollers, and places existing wire endpoints at physical contacts where the saved port can be matched by signal. For example, the three motor phases, ESC throttle and ground, and some serial and CAN ports have direct matches. Generic contacts remain available where the model has alternative sockets, unspecified polarity, or no complete match to a saved port. Follow **Check the maker's manual before wiring** whenever it appears. [Model sources and verification notes](../../src/three/boards/README.md)
+
+The wiring page and **Checks** flag a power module when the motors it feeds can together exceed its continuous rating. For example, four MN3110 KV470 motors can draw 60 A combined. The PM02 V3's XT60 plug and 12 AWG lead are rated for 30 A continuous and 60 A for under one minute. Reduce the motor load or use hardware rated for the combined current. If a rating or motor current is missing, the check identifies the missing value.
 
 ## Microcontrollers and Arduino sketches
 

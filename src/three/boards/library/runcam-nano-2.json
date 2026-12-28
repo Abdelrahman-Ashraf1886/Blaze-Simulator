@@ -1,0 +1,156 @@
+{
+ "schemaVersion": 1,
+ "id": "runcam-nano-2",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "Nano 2",
+ "maker": "RunCam",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts. The physical connector or exposed wiring could not be verified."
+ },
+ "bounds": {
+  "min": [
+   -7.0,
+   -8.0,
+   -7.0
+  ],
+  "max": [
+   7.0,
+   8.0,
+   7.0
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://runcam.com/products/runcam-nano-2",
+   "read": "2026-12-28",
+   "title": "Nano 2",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "bodyEnvelopeMm": {
+   "value": [
+    14,
+    16,
+    14
+   ],
+   "source": "source1"
+  },
+  "lensCount": {
+   "value": 1,
+   "source": "source1"
+  }
+ },
+ "connectors": [],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions",
+  "connector type"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -7.0,
+     7.0,
+     -4.6976,
+     8.0,
+     -7.0,
+     7.0
+    ],
+    "m": "darkMetal",
+    "node": "enclosure",
+    "chamfer": 1.82
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     0,
+     -8.0,
+     -3.91,
+     4.48,
+     3.2256
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     0,
+     -7.8,
+     -4.04,
+     3.1808
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6,
+   "padding": 1.26
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  },
+  "recesses": []
+ },
+ "size": {
+  "mm": [
+   14,
+   16,
+   14
+  ],
+  "source": "source1",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    0,
+    -8.0,
+    0
+   ]
+  ],
+  "stereoPair": [],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

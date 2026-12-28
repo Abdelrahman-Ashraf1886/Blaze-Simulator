@@ -1,0 +1,614 @@
+{
+ "schemaVersion": 1,
+ "id": "tmotor-alpha-60a-24s",
+ "kind": "esc",
+ "name": "T-Motor ALPHA 60A 24S",
+ "maker": "T-Motor",
+ "revision": "FOC ESC",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "No catalog model of this ESC exists."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up (label or fins up). The motor wires leave along +X, the battery and signal wires along -X.",
+  "origin": "Centre of the underside of the stated body size.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [113, 56, 26],
+  "stated": "113 x 56 x 26 mm (drawing)",
+  "source": "product",
+  "notes": "Case only, without wires.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-86.5, -28.0, 0.0],
+  "max": [86.5, 28.0, 26.0],
+  "notes": ""
+ },
+ "cable": {
+  "battery": "175 mm of 14AWG",
+  "motor": "70 mm of 14AWG",
+  "drawnLength": 30,
+  "source": "product",
+  "notes": "The model draws short wire ends; the wiring page should draw the rest."
+ },
+ "rating": {
+  "continuous": "40 A",
+  "source": "product"
+ },
+ "sources": {
+  "product": {
+   "url": "https://store.tmotor.com/product/alpha-60a-24s-esc.html",
+   "title": "T-Motor ALPHA 60A 24S product page (table, drawing and photos)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PHASE_WIRES",
+   "name": "Motor wires",
+   "printedLabel": null,
+   "type": "Three loose wires, ends not stated",
+   "style": "leads",
+   "pitch": 15,
+   "bounds": {
+    "min": [81.5, -16.47, 9.45],
+    "max": [86.5, 16.47, 12.39]
+   },
+   "wireDirection": [1, 0, 0],
+   "wireDiameter": 3.5,
+   "sources": {
+    "position": null,
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ]
+  },
+  {
+   "id": "BATTERY",
+   "name": "Battery wires",
+   "printedLabel": null,
+   "type": "Two loose wires, no plug stated",
+   "style": "leads",
+   "pitch": 30,
+   "bounds": {
+    "min": [-86.5, -16.47, 9.45],
+    "max": [-81.5, 16.47, 12.39]
+   },
+   "wireDirection": [-1, 0, 0],
+   "wireDiameter": 3.5,
+   "sources": {
+    "position": null,
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ]
+  },
+  {
+   "id": "SIGNAL",
+   "name": "Signal wires",
+   "printedLabel": null,
+   "type": "Thin wires; the plug on their end is not drawn",
+   "style": "leads",
+   "pitch": null,
+   "bounds": {
+    "min": [-86.5, -3.304, 10.416],
+    "max": [-81.5, 3.304, 11.424]
+   },
+   "wireDirection": [-1, 0, 0],
+   "wireDiameter": 1.2,
+   "sources": {
+    "position": null,
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PHASE_1",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [84.0, 15.0, 10.92],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "orange",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "PHASE_2",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [84.0, 0.0, 10.92],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "orange",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "PHASE_3",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [84.0, -15.0, 10.92],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "orange",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "BAT_P",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-84.0, -15.0, 10.92],
+   "voltage": "40-100 V (24S)",
+   "direction": "input",
+   "wireColour": "red",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "BAT_N",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-84.0, 15.0, 10.92],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "SIG",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Throttle signal",
+   "position": [-84.0, 2.8, 10.92],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": "white",
+   "functions": [
+    "Throttle signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "SIG_GND",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Signal ground",
+   "position": [-84.0, 1.4, 10.92],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Signal ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "PROG_BLACK",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Programming cable, black wire",
+   "position": [-84.0, 0.0, 10.92],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": "black",
+   "functions": [
+    "Programming cable, black wire"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "PROG_RED",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Programming cable, red wire",
+   "position": [-84.0, -1.4, 10.92],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": "red",
+   "functions": [
+    "Programming cable, red wire"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  },
+  {
+   "id": "PROG_WHITE",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Programming cable, white wire",
+   "position": [-84.0, -2.8, 10.92],
+   "voltage": null,
+   "direction": "bidirectional",
+   "wireColour": "white",
+   "functions": [
+    "Programming cable, white wire"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "signal",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ]
+  }
+ ],
+ "notVerified": [
+  "Wire outside diameters: only the wire gauge is stated.",
+  "Exact places of the wires on the case, which are taken by eye from the drawing.",
+  "The signal cable's colours are stated (white, empty, black) but not which wire is which; white is taken as the signal.",
+  "What each programming wire does is not stated. Leave that cable unconnected in flight.",
+  "The table gives 110 x 55 x 25 mm; the drawing is used.",
+  "Above 60 V this ESC is a shock hazard."
+ ],
+ "drawing": {
+  "materials": {
+   "phase": [
+    "#c4571c",
+    0,
+    0.5
+   ]
+  },
+  "shapes": [
+   {
+    "plate": [-56.5, 56.5, -28.0, 28.0, 0, 20.8],
+    "r": 2.2,
+    "chamfer": 0.5,
+    "m": "alu"
+   },
+   {
+    "box": [-5.649999999999999, 48.589999999999996, -26.755555555555556, -23.022222222222222, 20.79, 26],
+    "m": "alu",
+    "chamfer": 0.2
+   },
+   {
+    "box": [-5.649999999999999, 48.589999999999996, -20.53333333333333, -16.799999999999997, 20.79, 26],
+    "m": "alu",
+    "chamfer": 0.2
+   },
+   {
+    "box": [-5.649999999999999, 48.589999999999996, -14.311111111111112, -10.577777777777778, 20.79, 26],
+    "m": "alu",
+    "chamfer": 0.2
+   },
+   {
+    "box": [-5.649999999999999, 48.589999999999996, -8.088888888888889, -4.355555555555554, 20.79, 26],
+    "m": "alu",
+    "chamfer": 0.2
+   },
+   {
+    "box": [-5.649999999999999, 48.589999999999996, -1.8666666666666667, 1.8666666666666667, 20.79, 26],
+    "m": "alu",
+    "chamfer": 0.2
+   },
+   {
+    "box": [-5.649999999999999, 48.589999999999996, 4.355555555555554, 8.088888888888889, 20.79, 26],
+    "m": "alu",
+    "chamfer": 0.2
+   },
+   {
+    "box": [-5.649999999999999, 48.589999999999996, 10.577777777777776, 14.31111111111111, 20.79, 26],
+    "m": "alu",
+    "chamfer": 0.2
+   },
+   {
+    "box": [-5.649999999999999, 48.589999999999996, 16.799999999999997, 20.53333333333333, 20.79, 26],
+    "m": "alu",
+    "chamfer": 0.2
+   },
+   {
+    "box": [-5.649999999999999, 48.589999999999996, 23.02222222222222, 26.755555555555553, 20.79, 26],
+    "m": "alu",
+    "chamfer": 0.2
+   },
+   {
+    "box": [-54.5, -7.149999999999999, -26.5, 26.5, 20.79, 25.95],
+    "m": "alu",
+    "chamfer": 0.3
+   },
+   {
+    "wire": [
+     [54.5, 15, 10.92],
+     [81.6, 15, 10.92]
+    ],
+    "d": 3.5,
+    "m": "phase",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [54.5, 0, 10.92],
+     [81.6, 0, 10.92]
+    ],
+    "d": 3.5,
+    "m": "phase",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [54.5, -15, 10.92],
+     [81.6, -15, 10.92]
+    ],
+    "d": 3.5,
+    "m": "phase",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-54.5, -15, 10.92],
+     [-81.6, -15, 10.92]
+    ],
+    "d": 3.5,
+    "m": "red",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-54.5, 15, 10.92],
+     [-81.6, 15, 10.92]
+    ],
+    "d": 3.5,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-54.5, 2.8, 10.92],
+     [-81.6, 2.8, 10.92]
+    ],
+    "d": 1.2,
+    "m": "wireWhite",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-54.5, 1.4, 10.92],
+     [-81.6, 1.4, 10.92]
+    ],
+    "d": 1.2,
+    "m": "wireBlack",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-54.5, 0.0, 10.92],
+     [-81.6, 0.0, 10.92]
+    ],
+    "d": 1.2,
+    "m": "wireBlack",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-54.5, -1.4, 10.92],
+     [-81.6, -1.4, 10.92]
+    ],
+    "d": 1.2,
+    "m": "red",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-54.5, -2.8, 10.92],
+     [-81.6, -2.8, 10.92]
+    ],
+    "d": 1.2,
+    "m": "wireWhite",
+    "n": 8,
+    "smooth": 1
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [0.7, -1, 0.95],
+    false
+   ]
+  }
+ }
+}

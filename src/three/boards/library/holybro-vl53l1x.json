@@ -1,0 +1,681 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-vl53l1x",
+ "componentIds": [
+  "6c78109c-d931-57d3-8113-201c11ad0825"
+ ],
+ "kind": "rangefinder",
+ "name": "Holybro ST VL53L1X Lidar",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": "19004",
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points along the long side, +Y left.",
+  "origin": "Centre of the board; heights not set.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   25,
+   10.7,
+   3.2
+  ],
+  "stated": "25 x 10.7 x 3.2 mm",
+  "source": "shop",
+  "notes": null,
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -24.5,
+   -5.35,
+   -0.25
+  ],
+  "max": [
+   12.5,
+   5.35,
+   3.25
+  ]
+ },
+ "mountingHoles": [],
+ "mountingNotes": "One hole in a tab at each end; not dimensioned.",
+ "ratings": [
+  {
+   "name": "Supply",
+   "value": "3.3 to 5 V",
+   "unit": null,
+   "condition": null,
+   "source": "shop"
+  }
+ ],
+ "sources": {
+  "shop": {
+   "url": "https://holybro.com/products/st-vl53l1x-lidar",
+   "title": "Holybro VL53L1X shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "manual": {
+   "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/Holybro_VL53L1X_QuickStartGuide.pdf",
+   "title": "Holybro VL53L1X quick start guide",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "pinout": {
+   "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/VL53L1XPinout.png",
+   "title": "Holybro VL53L1X pinout picture",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PLUG",
+   "name": "I2C cable plug",
+   "printedLabel": null,
+   "type": "JST GH, 4 contacts, cable plug",
+   "contactCount": 4,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -24.5,
+     -2.875,
+     -0.25
+    ],
+    "max": [
+     -12.3,
+     2.875,
+     3.25
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": "Wire colours in the picture: red, blue, yellow, black.",
+   "sources": {
+    "position": null,
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position: free plug on a cable",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "housingBounds": {
+    "min": [
+     -24.5,
+     -2.875,
+     -0.25
+    ],
+    "max": [
+     -21.0,
+     2.875,
+     3.25
+    ]
+   },
+   "drawingContacts": [
+    {
+     "position": [
+      -24.5,
+      -1.875,
+      1.5
+     ]
+    },
+    {
+     "position": [
+      -24.5,
+      -0.625,
+      1.5
+     ]
+    },
+    {
+     "position": [
+      -24.5,
+      0.625,
+      1.5
+     ]
+    },
+    {
+     "position": [
+      -24.5,
+      1.875,
+      1.5
+     ]
+    }
+   ],
+   "shapes": [
+    {
+     "wire": [
+      [
+       -12.3,
+       0,
+       1.5
+      ],
+      [
+       -15.3,
+       0,
+       1.5
+      ],
+      [
+       -19.0,
+       0,
+       1.5
+      ],
+      [
+       -21.0,
+       0,
+       1.5
+      ]
+     ],
+     "d": 1.9,
+     "m": "wireBlack",
+     "smooth": 1
+    }
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "PADS",
+   "name": "Board pads",
+   "printedLabel": null,
+   "type": "Solder holes",
+   "contactCount": 6,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -11.75,
+     3.25,
+     1.6
+    ],
+    "max": [
+     -1.15,
+     4.6,
+     1.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": "The cable is already soldered to SDA, SCL, GND and VIN.",
+   "sources": {
+    "position": null,
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "padHole": 0.65,
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PLUG_VIN",
+   "connector": "PLUG",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VIN",
+   "position": [
+    -24.5,
+    -1.875,
+    1.5
+   ],
+   "voltage": "3.3-5 V",
+   "direction": "power input",
+   "functions": [
+    "Sensor supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PLUG_SCL",
+   "connector": "PLUG",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "SCL",
+   "position": [
+    -24.5,
+    -0.625,
+    1.5
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "I2C clock"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PLUG_SDA",
+   "connector": "PLUG",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "SDA",
+   "position": [
+    -24.5,
+    0.625,
+    1.5
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "I2C data"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PLUG_GND",
+   "connector": "PLUG",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -24.5,
+    1.875,
+    1.5
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_XSHUT",
+   "connector": "PADS",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "XSHUT",
+   "position": [
+    -11.075,
+    3.925,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "input",
+   "functions": [
+    "Shutdown; not wired"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_GPIO",
+   "connector": "PADS",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "GPIO",
+   "position": [
+    -9.225,
+    3.925,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Interrupt; not wired"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_SDA",
+   "connector": "PADS",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "SDA",
+   "position": [
+    -7.375,
+    3.925,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "I2C data"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_SCL",
+   "connector": "PADS",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "SCL",
+   "position": [
+    -5.525,
+    3.925,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "I2C clock"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_GND",
+   "connector": "PADS",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -3.675,
+    3.925,
+    1.72
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_VIN",
+   "connector": "PADS",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "VIN",
+   "position": [
+    -1.825,
+    3.925,
+    1.72
+   ],
+   "voltage": "3.3-5 V",
+   "direction": "power input",
+   "functions": [
+    "Sensor supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "shop",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [],
+ "notVerified": [
+  "Contact numbers on the plug. The picture gives the order red (VIN), SCL, SDA, black (GND), which matches a Pixhawk I2C port.",
+  "Hole positions and pad positions.",
+  "Labels GPIO and XSHUT are partly hidden in the picture."
+ ],
+ "cable": {
+  "length": 200,
+  "diameter": null,
+  "source": "manual",
+  "notes": "Fitted 4-contact GH cable."
+ },
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -12.5,
+     12.5,
+     -5.35,
+     5.35,
+     0,
+     1.6
+    ],
+    "r": 0.8,
+    "holes": [],
+    "m": "pcbGreen",
+    "node": "board"
+   },
+   {
+    "cyl": [
+     "z",
+     0,
+     0,
+     1.6,
+     3.0500000000000003,
+     1.4
+    ],
+    "m": "darkMetal",
+    "node": "optics"
+   },
+   {
+    "cyl": [
+     "z",
+     0,
+     0,
+     3.0500000000000003,
+     3.2,
+     0.8959999999999999
+    ],
+    "m": "glass",
+    "node": "optics"
+   }
+  ],
+  "recesses": [],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

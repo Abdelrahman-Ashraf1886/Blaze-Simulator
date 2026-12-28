@@ -1,93 +1,59 @@
-import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
-import { stickNames } from './calibration'
-import type { CalibrationDraft } from './calibration-draft'
-import { gamepads } from './device-input'
-import { PLAYSTATION_AXES } from './playstation'
-import { createGuidedCapture, type StickMode } from './playstation-capture'
+import type { StickMode } from './playstation-capture'
+import { GUIDED_STEP_COUNT, type useGuidedSetup } from './use-guided-setup'
 
-type Capture = ReturnType<typeof createGuidedCapture>
-type Result = NonNullable<ReturnType<Capture['finish']>>
+const modeDescriptions: Record<StickMode, string> = {
+  '1': 'Left stick turns and moves forward or back. Right stick climbs and moves sideways.',
+  '2': 'Left stick climbs and turns. Right stick moves.',
+  '3': 'Left stick moves. Right stick climbs and turns.',
+  '4': 'Left stick climbs and moves sideways. Right stick turns and moves forward or back.',
+}
 
-export function PlayStationSetup({ connection, disabled, onCapture, onDeadZones }: {
-  connection: number
+export function PlayStationSetup({ mode, disabled, onMode, onStart, guided }: {
+  mode: StickMode | ''
   disabled: boolean
-  onCapture: (draft: CalibrationDraft) => void
-  onDeadZones: (result: Result) => void
+  onMode: (mode: StickMode) => void
+  onStart: (mode: StickMode) => void
+  guided: ReturnType<typeof useGuidedSetup>
 }) {
-  const [mode, setMode] = useState<StickMode | ''>('')
-  const [step, setStep] = useState<'choose' | 'range' | 'release' | 'rest' | 'result'>('choose')
-  const [result, setResult] = useState<Result | null>(null)
-  const capture = useRef<Capture | null>(null)
-
-  useEffect(() => gamepads.subscribe(() => {
-    const sample = gamepads.getDevices().find((item) => item.connection === connection)
-    if (sample?.mapping === 'standard') capture.current?.add(sample)
-    else if (capture.current) {
-      capture.current = null
-      setStep('choose')
-    }
-  }), [connection])
-
-  function advance() {
-    const sample = gamepads.getDevices().find((item) => item.connection === connection && item.mapping === 'standard')
-    if (!sample) return
-    if (step === 'choose' || step === 'result') {
-      if (!mode) return
-      capture.current = createGuidedCapture(sample, mode)
-      setResult(null)
-      setStep('range')
-    } else if (step === 'range') {
-      capture.current?.finishRange(sample)
-      setStep('release')
-    } else if (step === 'release') {
-      capture.current?.startRest(sample)
-      setStep('rest')
-    } else {
-      const measured = capture.current?.finish(sample)
-      if (!measured) return
-      capture.current = null
-      setResult(measured)
-      onCapture(measured.draft)
-      setStep('result')
-    }
-  }
-
-  const choosing = step === 'choose' || step === 'result'
+  const { guidance, progress, active } = guided
   return (
-    <div className="mb-3 space-y-2">
-      <label className="flex flex-wrap items-center gap-2">
-        PlayStation stick mode
-        <Select value={mode}
-          disabled={!choosing || disabled} onChange={(event) => setMode(event.target.value as StickMode | '')}>
-          <option value="">Choose a mode</option>
-          <option value="1">Mode 1 · Left stick (yaw + forward), right stick (right + throttle)</option>
-          <option value="2">Mode 2 · Left stick (yaw + throttle), right stick (right + forward)</option>
-          <option value="3">Mode 3 · Left stick (right + forward), right stick (yaw + throttle)</option>
-          <option value="4">Mode 4 · Left stick (right + throttle), right stick (yaw + forward)</option>
-        </Select>
-      </label>
-      {step === 'range' && <p role="status">Move both sticks around their full range.</p>}
-      {step === 'release' && <p role="status">Release both sticks before measuring their centres.</p>}
-      {step === 'rest' && <p role="status">Keep both sticks released while measuring rest spread.</p>}
-      <Button type="button" disabled={disabled || !mode} onClick={advance}>
-        {choosing ? 'Start guided setup' : step === 'range' ? 'Finish range'
-          : step === 'release' ? 'Start rest measurement' : 'Finish rest measurement'}
-      </Button>
-      {!choosing && <Button type="button" onClick={() => { capture.current = null; setStep('choose') }}>Cancel</Button>}
-      {result && (
-        <div className="space-y-1">
-          <p>Measured rest spread (maximum distance from centre)</p>
-          <ul className="flex flex-wrap gap-x-3">
-            {stickNames.map((stick) => {
-              const axis = result.draft[stick].axis
-              return <li key={stick}>{axis === null ? stick : PLAYSTATION_AXES[axis]}: {result.spreads[stick]?.toPrecision(4) ?? 'Unavailable'}</li>
-            })}
-          </ul>
-          <Button type="button" disabled={disabled} onClick={() => onDeadZones(result)}>Use measured spread as dead zone</Button>
-        </div>
-      )}
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2">
+          PlayStation stick mode
+          <Select value={mode} disabled={disabled || active} aria-describedby={mode ? 'playstation-mode-description' : undefined}
+            onChange={(event) => onMode(event.target.value as StickMode)}>
+            <option value="" disabled>Custom / choose a mode</option>
+            <option value="1">Mode 1</option>
+            <option value="2">Mode 2</option>
+            <option value="3">Mode 3</option>
+            <option value="4">Mode 4</option>
+          </Select>
+        </label>
+        {mode && <span id="playstation-mode-description" className="text-fg-muted">{modeDescriptions[mode]}</span>}
+        <Button type="button" disabled={!active && (disabled || !mode)}
+          onClick={() => { if (active) guided.cancel(); else if (mode) onStart(mode) }}>
+          {active ? 'Cancel' : 'Start guided setup'}
+        </Button>
+        {active && <Button type="button" disabled={progress.step === 0} onClick={guided.back}>Back</Button>}
+      </div>
+      <div role="status" className="text-fg-muted">
+        {active && <>
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <strong className="text-xl font-semibold text-fg">{guidance?.label ?? 'Release both sticks'}</strong>
+            <span className="text-label">Step {progress.step + 1} of {GUIDED_STEP_COUNT}.</span>
+          </div>
+          {guidance
+            ? <div className="text-base">Move the {guidance.side.toLowerCase()} stick {guidance.direction} and hold.
+              {progress.status === 'wrong-axis' && <span className="ml-1 text-warn">Keep the other axes still.</span>}
+              {progress.status === 'wrong-direction' && <span className="ml-1 text-warn">Push it {guidance.direction}, the other way.</span>}
+            </div>
+            : progress.status === 'rest' && 'Measuring centre and rest spread. Keep both sticks released.'}
+        </>}
+        {guided.measured && 'Measurements ready. Save calibration to use them in flight.'}
+      </div>
     </div>
   )
 }

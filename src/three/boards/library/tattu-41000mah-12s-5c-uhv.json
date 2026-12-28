@@ -1,0 +1,332 @@
+{
+ "schemaVersion": 1,
+ "id": "tattu-41000mah-12s-5c-uhv",
+ "kind": "battery",
+ "generator": "catalog_library.py",
+ "name": "Tattu 41000mAh 12S 5C (UHV)",
+ "maker": "Tattu",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Leads exit toward -X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Pack envelope and connector identities come from the listed sources. Case finish, lead routing, plug shells and contact positions are schematic. Leads are drawn shortened where needed. Cell count describes the pack. Balance pin assignments are unverified."
+ },
+ "bounds": {
+  "min": [
+   -181.0,
+   -52.0,
+   -70.0
+  ],
+  "max": [
+   117.0,
+   52.0,
+   70.0
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://genstattu.com/tattu-ultra-high-voltage-41000mah-5c-47-4v-12s1p-lipo-battery-with-qs8-plug/",
+   "read": "2026-12-24",
+   "title": "Tattu 41000mAh 12S 5C (UHV)",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://genstattu.com/tattu-ultra-high-voltage-41000mah-5c-47-4v-12s1p-lipo-battery-with-qs8-plug/",
+   "read": "2026-12-28",
+   "title": "Tattu 41000mAh 12S 5C (UHV)",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "series": {
+   "value": 12,
+   "source": "source1"
+  },
+  "connector": {
+   "value": "QS8",
+   "source": "source1"
+  },
+  "length": {
+   "value": 234,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "width": {
+   "value": 104,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "height": {
+   "value": 140,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "balanceConnector": {
+   "value": "Molex 43025-1600",
+   "source": "source2"
+  },
+  "mainLeadLengthMm": {
+   "value": 250,
+   "source": "source2"
+  },
+  "balanceLeadLengthMm": {
+   "value": 75,
+   "source": "source2"
+  }
+ },
+ "connectors": [
+  {
+   "id": "MAIN",
+   "name": "Main discharge lead",
+   "type": "QS8",
+   "style": "batteryPlug",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -181.0,
+     -37.92,
+     -7.5
+    ],
+    "max": [
+     -157.0,
+     -9.920000000000002,
+     7.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "wireDiameter": 4.8
+  },
+  {
+   "id": "BALANCE",
+   "name": "12S balance interface",
+   "type": "Molex 43025-1600",
+   "style": "signal",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -151.0,
+     18.0,
+     -3.5
+    ],
+    "max": [
+     -143.0,
+     34.0,
+     3.5
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source2",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "colour": "yellow",
+   "notes": "12 series cells. Physical pinout and polarity are unverified."
+  }
+ ],
+ "contacts": [
+  {
+   "id": "MAIN_1",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -181.0,
+    -30.78,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  },
+  {
+   "id": "MAIN_2",
+   "connector": "MAIN",
+   "number": null,
+   "signal": null,
+   "printedLabel": null,
+   "position": [
+    -181.0,
+    -17.060000000000002,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": null,
+    "signal": null,
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage",
+    "number",
+    "signal"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case details",
+  "lead routing",
+  "plug geometry and contact placement",
+  "connector polarity and balance pinout"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -117.0,
+     117.0,
+     -52.0,
+     52.0,
+     -70.0,
+     70.0
+    ],
+    "m": "shrink",
+    "node": "pack",
+    "chamfer": 2.5
+   },
+   {
+    "wire": [
+     [
+      -116.0,
+      -30.78,
+      0
+     ],
+     [
+      -135.0,
+      -30.78,
+      -1.4
+     ],
+     [
+      -157.0,
+      -30.78,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -116.0,
+      -17.060000000000002,
+      0
+     ],
+     [
+      -135.0,
+      -17.060000000000002,
+      -1.4
+     ],
+     [
+      -157.0,
+      -17.060000000000002,
+      0
+     ]
+    ],
+    "d": 4.8,
+    "m": "wireBlack",
+    "node": "mainLead"
+   },
+   {
+    "wire": [
+     [
+      -116.0,
+      26.0,
+      0
+     ],
+     [
+      -130.0,
+      26.0,
+      2
+     ],
+     [
+      -143.0,
+      26.0,
+      0
+     ]
+    ],
+    "d": 4.2,
+    "m": "wireBlack",
+    "node": "balanceLead"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "leads": [
+    [
+     -1,
+     0,
+     0
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  }
+ },
+ "size": {
+  "mm": [
+   234,
+   104,
+   140
+  ],
+  "source": "source1",
+  "notes": "Seed pack dimensions. Pack only, excluding the leads.",
+  "notVerified": []
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

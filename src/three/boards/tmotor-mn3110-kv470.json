@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "id": "tmotor-mn3110-kv470",
+  "kind": "motor",
+  "name": "T-Motor MN3110 KV470",
+  "maker": "T-Motor",
+  "revision": "KV470 winding. KV700 and KV780 share this body.",
+  "productCode": null,
+  "modelBasis": {
+    "catalogModel": "mn3110",
+    "reason": "The catalog body matches the T-Motor drawing, so it is reused unchanged. It leaves out the shaft ends and the wires, so those are added here."
+  },
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up (the propeller side). The wires leave halfway between +X and +Y.",
+    "origin": "Centre of the 37.7 x 37.7 x 28.5 mm body, the same as the catalog model.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      37.7,
+      37.7,
+      28.5
+    ],
+    "stated": "Diameter 37.7 mm, length 28.5 mm",
+    "source": "product",
+    "notes": "Body only. The shaft adds 6 mm above and 2.6 mm below.",
+    "notVerified": []
+  },
+  "bounds": {
+    "min": [
+      -18.85,
+      -18.85,
+      -16.85
+    ],
+    "max": [
+      44.87,
+      44.87,
+      20.25
+    ],
+    "notes": "Body, shaft ends and shortened wires."
+  },
+  "cable": {
+    "length": 600,
+    "drawnLength": 40,
+    "diameter": 2.4,
+    "exit": [
+      13.329,
+      13.329,
+      -10.0
+    ],
+    "source": "product",
+    "notes": "600 mm and 18AWG are stated. The model draws only 40 mm; the wiring page should draw the rest."
+  },
+  "sources": {
+    "product": {
+      "url": "https://store.tmotor.com/product/mn3110-motor-navigator-type.html",
+      "title": "T-Motor MN3110 product page (specification table, drawing, photos)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "actuators": {
+      "url": "https://docs.px4.io/main/en/config/actuators.html",
+      "title": "PX4: actuator configuration, reversing motors",
+      "licence": "CC BY 4.0",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "PHASE_WIRES",
+      "name": "Motor wires",
+      "printedLabel": null,
+      "type": "Three loose 18AWG wires, end type not stated",
+      "pitch": null,
+      "bounds": {
+        "min": [
+          32.28,
+          32.28,
+          -11.2
+        ],
+        "max": [
+          44.87,
+          44.87,
+          -8.8
+        ]
+      },
+      "wireDirection": [
+        0.7071,
+        0.7071,
+        0
+      ],
+      "sources": {
+        "position": null,
+        "type": "product",
+        "height": null
+      },
+      "notVerified": [
+        "position",
+        "height",
+        "end type"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "PHASE_1",
+      "connector": "PHASE_WIRES",
+      "number": null,
+      "printedLabel": null,
+      "signal": "Motor phase",
+      "position": [
+        38.785,
+        44.442,
+        -10.0
+      ],
+      "voltage": null,
+      "direction": "input",
+      "wireColour": "black",
+      "functions": [
+        "Motor phase"
+      ],
+      "sources": {
+        "label": null,
+        "number": null,
+        "signal": "product",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "actuators"
+      },
+      "notVerified": [
+        "number",
+        "positionXY",
+        "height",
+        "voltage",
+        "direction"
+      ],
+      "notes": "All three wires are black and unmarked, so the numbers only tell them apart. PX4: to reverse the motor, swap any 2 of the 3."
+    },
+    {
+      "id": "PHASE_2",
+      "connector": "PHASE_WIRES",
+      "number": null,
+      "printedLabel": null,
+      "signal": "Motor phase",
+      "position": [
+        41.613,
+        41.613,
+        -10.0
+      ],
+      "voltage": null,
+      "direction": "input",
+      "wireColour": "black",
+      "functions": [
+        "Motor phase"
+      ],
+      "sources": {
+        "label": null,
+        "number": null,
+        "signal": "product",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "actuators"
+      },
+      "notVerified": [
+        "number",
+        "positionXY",
+        "height",
+        "voltage",
+        "direction"
+      ],
+      "notes": "All three wires are black and unmarked, so the numbers only tell them apart. PX4: to reverse the motor, swap any 2 of the 3."
+    },
+    {
+      "id": "PHASE_3",
+      "connector": "PHASE_WIRES",
+      "number": null,
+      "printedLabel": null,
+      "signal": "Motor phase",
+      "position": [
+        44.442,
+        38.785,
+        -10.0
+      ],
+      "voltage": null,
+      "direction": "input",
+      "wireColour": "black",
+      "functions": [
+        "Motor phase"
+      ],
+      "sources": {
+        "label": null,
+        "number": null,
+        "signal": "product",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "actuators"
+      },
+      "notVerified": [
+        "number",
+        "positionXY",
+        "height",
+        "voltage",
+        "direction"
+      ],
+      "notes": "All three wires are black and unmarked, so the numbers only tell them apart. PX4: to reverse the motor, swap any 2 of the 3."
+    }
+  ],
+  "notVerified": [
+    "Whether the wires end bare or with bullet plugs. The product page does not say; the model shows tinned ends.",
+    "Outside diameter of the wire (2.4 mm assumed; only 18AWG is stated).",
+    "Exact height of the wire exit. Its direction, between two mounting holes, is from the drawing.",
+    "No phase letters are published, so none are given."
+  ]
+}

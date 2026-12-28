@@ -1,0 +1,705 @@
+{
+ "schemaVersion": 1,
+ "id": "tmotor-mn6007ii",
+ "kind": "motor",
+ "name": "T-Motor Antigravity MN6007II",
+ "maker": "T-Motor",
+ "revision": "KV320",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "No catalog model of this motor exists."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up (the propeller side). The wires leave along +X.",
+  "origin": "Centre of the mounting face.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [67.2, 67.2, 21.1],
+  "stated": "Diameter 67.2 mm; body 21.1 mm, 26.1 mm with the shaft ends",
+  "source": "product",
+  "notes": "Body only. The shaft adds 5 mm above and 0 mm below.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-33.6, -33.6, 0.0],
+  "max": [73.6, 33.6, 26.1],
+  "notes": "Body, shaft ends and shortened wires."
+ },
+ "cable": {
+  "length": 70,
+  "drawnLength": 53.6,
+  "diameter": 1.4,
+  "exit": [33.6, 0, 2.2],
+  "source": "product",
+  "notes": "70 mm of enamelled wire stated. The wiring page should draw the rest."
+ },
+ "mounting": {
+  "propellerSide": {
+   "holes": "12 x M3 on 12, 18 and 20 mm circles",
+   "shaft": "4 mm",
+   "source": "product"
+  },
+  "frameSide": {
+   "holes": "4 x M4 on a 32 mm circle",
+   "source": "product"
+  }
+ },
+ "sources": {
+  "product": {
+   "url": "https://store.tmotor.com/product/mn6007-v2-motor-antigravity-type.html",
+   "title": "T-Motor Antigravity MN6007II product page (specification table and drawing)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "actuators": {
+   "url": "https://docs.px4.io/main/en/config/actuators.html",
+   "title": "PX4: actuator configuration, reversing motors",
+   "licence": "CC BY 4.0",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PHASE_WIRES",
+   "name": "Motor wires",
+   "printedLabel": null,
+   "type": "Three loose wires, end type not stated",
+   "style": "leads",
+   "pitch": null,
+   "bounds": {
+    "min": [67.6, -2.488, 1.612],
+    "max": [73.6, 2.488, 2.788]
+   },
+   "wireDirection": [1, 0, 0],
+   "wireDiameter": 1.4,
+   "sources": {
+    "position": null,
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height",
+    "end type"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PHASE_1",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [70.6, -1.9, 2.2],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "actuators"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ],
+   "notes": "The maker does not name the three wires, so the numbers only tell them apart. PX4: to reverse the motor, swap any 2 of the 3."
+  },
+  {
+   "id": "PHASE_2",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [70.6, 0.0, 2.2],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "actuators"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ],
+   "notes": "The maker does not name the three wires, so the numbers only tell them apart. PX4: to reverse the motor, swap any 2 of the 3."
+  },
+  {
+   "id": "PHASE_3",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [70.6, 1.9, 2.2],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": null,
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "actuators"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage",
+    "direction"
+   ],
+   "notes": "The maker does not name the three wires, so the numbers only tell them apart. PX4: to reverse the motor, swap any 2 of the 3."
+  }
+ ],
+ "notVerified": [
+  "Wire ends: the page does not say whether they are bare or fitted with plugs. Tinned ends are drawn.",
+  "Wire diameter: 1.4 mm is drawn; no wire size is stated.",
+  "Height of the wire exit. Its direction, between two mounting holes, is from the drawing.",
+  "Details drawn by eye from the drawing: slope and width of the bell arms, hub size, rim height, coil shape.",
+  "The product text repeats the older MN6007 size; the table and drawing give 67.2 x 26.1 mm, which is used."
+ ],
+ "drawing": {
+  "materials": {},
+  "shapes": [
+   {
+    "disc": [0, 0, 0, 4, 20],
+    "holes": [
+     [11.314, 11.314, 3.4],
+     [-11.314, 11.314, 3.4],
+     [-11.314, -11.314, 3.4],
+     [11.314, -11.314, 3.4]
+    ],
+    "m": "black"
+   },
+   {
+    "tube": [
+     "z",
+     0,
+     0,
+     3.99,
+     19.0,
+     13.440000000000001,
+     2.2
+    ],
+    "m": "darkMetal",
+    "n": 24
+   },
+   {
+    "tube": [
+     "z",
+     0,
+     0,
+     8.120000000000001,
+     12.98,
+     31.0,
+     29.6
+    ],
+    "m": "steel",
+    "n": 36
+   },
+   {
+    "wire": [
+     [12.409, 2.188, 8.768],
+     [29.544, 5.209, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [12.409, 2.188, 12.332],
+     [29.544, 5.209, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [10.912, 6.3, 8.768],
+     [25.981, 15.0, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [10.912, 6.3, 12.332],
+     [25.981, 15.0, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [8.099, 9.652, 8.768],
+     [19.284, 22.981, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [8.099, 9.652, 12.332],
+     [19.284, 22.981, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [4.309, 11.84, 8.768],
+     [10.261, 28.191, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [4.309, 11.84, 12.332],
+     [10.261, 28.191, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [0.0, 12.6, 8.768],
+     [0.0, 30.0, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [0.0, 12.6, 12.332],
+     [0.0, 30.0, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-4.309, 11.84, 8.768],
+     [-10.261, 28.191, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-4.309, 11.84, 12.332],
+     [-10.261, 28.191, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-8.099, 9.652, 8.768],
+     [-19.284, 22.981, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-8.099, 9.652, 12.332],
+     [-19.284, 22.981, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-10.912, 6.3, 8.768],
+     [-25.981, 15.0, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-10.912, 6.3, 12.332],
+     [-25.981, 15.0, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-12.409, 2.188, 8.768],
+     [-29.544, 5.209, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-12.409, 2.188, 12.332],
+     [-29.544, 5.209, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-12.409, -2.188, 8.768],
+     [-29.544, -5.209, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-12.409, -2.188, 12.332],
+     [-29.544, -5.209, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-10.912, -6.3, 8.768],
+     [-25.981, -15.0, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-10.912, -6.3, 12.332],
+     [-25.981, -15.0, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-8.099, -9.652, 8.768],
+     [-19.284, -22.981, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-8.099, -9.652, 12.332],
+     [-19.284, -22.981, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-4.309, -11.84, 8.768],
+     [-10.261, -28.191, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-4.309, -11.84, 12.332],
+     [-10.261, -28.191, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-0.0, -12.6, 8.768],
+     [-0.0, -30.0, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-0.0, -12.6, 12.332],
+     [-0.0, -30.0, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [4.309, -11.84, 8.768],
+     [10.261, -28.191, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [4.309, -11.84, 12.332],
+     [10.261, -28.191, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [8.099, -9.652, 8.768],
+     [19.284, -22.981, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [8.099, -9.652, 12.332],
+     [19.284, -22.981, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [10.912, -6.3, 8.768],
+     [25.981, -15.0, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [10.912, -6.3, 12.332],
+     [25.981, -15.0, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [12.409, -2.188, 8.768],
+     [29.544, -5.209, 8.768]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [12.409, -2.188, 12.332],
+     [29.544, -5.209, 12.332]
+    ],
+    "d": 4.05,
+    "m": "copper",
+    "n": 6,
+    "smooth": 1
+   },
+   {
+    "tube": [
+     "z",
+     0,
+     0,
+     5.7,
+     15.2,
+     33.6,
+     31.900000000000002
+    ],
+    "m": "black",
+    "n": 56
+   },
+   {
+    "spokes": [
+     8,
+     11.799999999999999,
+     32.4,
+     21.05,
+     16.3,
+     2.0,
+     [9.15, 2.86, 5.71]
+    ],
+    "m": "black"
+   },
+   {
+    "tube": [
+     "z",
+     0,
+     0,
+     15.19,
+     16.099999999999998,
+     33.1,
+     31.200000000000003
+    ],
+    "m": "black",
+    "n": 56
+   },
+   {
+    "disc": [0, 0, 19.3, 21.1, 12.2],
+    "holes": [
+     [6.0, 0.0, 2.6],
+     [0.0, 6.0, 2.6],
+     [-6.0, 0.0, 2.6],
+     [-0.0, -6.0, 2.6],
+     [7.372, 5.162, 2.6],
+     [-5.162, 7.372, 2.6],
+     [-7.372, -5.162, 2.6],
+     [5.162, -7.372, 2.6],
+     [4.067, 9.135, 2.6],
+     [-9.135, 4.067, 2.6],
+     [-4.067, -9.135, 2.6],
+     [9.135, -4.067, 2.6]
+    ],
+    "m": "darkMetal"
+   },
+   {
+    "cyl": [
+     "z",
+     0,
+     0,
+     18.3,
+     26.1,
+     2.0
+    ],
+    "m": "alu",
+    "n": 20,
+    "chamfer": 0.3
+   },
+   {
+    "wire": [
+     [17, -1.9, 2.2],
+     [67.69999999999999, -1.9, 2.2]
+    ],
+    "d": 1.4,
+    "m": "brown",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [17, 0.0, 2.2],
+     [67.69999999999999, 0.0, 2.2]
+    ],
+    "d": 1.4,
+    "m": "brown",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [17, 1.9, 2.2],
+     [67.69999999999999, 1.9, 2.2]
+    ],
+    "d": 1.4,
+    "m": "brown",
+    "n": 8,
+    "smooth": 1
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [0.75, -1, 0.8],
+    false
+   ]
+  }
+ }
+}

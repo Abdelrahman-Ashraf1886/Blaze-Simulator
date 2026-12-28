@@ -1,0 +1,284 @@
+{
+ "schemaVersion": 1,
+ "id": "stereolabs-zed-x-nano",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "ZED X Nano",
+ "maker": "Stereolabs",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts."
+ },
+ "bounds": {
+  "min": [
+   -21.0,
+   -15.25,
+   -16.9
+  ],
+  "max": [
+   21.0,
+   19.27,
+   16.9
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://support.stereolabs.com/articles/9573039616-where-can-i-find-a-comparison-table-for-the-zed-stereo-cameras",
+   "read": "2026-12-28",
+   "title": "ZED X Nano",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://support.stereolabs.com/hc/en-us/articles/24824513333015-Where-can-I-find-a-comparison-table-for-the-ZED-Stereo-Cameras",
+   "read": "2026-12-24",
+   "title": "ZED X Nano",
+   "licence": "No licence stated. Facts only."
+  },
+  "source3": {
+   "url": "https://support.stereolabs.com/articles/6548481498-what-type-of-gmsl2-cable-should-i-use-with-my-zed-x-camera",
+   "read": "2026-12-28",
+   "title": "ZED X Nano",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "length": {
+   "value": 42.0,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "width": {
+   "value": 33.8,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "height": {
+   "value": 30.5,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "bodyEnvelopeMm": {
+   "value": [
+    42.0,
+    30.5,
+    33.8
+   ],
+   "source": "source2"
+  },
+  "baseline": {
+   "value": 18,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "interface": {
+   "value": "GMSL2",
+   "source": "source2"
+  },
+  "lensCount": {
+   "value": 2,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "FAKRA_Z",
+   "name": "FAKRA Z",
+   "type": "FAKRA Z",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -5.75,
+     13.27,
+     -5.75
+    ],
+    "max": [
+     5.75,
+     19.27,
+     5.75
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source3",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "pcbBlue"
+  }
+ ],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -21.0,
+     21.0,
+     -12.758149999999999,
+     15.25,
+     -16.9,
+     16.9
+    ],
+    "m": "shrink",
+    "node": "enclosure",
+    "chamfer": 3.9650000000000003
+   },
+   {
+    "box": [
+     -17.62975,
+     17.62975,
+     -13.366624999999999,
+     -12.2525,
+     -13.529749999999998,
+     13.529749999999998
+    ],
+    "m": "carbon",
+    "node": "face",
+    "chamfer": 2.2204000000000006
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     -9.0,
+     -15.25,
+     -12.1025,
+     3.735,
+     2.6891999999999996
+    ],
+    "m": "alu",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     -9.0,
+     -15.05,
+     -12.2325,
+     2.6518499999999996
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     9.0,
+     -15.25,
+     -12.1025,
+     3.735,
+     2.6891999999999996
+    ],
+    "m": "alu",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     9.0,
+     -15.05,
+     -12.2325,
+     2.6518499999999996
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  },
+  "recesses": [
+   [
+    -5.67,
+    5.67,
+    13.07,
+    19.32,
+    -5.67,
+    5.67
+   ]
+  ]
+ },
+ "size": {
+  "mm": [
+   42.0,
+   30.5,
+   33.8
+  ],
+  "source": "source2",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    -9.0,
+    -15.25,
+    0
+   ],
+   [
+    9.0,
+    -15.25,
+    0
+   ]
+  ],
+  "stereoPair": [
+   0,
+   1
+  ],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

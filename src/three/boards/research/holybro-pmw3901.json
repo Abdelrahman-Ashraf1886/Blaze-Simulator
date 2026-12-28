@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-pmw3901",
+  "componentIds": [
+    "9a29907c-f555-55e4-9a93-81e292a9997d"
+  ],
+  "kind": "optical-flow-sensor",
+  "name": "Holybro PMW3901 Optical Flow Sensor",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": "19005",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points away from the cable, +Y left.",
+    "origin": "Centre of the 14 x 11 mm board; heights not set.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      14,
+      11,
+      5
+    ],
+    "stated": "14 x 11 x 5 mm",
+    "source": "shop",
+    "notes": "Board only. The supplied printed case is larger and not dimensioned.",
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [],
+  "mountingNotes": "Two holes in opposite corners of the board; not dimensioned.",
+  "ratings": [
+    {
+      "name": "Supply",
+      "value": "3 to 5 V",
+      "unit": null,
+      "condition": null,
+      "source": "px4"
+    }
+  ],
+  "sources": {
+    "shop": {
+      "url": "https://holybro.com/products/pmw3901-optical-flow-sensor",
+      "title": "Holybro PMW3901 shop page (text and photos)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "px4": {
+      "url": "https://docs.px4.io/main/en/sensor/pmw3901",
+      "title": "PX4: PMW3901-based flow sensors",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "PADS",
+      "name": "Solder pads used by the cable",
+      "printedLabel": null,
+      "type": "Solder pads",
+      "contactCount": 3,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG",
+      "name": "Cable plug, to a telemetry port",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts, cable plug",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Three of six contacts are fitted: TX, supply and ground.",
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "contact order",
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "PADS_T",
+      "connector": "PADS",
+      "number": 1,
+      "printedLabel": "T",
+      "signal": "TX",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Sensor data out"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_V",
+      "connector": "PADS",
+      "number": 2,
+      "printedLabel": "V",
+      "signal": "V",
+      "position": null,
+      "voltage": "3-5 V",
+      "direction": "power input",
+      "functions": [
+        "Supply"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "px4",
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PADS_G",
+      "connector": "PADS",
+      "number": 3,
+      "printedLabel": "G",
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "shop",
+        "number": "shop",
+        "signal": "shop",
+        "positionXY": null,
+        "height": null,
+        "voltage": "px4",
+        "direction": null,
+        "functions": "shop"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "notVerified": [
+    "Which contacts of the 6-contact plug carry the three wires. Photos show red at one end, one black beside it with gaps, and one black at the other end.",
+    "Signal level.",
+    "Case size and holes.",
+    "The solder pad row on the board is marked R (partly hidden), T, V, G."
+  ]
+}

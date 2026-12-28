@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-xbp9x-radio",
+  "componentIds": [
+    "eb57093c-73b3-5711-802d-e4e56c34537e"
+  ],
+  "kind": "telemetry-radio",
+  "name": "Holybro XBP9X Telemetry Radio",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": "17017 / 17018",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points from the sockets to the antenna connector, +Y left.",
+    "origin": "Centre of the 51.9 x 35.4 x 11.5 mm case.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      51.9,
+      35.4,
+      11.5
+    ],
+    "stated": "51.9 x 35.4 x 11.5 mm without antenna",
+    "source": "manual",
+    "notes": null,
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [],
+  "mountingNotes": null,
+  "ratings": [
+    {
+      "name": "Supply through the power port",
+      "value": "7 to 35 V",
+      "unit": null,
+      "condition": null,
+      "source": "pinout"
+    },
+    {
+      "name": "Supply through USB or data port",
+      "value": 5,
+      "unit": "V",
+      "condition": "at 100 mW only",
+      "source": "manual"
+    }
+  ],
+  "sources": {
+    "pinout": {
+      "url": "https://docs.holybro.com/radio/xbp9x-radio/pinout",
+      "title": "Holybro XBP9X pinout (drawing and tables)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "manual": {
+      "url": "https://cdn.shopify.com/s/files/1/0604/5905/7341/files/Holybro_XBP9X_Radio_QuickStartGuide.pdf",
+      "title": "Holybro XBP9X quick start guide",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "antenna": {
+      "url": "https://docs.holybro.com/radio/xbp9x-radio/antenna",
+      "title": "Holybro XBP9X antenna page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "DATA",
+      "name": "Data port, to a telemetry port",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts, side entry",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": "Seen from outside with the grooved side up, contact 1 is on the left.",
+      "sources": {
+        "position": "pinout",
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "POWER",
+      "name": "Supply input",
+      "printedLabel": null,
+      "type": "JST GH, 4 contacts, side entry",
+      "contactCount": 4,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": "Red wires are contacts 1 and 2.",
+      "sources": {
+        "position": "pinout",
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": []
+    },
+    {
+      "id": "USB",
+      "name": "USB port",
+      "printedLabel": null,
+      "type": "USB-C",
+      "contactCount": 0,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": "Centre is about (-25.95, 10.7).",
+      "sources": {
+        "position": "pinout",
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "contacts not published"
+      ]
+    },
+    {
+      "id": "ANT",
+      "name": "Antenna",
+      "printedLabel": null,
+      "type": "RP-SMA; the antenna is RPSMA female",
+      "contactCount": 1,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "antenna",
+        "height": null
+      },
+      "notVerified": [
+        "connector on the radio itself",
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "DATA_NC",
+      "connector": "DATA",
+      "number": 1,
+      "printedLabel": "5V",
+      "signal": null,
+      "position": [
+        -25.95,
+        2.62,
+        null
+      ],
+      "voltage": null,
+      "direction": null,
+      "functions": [
+        "5V or not connected; sources disagree"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": null,
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": null
+      },
+      "notVerified": [
+        "signal",
+        "voltage",
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "DATA_RX",
+      "connector": "DATA",
+      "number": 2,
+      "printedLabel": "RX",
+      "signal": "RX",
+      "position": [
+        -25.95,
+        1.38,
+        null
+      ],
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "Serial receive"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "DATA_TX",
+      "connector": "DATA",
+      "number": 3,
+      "printedLabel": "TX",
+      "signal": "TX",
+      "position": [
+        -25.95,
+        0.12,
+        null
+      ],
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Serial transmit"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "DATA_CTS",
+      "connector": "DATA",
+      "number": 4,
+      "printedLabel": "CTS",
+      "signal": "CTS",
+      "position": [
+        -25.95,
+        -1.12,
+        null
+      ],
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "Clear to send"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "DATA_RTS",
+      "connector": "DATA",
+      "number": 5,
+      "printedLabel": "RTS",
+      "signal": "RTS",
+      "position": [
+        -25.95,
+        -2.38,
+        null
+      ],
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Ready to send"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "DATA_GND",
+      "connector": "DATA",
+      "number": 6,
+      "printedLabel": "GND",
+      "signal": "GND",
+      "position": [
+        -25.95,
+        -3.62,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_BP_1",
+      "connector": "POWER",
+      "number": 1,
+      "printedLabel": "B+",
+      "signal": "BAT+",
+      "position": [
+        -25.95,
+        -9.53,
+        null
+      ],
+      "voltage": "7-35 V",
+      "direction": "power input",
+      "functions": [
+        "Supply"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_BP_2",
+      "connector": "POWER",
+      "number": 2,
+      "printedLabel": "B+",
+      "signal": "BAT+",
+      "position": [
+        -25.95,
+        -10.78,
+        null
+      ],
+      "voltage": "7-35 V",
+      "direction": "power input",
+      "functions": [
+        "Supply"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_BN_1",
+      "connector": "POWER",
+      "number": 3,
+      "printedLabel": "B-",
+      "signal": "BAT-",
+      "position": [
+        -25.95,
+        -12.03,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    },
+    {
+      "id": "POWER_BN_2",
+      "connector": "POWER",
+      "number": 4,
+      "printedLabel": "B-",
+      "signal": "BAT-",
+      "position": [
+        -25.95,
+        -13.28,
+        null
+      ],
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": "pinout",
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": "pinout",
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "height"
+      ]
+    }
+  ],
+  "conflicts": [
+    "Data port contact 1: the drawing says VCC / 5V and the manual says the radio can run from 5 V on this socket at 100 mW; the table says NC (not connected). Not settled: do not rely on it for power."
+  ],
+  "notVerified": [
+    "Positions are measured from the end-view drawing, to about 0.3 mm. Heights are not measured.",
+    "Signal directions are not stated.",
+    "Mounting holes are not shown."
+  ]
+}

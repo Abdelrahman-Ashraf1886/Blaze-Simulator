@@ -78,9 +78,14 @@ export function portsOf(p: WiringPart): Port[] {
       return [{ id: 'power', label: 'Power out', kind: 'power', side: 'right' }]
     case 'power-module': {
       const sense = value(p.component, 'sensing')
+      // The 60 A PDB has six physical output pairs. Keep the first saved port id.
+      const outputs = p.component?.id === 'd06749a6-1584-56cc-9731-cbeba800fea5'
+        ? ['out', 'out2', 'out3', 'out4', 'out5', 'out6'] : ['out']
       const ports: Port[] = [
         { id: 'in', label: 'Power in', kind: 'power', side: 'left' },
-        { id: 'out', label: 'Power out', kind: 'power', side: 'right' },
+        ...outputs.map((id, i): Port => ({
+          id, label: i === 0 ? 'Power out' : `Power out ${i + 1}`, kind: 'power', side: 'right',
+        })),
       ]
       if (sense === 'analog') ports.push({ id: 'sense', label: 'Sense (analog)', kind: 'adc', side: 'right' })
       if (sense === 'digital') ports.push({ id: 'sense', label: 'Sense (CAN)', kind: 'can', side: 'right' })
@@ -294,7 +299,9 @@ export function wiringFindings(parts: readonly WiringPart[], wires: readonly Wir
     if (r === 'battery' && !connected(p, 'power')) out.push(f('unwired', 'warning', `${p.name} is not connected.`, [p.id]))
     if (r === 'power-module') {
       if (!connected(p, 'in')) out.push(f('unwired', 'warning', `${p.name} has no power input.`, [p.id], 'in'))
-      if (!connected(p, 'out')) out.push(f('unwired', 'warning', `${p.name} powers nothing (its output is not connected).`, [p.id], 'out'))
+      if (!ports.get(p.id)?.some((port) => port.kind === 'power' && port.side === 'right' && connected(p, port.id))) {
+        out.push(f('unwired', 'warning', `${p.name} powers nothing (its output is not connected).`, [p.id], 'out'))
+      }
     }
     if (r === 'esc') {
       if (!connected(p, 'power')) out.push(f('unwired', 'warning', `${p.name} has no power input.`, [p.id], 'power'))

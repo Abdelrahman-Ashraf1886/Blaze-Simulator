@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-h-flow",
+  "componentIds": [
+    "17702fe7-f820-5c0d-9f35-9f4903d083d0"
+  ],
+  "kind": "optical-flow-sensor",
+  "name": "Holybro H-Flow (optical flow and distance)",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": null,
+  "mainChips": [
+    {
+      "part": "PAA3905E1",
+      "role": "Optical flow",
+      "source": "shop"
+    },
+    {
+      "part": "AFBR-S50LV85D",
+      "role": "Distance",
+      "source": "shop"
+    },
+    {
+      "part": "ICM-42688-P",
+      "role": "Motion",
+      "source": "shop"
+    },
+    {
+      "part": "STM32F412CEU6",
+      "role": "Processor",
+      "source": "shop"
+    }
+  ],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed. +X and +Y are the arrows printed on the case (X forward, away from the CAN socket; Y to the left as seen facing the lenses).",
+    "origin": "Centre of the 28.4 x 28.4 mm case body; Z = 0 on the mounting face.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      28.4,
+      41,
+      14.22
+    ],
+    "stated": "41 mm across the tabs, body 28.4 x 28.4 mm, 14.22 mm high including the lens block",
+    "source": "dimensions",
+    "notes": "11.52 mm without the lens block. Bare board 26 x 26 mm with holes 20 x 20 mm, 2.2 mm.",
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        0,
+        17.5
+      ],
+      "diameter": 2.6,
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        0,
+        -17.5
+      ],
+      "diameter": 2.6,
+      "source": "dimensions"
+    }
+  ],
+  "mountingNotes": "Two holes 35 mm apart.",
+  "ratings": [],
+  "sources": {
+    "pinout": {
+      "url": "https://docs.holybro.com/peripherals/h-flow-dronecan/pinout",
+      "title": "Holybro H-Flow pinout drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "dimensions": {
+      "url": "https://docs.holybro.com/peripherals/h-flow-dronecan/dimensions",
+      "title": "Holybro H-Flow dimensions drawings",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "shop": {
+      "url": "https://holybro.com/products/h-flow",
+      "title": "Holybro H-Flow shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "CAN",
+      "name": "CAN port",
+      "printedLabel": "CAN",
+      "type": "JST GH, 4 contacts, side entry",
+      "contactCount": 4,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": "The drawing shows the socket with its latch side down and the order GND, CAN-L, CAN-H, 5V from left to right; numbering from 5V is the usual CAN order.",
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "CAN_5V",
+      "connector": "CAN",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC 5V",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "Module supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "CAN_CANH",
+      "connector": "CAN",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "CAN-H",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "CAN high"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "CAN_CANL",
+      "connector": "CAN",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "CAN-L",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "CAN low"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "CAN_GND",
+      "connector": "CAN",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "notVerified": [
+    "Supply voltage range; only the 5V label is given.",
+    "CAN signal voltages.",
+    "Exact socket position; it is centred on the edge facing -X."
+  ]
+}

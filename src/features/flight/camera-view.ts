@@ -80,7 +80,7 @@ export interface CameraViewState {
 
 export function viewCameraPose(
   state: CameraViewState, frame: FlightFrame, mode: CameraMode, running: boolean, deltaS: number,
-  follow: CameraSettings, exterior: CameraSettings, drag: CameraDrag, mount?: CameraPose,
+  follow: CameraSettings, exterior: CameraSettings, drag: CameraDrag, mount?: CameraPose, overview?: CameraSettings,
 ): CameraPose {
   if (mode !== state.mode || (running && !state.running) || frame.timeS < (state.lastTimeS ?? frame.timeS)) {
     state.heading = undefined
@@ -90,13 +90,21 @@ export function viewCameraPose(
   state.mode = mode
   state.running = running
   state.lastTimeS = frame.timeS
+  if (overview) {
+    state.heading = undefined
+    return followCameraPose(frame, overview.distanceM, overview.heightM, overview.fovDeg)
+  }
   const { distanceM, heightM, fovDeg } = exterior
-  // Start on the same side as Follow's (-distance, -distance) world offset.
+  // Keep the original diagonal starting angle for the world-relative views.
   const azimuthRad = Math.atan2(-1, -1) + drag.azimuthRad
   switch (mode) {
-    case 'Chase':
+    case 'Follow':
+    case 'Chase': {
+      // The old Follow offset used the same distance on both horizontal axes.
+      const settings = mode === 'Follow' ? startingCameraSettings(follow) : exterior
       state.heading = easeChaseHeading(state.heading, chaseHeading(frame), deltaS)
-      return chaseCameraPose(frame, distanceM, heightM, fovDeg, state.heading)
+      return chaseCameraPose(frame, settings.distanceM, settings.heightM, settings.fovDeg, state.heading)
+    }
     case 'Orbit':
       return orbitCameraPose(frame, azimuthRad, distanceM, heightM + drag.heightM, fovDeg)
     case 'Fixed': {
@@ -113,8 +121,6 @@ export function viewCameraPose(
     }
     case 'FPV':
       if (mount) return fpvCameraPose(frame, mount)
-      return followCameraPose(frame, follow.distanceM, follow.heightM, follow.fovDeg)
-    case 'Follow':
       return followCameraPose(frame, follow.distanceM, follow.heightM, follow.fovDeg)
   }
 }

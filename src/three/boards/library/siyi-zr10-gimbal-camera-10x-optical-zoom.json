@@ -1,0 +1,257 @@
+{
+ "schemaVersion": 1,
+ "id": "siyi-zr10-gimbal-camera-10x-optical-zoom",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "ZR10 gimbal camera (10x optical zoom)",
+ "maker": "SIYI",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts. Unspecified shell details are depicted as generic recessed openings."
+ },
+ "bounds": {
+  "min": [
+   -60.5,
+   -50.5,
+   -39.0
+  ],
+  "max": [
+   60.5,
+   52.1,
+   39.0
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://www.siyi.biz/en/product/tri-axis-single-camera-gimbal/zr10/spec/",
+   "read": "2026-12-28",
+   "title": "ZR10 gimbal camera (10x optical zoom)",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "bodyEnvelopeMm": {
+   "value": [
+    121,
+    101,
+    78
+   ],
+   "source": "source1"
+  },
+  "lensCount": {
+   "value": 1,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "ETHERNET_SHELL_UNSPECIFIED",
+   "name": "Ethernet (shell unspecified)",
+   "type": "Ethernet (shell unspecified)",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -5.0,
+     48.1,
+     27.240000000000002
+    ],
+    "max": [
+     5.0,
+     52.1,
+     32.04
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  }
+ ],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions",
+  "arm geometry and pose"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -49.005,
+     49.005,
+     -28.28,
+     50.5,
+     20.67,
+     39.0
+    ],
+    "m": "darkMetal",
+    "node": "base",
+    "chamfer": 1.1232
+   },
+   {
+    "cyl": [
+     "z",
+     0,
+     0,
+     10.530000000000001,
+     21.840000000000003,
+     9.36
+    ],
+    "m": "grey",
+    "node": "yawJoint",
+    "chamfer": 0.9359999999999999
+   },
+   {
+    "box": [
+     -60.5,
+     -41.14,
+     -23.735,
+     28.784999999999997,
+     -21.5592,
+     14.82
+    ],
+    "m": "darkMetal",
+    "node": "arm",
+    "chamfer": 1.2167999999999999
+   },
+   {
+    "box": [
+     -56.87,
+     13.31,
+     -23.735,
+     28.784999999999997,
+     8.19,
+     14.82
+    ],
+    "m": "darkMetal",
+    "node": "arm",
+    "chamfer": 0.9359999999999999
+   },
+   {
+    "cyl": [
+     "x",
+     0,
+     -14.82,
+     -60.5,
+     -32.67,
+     6.739199999999999
+    ],
+    "m": "grey",
+    "node": "pitchJoint",
+    "chamfer": 0
+   },
+   {
+    "box": [
+     -41.14,
+     60.5,
+     -41.41,
+     37.875,
+     -39.0,
+     4.68
+    ],
+    "m": "carbon",
+    "node": "camera",
+    "chamfer": 1.5912
+   },
+   {
+    "tube": [
+     "y",
+     -14.82,
+     7.865,
+     -50.5,
+     -40.86,
+     12.870000000000001,
+     9.2664
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     -14.82,
+     7.865,
+     -50.3,
+     -40.99,
+     9.1377
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6,
+   "padding": 1.26
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  }
+ },
+ "size": {
+  "mm": [
+   121,
+   101,
+   78
+  ],
+  "source": "source1",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    7.865,
+    -50.5,
+    -14.82
+   ]
+  ],
+  "stereoPair": [],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

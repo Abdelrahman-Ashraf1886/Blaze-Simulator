@@ -1,0 +1,324 @@
+{
+ "schemaVersion": 1,
+ "id": "siyi-a8-mini-gimbal-camera",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "A8 mini gimbal camera",
+ "maker": "SIYI",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts. Unspecified shell details are depicted as generic recessed openings."
+ },
+ "bounds": {
+  "min": [
+   -27.5,
+   -27.5,
+   -35.0
+  ],
+  "max": [
+   27.5,
+   29.1,
+   35.0
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://www.siyi.biz/en/product/tri-axis-single-camera-gimbal/a8-mini/spec/",
+   "read": "2026-12-28",
+   "title": "A8 mini gimbal camera",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://www.siyi.biz/en/product/tri-axis-single-camera-gimbal/a8-mini/spec/",
+   "read": "2026-12-24",
+   "title": "A8 mini gimbal camera",
+   "licence": "No licence stated. Facts only."
+  },
+  "source3": {
+   "url": "https://www.siyi.biz/en/product/tri-axis-single-camera-gimbal/a8-mini/",
+   "read": "2026-12-24",
+   "title": "A8 mini gimbal camera",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "length": {
+   "value": 55,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "width": {
+   "value": 55,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "height": {
+   "value": 70,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "bodyEnvelopeMm": {
+   "value": [
+    55,
+    55,
+    70
+   ],
+   "source": "source2"
+  },
+  "interface": {
+   "value": "Ethernet, HDMI, CVBS",
+   "source": "source3"
+  },
+  "lensCount": {
+   "value": 1,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "ETHERNET_SHELL_UNSPECIFIED",
+   "name": "Ethernet (shell unspecified)",
+   "type": "Ethernet (shell unspecified)",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -10.4,
+     25.1,
+     24.200000000000003
+    ],
+    "max": [
+     -0.40000000000000036,
+     29.1,
+     29.0
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  },
+  {
+   "id": "HDMI_SIZE_UNSPECIFIED",
+   "name": "HDMI (size unspecified)",
+   "type": "HDMI (size unspecified)",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     1.5999999999999996,
+     25.1,
+     25.05
+    ],
+    "max": [
+     10.4,
+     29.1,
+     28.150000000000002
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  }
+ ],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions",
+  "arm geometry and pose"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -22.275000000000002,
+     22.275000000000002,
+     -15.400000000000002,
+     27.5,
+     18.55,
+     35.0
+    ],
+    "m": "darkMetal",
+    "node": "base",
+    "chamfer": 1.008
+   },
+   {
+    "cyl": [
+     "z",
+     0,
+     0,
+     9.450000000000001,
+     19.6,
+     8.4
+    ],
+    "m": "grey",
+    "node": "yawJoint",
+    "chamfer": 0.8400000000000001
+   },
+   {
+    "box": [
+     -27.5,
+     -18.700000000000003,
+     -12.924999999999999,
+     15.674999999999999,
+     -19.348,
+     13.3
+    ],
+    "m": "darkMetal",
+    "node": "arm",
+    "chamfer": 1.092
+   },
+   {
+    "box": [
+     -25.849999999999998,
+     6.05,
+     -12.924999999999999,
+     15.674999999999999,
+     7.35,
+     13.3
+    ],
+    "m": "darkMetal",
+    "node": "arm",
+    "chamfer": 0.8400000000000001
+   },
+   {
+    "cyl": [
+     "x",
+     0,
+     -13.3,
+     -27.5,
+     -14.850000000000001,
+     6.048
+    ],
+    "m": "grey",
+    "node": "pitchJoint",
+    "chamfer": 0
+   },
+   {
+    "box": [
+     -18.700000000000003,
+     27.5,
+     -22.55,
+     20.625,
+     -35.0,
+     4.2
+    ],
+    "m": "carbon",
+    "node": "camera",
+    "chamfer": 1.4280000000000002
+   },
+   {
+    "tube": [
+     "y",
+     -13.3,
+     3.575,
+     -27.5,
+     -22.0,
+     11.55,
+     8.316
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     -13.3,
+     3.575,
+     -27.3,
+     -22.13,
+     8.2005
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6,
+   "padding": 1.26
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  }
+ },
+ "size": {
+  "mm": [
+   55,
+   55,
+   70
+  ],
+  "source": "source2",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    3.575,
+    -27.5,
+    -13.3
+   ]
+  ],
+  "stereoPair": [],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

@@ -1,0 +1,628 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-pdb-60a",
+ "kind": "distribution-board",
+ "name": "Holybro Power Distribution Board 60A",
+ "maker": "Holybro",
+ "revision": "With XT60 input and six XT30 outputs",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "The catalog has no distribution board."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. -Y is the XT60 battery side.",
+  "origin": "Centre of the 50 x 50 x 1.65 mm circuit board.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [50, 50, 1.65],
+  "stated": "Measured from the maker's 3D file",
+  "source": "pdbCad",
+  "notes": "The circuit board only. The plugs reach 4.1 mm past three edges.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-29.1, -25.0, -1.225],
+  "max": [29.1, 29.1, 9.225],
+  "notes": "Board and plugs."
+ },
+ "choice": {
+  "reason": "Four MN3110 motors can draw 60 A together (15 A each), which equals this board's named rating, and it has the XT60 that fits the PM02 V3 and enough XT30 outputs. Holybro's own X500 v2 kit joins the same power module, controller and a 4S battery this way. No specification for the 300 A boards could be opened.",
+  "sources": [
+   "x500",
+   "pdbCad"
+  ]
+ },
+ "sources": {
+  "pdbCad": {
+   "url": "https://docs.holybro.com/power-distribution-board-pdb",
+   "title": "Holybro 60A PDB 3D file (sizes measured; file not copied)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "x500": {
+   "url": "https://docs.px4.io/main/en/frames_multicopter/holybro_x500v2_pixhawk6c.html",
+   "title": "PX4: Holybro X500 v2 with Pixhawk 6C, power diagram",
+   "licence": "CC BY 4.0",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "XT60_IN",
+   "name": "Battery input",
+   "printedLabel": "XT60",
+   "type": "XT60, 2 contacts, male",
+   "style": "xt",
+   "pitch": 7.0,
+   "bounds": {
+    "min": [-7.95, -25.0, -1.225],
+    "max": [7.95, -6.75, 9.225]
+   },
+   "wireDirection": [0, -1, 0],
+   "gender": "male",
+   "sources": {
+    "type": "x500",
+    "position": "pdbCad",
+    "height": "pdbCad"
+   },
+   "notVerified": [
+    "gender"
+   ]
+  },
+  {
+   "id": "OUT1",
+   "name": "Power output 1",
+   "printedLabel": null,
+   "type": "XT30, 2 contacts, female",
+   "style": "xt",
+   "pitch": 5.0,
+   "bounds": {
+    "min": [-29.1, -16.65, -1.075],
+    "max": [-14.2, -3.35, 6.125]
+   },
+   "wireDirection": [-1, 0, 0],
+   "gender": "female",
+   "sources": {
+    "type": "x500",
+    "position": "pdbCad",
+    "height": "pdbCad"
+   },
+   "notVerified": [
+    "gender",
+    "pitch"
+   ]
+  },
+  {
+   "id": "OUT2",
+   "name": "Power output 2",
+   "printedLabel": null,
+   "type": "XT30, 2 contacts, female",
+   "style": "xt",
+   "pitch": 5.0,
+   "bounds": {
+    "min": [-29.1, 3.35, -1.075],
+    "max": [-14.2, 16.65, 6.125]
+   },
+   "wireDirection": [-1, 0, 0],
+   "gender": "female",
+   "sources": {
+    "type": "x500",
+    "position": "pdbCad",
+    "height": "pdbCad"
+   },
+   "notVerified": [
+    "gender",
+    "pitch"
+   ]
+  },
+  {
+   "id": "OUT3",
+   "name": "Power output 3",
+   "printedLabel": null,
+   "type": "XT30, 2 contacts, female",
+   "style": "xt",
+   "pitch": 5.0,
+   "bounds": {
+    "min": [-14.15, 14.2, -1.075],
+    "max": [-0.85, 29.1, 6.125]
+   },
+   "wireDirection": [0, 1, 0],
+   "gender": "female",
+   "sources": {
+    "type": "x500",
+    "position": "pdbCad",
+    "height": "pdbCad"
+   },
+   "notVerified": [
+    "gender",
+    "pitch"
+   ]
+  },
+  {
+   "id": "OUT4",
+   "name": "Power output 4",
+   "printedLabel": null,
+   "type": "XT30, 2 contacts, female",
+   "style": "xt",
+   "pitch": 5.0,
+   "bounds": {
+    "min": [0.85, 14.2, -1.075],
+    "max": [14.15, 29.1, 6.125]
+   },
+   "wireDirection": [0, 1, 0],
+   "gender": "female",
+   "sources": {
+    "type": "x500",
+    "position": "pdbCad",
+    "height": "pdbCad"
+   },
+   "notVerified": [
+    "gender",
+    "pitch"
+   ]
+  },
+  {
+   "id": "OUT5",
+   "name": "Power output 5",
+   "printedLabel": null,
+   "type": "XT30, 2 contacts, female",
+   "style": "xt",
+   "pitch": 5.0,
+   "bounds": {
+    "min": [14.2, 3.35, -1.075],
+    "max": [29.1, 16.65, 6.125]
+   },
+   "wireDirection": [1, 0, 0],
+   "gender": "female",
+   "sources": {
+    "type": "x500",
+    "position": "pdbCad",
+    "height": "pdbCad"
+   },
+   "notVerified": [
+    "gender",
+    "pitch"
+   ]
+  },
+  {
+   "id": "OUT6",
+   "name": "Power output 6",
+   "printedLabel": null,
+   "type": "XT30, 2 contacts, female",
+   "style": "xt",
+   "pitch": 5.0,
+   "bounds": {
+    "min": [14.2, -16.65, -1.075],
+    "max": [29.1, -3.35, 6.125]
+   },
+   "wireDirection": [1, 0, 0],
+   "gender": "female",
+   "sources": {
+    "type": "x500",
+    "position": "pdbCad",
+    "height": "pdbCad"
+   },
+   "notVerified": [
+    "gender",
+    "pitch"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "IN_POS",
+   "connector": "XT60_IN",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-3.5, -25.0, 5.0],
+   "voltage": "Battery voltage",
+   "direction": "power input",
+   "wireColour": null,
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": null,
+    "height": "pdbCad",
+    "voltage": "x500",
+    "direction": "x500",
+    "functions": "x500"
+   },
+   "notVerified": [
+    "number",
+    "positionXY"
+   ]
+  },
+  {
+   "id": "IN_NEG",
+   "connector": "XT60_IN",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [3.5, -25.0, 5.0],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Battery return"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": null,
+    "height": "pdbCad",
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "positionXY"
+   ]
+  },
+  {
+   "id": "OUT1_POS",
+   "connector": "OUT1",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-29.1, -7.5, 2.525],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "wireColour": null,
+   "functions": [
+    "ESC supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": "x500",
+    "direction": "x500",
+    "functions": "x500"
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT1_NEG",
+   "connector": "OUT1",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-29.1, -12.5, 2.525],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "ESC return"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT2_POS",
+   "connector": "OUT2",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-29.1, 12.5, 2.525],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "wireColour": null,
+   "functions": [
+    "ESC supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": "x500",
+    "direction": "x500",
+    "functions": "x500"
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT2_NEG",
+   "connector": "OUT2",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-29.1, 7.5, 2.525],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "ESC return"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT3_POS",
+   "connector": "OUT3",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-5.0, 29.1, 2.525],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "wireColour": null,
+   "functions": [
+    "ESC supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": "x500",
+    "direction": "x500",
+    "functions": "x500"
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT3_NEG",
+   "connector": "OUT3",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-10.0, 29.1, 2.525],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "ESC return"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT4_POS",
+   "connector": "OUT4",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [10.0, 29.1, 2.525],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "wireColour": null,
+   "functions": [
+    "ESC supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": "x500",
+    "direction": "x500",
+    "functions": "x500"
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT4_NEG",
+   "connector": "OUT4",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [5.0, 29.1, 2.525],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "ESC return"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT5_POS",
+   "connector": "OUT5",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [29.1, 7.5, 2.525],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "wireColour": null,
+   "functions": [
+    "ESC supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": "x500",
+    "direction": "x500",
+    "functions": "x500"
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT5_NEG",
+   "connector": "OUT5",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [29.1, 12.5, 2.525],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "ESC return"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT6_POS",
+   "connector": "OUT6",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [29.1, -12.5, 2.525],
+   "voltage": "Battery voltage",
+   "direction": "power output",
+   "wireColour": null,
+   "functions": [
+    "ESC supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": "x500",
+    "direction": "x500",
+    "functions": "x500"
+   },
+   "notVerified": [
+    "number"
+   ]
+  },
+  {
+   "id": "OUT6_NEG",
+   "connector": "OUT6",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [29.1, -7.5, 2.525],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "ESC return"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "x500",
+    "positionXY": "x500",
+    "height": "pdbCad",
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number"
+   ]
+  }
+ ],
+ "notVerified": [
+  "The 60 A rating is in the product name only. Resellers repeat it, with 120 A for under 60 seconds, but no Holybro page that could be opened states it.",
+  "Whether the plug contacts are pins or sockets. The 3D file has no contacts; the model follows the X500 v2 kit, where the PM02 plugs into the XT60 and ESC leads into the XT30s.",
+  "The polarity of the XT60. The XT30 polarity is read from the wire colours in PX4's X500 v2 diagram.",
+  "The current each XT30 output may carry.",
+  "There are no output numbers on the board; OUT1 to OUT6 are only names here."
+ ],
+ "drawing": {
+  "materials": {},
+  "shapes": [
+   {
+    "plate": [-25, 25, -25, 25, -0.825, 0.825],
+    "m": "pcb",
+    "holes": [
+     [-22.5, -22.5, 3.2],
+     [-22.5, 22.5, 3.2],
+     [22.5, -22.5, 3.2],
+     [22.5, 22.5, 3.2]
+    ]
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [-0.75, -1, 0.95],
+    false
+   ]
+  }
+ }
+}

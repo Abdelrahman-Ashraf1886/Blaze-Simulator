@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-pixhawk-6x-rev8",
+  "componentIds": [
+    "5828e7a5-a6e7-5121-bf47-207ccedbda8a"
+  ],
+  "kind": "flight-controller",
+  "name": "Holybro Pixhawk 6X (Rev 8, current)",
+  "maker": "Holybro",
+  "revision": "Rev 8",
+  "productCode": null,
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points towards the arrow on the lid, +Y left.",
+    "origin": "Centre of the 38.8 x 31.8 mm case; Z = 0 on the lower face.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      38.8,
+      31.8,
+      16.5
+    ],
+    "stated": "38.8 x 31.8 x 16.5 mm (each +/- 0.1)",
+    "source": "dimensions",
+    "notes": null,
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        15.7,
+        12.2
+      ],
+      "diameter": 2.0,
+      "thread": "M2",
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        15.7,
+        -12.2
+      ],
+      "diameter": 2.0,
+      "thread": "M2",
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        -15.7,
+        12.2
+      ],
+      "diameter": 2.0,
+      "thread": "M2",
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        -15.7,
+        -12.2
+      ],
+      "diameter": 2.0,
+      "thread": "M2",
+      "source": "dimensions"
+    }
+  ],
+  "mountingNotes": "Threaded M2 through holes, 31.4 x 24.4 mm. Also four 1 to 1.8 mm locating holes on 34.4 x 27.4 mm.",
+  "ratings": [
+    {
+      "name": "POWER1 / POWER2 supply",
+      "value": "4.9 to 5.5 V",
+      "unit": null,
+      "condition": "normal operation",
+      "source": "px4"
+    },
+    {
+      "name": "USB supply",
+      "value": "4.75 to 5.25 V",
+      "unit": null,
+      "condition": "normal operation",
+      "source": "px4"
+    },
+    {
+      "name": "Maximum input",
+      "value": 6,
+      "unit": "V",
+      "condition": null,
+      "source": "px4"
+    }
+  ],
+  "sources": {
+    "dimensions": {
+      "url": "https://docs.holybro.com/autopilot/pixhawk-6x/dimensions/rev-8-current",
+      "title": "Holybro Pixhawk 6X Rev 8 dimensions",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "shop": {
+      "url": "https://holybro.com/products/pixhawk-6x",
+      "title": "Holybro Pixhawk 6X shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "px4": {
+      "url": "https://docs.px4.io/main/en/flight_controller/pixhawk6x",
+      "title": "PX4: Holybro Pixhawk 6X",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "bus": {
+      "url": "https://holybro.com/products/pixhawk-jetson-baseboard",
+      "title": "Holybro Pixhawk Jetson Baseboard shop page (names the 100 and 50 pin Hirose DF40 bus sockets)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "rev3": {
+      "url": "https://docs.holybro.com/autopilot/pixhawk-6x/dimensions/rev-3-and-4",
+      "title": "Holybro Pixhawk 6X Rev 3 and 4 dimensions",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "BUS100",
+      "name": "Pixhawk Autopilot Bus, 100 contacts",
+      "printedLabel": null,
+      "type": "Hirose DF40, 100 contacts",
+      "contactCount": 100,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "On the lower face, centre at x = -10.9, y = 0.",
+      "sources": {
+        "position": "dimensions",
+        "type": "bus",
+        "height": null
+      },
+      "notVerified": [
+        "contact signals"
+      ]
+    },
+    {
+      "id": "BUS50",
+      "name": "Pixhawk Autopilot Bus, 50 contacts",
+      "printedLabel": null,
+      "type": "Hirose DF40, 50 contacts",
+      "contactCount": 50,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "On the lower face, centre at x = 15.0, y = 0.",
+      "sources": {
+        "position": "dimensions",
+        "type": "bus",
+        "height": null
+      },
+      "notVerified": [
+        "contact signals"
+      ]
+    }
+  ],
+  "contacts": [],
+  "conflicts": [
+    "Height: drawing 16.5 mm, shop page 16.8 mm. The drawing is used."
+  ],
+  "notVerified": [
+    "Signals of the 100 and 50 bus contacts. They are defined in the Pixhawk Autopilot Bus standard; the user never wires them.",
+    "The module has no wireable socket. All cables go to a baseboard: see carrierBoards.",
+    "Bus socket centres are dimensioned on the Rev 3 and Pro drawings, not on the Rev 8 drawing; the holes and the baseboards are the same."
+  ],
+  "carrierBoards": [
+    "holybro-pixhawk-baseboard-v1",
+    "holybro-pixhawk-baseboard-v2a",
+    "holybro-pixhawk-mini-baseboard"
+  ]
+}

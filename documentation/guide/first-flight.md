@@ -19,12 +19,10 @@ Leave **Use an autopilot** off to fly with Blaze's own controller, using the key
 
 ## Calibrate a gamepad
 
-1. Connect a gamepad and open **Input devices**. Press a button to make it appear under **Connected devices**, then select it. Move the sticks and confirm the **Axes** readings respond.
-2. For each control, pick an **Axis**. Choose **Start sweep**, move to both ends, then choose **Finish sweep**. Use **Capture centre** with the stick released. For throttle that does not centre, choose **No, use measured midpoint**. If available, **Use standard gamepad preset** assigns the axes.
-3. For a recognized PlayStation gamepad, you can choose a **PlayStation stick mode** and **Start guided setup**. Sweep both sticks, then release them for the rest measurement. Use **Use measured spread as dead zone** if you want to apply that measurement.
-4. Check the live preview and use **Reverse** if an axis moves in the wrong direction. Choose **Save calibration**. In **Flight Simulator**, select the device in **Input source** before starting and use a PX4 mode. If the run pauses after a disconnect, reconnect and follow the message on the screen. [Connected devices](../../src/features/input/InputPage.tsx#L17) · [Calibration](../../src/features/input/CalibrationPanel.tsx#L93) · [Guided setup](../../src/features/input/PlayStationSetup.tsx#L57) · [Input and pause controls](../../src/features/flight/FlightControls.tsx#L24)
-
-![Gamepad axes and calibration controls](../screenshots/guide/input.png)
+1. Connect a gamepad and open **Input devices**. Press a button to make it appear under **Connected devices**, then select it. The diagram shows live stick movement and button presses. Select a control in the list or on the diagram to highlight its label and connection.
+2. On a recognized PlayStation gamepad, choose a **PlayStation stick mode**. The description beside it shows what each stick does. A DualShock 4 starts in Mode 3 when it has no saved calibration. Select **Start guided setup**, then follow each arrow and hold the stick near the end of its travel. If you push the other way, the prompt shows which way to push and stays on that step. Release both sticks when prompted so Blaze can measure their centres and dead zones.
+3. Open **Advanced** to calibrate a generic device or edit the guided measurements. Pick an **Axis**, select **Start sweep**, move to both ends, and select **Finish sweep**. Use **Capture centre** with the stick released. For throttle that does not centre, choose **No, use measured midpoint**. Check the live preview and adjust **Reverse** and **Dead zone** as needed. Guided setup keeps your **Reverse** setting for a stick control when its axis stays the same. Button actions are fixed. Stick controls can be changed.
+4. Select **Save calibration**. In **Flight Simulator**, select the device under **Input source** before starting and choose a PX4 mode. If the run pauses after a disconnect, reconnect and follow the message on the screen. [Calibration](../../src/features/input/CalibrationPanel.tsx) · [Flight input controls](../../src/features/flight/FlightControls.tsx)
 
 ## Start, take off and land
 
@@ -42,6 +40,7 @@ A flight shows only the world. Crashes, a low battery and lost connections appea
 - **F** shows or hides the flight data, over the world: mode, input source, instruments, the takeoff controls, live graphs and debug readouts.
 - **Esc** pauses and opens the menu: **Resume**, **Restart**, **End flight** and full screen. **End flight** goes back to the setup window with your choices kept. With an autopilot the flight keeps going, because your ground station controls it.
 - **Space** pauses and resumes. **C** changes the camera. High graphics keeps the one camera you chose in the setup window.
+- In the built-in 3D view, **Follow** starts behind and above the drone and eases around as it turns. The horizon stays level as the drone rolls or pitches. **Chase** uses the same turn behaviour and lets you set the distance, height and field of view.
 - **T** takes off, **L** lands and **H** returns to the start and lands. They need a PX4 mode such as **Position**. [All keys](shortcuts.md) · [Flight keys](../../src/features/flight/use-game-mode.ts)
 
 ## ArduCopter: location, missions and practice failures

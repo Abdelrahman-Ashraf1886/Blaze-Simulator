@@ -1,0 +1,596 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-pm02-v3",
+ "kind": "power-module",
+ "name": "Holybro PM02 V3 power module",
+ "maker": "Holybro",
+ "revision": "V3, 2 to 12S, analog sensing",
+ "productCode": null,
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "The catalog model pm02 has the right 25 x 25 mm body, but its XT60 plugs are cut into the board edges. The real module has two wire leads ending in XT60 plugs, and a side-entry signal socket. So it is built new."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up (the side with the parts). +X is the output towards the ESCs, -X the battery side.",
+  "origin": "Centre of the 25 x 25 x 10 mm stated size.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [25, 25, 10],
+  "stated": "25 x 25 x10 mm",
+  "source": "cmp",
+  "notes": "The board only, without leads.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-58.0, -13.05, -7.95],
+  "max": [48.0, 12.5, 7.95],
+  "notes": "Board, plugs and shortened leads."
+ },
+ "ratings": [
+  {
+   "what": "Circuit board, continuous",
+   "value": 60,
+   "unit": "A",
+   "source": "cmp"
+  },
+  {
+   "what": "Circuit board, burst",
+   "value": 100,
+   "unit": "A",
+   "source": "cmp",
+   "notes": "PX4's page says 120 A for under 60 s."
+  },
+  {
+   "what": "Pre-soldered XT60 plug and 12 AWG wire, continuous",
+   "value": 30,
+   "unit": "A",
+   "source": "rating"
+  },
+  {
+   "what": "Pre-soldered XT60 plug and 12 AWG wire, under 1 minute",
+   "value": 60,
+   "unit": "A",
+   "source": "rating"
+  },
+  {
+   "what": "5.2 V output",
+   "value": 3,
+   "unit": "A",
+   "source": "cmp"
+  }
+ ],
+ "sources": {
+  "cmp": {
+   "url": "https://docs.holybro.com/power-module-and-pdb/power-module-comparison",
+   "title": "Holybro power module comparison",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "rating": {
+   "url": "https://docs.holybro.com/power-module-and-pdb/power-module/connector-and-wire-rating",
+   "title": "Holybro connector and wire rating",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "px4": {
+   "url": "https://docs.px4.io/main/en/power_module/holybro_pm02.html",
+   "title": "PX4: Holybro PM02 (V3) power module, with photo",
+   "licence": "CC BY 4.0",
+   "read": "2026-12-28"
+  },
+  "pm02d": {
+   "url": "https://docs.px4.io/main/en/power_module/holybro_pm02d.html",
+   "title": "PX4: PM02D pinout drawing (sister board with the same layout)",
+   "licence": "CC BY 4.0",
+   "read": "2026-12-28"
+  },
+  "ports": {
+   "url": "https://docs.holybro.com/autopilot/pixhawk-6c/pixhawk-6c-ports",
+   "title": "Holybro Pixhawk 6C ports (POWER1)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "jstGH": {
+   "url": "https://www.jst-connector.com/datasheet/jst-connector/BM06B-GHS-TBT(LF)(SN)(N).pdf",
+   "title": "JST GH connector data sheet",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "BATTERY",
+   "name": "Battery input lead",
+   "printedLabel": null,
+   "type": "XT60, 2 contacts, male",
+   "style": "xt",
+   "pitch": 7.0,
+   "bounds": {
+    "min": [-58.0, -13.05, -7.95],
+    "max": [-42.0, -4.95, 7.95]
+   },
+   "wireDirection": [-1, 0, 0],
+   "gender": "male",
+   "sources": {
+    "type": "px4",
+    "position": "px4",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "OUTPUT",
+   "name": "Power output lead",
+   "printedLabel": null,
+   "type": "XT60, 2 contacts, female",
+   "style": "xt",
+   "pitch": 7.0,
+   "bounds": {
+    "min": [32.0, -13.05, -7.95],
+    "max": [48.0, -4.95, 7.95]
+   },
+   "wireDirection": [1, 0, 0],
+   "gender": "female",
+   "sources": {
+    "type": "px4",
+    "position": "px4",
+    "height": null
+   },
+   "notVerified": [
+    "height"
+   ]
+  },
+  {
+   "id": "POWER",
+   "name": "Pixhawk supply and sensing",
+   "printedLabel": null,
+   "type": "JST GH, 6 contacts, side entry",
+   "style": "signal",
+   "pitch": 1.25,
+   "bounds": {
+    "min": [8.2, -1.475, -0.5],
+    "max": [12.5, 9.275, 3.55]
+   },
+   "wireDirection": [1, 0, 0],
+   "sources": {
+    "type": "cmp",
+    "position": "px4",
+    "height": "jstGH"
+   },
+   "notVerified": [
+    "position to about 1 mm"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "BATT_POS",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-58.0, -9.0, 3.5],
+   "voltage": "2-12S LiPo",
+   "direction": "power input",
+   "wireColour": "red",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "px4",
+    "positionXY": null,
+    "height": null,
+    "voltage": "cmp",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "BATT_NEG",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-58.0, -9.0, -3.5],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Battery return"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "px4",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "OUT_POS",
+   "connector": "OUTPUT",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [48.0, -9.0, 3.5],
+   "voltage": "2-12S LiPo",
+   "direction": "power output",
+   "wireColour": "red",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "px4",
+    "positionXY": null,
+    "height": null,
+    "voltage": "cmp",
+    "direction": "px4",
+    "functions": "px4"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "OUT_NEG",
+   "connector": "OUTPUT",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [48.0, -9.0, -3.5],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Battery return"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "px4",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "PWR_VDD_1",
+   "connector": "POWER",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "5.2 V",
+   "position": [12.5, 0.775, 1.2],
+   "voltage": "5.2 V",
+   "direction": "power output",
+   "wireColour": null,
+   "functions": [
+    "Pixhawk supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pm02d",
+    "signal": "ports",
+    "positionXY": "px4",
+    "height": "jstGH",
+    "voltage": "cmp",
+    "direction": "ports",
+    "functions": "ports"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "PWR_VDD_2",
+   "connector": "POWER",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "5.2 V",
+   "position": [12.5, 2.025, 1.2],
+   "voltage": "5.2 V",
+   "direction": "power output",
+   "wireColour": null,
+   "functions": [
+    "Pixhawk supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pm02d",
+    "signal": "ports",
+    "positionXY": "px4",
+    "height": "jstGH",
+    "voltage": "cmp",
+    "direction": "ports",
+    "functions": "ports"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "PWR_CURRENT",
+   "connector": "POWER",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "Current",
+   "position": [12.5, 3.275, 1.2],
+   "voltage": "0-3.3 V",
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Current sensing"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pm02d",
+    "signal": "ports",
+    "positionXY": "px4",
+    "height": "jstGH",
+    "voltage": "px4",
+    "direction": "ports",
+    "functions": "ports"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "PWR_VOLTAGE",
+   "connector": "POWER",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "Voltage",
+   "position": [12.5, 4.525, 1.2],
+   "voltage": "0-3.3 V",
+   "direction": "output",
+   "wireColour": null,
+   "functions": [
+    "Voltage sensing"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pm02d",
+    "signal": "ports",
+    "positionXY": "px4",
+    "height": "jstGH",
+    "voltage": "px4",
+    "direction": "ports",
+    "functions": "ports"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "PWR_GND_1",
+   "connector": "POWER",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [12.5, 5.775, 1.2],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pm02d",
+    "signal": "ports",
+    "positionXY": "px4",
+    "height": "jstGH",
+    "voltage": "px4",
+    "direction": "ports",
+    "functions": "ports"
+   },
+   "notVerified": []
+  },
+  {
+   "id": "PWR_GND_2",
+   "connector": "POWER",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [12.5, 7.025, 1.2],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": null,
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pm02d",
+    "signal": "ports",
+    "positionXY": "px4",
+    "height": "jstGH",
+    "voltage": "px4",
+    "direction": "ports",
+    "functions": "ports"
+   },
+   "notVerified": []
+  }
+ ],
+ "notVerified": [
+  "Lead length. The model draws 35 to 45 mm; the real leads look longer in the photo.",
+  "Positions on the board are read from an angled photo, to about 1 mm.",
+  "Which side of each XT60 is +. The plug shape allows only one way round; the model puts + on top.",
+  "The contact order is that of the Pixhawk POWER1 socket and the sister board PM02D. No PM02 V3 pinout drawing was found."
+ ],
+ "drawing": {
+  "materials": {},
+  "shapes": [
+   {
+    "plate": [-12.5, 12.5, -12.5, 12.5, -2.1, -0.5],
+    "m": "pcb",
+    "labels": [
+     [
+      "FLOW >",
+      1.5,
+      -3.6,
+      1.6
+     ]
+    ]
+   },
+   {
+    "smd": [0, -9, -0.5, 8.2, 5, 0.9],
+    "m": "brown",
+    "node": "components"
+   },
+   {
+    "box": [-6.5, 3.5, 0.6, 10.6, -0.5, 3.9000000000000004],
+    "m": "grey",
+    "chamfer": 0.8,
+    "node": "components"
+   },
+   {
+    "smd": [-5.5, -2.2, -0.5, 1.6, 0.9, 0.7],
+    "m": "ceramic",
+    "along": "y",
+    "node": "components"
+   },
+   {
+    "smd": [-3.4, -2.2, -0.5, 1.6, 0.9, 0.7],
+    "m": "ceramic",
+    "along": "y",
+    "node": "components"
+   },
+   {
+    "smd": [-1.2999999999999998, -2.2, -0.5, 1.6, 0.9, 0.7],
+    "m": "ceramic",
+    "along": "y",
+    "node": "components"
+   },
+   {
+    "smd": [0.8000000000000007, -2.2, -0.5, 1.6, 0.9, 0.7],
+    "m": "ceramic",
+    "along": "y",
+    "node": "components"
+   },
+   {
+    "smd": [-9.8, 3, -0.5, 3, 1.6, 1.4],
+    "m": "brown",
+    "along": "y",
+    "node": "components"
+   },
+   {
+    "box": [-11.4, -8.2, 6.5, 11.3, -0.5, 1.5],
+    "m": "grey",
+    "node": "components"
+   },
+   {
+    "lathe": [
+     [2.3, -0.5],
+     [2.1, 0.5],
+     [1.2, 1.4],
+     [0.2, 1.6]
+    ],
+    "at": [-8.6, -9],
+    "m": "tin",
+    "n": 16,
+    "node": "components"
+   },
+   {
+    "lathe": [
+     [2.3, -0.5],
+     [2.1, 0.5],
+     [1.2, 1.4],
+     [0.2, 1.6]
+    ],
+    "at": [8.6, -9],
+    "m": "tin",
+    "n": 16,
+    "node": "components"
+   },
+   {
+    "wire": [
+     [8.6, -9, 1.5],
+     [16, -9, 1.9],
+     [26, -9, 3.2],
+     [34, -9, 3.5]
+    ],
+    "d": 4.0,
+    "m": "red",
+    "node": "components"
+   },
+   {
+    "wire": [
+     [10.5, -9, -4.1],
+     [18, -9, -4.0],
+     [27, -9, -3.6],
+     [34, -9, -3.5]
+    ],
+    "d": 4.0,
+    "m": "wireBlack",
+    "node": "components"
+   },
+   {
+    "wire": [
+     [-8.6, -9, 1.5],
+     [-15, -9, 1.9],
+     [-28, -9, 3.2],
+     [-44, -9, 3.5]
+    ],
+    "d": 4.0,
+    "m": "red",
+    "node": "components"
+   },
+   {
+    "wire": [
+     [-10.5, -9, -4.1],
+     [-17, -9, -4.0],
+     [-28, -9, -3.6],
+     [-44, -9, -3.5]
+    ],
+    "d": 4.0,
+    "m": "wireBlack",
+    "node": "components"
+   },
+   {
+    "cyl": [
+     "x",
+     -3.6,
+     0,
+     -37,
+     -15,
+     5.2
+    ],
+    "m": "shrink",
+    "node": "components"
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [-0.6, -1, 0.9],
+    false
+   ]
+  }
+ }
+}

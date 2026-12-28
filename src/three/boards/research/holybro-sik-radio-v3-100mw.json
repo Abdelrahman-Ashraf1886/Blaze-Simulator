@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-sik-radio-v3-100mw",
+  "componentIds": [
+    "9198d12b-32af-5f85-ba16-f4255f550b96"
+  ],
+  "kind": "telemetry-radio",
+  "name": "Holybro SiK Telemetry Radio V3 100mW",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": null,
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points from the USB and UART end to the antenna connector, +Y left.",
+    "origin": "Centre of the 47.3 x 27.8 x 10.4 mm case body, without the antenna connector.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      53.2,
+      27.8,
+      10.4
+    ],
+    "stated": "53.2 x 27.8 x 10.4 mm with the antenna connector; case body 47.3 mm long",
+    "source": "drawing",
+    "notes": null,
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [],
+  "mountingNotes": "No mounting holes on the drawing.",
+  "ratings": [
+    {
+      "name": "Supply",
+      "value": 5,
+      "unit": "V",
+      "condition": null,
+      "source": "spec"
+    }
+  ],
+  "sources": {
+    "spec": {
+      "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3",
+      "title": "Holybro SiK Telemetry Radio V3 (overview and specification)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "drawing": {
+      "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3/dimension-and-pinout",
+      "title": "Holybro SiK Radio V3 dimension and pinout drawings",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "UART",
+      "name": "Telemetry serial port",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts, side entry",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Seen from outside with the latch side of the socket up, contact 1 is on the left. Socket centre is about (-23.7, -4.5).",
+      "sources": {
+        "position": null,
+        "type": "drawing",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "USB",
+      "name": "USB port",
+      "printedLabel": null,
+      "type": "Micro USB",
+      "contactCount": 0,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Centre is about (-23.7, 5.5). 8.64 mm wide on the drawing.",
+      "sources": {
+        "position": null,
+        "type": "drawing",
+        "height": null
+      },
+      "notVerified": [
+        "connector type: read from the outline on the drawing",
+        "position"
+      ]
+    },
+    {
+      "id": "ANT",
+      "name": "Antenna",
+      "printedLabel": null,
+      "type": "RP-SMA female",
+      "contactCount": 1,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "4.9 mm diameter dimension and 5.9 mm length on the drawing.",
+      "sources": {
+        "position": null,
+        "type": "spec",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "UART_5V",
+      "connector": "UART",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "5V",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "Module supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "spec",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART_RX",
+      "connector": "UART",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "RX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "Serial receive"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "spec",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART_TX",
+      "connector": "UART",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "TX",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Serial transmit"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "spec",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART_CTS",
+      "connector": "UART",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "CTS",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "input",
+      "functions": [
+        "Clear to send"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "spec",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART_RTS",
+      "connector": "UART",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "RTS",
+      "position": null,
+      "voltage": "3.3 V",
+      "direction": "output",
+      "functions": [
+        "Ready to send"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "spec",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART_GND",
+      "connector": "UART",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "drawing",
+        "signal": "drawing",
+        "positionXY": null,
+        "height": null,
+        "voltage": "drawing",
+        "direction": null,
+        "functions": "drawing"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [
+    "Size: specification table 28 x 53 x 10.7 mm; drawing 27.8 x 53.2 x 10.4 mm. The drawing is used.",
+    "The drawing prints \"PTS\" for contact 5; the 1 W drawing prints RTS, and the usual order has RTS there."
+  ],
+  "notVerified": [
+    "Which end of the socket is contact 1 relative to the case. The drawing shows the socket turned on its side.",
+    "Socket centre is measured from the drawing, to about 0.5 mm.",
+    "Directions of the signals are named from the radio's side and not stated.",
+    "The antenna itself is not included."
+  ]
+}

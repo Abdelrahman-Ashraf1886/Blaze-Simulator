@@ -5,6 +5,8 @@ import { Matrix4, Vector3, type Mesh, type Object3D } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { assetUrl, type AssemblyDocument, type AssemblyPart, type PartKind, type PartShape } from '../../../electron/ipc/contract'
+import { LibraryModel } from '@/three/boards/LibraryModel'
+import { libraryModelFor } from '@/three/boards/library-models'
 import { catalogModelFor } from '@/three/catalog'
 import { CatalogModel } from '@/three/catalog/CatalogModel'
 import type { FrameGeometry } from '@/three/frame-geometry'
@@ -197,17 +199,17 @@ export function PartsModel({
 }
 
 /** A part on its own, in its own frame, as the wiring bench shows it. */
-export function PartBody({ part, geo, components, connectors }: { part: AssemblyPart; geo: FrameGeometry; components: ComponentIndex; connectors: Map<string, WireConnector> }) {
-  const look = lookOf(part, NO_PARENTS, geo, components, IDENTITY)
+export function PartBody({ part, geo, components, connectors, byId, model }: { part: AssemblyPart; geo: FrameGeometry; components: ComponentIndex; connectors: Map<string, WireConnector>; byId: ReadonlyMap<string, AssemblyPart>; model?: string }) {
+  const look = lookOf(part, byId, geo, components, IDENTITY)
   const s = part.shape
-  return detailedModel(part, { ...look, connectors }) ?? (
+  const fallback = detailedModel(part, { ...look, connectors }, false) ?? (
     <mesh rotation-x={s.type === 'cylinder' ? Math.PI / 2 : 0}>
       {s.type === 'cylinder' ? <cylinderGeometry args={[s.radius, s.radius, s.height, 32]} /> : <boxGeometry args={s.type === 'box' ? s.size : [0.04, 0.03, 0.01]} />}
       <meshStandardMaterial color={KIND_COLOR[part.kind]} roughness={0.7} />
     </mesh>
   )
+  return model ? <LibraryModel id={model} part={part} spin={part.kind === 'propeller' ? look.spin : undefined} fallback={fallback} /> : fallback
 }
-const NO_PARENTS: ReadonlyMap<string, AssemblyPart> = new Map()
 const IDENTITY = new Matrix4()
 
 /** What a detailed model needs beyond the part's shape. */
@@ -248,11 +250,23 @@ function lookOf(part: AssemblyPart, byId: ReadonlyMap<string, AssemblyPart>, geo
 }
 
 /** A detailed model for the part: its library model when the size matches, else one for its kind; null to draw the plain shape. */
-function detailedModel(part: AssemblyPart, look: Look): ReactNode {
+function detailedModel(part: AssemblyPart, look: Look, allowLibrary = true): ReactNode {
   const model = genericModel(part, look)
   const catalog = catalogModelFor(part.componentId, part.shape)
   const generic = model && <>{model}<PartSockets connectors={look.connectors} catalogFallback={!!catalog} /></>
   const disc = catalog && part.kind === 'propeller' && part.shape.type === 'cylinder' ? <PropellerDisc radius={part.shape.radius} height={part.shape.height} /> : null
+  const library = !allowLibrary || part.shape.type === 'model' ? undefined : libraryModelFor(part.componentId)
+  if (!catalog && library) {
+    const fallback = generic ?? (part.shape.type === 'box' && <mesh>
+      <boxGeometry args={part.shape.size} />
+      <meshStandardMaterial color={KIND_COLOR[part.kind]} roughness={0.65} />
+    </mesh>)
+    return <>
+      <LibraryModel id={library} part={part} spin={part.kind === 'propeller' ? look.spin : undefined} fallback={fallback}>
+        {part.kind === 'propeller' && part.shape.type === 'cylinder' && <PropellerDisc radius={part.shape.radius} height={part.shape.height} />}
+      </LibraryModel>
+    </>
+  }
   return catalog ? <><CatalogModel model={catalog} fallback={generic} propellerSpin={part.kind === 'propeller' ? look.spin : undefined} />{disc}<PartSockets connectors={look.connectors} catalog /></> : generic
 }
 

@@ -1,0 +1,496 @@
+{
+ "schemaVersion": 1,
+ "id": "realsense-depth-camera-d405",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "RealSense Depth Camera D405",
+ "maker": "RealSense",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts."
+ },
+ "bounds": {
+  "min": [
+   -21.0,
+   -11.5,
+   -21.0
+  ],
+  "max": [
+   21.0,
+   13.1,
+   21.0
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://www.realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf",
+   "read": "2026-12-28",
+   "title": "RealSense Depth Camera D405",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "bodyEnvelopeMm": {
+   "value": [
+    42,
+    23,
+    42
+   ],
+   "source": "source1"
+  },
+  "baseline": {
+   "value": 18,
+   "source": "source1",
+   "unit": "mm"
+  },
+  "lensCount": {
+   "value": 2,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "USB_3_MICRO_B",
+   "name": "USB 3 Micro-B",
+   "type": "USB 3 Micro-B",
+   "style": "cameraSocket",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -6.5,
+     9.1,
+     -1.8
+    ],
+    "max": [
+     6.5,
+     13.1,
+     1.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Electrical assignments are sourced. Placement is schematic.",
+   "colour": "yellow"
+  }
+ ],
+ "contacts": [
+  {
+   "id": "USB_3_MICRO_B_1",
+   "connector": "USB_3_MICRO_B",
+   "number": 1,
+   "signal": "VBUS",
+   "printedLabel": null,
+   "position": [
+    -5.318181818181818,
+    13.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "USB_3_MICRO_B_2",
+   "connector": "USB_3_MICRO_B",
+   "number": 2,
+   "signal": "D-",
+   "printedLabel": null,
+   "position": [
+    -4.136363636363637,
+    13.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "USB_3_MICRO_B_3",
+   "connector": "USB_3_MICRO_B",
+   "number": 3,
+   "signal": "D+",
+   "printedLabel": null,
+   "position": [
+    -2.9545454545454546,
+    13.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "USB_3_MICRO_B_4",
+   "connector": "USB_3_MICRO_B",
+   "number": 4,
+   "signal": "ID",
+   "printedLabel": null,
+   "position": [
+    -1.772727272727273,
+    13.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "USB_3_MICRO_B_5",
+   "connector": "USB_3_MICRO_B",
+   "number": 5,
+   "signal": "GND",
+   "printedLabel": null,
+   "position": [
+    -0.5909090909090909,
+    13.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "USB_3_MICRO_B_6",
+   "connector": "USB_3_MICRO_B",
+   "number": 6,
+   "signal": "MicB_SSTX-",
+   "printedLabel": null,
+   "position": [
+    0.5909090909090909,
+    13.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "USB_3_MICRO_B_7",
+   "connector": "USB_3_MICRO_B",
+   "number": 7,
+   "signal": "MicB_SSTX+",
+   "printedLabel": null,
+   "position": [
+    1.772727272727273,
+    13.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "USB_3_MICRO_B_8",
+   "connector": "USB_3_MICRO_B",
+   "number": 8,
+   "signal": "GND_DRAIN",
+   "printedLabel": null,
+   "position": [
+    2.9545454545454546,
+    13.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "USB_3_MICRO_B_9",
+   "connector": "USB_3_MICRO_B",
+   "number": 9,
+   "signal": "MicB_SSRX-",
+   "printedLabel": null,
+   "position": [
+    4.136363636363637,
+    13.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  },
+  {
+   "id": "USB_3_MICRO_B_10",
+   "connector": "USB_3_MICRO_B",
+   "number": 10,
+   "signal": "MicB_SSRX+",
+   "printedLabel": null,
+   "position": [
+    5.318181818181818,
+    13.1,
+    0
+   ],
+   "voltage": null,
+   "direction": null,
+   "positionBasis": "Drawing aid only. Placement on real hardware is unverified.",
+   "sources": {
+    "number": "source1",
+    "signal": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "voltage"
+   ]
+  }
+ ],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -21.0,
+     21.0,
+     -9.620899999999999,
+     11.5,
+     -21.0,
+     21.0
+    ],
+    "m": "alu",
+    "node": "enclosure",
+    "chamfer": 2.07
+   },
+   {
+    "box": [
+     -19.2405,
+     19.2405,
+     -10.079749999999999,
+     -9.215,
+     -19.2405,
+     19.2405
+    ],
+    "m": "carbon",
+    "node": "face",
+    "chamfer": 1.1592
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     -9.0,
+     -11.5,
+     -9.065,
+     3.735,
+     2.6891999999999996
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     -9.0,
+     -11.3,
+     -9.195,
+     2.6518499999999996
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     9.0,
+     -11.5,
+     -9.065,
+     3.735,
+     2.6891999999999996
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     9.0,
+     -11.3,
+     -9.195,
+     2.6518499999999996
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6,
+   "padding": 1.26
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  },
+  "recesses": [
+   [
+    -6.42,
+    6.42,
+    8.9,
+    13.15,
+    -1.72,
+    1.72
+   ]
+  ]
+ },
+ "size": {
+  "mm": [
+   42,
+   23,
+   42
+  ],
+  "source": "source1",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    -9.0,
+    -11.5,
+    0
+   ],
+   [
+    9.0,
+    -11.5,
+    0
+   ]
+  ],
+  "stereoPair": [
+   0,
+   1
+  ],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ },
+ "wiringWarning": "Yellow indicates unverified contact positions. Check the real hardware and maker documentation before wiring."
+}

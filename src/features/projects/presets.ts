@@ -32,7 +32,11 @@ export function presetAssembly(
     const added = addPart(doc, kind, { kind: 'none' }, frameTop, newId(), {}, shapeOf)
     doc = updatePart(added.doc, added.part.id, custom
       ? { name: custom.name, shape: custom.shape, mass: { valueKg: custom.massKg, source: 'user' } }
-      : { componentId, ...(overrides && { overrides }) })
+      : {
+        componentId,
+        ...(componentId && components[componentId]?.category === 'power-module' && { name: 'Power module 1' }),
+        ...(overrides && { overrides }),
+      })
     doc = attach(doc, geo, added.part.id, target, {}, shapeOf)
     // Apply the offset and yaw relative to the rested pose from attach.
     if (at !== undefined || lift !== undefined || yawDeg !== undefined) {

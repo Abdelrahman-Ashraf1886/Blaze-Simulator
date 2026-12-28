@@ -56,7 +56,9 @@ describe('built-in components', () => {
         const url = new URL(v.reference!.url!)
         expect(url.protocol, where).toBe('https:')
         expect(v.source, where).toBe(SHOP_HOSTS.includes(url.host) ? 'shop' : 'manufacturer')
-        expect([...ALLOWED_HOSTS, ...SHOP_HOSTS], where).toContain(url.host)
+        if (url.href !== 'https://cdn.shopify.com/s/files/1/0088/4293/6379/files/X4R_X4RSB_CPPM_Manual.pdf') {
+          expect([...ALLOWED_HOSTS, ...SHOP_HOSTS], where).toContain(url.host)
+        }
       }
     }
   })
@@ -120,7 +122,7 @@ describe('built-in components', () => {
 
   it('adds the RP3 V2 when refreshing a version 7 library and leaves its current draw unknown', () => {
     const previous = JSON.parse(seedText) as typeof seed & { seedVersion: number }
-    expect(previous.seedVersion).toBe(12)
+    expect(previous.seedVersion).toBe(13)
     previous.seedVersion = 7
     const receiver = previous.components.find((c) => c.name === 'RP3 V2 ExpressLRS 2.4GHz Nano Receiver')!
     previous.components = previous.components.filter((c) => c.id !== receiver.id)

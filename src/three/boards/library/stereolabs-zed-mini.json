@@ -1,0 +1,263 @@
+{
+ "schemaVersion": 1,
+ "id": "stereolabs-zed-mini",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "ZED Mini",
+ "maker": "Stereolabs",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts."
+ },
+ "bounds": {
+  "min": [
+   -62.25,
+   -15.25,
+   -13.25
+  ],
+  "max": [
+   62.25,
+   16.85,
+   13.25
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://support.stereolabs.com/articles/9573039616-where-can-i-find-a-comparison-table-for-the-zed-stereo-cameras",
+   "read": "2026-12-28",
+   "title": "ZED Mini",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://www.stereolabs.com/products/zed-2",
+   "read": "2026-12-24",
+   "title": "ZED Mini",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "bodyEnvelopeMm": {
+   "value": [
+    124.5,
+    30.5,
+    26.5
+   ],
+   "source": "source1"
+  },
+  "baseline": {
+   "value": 63,
+   "source": "source2",
+   "unit": "mm"
+  },
+  "interface": {
+   "value": "USB 3.1",
+   "source": "source2"
+  },
+  "lensCount": {
+   "value": 2,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "USB_C",
+   "name": "USB-C",
+   "type": "USB-C",
+   "style": "usb",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -4.5,
+     12.450000000000001,
+     -1.7
+    ],
+    "max": [
+     4.5,
+     16.85,
+     1.7
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  }
+ ],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -62.25,
+     62.25,
+     -12.758149999999999,
+     15.25,
+     -13.25,
+     13.25
+    ],
+    "m": "shrink",
+    "node": "enclosure",
+    "chamfer": 3.4450000000000003
+   },
+   {
+    "box": [
+     -59.32175,
+     59.32175,
+     -13.366624999999999,
+     -12.2525,
+     -10.32175,
+     10.32175
+    ],
+    "m": "carbon",
+    "node": "face",
+    "chamfer": 1.9292000000000002
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     -31.5,
+     -15.25,
+     -12.1025,
+     7.0225,
+     5.0562
+    ],
+    "m": "alu",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     -31.5,
+     -15.05,
+     -12.2325,
+     4.985975
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     31.5,
+     -15.25,
+     -12.1025,
+     7.0225,
+     5.0562
+    ],
+    "m": "alu",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     31.5,
+     -15.05,
+     -12.2325,
+     4.985975
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  },
+  "recesses": [
+   [
+    -4.42,
+    4.42,
+    12.250000000000002,
+    16.900000000000002,
+    -1.6199999999999999,
+    1.6199999999999999
+   ]
+  ]
+ },
+ "size": {
+  "mm": [
+   124.5,
+   30.5,
+   26.5
+  ],
+  "source": "source1",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    -31.5,
+    -15.25,
+    0
+   ],
+   [
+    31.5,
+    -15.25,
+    0
+   ]
+  ],
+  "stereoPair": [
+   0,
+   1
+  ],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

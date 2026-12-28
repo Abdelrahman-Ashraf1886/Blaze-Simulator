@@ -1,0 +1,159 @@
+{
+ "schemaVersion": 1,
+ "id": "t-motor-ms1503",
+ "kind": "propeller",
+ "generator": "catalog_library.py",
+ "name": "MS1503",
+ "maker": "T-Motor",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Sourced diameter and pitch. Twist is derived from pitch. The airfoil, tip and sweep are drawing aids. The hub outline, any unsourced thickness and the folding hinge hardware are schematic. Only a sourced bore is cut. The propeller is shown extended."
+ },
+ "bounds": {
+  "min": [
+   -190.50001,
+   -24.08119,
+   -9.43277
+  ],
+  "max": [
+   190.50001,
+   24.08119,
+   5.08569
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://store.tmotor.com/product/ms1503-polymer-straight.html",
+   "read": "2026-12-28",
+   "title": "MS1503",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "blades": {
+   "value": 2,
+   "source": "source1"
+  },
+  "construction": {
+   "value": "Integrated",
+   "source": "source1"
+  },
+  "diameterMm": {
+   "value": 381.0,
+   "source": "source1"
+  },
+  "pitchMm": {
+   "value": 142.24,
+   "source": "source1"
+  }
+ },
+ "connectors": [],
+ "contacts": [],
+ "notVerified": [
+  "airfoil and sweep",
+  "hub diameter",
+  "hub thickness",
+  "hub bore"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "prop": {
+     "diameter": 381.0,
+     "pitch": 142.24,
+     "blades": 2,
+     "spin": 1,
+     "z": 0,
+     "hub": {
+      "diameter": 23.622,
+      "height": 8.001000000000001,
+      "bore": null
+     },
+     "chord": [
+      [
+       0.05828,
+       0.053
+      ],
+      [
+       0.23,
+       0.166
+      ],
+      [
+       0.4,
+       0.203
+      ],
+      [
+       0.63,
+       0.155
+      ],
+      [
+       0.82,
+       0.104
+      ],
+      [
+       0.96,
+       0.054
+      ],
+      [
+       0.995,
+       0.02
+      ],
+      [
+       1,
+       0.002
+      ]
+     ]
+    },
+    "m": "carbon",
+    "node": "propeller"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     0.18,
+     -0.7,
+     1.08
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  }
+ },
+ "size": {
+  "mm": [
+   381.0,
+   null,
+   null
+  ],
+  "source": "source1",
+  "notes": "Swept diameter. Width and height in the static pose are drawing dimensions.",
+  "notVerified": [
+   "static width",
+   "overall height"
+  ]
+ },
+ "rotation": {
+  "drawn": "CCW",
+  "viewedFrom": "+Z looking toward the hub",
+  "opposite": "The pair includes the opposite clockwise propeller."
+ }
+}

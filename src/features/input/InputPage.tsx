@@ -5,7 +5,7 @@ import { Section, SubHeading } from '@/components/section'
 import { Button } from '@/components/ui/button'
 import { CalibrationPanel } from './CalibrationPanel'
 import { gamepads } from './device-input'
-import { NO_DEVICES, type DeviceHandle } from './gamepads'
+import { NO_DEVICES, type DeviceHandle, type InputDevice } from './gamepads'
 
 export function InputPage() {
   const devices = useSyncExternalStore(gamepads.subscribe, gamepads.getDevices, () => NO_DEVICES)
@@ -15,29 +15,24 @@ export function InputPage() {
   return (
     <>
       <PageHeader title="Input devices" />
-      <div className="mx-auto grid max-w-[1600px] gap-5 px-6 py-5 text-body @min-[880px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div className="mx-auto grid max-w-[1600px] gap-3 px-6 py-3 text-body">
         <Section title="Connected devices" count={devices.length}>
-          <p className="mb-3 text-fg-muted">Connect a gamepad or transmitter, then press a button on it to make it appear here.</p>
+          <p className="mb-1 text-fg-muted">Connect a gamepad or transmitter, then press a button on it to make it appear here.</p>
           {devices.length === 0 && <p className="text-fg-subtle">No input devices detected.</p>}
-          <ul>
+          <ul className="flex flex-wrap gap-2">
             {devices.map((item) => {
               const controller = identifyPlayStation(item.id)
-              const standard = item.mapping === 'standard'
               return (
-                <li key={item.connection} className="space-y-2 border-t border-line py-3">
+                <li key={item.connection} className="min-w-0 max-w-full space-y-1">
                   <Button type="button" className="h-auto min-h-8 max-w-full whitespace-normal break-all text-left aria-pressed:border-accent aria-pressed:text-accent"
                     aria-pressed={device?.connection === item.connection} onClick={() => setSelected(item)}>
                     {controller ?? item.id} · Index <span className="num">{item.index}</span>
                   </Button>
-                  <p className="text-fg-muted">Mapping <span className="text-fg">{item.mapping || 'unknown'}</span></p>
-                  {controller && !standard && <p>PlayStation layout unknown. Use generic calibration.</p>}
-                  <Readings title="Axes" values={item.axes} names={controller && standard ? PLAYSTATION_AXES : undefined} />
-                  <Readings title="Buttons" values={item.buttons.map((button) => button.value)}
-                    names={controller && standard ? playStationButtons(controller) : undefined} />
                 </li>
               )
             })}
           </ul>
+          {device && <DeviceReadings key={device.connection} device={device} />}
         </Section>
         {device
           ? <CalibrationPanel key={device.connection} device={device} />
@@ -48,6 +43,23 @@ export function InputPage() {
             </Section>}
       </div>
     </>
+  )
+}
+
+function DeviceReadings({ device }: { device: InputDevice }) {
+  const model = identifyPlayStation(device.id)
+  const standard = device.mapping === 'standard'
+  return (
+    <details className="mt-1">
+      <summary className="w-fit cursor-pointer rounded-sm text-label text-fg-muted focus-visible:outline-2 focus-visible:outline-accent">Device readings</summary>
+      <p className="text-fg-muted">Mapping <span className="text-fg">{device.mapping || 'unknown'}</span></p>
+      {model && !standard && <p>PlayStation layout unknown. Use generic calibration.</p>}
+      <div className="grid gap-x-6 @min-[680px]:grid-cols-2">
+        <Readings title="Axes" values={device.axes} names={model && standard ? PLAYSTATION_AXES : undefined} />
+        <Readings title="Buttons" values={device.buttons.map((button) => button.value)}
+          names={model && standard ? playStationButtons(model) : undefined} />
+      </div>
+    </details>
   )
 }
 

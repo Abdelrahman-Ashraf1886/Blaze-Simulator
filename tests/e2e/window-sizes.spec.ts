@@ -147,7 +147,8 @@ test('Flight, Workshop, Tuning, Electrical and Telemetry keep their layout at th
       await across('telemetry', async (size) => {
         await expectPlotsFit(page)
         await expectCanvasFits(page, 'flight-viewport')
-        await expect.poll(() => contrastShare(page, page.getByTestId('flight-viewport')), { message: `replayed aircraft in view at ${size}` }).toBeGreaterThan(3)
+        // Seen from behind, the aircraft fills about 2.6 % of the sample; the empty grid about 0.001 %.
+        await expect.poll(() => contrastShare(page, page.getByTestId('flight-viewport')), { message: `replayed aircraft in view at ${size}` }).toBeGreaterThan(1)
       })
 
       expect(found).toEqual([])

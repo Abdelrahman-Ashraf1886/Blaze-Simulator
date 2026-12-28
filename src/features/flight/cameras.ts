@@ -73,7 +73,7 @@ export function chaseCameraPose(
   return lookAtFrame(position, frame, fovDeg)
 }
 
-/** The original Follow offset, in world axes. */
+/** The original world-relative offset for the overview and FPV fallback. */
 export function followCameraPose(frame: CameraFrame, distanceM: number, heightM: number, fovDeg: number): CameraPose {
   return lookAtFrame(new Vector3(...frame.positionM).add(new Vector3(-distanceM, -distanceM, heightM)), frame, fovDeg)
 }

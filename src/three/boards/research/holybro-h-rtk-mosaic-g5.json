@@ -1,0 +1,672 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-h-rtk-mosaic-g5",
+  "componentIds": [
+    "3ee2fc68-9a7c-5afd-a31b-0911a793a140"
+  ],
+  "kind": "gps",
+  "name": "Holybro H-RTK mosaic-G5 (Dual Antenna Heading)",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": null,
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points from the UART1 socket to the two antenna connectors, +Y left.",
+    "origin": "Centre of the 40 x 40 mm case body; Z = 0 on the mounting face.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      52.29,
+      48.58,
+      23.5
+    ],
+    "stated": "52.29 x 48.58 mm with the antenna connectors; 23.5 mm high",
+    "source": "dimensions",
+    "notes": "22 mm is also dimensioned as the height without the raised feet. The body is 40 x 40 mm.",
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        21.29,
+        21.29
+      ],
+      "diameter": 2.5,
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        21.29,
+        -21.29
+      ],
+      "diameter": 2.5,
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        -21.29,
+        21.29
+      ],
+      "diameter": 2.5,
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        -21.29,
+        -21.29
+      ],
+      "diameter": 2.5,
+      "source": "dimensions"
+    }
+  ],
+  "mountingNotes": "42.58 mm square. A second set of four holes on a 20 mm square is on the underside; size not given.",
+  "ratings": [
+    {
+      "name": "Supply",
+      "value": "4.75 to 5.25 V",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Power",
+      "value": "1.4 W typical, 1.8 W maximum",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "pinout": {
+      "url": "https://docs.holybro.com/gps-and-rtk-system/h-rtk-mosaic-g5/pinouts",
+      "title": "Holybro mosaic-G5 pinout drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "dimensions": {
+      "url": "https://docs.holybro.com/gps-and-rtk-system/h-rtk-mosaic-g5/dimensions",
+      "title": "Holybro mosaic-G5 dimensions drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "shop": {
+      "url": "https://holybro.com/products/h-rtk-mosaic-g5-dual-antenna-heading",
+      "title": "Holybro mosaic-G5 shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "UART1",
+      "name": "GPS port, to GPS1",
+      "printedLabel": null,
+      "type": "JST GH, 10 contacts, side entry",
+      "contactCount": 10,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": [
+        -1,
+        0,
+        0
+      ],
+      "notes": "Seen from outside with the latch side of the socket up, contact 1 is on the left.",
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "UART2",
+      "name": "Second serial port",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts, side entry",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Seen from outside with the latch side of the socket up, contact 1 is on the left.",
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "position"
+      ]
+    },
+    {
+      "id": "USB",
+      "name": "USB port",
+      "printedLabel": null,
+      "type": "USB-C",
+      "contactCount": 0,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": null,
+      "sources": {
+        "position": null,
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "contacts not published",
+        "position"
+      ]
+    },
+    {
+      "id": "ANT1",
+      "name": "Antenna 1",
+      "printedLabel": null,
+      "type": "SMA female",
+      "contactCount": 1,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "Centre at y = 7; the two are 14 mm apart. Numbers are ours.",
+      "sources": {
+        "position": "dimensions",
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "which connector is the main antenna"
+      ]
+    },
+    {
+      "id": "ANT2",
+      "name": "Antenna 2",
+      "printedLabel": null,
+      "type": "SMA female",
+      "contactCount": 1,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": [
+        1,
+        0,
+        0
+      ],
+      "notes": "Centre at y = -7; the two are 14 mm apart. Numbers are ours.",
+      "sources": {
+        "position": "dimensions",
+        "type": "shop",
+        "height": null
+      },
+      "notVerified": [
+        "which connector is the main antenna"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "UART1_5V",
+      "connector": "UART1",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "5V",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "Module supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART1_RX1",
+      "connector": "UART1",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "RX1",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "Serial receive"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART1_TX1",
+      "connector": "UART1",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "TX1",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Serial transmit"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART1_SCL",
+      "connector": "UART1",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "SCL",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "Compass I2C clock"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART1_SDA",
+      "connector": "UART1",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "SDA",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "Compass I2C data"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART1_NC6",
+      "connector": "UART1",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": null,
+      "voltage": null,
+      "direction": "not connected",
+      "functions": [
+        "Empty"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART1_NC7",
+      "connector": "UART1",
+      "number": 7,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": null,
+      "voltage": null,
+      "direction": "not connected",
+      "functions": [
+        "Empty"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART1_NC8",
+      "connector": "UART1",
+      "number": 8,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": null,
+      "voltage": null,
+      "direction": "not connected",
+      "functions": [
+        "Empty"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART1_NC9",
+      "connector": "UART1",
+      "number": 9,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": null,
+      "voltage": null,
+      "direction": "not connected",
+      "functions": [
+        "Empty"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART1_GND",
+      "connector": "UART1",
+      "number": 10,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART2_5V",
+      "connector": "UART2",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "5V",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "Module supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART2_RX2",
+      "connector": "UART2",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "RX2",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "Serial receive"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART2_TX2",
+      "connector": "UART2",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "TX2",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Serial transmit"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART2_EVENT",
+      "connector": "UART2",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "EVENT",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "Event input"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART2_PPS",
+      "connector": "UART2",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "PPS",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "Pulse per second"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "UART2_GND",
+      "connector": "UART2",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [
+    "Size: shop page 48 x 52.3 x 22 mm; drawing 48.58 x 52.29 x 23.5 mm. The drawing is used."
+  ],
+  "notVerified": [
+    "Signal voltages and directions.",
+    "Exact socket positions. UART1 is on the face opposite the antennas; UART2 and USB-C are on one side face."
+  ],
+  "accessories": [
+    {
+      "name": "Two antennas, 40 mm diameter, 76 mm high, SMA male",
+      "use": "One per antenna connector",
+      "source": "shop"
+    }
+  ]
+}

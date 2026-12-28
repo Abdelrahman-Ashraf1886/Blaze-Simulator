@@ -1,0 +1,317 @@
+{
+ "schemaVersion": 1,
+ "id": "apc-propellers-11x4-5mr",
+ "kind": "propeller",
+ "generator": "catalog_library.py",
+ "name": "11x4.5MR",
+ "maker": "APC Propellers",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Sourced diameter and pitch. Twist is derived from pitch. The airfoil, tip and sweep are drawing aids. The hub outline, any unsourced thickness and the folding hinge hardware are schematic. Only a sourced bore is cut. The propeller is shown extended."
+ },
+ "bounds": {
+  "min": [
+   -139.7,
+   -18.19173,
+   -8.14951
+  ],
+  "max": [
+   139.7,
+   18.19173,
+   4.445
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://www.apcprop.com/product/11x4-5mr/",
+   "read": "2026-11-21",
+   "title": "11x4.5MR",
+   "licence": "No licence stated. Facts only."
+  },
+  "source2": {
+   "url": "https://www.apcprop.com/product/11x4-5mr/",
+   "read": "2026-12-28",
+   "title": "11x4.5MR",
+   "licence": "No licence stated. Facts only."
+  },
+  "source3": {
+   "url": "https://www.apcprop.com/faq/",
+   "read": "2026-12-28",
+   "title": "11x4.5MR",
+   "licence": "No licence stated. Facts only."
+  },
+  "source4": {
+   "url": "https://www.apcprop.com/propeller-technical-data-files/11x45MR-PERF.PE0",
+   "read": "2026-12-11",
+   "title": "11x4.5MR",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "diameter": {
+   "value": 11,
+   "source": "source1",
+   "unit": "in",
+   "locator": "Product specifications"
+  },
+  "pitch": {
+   "value": 4.5,
+   "source": "source1",
+   "unit": "in",
+   "locator": "Product specifications"
+  },
+  "hubDiameterMm": {
+   "value": 16.51,
+   "source": "source2"
+  },
+  "hubThicknessMm": {
+   "value": 8.89,
+   "source": "source2"
+  },
+  "boreDiameter": {
+   "value": 0.25,
+   "source": "source1",
+   "unit": "in",
+   "locator": "Product specifications"
+  },
+  "hubBoreMm": {
+   "value": 6.35,
+   "source": "source1"
+  },
+  "rotation": {
+   "value": "CCW when viewed from +Z",
+   "source": "source3"
+  },
+  "diameterMm": {
+   "value": 279.4,
+   "source": "source1"
+  },
+  "pitchMm": {
+   "value": 114.3,
+   "source": "source1"
+  },
+  "bladeStations": {
+   "value": {
+    "units": {
+     "r": "mm",
+     "chord": "mm",
+     "thickness": "mm",
+     "area": "mm²",
+     "secondMomentMm4": "1",
+     "sectionModulusMm3": "1"
+    },
+    "rows": [
+     {
+      "r": 19.6,
+      "chord": 17.92,
+      "thickness": 3.39,
+      "area": 47.66,
+      "secondMomentMm4": 34.145,
+      "sectionModulusMm3": 20.169
+     },
+     {
+      "r": 32.1,
+      "chord": 25.43,
+      "thickness": 2.86,
+      "area": 57.18,
+      "secondMomentMm4": 29.286,
+      "sectionModulusMm3": 20.461
+     },
+     {
+      "r": 44.7,
+      "chord": 29.3,
+      "thickness": 2.64,
+      "area": 60.68,
+      "secondMomentMm4": 26.367,
+      "sectionModulusMm3": 20
+     },
+     {
+      "r": 57.3,
+      "chord": 29.46,
+      "thickness": 2.47,
+      "area": 57.04,
+      "secondMomentMm4": 21.665,
+      "sectionModulusMm3": 17.577
+     },
+     {
+      "r": 69.8,
+      "chord": 27.95,
+      "thickness": 2.22,
+      "area": 48.84,
+      "secondMomentMm4": 15.112,
+      "sectionModulusMm3": 13.584
+     },
+     {
+      "r": 82.4,
+      "chord": 25.66,
+      "thickness": 1.98,
+      "area": 39.94,
+      "secondMomentMm4": 9.802,
+      "sectionModulusMm3": 9.893
+     },
+     {
+      "r": 95,
+      "chord": 22.71,
+      "thickness": 1.73,
+      "area": 30.87,
+      "secondMomentMm4": 5.782,
+      "sectionModulusMm3": 6.68
+     },
+     {
+      "r": 107.6,
+      "chord": 19.18,
+      "thickness": 1.46,
+      "area": 21.98,
+      "secondMomentMm4": 2.926,
+      "sectionModulusMm3": 4.01
+     },
+     {
+      "r": 120.1,
+      "chord": 15.18,
+      "thickness": 1.17,
+      "area": 13.91,
+      "secondMomentMm4": 1.184,
+      "sectionModulusMm3": 2.029
+     },
+     {
+      "r": 132.7,
+      "chord": 10.8,
+      "thickness": 0.84,
+      "area": 7.12,
+      "secondMomentMm4": 0.314,
+      "sectionModulusMm3": 0.748
+     }
+    ]
+   },
+   "source": "source4",
+   "locator": "Station geometry table (CHORD, MAX-THICK, v2025-1001)"
+  }
+ },
+ "connectors": [],
+ "contacts": [],
+ "notVerified": [
+  "airfoil and sweep",
+  "blade count"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "prop": {
+     "diameter": 279.4,
+     "pitch": 114.3,
+     "blades": 2,
+     "spin": 1,
+     "z": 0,
+     "hub": {
+      "diameter": 16.51,
+      "height": 8.89,
+      "bore": 6.35
+     },
+     "chord": [
+      [
+       0.05554545454545456,
+       0.053
+      ],
+      [
+       0.14030064423765212,
+       0.12827487473156768
+      ],
+      [
+       0.22977809591982823,
+       0.18203292770221904
+      ],
+      [
+       0.31997136721546177,
+       0.20973514674302077
+      ],
+      [
+       0.4101646385110952,
+       0.21088045812455264
+      ],
+      [
+       0.4996420901932713,
+       0.20007158196134575
+      ],
+      [
+       0.5898353614889049,
+       0.1836793128131711
+      ],
+      [
+       0.6800286327845384,
+       0.16256263421617753
+      ],
+      [
+       0.7702219040801718,
+       0.137294201861131
+      ],
+      [
+       0.8596993557623479,
+       0.10866141732283466
+      ],
+      [
+       0.9498926270579814,
+       0.07730851825340015
+      ],
+      [
+       0.995,
+       0.02
+      ],
+      [
+       1,
+       0.002
+      ]
+     ]
+    },
+    "m": "grey",
+    "node": "propeller"
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     0.18,
+     -0.7,
+     1.08
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6
+  }
+ },
+ "size": {
+  "mm": [
+   279.4,
+   null,
+   null
+  ],
+  "source": "source1",
+  "notes": "Swept diameter. Width and height in the static pose are drawing dimensions.",
+  "notVerified": [
+   "static width",
+   "overall height"
+  ]
+ },
+ "rotation": {
+  "drawn": "CCW",
+  "viewedFrom": "+Z looking toward the hub",
+  "opposite": "The reverse MRP version is sold separately. A CW/CCW pair would include the opposite rotation."
+ }
+}

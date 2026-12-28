@@ -2,7 +2,7 @@
  * Contacts of the parts on the wiring bench, which contacts may be joined, and the checks on
  * single wires. Pure: no React, no three.js.
  *
- * Boards take their contacts from the makers' documents (boards.ts). A part whose own pinout
+ * Measured parts take their contacts from the makers' documents. A part whose own pinout
  * is not in Blaze gets the contacts its cable needs: a GPS or radio made for a Pixhawk port
  * mirrors that port, an ESC has signal and ground, a power lead has + and −.
  */
@@ -20,6 +20,7 @@ export interface Pin {
   role: PinRole
   /** Stated voltage range, or null when no source gives one. */
   volts: [number, number] | null
+  voltageLabel?: string
   functions: string[]
   /** The cable port this contact belongs to; absent for contacts only single wires reach. */
   port?: string
@@ -103,11 +104,13 @@ function boardPins(board: Board): Pin[] {
   if (!pins) {
     const connectors = new Map(board.connectors.map((c) => [c.id, c]))
     pins = board.contacts.map((c) => {
-      const port = portOfContact(c)
+      const port = portOfContact(board, c)
       // A bare number means little away from the board: 7 becomes D7, 25 becomes GPIO25.
-      const printed = c.printedLabel && !/^\W*\d+$/.test(c.printedLabel) ? c.printedLabel : c.id.replaceAll('_', ' ')
+      const printed = c.printedLabel && /[a-z]/i.test(c.printedLabel) ? c.printedLabel : c.id.replaceAll('_', ' ')
       return {
-        id: c.id, label: printed, signal: c.signal, role: ROLES[c.direction ?? ''] ?? 'unknown', volts: voltsOf(c.voltage),
+        id: c.id, label: printed, signal: c.signal, role: /^PHASE_[123]$/.test(c.id) ? 'phase' : ROLES[c.direction ?? ''] ?? 'unknown',
+        volts: voltsOf(c.voltage) ?? fullChargeVoltage(c.voltage),
+        ...(!voltsOf(c.voltage) && c.voltage ? { voltageLabel: c.voltage } : {}),
         functions: [...c.functions, connectors.get(c.connector)?.name ?? ''].filter(Boolean),
         ...(port ? { port } : {}), notVerified: c.notVerified,
       }
@@ -115,6 +118,11 @@ function boardPins(board: Board): Pin[] {
     pinCache.set(board, pins)
   }
   return pins
+}
+
+function fullChargeVoltage(voltage: string | null): Pin['volts'] {
+  const match = /^(\d+(?:\.\d+)?) V nominal, (\d+(?:\.\d+)?) V full$/.exec(voltage ?? '')
+  return match ? [Number(match[1]), Number(match[2])] : null
 }
 
 export function pinsOf(b: BenchPart): Pin[] {
@@ -191,9 +199,42 @@ export interface BenchIndex {
   label(end: PinEnd): string
 }
 
-export function benchIndex(parts: readonly BenchPart[]): BenchIndex {
-  const byId = new Map(parts.map((p) => [p.id, { part: p, pins: pinsOf(p) }]))
-  const pin = (end: PinEnd) => byId.get(end.partId)?.pins.find((p) => p.id === end.pin)
+/** Resolve the contact ids stored by projects that used the generic pinouts. */
+function legacyContacts(b: BenchPart): Readonly<Record<string, string>> {
+  switch (b.board?.id) {
+    case 'holybro-m10-gps':
+      return {
+        'data:VCC': 'GPS_VCC', 'data:RX': 'GPS_RX', 'data:TX': 'GPS_TX', 'data:SCL': 'GPS_SCL', 'data:SDA': 'GPS_SDA',
+        'data:SAFETY_SWITCH': 'GPS_NC_6', 'data:SAFETY_LED': 'GPS_NC_7', 'data:3V3': 'GPS_NC_8', 'data:BUZZER': 'GPS_NC_9', 'data:GND': 'GPS_GND',
+      }
+    case 'holybro-sik-v3-100mw':
+      return { 'data:VCC': 'UART_VCC', 'data:RX': 'UART_RX', 'data:TX': 'UART_TX', 'data:CTS': 'UART_CTS', 'data:RTS': 'UART_RTS', 'data:GND': 'UART_GND' }
+    case 'holybro-pm02-v3':
+      return {
+        'in:+': 'BATT_POS', 'in:-': 'BATT_NEG', 'out:+': 'OUT_POS', 'out:-': 'OUT_NEG',
+        'sense:VDD_1': 'PWR_VDD_1', 'sense:VDD_2': 'PWR_VDD_2', 'sense:CURRENT': 'PWR_CURRENT',
+        'sense:VOLTAGE': 'PWR_VOLTAGE', 'sense:GND_1': 'PWR_GND_1', 'sense:GND_2': 'PWR_GND_2',
+      }
+    case 'holybro-pdb-60a':
+      return { 'in:+': 'IN_POS', 'in:-': 'IN_NEG', 'out:+': 'OUT1_POS', 'out:-': 'OUT1_NEG' }
+    case 'holybro-tekko32-f4-45a':
+      return { 'power:+': 'BATT_POS', 'power:-': 'BATT_NEG', 'sig1:S': 'PWM', 'sig1:G': 'GND', 'out1:A': 'PHASE_1', 'out1:B': 'PHASE_2', 'out1:C': 'PHASE_3' }
+    case 'tattu-5200-4s-35c':
+      return { 'power:+': 'BATT_POS', 'power:-': 'BATT_NEG' }
+    case 'tmotor-mn3110-kv470':
+      return { 'phases:A': 'PHASE_1', 'phases:B': 'PHASE_2', 'phases:C': 'PHASE_3' }
+    default:
+      return {}
+  }
+}
+
+export function benchIndex(parts: readonly BenchPart[], contacts: (part: BenchPart) => Pin[] = pinsOf): BenchIndex {
+  const byId = new Map(parts.map((p) => [p.id, { part: p, pins: contacts(p), legacy: legacyContacts(p) }]))
+  const pin = (end: PinEnd) => {
+    const part = byId.get(end.partId)
+    const id = part?.legacy[end.pin] ?? end.pin
+    return part?.pins.find((p) => p.id === id)
+  }
   return {
     part: (id) => byId.get(id)?.part,
     pins: (id) => byId.get(id)?.pins ?? [],
@@ -245,7 +286,11 @@ export interface Conductor {
   color: WireColor
 }
 
-const nameOf = (pin: Pin) => pin.id.split(':').at(-1)!.replace(/^(TELEM|GPS|CAN|POWER)\d_|^(I2C|RC|DSM)_/, '')
+const nameOf = (pin: Pin) => {
+  const phase = /^PHASE_([123])$/.exec(pin.id)
+  if (phase) return ['A', 'B', 'C'][Number(phase[1]) - 1]!
+  return pin.id.split(':').at(-1)!.replace(/^(TELEM|GPS|CAN|POWER)\d_|^(I2C|RC|DSM|GPS|UART|SBUS|PWR)_/, '')
+}
 const colorOf = (pin: Pin): WireColor =>
   pin.role === 'ground' ? 'black' : isSupply(pin.role) ? 'red' : /^(TX|S)$/.test(nameOf(pin)) ? 'yellow' : /^RX$/.test(nameOf(pin)) ? 'green' : /SCL|_H$|^H$|VOLTAGE/.test(nameOf(pin)) ? 'blue' : /SDA|_L$|^L$|CURRENT/.test(nameOf(pin)) ? 'white' : 'grey'
 
@@ -260,7 +305,8 @@ export function conductorsOf(index: BenchIndex, wire: Wire): Conductor[] {
   }
   const a = contacts(wire.from.partId, wire.from.port).filter((p) => p.role !== 'none')
   const b = contacts(wire.to.partId, wire.to.port).filter((p) => p.role !== 'none')
-  const swap: Record<string, string> = { TX: 'RX', RX: 'TX', CTS: 'RTS', RTS: 'CTS' }
+  const sik = [wire.from, wire.to].some((end) => index.part(end.partId)?.board?.id === 'holybro-sik-v3-100mw')
+  const swap: Record<string, string> = sik ? { TX: 'RX', RX: 'TX' } : { TX: 'RX', RX: 'TX', CTS: 'RTS', RTS: 'CTS' }
   const phases: WireColor[] = ['blue', 'yellow', 'orange']
   const taken = new Set<string>()
   return a.flatMap((pin, i) => {

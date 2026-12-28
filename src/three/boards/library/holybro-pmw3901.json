@@ -1,0 +1,390 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-pmw3901",
+ "componentIds": [
+  "9a29907c-f555-55e4-9a93-81e292a9997d"
+ ],
+ "kind": "optical-flow-sensor",
+ "name": "Holybro PMW3901 Optical Flow Sensor",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": "19005",
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points away from the cable, +Y left.",
+  "origin": "Centre of the 14 x 11 mm board; heights not set.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   14,
+   11,
+   5
+  ],
+  "stated": "14 x 11 x 5 mm",
+  "source": "shop",
+  "notes": "Board only. The supplied printed case is larger and not dimensioned.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -19.0,
+   -5.5,
+   -0.25
+  ],
+  "max": [
+   7.0,
+   5.5,
+   5
+  ]
+ },
+ "mountingHoles": [],
+ "mountingNotes": "Two holes in opposite corners of the board; not dimensioned.",
+ "ratings": [
+  {
+   "name": "Supply",
+   "value": "3 to 5 V",
+   "unit": null,
+   "condition": null,
+   "source": "px4"
+  }
+ ],
+ "sources": {
+  "shop": {
+   "url": "https://holybro.com/products/pmw3901-optical-flow-sensor",
+   "title": "Holybro PMW3901 shop page (text and photos)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "px4": {
+   "url": "https://docs.px4.io/main/en/sensor/pmw3901",
+   "title": "PX4: PMW3901-based flow sensors",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PADS",
+   "name": "Solder pads used by the cable",
+   "printedLabel": null,
+   "type": "Solder pads",
+   "contactCount": 3,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -6.25,
+     3.4,
+     1.6
+    ],
+    "max": [
+     -1.2,
+     4.75,
+     1.8
+    ]
+   },
+   "wireDirection": [
+    0,
+    0,
+    1
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "shop",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "padSize": [
+    1.35,
+    1.35
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "pads",
+   "drawingDirection": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "id": "PLUG",
+   "name": "Cable plug, to a telemetry port",
+   "printedLabel": null,
+   "type": "JST GH, 6 contacts, cable plug",
+   "contactCount": 6,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -19.0,
+     -4.125,
+     -0.25
+    ],
+    "max": [
+     -6.8,
+     4.125,
+     3.25
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": "Three of six contacts are fitted: TX, supply and ground.",
+   "sources": {
+    "position": null,
+    "type": "shop",
+    "height": null
+   },
+   "notVerified": [
+    "contact order",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "housingBounds": {
+    "min": [
+     -19.0,
+     -4.125,
+     -0.25
+    ],
+    "max": [
+     -15.5,
+     4.125,
+     3.25
+    ]
+   },
+   "drawingContacts": [],
+   "shapes": [
+    {
+     "wire": [
+      [
+       -6.8,
+       0,
+       1.5
+      ],
+      [
+       -9.8,
+       0,
+       1.5
+      ],
+      [
+       -13.5,
+       0,
+       1.5
+      ],
+      [
+       -15.5,
+       0,
+       1.5
+      ]
+     ],
+     "d": 1.9,
+     "m": "wireBlack",
+     "smooth": 1
+    }
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PADS_T",
+   "connector": "PADS",
+   "number": 1,
+   "printedLabel": "T",
+   "signal": "TX",
+   "position": [
+    -5.575,
+    4.075,
+    1.72
+   ],
+   "voltage": null,
+   "direction": "output",
+   "functions": [
+    "Sensor data out"
+   ],
+   "sources": {
+    "label": "shop",
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_V",
+   "connector": "PADS",
+   "number": 2,
+   "printedLabel": "V",
+   "signal": "V",
+   "position": [
+    -3.725,
+    4.075,
+    1.72
+   ],
+   "voltage": "3-5 V",
+   "direction": "power input",
+   "functions": [
+    "Supply"
+   ],
+   "sources": {
+    "label": "shop",
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "px4",
+    "direction": null,
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PADS_G",
+   "connector": "PADS",
+   "number": 3,
+   "printedLabel": "G",
+   "signal": "GND",
+   "position": [
+    -1.875,
+    4.075,
+    1.72
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": "shop",
+    "number": "shop",
+    "signal": "shop",
+    "positionXY": null,
+    "height": null,
+    "voltage": "px4",
+    "direction": null,
+    "functions": "shop",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [],
+ "notVerified": [
+  "Which contacts of the 6-contact plug carry the three wires. Photos show red at one end, one black beside it with gaps, and one black at the other end.",
+  "Signal level.",
+  "Case size and holes.",
+  "The solder pad row on the board is marked R (partly hidden), T, V, G."
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -7.0,
+     7.0,
+     -5.5,
+     5.5,
+     0,
+     1.6
+    ],
+    "r": 0.8,
+    "holes": [],
+    "m": "pcb",
+    "node": "board"
+   },
+   {
+    "cyl": [
+     "z",
+     0,
+     0,
+     1.6,
+     4.85,
+     2.4
+    ],
+    "m": "darkMetal",
+    "node": "optics"
+   },
+   {
+    "cyl": [
+     "z",
+     0,
+     0,
+     4.85,
+     5,
+     1.536
+    ],
+    "m": "glass",
+    "node": "optics"
+   }
+  ],
+  "recesses": [],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

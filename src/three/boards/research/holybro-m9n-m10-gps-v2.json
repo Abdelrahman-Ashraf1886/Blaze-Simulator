@@ -1,0 +1,600 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-m9n-m10-gps-v2",
+  "componentIds": [
+    "c72a4592-2579-5dad-bad2-dbec6c354f4f",
+    "415b7b98-693a-5d84-8332-e02c0b850d10",
+    "a132dfe8-287e-5e0a-8eb3-14d0e59261dd"
+  ],
+  "kind": "gps",
+  "name": "Holybro M10, M9N and M9N/M10 V2 (IP67) GPS",
+  "maker": "Holybro",
+  "revision": "V2 case. Holybro says M9N V2 and M10 V2 share these dimensions.",
+  "productCode": "12089 / 12086 (10 contacts), 12090 / 12087 (6 contacts)",
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points forward (the light slot); the cable leaves towards -X, +Y left.",
+    "origin": "Centre of the housing, the same as holybro-m10-gps in the board-models worktree.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      51.03,
+      51.03,
+      18.49
+    ],
+    "stated": "Diameter 51.03 mm, height 18.49 mm",
+    "source": "dimensions",
+    "notes": null,
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        12.7,
+        0.0
+      ],
+      "diameter": 2.0,
+      "thread": "M2, 3 mm deep",
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        -6.35,
+        11.0
+      ],
+      "diameter": 2.0,
+      "thread": "M2, 3 mm deep",
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        -6.35,
+        -11.0
+      ],
+      "diameter": 2.0,
+      "thread": "M2, 3 mm deep",
+      "source": "dimensions"
+    }
+  ],
+  "mountingNotes": "Three M2 threads at 120 degrees. The 12.7 mm radius is measured from the drawing, to about 0.5 mm. Four more holes on a 30.92 mm square are drawn without a thread note.",
+  "ratings": [
+    {
+      "name": "Supply",
+      "value": "4.7 to 5.2 V",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "Current",
+      "value": "under 200 mA at 5 V",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "pinout": {
+      "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/pinout",
+      "title": "Holybro standard GPS pinout, V2 drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "dimensions": {
+      "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/standard-m10-m9n-m8n-gps/dimension",
+      "title": "Holybro standard GPS dimensions, V2 drawing",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "shop": {
+      "url": "https://holybro.com/products/m9n-m10-gps-v2",
+      "title": "Holybro M9N and M10 GPS V2 shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "PLUG10",
+      "name": "Cable plug, 10-contact version",
+      "printedLabel": null,
+      "type": "JST GH, 10 contacts, cable plug",
+      "contactCount": 10,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Goes to GPS1. Red wire is contact 1.",
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "position: free plug on a cable",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG6",
+      "name": "Cable plug, 6-contact version",
+      "printedLabel": null,
+      "type": "JST GH, 6 contacts, cable plug",
+      "contactCount": 6,
+      "pitch": 1.25,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "Alternative to PLUG10, for GPS2. A unit has one or the other.",
+      "sources": {
+        "position": null,
+        "type": "pinout",
+        "height": null
+      },
+      "notVerified": [
+        "position: free plug on a cable",
+        "position"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "PLUG10_5V",
+      "connector": "PLUG10",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC 5V",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "Module supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG10_RX",
+      "connector": "PLUG10",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "RX",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "GPS serial receive"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG10_TX",
+      "connector": "PLUG10",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "TX",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "GPS serial transmit"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG10_SCL",
+      "connector": "PLUG10",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "SCL",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "Compass I2C clock"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG10_SDA",
+      "connector": "PLUG10",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "SDA",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "Compass I2C data"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG10_NC6",
+      "connector": "PLUG10",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": null,
+      "voltage": null,
+      "direction": "not connected",
+      "functions": [
+        "Empty"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG10_NC7",
+      "connector": "PLUG10",
+      "number": 7,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": null,
+      "voltage": null,
+      "direction": "not connected",
+      "functions": [
+        "Empty"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG10_NC8",
+      "connector": "PLUG10",
+      "number": 8,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": null,
+      "voltage": null,
+      "direction": "not connected",
+      "functions": [
+        "Empty"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG10_NC9",
+      "connector": "PLUG10",
+      "number": 9,
+      "printedLabel": null,
+      "signal": "NC",
+      "position": null,
+      "voltage": null,
+      "direction": "not connected",
+      "functions": [
+        "Empty"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG10_GND",
+      "connector": "PLUG10",
+      "number": 10,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG6_5V",
+      "connector": "PLUG6",
+      "number": 1,
+      "printedLabel": null,
+      "signal": "VCC 5V",
+      "position": null,
+      "voltage": "5 V",
+      "direction": "power input",
+      "functions": [
+        "Module supply"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG6_RX",
+      "connector": "PLUG6",
+      "number": 2,
+      "printedLabel": null,
+      "signal": "RX",
+      "position": null,
+      "voltage": null,
+      "direction": "input",
+      "functions": [
+        "GPS serial receive"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG6_TX",
+      "connector": "PLUG6",
+      "number": 3,
+      "printedLabel": null,
+      "signal": "TX",
+      "position": null,
+      "voltage": null,
+      "direction": "output",
+      "functions": [
+        "GPS serial transmit"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG6_SCL",
+      "connector": "PLUG6",
+      "number": 4,
+      "printedLabel": null,
+      "signal": "SCL",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "Compass I2C clock"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG6_SDA",
+      "connector": "PLUG6",
+      "number": 5,
+      "printedLabel": null,
+      "signal": "SDA",
+      "position": null,
+      "voltage": null,
+      "direction": "bidirectional",
+      "functions": [
+        "Compass I2C data"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": null,
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "voltage",
+        "direction",
+        "position"
+      ]
+    },
+    {
+      "id": "PLUG6_GND",
+      "connector": "PLUG6",
+      "number": 6,
+      "printedLabel": null,
+      "signal": "GND",
+      "position": null,
+      "voltage": "0 V",
+      "direction": "ground",
+      "functions": [
+        "Ground"
+      ],
+      "sources": {
+        "label": null,
+        "number": "pinout",
+        "signal": "pinout",
+        "positionXY": null,
+        "height": null,
+        "voltage": "pinout",
+        "direction": null,
+        "functions": "pinout"
+      },
+      "notVerified": [
+        "direction",
+        "position"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "notVerified": [
+    "Signal voltages and directions of RX, TX, SCL and SDA.",
+    "The older V1 case is a different shape with a safety switch and buzzer. The library entries \"M10 GPS\" and \"M9N GPS\" do not name a version; the current V2 is used.",
+    "Exact plug part numbers."
+  ],
+  "modelNote": "The board-models session already has a finished model of this shape: holybro-m10-gps.json and .glb. Only the 6-contact plug is new here.",
+  "cable": {
+    "length": 260,
+    "diameter": null,
+    "source": "shop",
+    "notes": "A 420 mm cable is sold separately."
+  }
+}

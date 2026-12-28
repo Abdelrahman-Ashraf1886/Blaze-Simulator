@@ -1,0 +1,636 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-sik-radio-v3-1w",
+ "componentIds": [
+  "bc36a1cb-2cec-5eb0-8ed4-0f08b6d280fd"
+ ],
+ "kind": "telemetry-radio",
+ "name": "Holybro SiK Telemetry Radio V3 1W",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": null,
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points towards the end with two mounting tabs, +Y left.",
+  "origin": "Centre of the 53.6 x 31.6 mm case body; Z = 0 on the mounting face.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   65.6,
+   31.6,
+   16.2
+  ],
+  "stated": "65.6 mm across the tabs, body 53.6 x 31.6 x 16.2 mm",
+  "source": "drawing",
+  "notes": null,
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -32.8,
+   -15.8,
+   0
+  ],
+  "max": [
+   32.8,
+   15.8,
+   16.2
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    -29.8,
+    0
+   ],
+   "diameter": null,
+   "source": "drawing"
+  },
+  {
+   "position": [
+    29.8,
+    10.3
+   ],
+   "diameter": null,
+   "source": "drawing"
+  },
+  {
+   "position": [
+    29.8,
+    -10.3
+   ],
+   "diameter": null,
+   "source": "drawing"
+  }
+ ],
+ "mountingNotes": "One tab at one end, two at the other: 59.6 mm apart lengthwise, the pair 20.6 mm apart. Hole diameter is not given. The offset between body centre and hole centres is assumed zero.",
+ "ratings": [
+  {
+   "name": "Supply",
+   "value": "7 to 28 V",
+   "unit": null,
+   "condition": "through the XT30",
+   "source": "spec"
+  }
+ ],
+ "sources": {
+  "spec": {
+   "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3",
+   "title": "Holybro SiK Telemetry Radio V3 (overview and specification)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "drawing": {
+   "url": "https://docs.holybro.com/radio/sik-telemetry-radio-v3/dimension-and-pinout",
+   "title": "Holybro SiK Radio V3 dimension and pinout drawings",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "UART",
+   "name": "Telemetry serial port",
+   "printedLabel": null,
+   "type": "JST GH, 6 contacts, side entry",
+   "contactCount": 6,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -27.55,
+     1.875,
+     6.35
+    ],
+    "max": [
+     -24.05,
+     10.125,
+     9.85
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": "Seen from outside with the latch side of the socket up, contact 1 is on the left.",
+   "sources": {
+    "position": null,
+    "type": "drawing",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "POWER",
+   "name": "Supply input",
+   "printedLabel": null,
+   "type": "XT30",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -27.55,
+     -12.3,
+     5.05
+    ],
+    "max": [
+     -18.55,
+     -1.7,
+     11.15
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "spec",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "schematic plug gender",
+    "wireDirection",
+    "height"
+   ],
+   "gender": "male",
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "xt",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "ANT",
+   "name": "Antenna",
+   "printedLabel": null,
+   "type": "RP-SMA female",
+   "contactCount": 1,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     26.8,
+     -3.0,
+     5.1
+    ],
+    "max": [
+     31.8,
+     3.0,
+     11.1
+    ]
+   },
+   "wireDirection": [
+    1,
+    0,
+    0
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "spec",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "coax",
+   "drawingDirection": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "UART_5V",
+   "connector": "UART",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "5V",
+   "position": [
+    -27.55,
+    2.875,
+    8.1
+   ],
+   "voltage": "5 V",
+   "direction": "power input",
+   "functions": [
+    "Module supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": null,
+    "height": null,
+    "voltage": "drawing",
+    "direction": null,
+    "functions": "drawing",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "UART_RX",
+   "connector": "UART",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "RX",
+   "position": [
+    -27.55,
+    4.125,
+    8.1
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "Serial receive"
+   ],
+   "sources": {
+    "label": null,
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": null,
+    "height": null,
+    "voltage": "spec",
+    "direction": null,
+    "functions": "drawing",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "UART_TX",
+   "connector": "UART",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "TX",
+   "position": [
+    -27.55,
+    5.375,
+    8.1
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Serial transmit"
+   ],
+   "sources": {
+    "label": null,
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": null,
+    "height": null,
+    "voltage": "spec",
+    "direction": null,
+    "functions": "drawing",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "UART_CTS",
+   "connector": "UART",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "CTS",
+   "position": [
+    -27.55,
+    6.625,
+    8.1
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "Clear to send"
+   ],
+   "sources": {
+    "label": null,
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": null,
+    "height": null,
+    "voltage": "spec",
+    "direction": null,
+    "functions": "drawing",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "UART_RTS",
+   "connector": "UART",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "RTS",
+   "position": [
+    -27.55,
+    7.875,
+    8.1
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Ready to send"
+   ],
+   "sources": {
+    "label": null,
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": null,
+    "height": null,
+    "voltage": "spec",
+    "direction": null,
+    "functions": "drawing",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "UART_GND",
+   "connector": "UART",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -27.55,
+    9.125,
+    8.1
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "drawing",
+    "signal": "drawing",
+    "positionXY": null,
+    "height": null,
+    "voltage": "drawing",
+    "direction": null,
+    "functions": "drawing",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER_A",
+   "connector": "POWER",
+   "number": 1,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -27.55,
+    -9.5,
+    8.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Supply; polarity not published in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "spec",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER_B",
+   "connector": "POWER",
+   "number": 2,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -27.55,
+    -4.5,
+    8.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Supply; polarity not published in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "spec",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [
+  "Size: specification table 66.5 x 32 x 16.5 mm; drawing 65.6 x 31.6 x 16.2 mm. The drawing is used."
+ ],
+ "notVerified": [
+  "Which contact of the XT30 is positive.",
+  "Whether the 5V contact of the UART socket is connected inside; the specification gives only the 7 to 28 V supply.",
+  "Socket positions and which end is contact 1 on the case.",
+  "Signal directions."
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -26.8,
+     26.8,
+     -15.8,
+     15.8,
+     0,
+     14.7
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "enclosure0",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "plate": [
+     -26.55,
+     26.55,
+     -15.55,
+     15.55,
+     14.7,
+     14.92
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "dark",
+    "node": "enclosure1",
+    "chamfer": 0,
+    "edgeBevel": 0
+   },
+   {
+    "plate": [
+     -26.8,
+     26.8,
+     -15.8,
+     15.8,
+     14.92,
+     16.2
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "enclosure2",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "plate": [
+     -32.8,
+     32.8,
+     -15.8,
+     15.8,
+     0,
+     1.05
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "mountingFlange",
+    "slots": []
+   }
+  ],
+  "recesses": [
+   [
+    -28.55,
+    -23.970000000000002,
+    1.805,
+    10.195,
+    6.279999999999999,
+    9.92
+   ],
+   [
+    -28.55,
+    -18.470000000000002,
+    -12.370000000000001,
+    -1.63,
+    4.9799999999999995,
+    11.22
+   ]
+  ],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

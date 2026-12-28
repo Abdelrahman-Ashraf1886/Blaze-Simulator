@@ -1,0 +1,473 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-dronecan-m9n-gps",
+ "componentIds": [
+  "8978453d-68eb-5540-9bfc-287c85b0215b"
+ ],
+ "kind": "gps",
+ "name": "Holybro DroneCAN M9N GPS",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": "12032",
+ "mainChips": [
+  {
+   "part": "STM32G4",
+   "role": "CAN processor",
+   "source": "shop"
+  }
+ ],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points forward; the cable leaves towards -X, +Y left.",
+  "origin": "Centre of the round housing; Z = 0 on the lower face.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   54,
+   54,
+   14.5
+  ],
+  "stated": "Diameter 54 mm, thickness 14.5 mm",
+  "source": "dimensions",
+  "notes": "14.5 mm is in brackets on the drawing.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -39.0,
+   -27.0,
+   0
+  ],
+  "max": [
+   27.0,
+   27.0,
+   14.5
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    16,
+    16
+   ],
+   "diameter": null,
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    16,
+    -16
+   ],
+   "diameter": null,
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    -20.5,
+    10
+   ],
+   "diameter": null,
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    -20.5,
+    -10
+   ],
+   "diameter": null,
+   "source": "dimensions"
+  }
+ ],
+ "mountingNotes": "Two holes 32 mm apart, 16 mm forward of centre, and two 20 mm apart, 20.5 mm behind it. Hole size not given.",
+ "ratings": [
+  {
+   "name": "Supply",
+   "value": "4.7 to 5.2 V",
+   "unit": null,
+   "condition": null,
+   "source": "shop"
+  },
+  {
+   "name": "Current",
+   "value": "under 200 mA at 5 V",
+   "unit": null,
+   "condition": null,
+   "source": "shop"
+  }
+ ],
+ "sources": {
+  "pinout": {
+   "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/dronecan-m9n-m8n/pinout",
+   "title": "Holybro DroneCAN GPS pinout drawing",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "dimensions": {
+   "url": "https://docs.holybro.com/gps-and-rtk-system/m8n-m9n-m10-gps/dronecan-m9n-m8n/dimension",
+   "title": "Holybro DroneCAN GPS dimensions drawing (M9N and M8N share it)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "shop": {
+   "url": "https://holybro.com/products/dronecan-m9n-gps",
+   "title": "Holybro DroneCAN M9N GPS shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PLUG",
+   "name": "CAN cable plug",
+   "printedLabel": null,
+   "type": "JST GH, 4 contacts, cable plug (GHR-04V-S)",
+   "contactCount": 4,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -39.0,
+     -2.875,
+     5.5
+    ],
+    "max": [
+     -26.8,
+     2.875,
+     9.0
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": "Red wire is contact 1. The plug part number is on the shop page.",
+   "sources": {
+    "position": null,
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "position: free plug on a cable",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "housingBounds": {
+    "min": [
+     -39.0,
+     -2.875,
+     5.5
+    ],
+    "max": [
+     -35.5,
+     2.875,
+     9.0
+    ]
+   },
+   "drawingContacts": [
+    {
+     "position": [
+      -39.0,
+      -1.875,
+      7.25
+     ]
+    },
+    {
+     "position": [
+      -39.0,
+      -0.625,
+      7.25
+     ]
+    },
+    {
+     "position": [
+      -39.0,
+      0.625,
+      7.25
+     ]
+    },
+    {
+     "position": [
+      -39.0,
+      1.875,
+      7.25
+     ]
+    }
+   ],
+   "shapes": [
+    {
+     "wire": [
+      [
+       -26.8,
+       0,
+       7.25
+      ],
+      [
+       -29.8,
+       0,
+       7.25
+      ],
+      [
+       -33.5,
+       0,
+       7.25
+      ],
+      [
+       -35.5,
+       0,
+       7.25
+      ]
+     ],
+     "d": 3.5,
+     "m": "wireBlack",
+     "smooth": 1
+    }
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PLUG_5V",
+   "connector": "PLUG",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "VCC 5V",
+   "position": [
+    -39.0,
+    -1.875,
+    7.25
+   ],
+   "voltage": "5 V",
+   "direction": "power input",
+   "functions": [
+    "Module supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PLUG_CANH",
+   "connector": "PLUG",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "CAN-H",
+   "position": [
+    -39.0,
+    -0.625,
+    7.25
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "CAN high"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PLUG_CANL",
+   "connector": "PLUG",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "CAN-L",
+   "position": [
+    -39.0,
+    0.625,
+    7.25
+   ],
+   "voltage": null,
+   "direction": "bidirectional",
+   "functions": [
+    "CAN low"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "PLUG_GND",
+   "connector": "PLUG",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -39.0,
+    1.875,
+    7.25
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [],
+ "notVerified": [
+  "CAN signal voltages.",
+  "Whether +X is the forward direction; the drawing shows no arrow."
+ ],
+ "cable": {
+  "length": 270,
+  "diameter": 3.5,
+  "source": "shop",
+  "notes": "Diameter from the dimensions drawing."
+ },
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -27.0,
+     27.0,
+     -27.0,
+     27.0,
+     0,
+     13.0
+    ],
+    "r": 26.99,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "enclosure0",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "plate": [
+     -26.75,
+     26.75,
+     -26.75,
+     26.75,
+     13.0,
+     13.22
+    ],
+    "r": 26.99,
+    "holes": [],
+    "m": "dark",
+    "node": "enclosure1",
+    "chamfer": 0,
+    "edgeBevel": 0
+   },
+   {
+    "plate": [
+     -27.0,
+     27.0,
+     -27.0,
+     27.0,
+     13.22,
+     14.5
+    ],
+    "r": 26.99,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "enclosure2",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   }
+  ],
+  "recesses": [],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

@@ -358,6 +358,8 @@ export const COMPONENT_FIELDS: Record<ComponentCategory, readonly FieldDef[]> = 
     q('inputVoltageMin', 'Input voltage, minimum', 'voltage', 'V'),
     q('inputVoltageMax', 'Input voltage, maximum', 'voltage', 'V'),
     q('continuousCurrent', 'Continuous current', 'current', 'A'),
+    q('leadContinuousCurrent', 'Lead and connector continuous current', 'current', 'A'),
+    q('leadBurstCurrent', 'Lead and connector burst current', 'current', 'A', 'Put the duration in the condition'),
     choice('sensing', 'Sensing', [
       ['none', 'None'],
       ['analog', 'Analog voltage and current'],

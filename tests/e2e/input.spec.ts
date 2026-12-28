@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import { STANDARD_AXES, STICKS, stickNames } from '../../src/features/input/calibration'
 import { launchApp } from './helpers'
 
-async function setPad(page: Page, axes: number[] | null) {
-  await page.evaluate((values) => {
+async function setPad(page: Page, axes: number[] | null, id = 'Calibration test pad') {
+  await page.evaluate(({ axes: values, id }) => {
     const previous = navigator.getGamepads()[0]
     const pad = values === null ? null : {
-      id: 'Calibration test pad', index: 0, mapping: 'standard', connected: true,
+      id, index: 0, mapping: 'standard', connected: true,
       axes: values, buttons: [{ value: 1, pressed: true }],
     }
     Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] })
@@ -20,7 +20,7 @@ async function setPad(page: Page, axes: number[] | null) {
       Object.defineProperty(event, 'gamepad', { value: pad ?? previous })
       window.dispatchEvent(event)
     }
-  }, axes)
+  }, { axes, id })
 }
 
 test('calibrates a renderer gamepad, persists it, and cancels a sweep on disconnect', async () => {
@@ -34,6 +34,7 @@ test('calibrates a renderer gamepad, persists it, and cancels a sweep on disconn
     await setPad(page, [0, 0, 0, 0])
     const device = page.getByRole('button', { name: /Calibration test pad/ })
     await device.click()
+    await page.getByText('Device readings', { exact: true }).click()
     await expect(page.getByText('standard', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Help: Calibration' }).click()
     await expect(page.getByRole('dialog', { name: 'Calibration' })).toContainText('Start a sweep, move to both ends')
@@ -80,8 +81,81 @@ test('calibrates a renderer gamepad, persists it, and cancels a sweep on disconn
     await expect(page.getByRole('button', { name: 'Save calibration' })).toHaveCount(0)
     await setPad(page, [0, 0, 0, -1])
     await device.click()
+    await page.getByText('Advanced', { exact: true }).click()
     await expect(forward.getByLabel('Reverse')).toBeChecked()
     await expect(forward.getByText('Live preview -1.000', { exact: true })).toBeVisible()
+  } finally {
+    await app.close()
+    rmSync(userData, { recursive: true, force: true })
+  }
+})
+
+test('guides a DualShock 4, links the controls, and keeps the saved mode after disconnect', async () => {
+  const userData = mkdtempSync(join(tmpdir(), 'blaze-input-'))
+  const { app, page } = await launchApp(userData)
+  const id = 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 05c4)'
+  try {
+    await setPad(page, null)
+    await page.getByTestId('nav-/input').click()
+    await setPad(page, [0, 0, 0, 0], id)
+    const device = page.getByRole('button', { name: /DualShock 4 · Index/ })
+    await device.click()
+    const mode = page.getByLabel('PlayStation stick mode')
+    await expect(mode).toHaveValue('3')
+    const controls = page.getByRole('list', { name: 'Control list' })
+    await page.getByRole('button', { name: 'Control: Cross (held)' }).click()
+    await expect(controls.getByRole('button', { name: 'Takeoff Cross' })).toHaveAttribute('aria-pressed', 'true')
+    const forwardLabel = page.getByRole('button', { name: /Label: Forward \/ Back/ })
+    await forwardLabel.focus()
+    await page.keyboard.press('Enter')
+    await expect(controls.getByRole('button', { name: 'Forward / Back' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(forwardLabel).toHaveAccessibleName(/Left stick up/)
+    await mode.selectOption('2')
+    await expect(forwardLabel).toHaveAccessibleName(/Right stick up/)
+    await expect(mode).toHaveAccessibleDescription('Left stick climbs and turns. Right stick moves.')
+
+    const start = page.getByRole('button', { name: 'Start guided setup' })
+    await start.click()
+    await setPad(page, [0, -1, 0, 0], id)
+    await expect(page.getByText('Keep the other axes still.')).toBeVisible()
+    await expect(page.getByText('Step 1 of 9.')).toBeVisible()
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await setPad(page, [0, 0, 0, 0], id)
+    const advanced = page.getByText('Advanced', { exact: true })
+    const forward = page.getByRole('group', { name: 'Forward', exact: true })
+    await advanced.click()
+    await forward.getByLabel('Reverse').check()
+    await advanced.click()
+    await start.click()
+
+    await setPad(page, [0, 0, 0, 1], id)
+    await expect(page.getByText('Push it up, the other way.')).toBeVisible()
+    await expect(page.getByText('Step 1 of 9.')).toBeVisible()
+
+    const movements = [[3, -1], [3, 1], [2, 1], [2, -1], [1, -1], [1, 1], [0, 1], [0, -1]] as const
+    for (const [step, [axis, value]] of movements.entries()) {
+      await expect(page.getByText(`Step ${step + 1} of 9.`)).toBeVisible()
+      const axes = [0, 0, 0, 0]
+      axes[axis] = value
+      await setPad(page, axes, id)
+      await expect(page.getByText(`Step ${step + 2} of 9.`)).toBeVisible()
+    }
+    await setPad(page, [0, 0, 0, 0], id)
+    await expect(page.getByText(/Measurements ready/)).toBeVisible()
+    await advanced.click()
+    await expect(forward.getByLabel('Reverse')).toBeChecked()
+    await page.getByRole('button', { name: 'Save calibration' }).click()
+    await expect(page.getByText('Calibration saved.')).toBeVisible()
+
+    await mode.selectOption('3')
+    await start.click()
+    await setPad(page, null)
+    await expect(page.getByText(/Device disconnected. Unsaved calibration was discarded/)).toBeVisible()
+    await setPad(page, [0, 0, 0, 0], id)
+    await device.click()
+    await expect(mode).toHaveValue('2')
+    await page.getByText('Advanced', { exact: true }).click()
+    await expect(forward.getByLabel('Reverse')).toBeChecked()
   } finally {
     await app.close()
     rmSync(userData, { recursive: true, force: true })

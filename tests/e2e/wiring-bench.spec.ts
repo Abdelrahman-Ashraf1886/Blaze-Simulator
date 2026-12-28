@@ -39,8 +39,16 @@ test('the first example is wired as in real life, takes a microcontroller, and e
   await expect(page).toHaveURL(/#\/workshop\//)
   await page.getByTestId('nav-/electrical').click()
   await expect(bench(page)).toHaveAttribute('data-parts', '14')
-  await expect(page.getByTestId('electrical-checks')).toContainText('No errors or warnings.')
-  await page.waitForTimeout(2500)
+  const notice = page.getByTestId('power-module-notice')
+  await expect(notice).toContainText('60 A combined, above the 30 A continuous limit')
+  await expect(notice).toContainText('Reduce the motor load')
+  await expect(page.getByTestId('electrical-checks').locator('[data-rule=power-module-current]')).toHaveText(await notice.innerText())
+  for (const name of ['holybro-pixhawk-6c', 'holybro-pm02-v3', 'tmotor-mn3110-kv470']) {
+    await expect.poll(() => page.evaluate((id) => {
+      const hooks = (window as unknown as { __blazeTest?: { benchModel?: (name: string) => boolean } }).__blazeTest
+      return hooks?.benchModel?.(id)
+    }, name)).toBe(true)
+  }
   await shot(page, 'bench-all')
   await page.getByRole('link', { name: 'Workshop', exact: true }).first().click()
   await expect(page.getByTestId('viewport-3d')).toBeVisible()
@@ -52,6 +60,11 @@ test('the first example is wired as in real life, takes a microcontroller, and e
   await expect(bench(page)).toBeVisible()
 
   await page.getByTestId('join-contacts').getByRole('button', { name: 'Join two contacts' }).click()
+  const form = page.getByTestId('join-contacts')
+  await form.getByLabel('From part').selectOption({ label: 'ESC 1' })
+  await form.getByLabel('From contact').selectOption('PWM')
+  await expect(form).toContainText("Check the maker's manual before wiring")
+  await form.getByLabel('From part').selectOption('')
 
   // An Arduino joins by single wires, drawn by clicking its contacts.
   await page.getByTestId('bench-boards').getByRole('button', { name: 'Add' }).click()
@@ -94,7 +107,6 @@ test('the first example is wired as in real life, takes a microcontroller, and e
   await expect(page.getByTestId('pin-wire-row')).toHaveCount(1)
 
   // 5 V into a 3.3 V pin is allowed on the bench, with a clear warning.
-  const form = page.getByTestId('join-contacts')
   await form.getByLabel('From part').selectOption({ label: 'Arduino UNO R3 1' })
   await form.getByLabel('From contact').selectOption('D7')
   await form.getByLabel('To part').selectOption({ label: 'ESP32-DevKitC V4 1' })

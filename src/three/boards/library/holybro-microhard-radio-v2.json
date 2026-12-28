@@ -1,0 +1,733 @@
+{
+ "schemaVersion": 1,
+ "id": "holybro-microhard-radio-v2",
+ "componentIds": [
+  "1d769bf7-6a19-5294-9d27-15715cbe9614"
+ ],
+ "kind": "telemetry-radio",
+ "name": "Holybro Microhard Telemetry Radio V2",
+ "maker": "Holybro",
+ "revision": null,
+ "productCode": "17035 to 17038",
+ "mainChips": [],
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up. +X points towards the antenna connector, +Y left.",
+  "origin": "Centre of the mounting hole pattern; Z = 0 on the mounting face.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [
+   72,
+   36.4,
+   18.2
+  ],
+  "stated": "72 mm with the antenna connector; 36.4 mm wide; 18.2 mm high",
+  "source": "dimensions",
+  "notes": "68.4 mm across the mounting tabs, body 57.4 mm long, 16.7 mm is also dimensioned as a height.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [
+   -36.0,
+   -18.95,
+   0
+  ],
+  "max": [
+   36.0,
+   18.2,
+   18.2
+  ]
+ },
+ "mountingHoles": [
+  {
+   "position": [
+    31.45,
+    12.45
+   ],
+   "diameter": 2.5,
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    31.45,
+    -12.45
+   ],
+   "diameter": 2.5,
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    -31.45,
+    12.45
+   ],
+   "diameter": 2.5,
+   "source": "dimensions"
+  },
+  {
+   "position": [
+    -31.45,
+    -12.45
+   ],
+   "diameter": 2.5,
+   "source": "dimensions"
+  }
+ ],
+ "mountingNotes": "62.9 x 24.9 mm. Holes on the underside at 46.5 / 48 mm by 29 mm are also dimensioned.",
+ "ratings": [
+  {
+   "name": "Supply",
+   "value": "7 to 35 V",
+   "unit": null,
+   "condition": null,
+   "source": "shop"
+  }
+ ],
+ "sources": {
+  "pinout": {
+   "url": "https://docs.holybro.com/radio/microhard-radio/pinout",
+   "title": "Holybro Microhard Radio pinout (drawing and tables)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "ports": {
+   "url": "https://docs.holybro.com/radio/microhard-radio/ports-and-buttons",
+   "title": "Holybro Microhard Radio ports and buttons",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "dimensions": {
+   "url": "https://docs.holybro.com/radio/microhard-radio/dimension",
+   "title": "Holybro Microhard Radio dimensions, V2 drawing",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "shop": {
+   "url": "https://holybro.com/products/microhard-telemetry-radio-v2",
+   "title": "Holybro Microhard Radio V2 shop page",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "DATA",
+   "name": "Data port, to a telemetry port",
+   "printedLabel": null,
+   "type": "JST GH, 6 contacts, side entry",
+   "contactCount": 6,
+   "pitch": 1.25,
+   "bounds": {
+    "min": [
+     -29.45,
+     2.875,
+     7.35
+    ],
+    "max": [
+     -25.95,
+     11.125,
+     10.85
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "pinout",
+    "height": null
+   },
+   "notVerified": [
+    "order for V2",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "signal",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "POWER",
+   "name": "Supply input",
+   "printedLabel": null,
+   "type": "XT30",
+   "contactCount": 2,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -29.45,
+     -13.3,
+     6.05
+    ],
+    "max": [
+     -20.45,
+     -2.7,
+     12.15
+    ]
+   },
+   "wireDirection": [
+    -1,
+    0,
+    0
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "ports",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "schematic plug gender",
+    "wireDirection",
+    "height"
+   ],
+   "gender": "male",
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "xt",
+   "drawingDirection": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "USB",
+   "name": "USB port",
+   "printedLabel": null,
+   "type": "USB-C",
+   "contactCount": 0,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     -4.25,
+     -18.95,
+     7.6
+    ],
+    "max": [
+     4.25,
+     -14.95,
+     10.6
+    ]
+   },
+   "wireDirection": [
+    0,
+    -1,
+    0
+   ],
+   "notes": "On one long side of the case.",
+   "sources": {
+    "position": null,
+    "type": "shop",
+    "height": null
+   },
+   "notVerified": [
+    "contacts not published",
+    "position",
+    "wireDirection",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "usb",
+   "drawingDirection": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "id": "ANT",
+   "name": "Antenna",
+   "printedLabel": null,
+   "type": "Threaded coaxial connector",
+   "contactCount": 1,
+   "pitch": null,
+   "bounds": {
+    "min": [
+     28.7,
+     -3.0,
+     6.1
+    ],
+    "max": [
+     33.7,
+     3.0,
+     12.1
+    ]
+   },
+   "wireDirection": [
+    1,
+    0,
+    0
+   ],
+   "notes": null,
+   "sources": {
+    "position": null,
+    "type": "dimensions",
+    "height": null
+   },
+   "notVerified": [
+    "SMA or RP-SMA",
+    "position",
+    "height"
+   ],
+   "colour": "yellow",
+   "positionBasis": "Housing is a drawing aid. See the individual contact markers for sourced axes.",
+   "style": "coax",
+   "drawingDirection": [
+    1,
+    0,
+    0
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "DATA_NC",
+   "connector": "DATA",
+   "number": 1,
+   "printedLabel": null,
+   "signal": "NC",
+   "position": [
+    -29.45,
+    3.875,
+    9.1
+   ],
+   "voltage": null,
+   "direction": "not connected",
+   "functions": [
+    "Labelled 5V on the case drawing, not connected according to the table"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "DATA_RX",
+   "connector": "DATA",
+   "number": 2,
+   "printedLabel": null,
+   "signal": "RX",
+   "position": [
+    -29.45,
+    5.125,
+    9.1
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "Serial receive"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "DATA_TX",
+   "connector": "DATA",
+   "number": 3,
+   "printedLabel": null,
+   "signal": "TX",
+   "position": [
+    -29.45,
+    6.375,
+    9.1
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Serial transmit"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "DATA_CTS",
+   "connector": "DATA",
+   "number": 4,
+   "printedLabel": null,
+   "signal": "CTS",
+   "position": [
+    -29.45,
+    7.625,
+    9.1
+   ],
+   "voltage": "3.3 V",
+   "direction": "input",
+   "functions": [
+    "Clear to send"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "DATA_RTS",
+   "connector": "DATA",
+   "number": 5,
+   "printedLabel": null,
+   "signal": "RTS",
+   "position": [
+    -29.45,
+    8.875,
+    9.1
+   ],
+   "voltage": "3.3 V",
+   "direction": "output",
+   "functions": [
+    "Ready to send"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "DATA_GND",
+   "connector": "DATA",
+   "number": 6,
+   "printedLabel": null,
+   "signal": "GND",
+   "position": [
+    -29.45,
+    10.125,
+    9.1
+   ],
+   "voltage": "0 V",
+   "direction": "ground",
+   "functions": [
+    "Ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": "pinout",
+    "signal": "pinout",
+    "positionXY": null,
+    "height": null,
+    "voltage": "pinout",
+    "direction": null,
+    "functions": "pinout",
+    "position": null
+   },
+   "notVerified": [
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER_A",
+   "connector": "POWER",
+   "number": 1,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -29.45,
+    -10.5,
+    9.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Supply; polarity not published in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  },
+  {
+   "id": "POWER_B",
+   "connector": "POWER",
+   "number": 2,
+   "printedLabel": null,
+   "signal": null,
+   "position": [
+    -29.45,
+    -5.5,
+    9.1
+   ],
+   "voltage": null,
+   "direction": null,
+   "functions": [
+    "Supply; polarity not published in the pages read"
+   ],
+   "sources": {
+    "label": null,
+    "number": "ports",
+    "signal": null,
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": null,
+    "functions": null,
+    "position": null
+   },
+   "notVerified": [
+    "signal",
+    "voltage",
+    "direction",
+    "position",
+    "positionXY",
+    "height"
+   ],
+   "positionBasis": "Drawing aid only for missing axes or unresolved contact order. Recorded axes are retained."
+  }
+ ],
+ "conflicts": [
+  "Data port contact 1: the drawing and list say VCC / 5V, the table says NC (not connected). Holybro also says this port does not power the radio, so the table is used.",
+  "Supply socket: the V2 specification table still says 4-contact JST GH; the V2 feature list and ports page say XT30."
+ ],
+ "notVerified": [
+  "Which contact of the XT30 is positive.",
+  "That the V2 data port has the same contact order as V1. Holybro publishes one table for both.",
+  "Socket positions.",
+  "Signal directions."
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "plate": [
+     -28.7,
+     28.7,
+     -18.2,
+     18.2,
+     0,
+     16.7
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "enclosure0",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "plate": [
+     -28.45,
+     28.45,
+     -17.95,
+     17.95,
+     16.7,
+     16.919999999999998
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "dark",
+    "node": "enclosure1",
+    "chamfer": 0,
+    "edgeBevel": 0
+   },
+   {
+    "plate": [
+     -28.7,
+     28.7,
+     -18.2,
+     18.2,
+     16.919999999999998,
+     18.2
+    ],
+    "r": 2,
+    "holes": [],
+    "m": "darkMetal",
+    "node": "enclosure2",
+    "chamfer": 0.35,
+    "edgeBevel": 0.35
+   },
+   {
+    "plate": [
+     -36.0,
+     36.0,
+     -18.2,
+     18.2,
+     0,
+     1.05
+    ],
+    "r": 2,
+    "holes": [
+     [
+      31.45,
+      12.45,
+      2.5
+     ],
+     [
+      31.45,
+      -12.45,
+      2.5
+     ],
+     [
+      -31.45,
+      12.45,
+      2.5
+     ],
+     [
+      -31.45,
+      -12.45,
+      2.5
+     ]
+    ],
+    "m": "darkMetal",
+    "node": "mountingFlange",
+    "slots": []
+   }
+  ],
+  "recesses": [
+   [
+    -30.45,
+    -25.87,
+    2.805,
+    11.195,
+    7.279999999999999,
+    10.92
+   ],
+   [
+    -30.45,
+    -20.37,
+    -13.370000000000001,
+    -2.6300000000000003,
+    5.9799999999999995,
+    12.22
+   ],
+   [
+    -4.32,
+    4.32,
+    -19.95,
+    -14.87,
+    7.529999999999999,
+    10.67
+   ]
+  ],
+  "cableHardware": [],
+  "render": {
+   "width": 900,
+   "samples": 6
+  },
+  "views": {
+   "angle": [
+    [
+     -0.8,
+     -1,
+     0.85
+    ],
+    false
+   ],
+   "top": [
+    [
+     0,
+     0,
+     1
+    ],
+    true
+   ]
+  }
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Local research dimensions and electrical tables. Surface finish, package dimensions, unmeasured housings and positions, recesses, radii and cable routing are drawing aids. Cables are shown shortened."
+ },
+ "wiringWarning": "Verify the socket and contact 1 on the real hardware before wiring. Yellow indicates unverified contact positions."
+}

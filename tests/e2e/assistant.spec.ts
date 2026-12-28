@@ -40,7 +40,7 @@ test('finds a wrong battery, suggests parts and shows it in the workshop', async
   const errors = trackErrors(page)
   await surveyQuad(page)
   await page.getByTestId('assistant-toggle').click()
-  await expect(await ask(page, 'What is wrong with my drone?')).toContainText('no problem')
+  await expect(await ask(page, 'What is wrong with my drone?')).toContainText('above the 30 A continuous limit')
 
   // An edit in the open workshop is seen at once, before it is saved.
   const battery = await page.evaluate(async () => {

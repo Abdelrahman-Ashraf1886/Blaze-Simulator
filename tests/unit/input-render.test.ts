@@ -135,6 +135,15 @@ it('renders guided calibration only for a recognized standard PlayStation contro
   for (const label of ['PlayStation stick mode', 'Mode 1', 'Mode 2', 'Mode 3', 'Mode 4', 'Start guided setup', 'Left stick X']) {
     expect(guided).toContain(label)
   }
+  const dualShock = { ...device, id: 'Wireless Controller (Vendor: 054c Product: 05c4)' }
+  const diagram = renderToStaticMarkup(createElement(CalibrationPanel, { device: dualShock }))
+  expect(diagram).toContain('Left stick moves. Right stick climbs and turns.')
+  expect(diagram).toContain('Button actions are fixed. Stick controls can be changed.')
+  expect(diagram).toContain('aria-label="Label: L3, No action"')
+  expect(diagram).toContain('aria-label="Label: Forward / Back, Left stick up"')
+  for (const direction of ['Up', 'Down', 'Left', 'Right']) {
+    expect(diagram).toContain(`aria-label="Control: D-pad ${direction}"`)
+  }
   const generic = renderToStaticMarkup(createElement(CalibrationPanel, { device: { ...device, mapping: '' } }))
   expect(generic).toContain('Axis 0')
   expect(generic).not.toContain('Start guided setup')

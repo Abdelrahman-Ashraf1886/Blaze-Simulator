@@ -1,0 +1,488 @@
+{
+ "schemaVersion": 1,
+ "id": "hobbywing-platinum-25a-v4",
+ "kind": "esc",
+ "name": "Hobbywing Platinum 25A V4",
+ "maker": "Hobbywing",
+ "revision": "V4, 3-6S, with BEC",
+ "productCode": "30204200",
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "No catalog model of this ESC exists."
+ },
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, Z up (label or fins up). The motor wires leave along +X, the battery and signal wires along -X.",
+  "origin": "Centre of the underside of the stated body size.",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "size": {
+  "mm": [47, 22, 10],
+  "stated": "47 x 22 x 10 mm",
+  "source": "product",
+  "notes": "Case only, without wires.",
+  "notVerified": []
+ },
+ "bounds": {
+  "min": [-53.5, -11.0, 0.0],
+  "max": [53.5, 11.0, 10.02],
+  "notes": ""
+ },
+ "cable": {
+  "battery": "100 mm of 16AWG",
+  "motor": "100 mm of 18AWG",
+  "drawnLength": 30,
+  "source": "product",
+  "notes": "The model draws short wire ends; the wiring page should draw the rest."
+ },
+ "rating": {
+  "continuous": "25 A",
+  "source": "product"
+ },
+ "sources": {
+  "product": {
+   "url": "https://www.hobbywing.com/en/products/platinum-25a-v4--platinum-40a-v468",
+   "title": "Hobbywing Platinum 25A V4 product page (specification table)",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  },
+  "manual": {
+   "url": "https://cdn.shopify.com/s/files/1/0109/9702/files/HW-SM044DUL_Platinum_25A_40A-V4_20170719.pdf",
+   "title": "Hobbywing Platinum 25A/40A V4 manual",
+   "licence": "No licence stated; facts only",
+   "read": "2026-12-28"
+  }
+ },
+ "connectors": [
+  {
+   "id": "PHASE_WIRES",
+   "name": "Motor wires",
+   "printedLabel": null,
+   "type": "Three wires with 3.5 mm gold sockets (female)",
+   "style": "leads",
+   "pitch": 5.5,
+   "bounds": {
+    "min": [48.5, -6.466, 3.234],
+    "max": [53.5, 6.466, 5.166]
+   },
+   "wireDirection": [1, 0, 0],
+   "wireDiameter": 2.3,
+   "sources": {
+    "position": null,
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ]
+  },
+  {
+   "id": "BATTERY",
+   "name": "Battery wires",
+   "printedLabel": null,
+   "type": "Two loose wires, no plug stated",
+   "style": "leads",
+   "pitch": 14,
+   "bounds": {
+    "min": [-53.5, -8.26, 2.94],
+    "max": [-48.5, 8.26, 5.46]
+   },
+   "wireDirection": [-1, 0, 0],
+   "wireDiameter": 3.0,
+   "sources": {
+    "position": null,
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ]
+  },
+  {
+   "id": "SIGNAL",
+   "name": "Signal wires",
+   "printedLabel": null,
+   "type": "Thin wires; the plug on their end is not drawn",
+   "style": "leads",
+   "pitch": null,
+   "bounds": {
+    "min": [-53.5, -1.904, 3.696],
+    "max": [-48.5, 1.904, 4.704]
+   },
+   "wireDirection": [-1, 0, 0],
+   "wireDiameter": 1.2,
+   "sources": {
+    "position": null,
+    "type": "product",
+    "height": null
+   },
+   "notVerified": [
+    "position",
+    "height"
+   ]
+  }
+ ],
+ "contacts": [
+  {
+   "id": "PHASE_1",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [51.0, 5.5, 4.2],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "PHASE_2",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [51.0, 0.0, 4.2],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "PHASE_3",
+   "connector": "PHASE_WIRES",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Motor phase",
+   "position": [51.0, -5.5, 4.2],
+   "voltage": null,
+   "direction": "output",
+   "wireColour": "black",
+   "functions": [
+    "Motor phase"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ],
+   "notes": "The three motor wires are not named apart. Swapping any 2 reverses the motor."
+  },
+  {
+   "id": "BAT_P",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery +",
+   "position": [-51.0, -7.0, 4.2],
+   "voltage": "3-6S battery",
+   "direction": "input",
+   "wireColour": "red",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "BAT_N",
+   "connector": "BATTERY",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Battery -",
+   "position": [-51.0, 7.0, 4.2],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "Battery supply"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "SIG",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "Throttle signal",
+   "position": [-51.0, 1.4, 4.2],
+   "voltage": null,
+   "direction": "input",
+   "wireColour": "white",
+   "functions": [
+    "Throttle signal"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "manual",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height",
+    "voltage"
+   ]
+  },
+  {
+   "id": "BEC_OUT",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "BEC output to the receiver",
+   "position": [-51.0, 0.0, 4.2],
+   "voltage": "6 V or 7.4 V, 3 A",
+   "direction": "output",
+   "wireColour": "red",
+   "functions": [
+    "BEC output to the receiver"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "product",
+    "positionXY": null,
+    "height": null,
+    "voltage": "product",
+    "direction": "product",
+    "functions": "product"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  },
+  {
+   "id": "SIG_GND",
+   "connector": "SIGNAL",
+   "number": null,
+   "printedLabel": null,
+   "signal": "BEC and signal ground",
+   "position": [-51.0, -1.4, 4.2],
+   "voltage": "0 V",
+   "direction": "ground",
+   "wireColour": "black",
+   "functions": [
+    "BEC and signal ground"
+   ],
+   "sources": {
+    "label": null,
+    "number": null,
+    "signal": "manual",
+    "positionXY": null,
+    "height": null,
+    "voltage": null,
+    "direction": "manual",
+    "functions": "manual"
+   },
+   "notVerified": [
+    "number",
+    "positionXY",
+    "height"
+   ]
+  }
+ ],
+ "notVerified": [
+  "Wire outside diameters: only the wire gauge is stated.",
+  "Exact places of the wires on the case.",
+  "Which side the red battery wire is on.",
+  "It also has a speed-signal wire and a programming cable, which are not drawn.",
+  "The product page says 18AWG motor wires; the 2017 manual says 16AWG.",
+  "The BEC gives 6 V or more. Do not connect its red wire to a 5 V device."
+ ],
+ "drawing": {
+  "materials": {
+   "phase": [
+    "#c4571c",
+    0,
+    0.5
+   ]
+  },
+  "shapes": [
+   {
+    "plate": [-23.0, 23.0, -11.0, 11.0, 0, 10],
+    "r": 3,
+    "chamfer": 1.5,
+    "m": "shrink"
+   },
+   {
+    "plate": [-11.75, 17.86, -7.92, 7.92, 9.99, 10.02],
+    "r": 1.5,
+    "m": "grey"
+   },
+   {
+    "wire": [
+     [21.5, 5.5, 4.2],
+     [48.6, 5.5, 4.2]
+    ],
+    "d": 2.3,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [21.5, 0.0, 4.2],
+     [48.6, 0.0, 4.2]
+    ],
+    "d": 2.3,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [21.5, -5.5, 4.2],
+     [48.6, -5.5, 4.2]
+    ],
+    "d": 2.3,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-21.5, -7, 4.2],
+     [-48.6, -7, 4.2]
+    ],
+    "d": 3.0,
+    "m": "red",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-21.5, 7, 4.2],
+     [-48.6, 7, 4.2]
+    ],
+    "d": 3.0,
+    "m": "wireBlack",
+    "n": 10,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-21.5, 1.4, 4.2],
+     [-48.6, 1.4, 4.2]
+    ],
+    "d": 1.2,
+    "m": "wireWhite",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-21.5, 0.0, 4.2],
+     [-48.6, 0.0, 4.2]
+    ],
+    "d": 1.2,
+    "m": "red",
+    "n": 8,
+    "smooth": 1
+   },
+   {
+    "wire": [
+     [-21.5, -1.4, 4.2],
+     [-48.6, -1.4, 4.2]
+    ],
+    "d": 1.2,
+    "m": "wireBlack",
+    "n": 8,
+    "smooth": 1
+   }
+  ],
+  "views": {
+   "top": [
+    [0, 0, 1],
+    true
+   ],
+   "angle": [
+    [0.7, -1, 0.95],
+    false
+   ]
+  }
+ }
+}

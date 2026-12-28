@@ -276,8 +276,8 @@ A value shown as **not available** usually means some data is missing, not that 
    - Choose its **Axis**.
    - Click **Start sweep**, push the stick to both ends, then click **Finish sweep**.
    - Let go of the stick and click **Capture centre**. For a throttle stick that doesn't spring back, choose **No, use measured midpoint**.
-5. PlayStation controller: choose a **PlayStation stick mode** and click **Start guided setup**, then follow the prompts.
-6. If a direction is backwards, tick **Reverse** for that axis.
+5. For a PlayStation controller, choose a **PlayStation stick mode** using the description beside it. Click **Start guided setup**, then follow the arrows. If you push the other way, the prompt shows which way to push and stays on that step.
+6. To reverse a calibrated stick control, tick **Reverse** under **Advanced**. Guided setup keeps this setting when the control uses the same axis. Button actions are fixed. Stick controls can be changed.
 7. Click **Save calibration**.
 
 ![Gamepad axes and calibration controls](../../screenshots/guide/input.png)
@@ -309,7 +309,7 @@ Useful keys while flying:
 
 - **F** shows the flight data over the world, with buttons such as **Takeoff**, **Hold** (stay here) and **Manual** (fly it yourself again).
 - **Esc** pauses and opens the menu. **Space** only pauses.
-- **C** changes the camera.
+- **C** changes the camera. In the built-in 3D view, **Follow** stays behind and above the drone, turns smoothly with it, and keeps the horizon level. **Chase** turns the same way and offers settings for distance, height and field of view.
 - **T** takes off by itself, in a PX4 mode such as Position.
 
 ## Step 5: Land and finish

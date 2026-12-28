@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "id": "holybro-pixhawk-6x-pro",
+  "componentIds": [
+    "09f461e1-5347-519a-8b74-0b05e8a12af2"
+  ],
+  "kind": "flight-controller",
+  "name": "Holybro Pixhawk 6X Pro",
+  "maker": "Holybro",
+  "revision": null,
+  "productCode": null,
+  "mainChips": [],
+  "coordinateSystem": {
+    "units": "mm",
+    "axes": "Right-handed, Z up. +X points towards the arrow on the lid, +Y left.",
+    "origin": "Centre of the 38.8 x 31.8 mm case; Z = 0 on the lower face.",
+    "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+  },
+  "size": {
+    "mm": [
+      38.8,
+      31.8,
+      30.1
+    ],
+    "stated": "38.8 x 31.8 x 30.1 mm",
+    "source": "dimensions",
+    "notes": null,
+    "notVerified": []
+  },
+  "bounds": null,
+  "mountingHoles": [
+    {
+      "position": [
+        15.7,
+        12.2
+      ],
+      "diameter": 2.0,
+      "thread": "M2",
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        15.7,
+        -12.2
+      ],
+      "diameter": 2.0,
+      "thread": "M2",
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        -15.7,
+        12.2
+      ],
+      "diameter": 2.0,
+      "thread": "M2",
+      "source": "dimensions"
+    },
+    {
+      "position": [
+        -15.7,
+        -12.2
+      ],
+      "diameter": 2.0,
+      "thread": "M2",
+      "source": "dimensions"
+    }
+  ],
+  "mountingNotes": "M2, 3.5 mm deep, 31.4 x 24.4 mm.",
+  "ratings": [
+    {
+      "name": "Maximum input",
+      "value": 6,
+      "unit": "V",
+      "condition": null,
+      "source": "shop"
+    },
+    {
+      "name": "USB supply",
+      "value": "4.75 to 5.25 V",
+      "unit": null,
+      "condition": null,
+      "source": "shop"
+    }
+  ],
+  "sources": {
+    "dimensions": {
+      "url": "https://docs.holybro.com/autopilot/pixhawk-6x-pro/dimensions",
+      "title": "Holybro Pixhawk 6X Pro dimensions",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "shop": {
+      "url": "https://holybro.com/products/pixhawk-6x-pro",
+      "title": "Holybro Pixhawk 6X Pro shop page",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    },
+    "bus": {
+      "url": "https://holybro.com/products/pixhawk-jetson-baseboard",
+      "title": "Holybro Pixhawk Jetson Baseboard shop page (names the 100 and 50 pin Hirose DF40 bus sockets)",
+      "licence": "No licence stated; facts only",
+      "read": "2026-12-28"
+    }
+  },
+  "connectors": [
+    {
+      "id": "BUS100",
+      "name": "Pixhawk Autopilot Bus, 100 contacts",
+      "printedLabel": null,
+      "type": "Hirose DF40, 100 contacts",
+      "contactCount": 100,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "On the lower face, centre at x = -10.9, y = 0.",
+      "sources": {
+        "position": "dimensions",
+        "type": "bus",
+        "height": null
+      },
+      "notVerified": [
+        "contact signals"
+      ]
+    },
+    {
+      "id": "BUS50",
+      "name": "Pixhawk Autopilot Bus, 50 contacts",
+      "printedLabel": null,
+      "type": "Hirose DF40, 50 contacts",
+      "contactCount": 50,
+      "pitch": null,
+      "bounds": null,
+      "wireDirection": null,
+      "notes": "On the lower face, centre at x = 15.0, y = 0.",
+      "sources": {
+        "position": "dimensions",
+        "type": "bus",
+        "height": null
+      },
+      "notVerified": [
+        "contact signals"
+      ]
+    }
+  ],
+  "contacts": [],
+  "conflicts": [],
+  "notVerified": [
+    "Signals of the 100 and 50 bus contacts. They are defined in the Pixhawk Autopilot Bus standard; the user never wires them.",
+    "The module has no wireable socket. All cables go to a baseboard: see carrierBoards."
+  ],
+  "carrierBoards": [
+    "holybro-pixhawk-baseboard-v1",
+    "holybro-pixhawk-baseboard-v2a",
+    "holybro-pixhawk-mini-baseboard"
+  ]
+}

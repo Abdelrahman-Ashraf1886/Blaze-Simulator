@@ -1,0 +1,201 @@
+{
+ "schemaVersion": 1,
+ "id": "runcam-phoenix-2-special-edition-v2",
+ "kind": "camera",
+ "generator": "catalog_library.py",
+ "name": "Phoenix 2 Special Edition V2",
+ "maker": "RunCam",
+ "revision": null,
+ "coordinateSystem": {
+  "units": "mm",
+  "axes": "Right-handed, +Z up. Lens axes face -Y. Stereo baseline is along X.",
+  "origin": "Centre of the sourced envelope (propellers: centre of the hub).",
+  "glb": "glTF 2.0: metres, +Y up. JSON (x, y, z) mm is GLB (x, z, -y) / 1000."
+ },
+ "modelBasis": {
+  "catalogModel": null,
+  "reason": "Envelope, optical count, sourced stereo spacing and named connector types are recorded in facts and sources. Case seams, absolute optical centres, projector details, gimbal arms, lens barrel geometry and port placements are drawing aids. USB-C, Ethernet and CSI do not list contacts."
+ },
+ "bounds": {
+  "min": [
+   -9.5,
+   -11.0,
+   -9.5
+  ],
+  "max": [
+   9.5,
+   12.6,
+   9.5
+  ]
+ },
+ "sources": {
+  "source1": {
+   "url": "https://runcam.com/products/runcam-phoenix-2-special-edition",
+   "read": "2026-12-28",
+   "title": "Phoenix 2 Special Edition V2",
+   "licence": "No licence stated. Facts only."
+  }
+ },
+ "facts": {
+  "bodyEnvelopeMm": {
+   "value": [
+    19,
+    22,
+    19
+   ],
+   "source": "source1"
+  },
+  "lensCount": {
+   "value": 1,
+   "source": "source1"
+  }
+ },
+ "connectors": [
+  {
+   "id": "RUNCAM_6_PIN_A_V_HARNESS",
+   "name": "RunCam 6-pin A/V harness",
+   "type": "RunCam 6-pin A/V harness",
+   "style": "signal",
+   "pitch": null,
+   "gender": null,
+   "bounds": {
+    "min": [
+     -4.25,
+     9.6,
+     -1.5
+    ],
+    "max": [
+     4.25,
+     12.6,
+     1.5
+    ]
+   },
+   "wireDirection": [
+    0,
+    1,
+    0
+   ],
+   "positionBasis": "Drawing aid only. Housing dimensions and placement are schematic.",
+   "sources": {
+    "type": "source1",
+    "position": null
+   },
+   "notVerified": [
+    "position",
+    "housing dimensions"
+   ],
+   "notes": "Housing only. Individual contacts are omitted.",
+   "colour": "steel"
+  }
+ ],
+ "contacts": [],
+ "notVerified": [
+  "case and optical details",
+  "socket positions and dimensions"
+ ],
+ "drawing": {
+  "shapes": [
+   {
+    "box": [
+     -9.5,
+     9.5,
+     -7.388,
+     11.0,
+     -9.5,
+     9.5
+    ],
+    "m": "darkMetal",
+    "node": "enclosure",
+    "chamfer": 2.47
+   },
+   {
+    "tube": [
+     "y",
+     0,
+     0,
+     -11.0,
+     -6.55,
+     6.08,
+     4.3776
+    ],
+    "m": "darkMetal",
+    "node": "optics",
+    "n": 40
+   },
+   {
+    "cyl": [
+     "y",
+     0,
+     0,
+     -10.8,
+     -6.68,
+     4.3168
+    ],
+    "m": "lensGlass",
+    "node": "optics",
+    "chamfer": 0.13
+   }
+  ],
+  "views": {
+   "angle": [
+    [
+     -0.65,
+     -1,
+     0.76
+    ],
+    false
+   ],
+   "rear": [
+    [
+     0.2,
+     1,
+     0.3
+    ],
+    false
+   ]
+  },
+  "render": {
+   "width": 720,
+   "samples": 6,
+   "padding": 1.26
+  },
+  "materials": {
+   "lensGlass": [
+    "#172437",
+    0.24,
+    0.14
+   ]
+  },
+  "recesses": [
+   [
+    -4.17,
+    4.17,
+    9.4,
+    12.65,
+    -1.42,
+    1.42
+   ]
+  ]
+ },
+ "size": {
+  "mm": [
+   19,
+   22,
+   19
+  ],
+  "source": "source1",
+  "notes": "Overall envelope in drawing axes: span × optical depth × height. The maker lists a six-pin cable. Its linked manual is for the original Phoenix 2, so the SE V2 pinout is left empty.",
+  "notVerified": []
+ },
+ "optics": {
+  "centresMm": [
+   [
+    0,
+    -11.0,
+    0
+   ]
+  ],
+  "stereoPair": [],
+  "notes": "The stereo baseline is sourced where available. Optical centre heights, additional offsets and barrel sizes are schematic."
+ }
+}

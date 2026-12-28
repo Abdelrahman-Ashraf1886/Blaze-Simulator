@@ -85,6 +85,7 @@ const FIXES: Record<RuleId, string> = {
   'battery-cells': 'Use a battery whose cell count (S) is inside the range of every motor and ESC, or change those parts.',
   'esc-current': 'Use an ESC rated for at least the motor\'s maximum current. A 20 % margin keeps it cooler.',
   'esc-outputs': 'Add ESCs until there is one output per motor, or use a 4-in-1 ESC on a quad.',
+  'power-module-current': 'Check the motor maximum currents and the continuous ratings of the power module, its lead and connector. Reduce the motor load or use higher-rated hardware.',
   'battery-current': 'Use a pack with a higher C rating or more capacity. Current available = C × capacity in Ah.',
   'prop-bore': 'Use a propeller with the same bore as the motor shaft, or add the adapter ring if the bore is larger.',
   'prop-hand': 'Swap the propeller for one of the other rotation (CW or CCW), so it matches its motor.',
@@ -156,7 +157,7 @@ export function buildReport(ctx: BuildContext): BuildReport {
     cause: RULES[f.rule],
     fix: f.severity === 'cannot-check' ? 'Link the part to a library component that states the value, or enter it on the part.' : FIXES[f.rule],
     partIds: f.partIds,
-    page: ['wire-port', 'wire-kind', 'port-conflict', 'unwired'].includes(f.rule) ? 'electrical' : 'workshop',
+    page: ['wire-port', 'wire-kind', 'port-conflict', 'unwired', 'power-module-current'].includes(f.rule) ? 'electrical' : 'workshop',
   }))
   const add = (issue: Omit<Issue, 'id'>, id: string = issue.rule) => issues.push({ id, ...issue })
   const { thrustToWeight: tw, hoverThrottle } = metrics

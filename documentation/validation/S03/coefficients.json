@@ -2417,9 +2417,9 @@
     {
       "id": "rear-wake-downwash",
       "classification": "assumed",
-      "value": "2.0 * inflow * share / (1.0 + depth * depth)",
+      "value": "2.0 * inflow * share * sinking / (1.0 + depth * depth)",
       "unit": "m/s",
-      "source": "Momentum far wake, Leishman ch. 2; decay shape chosen to fit the NASA rotor pairs",
+      "source": "Momentum far wake, Leishman ch. 2; decay shape chosen to fit the NASA rotor pairs; fade in descent chosen on the NeuroBEM calibration flights",
       "valid_range": "Same as rear-wake-depth",
       "file": "simulation-engine/engine-core/src/rotor_aero.rs",
       "symbol": "rear_wake",

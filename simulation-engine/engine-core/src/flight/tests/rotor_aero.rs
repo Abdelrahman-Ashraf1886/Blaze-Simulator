@@ -170,6 +170,28 @@ fn a_rotor_behind_another_loses_lift() {
 }
 
 #[test]
+fn the_rear_rotor_loss_fades_out_in_a_descent() {
+    let (h, k) = hover();
+    let on = RotorAero { forward_flight: true, ..off() };
+    let speed = 8.0;
+    let lift = |hubs: &[([f64; 3], Spin)], sink: f64| {
+        let (f, _) = probe_on(&vehicle(1.0, hubs), &env(Some(on)), Vector::new(speed, 0.0, -sink), 0.0);
+        thrust_z(f.loads())
+    };
+    // Without `descent` a single rotor makes the level-flight thrust.
+    let single = lift(&[([0.0; 3], Spin::Ccw)], 0.0);
+    let v = h - (single - T) / k;
+    let loss = |sink: f64| 2.0 * single - lift(&[([0.3, 0.0, 0.0], Spin::Ccw), ([-0.3, 0.0, 0.0], Spin::Cw)], sink);
+    for part in [0.0, 0.25, 0.5, 0.75] {
+        let depth = 0.6 * (1.0 - part) * v / speed / (0.55 * R);
+        close(loss(part * v), k * 2.0 * v * (1.0 - part) / (1.0 + depth * depth), 1e-9, "fading");
+    }
+    for sink in [v, 2.0 * v, 10.0] {
+        close(loss(sink) + single, single, 1e-12, "no loss once air rises through the front disc");
+    }
+}
+
+#[test]
 fn dynamic_inflow_decays_with_the_analytic_time_constant() {
     let v = quad(1.0);
     let on = RotorAero { dynamic_inflow: true, ..off() };

@@ -1,5 +1,15 @@
 # Development log
 
+## 2026-12-29 — Rear-rotor loss in descents
+
+**Forward-flight lift** took far too much lift from the rear rotors in fast descents. The loss now fades as the drone sinks and is zero once air rises through the front rotor.
+
+- **How it was found.** 106 NeuroBEM flight segments from 3 and 5 February 2021, with the thrust scale fitted on one date and scored on the other. Above 5 m/s forward and sinking faster than 6 m/s, thrust was 0.53 g too low. It is now 0.05 g too high.
+- **Thrust error over all samples.** 0.122 g before, 0.097 g now, and 0.100 g without forward-flight lift. Segments within limits: 82, 84 and 78 of 106.
+- **NASA comparison.** Unchanged to the printed precision, because NASA measured no descents.
+
+The fade was chosen on these same segments, so they do not prove it. The 13 test flights were not used. Above 8 m/s across the rotors, thrust is now 0.03 to 0.06 g too high on average.
+
 ## 2026-12-29 — Lift in forward flight
 
 - **Lift.** A rotor gains lift as air crosses it, and a rotor behind another loses some in its wake. On by default under **Detailed physics → Forward-flight lift**, so forward and windy flights differ from older recordings.

@@ -62,6 +62,10 @@
 //! them: other spacings follow from the geometry and are not measured. The
 //! wake grows in over the first 2R (assumption). All rotors see the air speed
 //! of the rotor in the wake. Heights of 0 to 0.57R are checked.
+//! In a descent w is also scaled by (V + v)/v, the net downflow through the front
+//! disc over its induced velocity, held at zero once air rises through it
+//! (assumption). NASA measured no descents. Chosen on the NeuroBEM calibration
+//! flights; the 13 test flights were not used.
 //!
 //! # Vertical descent (`descent`)
 //!
@@ -388,7 +392,8 @@ impl RotorAero {
         }
         let depth = (above + downstream * (axial + inflow) / edgewise) / (REAR_WAKE_DEPTH_R * r);
         let share = overlap(r, r, lateral) / (PI * r * r) * (downstream / (2.0 * r)).min(1.0);
-        2.0 * inflow * share / (1.0 + depth * depth)
+        let sinking = (1.0 + axial / inflow).clamp(0.0, 1.0);
+        2.0 * inflow * share * sinking / (1.0 + depth * depth)
     }
 
     /// Time constant of the inflow state, s; `None` when there is no flow.

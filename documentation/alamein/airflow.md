@@ -64,7 +64,7 @@ An optional environment entry. The app adds it to every flight, scenario and ste
 | `pitchToDiameter` | reads the same curve at J × 0.47 / (P/D) for another propeller | assumption: thrust ends in proportion to pitch | 0.2 to 1.5 |
 | `rotorDragNsPerMRad` | in-plane force −cωv at each hub | Mahony, Kumar, Corke 2012 | user coefficient, no default |
 | `dynamicInflow` | first-order induced velocity | Pitt and Peters; Leishman | needs `blade` |
-| `forwardFlight` | extra thrust from air crossing the disc, less thrust in the wake of a rotor upstream, motor load unchanged | Glauert momentum relation; Leishman; wake decay fitted to NASA/TM-20250004795 | needs `blade`; edgewise speed to 0.19 of tip speed; rear rotor within 0.57R in height; compared at hubs 2.7R apart only |
+| `forwardFlight` | extra thrust from air crossing the disc, less thrust in the wake of a rotor upstream, fading to none in a descent, motor load unchanged | Glauert momentum relation; Leishman; wake decay fitted to NASA/TM-20250004795; fade chosen on NeuroBEM calibration flights | needs `blade`; edgewise speed to 0.19 of tip speed; rear rotor within 0.57R in height; compared at hubs 2.7R apart only |
 | `descent` | vortex ring state mean inflow | Leishman quartic | −2 ≤ V/v_h ≤ 0, held beyond |
 | `coaxial` | wake of an upper rotor on a lower one | momentum theory | same axis direction, at least one radius apart |
 | `ceiling` | thrust gain under a fixed surface | Hsiao and Chirarattananon 2018 | distance held at 0.25R or more |

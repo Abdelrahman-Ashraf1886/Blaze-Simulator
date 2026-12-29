@@ -458,18 +458,20 @@ impl FlightRun<'_> {
         let plane = matches!(builtin, Some(Builtin::TakeoffHoldLand));
         let terrain = matches!(builtin, Some(Builtin::Terrain));
         let free = matches!(builtin, Some(Builtin::WindHold | Builtin::Gust));
-        let limit = if config.environment.is_some() && !terrain && !plane { MAX_SCENARIO_WITH_GROUND_S } else { MAX_SCENARIO_S };
+        let environment = config.environment.as_ref().map(Environment::from_json).transpose().map_err(|errors| {
+            errors.iter().map(|e| format!("config.{}: {}", e.path, e.message)).collect::<Vec<_>>().join("; ")
+        })?;
+        // An environment can hold only rotor effects, which is still free space.
+        let surfaces = environment.as_ref().is_some_and(Environment::has_surfaces);
+        let limit = if surfaces && !terrain && !plane { MAX_SCENARIO_WITH_GROUND_S } else { MAX_SCENARIO_S };
         if duration > limit { return Err(format!("the scenario runs {duration} s; the limit is {limit} s")); }
-        match (&config.environment, config.start_position_m, config.start_clearance_m) {
+        match (environment, config.start_position_m, config.start_clearance_m) {
             (None, _, _) if plane => Err(NEEDS_PLANE.into()),
             (None, None, None) if !terrain => Simulation::new(plant, sim),
             (None, _, _) if terrain => Err("Save a terrain grid in Workshop > Environment to run this scenario".into()),
             (None, _, _) => Err("config.startPositionM and config.startClearanceM require config.environment".into()),
-            (Some(_), _, _) if free => Err("Wind hold and gust scenarios start in free space".into()),
-            (Some(value), start, clearance) => {
-                let environment = Environment::from_json(value).map_err(|errors| {
-                    errors.iter().map(|e| format!("config.{}: {}", e.path, e.message)).collect::<Vec<_>>().join("; ")
-                })?;
+            (Some(_), _, _) if free && surfaces => Err("Wind hold and gust scenarios start in free space".into()),
+            (Some(environment), start, clearance) => {
                 if terrain && environment.terrain.is_none() {
                     return Err("Save a terrain grid in Workshop > Environment to run this scenario".into());
                 }

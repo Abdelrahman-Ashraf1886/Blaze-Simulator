@@ -90,6 +90,10 @@ The measured inputs are the four shaft speeds, FLU velocity and body rates. They
 
 The synthetic tests replay a generated archive with known calibration and held-out forces, then check a known descent case with and without the effect. The tests also refuse a wrong hash. Synthetic results provide software coverage only.
 
+## AI-IO public-flight replay
+
+The [AI-IO evidence](ai-io/README.md) adds six day-held-out manual flights with a separate six-flight calibration set and ten low-speed extras. The engine's plain rotor path reproduces the fitted quadratic. Airflow effects remain untested by this replay. S03 remains open and still requires all 13 NeuroBEM flights.
+
 ## Verification and open issues
 
 | Suite | Passed | Failed | Skipped |

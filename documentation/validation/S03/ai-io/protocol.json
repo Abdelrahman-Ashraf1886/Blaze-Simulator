@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source": {
+    "release": "https://github.com/SJTU-ViSYS-team/AI-IO/releases/tag/v1.0",
+    "paper": "https://arxiv.org/abs/2603.00597",
+    "archive": "AI-IO_dataset.tar.gz",
+    "bytes": 362936995,
+    "sha256": "499f7d6946914fd01a3f2da9f051d91a81c2f9655cea558a40cfb2dab169845d"
+  },
+  "split": {
+    "calibration": {"utc": "2025-08-19", "flights": ["manual/high/seq_1", "manual/high/seq_2", "manual/low/seq_1", "manual/low/seq_2", "manual/medium/seq_1", "manual/medium/seq_2"]},
+    "holdout": {"utc": "2025-08-21", "flights": ["manual/high/seq_3", "manual/high/seq_4", "manual/low/seq_3", "manual/low/seq_4", "manual/medium/seq_3", "manual/medium/seq_4"]},
+    "extras_eight": {"utc": "2025-08-19", "flights": ["eight/spd_1", "eight/spd_3"]},
+    "extras_automatic": {"utc": "2025-08-20", "flights": ["circle/spd_1", "circle/spd_3", "random/spd_1", "random/spd_3", "updown_circle/spd_1", "updown_circle/spd_3", "updown_eight/spd_1", "updown_eight/spd_3"]}
+  },
+  "prior_access": "Another session inspected signal quality on the hold-out days, including RPM ranges and correlation of rotor speed squared with body-z acceleration. It fitted nothing on those days. The 19 August flights had already been explored with leave-one-out regressions. This is a day hold-out with prior signal inspection.",
+  "limits": {"g0_m_s2": 9.80665, "rmse_g": 0.10, "absolute_bias_g": 0.05},
+  "grid": {
+    "rate_hz": 400,
+    "anchor": "First IMU header stamp through last IMU header stamp, at 2.5 ms intervals. All outputs share this grid. Upsampling about 98 Hz ESC and IMU data adds no bandwidth or independent samples.",
+    "stamps": "IMU and pose message headers; ESC item zero header. Check UTC date on all headers. Record nearest-pair header and log time differences, and log minus header offsets. No ground-truth retiming.",
+    "max_gap_ms": 50,
+    "interpolation": "Linear for numeric channels; shortest-arc SLERP for xyzw attitude. An exact stamp is valid; otherwise both endpoints must exist with a separation at most 50 ms. No extrapolation. Refuse non-increasing header stamps. Mask any row missing IMU, shifted ESC or pose support.",
+    "airborne": "Use one facility ground z, the median of six median native pose z values from the first two seconds of the calibration flights. Require grid pose z at least 0.30 m above that level and all four shifted ESC speeds positive. Apply after the support mask. Drop contiguous airborne runs shorter than 100 grid rows. Report mutually exclusive unsupported, non-airborne and short-run counts.",
+    "airborne_inventory_check": "Before any alignment fit or scoring, a mask-only check found that some extra bags begin in flight. The floor rule was fixed to use the calibration ground z for every bag."
+  },
+  "alignment": {
+    "esc_offset_candidates_ms": [-30, 30],
+    "step_ms": 2.5,
+    "selection": "Sample ESC at grid time plus offset. On the six calibration flights use shared support and airborne selection across all candidates. For each candidate pool the 10 Hz filtered squared-speed sum and filtered body-z to fit a through-zero scale, then minimize pooled squared residual on that shared grid. Break exact ties by smallest absolute offset, then earlier offset. Refit final models unfiltered on the chosen-offset mask. Pose and IMU stay at header time."
+  },
+  "imu": "Compare measured body +z specific force in m/s^2 including gravity. Apply no fitted intercept, stationary rebias, gravity subtraction or IMU lever-arm correction. Check stationary gravity and compare FLU specific force and angular rates to pose-derived kinematics. Unknown sensor bias and lever arm remain in the residual.",
+  "filter": {
+    "type": "Fourth-order Butterworth SOS with forward/backward passes and odd extension of 15 samples. Zero-phase and noncausal. Cutoff is the single-pass design cutoff.",
+    "cutoff_hz": 10,
+    "order": 4,
+    "pad_samples": 15,
+    "min_run_samples": 100,
+    "application": "Filter the measured body-z and each complete predicted body-z trace identically within separate valid airborne runs. Never bridge a gap. Publish unfiltered scores on the exact same rows. Vibration is RMS of unfiltered minus filtered body-z on scored rows, in g; the grid describes sampled vibration only."
+  },
+  "models": {
+    "quadratic": "Pooled unfiltered OLS through zero of z against sum of squared shaft speeds. Multiply RPM by 2*pi/60 for rad/s.",
+    "engine_plain": "Use only the fitted mass-normalized scale with s03_airflow replay. Compare on every scored row to the quadratic within absolute 1e-10 m/s^2. The inert normalized rig supplies no measured aircraft geometry or airflow.",
+    "p08_reduced_history": "Reuse the P08 400 Hz unfiltered basis, backward slew, 4- and 60-sample exponential histories, pooled normal equations with diagonal-scaled ridge 0.0001, and 11 significant digit coefficient rounding. Reset histories per valid airborne run. No NeuroBEM coefficients. Keep the 19 static and seven motor-order-independent history terms. Omit roll_lateral, slow_roll_rate, slow_pitch, pitch_lateral, roll_square_mix, roll_mean and fast_roll because motor order is unknown. No cross-day training check is possible on one calibration day. This reduced model cannot substitute for the complete P08 baseline.",
+    "speed_regression": "Informational regression, separate from the engine. Pooled unfiltered OLS through zero with squared shaft-speed sum, squared speed magnitude and signed body-z velocity as features."
+  },
+  "coverage": "Publish calibration min/max for shaft speeds pooled across rotors, each body velocity and gyro axis, mean-shaft backward slew and speed magnitude. Count and measure the worst departure in each dimension on scored rows, plus their union. Keep all excursions in scores.",
+  "speed_bins_m_s": [0, 1, 2, 3, 4, 6],
+  "speed_definition": "World odometry velocity norm as a still-air estimate of airspeed. No measured wind. Bins are left closed, right open, with the final bin open above. Report filtered and unfiltered residual RMSE and signed bias per bin and flight.",
+  "uncertainty": {
+    "draws": 10000,
+    "seed": 8,
+    "unit": "Equal-flight bootstrap of mean per-flight RMSE and signed bias. Percentile 95% intervals, separate by model and filter. Six flights on one day by one aircraft; intervals are conditional on this aircraft, day and calibration fit."
+  },
+  "decision": "Only the six 21 August manual flights enter the hold-out tally. A flight passes a model if filtered RMSE and absolute bias both meet the limits. Publish the unfiltered decision too. Speed regression is informational even when it meets both limits. Neither extra group enters acceptance. No threshold or setting adjustment after scoring.",
+  "plot": "manual/high/seq_3 only, first six seconds of its longest valid run, every twentieth grid point."
+}

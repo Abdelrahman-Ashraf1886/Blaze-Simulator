@@ -12,10 +12,7 @@ import math
 from pathlib import Path
 import re
 
-import numpy as np
-from pyulog import ULog
-
-from px4_square import reference, run
+from px4_square import read_faults, reference, run
 
 # ---- Acceptance, frozen before the first scored flight -----------------------------------
 HOLDS_S = [(10, 28), (42, 45), (59, 62), (76, 79), (93, 96)]
@@ -29,15 +26,28 @@ RTK_WANDER_M = .2
 # -------------------------------------------------------------------------------------------
 
 
-def fly(px4, folder, mode, seed, detailed):
+def s04_runs(protocol):
+    for mode in protocol["faultModes"]:
+        for seed in protocol["namedSeeds"]:
+            yield dict(name=f"{mode}-{seed}", mode=mode, seed=seed, faults=[], loss=False)
+        for case in protocol["cases"]:
+            seed = protocol["representativeSeed"]
+            yield dict(name=f'{mode}-{seed}-{case["kind"]}-{case["severity"]}', mode=mode, seed=seed,
+                       faults=case["faults"], loss="gnssOutageMs" in case)
+
+
+def fly(px4, folder, mode, seed, detailed, faults=None, loss=False):
     try:
-        run(px4, folder, mode, False, seed=seed, detailed=detailed)
+        run(px4, folder, mode, loss, seed=seed, detailed=detailed, faults=faults)
     except ValueError as error:
         return str(error)
     return None
 
 
 def score(folder, stopped, limit):
+    import numpy as np
+    from pyulog import ULog
+
     log = (folder / "px4.log").read_text(errors="replace")
     text = re.sub(r"\x1b\[[0-9;]*m", "", log)
     refusals = sorted(set(re.findall(r"Preflight: [^\n\r]+", text)))
@@ -63,7 +73,8 @@ def score(folder, stopped, limit):
     own = est - est[start] - ref
     offset = pos - est                            # GNSS bias as PX4 sees it
     wander = np.abs(offset - offset[start])[route, :2].max()
-    holds = [round(rmse(own[(dt >= a) & (dt < b)]), 4) for a, b in HOLDS_S]
+    holds = [round(rmse(own[in_hold]), 4) if np.any(in_hold) else None
+             for a, b in HOLDS_S for in_hold in [(dt >= a) & (dt < b)]]
     report |= dict(
         epochS=epoch, ownEstimateHoldRmseM=holds, ownEstimateRouteRmseM=round(rmse(own[route]), 4),
         trueRouteRmseM=round(rmse((pos - pos[start] - ref)[route]), 4),
@@ -72,7 +83,7 @@ def score(folder, stopped, limit):
         filterFaults=bool(np.any(get("estimator_status")["filter_fault_flags"])),
         landedDisarmed=bool(get("vehicle_land_detected")["landed"][-1] and status["arming_state"][-1] == 1),
         climbedM=round(float((pos[start] - pos)[route, 2].max()), 3))
-    report["passed"] = bool(max(holds) < OWN_ESTIMATE_HOLD_M and wander < limit and report["climbedM"] > 2.4
+    report["passed"] = bool(all(h is not None and h < OWN_ESTIMATE_HOLD_M for h in holds) and wander < limit and report["climbedM"] > 2.4
                             and not report["failsafe"] and not report["filterFaults"] and report["landedDisarmed"])
     keep = slice(0, None, 25)
     return report, np.column_stack([dt, pos - pos[start], est - est[start], ref])[keep]
@@ -82,16 +93,31 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--px4", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--runs", nargs="+", default=["calibrated:42", "receiver:42", "receiver:7", "receiver:1234",
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--s04", type=Path, help="Run the cases in a frozen S04 protocol")
+    group.add_argument("--runs", nargs="+", default=["calibrated:42", "receiver:42", "receiver:7", "receiver:1234",
                                                        "rtk:42", "rtk:7", "rtk:1234", "rtk:1234:detailed"])
+    parser.add_argument("--faults", type=Path, help="JSON fault list for each explicit run")
     args = parser.parse_args()
+    if args.s04 and args.faults:
+        parser.error("--s04 already specifies each fault list")
     args.out.mkdir(parents=True, exist_ok=True)
     result = {}
-    for key in args.runs:
-        mode, seed, *extra = key.split(":")
-        name = "-".join([mode, seed, *extra])
+    if args.s04:
+        cases = list(s04_runs(json.loads(args.s04.read_text(encoding="utf-8"))))
+    else:
+        cases = []
+        for key in args.runs:
+            mode, seed, *extra = key.split(":")
+            cases.append(dict(name="-".join([mode, seed, *extra]), key=key, mode=mode, seed=int(seed),
+                              detailed=extra == ["detailed"], faults=read_faults(args.faults) if args.faults else None,
+                              loss=False))
+    for case in cases:
+        name, mode = case["name"], case["mode"]
+        key = case.get("key", name)
         folder = args.out / name
-        stopped = None if folder.exists() else fly(args.px4, folder, mode, int(seed), extra == ["detailed"])
+        stopped = None if folder.exists() else fly(args.px4, folder, mode, case["seed"],
+                                                   case.get("detailed", False), case["faults"], case["loss"])
         result[key], trace = score(folder, stopped, RTK_WANDER_M if mode == "rtk" else TRUE_WANDER_M)
         print(key, json.dumps(result[key]), flush=True)
         if trace is not None:

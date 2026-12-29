@@ -14,6 +14,16 @@ The three ready-made drones were flown in Wind hold and Gust recovery at 6 and 1
 
 **Wind hold** and **Gust recovery** were refused whenever **Rotor airflow** was on, the default since 24 December 2026. The engine took the airflow settings for a ground. It now checks for real surfaces, and both scenarios still refuse those.
 
+## 2026-12-29 — S04: sensor faults, still open
+
+- **Faults.** The sensor suite can now add nine kinds of fault on a schedule. With none set, every reading is the same as before.
+- **Reference filter.** A separate test estimator sees only sensor readings. It is not PX4's and is not in the app.
+- **First version failed.** After a fault its position error could grow to hundreds of metres. That result is kept. The second version was scored on new seeds with the same limits.
+- **Result.** The filter met every frozen limit in 11 of 20 fault groups with ordinary GPS and 13 of 20 with RTK. Weak faults and multipath with a larger reported error often go unnoticed.
+- **GPS.** Seed 1234 still misses the 1.95 m limit, at 2.04 m. RTK stays inside 0.20 m.
+
+Not done. The 46 new PX4 flights, because PX4 needs Linux. [Evidence](validation/S04/README.md).
+
 ## 2026-12-28 — S02: aircraft versions and real flight logs
 
 - **Measured flights.** A new Telemetry tab saves aircraft versions, imports PX4 and CSV logs, and compares them with simulated runs. Gaps stay empty.

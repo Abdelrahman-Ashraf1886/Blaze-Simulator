@@ -44,6 +44,15 @@ class DeliveryTests(unittest.TestCase):
         self.assertTrue(SensorCursor().accept(row))
         self.assertEqual(simulation_time_us(sample_lidar_row()), 1334567)
 
+    def test_held_packet_with_new_id_is_suppressed_and_gap_stays_empty(self):
+        cursor = SensorCursor()
+        def row(acquisition, delivery, identifier):
+            return dict(event=dict(sensor="gnss", id=identifier, sample_ms=acquisition,
+                                   device_us=acquisition * 1000 + 2000,
+                                   delivery_ms=delivery, fix=None), receipt_ms=delivery)
+        stream = [row(100, 180, 1), row(100, 280, 2), row(400, 480, 4)]
+        self.assertEqual([r["event"]["sample_ms"] for r in stream if cursor.accept(r)], [100, 400])
+
     def test_invalid_delivery_cannot_poison_next_sample(self):
         cursor = SensorCursor()
         for a, d, r in [(True, 1, 1), (0, 1, 1), (10, 9, 11), (10, 15, 11),

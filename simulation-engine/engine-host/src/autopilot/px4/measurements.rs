@@ -14,7 +14,7 @@ impl<W: Write> SimulatorLink<W> {
         events: &[Event],
         home: &Home,
     ) -> Result<()> {
-        for group in events.chunk_by(|a, b| a.sample_ms == b.sample_ms) {
+        for group in events.chunk_by(|a, b| (a.sample_ms, a.delivery_ms) == (b.sample_ms, b.delivery_ms)) {
             let time_usec = group[0].sample_ms * 1000;
             let mut data = HIL_SENSOR_DATA {
                 time_usec,
@@ -252,6 +252,29 @@ mod tests {
             (exit.fix_type, exit.satellites_visible, exit.time_usec),
             (3, 5, 300000)
         );
+    }
+
+    #[test]
+    fn held_samples_keep_their_timestamp_and_drops_leave_wire_gaps() {
+        let home = Home {
+            latitude_deg: 30., longitude_deg: 29., altitude_m: 10.,
+            local_zero_up_m: 0., geoid_undulation_m: None,
+        };
+        let event = Event {
+            id: 1, sample_ms: 20, device_us: 20000, delivery_ms: 20,
+            reading: Reading::Mag { field_ut: [1., 2., 3.] },
+        };
+        let held = Event { id: 2, delivery_ms: 40, ..event };
+        let recovered = Event { id: 4, sample_ms: 80, device_us: 80000, delivery_ms: 80, ..event };
+        let packets = decode(&[event, held, recovered], &home);
+        let times: Vec<_> = packets.iter().map(|p| match p {
+            MavMessage::HIL_SENSOR(s) => {
+                assert_eq!(s.fields_updated.bits(), 0x01c0);
+                s.time_usec
+            }
+            _ => panic!("expected HIL_SENSOR"),
+        }).collect();
+        assert_eq!(times, [20000, 20000, 80000]);
     }
 
     // A01.2. Hand arithmetic only: antenna AMSL = home AMSL - local zero +

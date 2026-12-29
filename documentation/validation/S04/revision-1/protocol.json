@@ -1,0 +1,487 @@
+{
+  "revision": 1,
+  "status": "open",
+  "filter": "S04 reference error-state filter",
+  "tuningSeeds": [
+    17,
+    71,
+    217,
+    839
+  ],
+  "evaluationSeeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+  ],
+  "namedSeeds": [
+    42,
+    7,
+    1234
+  ],
+  "representativeSeed": 42,
+  "faultFreeModes": [
+    "reference",
+    "receiver",
+    "rtk"
+  ],
+  "faultModes": [
+    "receiver",
+    "rtk"
+  ],
+  "hoverMs": 10000,
+  "routeMs": 96000,
+  "tailMs": 5000,
+  "benchSeeds": 3000,
+  "receiverLimitM": 1.9526977609212877,
+  "rtkLimitM": 0.2,
+  "tuning": "Choose the candidate with the fewest failed consistency checks in reference mode on tuning seeds. Break ties by the fewest fault-free receiver and RTK rejection/coast episodes across tuning seeds, then by file order.",
+  "candidates": [
+    {
+      "vibrationMps2": 0.2,
+      "clockUs": 1800,
+      "gateStreak": 5,
+      "magSigmaRad": 0.007,
+      "baroSigmaM": 0.11
+    },
+    {
+      "vibrationMps2": 0.32,
+      "clockUs": 3000,
+      "gateStreak": 8,
+      "magSigmaRad": 0.01,
+      "baroSigmaM": 0.15
+    },
+    {
+      "vibrationMps2": 0.26,
+      "clockUs": 2400,
+      "gateStreak": 7,
+      "magSigmaRad": 0.006,
+      "baroSigmaM": 0.1
+    }
+  ],
+  "detection": "First rejection or coast episode on the affected sensor from startMs through endMs plus 300 ms (delivery timeout allowance), using the filter receipt clock. Preexisting episodes earn no credit. P05 outage starts at first scheduled no-fix acquisition.",
+  "falseAlarm": "Count rejection/coast transitions over fault-free time after 2 s initialization. Report each mode independently.",
+  "falseAlarmLimitPerHour": 4.0,
+  "detectionRateMin": 0.9,
+  "p95DetectionLimitMs": 2000,
+  "recovery": "First post-window receipt with position, velocity and yaw below the mode limits for a continuous 3 s. Sample errors at 10 Hz on the delayed horizon and score on the receipt clock.",
+  "recoveryHoldMs": 3000,
+  "recoveryLimitMs": 10000,
+  "recoveryLimits": {
+    "receiver": [
+      4.0,
+      0.4,
+      8.0
+    ],
+    "rtk": [
+      0.3,
+      0.25,
+      6.0
+    ]
+  },
+  "normalization": "At 2 s intervals starting at 12 s, over independent seeds, compare 9-DOF kinematic NEES and per-update NIS to dimension-normalized mean bounds and 95% single-update chi-square coverage. The bounds test an independent Gaussian approximation. Coloured error and overlapping windows violate independence.",
+  "consistency": {
+    "meanPerDof": [
+      0.65,
+      1.35
+    ],
+    "coverage": [
+      0.85,
+      1.0
+    ],
+    "nees95": [
+      2.7,
+      19.023
+    ],
+    "nis3_95": [
+      0.216,
+      9.348
+    ],
+    "nis1_95": [
+      0.000982,
+      5.024
+    ]
+  },
+  "cases": [
+    {
+      "kind": "correlatedNoise",
+      "sensor": "gnss",
+      "severity": "low",
+      "faults": [
+        {
+          "kind": "correlatedNoise",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "sigma": 0.25,
+          "tauS": 2.0
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "correlatedNoise",
+      "sensor": "gnss",
+      "severity": "high",
+      "faults": [
+        {
+          "kind": "correlatedNoise",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "sigma": 4.0,
+          "tauS": 0.12
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "clockSkew",
+      "sensor": "gnss",
+      "severity": "low",
+      "faults": [
+        {
+          "kind": "clockSkew",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "ppm": 400,
+          "stepUs": 0
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "clockSkew",
+      "sensor": "gnss",
+      "severity": "high",
+      "faults": [
+        {
+          "kind": "clockSkew",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "ppm": 1800,
+          "stepUs": 8000
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "stale",
+      "sensor": "gnss",
+      "severity": "low",
+      "faults": [
+        {
+          "kind": "stale",
+          "startMs": 35000,
+          "endMs": 35300,
+          "sensor": "gnss"
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 35300
+    },
+    {
+      "kind": "stale",
+      "sensor": "gnss",
+      "severity": "high",
+      "faults": [
+        {
+          "kind": "stale",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss"
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "dropout",
+      "sensor": "gnss",
+      "severity": "low",
+      "faults": [
+        {
+          "kind": "dropout",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "probability": 0.3
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "dropout",
+      "sensor": "gnss",
+      "severity": "high",
+      "faults": [
+        {
+          "kind": "dropout",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss"
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "imuClipping",
+      "sensor": "imu",
+      "severity": "low",
+      "faults": [
+        {
+          "kind": "imuClipping",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelLimit": 9.65,
+          "gyroLimit": 0.45
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "imuClipping",
+      "sensor": "imu",
+      "severity": "high",
+      "faults": [
+        {
+          "kind": "imuClipping",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelLimit": 6.5,
+          "gyroLimit": 0.12
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "vibration",
+      "sensor": "imu",
+      "severity": "low",
+      "faults": [
+        {
+          "kind": "vibration",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelAmplitude": 0.16,
+          "gyroAmplitude": 0.007,
+          "frequencyHz": 248
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "vibration",
+      "sensor": "imu",
+      "severity": "high",
+      "faults": [
+        {
+          "kind": "vibration",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelAmplitude": 3.5,
+          "gyroAmplitude": 0.22,
+          "frequencyHz": 387,
+          "harmonic": 0.35
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "magInterference",
+      "sensor": "mag",
+      "severity": "low",
+      "faults": [
+        {
+          "kind": "magInterference",
+          "startMs": 35000,
+          "endMs": 47000,
+          "fieldUt": [
+            1.1,
+            0.0,
+            0.0
+          ],
+          "perAmpUt": [
+            0.05,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "magInterference",
+      "sensor": "mag",
+      "severity": "high",
+      "faults": [
+        {
+          "kind": "magInterference",
+          "startMs": 35000,
+          "endMs": 47000,
+          "fieldUt": [
+            16.0,
+            -9.0,
+            3.0
+          ],
+          "perAmpUt": [
+            0.6,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "pressureDisturbance",
+      "sensor": "baro",
+      "severity": "low",
+      "faults": [
+        {
+          "kind": "pressureDisturbance",
+          "startMs": 35000,
+          "endMs": 47000,
+          "pressurePa": 8.0,
+          "ramp": true
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "pressureDisturbance",
+      "sensor": "baro",
+      "severity": "high",
+      "faults": [
+        {
+          "kind": "pressureDisturbance",
+          "startMs": 35000,
+          "endMs": 47000,
+          "pressurePa": -65.0
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "multipath",
+      "sensor": "gnss",
+      "severity": "low",
+      "faults": [
+        {
+          "kind": "multipath",
+          "startMs": 35000,
+          "endMs": 47000,
+          "positionEnuM": [
+            1.2,
+            0.4,
+            0.0
+          ],
+          "sigma": 0.025,
+          "tauS": 12.0,
+          "growAccuracy": false
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "multipath",
+      "sensor": "gnss",
+      "severity": "high",
+      "faults": [
+        {
+          "kind": "multipath",
+          "startMs": 35000,
+          "endMs": 47000,
+          "positionEnuM": [
+            7.0,
+            -4.0,
+            2.0
+          ],
+          "sigma": 0.2,
+          "tauS": 0.15,
+          "velocityEnuMps": [
+            0.8,
+            -0.4,
+            0.0
+          ],
+          "growAccuracy": false
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "multipath",
+      "sensor": "gnss",
+      "severity": "high-reported",
+      "faults": [
+        {
+          "kind": "multipath",
+          "startMs": 35000,
+          "endMs": 47000,
+          "positionEnuM": [
+            7.0,
+            -4.0,
+            2.0
+          ],
+          "sigma": 0.2,
+          "tauS": 0.15,
+          "velocityEnuMps": [
+            0.8,
+            -0.4,
+            0.0
+          ],
+          "growAccuracy": true
+        }
+      ],
+      "startMs": 35000,
+      "endMs": 47000
+    },
+    {
+      "kind": "legacyOutage",
+      "sensor": "gnss",
+      "severity": "P05",
+      "faults": [],
+      "startMs": 25000,
+      "endMs": 43000,
+      "gnssOutageMs": [
+        22000,
+        25000,
+        43000
+      ]
+    }
+  ]
+}

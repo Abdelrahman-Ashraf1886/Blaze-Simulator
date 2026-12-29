@@ -1,0 +1,771 @@
+{
+  "status": "blocked: needs Linux with PX4 v1.16.0",
+  "runs": [
+    {
+      "name": "receiver-42",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-7",
+      "mode": "receiver",
+      "seed": 7,
+      "faults": [],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-1234",
+      "mode": "receiver",
+      "seed": 1234,
+      "faults": [],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-correlatedNoise-low",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "correlatedNoise",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "sigma": 0.25,
+          "tauS": 2.0
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-correlatedNoise-high",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "correlatedNoise",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "sigma": 4.0,
+          "tauS": 0.12
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-clockSkew-low",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "clockSkew",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "ppm": 400,
+          "stepUs": 0
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-clockSkew-high",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "clockSkew",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "ppm": 1800,
+          "stepUs": 8000
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-stale-low",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "stale",
+          "startMs": 35000,
+          "endMs": 35300,
+          "sensor": "gnss"
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-stale-high",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "stale",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss"
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-dropout-low",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "dropout",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "probability": 0.3
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-dropout-high",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "dropout",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss"
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-imuClipping-low",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "imuClipping",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelLimit": 9.65,
+          "gyroLimit": 0.45
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-imuClipping-high",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "imuClipping",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelLimit": 6.5,
+          "gyroLimit": 0.12
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-vibration-low",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "vibration",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelAmplitude": 0.16,
+          "gyroAmplitude": 0.007,
+          "frequencyHz": 248
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-vibration-high",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "vibration",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelAmplitude": 3.5,
+          "gyroAmplitude": 0.22,
+          "frequencyHz": 387,
+          "harmonic": 0.35
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-magInterference-low",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "magInterference",
+          "startMs": 35000,
+          "endMs": 47000,
+          "fieldUt": [
+            1.1,
+            0.0,
+            0.0
+          ],
+          "perAmpUt": [
+            0.05,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-magInterference-high",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "magInterference",
+          "startMs": 35000,
+          "endMs": 47000,
+          "fieldUt": [
+            16.0,
+            -9.0,
+            3.0
+          ],
+          "perAmpUt": [
+            0.6,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-pressureDisturbance-low",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "pressureDisturbance",
+          "startMs": 35000,
+          "endMs": 47000,
+          "pressurePa": 8.0,
+          "ramp": true
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-pressureDisturbance-high",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "pressureDisturbance",
+          "startMs": 35000,
+          "endMs": 47000,
+          "pressurePa": -65.0
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-multipath-low",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "multipath",
+          "startMs": 35000,
+          "endMs": 47000,
+          "positionEnuM": [
+            1.2,
+            0.4,
+            0.0
+          ],
+          "sigma": 0.025,
+          "tauS": 12.0,
+          "growAccuracy": false
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-multipath-high",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "multipath",
+          "startMs": 35000,
+          "endMs": 47000,
+          "positionEnuM": [
+            7.0,
+            -4.0,
+            2.0
+          ],
+          "sigma": 0.2,
+          "tauS": 0.15,
+          "velocityEnuMps": [
+            0.8,
+            -0.4,
+            0.0
+          ],
+          "growAccuracy": false
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-multipath-high-reported",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "multipath",
+          "startMs": 35000,
+          "endMs": 47000,
+          "positionEnuM": [
+            7.0,
+            -4.0,
+            2.0
+          ],
+          "sigma": 0.2,
+          "tauS": 0.15,
+          "velocityEnuMps": [
+            0.8,
+            -0.4,
+            0.0
+          ],
+          "growAccuracy": true
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "receiver-42-legacyOutage-P05",
+      "mode": "receiver",
+      "seed": 42,
+      "faults": [],
+      "loss": true,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-7",
+      "mode": "rtk",
+      "seed": 7,
+      "faults": [],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-1234",
+      "mode": "rtk",
+      "seed": 1234,
+      "faults": [],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-correlatedNoise-low",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "correlatedNoise",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "sigma": 0.25,
+          "tauS": 2.0
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-correlatedNoise-high",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "correlatedNoise",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "sigma": 4.0,
+          "tauS": 0.12
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-clockSkew-low",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "clockSkew",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "ppm": 400,
+          "stepUs": 0
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-clockSkew-high",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "clockSkew",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "ppm": 1800,
+          "stepUs": 8000
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-stale-low",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "stale",
+          "startMs": 35000,
+          "endMs": 35300,
+          "sensor": "gnss"
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-stale-high",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "stale",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss"
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-dropout-low",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "dropout",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss",
+          "probability": 0.3
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-dropout-high",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "dropout",
+          "startMs": 35000,
+          "endMs": 47000,
+          "sensor": "gnss"
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-imuClipping-low",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "imuClipping",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelLimit": 9.65,
+          "gyroLimit": 0.45
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-imuClipping-high",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "imuClipping",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelLimit": 6.5,
+          "gyroLimit": 0.12
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-vibration-low",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "vibration",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelAmplitude": 0.16,
+          "gyroAmplitude": 0.007,
+          "frequencyHz": 248
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-vibration-high",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "vibration",
+          "startMs": 35000,
+          "endMs": 47000,
+          "accelAmplitude": 3.5,
+          "gyroAmplitude": 0.22,
+          "frequencyHz": 387,
+          "harmonic": 0.35
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-magInterference-low",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "magInterference",
+          "startMs": 35000,
+          "endMs": 47000,
+          "fieldUt": [
+            1.1,
+            0.0,
+            0.0
+          ],
+          "perAmpUt": [
+            0.05,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-magInterference-high",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "magInterference",
+          "startMs": 35000,
+          "endMs": 47000,
+          "fieldUt": [
+            16.0,
+            -9.0,
+            3.0
+          ],
+          "perAmpUt": [
+            0.6,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-pressureDisturbance-low",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "pressureDisturbance",
+          "startMs": 35000,
+          "endMs": 47000,
+          "pressurePa": 8.0,
+          "ramp": true
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-pressureDisturbance-high",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "pressureDisturbance",
+          "startMs": 35000,
+          "endMs": 47000,
+          "pressurePa": -65.0
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-multipath-low",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "multipath",
+          "startMs": 35000,
+          "endMs": 47000,
+          "positionEnuM": [
+            1.2,
+            0.4,
+            0.0
+          ],
+          "sigma": 0.025,
+          "tauS": 12.0,
+          "growAccuracy": false
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-multipath-high",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "multipath",
+          "startMs": 35000,
+          "endMs": 47000,
+          "positionEnuM": [
+            7.0,
+            -4.0,
+            2.0
+          ],
+          "sigma": 0.2,
+          "tauS": 0.15,
+          "velocityEnuMps": [
+            0.8,
+            -0.4,
+            0.0
+          ],
+          "growAccuracy": false
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-multipath-high-reported",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [
+        {
+          "kind": "multipath",
+          "startMs": 35000,
+          "endMs": 47000,
+          "positionEnuM": [
+            7.0,
+            -4.0,
+            2.0
+          ],
+          "sigma": 0.2,
+          "tauS": 0.15,
+          "velocityEnuMps": [
+            0.8,
+            -0.4,
+            0.0
+          ],
+          "growAccuracy": true
+        }
+      ],
+      "loss": false,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    },
+    {
+      "name": "rtk-42-legacyOutage-P05",
+      "mode": "rtk",
+      "seed": 42,
+      "faults": [],
+      "loss": true,
+      "status": "blocked: needs Linux with PX4 v1.16.0"
+    }
+  ]
+}

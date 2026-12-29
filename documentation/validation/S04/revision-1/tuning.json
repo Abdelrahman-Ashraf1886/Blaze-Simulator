@@ -1,0 +1,457 @@
+{
+  "protocolSha256": "5aece9f2f28e358b869f31ddb5ea169777873c542fa3a3ee1be95f2a35dc9679",
+  "candidate": 2,
+  "thresholds": {
+    "vibrationMps2": 0.26,
+    "clockUs": 2400,
+    "gateStreak": 7,
+    "magSigmaRad": 0.006,
+    "baroSigmaM": 0.1
+  },
+  "tuningRuns": [
+    {
+      "candidate": 0,
+      "referenceFailures": 2,
+      "operationalAlarms": 0,
+      "consistency": {
+        "reference": {
+          "seeds": [
+            17,
+            71,
+            217,
+            839
+          ],
+          "metrics": {
+            "kinematic NEES": {
+              "dof": 9,
+              "count": 200,
+              "meanPerDof": 0.94808,
+              "coverage95": 0.835,
+              "passed": false
+            },
+            "GNSS position": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.01707,
+              "coverage95": 0.97,
+              "passed": true
+            },
+            "GNSS velocity": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.00566,
+              "coverage95": 0.965,
+              "passed": true
+            },
+            "Barometer height": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.72096,
+              "coverage95": 0.955,
+              "passed": true
+            },
+            "Magnetometer heading": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.49857,
+              "coverage95": 0.945,
+              "passed": false
+            }
+          },
+          "falseAlarmEpisodes": 0,
+          "hours": 0.1212
+        },
+        "receiver": {
+          "seeds": [
+            17,
+            71,
+            217,
+            839
+          ],
+          "metrics": {
+            "kinematic NEES": {
+              "dof": 9,
+              "count": 200,
+              "meanPerDof": 45.31462,
+              "coverage95": 0.02,
+              "passed": false
+            },
+            "GNSS position": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 0.22444,
+              "coverage95": 0.69,
+              "passed": false
+            },
+            "GNSS velocity": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.03968,
+              "coverage95": 0.96,
+              "passed": true
+            },
+            "Barometer height": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.71511,
+              "coverage95": 0.975,
+              "passed": true
+            },
+            "Magnetometer heading": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.49869,
+              "coverage95": 0.94,
+              "passed": false
+            }
+          },
+          "falseAlarmEpisodes": 0,
+          "hours": 0.1212
+        },
+        "rtk": {
+          "seeds": [
+            17,
+            71,
+            217,
+            839
+          ],
+          "metrics": {
+            "kinematic NEES": {
+              "dof": 9,
+              "count": 200,
+              "meanPerDof": 2.58789,
+              "coverage95": 0.325,
+              "passed": false
+            },
+            "GNSS position": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 0.0976,
+              "coverage95": 0.535,
+              "passed": false
+            },
+            "GNSS velocity": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.03647,
+              "coverage95": 0.95,
+              "passed": true
+            },
+            "Barometer height": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.71629,
+              "coverage95": 0.975,
+              "passed": true
+            },
+            "Magnetometer heading": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.49904,
+              "coverage95": 0.94,
+              "passed": false
+            }
+          },
+          "falseAlarmEpisodes": 0,
+          "hours": 0.1212
+        }
+      }
+    },
+    {
+      "candidate": 1,
+      "referenceFailures": 3,
+      "operationalAlarms": 0,
+      "consistency": {
+        "reference": {
+          "seeds": [
+            17,
+            71,
+            217,
+            839
+          ],
+          "metrics": {
+            "kinematic NEES": {
+              "dof": 9,
+              "count": 200,
+              "meanPerDof": 0.79833,
+              "coverage95": 0.83,
+              "passed": false
+            },
+            "GNSS position": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.01669,
+              "coverage95": 0.965,
+              "passed": true
+            },
+            "GNSS velocity": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.00191,
+              "coverage95": 0.96,
+              "passed": true
+            },
+            "Barometer height": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.38967,
+              "coverage95": 0.95,
+              "passed": false
+            },
+            "Magnetometer heading": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.24578,
+              "coverage95": 0.9,
+              "passed": false
+            }
+          },
+          "falseAlarmEpisodes": 0,
+          "hours": 0.1212
+        },
+        "receiver": {
+          "seeds": [
+            17,
+            71,
+            217,
+            839
+          ],
+          "metrics": {
+            "kinematic NEES": {
+              "dof": 9,
+              "count": 200,
+              "meanPerDof": 45.17296,
+              "coverage95": 0.02,
+              "passed": false
+            },
+            "GNSS position": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 0.22387,
+              "coverage95": 0.68,
+              "passed": false
+            },
+            "GNSS velocity": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.03857,
+              "coverage95": 0.955,
+              "passed": true
+            },
+            "Barometer height": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.38791,
+              "coverage95": 0.97,
+              "passed": false
+            },
+            "Magnetometer heading": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.24582,
+              "coverage95": 0.91,
+              "passed": false
+            }
+          },
+          "falseAlarmEpisodes": 0,
+          "hours": 0.1212
+        },
+        "rtk": {
+          "seeds": [
+            17,
+            71,
+            217,
+            839
+          ],
+          "metrics": {
+            "kinematic NEES": {
+              "dof": 9,
+              "count": 200,
+              "meanPerDof": 2.45702,
+              "coverage95": 0.31,
+              "passed": false
+            },
+            "GNSS position": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 0.09532,
+              "coverage95": 0.54,
+              "passed": false
+            },
+            "GNSS velocity": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.03696,
+              "coverage95": 0.95,
+              "passed": true
+            },
+            "Barometer height": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.38593,
+              "coverage95": 0.98,
+              "passed": false
+            },
+            "Magnetometer heading": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.24601,
+              "coverage95": 0.91,
+              "passed": false
+            }
+          },
+          "falseAlarmEpisodes": 0,
+          "hours": 0.1212
+        }
+      }
+    },
+    {
+      "candidate": 2,
+      "referenceFailures": 1,
+      "operationalAlarms": 3,
+      "consistency": {
+        "reference": {
+          "seeds": [
+            17,
+            71,
+            217,
+            839
+          ],
+          "metrics": {
+            "kinematic NEES": {
+              "dof": 9,
+              "count": 200,
+              "meanPerDof": 1.04265,
+              "coverage95": 0.815,
+              "passed": false
+            },
+            "GNSS position": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.01791,
+              "coverage95": 0.97,
+              "passed": true
+            },
+            "GNSS velocity": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.00619,
+              "coverage95": 0.965,
+              "passed": true
+            },
+            "Barometer height": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.87067,
+              "coverage95": 0.955,
+              "passed": true
+            },
+            "Magnetometer heading": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.67765,
+              "coverage95": 0.935,
+              "passed": true
+            }
+          },
+          "falseAlarmEpisodes": 1,
+          "hours": 0.1212
+        },
+        "receiver": {
+          "seeds": [
+            17,
+            71,
+            217,
+            839
+          ],
+          "metrics": {
+            "kinematic NEES": {
+              "dof": 9,
+              "count": 200,
+              "meanPerDof": 45.42548,
+              "coverage95": 0.015,
+              "passed": false
+            },
+            "GNSS position": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 0.22452,
+              "coverage95": 0.69,
+              "passed": false
+            },
+            "GNSS velocity": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.03978,
+              "coverage95": 0.96,
+              "passed": true
+            },
+            "Barometer height": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.86267,
+              "coverage95": 0.96,
+              "passed": true
+            },
+            "Magnetometer heading": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.67727,
+              "coverage95": 0.93,
+              "passed": true
+            }
+          },
+          "falseAlarmEpisodes": 1,
+          "hours": 0.1212
+        },
+        "rtk": {
+          "seeds": [
+            17,
+            71,
+            217,
+            839
+          ],
+          "metrics": {
+            "kinematic NEES": {
+              "dof": 9,
+              "count": 200,
+              "meanPerDof": 2.6754,
+              "coverage95": 0.32,
+              "passed": false
+            },
+            "GNSS position": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 0.09871,
+              "coverage95": 0.54,
+              "passed": false
+            },
+            "GNSS velocity": {
+              "dof": 3,
+              "count": 200,
+              "meanPerDof": 1.03604,
+              "coverage95": 0.95,
+              "passed": true
+            },
+            "Barometer height": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.86645,
+              "coverage95": 0.975,
+              "passed": true
+            },
+            "Magnetometer heading": {
+              "dof": 1,
+              "count": 200,
+              "meanPerDof": 0.67788,
+              "coverage95": 0.935,
+              "passed": true
+            }
+          },
+          "falseAlarmEpisodes": 2,
+          "hours": 0.1212
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "receiver-square": {
+    "input": "P05-px4-receiver-42.ulg.xz",
+    "ulogSha256": "df33fa67339216f82462784df87ddd25aba6f86969bc0c4e35c24b875a84969e",
+    "ulogDropoutDurationsMs": [],
+    "topics": {
+      "estimator_innovations:0": 1205,
+      "estimator_status:0": 1205,
+      "estimator_status_flags:0": 137,
+      "vehicle_gps_position:0": 1204,
+      "vehicle_land_detected:0": 131,
+      "vehicle_status:0": 333
+    },
+    "ratioSource": "estimator_status aggregate test ratios"
+  },
+  "receiver-outage": {
+    "input": "P05-px4-receiver-outage.ulg.xz",
+    "ulogSha256": "abc161d164186e958b38d040bb9f11d902ebd613127f13478617a80efd1d07a4",
+    "ulogDropoutDurationsMs": [
+      8
+    ],
+    "topics": {
+      "estimator_innovations:0": 600,
+      "estimator_status:0": 600,
+      "estimator_status_flags:0": 84,
+      "vehicle_gps_position:0": 599,
+      "vehicle_land_detected:0": 70,
+      "vehicle_status:0": 345
+    },
+    "ratioSource": "estimator_status aggregate test ratios",
+    "outage": {
+      "firstNoFixS": 25.076,
+      "gnssAidingLostS": 30.744,
+      "failsafeS": 28.684,
+      "detectionLatencyS": 5.668,
+      "failsafeLatencyS": 3.608,
+      "landedS": 45.752,
+      "firstRestoredFixS": 43.076,
+      "aidingReturnedS": 45.648,
+      "recoveryLatencyS": 2.572,
+      "outcome": "recovered aiding"
+    }
+  },
+  "reference-square": {
+    "input": "px4/square.ulg.xz",
+    "ulogSha256": "c87f7fdcb800614577b0c469fd03e9f8a08028f77205a184a23d5ed193b712bb",
+    "ulogDropoutDurationsMs": [],
+    "topics": {
+      "estimator_innovations:0": 1224,
+      "estimator_status:0": 1224,
+      "estimator_status_flags:0": 140,
+      "vehicle_gps_position:0": 1223,
+      "vehicle_land_detected:0": 132,
+      "vehicle_status:0": 274
+    },
+    "ratioSource": "estimator_status aggregate test ratios"
+  },
+  "reference-outage": {
+    "input": "px4/outage.ulg.xz",
+    "ulogSha256": "cf795eb0cc2ed91e1c81afd5f5657264ee10e754b60abb74f7ed8aefcf23927e",
+    "ulogDropoutDurationsMs": [],
+    "topics": {
+      "estimator_innovations:0": 418,
+      "estimator_status:0": 418,
+      "estimator_status_flags:0": 60,
+      "vehicle_gps_position:0": 417,
+      "vehicle_land_detected:0": 52,
+      "vehicle_status:0": 216
+    },
+    "ratioSource": "estimator_status aggregate test ratios",
+    "outage": {
+      "firstNoFixS": 25.076,
+      "gnssAidingLostS": 30.748,
+      "failsafeS": 28.752,
+      "detectionLatencyS": 5.672,
+      "failsafeLatencyS": 3.676,
+      "landedS": 38.828,
+      "firstRestoredFixS": null,
+      "aidingReturnedS": null,
+      "recoveryLatencyS": null,
+      "outcome": "landed without recovery"
+    }
+  }
+}

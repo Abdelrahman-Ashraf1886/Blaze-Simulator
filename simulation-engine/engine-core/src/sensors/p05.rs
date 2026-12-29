@@ -1,6 +1,9 @@
 //! Opt-in Alamein suite for the external plant. All dynamics use ENU/FLU.
 //! Call once per 1 ms physics tick. Consumers share the same acquisitions.
+mod faults;
 mod profile;
+pub use faults::Sensor;
+use faults::{Fault, Fixtures};
 use super::{isa_altitude, isa_pressure, specific_force};
 use crate::{
     airflow::{campus_distance_m, engineering_distance_m},
@@ -27,22 +30,41 @@ pub enum Mode {
     Faulted,
 }
 
-#[derive(Clone, Copy, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Clone, Debug, Deserialize)]
+#[serde(try_from = "RawConfig")]
 pub struct Config {
     pub mode: Mode,
     pub seed: u32,
     /// Vehicle number in a shared world. Each entity gets its own noise from the same seed.
-    #[serde(default)]
     pub entity: u32,
     /// Camera triggers at `numerator / denominator` Hz. Off when absent.
-    #[serde(default, rename = "cameraHz")]
     pub camera: Option<CameraRate>,
+    faults: Vec<Fault>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RawConfig {
+    mode: Mode,
+    seed: u32,
+    #[serde(default)]
+    entity: u32,
+    camera_hz: Option<CameraRate>,
+    #[serde(default)]
+    faults: Vec<Fault>,
+}
+
+impl TryFrom<RawConfig> for Config {
+    type Error = String;
+    fn try_from(raw: RawConfig) -> Result<Self, Self::Error> {
+        Fault::validate(raw.mode, &raw.faults)?;
+        Ok(Self { mode: raw.mode, seed: raw.seed, entity: raw.entity, camera: raw.camera_hz, faults: raw.faults })
+    }
 }
 
 impl Config {
     pub fn new(mode: Mode, seed: u32) -> Self {
-        Self { mode, seed, entity: 0, camera: None }
+        Self { mode, seed, entity: 0, camera: None, faults: Vec::new() }
     }
 }
 
@@ -139,6 +161,7 @@ pub struct Suite {
     outage_ms: Option<[u64; 3]>,
     next_id: u64,
     queue: Vec<Event>,
+    fixtures: Fixtures,
 }
 
 fn quant(x: f64, step: f64) -> f64 {
@@ -173,6 +196,7 @@ impl Suite {
             mode: config.mode,
             camera: config.camera,
             altitude_origin_m,
+            fixtures: Fixtures::new(config.faults, seed.0),
             rng: std::array::from_fn(|_| SplitMix64(seed.next())),
             accel_walk: [0.; 3],
             gyro_walk: [0.; 3],
@@ -196,7 +220,7 @@ impl Suite {
         Ok(())
     }
 
-    fn emit(&mut self, step: u64, clock: Clock, reading: Reading) {
+    fn emit(&mut self, step: u64, clock: Clock, reading: Reading, current_a: f64) {
         let id = self.next_id;
         self.next_id += 1;
         let mut delay = clock.delay_ms;
@@ -208,13 +232,14 @@ impl Suite {
             delay = S.range.fault_delay_ms;
         }
         let ideal = self.mode == Mode::Ideal;
-        self.queue.push(Event {
+        let event = Event {
             id,
             sample_ms: step,
             device_us: (step * 1000) as i64 + if ideal { 0 } else { clock.offset_us },
             delivery_ms: step + if ideal { 0 } else { delay },
             reading,
-        });
+        };
+        self.queue.extend(self.fixtures.apply(event, clock, current_a));
     }
 
     /// Drain after each physics step or after a batch. The caller knows its
@@ -247,19 +272,13 @@ impl Suite {
         };
         self.observe(before, after, sim.config(), current_a, hit);
         if let Some((frame, late_us)) = self.camera.and_then(|rate| rate.due(after.steps)) {
-            let id = self.next_id;
-            self.next_id += 1;
-            self.queue.push(Event {
-                id,
-                sample_ms: after.steps,
-                device_us: (after.steps * 1000) as i64,
-                delivery_ms: after.steps,
-                reading: Reading::Camera { frame, late_us },
-            });
+            self.emit(after.steps, Clock { hz: 1000, delay_ms: 0, offset_us: 0 },
+                Reading::Camera { frame, late_us }, current_a);
         }
     }
 
-    fn observe(
+    /// Sample recorded physics states without re-running the plant. Range takes the recorded hit.
+    pub fn observe(
         &mut self,
         before: SimState,
         after: SimState,
@@ -305,6 +324,7 @@ impl Suite {
                     accel_mps2: accel.to_array(),
                     gyro_radps: gyro.to_array(),
                 },
+                current_a,
             );
         }
         let mag = &S.mag;
@@ -328,6 +348,7 @@ impl Suite {
                 Reading::Mag {
                     field_ut: field.to_array(),
                 },
+                current_a,
             );
         }
         let b = &S.baro;
@@ -335,6 +356,7 @@ impl Suite {
             let altitude = self.altitude_origin_m + position(b.mount.position_m).z;
             if let Some(mut pressure_pa) = isa_pressure(altitude) {
                 if !ideal {
+                    pressure_pa = self.fixtures.pressure(t, pressure_pa);
                     let alpha = 1. - (-1. / (f64::from(b.clock.hz) * b.time_constant_s)).exp();
                     let last = self.pressure.unwrap_or(pressure_pa);
                     let filtered = last + alpha * (pressure_pa - last);
@@ -353,6 +375,7 @@ impl Suite {
                                 pressure_pa,
                                 altitude_m,
                             },
+                            current_a,
                         );
                     }
                 }
@@ -366,7 +389,7 @@ impl Suite {
             let velocity = v(after.linear_velocity_mps)
                 + v(after.angular_velocity_radps).cross(point - v(after.com_m));
             let reading = self.gnss(t, point, velocity);
-            self.emit(t, gps.clock, reading);
+            self.emit(t, gps.clock, reading, current_a);
         }
         let range = &S.range;
         if range.clock.due(t) {
@@ -389,8 +412,15 @@ impl Suite {
                     distance_m,
                     limits_m: range.limits,
                 },
+                current_a,
             );
         }
+    }
+
+    /// Sample GNSS in isolation for a receiver bench replay.
+    pub fn observe_gnss(&mut self, sample_ms: u64, antenna_enu_m: [f64; 3], velocity_enu_mps: [f64; 3]) {
+        let reading = self.gnss(sample_ms, Vector::from_array(antenna_enu_m), Vector::from_array(velocity_enu_mps));
+        self.emit(sample_ms, S.gnss.clock, reading, 0.);
     }
 
     /// Unit-variance first-order Gauss–Markov step, exact for any sample rate:

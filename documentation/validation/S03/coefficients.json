@@ -2365,6 +2365,66 @@
       "symbol": "bus_voltage_at",
       "validated_on_project_aircraft": false,
       "check": "formula"
+    },
+    {
+      "id": "forward-flight-momentum",
+      "classification": "assumed",
+      "value": "mass_flow * v * speed - thrust - slope * (start - v)",
+      "unit": "N",
+      "source": "Glauert momentum relation, Leishman ch. 2, with the linear blade element slope",
+      "valid_range": "Edgewise speed over tip speed 0 to 0.19",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "edgewise_inflow_drop",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
+    },
+    {
+      "id": "forward-flight-limit",
+      "classification": "measured",
+      "value": 0.19,
+      "unit": "edgewise/tip speed",
+      "source": "Highest ratio compared in NASA/TM-20250004795, isolated 24.5 in rotors",
+      "valid_range": "Bound of the forward-flight comparison",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "MAX_EDGEWISE_RATIO",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "rear-wake-depth",
+      "classification": "fitted",
+      "value": 0.55,
+      "unit": "radii",
+      "source": "Two-rotor runs of NASA/TM-20250004795, hubs 2.7R apart",
+      "valid_range": "Rear rotor 0 to 0.57R higher, 6 and 12 m/s",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "REAR_WAKE_DEPTH_R",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "rear-wake-height-limit",
+      "classification": "measured",
+      "value": 0.57,
+      "unit": "radii",
+      "source": "Highest rear rotor in NASA/TM-20250004795",
+      "valid_range": "Bound of the rear-rotor comparison",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "REAR_WAKE_HEIGHT_R",
+      "validated_on_project_aircraft": false,
+      "check": "const"
+    },
+    {
+      "id": "rear-wake-downwash",
+      "classification": "assumed",
+      "value": "2.0 * inflow * share / (1.0 + depth * depth)",
+      "unit": "m/s",
+      "source": "Momentum far wake, Leishman ch. 2; decay shape chosen to fit the NASA rotor pairs",
+      "valid_range": "Same as rear-wake-depth",
+      "file": "simulation-engine/engine-core/src/rotor_aero.rs",
+      "symbol": "rear_wake",
+      "validated_on_project_aircraft": false,
+      "check": "formula"
     }
   ]
 }

@@ -17,7 +17,7 @@ fn off() -> RotorAero {
     RotorAero {
         radius_m: R, advance_ratio: None, rotor_drag_ns_per_m_rad: None,
         blade: Some(Blade { solidity: SIGMA, lift_slope_per_rad: LIFT }),
-        dynamic_inflow: false, descent: false, coaxial: false, ceiling: false,
+        dynamic_inflow: false, forward_flight: false, descent: false, coaxial: false, ceiling: false,
         pitch_to_diameter: None, wall: false, interaction: false,
     }
 }
@@ -122,6 +122,54 @@ fn descent_thrust_matches_the_hand_value() {
 }
 
 #[test]
+fn forward_flight_lift_satisfies_both_equations() {
+    let (h, k) = hover();
+    let on = RotorAero { forward_flight: true, ..off() };
+    assert_eq!(probe(Some(on), Vector::ZERO, 0.0), probe(None, Vector::ZERO, 0.0), "still air");
+    assert_eq!(probe(Some(on), Vector::Z * h, 0.0), probe(None, Vector::Z * h, 0.0), "pure climb");
+    let area = std::f64::consts::PI * R * R;
+    let one = vehicle(1.0, &[([0.0; 3], Spin::Ccw)]);
+    let mut last = T;
+    for speed in [2.0, 5.0, 8.0] {
+        let (f, _) = probe_on(&one, &env(Some(on)), Vector::X * speed, 0.0);
+        let thrust = thrust_z(f.loads());
+        let v = h - (thrust - T) / k;
+        close(thrust, 2.0 * WIND_RHO * area * v * (speed * speed + v * v).sqrt(), 1e-9, "momentum");
+        assert!(thrust > last, "{speed}");
+        last = thrust;
+        close(thrust_z(&probe(Some(on), Vector::Y * -speed, 0.0).0),
+            thrust_z(&probe(Some(on), Vector::X * speed, 0.0).0), 1e-12, "any heading");
+    }
+    // The lagged state settles on the same value, so a steady start has no jump.
+    let lagged = RotorAero { dynamic_inflow: true, ..on };
+    close(thrust_z(probe_on(&one, &env(Some(lagged)), Vector::X * 8.0, 0.0).0.loads()), last, 1e-9, "steady start");
+    assert!(RotorAero { blade: None, ..on }.validate().is_err());
+}
+
+#[test]
+fn a_rotor_behind_another_loses_lift() {
+    let (h, k) = hover();
+    let on = RotorAero { forward_flight: true, ..off() };
+    let lift = |hubs: &[([f64; 3], Spin)], velocity: Vector| {
+        let (f, _) = probe_on(&vehicle(1.0, hubs), &env(Some(on)), velocity, 0.0);
+        (thrust_z(f.loads()), f.loads().total_torque_nm[1])
+    };
+    let speed = 8.0;
+    let single = lift(&[([0.0; 3], Spin::Ccw)], Vector::X * speed).0;
+    let v = h - (single - T) / k;
+    let pair = |z: f64| [([0.3, 0.0, 0.0], Spin::Ccw), ([-0.3, 0.0, z], Spin::Cw)];
+    for z in [0.0, 0.05] {
+        let depth = (z + 0.6 * v / speed) / (0.55 * R);
+        let loss = k * 2.0 * v / (1.0 + depth * depth);
+        close(2.0 * single - lift(&pair(z), Vector::X * speed).0, loss, 1e-9, "loss");
+    }
+    assert!(lift(&pair(0.05), Vector::X * speed).0 > lift(&pair(0.0), Vector::X * speed).0, "a higher rear rotor loses less");
+    // Less lift behind raises the nose: a negative pitch moment in FLU, reversed when flying backwards.
+    assert!(lift(&pair(0.0), Vector::X * speed).1 < 0.0 && lift(&pair(0.0), Vector::X * -speed).1 > 0.0);
+    close(lift(&pair(0.0), Vector::Y * speed).0, 2.0 * single, 1e-12, "side by side");
+}
+
+#[test]
 fn dynamic_inflow_decays_with_the_analytic_time_constant() {
     let v = quad(1.0);
     let on = RotorAero { dynamic_inflow: true, ..off() };
@@ -153,7 +201,7 @@ fn dynamic_inflow_decays_with_the_analytic_time_constant() {
 fn stopped_rotors_stay_finite_with_every_switch() {
     let all = RotorAero {
         advance_ratio: Some(PropData::ApcSf10x47), rotor_drag_ns_per_m_rad: Some(1e-4),
-        dynamic_inflow: true, descent: true, coaxial: true, ceiling: true, ..off()
+        dynamic_inflow: true, forward_flight: true, descent: true, coaxial: true, ceiling: true, ..off()
     };
     let v = quad(1.0);
     for velocity in [Vector::ZERO, Vector::Z * -5.0, Vector::new(4.0, 0.0, 5.0)] {

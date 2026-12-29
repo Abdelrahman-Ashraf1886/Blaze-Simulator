@@ -56,7 +56,7 @@ Parts of one building take the smallest fraction, so overlapping colliders do no
 
 ## Rotor aerodynamics: `rotorAero`
 
-An optional environment entry. The app adds it to every flight, scenario and step test unless **Setup → Detailed physics → Rotor airflow** is off. It sends every key below except `rotorDragNsPerMRad`, which has no known coefficient for any propeller here and could overlap the entered body drag. Aircraft with mixed propeller sizes fly without it, because the engine takes one radius. Each key is its own switch. Equations, sources and limits are in [`rotor_aero.rs`](../../simulation-engine/engine-core/src/rotor_aero.rs).
+An optional environment entry. The app adds it to every flight, scenario and step test unless **Setup → Detailed physics → Rotor airflow** is off. **Forward-flight lift** switches `forwardFlight` alone. It sends every key below except `rotorDragNsPerMRad`, which has no known coefficient for any propeller here and could overlap the entered body drag. Aircraft with mixed propeller sizes fly without it, because the engine takes one radius. Each key is its own switch. Equations, sources and limits are in [`rotor_aero.rs`](../../simulation-engine/engine-core/src/rotor_aero.rs).
 
 | Key | Effect | Source | Range |
 | --- | --- | --- | --- |
@@ -64,6 +64,7 @@ An optional environment entry. The app adds it to every flight, scenario and ste
 | `pitchToDiameter` | reads the same curve at J × 0.47 / (P/D) for another propeller | assumption: thrust ends in proportion to pitch | 0.2 to 1.5 |
 | `rotorDragNsPerMRad` | in-plane force −cωv at each hub | Mahony, Kumar, Corke 2012 | user coefficient, no default |
 | `dynamicInflow` | first-order induced velocity | Pitt and Peters; Leishman | needs `blade` |
+| `forwardFlight` | extra thrust from air crossing the disc, less thrust in the wake of a rotor upstream, motor load unchanged | Glauert momentum relation; Leishman; wake decay fitted to NASA/TM-20250004795 | needs `blade`; edgewise speed to 0.19 of tip speed; rear rotor within 0.57R in height; compared at hubs 2.7R apart only |
 | `descent` | vortex ring state mean inflow | Leishman quartic | −2 ≤ V/v_h ≤ 0, held beyond |
 | `coaxial` | wake of an upper rotor on a lower one | momentum theory | same axis direction, at least one radius apart |
 | `ceiling` | thrust gain under a fixed surface | Hsiao and Chirarattananon 2018 | distance held at 0.25R or more |

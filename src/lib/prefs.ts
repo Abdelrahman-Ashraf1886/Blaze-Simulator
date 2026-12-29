@@ -91,7 +91,7 @@ export function writeRecordRuns(enabled: boolean): void {
 export function readDetailedPhysics(): DetailedPhysics {
   const saved = readPref<Partial<DetailedPhysics> | null>('flight.detailedPhysics', null)
   const on = (key: keyof DetailedPhysics) => (typeof saved?.[key] === 'boolean' ? saved[key] : DETAILED_PHYSICS[key])
-  return { escResponse: on('escResponse'), rotorAirflow: on('rotorAirflow'), boardHeating: on('boardHeating') }
+  return { escResponse: on('escResponse'), rotorAirflow: on('rotorAirflow'), forwardLift: on('forwardLift'), boardHeating: on('boardHeating') }
 }
 
 export function writeDetailedPhysics(value: DetailedPhysics): void {

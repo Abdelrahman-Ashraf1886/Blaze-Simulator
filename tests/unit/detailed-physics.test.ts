@@ -18,7 +18,7 @@ import { motorSlots } from '../../src/features/workshop/propulsion-input'
 import { buildFrame } from '../../src/three/frame-geometry'
 
 const components: ComponentIndex = Object.fromEntries((seed.components as unknown as Component[]).map((c) => [c.id, c]))
-const off = { escResponse: false, rotorAirflow: false, boardHeating: false }
+const off = { escResponse: false, rotorAirflow: false, forwardLift: false, boardHeating: false }
 
 function build(preset: DronePreset, detailed?: typeof DETAILED_PHYSICS) {
   let n = 0
@@ -29,7 +29,7 @@ function build(preset: DronePreset, detailed?: typeof DETAILED_PHYSICS) {
 
 describe('detailed physics payload', () => {
   it('is on unless the user turned a part off', () => {
-    expect(readDetailedPhysics()).toEqual({ escResponse: true, rotorAirflow: true, boardHeating: true })
+    expect(readDetailedPhysics()).toEqual({ escResponse: true, rotorAirflow: true, forwardLift: true, boardHeating: true })
   })
 
   it.each(DRONE_PRESETS.map((p) => [p.name, p] as const))('%s carries its own propeller size', (_name, preset) => {
@@ -50,6 +50,18 @@ describe('detailed physics payload', () => {
     const plain = build(DRONE_PRESETS[0]!).payload
     expect(build(DRONE_PRESETS[0]!, off).payload).toEqual(plain)
     expect(JSON.stringify(plain)).not.toMatch(/rotorAero|"esc"|boardThermal/)
+  })
+
+  it('sends forward-flight lift unless it or the rotor airflow is off', () => {
+    const aero = (detailed: typeof DETAILED_PHYSICS) => {
+      const { payload } = build(DRONE_PRESETS[0]!, detailed)
+      if (!payload.ok) throw new Error(JSON.stringify(payload))
+      return EnvironmentSchema.parse(payload.payload.environment).rotorAero
+    }
+    const without = aero({ ...DETAILED_PHYSICS, forwardLift: false })
+    expect(without).not.toHaveProperty('forwardFlight')
+    expect(aero(DETAILED_PHYSICS)).toEqual({ ...without, forwardFlight: true })
+    expect(aero({ ...off, forwardLift: true })).toBeUndefined()
   })
 
   it('takes board cooling from its size, whatever its orientation', () => {
@@ -83,6 +95,20 @@ describe('ready presets flown with the detailed physics', () => {
       throttle: [mean(before), mean(after)], failed: [before, after].map((r) => r.checks.filter((c) => !c.passed)) }))
     expect(after.checks.filter((c) => !c.passed)).toEqual([])
     expect(after.endReason).toBe('duration')
+  }, 60_000)
+  it.each(DRONE_PRESETS.flatMap((p) => ['wind_hold', 'gust'].map((s) => [p.name, s, p] as const)))('%s passes %s with rotor airflow', async (_p, name, preset) => {
+    const { doc, payload } = build(preset, DETAILED_PHYSICS)
+    if (!payload.ok) throw new Error(JSON.stringify(payload))
+    const wind = { fromDeg: 0, mean: { kind: 'constant' as const, speedMps: name === 'gust' ? 2 : 6 }, gust: name === 'gust' ? { amplitudeMps: 4, lengthM: 20, startS: 3 } : null }
+    const gate = flightGate({ ok: true, payload: { ...payload.payload, wind } }, conditionsOf(doc))
+    const input = scenarioRunInput(gate, BUILTINS.find((b) => b.name === name)!, { payloadMassKg: null, comOffsetM: null })!
+    expect(input.config.environment?.rotorAero).toEqual(payload.payload.environment.rotorAero)
+    const result = await scenarioRun(sup, input)
+    if (!result.ok) throw new Error(result.error.message)
+    expect(result.data.report).toMatchObject({ passed: true, endReason: 'duration' })
+    // Surfaces still need a scenario that starts on them.
+    const grounded = await scenarioRun(sup, { ...input, config: { ...input.config, environment: { ...input.config.environment!, ground: { friction: 0.5, restitution: 0 } } } })
+    expect(grounded).toMatchObject({ ok: false, error: { message: expect.stringContaining('the limit is 10 s') } })
   }, 60_000)
   it('a rate step holds its trim, then the ESC alone delays it', async () => {
     const trace = async (detailed: typeof DETAILED_PHYSICS) => {

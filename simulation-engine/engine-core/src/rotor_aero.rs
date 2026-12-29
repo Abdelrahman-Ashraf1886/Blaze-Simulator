@@ -42,6 +42,27 @@
 //! momentum plus k is −3 % at J 0.115, −9 % at 0.231, −21 % at 0.349 and −43 %
 //! at 0.460: use it only for axial flow up to about 1.3 v_h.
 //!
+//! # Forward flight (`forwardFlight`)
+//!
+//! Air crossing the disc edgewise lowers the induced velocity at a fixed rotor
+//! speed, so thrust rises. Glauert's momentum relation (Leishman ch. 2),
+//! T = 2ρA v √(V_edge² + (V + v)²), is solved with the blade element line
+//! T = T_0 + k(v_0 − v), where T_0 and v_0 are the thrust and inflow without
+//! edgewise flow. Nothing is fitted. The axial speed is held at zero in a
+//! descent, and the gain then adds to the `descent` change (assumption). Shaft
+//! torque is unchanged: at fixed speed NASA measured 1 to 4 % between 6 and 12 m/s.
+//! Compared with isolated 24.5 in rotors (NASA/TM-20250004795, 2025) up to an
+//! edgewise ratio V_edge/(ωR) of 0.19, the bound that is checked. //!
+//! A rotor downstream of another also flies in its wake. The wake sinks by
+//! h = z + x(V + v)/V_edge over the downstream distance x to a rotor z above, and
+//! adds the downwash w = 2v/(1 + (h/0.55R)²) there, times the share of the disc
+//! it covers sideways; thrust falls by k·w. 2v is the momentum far wake
+//! (Leishman ch. 2). The decay is fitted to the two-rotor runs of the same NASA
+//! report, and four-rotor runs were left out as a test. x was 2.7R in all of
+//! them: other spacings follow from the geometry and are not measured. The
+//! wake grows in over the first 2R (assumption). All rotors see the air speed
+//! of the rotor in the wake. Heights of 0 to 0.57R are checked.
+//!
 //! # Vertical descent (`descent`)
 //!
 //! For −2 ≤ x = axial/v_h ≤ 0, v_i/v_h = 1 − 1.125x − 1.372x² − 1.718x³ −
@@ -136,6 +157,12 @@ pub(crate) const NEIGHBOUR_REACH_DIAMETERS: f64 = 2.0;
 pub(crate) const COAXIAL_MIN_HEIGHT_R: f64 = 1.0;
 pub(crate) const MIN_DESCENT_RATIO: f64 = -2.0;
 pub(crate) const MAX_BLADE_CLIMB_RATIO: f64 = 1.3;
+/// Highest edgewise ratio in the NASA comparison.
+pub(crate) const MAX_EDGEWISE_RATIO: f64 = 0.19;
+/// Wake depth at which half the downwash is left, radii; fitted to NASA rotor pairs.
+const REAR_WAKE_DEPTH_R: f64 = 0.55;
+/// Largest height difference in the NASA rotor groups, radii.
+pub(crate) const REAR_WAKE_HEIGHT_R: f64 = 0.57;
 pub(crate) const MIN_CEILING_R: f64 = 0.25;
 
 /// [J, C_T, C_P]; provenance in the module header.
@@ -200,11 +227,13 @@ pub struct RotorAero {
     pub pitch_to_diameter: Option<f64>,
     #[serde(default)]
     pub rotor_drag_ns_per_m_rad: Option<f64>,
-    /// Needed by `dynamic_inflow`, `descent` and `coaxial`.
+    /// Needed by `dynamic_inflow`, `forward_flight`, `descent` and `coaxial`.
     #[serde(default)]
     pub blade: Option<Blade>,
     #[serde(default)]
     pub dynamic_inflow: bool,
+    #[serde(default)]
+    pub forward_flight: bool,
     #[serde(default)]
     pub descent: bool,
     #[serde(default)]
@@ -235,8 +264,8 @@ impl RotorAero {
         if self.blade.is_some_and(|b| !(positive(b.solidity) && positive(b.lift_slope_per_rad))) {
             return Err("blade values must be positive numbers".into());
         }
-        if (self.dynamic_inflow || self.descent || self.coaxial) && self.blade.is_none() {
-            return Err("dynamicInflow, descent and coaxial need blade".into());
+        if (self.dynamic_inflow || self.forward_flight || self.descent || self.coaxial) && self.blade.is_none() {
+            return Err("dynamicInflow, forwardFlight, descent and coaxial need blade".into());
         }
         Ok(())
     }
@@ -319,10 +348,61 @@ impl RotorAero {
         (thrust, inflow)
     }
 
-    /// Time constant of the inflow state, s; `None` when there is no flow.
-    pub(crate) fn inflow_time_constant(&self, rho: f64, omega: f64, axial: f64, inflow: f64) -> Option<f64> {
+    /// Induced velocity of a rotor making `thrust` without edgewise flow, m/s.
+    pub(crate) fn climb_inflow(&self, rho: f64, thrust: f64, axial: f64) -> f64 {
+        let (climb, hover) = (axial.max(0.0), self.hover_inflow(rho, thrust));
+        -climb / 2.0 + (climb * climb / 4.0 + hover * hover).sqrt()
+    }
+
+    /// Drop of the induced velocity caused by `edgewise` airspeed, m/s, for a
+    /// rotor making `thrust` at the same axial speed without it.
+    pub(crate) fn edgewise_inflow_drop(&self, rho: f64, omega: f64, thrust: f64, axial: f64, edgewise: f64) -> f64 {
+        if !(thrust > 0.0 && edgewise > 0.0) {
+            return 0.0;
+        }
+        let slope = self.thrust_per_inflow(rho, omega);
+        let mass_flow = 2.0 * rho * PI * self.radius_m * self.radius_m;
+        let climb = axial.max(0.0);
+        let start = self.climb_inflow(rho, thrust, axial);
+        let mut v = start;
+        // The residual is convex and positive at `start`, so Newton falls to the root.
+        for _ in 0..20 {
+            let through = climb + v;
+            let speed = (edgewise * edgewise + through * through).sqrt();
+            let residual = mass_flow * v * speed - thrust - slope * (start - v);
+            let step = residual / (mass_flow * (speed + v * through / speed) + slope);
+            v -= step;
+            if step.abs() <= 1e-12 * start {
+                break;
+            }
+        }
+        start - v.clamp(0.0, start)
+    }
+
+    /// Downwash, m/s, from an upstream rotor with induced velocity `inflow` on a
+    /// disc `downstream`, `lateral` and `above` metres from it.
+    pub(crate) fn rear_wake(&self, inflow: f64, axial: f64, edgewise: f64, downstream: f64, lateral: f64, above: f64) -> f64 {
         let r = self.radius_m;
-        let damping = 2.0 * rho * PI * r * r * (axial.max(0.0) + 2.0 * inflow.max(0.0))
+        if !(inflow > 0.0 && edgewise > 0.0 && downstream > 0.0) {
+            return 0.0;
+        }
+        let depth = (above + downstream * (axial + inflow) / edgewise) / (REAR_WAKE_DEPTH_R * r);
+        let share = overlap(r, r, lateral) / (PI * r * r) * (downstream / (2.0 * r)).min(1.0);
+        2.0 * inflow * share / (1.0 + depth * depth)
+    }
+
+    /// Time constant of the inflow state, s; `None` when there is no flow.
+    pub(crate) fn inflow_time_constant(&self, rho: f64, omega: f64, axial: f64, edgewise: f64, inflow: f64) -> Option<f64> {
+        let r = self.radius_m;
+        let (climb, v) = (axial.max(0.0), inflow.max(0.0));
+        // d/dv of v √(edgewise² + (climb + v)²).
+        let flow = if edgewise > 0.0 {
+            let speed = (edgewise * edgewise + (climb + v) * (climb + v)).sqrt();
+            speed + v * (climb + v) / speed
+        } else {
+            climb + 2.0 * v
+        };
+        let damping = 2.0 * rho * PI * r * r * flow
             + self.thrust_per_inflow(rho, omega);
         (damping > 0.0).then(|| 8.0 / 3.0 * rho * r * r * r / damping)
     }

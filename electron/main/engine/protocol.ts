@@ -165,7 +165,7 @@ const RotorAeroSchema = z.strictObject({
   pitchToDiameter: num.min(0.2).max(1.5).optional(),
   rotorDragNsPerMRad: positive.optional(),
   blade: z.strictObject({ solidity: positive, liftSlopePerRad: positive }).optional(),
-  dynamicInflow: z.boolean().optional(), descent: z.boolean().optional(), coaxial: z.boolean().optional(),
+  dynamicInflow: z.boolean().optional(), forwardFlight: z.boolean().optional(), descent: z.boolean().optional(), coaxial: z.boolean().optional(),
   ceiling: z.boolean().optional(), wall: z.boolean().optional(), interaction: z.boolean().optional(),
 })
 export const EnvironmentSchema = z.strictObject({

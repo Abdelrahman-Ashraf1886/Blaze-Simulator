@@ -1,5 +1,19 @@
 # Development log
 
+## 2026-12-29 — Lift in forward flight
+
+- **Lift.** A rotor gains lift as air crosses it, and a rotor behind another loses some in its wake. On by default under **Detailed physics → Forward-flight lift**, so forward and windy flights differ from older recordings.
+- **Against NASA/TM-20250004795.** Total lift error of four rotors fell from 21.6% to 9.4% at 6 m/s and from 36.4% to 15.3% at 12 m/s (RMS). The front-to-rear balance error fell from 13.6% to 6.5% and from 14.9% to 3.2%.
+- **Fit.** One wake length is fitted to the two-rotor runs. The four-rotor runs were not used for it.
+
+Still off. At 12 m/s lift is about 15% low, and rear rotors 0.33R or higher lose more than measured. At 6 m/s, four rotors at equal height lose much less than measured. Other rotor spacings and real flights are not checked. With the setting off, the 15 stored cases are unchanged.
+
+The three ready-made drones were flown in Wind hold and Gust recovery at 6 and 12 m/s. All stayed in the air. Sudden wind now tips them 7 to 25 degrees for a moment instead of about 1. The 15-inch endurance quad misses the 1 cm limit in both at 12 m/s, by 4 cm in Wind hold after 20 s.
+
+## 2026-12-29 — Wind scenarios with rotor airflow
+
+**Wind hold** and **Gust recovery** were refused whenever **Rotor airflow** was on, the default since 24 December 2026. The engine took the airflow settings for a ground. It now checks for real surfaces, and both scenarios still refuse those.
+
 ## 2026-12-28 — S02: aircraft versions and real flight logs
 
 - **Measured flights.** A new Telemetry tab saves aircraft versions, imports PX4 and CSV logs, and compares them with simulated runs. Gaps stay empty.

@@ -152,6 +152,7 @@ fn aero(effect: &str) -> RotorAero {
         advance_ratio: (effect == "advanceRatio").then_some(PropData::ApcSf10x47),
         pitch_to_diameter: None, rotor_drag_ns_per_m_rad: None,
         descent: effect == "descent", dynamic_inflow: effect == "dynamicInflow",
+        forward_flight: false,
         coaxial: effect == "coaxial", interaction: effect == "interaction",
         ceiling: effect == "ceiling", wall: effect == "wall",
     }

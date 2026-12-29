@@ -4,7 +4,7 @@ fn config() -> RotorAero {
     RotorAero {
         radius_m: 0.127, advance_ratio: Some(PropData::ApcSf10x47), rotor_drag_ns_per_m_rad: None,
         blade: Some(Blade { solidity: 0.125, lift_slope_per_rad: 5.73 }),
-        dynamic_inflow: false, descent: false, coaxial: false, ceiling: false,
+        dynamic_inflow: false, forward_flight: false, descent: false, coaxial: false, ceiling: false,
         pitch_to_diameter: None, wall: false, interaction: false,
     }
 }

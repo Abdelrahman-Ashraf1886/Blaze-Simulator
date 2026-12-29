@@ -375,10 +375,12 @@ fn land_with_rotor_airflow_detects_the_ground_again_after_tipping() {
     let aero = RotorAero {
         radius_m: 0.1651, advance_ratio: Some(PropData::ApcSf10x47), pitch_to_diameter: Some(4.4 / 13.0),
         rotor_drag_ns_per_m_rad: None, blade: Some(Blade { solidity: 0.125, lift_slope_per_rad: 5.73 }),
-        dynamic_inflow: true, descent: true, coaxial: true, ceiling: true, wall: true, interaction: true,
+        dynamic_inflow: true, forward_flight: false, descent: true, coaxial: true, ceiling: true, wall: true, interaction: true,
     };
-    for rotor_aero in [None, Some(aero)] {
-        let name = if rotor_aero.is_some() { "airflow on" } else { "airflow off" };
+    for (name, rotor_aero) in [
+        ("airflow off", None), ("airflow on", Some(aero)),
+        ("forward flight on", Some(RotorAero { forward_flight: true, ..aero })),
+    ] {
         let (mut sim, mut controller, start) = ground_fixture_with(1.0, rotor_aero);
         let takeoff = TakeoffParams::default();
         for _ in 0..ticks(&sim, takeoff.mpc_spoolup_time + takeoff.mpc_tko_ramp_t + 10.0) {

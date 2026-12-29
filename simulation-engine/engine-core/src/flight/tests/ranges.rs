@@ -1,7 +1,7 @@
 use super::*;
 use crate::airflow::{Airflow, Profile};
 use crate::ground_effect::MIN_HEIGHT_RATIO;
-use crate::rotor_aero::{MAX_BLADE_CLIMB_RATIO, MIN_CEILING_R, MIN_DESCENT_RATIO, WALL_NEAREST_R};
+use crate::rotor_aero::{MAX_BLADE_CLIMB_RATIO, MAX_EDGEWISE_RATIO, REAR_WAKE_HEIGHT_R, MIN_CEILING_R, MIN_DESCENT_RATIO, WALL_NEAREST_R};
 use crate::wind::{MAX_SHEAR_HEIGHT_M, MIN_SHEAR_HEIGHT_M};
 
 fn exercise(
@@ -76,6 +76,28 @@ fn dynamic_inflow_reports_unsupported_axial_flow() {
     };
     exercise(Effect::DynamicInflow, [(MAX_BLADE_CLIMB_RATIO, false), (0.4, false), (1.31, true)], make);
     exercise(Effect::DynamicInflow, [(0.0, false), (0.4, false), (-0.1, true)], make);
+}
+
+#[test]
+fn forward_flight_reports_speeds_beyond_the_comparison() {
+    let v = quad(1.0);
+    let environment = env(Some(RotorAero { forward_flight: true, ..off() }));
+    exercise(Effect::ForwardFlight, [(0.0, false), (0.99 * MAX_EDGEWISE_RATIO, false), (1.01 * MAX_EDGEWISE_RATIO, true)], |mu| {
+        let (f, mut s) = setup(&v, &environment, [0.0, 0.0, 10.0]);
+        s.set_velocity(Vector::X * (mu * W * R), Vector::ZERO);
+        (f, s)
+    });
+}
+
+#[test]
+fn rear_wake_reports_heights_beyond_the_measured_ones() {
+    let environment = env(Some(RotorAero { forward_flight: true, ..off() }));
+    exercise(Effect::RearWake, [(0.0, false), (0.99 * REAR_WAKE_HEIGHT_R, false), (1.01 * REAR_WAKE_HEIGHT_R, true)], |z| {
+        let v = vehicle(1.0, &[([0.2, 0.0, 0.0], Spin::Ccw), ([-0.2, 0.0, z * R], Spin::Cw)]);
+        let (f, mut s) = setup(&v, &environment, [0.0, 0.0, 10.0]);
+        s.set_velocity(Vector::X * 5.0, Vector::ZERO);
+        (f, s)
+    });
 }
 
 #[test]

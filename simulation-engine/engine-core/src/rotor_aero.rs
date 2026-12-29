@@ -73,9 +73,12 @@
 //! 0.655x⁴ (Leishman's empirical fit to the vortex ring state, reproduced as eq.
 //! 2.2 of Flow 3, E7, 2023, doi:10.1017/flo.2022.31; κ = 1 so hover is unchanged).
 //! The thrust change at fixed rotor speed, −k(axial + v_i − v_h), is our use of
-//! the blade element sensitivity above. Below x = −2 (windmill brake) the value
-//! at −2 is held. It is a mean value: the unsteadiness of the vortex ring state
-//! is not modelled.
+//! the blade element sensitivity above. v_h in x is the hover inflow of the
+//! thrust being made, which rises in a descent, so both are solved together.
+//! Below x = −2 (windmill brake) the value at −2 is held. It is a mean value:
+//! the unsteadiness of the vortex ring state is not modelled. Compared with 19
+//! propellers in oblique wind (Drones 2019, 3, 77, dataset S1); nothing is fitted
+//! to them. Sinking faster than 2 v_h at rest, the thrust is still far too high.
 //!
 //! # Coaxial downwash (`coaxial`)
 //!
@@ -339,8 +342,9 @@ impl RotorAero {
             -v / 2.0 + (v * v / 4.0 + h * h).sqrt()
         };
         let inflow = if self.descent && axial < 0.0 {
-            let v = axial.max(MIN_DESCENT_RATIO * hover);
-            let induced = descent_inflow(v, hover);
+            let made = self.descent_hover_inflow(rho, slope, thrust, hover, axial);
+            let v = axial.max(MIN_DESCENT_RATIO * made);
+            let induced = descent_inflow(v, made);
             thrust -= slope * (v + induced - hover);
             induced
         } else {
@@ -350,6 +354,26 @@ impl RotorAero {
             thrust -= slope * (wake + momentum(wake, hover) - hover);
         }
         (thrust, inflow)
+    }
+
+    /// Hover inflow of the thrust a descending rotor makes, m/s; `thrust` and
+    /// `hover` are its values at the same speed in still air.
+    fn descent_hover_inflow(&self, rho: f64, slope: f64, thrust: f64, hover: f64, axial: f64) -> f64 {
+        if !(thrust > 0.0 && hover > 0.0) {
+            return hover;
+        }
+        let mass_flow = 2.0 * rho * PI * self.radius_m * self.radius_m;
+        let residual = |h: f64| {
+            let v = axial.max(MIN_DESCENT_RATIO * h);
+            mass_flow * h * h - thrust + slope * (v + descent_inflow(v, h) - hover)
+        };
+        // Rising in h; the net flow is never below −h, which bounds the root.
+        let (mut low, mut high) = (0.0, (slope + (slope * slope + 4.0 * mass_flow * (thrust + slope * hover)).sqrt()) / (2.0 * mass_flow));
+        for _ in 0..60 {
+            let middle = 0.5 * (low + high);
+            if residual(middle) > 0.0 { high = middle } else { low = middle }
+        }
+        0.5 * (low + high)
     }
 
     /// Induced velocity of a rotor making `thrust` without edgewise flow, m/s.

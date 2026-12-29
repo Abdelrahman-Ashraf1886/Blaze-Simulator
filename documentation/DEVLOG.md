@@ -1,5 +1,14 @@
 # Development log
 
+## 2026-12-29 — Thrust in descents
+
+**Rotor airflow** gave far too much thrust in fast descents. Its formula needs the hover airflow of the thrust being made, and the engine used the still-air value. Both are now solved together. No number is fitted.
+
+- **19 propellers in oblique wind** ([Drones 2019, 3, 77](https://www.mdpi.com/2504-446X/3/4/77), dataset S1). The form was chosen on ten propellers. On the nine held back, RMS thrust error in descents fell from 46% to 17% of still-air thrust, with forward-flight lift on.
+- **NeuroBEM calibration segments.** Error over all samples went from 0.097 g to 0.096 g. Segments within limits went from 84 to 82 of 106. Above 5 m/s forward and sinking faster than 6 m/s, thrust is now 0.14 g too low instead of 0.05 g too high.
+
+Still off. Sinking faster than twice the hover airflow, thrust remains about 64% too high and is reported as out of range. Recordings with descents differ from older ones.
+
 ## 2026-12-29 — Rear-rotor loss in descents
 
 **Forward-flight lift** took far too much lift from the rear rotors in fast descents. The loss now fades as the drone sinks and is zero once air rises through the front rotor.

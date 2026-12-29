@@ -115,9 +115,17 @@ fn rotor_drag_opposes_motion_and_counts_the_arm_once() {
 fn descent_thrust_matches_the_hand_value() {
     let (h, k) = hover();
     let on = RotorAero { descent: true, ..off() };
-    // x = −0.5: v_i = 1.3933125 v_h, inflow change (−0.5 + 1.3933125 − 1) v_h.
-    let (loads, _) = probe(Some(on), Vector::Z * (-0.5 * h), 0.0);
-    close(thrust_z(&loads), 4.0 * (T - k * (-0.106_687_5 * h)), 1e-9, "descent");
+    let area = std::f64::consts::PI * R * R;
+    // V/v_h = −0.5, −1 and −1.5 at the hover inflow of the thrust made: v_i/v_h from the fit.
+    for (x, induced) in [(-0.5, 1.393_312_5), (-1.0, 1.816), (-1.5, 2.082_812_5), (-2.0, 1.026)] {
+        // 2ρA s² = T − k((x + v_i/v_h)s − h), solved for s.
+        let (a, b) = (2.0 * WIND_RHO * area, k * (x + induced));
+        let s = (-b + (b * b + 4.0 * a * (T + k * h)).sqrt()) / (2.0 * a);
+        let (loads, _) = probe(Some(on), Vector::Z * (x * s), 0.0);
+        close(thrust_z(&loads), 4.0 * a * s * s, 1e-9, "descent");
+    }
+    let held = |sink: f64| thrust_z(&probe(Some(on), Vector::Z * -sink, 0.0).0);
+    close(held(40.0), held(60.0), 1e-12, "held in the windmill brake");
     assert_eq!(probe(Some(on), Vector::Z * h, 0.0).0.rotor_aero_added_thrust_n, 0.0, "climb untouched");
 }
 

@@ -1,0 +1,14 @@
+{
+  "source": "NeuroBEM authors' release at https://download.ifi.uzh.ch/rpg/NeuroBEM/ : code.tar.xz (SHA-256 6a2c384491f6c779692ad10e27e64b9ef457440f880239881034ccfc0a9b0386), files simulator/include/params.h and simulator/src/simulator/quadcopter.cpp, and Readme.md (SHA-256 69c0a051bac4189620790b302a19d158557c52d160271b633325bed532f6350e). Mass 0.752 kg is the code value; the readme says 0.772 kg, but the published residual forces equal measured acceleration times 0.752 minus prediction. Hub offsets converted from FRD to FLU in logged order: back right, front right, back left, front left. Lift slope 6.4398 per rad is the authors' fit for constant chord and a linear polar, the assumptions of the engine's blade formula. pitchToDiameter 0.567 is derived: pi * 0.75 * tan(21.77 deg - 11 deg * 0.75), blade angle at 75% radius. The advance-ratio curve itself is the APC 10x4.7 table, not a measurement of this propeller.",
+  "mass_kg": 0.752,
+  "air_density_kg_m3": 1.204,
+  "hubs_body_m": [[-0.078, -0.1, -0.027], [0.078, -0.1, -0.027], [-0.078, 0.1, -0.027], [0.078, 0.1, -0.027]],
+  "aero": {
+    "radiusM": 0.06477,
+    "advanceRatio": "apc-sf-10x4.7",
+    "pitchToDiameter": 0.567,
+    "blade": {"solidity": 0.215, "liftSlopePerRad": 6.4398},
+    "dynamicInflow": true,
+    "descent": true
+  }
+}

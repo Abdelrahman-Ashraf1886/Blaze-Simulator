@@ -4,8 +4,10 @@
 
 - **NeuroBEM.** The plain rotor model passes 3 of the 13 flights and the older history model passes 7. The plain model passes up to 6.8 m/s and fails from 8.8 m/s.
 - **AI-IO.** Six flights from a second drone were added as extra evidence. The plain model passes 2 and a reduced history model passes 6.
+- **Airflow effects.** With all three on and the thrust refitted, 5 of the 13 pass. Without refitting, only 2 pass.
+- **Likely gap.** The engine has no extra thrust from sideways flight. The error grows with sideways speed.
 
-Not tested. No airflow effect was compared on these real flights, because the drones' blade and hub data are missing. [Evidence](validation/S03/README.md).
+Not done. The app keeps these effects on, and the roadmap says opt-in until a real aircraft is measured. [Evidence](validation/S03/README.md).
 
 ## 2026-12-28 — S02: aircraft versions and real flight logs
 

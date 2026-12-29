@@ -54,7 +54,7 @@ Proposed scoring rubric for the declared release. Before testing, freeze an equa
 
 ### S03 · Propulsion and airflow
 
-- [ ] Physics / P03–04 — [In progress](validation/S03/README.md). The 13 public flights are replayed: 3 pass. Airflow effects on those flights are not tested. Depends on S01.
+- [ ] Physics / P03–04 — [In progress](validation/S03/README.md). The 13 public flights are replayed: 3 pass, and 5 with airflow effects on. Open: the app has those effects on, and the rule below says opt-in. Depends on S01.
 - Work — Separate measured, fitted and assumed coefficients. Compare static and dynamic inflow, voltage dependence, ESC lag, rotor coupling, ground, wall and ceiling effects. Screen high-descent and crosswind cases before enabling new models.
 - Acceptance — Replay the same 13 public flights and different-voltage case. Publish per-flight errors, runtime and ablation plots against both baselines. Reject silent extrapolation. Keep experimental models opt-in until B01 and F02 pass.
 

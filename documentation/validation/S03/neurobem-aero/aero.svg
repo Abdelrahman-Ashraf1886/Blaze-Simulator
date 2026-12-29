@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="500" viewBox="0 0 930 500" role="img">
+<title>S03 airflow effects on the NeuroBEM flights (scale refitted on calibration)</title><rect width="100%" height="100%" fill="#fff"/>
+<g font-family="system-ui,sans-serif" font-size="12" fill="#212f38">
+<text x="110" y="25" text-anchor="start">S03 airflow effects on the NeuroBEM flights (scale refitted on calibration)</text>
+<path d="M720 56h18" stroke="#63788b" stroke-width="2"/>
+<text x="745" y="60" text-anchor="start">plain</text>
+<path d="M720 77h18" stroke="#16746b" stroke-width="2"/>
+<text x="745" y="81" text-anchor="start">advance ratio only</text>
+<path d="M720 98h18" stroke="#b04c35" stroke-width="2"/>
+<text x="745" y="102" text-anchor="start">dynamic inflow only</text>
+<path d="M720 119h18" stroke="#6649a3" stroke-width="2"/>
+<text x="745" y="123" text-anchor="start">descent only</text>
+<path d="M720 140h18" stroke="#1d5b92" stroke-width="2"/>
+<text x="745" y="144" text-anchor="start">all</text>
+<path d="M720 161h18" stroke="#a06517" stroke-width="2"/>
+<text x="745" y="165" text-anchor="start">authors&#x27; BEM+NN</text>
+<text x="110" y="53" text-anchor="start">Body-Z specific force RMSE (g)</text>
+<path d="M110 205.0H690" stroke="#e2e9ee"/>
+<text x="102" y="209.0" text-anchor="end">0.01356</text>
+<path d="M110 168.75H690" stroke="#e2e9ee"/>
+<text x="102" y="172.75" text-anchor="end">0.1428</text>
+<path d="M110 132.5H690" stroke="#e2e9ee"/>
+<text x="102" y="136.5" text-anchor="end">0.272</text>
+<path d="M110 96.25H690" stroke="#e2e9ee"/>
+<text x="102" y="100.25" text-anchor="end">0.4012</text>
+<path d="M110 60.0H690" stroke="#e2e9ee"/>
+<text x="102" y="64.0" text-anchor="end">0.5304</text>
+<polyline points="110.00,178.40 158.33,123.07 206.67,196.35 255.00,162.82 303.33,141.29 351.67,166.61 400.00,198.38 448.33,188.73 496.67,121.84 545.00,60.00 593.33,138.75 641.67,178.23 690.00,111.69" fill="none" stroke="#63788b" stroke-width="1.5"/>
+<circle cx="110.00" cy="178.40" r="2.5" fill="#63788b"/>
+<circle cx="158.33" cy="123.07" r="2.5" fill="#63788b"/>
+<circle cx="206.67" cy="196.35" r="2.5" fill="#63788b"/>
+<circle cx="255.00" cy="162.82" r="2.5" fill="#63788b"/>
+<circle cx="303.33" cy="141.29" r="2.5" fill="#63788b"/>
+<circle cx="351.67" cy="166.61" r="2.5" fill="#63788b"/>
+<circle cx="400.00" cy="198.38" r="2.5" fill="#63788b"/>
+<circle cx="448.33" cy="188.73" r="2.5" fill="#63788b"/>
+<circle cx="496.67" cy="121.84" r="2.5" fill="#63788b"/>
+<circle cx="545.00" cy="60.00" r="2.5" fill="#63788b"/>
+<circle cx="593.33" cy="138.75" r="2.5" fill="#63788b"/>
+<circle cx="641.67" cy="178.23" r="2.5" fill="#63788b"/>
+<circle cx="690.00" cy="111.69" r="2.5" fill="#63788b"/>
+<polyline points="110.00,183.49 158.33,149.22 206.67,196.08 255.00,168.13 303.33,154.72 351.67,171.01 400.00,205.00 448.33,193.61 496.67,142.31 545.00,95.12 593.33,146.82 641.67,182.85 690.00,112.29" fill="none" stroke="#16746b" stroke-width="1.5"/>
+<circle cx="110.00" cy="183.49" r="2.5" fill="#16746b"/>
+<circle cx="158.33" cy="149.22" r="2.5" fill="#16746b"/>
+<circle cx="206.67" cy="196.08" r="2.5" fill="#16746b"/>
+<circle cx="255.00" cy="168.13" r="2.5" fill="#16746b"/>
+<circle cx="303.33" cy="154.72" r="2.5" fill="#16746b"/>
+<circle cx="351.67" cy="171.01" r="2.5" fill="#16746b"/>
+<circle cx="400.00" cy="205.00" r="2.5" fill="#16746b"/>
+<circle cx="448.33" cy="193.61" r="2.5" fill="#16746b"/>
+<circle cx="496.67" cy="142.31" r="2.5" fill="#16746b"/>
+<circle cx="545.00" cy="95.12" r="2.5" fill="#16746b"/>
+<circle cx="593.33" cy="146.82" r="2.5" fill="#16746b"/>
+<circle cx="641.67" cy="182.85" r="2.5" fill="#16746b"/>
+<circle cx="690.00" cy="112.29" r="2.5" fill="#16746b"/>
+<polyline points="110.00,178.53 158.33,123.87 206.67,196.34 255.00,162.70 303.33,140.97 351.67,166.71 400.00,198.45 448.33,188.86 496.67,122.83 545.00,61.59 593.33,139.11 641.67,178.71 690.00,112.09" fill="none" stroke="#b04c35" stroke-width="1.5"/>
+<circle cx="110.00" cy="178.53" r="2.5" fill="#b04c35"/>
+<circle cx="158.33" cy="123.87" r="2.5" fill="#b04c35"/>
+<circle cx="206.67" cy="196.34" r="2.5" fill="#b04c35"/>
+<circle cx="255.00" cy="162.70" r="2.5" fill="#b04c35"/>
+<circle cx="303.33" cy="140.97" r="2.5" fill="#b04c35"/>
+<circle cx="351.67" cy="166.71" r="2.5" fill="#b04c35"/>
+<circle cx="400.00" cy="198.45" r="2.5" fill="#b04c35"/>
+<circle cx="448.33" cy="188.86" r="2.5" fill="#b04c35"/>
+<circle cx="496.67" cy="122.83" r="2.5" fill="#b04c35"/>
+<circle cx="545.00" cy="61.59" r="2.5" fill="#b04c35"/>
+<circle cx="593.33" cy="139.11" r="2.5" fill="#b04c35"/>
+<circle cx="641.67" cy="178.71" r="2.5" fill="#b04c35"/>
+<circle cx="690.00" cy="112.09" r="2.5" fill="#b04c35"/>
+<polyline points="110.00,177.47 158.33,136.52 206.67,195.78 255.00,172.95 303.33,154.83 351.67,162.58 400.00,195.74 448.33,188.72 496.67,141.14 545.00,94.74 593.33,137.11 641.67,178.50 690.00,106.88" fill="none" stroke="#6649a3" stroke-width="1.5"/>
+<circle cx="110.00" cy="177.47" r="2.5" fill="#6649a3"/>
+<circle cx="158.33" cy="136.52" r="2.5" fill="#6649a3"/>
+<circle cx="206.67" cy="195.78" r="2.5" fill="#6649a3"/>
+<circle cx="255.00" cy="172.95" r="2.5" fill="#6649a3"/>
+<circle cx="303.33" cy="154.83" r="2.5" fill="#6649a3"/>
+<circle cx="351.67" cy="162.58" r="2.5" fill="#6649a3"/>
+<circle cx="400.00" cy="195.74" r="2.5" fill="#6649a3"/>
+<circle cx="448.33" cy="188.72" r="2.5" fill="#6649a3"/>
+<circle cx="496.67" cy="141.14" r="2.5" fill="#6649a3"/>
+<circle cx="545.00" cy="94.74" r="2.5" fill="#6649a3"/>
+<circle cx="593.33" cy="137.11" r="2.5" fill="#6649a3"/>
+<circle cx="641.67" cy="178.50" r="2.5" fill="#6649a3"/>
+<circle cx="690.00" cy="106.88" r="2.5" fill="#6649a3"/>
+<polyline points="110.00,182.93 158.33,159.77 206.67,197.36 255.00,175.84 303.33,164.54 351.67,167.20 400.00,204.60 448.33,193.85 496.67,163.26 545.00,133.11 593.33,144.66 641.67,181.74 690.00,106.69" fill="none" stroke="#1d5b92" stroke-width="1.5"/>
+<circle cx="110.00" cy="182.93" r="2.5" fill="#1d5b92"/>
+<circle cx="158.33" cy="159.77" r="2.5" fill="#1d5b92"/>
+<circle cx="206.67" cy="197.36" r="2.5" fill="#1d5b92"/>
+<circle cx="255.00" cy="175.84" r="2.5" fill="#1d5b92"/>
+<circle cx="303.33" cy="164.54" r="2.5" fill="#1d5b92"/>
+<circle cx="351.67" cy="167.20" r="2.5" fill="#1d5b92"/>
+<circle cx="400.00" cy="204.60" r="2.5" fill="#1d5b92"/>
+<circle cx="448.33" cy="193.85" r="2.5" fill="#1d5b92"/>
+<circle cx="496.67" cy="163.26" r="2.5" fill="#1d5b92"/>
+<circle cx="545.00" cy="133.11" r="2.5" fill="#1d5b92"/>
+<circle cx="593.33" cy="144.66" r="2.5" fill="#1d5b92"/>
+<circle cx="641.67" cy="181.74" r="2.5" fill="#1d5b92"/>
+<circle cx="690.00" cy="106.69" r="2.5" fill="#1d5b92"/>
+<polyline points="110.00,199.44 158.33,194.09 206.67,202.85 255.00,193.84 303.33,190.59 351.67,200.19 400.00,203.15 448.33,200.71 496.67,195.86 545.00,182.53 593.33,189.86 641.67,197.06 690.00,186.28" fill="none" stroke="#a06517" stroke-width="1.5"/>
+<circle cx="110.00" cy="199.44" r="2.5" fill="#a06517"/>
+<circle cx="158.33" cy="194.09" r="2.5" fill="#a06517"/>
+<circle cx="206.67" cy="202.85" r="2.5" fill="#a06517"/>
+<circle cx="255.00" cy="193.84" r="2.5" fill="#a06517"/>
+<circle cx="303.33" cy="190.59" r="2.5" fill="#a06517"/>
+<circle cx="351.67" cy="200.19" r="2.5" fill="#a06517"/>
+<circle cx="400.00" cy="203.15" r="2.5" fill="#a06517"/>
+<circle cx="448.33" cy="200.71" r="2.5" fill="#a06517"/>
+<circle cx="496.67" cy="195.86" r="2.5" fill="#a06517"/>
+<circle cx="545.00" cy="182.53" r="2.5" fill="#a06517"/>
+<circle cx="593.33" cy="189.86" r="2.5" fill="#a06517"/>
+<circle cx="641.67" cy="197.06" r="2.5" fill="#a06517"/>
+<circle cx="690.00" cy="186.28" r="2.5" fill="#a06517"/>
+<text x="110" y="258" text-anchor="start">Signed body-Z bias (g)</text>
+<path d="M110 410.0H690" stroke="#e2e9ee"/>
+<text x="102" y="414.0" text-anchor="end">-0.2712</text>
+<path d="M110 373.75H690" stroke="#e2e9ee"/>
+<text x="102" y="377.75" text-anchor="end">-0.1926</text>
+<path d="M110 337.5H690" stroke="#e2e9ee"/>
+<text x="102" y="341.5" text-anchor="end">-0.1141</text>
+<path d="M110 301.25H690" stroke="#e2e9ee"/>
+<text x="102" y="305.25" text-anchor="end">-0.03557</text>
+<path d="M110 265.0H690" stroke="#e2e9ee"/>
+<text x="102" y="269.0" text-anchor="end">0.04297</text>
+<text x="110.0" y="427" text-anchor="middle">1</text>
+<text x="158.33333333333331" y="427" text-anchor="middle">2</text>
+<text x="206.66666666666666" y="427" text-anchor="middle">3</text>
+<text x="255.0" y="427" text-anchor="middle">4</text>
+<text x="303.3333333333333" y="427" text-anchor="middle">5</text>
+<text x="351.6666666666667" y="427" text-anchor="middle">6</text>
+<text x="400.0" y="427" text-anchor="middle">7</text>
+<text x="448.33333333333337" y="427" text-anchor="middle">8</text>
+<text x="496.66666666666663" y="427" text-anchor="middle">9</text>
+<text x="545.0" y="427" text-anchor="middle">10</text>
+<text x="593.3333333333334" y="427" text-anchor="middle">11</text>
+<text x="641.6666666666666" y="427" text-anchor="middle">12</text>
+<text x="690.0" y="427" text-anchor="middle">13</text>
+<polyline points="110.00,292.88 158.33,289.42 206.67,291.48 255.00,300.77 303.33,298.90 351.67,321.19 400.00,301.13 448.33,298.81 496.67,314.31 545.00,339.39 593.33,358.95 641.67,298.08 690.00,382.16" fill="none" stroke="#63788b" stroke-width="1.5"/>
+<circle cx="110.00" cy="292.88" r="2.5" fill="#63788b"/>
+<circle cx="158.33" cy="289.42" r="2.5" fill="#63788b"/>
+<circle cx="206.67" cy="291.48" r="2.5" fill="#63788b"/>
+<circle cx="255.00" cy="300.77" r="2.5" fill="#63788b"/>
+<circle cx="303.33" cy="298.90" r="2.5" fill="#63788b"/>
+<circle cx="351.67" cy="321.19" r="2.5" fill="#63788b"/>
+<circle cx="400.00" cy="301.13" r="2.5" fill="#63788b"/>
+<circle cx="448.33" cy="298.81" r="2.5" fill="#63788b"/>
+<circle cx="496.67" cy="314.31" r="2.5" fill="#63788b"/>
+<circle cx="545.00" cy="339.39" r="2.5" fill="#63788b"/>
+<circle cx="593.33" cy="358.95" r="2.5" fill="#63788b"/>
+<circle cx="641.67" cy="298.08" r="2.5" fill="#63788b"/>
+<circle cx="690.00" cy="382.16" r="2.5" fill="#63788b"/>
+<polyline points="110.00,285.70 158.33,308.67 206.67,277.17 255.00,307.55 303.33,315.37 351.67,312.54 400.00,283.52 448.33,288.28 496.67,331.72 545.00,391.74 593.33,351.99 641.67,286.92 690.00,400.64" fill="none" stroke="#16746b" stroke-width="1.5"/>
+<circle cx="110.00" cy="285.70" r="2.5" fill="#16746b"/>
+<circle cx="158.33" cy="308.67" r="2.5" fill="#16746b"/>
+<circle cx="206.67" cy="277.17" r="2.5" fill="#16746b"/>
+<circle cx="255.00" cy="307.55" r="2.5" fill="#16746b"/>
+<circle cx="303.33" cy="315.37" r="2.5" fill="#16746b"/>
+<circle cx="351.67" cy="312.54" r="2.5" fill="#16746b"/>
+<circle cx="400.00" cy="283.52" r="2.5" fill="#16746b"/>
+<circle cx="448.33" cy="288.28" r="2.5" fill="#16746b"/>
+<circle cx="496.67" cy="331.72" r="2.5" fill="#16746b"/>
+<circle cx="545.00" cy="391.74" r="2.5" fill="#16746b"/>
+<circle cx="593.33" cy="351.99" r="2.5" fill="#16746b"/>
+<circle cx="641.67" cy="286.92" r="2.5" fill="#16746b"/>
+<circle cx="690.00" cy="400.64" r="2.5" fill="#16746b"/>
+<polyline points="110.00,292.72 158.33,289.37 206.67,291.37 255.00,300.58 303.33,298.61 351.67,320.96 400.00,301.01 448.33,298.68 496.67,314.27 545.00,339.40 593.33,358.71 641.67,297.97 690.00,381.91" fill="none" stroke="#b04c35" stroke-width="1.5"/>
+<circle cx="110.00" cy="292.72" r="2.5" fill="#b04c35"/>
+<circle cx="158.33" cy="289.37" r="2.5" fill="#b04c35"/>
+<circle cx="206.67" cy="291.37" r="2.5" fill="#b04c35"/>
+<circle cx="255.00" cy="300.58" r="2.5" fill="#b04c35"/>
+<circle cx="303.33" cy="298.61" r="2.5" fill="#b04c35"/>
+<circle cx="351.67" cy="320.96" r="2.5" fill="#b04c35"/>
+<circle cx="400.00" cy="301.01" r="2.5" fill="#b04c35"/>
+<circle cx="448.33" cy="298.68" r="2.5" fill="#b04c35"/>
+<circle cx="496.67" cy="314.27" r="2.5" fill="#b04c35"/>
+<circle cx="545.00" cy="339.40" r="2.5" fill="#b04c35"/>
+<circle cx="593.33" cy="358.71" r="2.5" fill="#b04c35"/>
+<circle cx="641.67" cy="297.97" r="2.5" fill="#b04c35"/>
+<circle cx="690.00" cy="381.91" r="2.5" fill="#b04c35"/>
+<polyline points="110.00,299.11 158.33,265.00 206.67,296.16 255.00,293.53 303.33,287.44 351.67,329.15 400.00,305.64 448.33,301.87 496.67,302.01 545.00,304.28 593.33,366.21 641.67,299.09 690.00,392.03" fill="none" stroke="#6649a3" stroke-width="1.5"/>
+<circle cx="110.00" cy="299.11" r="2.5" fill="#6649a3"/>
+<circle cx="158.33" cy="265.00" r="2.5" fill="#6649a3"/>
+<circle cx="206.67" cy="296.16" r="2.5" fill="#6649a3"/>
+<circle cx="255.00" cy="293.53" r="2.5" fill="#6649a3"/>
+<circle cx="303.33" cy="287.44" r="2.5" fill="#6649a3"/>
+<circle cx="351.67" cy="329.15" r="2.5" fill="#6649a3"/>
+<circle cx="400.00" cy="305.64" r="2.5" fill="#6649a3"/>
+<circle cx="448.33" cy="301.87" r="2.5" fill="#6649a3"/>
+<circle cx="496.67" cy="302.01" r="2.5" fill="#6649a3"/>
+<circle cx="545.00" cy="304.28" r="2.5" fill="#6649a3"/>
+<circle cx="593.33" cy="366.21" r="2.5" fill="#6649a3"/>
+<circle cx="641.67" cy="299.09" r="2.5" fill="#6649a3"/>
+<circle cx="690.00" cy="392.03" r="2.5" fill="#6649a3"/>
+<polyline points="110.00,291.74 158.33,284.60 206.67,281.83 255.00,300.04 303.33,303.43 351.67,320.24 400.00,287.98 448.33,291.29 496.67,319.60 545.00,356.98 593.33,359.08 641.67,288.06 690.00,410.00" fill="none" stroke="#1d5b92" stroke-width="1.5"/>
+<circle cx="110.00" cy="291.74" r="2.5" fill="#1d5b92"/>
+<circle cx="158.33" cy="284.60" r="2.5" fill="#1d5b92"/>
+<circle cx="206.67" cy="281.83" r="2.5" fill="#1d5b92"/>
+<circle cx="255.00" cy="300.04" r="2.5" fill="#1d5b92"/>
+<circle cx="303.33" cy="303.43" r="2.5" fill="#1d5b92"/>
+<circle cx="351.67" cy="320.24" r="2.5" fill="#1d5b92"/>
+<circle cx="400.00" cy="287.98" r="2.5" fill="#1d5b92"/>
+<circle cx="448.33" cy="291.29" r="2.5" fill="#1d5b92"/>
+<circle cx="496.67" cy="319.60" r="2.5" fill="#1d5b92"/>
+<circle cx="545.00" cy="356.98" r="2.5" fill="#1d5b92"/>
+<circle cx="593.33" cy="359.08" r="2.5" fill="#1d5b92"/>
+<circle cx="641.67" cy="288.06" r="2.5" fill="#1d5b92"/>
+<circle cx="690.00" cy="410.00" r="2.5" fill="#1d5b92"/>
+<polyline points="110.00,274.25 158.33,279.45 206.67,282.66 255.00,281.50 303.33,277.66 351.67,284.66 400.00,293.42 448.33,292.02 496.67,291.67 545.00,304.01 593.33,307.09 641.67,291.80 690.00,307.68" fill="none" stroke="#a06517" stroke-width="1.5"/>
+<circle cx="110.00" cy="274.25" r="2.5" fill="#a06517"/>
+<circle cx="158.33" cy="279.45" r="2.5" fill="#a06517"/>
+<circle cx="206.67" cy="282.66" r="2.5" fill="#a06517"/>
+<circle cx="255.00" cy="281.50" r="2.5" fill="#a06517"/>
+<circle cx="303.33" cy="277.66" r="2.5" fill="#a06517"/>
+<circle cx="351.67" cy="284.66" r="2.5" fill="#a06517"/>
+<circle cx="400.00" cy="293.42" r="2.5" fill="#a06517"/>
+<circle cx="448.33" cy="292.02" r="2.5" fill="#a06517"/>
+<circle cx="496.67" cy="291.67" r="2.5" fill="#a06517"/>
+<circle cx="545.00" cy="304.01" r="2.5" fill="#a06517"/>
+<circle cx="593.33" cy="307.09" r="2.5" fill="#a06517"/>
+<circle cx="641.67" cy="291.80" r="2.5" fill="#a06517"/>
+<circle cx="690.00" cy="307.68" r="2.5" fill="#a06517"/>
+<text x="400.0" y="475" text-anchor="middle">Pinned test segment number (see CSV)</text>
+</g></svg>

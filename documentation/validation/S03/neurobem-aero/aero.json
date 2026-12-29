@@ -1,0 +1,2500 @@
+{
+  "processed_data_zip_sha256": "a3e2e83d156b48a95c346c4fd9b3ded0b62781331dc613f1cb9ab285be2b36a8",
+  "testset_txt_sha256": "d59cd589105cf4cd3fcfe0a34a0b4824d6ae2560db13d34b9a7acd169deeb367",
+  "predictions_tar_xz_sha256": "831017016064f00cfa7668ad24788944e3dc23705d8b5840717ca86c87f3a093",
+  "configuration": {
+    "source": "NeuroBEM authors' release at https://download.ifi.uzh.ch/rpg/NeuroBEM/ : code.tar.xz (SHA-256 6a2c384491f6c779692ad10e27e64b9ef457440f880239881034ccfc0a9b0386), files simulator/include/params.h and simulator/src/simulator/quadcopter.cpp, and Readme.md (SHA-256 69c0a051bac4189620790b302a19d158557c52d160271b633325bed532f6350e). Mass 0.752 kg is the code value; the readme says 0.772 kg, but the published residual forces equal measured acceleration times 0.752 minus prediction. Hub offsets converted from FRD to FLU in logged order: back right, front right, back left, front left. Lift slope 6.4398 per rad is the authors' fit for constant chord and a linear polar, the assumptions of the engine's blade formula. pitchToDiameter 0.567 is derived: pi * 0.75 * tan(21.77 deg - 11 deg * 0.75), blade angle at 75% radius. The advance-ratio curve itself is the APC 10x4.7 table, not a measurement of this propeller.",
+    "mass_kg": 0.752,
+    "air_density_kg_m3": 1.204,
+    "hubs_body_m": [
+      [
+        -0.078,
+        -0.1,
+        -0.027
+      ],
+      [
+        0.078,
+        -0.1,
+        -0.027
+      ],
+      [
+        -0.078,
+        0.1,
+        -0.027
+      ],
+      [
+        0.078,
+        0.1,
+        -0.027
+      ]
+    ],
+    "aero": {
+      "radiusM": 0.06477,
+      "advanceRatio": "apc-sf-10x4.7",
+      "pitchToDiameter": 0.567,
+      "blade": {
+        "solidity": 0.215,
+        "liftSlopePerRad": 6.4398
+      },
+      "dynamicInflow": true,
+      "descent": true
+    }
+  },
+  "rmse_limit_g": 0.1,
+  "abs_bias_limit_g": 0.05,
+  "kt_over_mass": {
+    "plain": 1.9460172569697985e-06,
+    "all": 2.010899327730105e-06,
+    "advance ratio only": 2.029872768252689e-06,
+    "dynamic inflow only": 1.946569583541324e-06,
+    "descent only": 1.9269079517437647e-06,
+    "all minus advance ratio": 1.928094062007182e-06,
+    "all minus dynamic inflow": 2.009652948243801e-06,
+    "all minus descent": 2.0304281609368533e-06
+  },
+  "calibration_rmse_g": {
+    "plain": 0.13857945646909609,
+    "all": 0.09967711474343448,
+    "advance ratio only": 0.1067637917612644,
+    "dynamic inflow only": 0.1365247493549037,
+    "descent only": 0.12438870294699603,
+    "all minus advance ratio": 0.12293531012647763,
+    "all minus dynamic inflow": 0.09997023035394048,
+    "all minus descent": 0.10588741322101076
+  },
+  "top_speed_m_s": {
+    "2021-02-18-13-44-23_seg_2": 9.693033549107483,
+    "2021-02-18-16-53-35_seg_2": 15.091704875808423,
+    "2021-02-18-17-03-20_seg_2": 6.515827002067032,
+    "2021-02-18-17-19-08_seg_2": 11.26421771506501,
+    "2021-02-18-17-26-00_seg_1": 14.260971031308683,
+    "2021-02-18-18-08-45_seg_1": 11.810193776321361,
+    "2021-02-23-10-48-03_seg_2": 3.45457591509406,
+    "2021-02-23-11-41-38_seg_3": 6.801856580509716,
+    "2021-02-23-14-21-48_seg_3": 13.608924344566624,
+    "2021-02-23-17-27-24_seg_2": 17.724156442251367,
+    "2021-02-23-19-45-06_seg_2": 12.149684833972538,
+    "2021-02-23-22-26-25_seg_2": 8.823779844921841,
+    "2021-02-23-22-54-17_seg_1": 16.53706606051667
+  },
+  "summary": [
+    {
+      "model": "plain",
+      "scale": "plain scale",
+      "passing": 3,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.20517594963909674,
+        "ci95": [
+          0.13474127061650237,
+          0.28167501823898866
+        ]
+      },
+      "bias_g": {
+        "mean": -0.06410655850539483,
+        "ci95": [
+          -0.09971044313436211,
+          -0.03460679533508166
+        ]
+      },
+      "outside_engine_samples": 0
+    },
+    {
+      "model": "all",
+      "scale": "plain scale",
+      "passing": 2,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.1797351455325779,
+        "ci95": [
+          0.12303578882440046,
+          0.24289851260571
+        ]
+      },
+      "bias_g": {
+        "mean": -0.11587239941103235,
+        "ci95": [
+          -0.1698879155822471,
+          -0.07033910404353523
+        ]
+      },
+      "outside_engine_samples": 252
+    },
+    {
+      "model": "all",
+      "scale": "refitted scale",
+      "passing": 5,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.14776870021548796,
+        "ci95": [
+          0.09969738665220097,
+          0.20130894854131381
+        ]
+      },
+      "bias_g": {
+        "mean": -0.0653393961813659,
+        "ci95": [
+          -0.11337277370350382,
+          -0.026184753733560336
+        ]
+      },
+      "outside_engine_samples": 242
+    },
+    {
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "passing": 2,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.208926663842441,
+        "ci95": [
+          0.14068031769846476,
+          0.2823109539361438
+        ]
+      },
+      "bias_g": {
+        "mean": -0.13875551351018792,
+        "ci95": [
+          -0.19672307673604789,
+          -0.08804272872663167
+        ]
+      },
+      "outside_engine_samples": 95008
+    },
+    {
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "passing": 5,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.16829941081021363,
+        "ci95": [
+          0.1101540159468757,
+          0.23060138627516505
+        ]
+      },
+      "bias_g": {
+        "mean": -0.07316113386025067,
+        "ci95": [
+          -0.1217167972451508,
+          -0.031200884568988726
+        ]
+      },
+      "outside_engine_samples": 95008
+    },
+    {
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "passing": 3,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.20408353473096258,
+        "ci95": [
+          0.13417173225561901,
+          0.2796983164827707
+        ]
+      },
+      "bias_g": {
+        "mean": -0.06423836600540883,
+        "ci95": [
+          -0.0999044788287113,
+          -0.034729633243968855
+        ]
+      },
+      "outside_engine_samples": 95008
+    },
+    {
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "passing": 3,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.20391460441989107,
+        "ci95": [
+          0.13400771398892605,
+          0.27953597681780595
+        ]
+      },
+      "bias_g": {
+        "mean": -0.0637851358080557,
+        "ci95": [
+          -0.0993545346356731,
+          -0.03432545799907178
+        ]
+      },
+      "outside_engine_samples": 95008
+    },
+    {
+      "model": "descent only",
+      "scale": "plain scale",
+      "passing": 3,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.17901335630311932,
+        "ci95": [
+          0.1212151141185795,
+          0.24065128755273194
+        ]
+      },
+      "bias_g": {
+        "mean": -0.04082961091337733,
+        "ci95": [
+          -0.0806374172977224,
+          -0.006855985516397948
+        ]
+      },
+      "outside_engine_samples": 252
+    },
+    {
+      "model": "descent only",
+      "scale": "refitted scale",
+      "passing": 3,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.1841212096363398,
+        "ci95": [
+          0.12601818626887973,
+          0.24577308741331536
+        ]
+      },
+      "bias_g": {
+        "mean": -0.05644491788800902,
+        "ci95": [
+          -0.09776355883606218,
+          -0.021554579326114553
+        ]
+      },
+      "outside_engine_samples": 261
+    },
+    {
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "passing": 3,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.1781179420666707,
+        "ci95": [
+          0.1206612335590487,
+          0.23917445098486814
+        ]
+      },
+      "bias_g": {
+        "mean": -0.04116902004597675,
+        "ci95": [
+          -0.08083795257737149,
+          -0.007274181367055196
+        ]
+      },
+      "outside_engine_samples": 252
+    },
+    {
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "passing": 3,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.18295218200086732,
+        "ci95": [
+          0.1253316045778239,
+          0.2441151912680237
+        ]
+      },
+      "bias_g": {
+        "mean": -0.05581476710518921,
+        "ci95": [
+          -0.09696011948653883,
+          -0.021123090640725914
+        ]
+      },
+      "outside_engine_samples": 260
+    },
+    {
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "passing": 2,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.17918087667074392,
+        "ci95": [
+          0.122652596066643,
+          0.2422813732493719
+        ]
+      },
+      "bias_g": {
+        "mean": -0.11547856591817043,
+        "ci95": [
+          -0.16940561397527315,
+          -0.07009543855043218
+        ]
+      },
+      "outside_engine_samples": 252
+    },
+    {
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "passing": 5,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.1479660762876588,
+        "ci95": [
+          0.09964181236306766,
+          0.2016783824530766
+        ]
+      },
+      "bias_g": {
+        "mean": -0.06591417774239884,
+        "ci95": [
+          -0.11397740050654964,
+          -0.026660506588780667
+        ]
+      },
+      "outside_engine_samples": 242
+    },
+    {
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "passing": 2,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.20897140364984795,
+        "ci95": [
+          0.140849319785896,
+          0.28222229762226264
+        ]
+      },
+      "bias_g": {
+        "mean": -0.13894174171142337,
+        "ci95": [
+          -0.1969489369194526,
+          -0.08816998098525548
+        ]
+      },
+      "outside_engine_samples": 95008
+    },
+    {
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "passing": 5,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.16799233426210353,
+        "ci95": [
+          0.1100334965437571,
+          0.23007801228488023
+        ]
+      },
+      "bias_g": {
+        "mean": -0.0729148844079875,
+        "ci95": [
+          -0.12146882474150839,
+          -0.03090832241631828
+        ]
+      },
+      "outside_engine_samples": 95008
+    },
+    {
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "passing": 13,
+      "flights": 13,
+      "rmse_g": {
+        "mean": 0.048816777889394994,
+        "ci95": [
+          0.037303924488928275,
+          0.061085321885498894
+        ]
+      },
+      "bias_g": {
+        "mean": -0.010837095592035575,
+        "ci95": [
+          -0.023940495836633897,
+          0.001376383168136303
+        ]
+      },
+      "outside_engine_samples": 0
+    }
+  ],
+  "per_flight": [
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 16797,
+      "rmse_g": 0.10836529439470728,
+      "bias_g": -0.017442097719495495,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 15996,
+      "rmse_g": 0.30560472957258256,
+      "bias_g": -0.009946955983716874,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 14306,
+      "rmse_g": 0.04440595497929366,
+      "bias_g": -0.01439686950632225,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 12724,
+      "rmse_g": 0.16391466376180353,
+      "bias_g": -0.03453585117561667,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 10452,
+      "rmse_g": 0.2406457406062625,
+      "bias_g": -0.03046734076511097,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 15626,
+      "rmse_g": 0.15040400704522958,
+      "bias_g": -0.07876672804583944,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 11749,
+      "rmse_g": 0.03714397099249752,
+      "bias_g": -0.035315321708347565,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 11431,
+      "rmse_g": 0.0715648441333058,
+      "bias_g": -0.030290884803851604,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 14784,
+      "rmse_g": 0.3099940629898694,
+      "bias_g": -0.06386254992506163,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 9400,
+      "rmse_g": 0.5304069123594126,
+      "bias_g": -0.1182108551351322,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 23390,
+      "rmse_g": 0.24969784860218053,
+      "bias_g": -0.16057120546742457,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 42265,
+      "rmse_g": 0.10898763992207373,
+      "bias_g": -0.028704954414413973,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "plain",
+      "scale": "plain scale",
+      "samples": 16909,
+      "rmse_g": 0.3461516759490389,
+      "bias_g": -0.21087364591979957,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 16797,
+      "rmse_g": 0.11322987936588404,
+      "bias_g": -0.058089814359655316,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 15996,
+      "rmse_g": 0.1800354271463891,
+      "bias_g": -0.047838334803232,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 60
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 14306,
+      "rmse_g": 0.048944947825007586,
+      "bias_g": -0.028463773157773264,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 12724,
+      "rmse_g": 0.13745312989160405,
+      "bias_g": -0.07734443770484875,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 10452,
+      "rmse_g": 0.1859259623451715,
+      "bias_g": -0.0992347088939349,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 15626,
+      "rmse_g": 0.19692516228562576,
+      "bias_g": -0.1323584948124707,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 11749,
+      "rmse_g": 0.04111363653667699,
+      "bias_g": -0.038988383019512005,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 11431,
+      "rmse_g": 0.07428723140278813,
+      "bias_g": -0.05066980222482617,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 14784,
+      "rmse_g": 0.1969890320662451,
+      "bias_g": -0.13023949011959102,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 2
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 9400,
+      "rmse_g": 0.3243604770392168,
+      "bias_g": -0.22557614773052978,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 154
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 23390,
+      "rmse_g": 0.29096859160584493,
+      "bias_g": -0.22844551405677618,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 42265,
+      "rmse_g": 0.11013018038896866,
+      "bias_g": -0.04513082351627602,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 36
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "all",
+      "scale": "plain scale",
+      "samples": 16909,
+      "rmse_g": 0.43619323402409,
+      "bias_g": -0.3439614679439943,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 16797,
+      "rmse_g": 0.09224236952837153,
+      "bias_g": -0.014971097191119815,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 15996,
+      "rmse_g": 0.17477239958470886,
+      "bias_g": 0.0005015081135323275,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 56
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 14306,
+      "rmse_g": 0.04080773187924247,
+      "bias_g": 0.006495583171801849,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 12724,
+      "rmse_g": 0.11751452909402796,
+      "bias_g": -0.03293883914949026,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 10452,
+      "rmse_g": 0.15779621930459742,
+      "bias_g": -0.04029617322275437,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 15626,
+      "rmse_g": 0.14830434842072576,
+      "bias_g": -0.07671730626541275,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 11749,
+      "rmse_g": 0.015006451343470176,
+      "bias_g": -0.006810048674974569,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 11431,
+      "rmse_g": 0.05329098757170623,
+      "bias_g": -0.013988095925218576,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 14784,
+      "rmse_g": 0.16235168610138614,
+      "bias_g": -0.07533328247216166,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 9400,
+      "rmse_g": 0.26982173297928574,
+      "bias_g": -0.15631058378647503,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 152
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 23390,
+      "rmse_g": 0.22862615556215382,
+      "bias_g": -0.16086252069423443,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 42265,
+      "rmse_g": 0.096458641865587,
+      "bias_g": -0.007000658983515302,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 34
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "all",
+      "scale": "refitted scale",
+      "samples": 16909,
+      "rmse_g": 0.36399984956608045,
+      "bias_g": -0.2711806352777342,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 16797,
+      "rmse_g": 0.11357758693762572,
+      "bias_g": -0.057668067536824734,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 6557
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 15996,
+      "rmse_g": 0.23570383509312878,
+      "bias_g": -0.11476596893447756,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 9057
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 14306,
+      "rmse_g": 0.05049603993017315,
+      "bias_g": -0.028680511745591577,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 7433
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 12724,
+      "rmse_g": 0.1727977546539392,
+      "bias_g": -0.10684517885583707,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5747
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 10452,
+      "rmse_g": 0.23589787471178136,
+      "bias_g": -0.1426541622268814,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 4825
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 15626,
+      "rmse_g": 0.19575681214891005,
+      "bias_g": -0.13201525717920548,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5380
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 11749,
+      "rmse_g": 0.04081099337875778,
+      "bias_g": -0.03873848172923719,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 3886
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 11431,
+      "rmse_g": 0.07872781125443608,
+      "bias_g": -0.055014427210088444,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 3592
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 14784,
+      "rmse_g": 0.27604737416262637,
+      "bias_g": -0.1730555054223991,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 8120
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 9400,
+      "rmse_g": 0.46810679040733333,
+      "bias_g": -0.3220693620158932,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5015
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 23390,
+      "rmse_g": 0.29939969678906064,
+      "bias_g": -0.23309506724525103,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 7593
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 42265,
+      "rmse_g": 0.11216835635652454,
+      "bias_g": -0.05406577509003405,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 21065
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "advance ratio only",
+      "scale": "plain scale",
+      "samples": 16909,
+      "rmse_g": 0.43655570412743616,
+      "bias_g": -0.34515391044072224,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 6738
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 16797,
+      "rmse_g": 0.09023877896524753,
+      "bias_g": -0.001878069587334766,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 6557
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 15996,
+      "rmse_g": 0.2123840411645305,
+      "bias_g": -0.0516486437237348,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 9057
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 14306,
+      "rmse_g": 0.04537705164668404,
+      "bias_g": 0.016605108110938387,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 7433
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 12724,
+      "rmse_g": 0.14497848351828857,
+      "bias_g": -0.049219543587325686,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5747
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 10452,
+      "rmse_g": 0.19276898106176588,
+      "bias_g": -0.06615633915400557,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 4825
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 15626,
+      "rmse_g": 0.13472844316601673,
+      "bias_g": -0.06002591148733404,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5380
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 11749,
+      "rmse_g": 0.01356489290949362,
+      "bias_g": 0.002850313871451575,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 3886
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 11431,
+      "rmse_g": 0.05415741942864619,
+      "bias_g": -0.007476020018178226,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 3592
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 14784,
+      "rmse_g": 0.23701464465578356,
+      "bias_g": -0.10158086100735636,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 8120
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 9400,
+      "rmse_g": 0.4052078985416775,
+      "bias_g": -0.2316186334076266,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5015
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 23390,
+      "rmse_g": 0.2209446722054767,
+      "bias_g": -0.14550799351927468,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 7593
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 42265,
+      "rmse_g": 0.09251961745257278,
+      "bias_g": -0.00452896043716629,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 21065
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "advance ratio only",
+      "scale": "refitted scale",
+      "samples": 16909,
+      "rmse_g": 0.3440074158165938,
+      "bias_g": -0.2509091862363115,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 6738
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 16797,
+      "rmse_g": 0.10800590522574371,
+      "bias_g": -0.017457276317958854,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 6557
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 15996,
+      "rmse_g": 0.3026737044897183,
+      "bias_g": -0.010278094950518034,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 9057
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 14306,
+      "rmse_g": 0.04450738924322953,
+      "bias_g": -0.014466034188714602,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 7433
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 12724,
+      "rmse_g": 0.16438300316515808,
+      "bias_g": -0.03451311004400642,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5747
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 10452,
+      "rmse_g": 0.241833654450864,
+      "bias_g": -0.030394077347687856,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 4825
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 15626,
+      "rmse_g": 0.15041306198035226,
+      "bias_g": -0.07875756995643421,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5380
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 11749,
+      "rmse_g": 0.037160633835159974,
+      "bias_g": -0.03531451962544391,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 3886
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 11431,
+      "rmse_g": 0.07123674777590122,
+      "bias_g": -0.030317022925831064,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 3592
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 14784,
+      "rmse_g": 0.3065173087579383,
+      "bias_g": -0.06427419111213742,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 8120
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 9400,
+      "rmse_g": 0.5248460893481615,
+      "bias_g": -0.1188806900443366,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5015
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 23390,
+      "rmse_g": 0.2488770039469992,
+      "bias_g": -0.16066496270191152,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 7593
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 42265,
+      "rmse_g": 0.10739978929129364,
+      "bias_g": -0.02879182610724677,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 21065
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "dynamic inflow only",
+      "scale": "plain scale",
+      "samples": 16909,
+      "rmse_g": 0.34523165999199396,
+      "bias_g": -0.21098938274808746,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 6738
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 16797,
+      "rmse_g": 0.10792815126635275,
+      "bias_g": -0.01707839024634182,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 6557
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 15996,
+      "rmse_g": 0.30274260011045634,
+      "bias_g": -0.009832625347612705,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 9057
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 14306,
+      "rmse_g": 0.0444183939562747,
+      "bias_g": -0.014163706776678626,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 7433
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 12724,
+      "rmse_g": 0.16432547695225597,
+      "bias_g": -0.03411302360008913,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5747
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 10452,
+      "rmse_g": 0.24177888286626115,
+      "bias_g": -0.0298583637421234,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 4825
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 15626,
+      "rmse_g": 0.15004958925834033,
+      "bias_g": -0.07826828614039753,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5380
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 11749,
+      "rmse_g": 0.03690019980489557,
+      "bias_g": -0.03503961725771163,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 3886
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 11431,
+      "rmse_g": 0.07109466987235462,
+      "bias_g": -0.029996887882940613,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 3592
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 14784,
+      "rmse_g": 0.306459480851129,
+      "bias_g": -0.06377244114926246,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 8120
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 9400,
+      "rmse_g": 0.5247572556827589,
+      "bias_g": -0.11822708572173354,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5015
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 23390,
+      "rmse_g": 0.24841293194026262,
+      "bias_g": -0.16006747500285853,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 7593
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 42265,
+      "rmse_g": 0.10729071937217843,
+      "bias_g": -0.028458346597011883,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 21065
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "dynamic inflow only",
+      "scale": "refitted scale",
+      "samples": 16909,
+      "rmse_g": 0.3447315055250637,
+      "bias_g": -0.21033051603996222,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 6738
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 16797,
+      "rmse_g": 0.10815964684458348,
+      "bias_g": -0.017831904079606255,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 15996,
+      "rmse_g": 0.26421391663249805,
+      "bias_g": 0.05822714750686521,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 60
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 14306,
+      "rmse_g": 0.04214657457412395,
+      "bias_g": -0.014095257934521814,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 12724,
+      "rmse_g": 0.12718141116033,
+      "bias_g": -0.005061439225584603,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 10452,
+      "rmse_g": 0.1933683303852665,
+      "bias_g": 0.01281730786351889,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 15626,
+      "rmse_g": 0.15162497499198435,
+      "bias_g": -0.07910963147386224,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 11749,
+      "rmse_g": 0.03745602645194045,
+      "bias_g": -0.03556591719765947,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 11431,
+      "rmse_g": 0.06621032253274155,
+      "bias_g": -0.025861349879239062,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 14784,
+      "rmse_g": 0.2407615925461211,
+      "bias_g": -0.01996695993139501,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 2
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 9400,
+      "rmse_g": 0.40666834811504887,
+      "bias_g": -0.019738138905361385,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 154
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 23390,
+      "rmse_g": 0.23896241288247544,
+      "bias_g": -0.1556895390083183,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 42265,
+      "rmse_g": 0.10478889130538185,
+      "bias_g": -0.019418808100935415,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 36
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "descent only",
+      "scale": "plain scale",
+      "samples": 16909,
+      "rmse_g": 0.34563118351805544,
+      "bias_g": -0.2094904515078058,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 16797,
+      "rmse_g": 0.11170296462011228,
+      "bias_g": -0.03092603411005491,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 15996,
+      "rmse_g": 0.2576442764631376,
+      "bias_g": 0.04296863831359222,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 66
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 14306,
+      "rmse_g": 0.046415807252553155,
+      "bias_g": -0.024531508857021513,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 12724,
+      "rmse_g": 0.12782044775167986,
+      "bias_g": -0.018850160895559413,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 10452,
+      "rmse_g": 0.1923950096091197,
+      "bias_g": -0.0056430771837807335,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 15626,
+      "rmse_g": 0.16475824872956477,
+      "bias_g": -0.09601961563682745,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 11749,
+      "rmse_g": 0.046562912238778384,
+      "bias_g": -0.0450768045469505,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 11431,
+      "rmse_g": 0.07160990364111104,
+      "bias_g": -0.036907358003014,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 14784,
+      "rmse_g": 0.24118310364013343,
+      "bias_g": -0.037211264917462274,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 2
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 9400,
+      "rmse_g": 0.4065809796309007,
+      "bias_g": -0.04213999552422358,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 157
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 23390,
+      "rmse_g": 0.2555715178765807,
+      "bias_g": -0.176305505430948,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 42265,
+      "rmse_g": 0.10803815438661091,
+      "bias_g": -0.030897277687715333,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 36
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "descent only",
+      "scale": "refitted scale",
+      "samples": 16909,
+      "rmse_g": 0.36329239943213487,
+      "bias_g": -0.23224396806415168,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 16797,
+      "rmse_g": 0.10776442832510469,
+      "bias_g": -0.017857216600902552,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 15996,
+      "rmse_g": 0.26150713338590814,
+      "bias_g": 0.05711577517155318,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 60
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 14306,
+      "rmse_g": 0.04235868901185515,
+      "bias_g": -0.01417622582692126,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 12724,
+      "rmse_g": 0.12622287336495872,
+      "bias_g": -0.005033412578305096,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 10452,
+      "rmse_g": 0.19231234201637298,
+      "bias_g": 0.012943898314055272,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 15626,
+      "rmse_g": 0.1516675501051556,
+      "bias_g": -0.07910555404972144,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 11749,
+      "rmse_g": 0.03747470452250508,
+      "bias_g": -0.035565188598575666,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 11431,
+      "rmse_g": 0.06610188918370144,
+      "bias_g": -0.02593517911328032,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 14784,
+      "rmse_g": 0.2386037599002855,
+      "bias_g": -0.020899285564227973,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 2
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 9400,
+      "rmse_g": 0.40332672457965496,
+      "bias_g": -0.0214351113558903,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 154
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 23390,
+      "rmse_g": 0.23851819129699703,
+      "bias_g": -0.15588598412274643,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 42265,
+      "rmse_g": 0.10503248130961074,
+      "bias_g": -0.019726209768742745,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 36
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "all minus advance ratio",
+      "scale": "plain scale",
+      "samples": 16909,
+      "rmse_g": 0.344642479864609,
+      "bias_g": -0.20963756650399248,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 16797,
+      "rmse_g": 0.111067179200661,
+      "bias_g": -0.030138596448527368,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 15996,
+      "rmse_g": 0.2555062439802798,
+      "bias_g": 0.042805454387993644,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 66
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 14306,
+      "rmse_g": 0.046311764029425655,
+      "bias_g": -0.023964468056347478,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 12724,
+      "rmse_g": 0.1267732195150689,
+      "bias_g": -0.017966372186834355,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 10452,
+      "rmse_g": 0.1912952777614076,
+      "bias_g": -0.004370963002573201,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 15626,
+      "rmse_g": 0.16395930635113695,
+      "bias_g": -0.09496601533725316,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 11749,
+      "rmse_g": 0.04600785366383729,
+      "bias_g": -0.044485741090646,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 11431,
+      "rmse_g": 0.0711699549877236,
+      "bias_g": -0.036295512564287764,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 14784,
+      "rmse_g": 0.23917693688497915,
+      "bias_g": -0.037072295834511215,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 2
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 9400,
+      "rmse_g": 0.40352375737952023,
+      "bias_g": -0.04244445967768363,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 156
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 23390,
+      "rmse_g": 0.2541576759680857,
+      "bias_g": -0.17522220978236053,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 42265,
+      "rmse_g": 0.10815807415825639,
+      "bias_g": -0.030492083299040157,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 36
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "all minus advance ratio",
+      "scale": "refitted scale",
+      "samples": 16909,
+      "rmse_g": 0.36127112213089296,
+      "bias_g": -0.23097870947538854,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 16797,
+      "rmse_g": 0.11338220265143616,
+      "bias_g": -0.058057873896935494,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 15996,
+      "rmse_g": 0.1788047598472579,
+      "bias_g": -0.04659186544389549,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 60
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 14306,
+      "rmse_g": 0.04852206447189954,
+      "bias_g": -0.028378900173791143,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 12724,
+      "rmse_g": 0.13844426928177087,
+      "bias_g": -0.07737076690580502,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 10452,
+      "rmse_g": 0.1874309347741284,
+      "bias_g": -0.09936951359825152,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 15626,
+      "rmse_g": 0.19670014901347846,
+      "bias_g": -0.1323581606072283,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 11749,
+      "rmse_g": 0.041095226254470846,
+      "bias_g": -0.03898907721854909,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 11431,
+      "rmse_g": 0.07389497424780847,
+      "bias_g": -0.050584892285475906,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 14784,
+      "rmse_g": 0.1951221882389007,
+      "bias_g": -0.1291599154287325,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 2
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 9400,
+      "rmse_g": 0.32120417470376345,
+      "bias_g": -0.22359664578612246,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 154
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 23390,
+      "rmse_g": 0.2905098762547548,
+      "bias_g": -0.22821340078614477,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 42265,
+      "rmse_g": 0.10809570021620184,
+      "bias_g": -0.04477962877655551,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 36
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "all minus dynamic inflow",
+      "scale": "plain scale",
+      "samples": 16909,
+      "rmse_g": 0.4361448767637993,
+      "bias_g": -0.34377071602872844,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 16797,
+      "rmse_g": 0.09272761770917282,
+      "bias_g": -0.015767347366214865,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 15996,
+      "rmse_g": 0.1747203790778431,
+      "bias_g": 0.0008252685474691867,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 56
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 14306,
+      "rmse_g": 0.040286049492817166,
+      "bias_g": 0.005909774202700261,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 12724,
+      "rmse_g": 0.118894070074734,
+      "bias_g": -0.03381852622727826,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 10452,
+      "rmse_g": 0.15975142351029725,
+      "bias_g": -0.041564438665618125,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 15626,
+      "rmse_g": 0.14888390327570294,
+      "bias_g": -0.07778602043061786,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 11749,
+      "rmse_g": 0.015239221517977816,
+      "bias_g": -0.0074288988296183685,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 11431,
+      "rmse_g": 0.053147196591405835,
+      "bias_g": -0.014607457031730402,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 14784,
+      "rmse_g": 0.16170501868884746,
+      "bias_g": -0.07530235758222838,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 9400,
+      "rmse_g": 0.26861124009296733,
+      "bias_g": -0.15564896407890105,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 152
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 23390,
+      "rmse_g": 0.2294112493762296,
+      "bias_g": -0.16192765487727961,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 42265,
+      "rmse_g": 0.09473594168969435,
+      "bias_g": -0.007380697965079167,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 34
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "all minus dynamic inflow",
+      "scale": "refitted scale",
+      "samples": 16909,
+      "rmse_g": 0.3654456806418746,
+      "bias_g": -0.2723869903467883,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 16797,
+      "rmse_g": 0.11345898341375718,
+      "bias_g": -0.05768987406624297,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 6557
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 15996,
+      "rmse_g": 0.23588030517196917,
+      "bias_g": -0.11523219725451596,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 9057
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 14306,
+      "rmse_g": 0.05081602085645025,
+      "bias_g": -0.028753581484096923,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 7433
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 12724,
+      "rmse_g": 0.17315579621713803,
+      "bias_g": -0.1068241344214551,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5747
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 10452,
+      "rmse_g": 0.23679246322103703,
+      "bias_g": -0.14257268289405248,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 4825
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 15626,
+      "rmse_g": 0.19595724587651545,
+      "bias_g": -0.13201051071429656,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5380
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 11749,
+      "rmse_g": 0.040827559401044905,
+      "bias_g": -0.03873771404610477,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 3886
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 11431,
+      "rmse_g": 0.07889073123783354,
+      "bias_g": -0.055051645901699135,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 3592
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 14784,
+      "rmse_g": 0.27536921291187316,
+      "bias_g": -0.17361438665481524,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 8120
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 9400,
+      "rmse_g": 0.46691072952620816,
+      "bias_g": -0.3230217035696959,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5015
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 23390,
+      "rmse_g": 0.2995176560919136,
+      "bias_g": -0.23322449235281703,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 7593
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 42265,
+      "rmse_g": 0.11239394042822558,
+      "bias_g": -0.05419643478637291,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 21065
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "all minus descent",
+      "scale": "plain scale",
+      "samples": 16909,
+      "rmse_g": 0.43665760309405754,
+      "bias_g": -0.34531328410233886,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 6738
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 16797,
+      "rmse_g": 0.08998570774350542,
+      "bias_g": -0.0015305191448509272,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 6557
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 15996,
+      "rmse_g": 0.21193738644664994,
+      "bias_g": -0.051702093141050974,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 9057
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 14306,
+      "rmse_g": 0.04578185141102438,
+      "bias_g": 0.01683083088300973,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 7433
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 12724,
+      "rmse_g": 0.14530526924246465,
+      "bias_g": -0.04881631454365569,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5747
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 10452,
+      "rmse_g": 0.19375933822480063,
+      "bias_g": -0.0655667415766873,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 4825
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 15626,
+      "rmse_g": 0.13464847038266972,
+      "bias_g": -0.059544130674307034,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5380
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 11749,
+      "rmse_g": 0.013682093560821063,
+      "bias_g": 0.003126549737363596,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 3886
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 11431,
+      "rmse_g": 0.05424630583250596,
+      "bias_g": -0.007198763029597074,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 3592
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 14784,
+      "rmse_g": 0.23552696896332276,
+      "bias_g": -0.1016731238843303,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 8120
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 9400,
+      "rmse_g": 0.4027164943640971,
+      "bias_g": -0.23198261557262984,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 5015
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 23390,
+      "rmse_g": 0.22045873870780783,
+      "bias_g": -0.14505834631232195,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 7593
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 42265,
+      "rmse_g": 0.09247193080106492,
+      "bias_g": -0.00433256618684922,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 21065
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "all minus descent",
+      "scale": "refitted scale",
+      "samples": 16909,
+      "rmse_g": 0.34337978972661126,
+      "bias_g": -0.2504456638579306,
+      "within_diagnostic_limits": false,
+      "outside_engine_samples": 6738
+    },
+    {
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 16797,
+      "rmse_g": 0.03337216855311693,
+      "bias_g": 0.022937013340935487,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 15996,
+      "rmse_g": 0.05244687790364619,
+      "bias_g": 0.01166761641228394,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 14306,
+      "rmse_g": 0.021231328933750997,
+      "bias_g": 0.004708188266026064,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 12724,
+      "rmse_g": 0.053358300964287224,
+      "bias_g": 0.007228278324227229,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 10452,
+      "rmse_g": 0.06493576947255954,
+      "bias_g": 0.015536534100521483,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 15626,
+      "rmse_g": 0.03072544389994625,
+      "bias_g": 0.0003725814730340205,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 11749,
+      "rmse_g": 0.020162194274150128,
+      "bias_g": -0.01859979841471595,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 11431,
+      "rmse_g": 0.028871512181990185,
+      "bias_g": -0.015569966243184234,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 14784,
+      "rmse_g": 0.046134811030075315,
+      "bias_g": -0.014815136854523379,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 9400,
+      "rmse_g": 0.09367346749412901,
+      "bias_g": -0.04154123230995333,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 23390,
+      "rmse_g": 0.06753893686901456,
+      "bias_g": -0.048224652517183345,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 42265,
+      "rmse_g": 0.04187657330275552,
+      "bias_g": -0.015090235727788929,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    },
+    {
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "model": "authors' BEM+NN",
+      "scale": "published",
+      "samples": 16909,
+      "rmse_g": 0.08029072768271311,
+      "bias_g": -0.049491432546141516,
+      "within_diagnostic_limits": true,
+      "outside_engine_samples": 0
+    }
+  ]
+}

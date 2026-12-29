@@ -108,13 +108,48 @@ Using measured RPM in the engine reproduces the published thrust errors because 
 - The engine's plain rotor path gives the same errors as the fitted quadratic on every flight. This confirms the engine calculation. It is not an improvement over that baseline.
 - The plain model passes the three flights with top speeds up to 6.8 m/s and fails the ten from 8.8 m/s up. That pattern fits missing airflow effects but does not identify which one.
 - Both stored P08 baseline scores were reproduced within the scorer's 1e-8 tolerance. A second run gave the same results apart from timing. A separate NumPy calculation gave the same plain-model errors to six decimals.
-- **No airflow effect was switched on or off in this replay.** The archive gives no installed blade coefficients, air density or hub positions. The ablations in the screening section use the analytical fixture only.
+- No airflow effect was on in this replay. The next section compares them.
 
 The [status record](neurobem-status.json) gives both release hashes. The scorer checks them before opening the archive, fits the physical thrust-to-mass scale on February 3 and 5 only, and keeps every row of the 13 pinned February 18 and 23 segments. It checks the existing quadratic and causal-history baseline scores, compares per-flight RMSE and signed bias in g, counts samples leaving the calibration or model range, reports predictor runtimes with their measurement scopes, and plots both errors. It uses the original 0.10 g RMSE and 0.05 g absolute bias limits and equal-flight bootstrap.
 
-The measured inputs are the four shaft speeds, FLU velocity and body rates. They bypass the electrical and ESC dynamics. The normalized plain rotor model needs no choice between the two published aircraft masses. `--configuration` accepts a sourced JSON object with `source`, `mass_kg`, `air_density_kg_m3`, `hubs_body_m` in logged motor order and `aero` using engine `rotorAero` keys. When aerodynamic inputs are supplied the scorer tests them together and removes them one at a time. The archive alone leaves the installed blade coefficients, density and hub geometry unresolved. Surface ablations also require registered per-sample clearances. The scorer records unsupported and bypassed effects explicitly.
+The measured inputs are the four shaft speeds, FLU velocity and body rates. They bypass the electrical and ESC dynamics. The normalized plain rotor model needs no choice between the two published aircraft masses. `--configuration` accepts a sourced JSON object with `source`, `mass_kg`, `air_density_kg_m3`, `hubs_body_m` in logged motor order and `aero` using engine `rotorAero` keys. When aerodynamic inputs are supplied the scorer tests them together and removes them one at a time. The flight archive alone leaves the installed blade coefficients, density and hub geometry unresolved. The authors' code supplies them. Surface ablations also require registered per-sample clearances. The scorer records unsupported and bypassed effects explicitly.
 
 The synthetic tests replay a generated archive with known calibration and held-out forces, then check a known descent case with and without the effect. The tests also refuse a wrong hash. Synthetic results provide software coverage only.
+
+### Airflow effects on the 13 flights
+
+**With all three applicable effects on and the thrust scale refitted, 5 of 13 flights pass instead of 3.** The history baseline still passes more (7). Settings are in [neurobem-aero.json](neurobem-aero.json). They come from the authors' released code and were written down before any airflow result on the test flights was seen. The plain result on those flights was already known.
+
+| Effects on | Passing, plain scale | Passing, refitted scale | Mean RMSE (g) | Mean bias (g) | Samples outside an effect's range |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| plain | 3 of 13 | 3 of 13 | 0.205 | -0.064 | 0 |
+| all | 2 of 13 | 5 of 13 | 0.148 | -0.065 | 242 |
+| advance ratio only | 2 of 13 | 5 of 13 | 0.168 | -0.073 | 95,008 |
+| dynamic inflow only | 3 of 13 | 3 of 13 | 0.204 | -0.064 | 95,008 |
+| descent only | 3 of 13 | 3 of 13 | 0.184 | -0.056 | 261 |
+| all minus advance ratio | 3 of 13 | 3 of 13 | 0.183 | -0.056 | 260 |
+| all minus dynamic inflow | 2 of 13 | 5 of 13 | 0.148 | -0.066 | 242 |
+| all minus descent | 2 of 13 | 5 of 13 | 0.168 | -0.073 | 95,008 |
+| authors' BEM+NN | n/a | 13 of 13 | 0.049 | -0.011 | 0 |
+
+RMSE, bias and range counts use the refitted scale where there is one. Refitting uses the February 3 and 5 calibration flights only. The test flights contain 215,829 samples. With the descent effect off, the engine counts reverse axial flow as out of range, which explains the 95,008. [Plot](neurobem-aero/aero.svg), [per-flight errors](neurobem-aero/aero.csv), [full results](neurobem-aero/aero.json).
+
+- Without refitting, all effects together pass only 2 flights. The plain scale already contains part of the average airflow loss, so adding the effects counts it twice. An aircraft whose thrust figure was fitted in flight would have the same problem.
+- Advance ratio gives the two extra passes. Descent lowers the mean error but adds no pass. Dynamic inflow changes almost nothing here.
+- Bias improves in no combination except descent, and it gets worse on the fastest flights.
+- On the calibration flights, with all effects on, the measured force exceeds the model by 0.020 g at 6 to 9 m/s sideways, 0.064 g at 9 to 12 and 0.109 g above 12. At low speed the model is 0.041 g too high. The engine has no term for extra thrust from sideways airflow (translational lift), which is a likely cause.
+- The authors' published model combines blade-element physics with a trained network and passes all 13. It is a reference for what the data allows. It is not an engine result.
+- Changing the uncertain inputs does not change the conclusion: lift slope 7.43 or 8.96, pitch ratio 0.47 or 0.70 and mass 0.772 kg each pass 4 or 5 flights with mean RMSE from 0.148 to 0.153 g.
+- A separate calculation of the advance-ratio effect matched the engine on every test sample to 1e-13 m/s².
+
+The advance-ratio curve belongs to an APC 10x4.7 and is scaled to this propeller by pitch, so that part is an estimate. Neighbouring rotors change only shaft power in the engine, so that effect was left out. Ground, wall and ceiling need clearances that were not recorded. Rotor drag acts sideways and is not scored here.
+
+```sh
+python -B scripts/alamein/benchmarks/s03_neurobem_aero.py --archive processed_data.zip --testset testset.txt --predictions predictions.tar.xz --out documentation/validation/S03/neurobem-aero
+python -B scripts/alamein/benchmarks/test_s03_neurobem_aero.py
+```
+
+Both commands need NumPy. `--predictions` is optional.
 
 ## AI-IO public-flight replay
 
@@ -142,4 +177,4 @@ node node_modules/vitest/vitest.mjs run --config tests/regression/vitest.config.
 
 - Clippy's default approximate-constant lint rejects the existing measured APC sample J = 0.318. With `-A clippy::approx_constant` the check completed with warnings. The published value is preserved.
 - The app currently enables the advance-ratio, dynamic inflow, descent, coaxial, wall, ceiling and neighbour effects on supported builds by owner request. The S03 roadmap says to keep them opt-in until B01 and F02 pass. That conflict remains open.
-- Measurements of the project's aircraft, installed coefficient transfer, airflow ablations on the real flights and an independent review are pending.
+- Measurements of the project's aircraft, installed coefficient transfer and an independent review are pending.

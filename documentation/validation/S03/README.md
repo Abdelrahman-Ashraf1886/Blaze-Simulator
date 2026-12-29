@@ -137,7 +137,7 @@ RMSE, bias and range counts use the refitted scale where there is one. Refitting
 - Without refitting, all effects together pass only 2 flights. The plain scale already contains part of the average airflow loss, so adding the effects counts it twice. An aircraft whose thrust figure was fitted in flight would have the same problem.
 - Advance ratio gives the two extra passes. Descent lowers the mean error but adds no pass. Dynamic inflow changes almost nothing here.
 - Bias improves in no combination except descent, and it gets worse on the fastest flights.
-- On the calibration flights, with all effects on, the measured force exceeds the model by 0.020 g at 6 to 9 m/s sideways, 0.064 g at 9 to 12 and 0.109 g above 12. At low speed the model is 0.041 g too high. The engine has no term for extra thrust from sideways airflow (translational lift), which is a likely cause.
+- On the calibration flights, with all effects on, the measured force exceeds the model by 0.020 g at 6 to 9 m/s sideways, 0.064 g at 9 to 12 and 0.109 g above 12. At low speed the model is 0.041 g too high. The engine on this branch has no term for extra thrust from sideways airflow (translational lift), which is a likely cause. The next section tests one.
 - The authors' published model combines blade-element physics with a trained network and passes all 13. It is a reference for what the data allows. It is not an engine result.
 - Changing the uncertain inputs does not change the conclusion: lift slope 7.43 or 8.96, pitch ratio 0.47 or 0.70 and mass 0.772 kg each pass 4 or 5 flights with mean RMSE from 0.148 to 0.153 g.
 - A separate calculation of the advance-ratio effect matched the engine on every test sample to 1e-13 m/s².
@@ -150,6 +150,41 @@ python -B scripts/alamein/benchmarks/test_s03_neurobem_aero.py
 ```
 
 Both commands need NumPy. `--predictions` is optional.
+
+### Forward-flight lift on the 13 flights
+
+**Follow-up run on 2026-12-29. With forward-flight lift, 3 of 13 flights pass instead of 5. Mean RMSE falls from 0.148 g to 0.138 g.** So the lift reduces the average error and does not improve the pass count. The scale is refitted on the calibration flights in both cases, as agreed before scoring.
+
+The engine is commit `efd6556` on `claude/forward-flight-lift`, which includes the fade of the rear-rotor wake loss in descents. This branch's engine does not have the effect. The wake length comes from NASA data. The form of the fade was chosen on the February 3 and 5 calibration flights. The 13 flights had already been scored without the lift, and nothing was changed after this score.
+
+| # | Segment | Top speed (m/s) | Without RMSE (g) | Without bias (g) | Without | With RMSE (g) | With bias (g) | With |
+| ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | --- |
+| 1 | `2021-02-18-13-44-23_seg_2` | 9.7 | 0.092 | -0.015 | pass | 0.075 | -0.017 | pass |
+| 2 | `2021-02-18-16-53-35_seg_2` | 15.1 | 0.175 | +0.001 | fail | 0.173 | -0.030 | fail |
+| 3 | `2021-02-18-17-03-20_seg_2` | 6.5 | 0.041 | +0.006 | pass | 0.049 | -0.030 | pass |
+| 4 | `2021-02-18-17-19-08_seg_2` | 11.3 | 0.118 | -0.033 | fail | 0.101 | -0.034 | fail |
+| 5 | `2021-02-18-17-26-00_seg_1` | 14.3 | 0.158 | -0.040 | fail | 0.143 | -0.035 | fail |
+| 6 | `2021-02-18-18-08-45_seg_1` | 11.8 | 0.148 | -0.077 | fail | 0.118 | -0.054 | fail |
+| 7 | `2021-02-23-10-48-03_seg_2` | 3.5 | 0.015 | -0.007 | pass | 0.053 | -0.051 | fail |
+| 8 | `2021-02-23-11-41-38_seg_3` | 6.8 | 0.053 | -0.014 | pass | 0.066 | -0.040 | pass |
+| 9 | `2021-02-23-14-21-48_seg_3` | 13.6 | 0.162 | -0.075 | fail | 0.162 | -0.076 | fail |
+| 10 | `2021-02-23-17-27-24_seg_2` | 17.7 | 0.270 | -0.156 | fail | 0.261 | -0.133 | fail |
+| 11 | `2021-02-23-19-45-06_seg_2` | 12.1 | 0.229 | -0.161 | fail | 0.209 | -0.139 | fail |
+| 12 | `2021-02-23-22-26-25_seg_2` | 8.8 | 0.096 | -0.007 | pass | 0.122 | -0.054 | fail |
+| 13 | `2021-02-23-22-54-17_seg_1` | 16.5 | 0.364 | -0.271 | fail | 0.260 | -0.172 | fail |
+
+[Plot](neurobem-forward/aero.svg), [per-flight errors](neurobem-forward/aero.csv), [full results](neurobem-forward/aero.json).
+
+- RMSE falls on 8 of 13 flights. The fastest ones still fail with the lift on.
+- Two flights that passed now fail. Flight 7 misses the 0.05 g bias limit by 0.001 g. Flight 12 misses the RMSE and bias limits.
+- Mean bias stays about the same, -0.065 g without and -0.067 g with. The refit lowers the thrust scale by 5.6%, which leaves low-speed thrust too small.
+- With the plain model's scale and no refit, the lift passes 5 of 13 with mean RMSE 0.121 g and bias -0.029 g, against 2 of 13 without the lift. The refitted scale was the agreed comparison, so this is reported and not used as the result.
+- The history baseline still passes more flights (7) with lower mean RMSE (0.096 g).
+- An engine built separately from the same commit gave the same results to rounding. The rows without the lift match the earlier run exactly.
+
+```sh
+python -B scripts/alamein/benchmarks/s03_neurobem_aero.py --archive processed_data.zip --testset testset.txt --predictions predictions.tar.xz --forward-flight --binary <s03_airflow built from efd6556> --out documentation/validation/S03/neurobem-forward
+```
 
 ## AI-IO public-flight replay
 

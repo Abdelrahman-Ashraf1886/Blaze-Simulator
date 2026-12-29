@@ -28,6 +28,13 @@ class AeroAblation(unittest.TestCase):
         self.assertEqual(on("descent only"), {"descent"})
         self.assertEqual(on("all minus descent"), {"advanceRatio", "dynamicInflow"})
 
+    def test_forward_flight_adds_one_switch(self):
+        models = aero.with_forward_flight(aero.combinations(CONFIG))
+        on = models[aero.FORWARD]["aero"]
+        self.assertTrue(on.pop("forwardFlight"))
+        self.assertEqual(on, models["all"]["aero"])
+        self.assertNotIn("forwardFlight", CONFIG["aero"])
+
     def test_plain_replay_is_the_quadratic(self):
         s = segment(aero.combinations(CONFIG)["plain"], 2e-6, 5.0)
         np.testing.assert_allclose(s["target"], 2e-6 * s["x"], rtol=1e-12)

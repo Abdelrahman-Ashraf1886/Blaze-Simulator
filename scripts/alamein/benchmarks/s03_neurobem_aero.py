@@ -22,6 +22,7 @@ from s03_output import BINARY, S03, chart, csv_rows, dump, engine
 PREDICTIONS_SHA256 = "831017016064f00cfa7668ad24788944e3dc23705d8b5840717ca86c87f3a093"
 EFFECTS = {"advance ratio": "advanceRatio", "dynamic inflow": "dynamicInflow", "descent": "descent"}
 AUTHORS = "authors' BEM+NN"
+FORWARD = "all and forward flight"
 
 
 def combinations(configuration):
@@ -39,6 +40,13 @@ def combinations(configuration):
     return out
 
 
+def with_forward_flight(models):
+    """Three rows: the plain model, the three effects, and those with forward-flight lift."""
+    on = deepcopy(models["all"])
+    on["aero"]["forwardFlight"] = True
+    return {"plain": models["plain"], "all": models["all"], FORWARD: on}
+
+
 def load(archive, key):
     rows = np.array(nb.read_segment(archive, key))
     records = np.hstack([rows[:, 20:24], rows[:, 14:17], rows[:, 4:7]]).astype("<f8").tobytes()
@@ -54,10 +62,10 @@ def replay(binary, config, scale, segment):
     return data[:, 0], int(data[:, 1].sum())
 
 
-def refit(pool, binary, config, start, segments):
+def refit(pool, binary, config, start, segments, steps=4, tolerance=1e-7):
     """Gauss-Newton on the single thrust scale, from the plain fit."""
     scale = start
-    for _ in range(4):
+    for _ in range(steps):
         step = scale * 1e-3
         a = list(pool.map(lambda s: replay(binary, config, scale, s)[0], segments))
         b = list(pool.map(lambda s: replay(binary, config, scale + step, s)[0], segments))
@@ -65,7 +73,7 @@ def refit(pool, binary, config, start, segments):
         change = (sum(g @ (s["target"] - p) for g, p, s in zip(slopes, a, segments))
                   / sum(g @ g for g in slopes))
         scale += change
-        if abs(change) < 1e-7 * scale:
+        if abs(change) < tolerance * scale:
             return float(scale)
     raise ValueError("The thrust scale did not converge")
 
@@ -103,6 +111,8 @@ def main():
     parser.add_argument("--predictions", type=Path)
     parser.add_argument("--configuration", type=Path, default=S03 / "neurobem-aero.json")
     parser.add_argument("--binary", type=Path, default=BINARY)
+    parser.add_argument("--forward-flight", action="store_true",
+                        help="Compare forward-flight lift. Needs an engine that has it.")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     nb.verify(args.archive, nb.ARCHIVE_SHA256)
@@ -112,6 +122,10 @@ def main():
     raw = args.configuration.read_bytes()
     configuration = json.loads(raw)
     models = combinations(configuration)
+    # Forward flight needs more steps. Its limits were agreed before scoring.
+    limits = dict(steps=12, tolerance=1e-6) if args.forward_flight else {}
+    if args.forward_flight:
+        models = with_forward_flight(models)
     with ZipFile(args.archive) as archive:
         train, tests = nb.split(archive.namelist(), args.testset.read_text(encoding="ascii").splitlines())
         calibration = [load(archive, key) for key in train]
@@ -120,7 +134,7 @@ def main():
     rows, scales, fits = [], {}, {}
     with ThreadPoolExecutor(4) as pool:
         for label, config in models.items():
-            scales[label] = plain if label == "plain" else refit(pool, args.binary, config, plain, calibration)
+            scales[label] = plain if label == "plain" else refit(pool, args.binary, config, plain, calibration, **limits)
             predicted = pool.map(lambda s: replay(args.binary, config, scales[label], s)[0], calibration)
             fits[label] = float(np.sqrt(np.mean(np.concatenate(
                 [(p - s["target"]) / nb.G0 for p, s in zip(predicted, calibration)]) ** 2)))
@@ -143,12 +157,13 @@ def main():
     dump(args.out / "aero.json", dict(
         processed_data_zip_sha256=nb.ARCHIVE_SHA256, testset_txt_sha256=nb.TESTSET_SHA256,
         predictions_tar_xz_sha256=PREDICTIONS_SHA256 if args.predictions else None,
+        engine_sha256=hashlib.sha256(args.binary.read_bytes()).hexdigest(), forward_flight=args.forward_flight,
         configuration=configuration, rmse_limit_g=nb.RMS_LIMIT, abs_bias_limit_g=nb.BIAS_LIMIT,
         kt_over_mass=scales, calibration_rmse_g=fits,
         top_speed_m_s={key: s["speed"] for key, s in held_out.items()}, summary=summary, per_flight=rows))
     csv_rows(args.out / "aero.csv", rows)
     shown = [("plain", "plain scale"), *((f"{n} only", "refitted scale") for n in EFFECTS),
-             ("all", "refitted scale"), (AUTHORS, "published")]
+             ("all", "refitted scale"), (FORWARD, "refitted scale"), (AUTHORS, "published")]
     names = list(held_out)
     chart(args.out / "aero.svg", "S03 airflow effects on the NeuroBEM flights (scale refitted on calibration)",
           "Pinned test segment number (see CSV)",

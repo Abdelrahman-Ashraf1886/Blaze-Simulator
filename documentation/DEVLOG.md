@@ -1,5 +1,12 @@
 # Development log
 
+## 2026-12-29 — S03: public flights replayed, still open
+
+- **NeuroBEM.** The plain rotor model passes 3 of the 13 flights and the older history model passes 7. The plain model passes up to 6.8 m/s and fails from 8.8 m/s.
+- **AI-IO.** Six flights from a second drone were added as extra evidence. The plain model passes 2 and a reduced history model passes 6.
+
+Not tested. No airflow effect was compared on these real flights, because the drones' blade and hub data are missing. [Evidence](validation/S03/README.md).
+
 ## 2026-12-28 — S02: aircraft versions and real flight logs
 
 - **Measured flights.** A new Telemetry tab saves aircraft versions, imports PX4 and CSV logs, and compares them with simulated runs. Gaps stay empty.

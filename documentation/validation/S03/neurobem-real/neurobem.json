@@ -1,0 +1,656 @@
+{
+  "calibration": {
+    "dates": [
+      "2021-02-03",
+      "2021-02-05"
+    ],
+    "flights": 37,
+    "segments": 106,
+    "samples": 576359,
+    "max_gap_ms": 2.5,
+    "rpm": [
+      2598.3739084692847,
+      25417.45047178857
+    ],
+    "specific_force_z_m_s2": [
+      -4.034492149844173,
+      48.40673335031927
+    ],
+    "check_segment": "2021-02-03-13-43-38_seg_1",
+    "specific_force_check_rmse_m_s2": 0.03368132727157994,
+    "kT_over_mass": 1.9460172569698e-06
+  },
+  "physical_input_envelope": {
+    "min": [
+      272.10107940421676,
+      -12.8338297018532,
+      -15.599648085217547,
+      -10.093383834689616,
+      -8.295964262036172,
+      -8.734812625380497,
+      -3.7957973874232938
+    ],
+    "max": [
+      2661.7091891717796,
+      13.624981541025944,
+      15.604121846982906,
+      12.868125923176134,
+      7.589660910212692,
+      7.598476018632073,
+      3.396825590528573
+    ],
+    "order": [
+      "shaft rad/s",
+      "vx m/s",
+      "vy m/s",
+      "vz m/s",
+      "p rad/s",
+      "q rad/s",
+      "r rad/s"
+    ]
+  },
+  "configuration_source": null,
+  "configuration": null,
+  "effect_status": {
+    "advanceRatio": "APC 10x4.7 curve transfer and the installed pitch ratio are unverified",
+    "dynamicInflow": "Blade solidity, lift slope, density and installed hub locations are unavailable",
+    "descent": "Blade solidity, lift slope, density and installed hub locations are unavailable",
+    "rotorDragNsPerMRad": "No drag coefficient for the installed rotor",
+    "coaxial": "No stacked rotor pairs on the research quad",
+    "interaction": "Installed hub positions are unavailable; this changes power, not thrust at measured speed",
+    "ground": "Per-sample rotor clearance above registered surfaces is unavailable",
+    "wall": "Registered wall and hub clearances are unavailable",
+    "ceiling": "Registered ceiling and hub clearances are unavailable",
+    "campusWind": "Indoor replay uses zero wind; no local wind measurements",
+    "voltage": "Fixed measured speed conditions on the electrical response",
+    "esc": "Fixed measured speed conditions on ESC delay and slew",
+    "winding": "Fixed measured speed conditions on the motor winding response"
+  },
+  "rmse_limit_g": 0.1,
+  "abs_bias_limit_g": 0.05,
+  "per_flight": [
+    {
+      "model": "quadratic",
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "samples": 16797,
+      "rmse_g": 0.1083652943947071,
+      "bias_g": -0.017442097719494676,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1010.6983389891052,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "samples": 16797,
+      "rmse_g": 0.02917337236815162,
+      "bias_g": -0.0004406152396646007,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 4158.754539501101,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-18-13-44-23_seg_2",
+      "samples": 16797,
+      "rmse_g": 0.1083652943947071,
+      "bias_g": -0.017442097719494676,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1773.7393582187294,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.07919192202655548,
+      "delta_bias_g_quadratic": 0.0,
+      "delta_bias_g_history": -0.017001482479830077
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "samples": 15996,
+      "rmse_g": 0.3056047295725827,
+      "bias_g": -0.009946955983715916,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1107.7519379844962,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "samples": 15996,
+      "rmse_g": 0.12553272013317257,
+      "bias_g": -0.001233976526837722,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 25,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 3851.150287571893,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-18-16-53-35_seg_2",
+      "samples": 15996,
+      "rmse_g": 0.3056047295725827,
+      "bias_g": -0.009946955983715915,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1926.2878219554889,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.18007200943941015,
+      "delta_bias_g_quadratic": 1.734723475976807e-18,
+      "delta_bias_g_history": -0.008712979456878192
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "samples": 14306,
+      "rmse_g": 0.04440595497929347,
+      "bias_g": -0.014396869506321595,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 740.9408639731581,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "samples": 14306,
+      "rmse_g": 0.02942933483575279,
+      "bias_g": -0.021607104113131496,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 3631.014958758563,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-18-17-03-20_seg_2",
+      "samples": 14306,
+      "rmse_g": 0.04440595497929347,
+      "bias_g": -0.014396869506321599,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 2435.020271214875,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.014976620143540679,
+      "delta_bias_g_quadratic": -3.469446951953614e-18,
+      "delta_bias_g_history": 0.007210234606809897
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "samples": 12724,
+      "rmse_g": 0.16391466376180341,
+      "bias_g": -0.034535851175615806,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 795.8110657026092,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "samples": 12724,
+      "rmse_g": 0.0685090345978887,
+      "bias_g": -0.027589298945253145,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 4191.677145551714,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-18-17-19-08_seg_2",
+      "samples": 12724,
+      "rmse_g": 0.16391466376180341,
+      "bias_g": -0.034535851175615806,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 2032.1518390443257,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.09540562916391472,
+      "delta_bias_g_quadratic": 0.0,
+      "delta_bias_g_history": -0.006946552230362661
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "samples": 10452,
+      "rmse_g": 0.24064574060626237,
+      "bias_g": -0.030467340765109808,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 847.7611940298508,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "samples": 10452,
+      "rmse_g": 0.08476827260890342,
+      "bias_g": -0.014774550142443815,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 166,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 3888.5093761959433,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-18-17-26-00_seg_1",
+      "samples": 10452,
+      "rmse_g": 0.24064574060626237,
+      "bias_g": -0.030467340765109808,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1825.4209720627632,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.15587746799735896,
+      "delta_bias_g_quadratic": 0.0,
+      "delta_bias_g_history": -0.015692790622665993
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "samples": 15626,
+      "rmse_g": 0.1504040070452288,
+      "bias_g": -0.07876672804583837,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 876.2511199283246,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "samples": 15626,
+      "rmse_g": 0.04992736650439983,
+      "bias_g": -0.03209079808687137,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 3529.764495072315,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-18-18-08-45_seg_1",
+      "samples": 15626,
+      "rmse_g": 0.1504040070452288,
+      "bias_g": -0.07876672804583837,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1900.2495840266222,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.10047664054082897,
+      "delta_bias_g_quadratic": 0.0,
+      "delta_bias_g_history": -0.046675929958967
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "samples": 11749,
+      "rmse_g": 0.03714397099249696,
+      "bias_g": -0.035315321708346975,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 843.1185632819814,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "samples": 11749,
+      "rmse_g": 0.0505089745199421,
+      "bias_g": -0.04983105890651403,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 3724.997872159333,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-23-10-48-03_seg_2",
+      "samples": 11749,
+      "rmse_g": 0.03714397099249696,
+      "bias_g": -0.035315321708346975,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1869.8442420631543,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": -0.013365003527445143,
+      "delta_bias_g_quadratic": 0.0,
+      "delta_bias_g_history": 0.014515737198167053
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "samples": 11431,
+      "rmse_g": 0.0715648441333055,
+      "bias_g": -0.030290884803850913,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1160.003499256408,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "samples": 11431,
+      "rmse_g": 0.04935232242477094,
+      "bias_g": -0.04256271386064675,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 4315.440468900359,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-23-11-41-38_seg_3",
+      "samples": 11431,
+      "rmse_g": 0.0715648441333055,
+      "bias_g": -0.030290884803850913,
+      "within_diagnostic_limits": true,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1793.6138570553758,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.022212521708534556,
+      "delta_bias_g_quadratic": 0.0,
+      "delta_bias_g_history": 0.012271829056795837
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "samples": 14784,
+      "rmse_g": 0.30999406298986937,
+      "bias_g": -0.06386254992506055,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1170.4545454545455,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "samples": 14784,
+      "rmse_g": 0.11391056984686888,
+      "bias_g": -0.0482697032260731,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 50,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 3662.784090909091,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-23-14-21-48_seg_3",
+      "samples": 14784,
+      "rmse_g": 0.30999406298986937,
+      "bias_g": -0.06386254992506055,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 2112.71645021645,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.1960834931430005,
+      "delta_bias_g_quadratic": 0.0,
+      "delta_bias_g_history": -0.015592846698987445
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "samples": 9400,
+      "rmse_g": 0.5304069123594125,
+      "bias_g": -0.11821085513513077,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 936.1595744680851,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "samples": 9400,
+      "rmse_g": 0.28827920885782327,
+      "bias_g": -0.05874886544272093,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 876,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 4687.86170212766,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-23-17-27-24_seg_2",
+      "samples": 9400,
+      "rmse_g": 0.5304069123594125,
+      "bias_g": -0.11821085513513077,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1832.6170212765958,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.24212770350158924,
+      "delta_bias_g_quadratic": 0.0,
+      "delta_bias_g_history": -0.059461989692409845
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "samples": 23390,
+      "rmse_g": 0.24969784860217958,
+      "bias_g": -0.1605712054674233,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 799.927319367251,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "samples": 23390,
+      "rmse_g": 0.1304848108033895,
+      "bias_g": -0.10682115533057472,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 16,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 3433.997434801197,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-23-19-45-06_seg_2",
+      "samples": 23390,
+      "rmse_g": 0.24969784860217958,
+      "bias_g": -0.1605712054674233,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 2058.3155194527576,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.11921303779879008,
+      "delta_bias_g_quadratic": 0.0,
+      "delta_bias_g_history": -0.05375005013684857
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "samples": 42265,
+      "rmse_g": 0.10898763992207348,
+      "bias_g": -0.028704954414413255,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 754.6788122560038,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "samples": 42265,
+      "rmse_g": 0.08715204665886998,
+      "bias_g": -0.05629459479629057,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 496,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 3144.107417484917,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-23-22-26-25_seg_2",
+      "samples": 42265,
+      "rmse_g": 0.10898763992207348,
+      "bias_g": -0.028704954414413248,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 0,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 1988.292913758429,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.0218355932632035,
+      "delta_bias_g_quadratic": 6.938893903907228e-18,
+      "delta_bias_g_history": 0.027589640381877324
+    },
+    {
+      "model": "quadratic",
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "samples": 16909,
+      "rmse_g": 0.34615167594903784,
+      "bias_g": -0.21087364591979818,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 38,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 840.5760246022828,
+      "excursions": []
+    },
+    {
+      "model": "causal history",
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "samples": 16909,
+      "rmse_g": 0.14136662260702082,
+      "bias_g": -0.11147295939747463,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 1634,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 3432.929209296824,
+      "excursions": []
+    },
+    {
+      "model": "physical plain",
+      "segment": "2021-02-23-22-54-17_seg_1",
+      "samples": 16909,
+      "rmse_g": 0.34615167594903784,
+      "bias_g": -0.21087364591979818,
+      "within_diagnostic_limits": false,
+      "outside_range_samples": 38,
+      "outside_engine_samples": 0,
+      "ns_per_sample": 2126.4297119876987,
+      "excursions": [],
+      "delta_rmse_g_quadratic": 0.0,
+      "delta_rmse_g_history": 0.20478505334201702,
+      "delta_bias_g_quadratic": 0.0,
+      "delta_bias_g_history": -0.09940068652232355
+    }
+  ],
+  "summary": {
+    "quadratic": {
+      "rmse_g": {
+        "mean": 0.20517594963909638,
+        "ci95": [
+          0.13474127061650212,
+          0.28167501823898833
+        ]
+      },
+      "bias_g": {
+        "mean": -0.06410655850539385,
+        "ci95": [
+          -0.099710443134361,
+          -0.03460679533508072
+        ]
+      },
+      "passing": 3,
+      "flights": 13,
+      "outside_range_samples": 38
+    },
+    "causal history": {
+      "rmse_g": {
+        "mean": 0.09603035821284264,
+        "ci95": [
+          0.06401253329564774,
+          0.13526185055063003
+        ]
+      },
+      "bias_g": {
+        "mean": -0.04397979953957668,
+        "ci95": [
+          -0.0631105277322221,
+          -0.026747730417873948
+        ]
+      },
+      "passing": 7,
+      "flights": 13,
+      "outside_range_samples": 3263
+    },
+    "physical plain": {
+      "rmse_g": {
+        "mean": 0.20517594963909638,
+        "ci95": [
+          0.13474127061650212,
+          0.28167501823898833
+        ]
+      },
+      "bias_g": {
+        "mean": -0.06410655850539385,
+        "ci95": [
+          -0.099710443134361,
+          -0.03460679533508072
+        ]
+      },
+      "passing": 3,
+      "flights": 13,
+      "outside_range_samples": 38
+    }
+  },
+  "runtime": "Quadratic Python loop, history Rust process including IPC, physical Rust predictor only",
+  "status": "diagnostic",
+  "processed_data_zip_sha256": "a3e2e83d156b48a95c346c4fd9b3ded0b62781331dc613f1cb9ab285be2b36a8",
+  "testset_txt_sha256": "d59cd589105cf4cd3fcfe0a34a0b4824d6ae2560db13d34b9a7acd169deeb367"
+}

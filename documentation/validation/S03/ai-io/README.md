@@ -1,6 +1,6 @@
 # S03 AI-IO public-flight replay
 
-**S03 remains open.** AI-IO adds evidence from a second aircraft dataset. All 13 NeuroBEM flights remain required.
+**S03 remains open.** AI-IO adds evidence from a second aircraft dataset. It does not replace the 13 NeuroBEM flights, which are reported in the [S03 record](../README.md#the-13-neurobem-flights).
 
 AI-IO v1.0 supplies 22 indoor bags across three UTC dates. The 19 August 2025 manual flights (low, medium and high, sequences 1 and 2) calibrate the models. The 21 August manual flights (sequences 3 and 4) form the six-flight hold-out. The two 19 August figure eights and the eight 20 August automatic flights are reported as separate low-speed extras. Another session inspected hold-out signal quality and explored the calibration flights before this protocol. The protocol records that prior access. [Release](https://github.com/SJTU-ViSYS-team/AI-IO/releases/tag/v1.0) · [Paper](https://arxiv.org/abs/2603.00597) · [Protocol](protocol.json)
 

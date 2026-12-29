@@ -1,6 +1,6 @@
 # S03 · Propulsion and airflow
 
-**Status: open.** The software screens and bench voltage comparison ran on Windows x64 on 2026-12-28. The 13 public flights are blocked because the pinned data is absent. The aircraft gates B01 and F02 remain open.
+**Status: open.** The software screens and bench voltage comparison ran on Windows x64 on 2026-12-28. The 13 public NeuroBEM flights were replayed on 2026-12-29. The aircraft gates B01 and F02 remain open.
 
 | Field | Value |
 | --- | --- |
@@ -84,7 +84,33 @@ Using measured RPM in the engine reproduces the published thrust errors because 
 
 ## The 13 NeuroBEM flights
 
-**Blocked: data not present.** The [status record](neurobem-status.json) gives both release hashes. The scorer checks them before opening the archive, fits the physical thrust-to-mass scale on February 3 and 5 only, and keeps every row of the 13 pinned February 18 and 23 segments. It checks the existing quadratic and causal-history baseline scores, compares per-flight RMSE and signed bias in g, counts samples leaving the calibration or model range, reports predictor runtimes with their measurement scopes, and plots both errors. It uses the original 0.10 g RMSE and 0.05 g absolute bias limits and equal-flight bootstrap.
+**Replayed on 2026-12-29. The plain rotor model passes 3 of 13 flights.** The history baseline passes 7. A flight passes with RMSE up to 0.10 g and absolute bias up to 0.05 g.
+
+| # | Segment | Top speed (m/s) | Plain RMSE (g) | Plain bias (g) | Plain | History RMSE (g) | History bias (g) | History | Plain samples out of range | History samples out of range |
+| ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | --- | ---: | ---: |
+| 1 | `2021-02-18-13-44-23_seg_2` | 9.7 | 0.108 | -0.017 | fail | 0.029 | -0.000 | pass | 0 | 0 |
+| 2 | `2021-02-18-16-53-35_seg_2` | 15.1 | 0.306 | -0.010 | fail | 0.126 | -0.001 | fail | 0 | 25 |
+| 3 | `2021-02-18-17-03-20_seg_2` | 6.5 | 0.044 | -0.014 | pass | 0.029 | -0.022 | pass | 0 | 0 |
+| 4 | `2021-02-18-17-19-08_seg_2` | 11.3 | 0.164 | -0.035 | fail | 0.069 | -0.028 | pass | 0 | 0 |
+| 5 | `2021-02-18-17-26-00_seg_1` | 14.3 | 0.241 | -0.030 | fail | 0.085 | -0.015 | pass | 0 | 166 |
+| 6 | `2021-02-18-18-08-45_seg_1` | 11.8 | 0.150 | -0.079 | fail | 0.050 | -0.032 | pass | 0 | 0 |
+| 7 | `2021-02-23-10-48-03_seg_2` | 3.5 | 0.037 | -0.035 | pass | 0.051 | -0.050 | pass | 0 | 0 |
+| 8 | `2021-02-23-11-41-38_seg_3` | 6.8 | 0.072 | -0.030 | pass | 0.049 | -0.043 | pass | 0 | 0 |
+| 9 | `2021-02-23-14-21-48_seg_3` | 13.6 | 0.310 | -0.064 | fail | 0.114 | -0.048 | fail | 0 | 50 |
+| 10 | `2021-02-23-17-27-24_seg_2` | 17.7 | 0.530 | -0.118 | fail | 0.288 | -0.059 | fail | 0 | 876 |
+| 11 | `2021-02-23-19-45-06_seg_2` | 12.1 | 0.250 | -0.161 | fail | 0.130 | -0.107 | fail | 0 | 16 |
+| 12 | `2021-02-23-22-26-25_seg_2` | 8.8 | 0.109 | -0.029 | fail | 0.087 | -0.056 | fail | 0 | 496 |
+| 13 | `2021-02-23-22-54-17_seg_1` | 16.5 | 0.346 | -0.211 | fail | 0.141 | -0.111 | fail | 38 | 1,634 |
+
+[Plot](neurobem-real/neurobem.svg), [per-flight errors and runtime](neurobem-real/neurobem.csv), [full results](neurobem-real/neurobem.json).
+
+- Mean RMSE is 0.205 g for the plain model (95% interval 0.135 to 0.282) and 0.096 g for the history baseline (0.064 to 0.135). Mean bias is -0.064 g and -0.044 g. Both models give less thrust than measured on average.
+- The engine's plain rotor path gives the same errors as the fitted quadratic on every flight. This confirms the engine calculation. It is not an improvement over that baseline.
+- The plain model passes the three flights with top speeds up to 6.8 m/s and fails the ten from 8.8 m/s up. That pattern fits missing airflow effects but does not identify which one.
+- Both stored P08 baseline scores were reproduced within the scorer's 1e-8 tolerance. A second run gave the same results apart from timing. A separate NumPy calculation gave the same plain-model errors to six decimals.
+- **No airflow effect was switched on or off in this replay.** The archive gives no installed blade coefficients, air density or hub positions. The ablations in the screening section use the analytical fixture only.
+
+The [status record](neurobem-status.json) gives both release hashes. The scorer checks them before opening the archive, fits the physical thrust-to-mass scale on February 3 and 5 only, and keeps every row of the 13 pinned February 18 and 23 segments. It checks the existing quadratic and causal-history baseline scores, compares per-flight RMSE and signed bias in g, counts samples leaving the calibration or model range, reports predictor runtimes with their measurement scopes, and plots both errors. It uses the original 0.10 g RMSE and 0.05 g absolute bias limits and equal-flight bootstrap.
 
 The measured inputs are the four shaft speeds, FLU velocity and body rates. They bypass the electrical and ESC dynamics. The normalized plain rotor model needs no choice between the two published aircraft masses. `--configuration` accepts a sourced JSON object with `source`, `mass_kg`, `air_density_kg_m3`, `hubs_body_m` in logged motor order and `aero` using engine `rotorAero` keys. When aerodynamic inputs are supplied the scorer tests them together and removes them one at a time. The archive alone leaves the installed blade coefficients, density and hub geometry unresolved. Surface ablations also require registered per-sample clearances. The scorer records unsupported and bypassed effects explicitly.
 
@@ -92,7 +118,7 @@ The synthetic tests replay a generated archive with known calibration and held-o
 
 ## AI-IO public-flight replay
 
-The [AI-IO evidence](ai-io/README.md) adds six day-held-out manual flights with a separate six-flight calibration set and ten low-speed extras. The engine's plain rotor path reproduces the fitted quadratic. Airflow effects remain untested by this replay. S03 remains open and still requires all 13 NeuroBEM flights.
+The [AI-IO evidence](ai-io/README.md) adds six day-held-out manual flights with a separate six-flight calibration set and ten low-speed extras. The engine's plain rotor path reproduces the fitted quadratic. Airflow effects remain untested by this replay. It does not replace the 13 NeuroBEM flights above.
 
 ## Verification and open issues
 
@@ -116,4 +142,4 @@ node node_modules/vitest/vitest.mjs run --config tests/regression/vitest.config.
 
 - Clippy's default approximate-constant lint rejects the existing measured APC sample J = 0.318. With `-A clippy::approx_constant` the check completed with warnings. The published value is preserved.
 - The app currently enables the advance-ratio, dynamic inflow, descent, coaxial, wall, ceiling and neighbour effects on supported builds by owner request. The S03 roadmap says to keep them opt-in until B01 and F02 pass. That conflict remains open.
-- Measurements of the project's aircraft, installed coefficient transfer, the real archive replay and an independent review are pending.
+- Measurements of the project's aircraft, installed coefficient transfer, airflow ablations on the real flights and an independent review are pending.

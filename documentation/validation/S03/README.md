@@ -118,6 +118,8 @@ The synthetic tests replay a generated archive with known calibration and held-o
 
 ### Airflow effects on the 13 flights
 
+**Engine version.** Every score below with the descent effect on, here and in the forward-flight section, is for an engine before commit `91fc05c`, which changed that effect. The scores stay valid for the engines they name and do not describe later ones. The 13 flights have not been scored again.
+
 **With all three applicable effects on and the thrust scale refitted, 5 of 13 flights pass instead of 3.** The history baseline still passes more (7). Settings are in [neurobem-aero.json](neurobem-aero.json). They come from the authors' released code and were written down before any airflow result on the test flights was seen. The plain result on those flights was already known.
 
 | Effects on | Passing, plain scale | Passing, refitted scale | Mean RMSE (g) | Mean bias (g) | Samples outside an effect's range |

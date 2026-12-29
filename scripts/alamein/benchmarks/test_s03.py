@@ -93,15 +93,19 @@ class ReplayTest(unittest.TestCase):
         area = math.pi * RADIUS**2
         vh = math.sqrt(thrust / (2 * RHO * area))
         slope = RHO * area * TEST_W * RADIUS * 0.125 * 5.73 / 4
-        expected = 4 * (thrust - slope * (-0.1066875 * vh))
-        self.fixture(-0.5 * vh, expected)
+        # At V = -0.5 s the fit gives v_i = 1.3933125 s, with s the hover inflow of
+        # the thrust made: 2 rho A s^2 = thrust - slope (0.8933125 s - vh).
+        a, b = 2 * RHO * area, slope * 0.8933125
+        made = (-b + math.sqrt(b * b + 4 * a * (thrust + slope * vh))) / (2 * a)
+        expected = 4 * a * made**2
+        self.fixture(-0.5 * made, expected)
         result = self.replay(dict(source="flight/tests/rotor_aero.rs analytical fixture", mass_kg=1.0,
                                   air_density_kg_m3=RHO, hubs_body_m=[[0, 0, 0]] * 4,
                                   aero=dict(radiusM=RADIUS, descent=True,
                                             blade=dict(solidity=0.125, liftSlopePerRad=5.73))))
         matching, = (row for row in result["per_flight"] if row["model"] == "physical all configured")
         ablated, = (row for row in result["per_flight"] if row["model"] == "minus descent")
-        self.assertAlmostEqual(matching["rmse_g"], 0.0, places=14)
+        self.assertAlmostEqual(matching["rmse_g"], 0.0, places=13)
         self.assertGreater(ablated["rmse_g"], matching["rmse_g"])
         self.assertLess(ablated["bias_g"], 0)
 

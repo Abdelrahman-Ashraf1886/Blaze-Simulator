@@ -139,7 +139,7 @@ RMSE, bias and range counts use the refitted scale where there is one. Refitting
 - Without refitting, all effects together pass only 2 flights. The plain scale already contains part of the average airflow loss, so adding the effects counts it twice. An aircraft whose thrust figure was fitted in flight would have the same problem.
 - Advance ratio gives the two extra passes. Descent lowers the mean error but adds no pass. Dynamic inflow changes almost nothing here.
 - Bias improves in no combination except descent, and it gets worse on the fastest flights.
-- On the calibration flights, with all effects on, the measured force exceeds the model by 0.020 g at 6 to 9 m/s sideways, 0.064 g at 9 to 12 and 0.109 g above 12. At low speed the model is 0.041 g too high. The engine on this branch has no term for extra thrust from sideways airflow (translational lift), which is a likely cause. The next section tests one.
+- On the calibration flights, with all effects on, the measured force exceeds the model by 0.020 g at 6 to 9 m/s sideways, 0.064 g at 9 to 12 and 0.109 g above 12. At low speed the model is 0.041 g too high. The engine used for this table had no term for extra thrust from sideways airflow (translational lift), which is a likely cause. The next section tests one.
 - The authors' published model combines blade-element physics with a trained network and passes all 13. It is a reference for what the data allows. It is not an engine result.
 - Changing the uncertain inputs does not change the conclusion: lift slope 7.43 or 8.96, pitch ratio 0.47 or 0.70 and mass 0.772 kg each pass 4 or 5 flights with mean RMSE from 0.148 to 0.153 g.
 - A separate calculation of the advance-ratio effect matched the engine on every test sample to 1e-13 m/s².
@@ -157,7 +157,7 @@ Both commands need NumPy. `--predictions` is optional.
 
 **Follow-up run on 2026-12-29. With forward-flight lift, 3 of 13 flights pass instead of 5. Mean RMSE falls from 0.148 g to 0.138 g.** So the lift reduces the average error and does not improve the pass count. The scale is refitted on the calibration flights in both cases, as agreed before scoring.
 
-The engine is commit `efd6556` on `claude/forward-flight-lift`, which includes the fade of the rear-rotor wake loss in descents. This branch's engine does not have the effect. The wake length comes from NASA data. The form of the fade was chosen on the February 3 and 5 calibration flights. The 13 flights had already been scored without the lift, and nothing was changed after this score.
+The engine is commit `efd6556` on `claude/forward-flight-lift`, which includes the fade of the rear-rotor wake loss in descents. The earlier sections used an engine without this effect. The wake length comes from NASA data. The form of the fade was chosen on the February 3 and 5 calibration flights. The 13 flights had already been scored without the lift, and nothing was changed after this score.
 
 | # | Segment | Top speed (m/s) | Without RMSE (g) | Without bias (g) | Without | With RMSE (g) | With bias (g) | With |
 | ---: | --- | ---: | ---: | ---: | --- | ---: | ---: | --- |

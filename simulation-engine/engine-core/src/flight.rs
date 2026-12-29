@@ -758,7 +758,43 @@ impl Flight {
                             crate::rotor_aero::MAX_BLADE_CLIMB_RATIO, "axial/hover inflow");
                     }
                 }
-                let (quasi, inflow) = config.quasi_steady(rho, omega, static_n * thrust_ratio, hover, axial, wake);
+                let (mut quasi, mut inflow) = config.quasi_steady(rho, omega, static_n * thrust_ratio, hover, axial, wake);
+                let edgewise = if config.forward_flight { (air - axis * axial).length() } else { 0.0 };
+                if config.forward_flight && omega > 0.0 {
+                    self.tick_ranges.observe(Effect::ForwardFlight, edgewise / (omega * config.radius_m), 0.0,
+                        crate::rotor_aero::MAX_EDGEWISE_RATIO, "edgewise/tip speed");
+                    let drop = config.edgewise_inflow_drop(rho, omega, static_n * thrust_ratio, axial, edgewise);
+                    quasi += config.thrust_per_inflow(rho, omega) * drop;
+                    inflow -= drop;
+                    if edgewise > 0.0 {
+                        let ahead = attitude.inverse() * ((air - axis * axial) / edgewise);
+                        let mut downwash = 0.0;
+                        for (j, front) in self.motors.iter().enumerate() {
+                            let apart = motor.arm - front.arm;
+                            let above = apart.dot(motor.axis);
+                            let downstream = -apart.dot(ahead);
+                            if j == i || front.detached || downstream <= 0.0 || front.axis.dot(motor.axis) < 0.99 {
+                                continue;
+                            }
+                            let lateral = (apart - motor.axis * above + ahead * downstream).length();
+                            if lateral >= 2.0 * config.radius_m {
+                                continue;
+                            }
+                            let source = &self.propulsion.motors[front.model];
+                            let speed = self.state.omega[front.model];
+                            let load = source.thrust(speed) * config.advance_ratios(axial, speed).0;
+                            if !(speed > 0.0 && load > 0.0) {
+                                continue;
+                            }
+                            self.tick_ranges.observe(Effect::RearWake, above.abs() / config.radius_m, 0.0,
+                                crate::rotor_aero::REAR_WAKE_HEIGHT_R, "radii");
+                            let induced = config.climb_inflow(rho, load, axial)
+                                - config.edgewise_inflow_drop(rho, speed, load, axial, edgewise);
+                            downwash += config.rear_wake(induced, axial, edgewise, downstream, lateral, above);
+                        }
+                        quasi -= (config.thrust_per_inflow(rho, omega) * downwash).min(quasi.max(0.0));
+                    }
+                }
                 thrust = quasi;
                 if config.dynamic_inflow {
                     if first {
@@ -766,7 +802,7 @@ impl Flight {
                     }
                     let state = &mut self.inflow[i];
                     thrust -= config.thrust_per_inflow(rho, omega) * (*state - inflow);
-                    *state = match config.inflow_time_constant(rho, omega, axial, inflow) {
+                    *state = match config.inflow_time_constant(rho, omega, axial, edgewise, inflow) {
                         Some(tau) => *state + (inflow - *state) * -(-sim.config().dt_s / tau).exp_m1(),
                         None => inflow,
                     };

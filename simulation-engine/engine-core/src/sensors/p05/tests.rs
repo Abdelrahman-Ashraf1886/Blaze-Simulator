@@ -520,3 +520,164 @@ fn each_entity_has_its_own_noise_and_entity_zero_is_unchanged() {
     assert_eq!(fixes(1), fixes(1));
     assert!(fixes(0) != fixes(1) && fixes(1) != fixes(2));
 }
+
+#[test]
+#[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+fn s04_event_baseline() {
+    // Captured before adding fixture handling. Hash the serialized event rows in delivery order.
+    let mut hashes = Vec::new();
+    for mode in [Mode::Ideal, Mode::Calibrated, Mode::Reference, Mode::Receiver, Mode::Rtk, Mode::Faulted] {
+        for (seed, entity) in [(0, 0), (42, 0), (1234, 7)] {
+            let mut suite = Suite::new(Config { entity, ..Config::new(mode, seed) }, 12.);
+            if mode != Mode::Ideal {
+                suite.set_gnss_outage([300, 500, 700]).unwrap();
+            }
+            let mut hash = 0xcbf29ce484222325u64;
+            let mut events = Vec::new();
+            let mut before = state(0);
+            for t in 1..=1200 {
+                let mut after = state(t);
+                after.position_m = [-150., 100., 2. + t as f64 / 1000.];
+                after.com_m = after.position_m;
+                after.quaternion = Rotation::from_rotation_z(t as f64 * 0.001).to_array();
+                after.linear_velocity_mps = [0., 0., 1.];
+                after.angular_velocity_radps = [0., 0., 1.];
+                after.angular_velocity_body_radps = [0., 0., 1.];
+                suite.observe(before, after, SimConfig::default(), 9., Some(2.));
+                before = after;
+                suite.drain(t, &mut events);
+                for byte in events.drain(..).flat_map(|e| serde_json::to_vec(&e).unwrap()) {
+                    hash = (hash ^ u64::from(byte)).wrapping_mul(0x100000001b3);
+                }
+            }
+            hashes.push(hash);
+        }
+    }
+    assert_eq!(hashes, [
+        4206571051414335823, 4206571051414335823, 4206571051414335823,
+        6295763978668079091, 12408788019801259514, 5565239811851167505,
+        4906806615058191913, 16591334548366714954, 18017016247278204358,
+        7252198138635197072, 11176689005137868647, 7380167555109166489,
+        11216964072848044681, 8543320519253861803, 18092976277963309162,
+        5619724340098477955, 12017725721933490593, 4457432257328795012,
+    ]);
+}
+
+fn fixture_config(faults: serde_json::Value) -> Config {
+    serde_json::from_value(serde_json::json!({"mode":"receiver","seed":42,"entity":8,"faults":faults})).unwrap()
+}
+
+#[test]
+fn s04_validates_fixture_schema() {
+    use serde_json::json;
+    let stale = json!({"kind":"stale","sensor":"imu","startMs":5,"endMs":20});
+    for (mode, faults, message) in [
+        ("ideal", json!([stale]), "non-ideal"),
+        ("rtk", json!([stale, stale]), "overlaps"),
+        ("rtk", json!([{"kind":"stale","sensor":"imu","startMs":5,"endMs":5}]), "startMs < endMs"),
+        ("rtk", json!([{"kind":"stale","sensor":"lidar","startMs":5,"endMs":20}]), "unknown variant"),
+        ("rtk", json!([{"kind":"stale","sensor":"imu","startMs":5,"endMs":20,"sigma":1}]), "unknown field"),
+        ("rtk", json!([{"kind":"dropout","sensor":"gnss","probability":-0.1,"startMs":5,"endMs":20}]), "invalid parameters"),
+        ("rtk", json!([{"kind":"correlatedNoise","sensor":"imu","sigma":1,"tauS":0,"startMs":5,"endMs":20}]), "invalid parameters"),
+        ("rtk", json!([{"kind":"imuClipping","accelLimit":200,"gyroLimit":1,"startMs":5,"endMs":20}]), "profile limits"),
+    ] {
+        let error = serde_json::from_value::<Config>(json!({"mode":mode,"seed":1,"faults":faults})).unwrap_err();
+        assert!(error.to_string().contains(message), "{error}");
+    }
+    let error = serde_json::from_str::<Config>(r#"{"mode":"rtk","seed":1,"faults":[{"kind":"clockSkew","sensor":"imu","startMs":5,"endMs":20,"ppm":1e400}]}"#).unwrap_err();
+    assert!(error.to_string().contains("out of range"));
+}
+
+fn fixture_stream(config: Config) -> Vec<Event> {
+    let mut suite = Suite::new(config, 0.);
+    let mut events = Vec::new();
+    for t in 1..=1200 {
+        let mut a = state(t);
+        a.position_m = [-150., 100., 2.];
+        a.com_m = a.position_m;
+        suite.observe(a, a, SimConfig::default(), 10., Some(2.));
+        suite.drain(t, &mut events);
+    }
+    events
+}
+
+#[test]
+fn s04_fault_streams_preserve_unaffected_events_and_do_not_depend_on_each_other() {
+    use serde_json::json;
+    let gps = json!({"kind":"dropout","sensor":"gnss","probability":0.6,"startMs":200,"endMs":800});
+    let imu = json!({"kind":"correlatedNoise","sensor":"imu","sigma":1,"tauS":0.2,"startMs":101,"endMs":800});
+    let base = fixture_stream(fixture_config(json!([])));
+    let drop = fixture_stream(fixture_config(json!([gps])));
+    let noise = fixture_stream(fixture_config(json!([imu])));
+    let both = fixture_stream(fixture_config(json!([imu, gps])));
+    let reversed = fixture_stream(fixture_config(json!([gps, imu])));
+    assert_eq!(both, reversed);
+    assert_ne!(base, drop);
+    assert_ne!(base, noise);
+    let select = |events: &[Event], which| events.iter().copied().filter(|e| Sensor::from(e.reading) == which).collect::<Vec<_>>();
+    assert_eq!(select(&drop, Sensor::Gnss), select(&both, Sensor::Gnss));
+    assert_eq!(select(&noise, Sensor::Imu), select(&both, Sensor::Imu));
+    for e in &base {
+        let sensor = Sensor::from(e.reading);
+        if !((sensor == Sensor::Imu && (101..800).contains(&e.sample_ms))
+            || (sensor == Sensor::Gnss && (200..800).contains(&e.sample_ms))) {
+            assert!(both.contains(e), "{e:?}");
+        }
+    }
+}
+
+#[test]
+fn s04_stale_drop_and_clock_keep_the_acquisition_and_delivery_contract() {
+    use serde_json::json;
+    let events = fixture_stream(fixture_config(json!([
+        {"kind":"stale","sensor":"gnss","startMs":200,"endMs":400},
+        {"kind":"dropout","sensor":"gnss","startMs":400,"endMs":600},
+        {"kind":"clockSkew","sensor":"gnss","startMs":600,"endMs":800,"ppm":1000,"stepUs":5000}
+    ])));
+    let gnss: Vec<_> = events.iter().filter(|e| matches!(e.reading, Reading::Gnss { .. })).collect();
+    assert_eq!(gnss.iter().take(6).map(|e| (e.sample_ms, e.device_us, e.delivery_ms)).collect::<Vec<_>>(),
+               [(100, 102000, 180), (100, 102000, 280), (100, 102000, 380),
+                (600, 607000, 680), (700, 707100, 780), (800, 802000, 880)]);
+    assert_eq!(gnss[0].reading, gnss[1].reading);
+    assert_ne!(gnss[0].id, gnss[1].id);
+}
+
+#[test]
+fn s04_signal_fixture_units_and_sampled_vibration() {
+    use serde_json::json;
+    let run = |faults| fixture_stream(fixture_config(faults));
+    let base = run(json!([]));
+    let signal = run(json!([
+        {"kind":"vibration","startMs":200,"endMs":500,"accelAmplitude":2,"gyroAmplitude":1,"frequencyHz":253,"harmonic":0.5},
+        {"kind":"imuClipping","startMs":300,"endMs":500,"accelLimit":8,"gyroLimit":0.2},
+        {"kind":"magInterference","startMs":200,"endMs":500,"fieldUt":[1,2,3],"perAmpUt":[0.1,0,0]},
+        {"kind":"pressureDisturbance","startMs":200,"endMs":500,"pressurePa":100},
+        {"kind":"multipath","startMs":200,"endMs":500,"positionEnuM":[4,0,0],"sigma":0,"tauS":0.1,"growAccuracy":true}
+    ]));
+    let read = |events: &[Event], t, kind| events.iter().find(|e| e.sample_ms == t && Sensor::from(e.reading) == kind).unwrap().reading;
+    let Reading::Imu { accel_mps2: a, .. } = read(&signal, 204, Sensor::Imu) else { panic!() };
+    let Reading::Imu { accel_mps2: b, .. } = read(&base, 204, Sensor::Imu) else { panic!() };
+    let phase = 3. * TAU * 0.004;
+    assert!((a[0] - b[0] - 2. * (phase.sin() + 0.5 * (2. * phase).sin())).abs() < 1e-12);
+    let Reading::Imu { accel_mps2, gyro_radps } = read(&signal, 304, Sensor::Imu) else { panic!() };
+    assert_eq!(accel_mps2[2], 8.);
+    assert_eq!(gyro_radps[0], 0.2);
+    let Reading::Mag { field_ut: a } = read(&signal, 200, Sensor::Mag) else { panic!() };
+    let Reading::Mag { field_ut: b } = read(&base, 200, Sensor::Mag) else { panic!() };
+    for i in 0..3 { assert!((a[i] - b[i] - [2., 2., 3.][i]).abs() < 1e-12); }
+    let pressure = |events: &[Event], t| match read(events, t, Sensor::Baro) {
+        Reading::Baro { pressure_pa, .. } => pressure_pa,
+        _ => panic!(),
+    };
+    let first = pressure(&signal, 200) - pressure(&base, 200);
+    assert!((21.8..22.5).contains(&first));
+    assert!(pressure(&signal, 520) > pressure(&base, 520));
+    let fix = |events: &[Event]| match read(events, 300, Sensor::Gnss) {
+        Reading::Gnss { fix: Some(f), .. } => f,
+        _ => panic!(),
+    };
+    let (a, b) = (fix(&signal), fix(&base));
+    let bias = 4. * (1. - (-1_f64).exp());
+    assert!((a.position_enu_m[0] - b.position_enu_m[0] - bias).abs() < 1e-12);
+    assert!((a.variance_m2[0] - b.variance_m2[0] - bias.powi(2)).abs() < 1e-12);
+}

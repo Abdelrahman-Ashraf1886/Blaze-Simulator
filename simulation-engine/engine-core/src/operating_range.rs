@@ -19,9 +19,11 @@ pub enum Effect {
     WindShear,
     Dryden,
     CampusWind,
+    ForwardFlight,
+    RearWake,
 }
 
-const EFFECTS: usize = Effect::CampusWind as usize + 1;
+const EFFECTS: usize = Effect::RearWake as usize + 1;
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
 pub struct Excursion {

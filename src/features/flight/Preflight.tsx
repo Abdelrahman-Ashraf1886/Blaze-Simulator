@@ -20,6 +20,7 @@ import { FlightSetup } from './FlightSetup'
 const detailedLabels = {
   escResponse: 'ESC delay and ramp',
   rotorAirflow: 'Rotor airflow',
+  forwardLift: 'Forward-flight lift',
   boardHeating: 'PCB heating',
 } as const satisfies Record<keyof DetailedPhysics, string>
 
@@ -68,10 +69,10 @@ export function Preflight({ projectId, projectName, alerts, world, setup, detail
             <div className="space-y-3">
               <fieldset className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-fg-muted">
                 <legend className="mb-1 flex items-center gap-1 text-fg">Detailed physics <HelpTip topic="Detailed physics">
-                  On by default. Also used by Scenarios and Tuning. ESC timing, blade shape and board cooling are typical values, not measured on your parts.
+                  On by default. Also used by Scenarios and Tuning. Forward-flight lift needs rotor airflow. It adds the lift a rotor gains from moving through the air and lowers the lift of rotors behind others. ESC timing, blade shape and board cooling are typical values, not measured on your parts.
                 </HelpTip></legend>
                 {(Object.keys(detailedLabels) as (keyof DetailedPhysics)[]).map((key) => (
-                  <Checkbox key={key} labelClassName="gap-1.5" checked={detailed.value[key]} disabled={key === 'boardHeating' && !detailed.hasBoard}
+                  <Checkbox key={key} labelClassName="gap-1.5" checked={detailed.value[key]} disabled={(key === 'boardHeating' && !detailed.hasBoard) || (key === 'forwardLift' && !detailed.value.rotorAirflow)}
                     onChange={(event) => detailed.onChange({ ...detailed.value, [key]: event.target.checked })}>{detailedLabels[key]}</Checkbox>
                 ))}
               </fieldset>

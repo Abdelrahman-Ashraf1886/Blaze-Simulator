@@ -17,7 +17,7 @@ fn off() -> RotorAero {
     RotorAero {
         radius_m: R, advance_ratio: None, rotor_drag_ns_per_m_rad: None,
         blade: Some(Blade { solidity: SIGMA, lift_slope_per_rad: LIFT }),
-        dynamic_inflow: false, descent: false, coaxial: false, ceiling: false,
+        dynamic_inflow: false, forward_flight: false, descent: false, coaxial: false, ceiling: false,
         pitch_to_diameter: None, wall: false, interaction: false,
     }
 }
@@ -115,10 +115,88 @@ fn rotor_drag_opposes_motion_and_counts_the_arm_once() {
 fn descent_thrust_matches_the_hand_value() {
     let (h, k) = hover();
     let on = RotorAero { descent: true, ..off() };
-    // x = −0.5: v_i = 1.3933125 v_h, inflow change (−0.5 + 1.3933125 − 1) v_h.
-    let (loads, _) = probe(Some(on), Vector::Z * (-0.5 * h), 0.0);
-    close(thrust_z(&loads), 4.0 * (T - k * (-0.106_687_5 * h)), 1e-9, "descent");
+    let area = std::f64::consts::PI * R * R;
+    // V/v_h = −0.5, −1 and −1.5 at the hover inflow of the thrust made: v_i/v_h from the fit.
+    for (x, induced) in [(-0.5, 1.393_312_5), (-1.0, 1.816), (-1.5, 2.082_812_5), (-2.0, 1.026)] {
+        // 2ρA s² = T − k((x + v_i/v_h)s − h), solved for s.
+        let (a, b) = (2.0 * WIND_RHO * area, k * (x + induced));
+        let s = (-b + (b * b + 4.0 * a * (T + k * h)).sqrt()) / (2.0 * a);
+        let (loads, _) = probe(Some(on), Vector::Z * (x * s), 0.0);
+        close(thrust_z(&loads), 4.0 * a * s * s, 1e-9, "descent");
+    }
+    let held = |sink: f64| thrust_z(&probe(Some(on), Vector::Z * -sink, 0.0).0);
+    close(held(40.0), held(60.0), 1e-12, "held in the windmill brake");
     assert_eq!(probe(Some(on), Vector::Z * h, 0.0).0.rotor_aero_added_thrust_n, 0.0, "climb untouched");
+}
+
+#[test]
+fn forward_flight_lift_satisfies_both_equations() {
+    let (h, k) = hover();
+    let on = RotorAero { forward_flight: true, ..off() };
+    assert_eq!(probe(Some(on), Vector::ZERO, 0.0), probe(None, Vector::ZERO, 0.0), "still air");
+    assert_eq!(probe(Some(on), Vector::Z * h, 0.0), probe(None, Vector::Z * h, 0.0), "pure climb");
+    let area = std::f64::consts::PI * R * R;
+    let one = vehicle(1.0, &[([0.0; 3], Spin::Ccw)]);
+    let mut last = T;
+    for speed in [2.0, 5.0, 8.0] {
+        let (f, _) = probe_on(&one, &env(Some(on)), Vector::X * speed, 0.0);
+        let thrust = thrust_z(f.loads());
+        let v = h - (thrust - T) / k;
+        close(thrust, 2.0 * WIND_RHO * area * v * (speed * speed + v * v).sqrt(), 1e-9, "momentum");
+        assert!(thrust > last, "{speed}");
+        last = thrust;
+        close(thrust_z(&probe(Some(on), Vector::Y * -speed, 0.0).0),
+            thrust_z(&probe(Some(on), Vector::X * speed, 0.0).0), 1e-12, "any heading");
+    }
+    // The lagged state settles on the same value, so a steady start has no jump.
+    let lagged = RotorAero { dynamic_inflow: true, ..on };
+    close(thrust_z(probe_on(&one, &env(Some(lagged)), Vector::X * 8.0, 0.0).0.loads()), last, 1e-9, "steady start");
+    assert!(RotorAero { blade: None, ..on }.validate().is_err());
+}
+
+#[test]
+fn a_rotor_behind_another_loses_lift() {
+    let (h, k) = hover();
+    let on = RotorAero { forward_flight: true, ..off() };
+    let lift = |hubs: &[([f64; 3], Spin)], velocity: Vector| {
+        let (f, _) = probe_on(&vehicle(1.0, hubs), &env(Some(on)), velocity, 0.0);
+        (thrust_z(f.loads()), f.loads().total_torque_nm[1])
+    };
+    let speed = 8.0;
+    let single = lift(&[([0.0; 3], Spin::Ccw)], Vector::X * speed).0;
+    let v = h - (single - T) / k;
+    let pair = |z: f64| [([0.3, 0.0, 0.0], Spin::Ccw), ([-0.3, 0.0, z], Spin::Cw)];
+    for z in [0.0, 0.05] {
+        let depth = (z + 0.6 * v / speed) / (0.55 * R);
+        let loss = k * 2.0 * v / (1.0 + depth * depth);
+        close(2.0 * single - lift(&pair(z), Vector::X * speed).0, loss, 1e-9, "loss");
+    }
+    assert!(lift(&pair(0.05), Vector::X * speed).0 > lift(&pair(0.0), Vector::X * speed).0, "a higher rear rotor loses less");
+    // Less lift behind raises the nose: a negative pitch moment in FLU, reversed when flying backwards.
+    assert!(lift(&pair(0.0), Vector::X * speed).1 < 0.0 && lift(&pair(0.0), Vector::X * -speed).1 > 0.0);
+    close(lift(&pair(0.0), Vector::Y * speed).0, 2.0 * single, 1e-12, "side by side");
+}
+
+#[test]
+fn the_rear_rotor_loss_fades_out_in_a_descent() {
+    let (h, k) = hover();
+    let on = RotorAero { forward_flight: true, ..off() };
+    let speed = 8.0;
+    let lift = |hubs: &[([f64; 3], Spin)], sink: f64| {
+        let (f, _) = probe_on(&vehicle(1.0, hubs), &env(Some(on)), Vector::new(speed, 0.0, -sink), 0.0);
+        thrust_z(f.loads())
+    };
+    // Without `descent` a single rotor makes the level-flight thrust.
+    let single = lift(&[([0.0; 3], Spin::Ccw)], 0.0);
+    let v = h - (single - T) / k;
+    let loss = |sink: f64| 2.0 * single - lift(&[([0.3, 0.0, 0.0], Spin::Ccw), ([-0.3, 0.0, 0.0], Spin::Cw)], sink);
+    for part in [0.0, 0.25, 0.5, 0.75] {
+        let depth = 0.6 * (1.0 - part) * v / speed / (0.55 * R);
+        close(loss(part * v), k * 2.0 * v * (1.0 - part) / (1.0 + depth * depth), 1e-9, "fading");
+    }
+    for sink in [v, 2.0 * v, 10.0] {
+        close(loss(sink) + single, single, 1e-12, "no loss once air rises through the front disc");
+    }
 }
 
 #[test]
@@ -153,7 +231,7 @@ fn dynamic_inflow_decays_with_the_analytic_time_constant() {
 fn stopped_rotors_stay_finite_with_every_switch() {
     let all = RotorAero {
         advance_ratio: Some(PropData::ApcSf10x47), rotor_drag_ns_per_m_rad: Some(1e-4),
-        dynamic_inflow: true, descent: true, coaxial: true, ceiling: true, ..off()
+        dynamic_inflow: true, forward_flight: true, descent: true, coaxial: true, ceiling: true, ..off()
     };
     let v = quad(1.0);
     for velocity in [Vector::ZERO, Vector::Z * -5.0, Vector::new(4.0, 0.0, 5.0)] {

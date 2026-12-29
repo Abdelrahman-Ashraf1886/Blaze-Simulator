@@ -60,7 +60,7 @@ Proposed scoring rubric for the declared release. Before testing, freeze an equa
 
 ### S04 · Sensors and estimator faults
 
-- [ ] Sensors / P05 — Depends on S01.
+- [ ] Sensors / P05 — [In progress](validation/S04/README.md). The fault replay is done. Some detection and consistency limits failed, and new PX4 flights need Linux. Depends on S01.
 - Work — Replay the ordinary GPS failure alongside RTK. Add correlated noise, clock skew, stale packets, IMU clipping, vibration, magnetic interference, pressure disturbance and multipath fixtures.
 - Acceptance — Publish seed, estimator innovations, detection latency and recovery. Recheck the 1.95 m ordinary GPS limit separately from RTK. Retain dropped samples as gaps. Fit real distributions only after B02.
 

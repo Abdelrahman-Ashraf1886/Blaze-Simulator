@@ -9,6 +9,49 @@
 
 Not done. The app keeps these effects on, and the roadmap says opt-in until a real aircraft is measured. [Evidence](validation/S03/README.md).
 
+## 2026-12-29 — Thrust in descents
+
+**Rotor airflow** gave far too much thrust in fast descents. Its formula needs the hover airflow of the thrust being made, and the engine used the still-air value. Both are now solved together. No number is fitted.
+
+- **19 propellers in oblique wind** ([Drones 2019, 3, 77](https://www.mdpi.com/2504-446X/3/4/77), dataset S1). The form was chosen on ten propellers. On the nine held back, RMS thrust error in descents fell from 46% to 17% of still-air thrust, with forward-flight lift on.
+- **NeuroBEM calibration segments.** Error over all samples went from 0.097 g to 0.096 g. Segments within limits went from 84 to 82 of 106. Above 5 m/s forward and sinking faster than 6 m/s, thrust is now 0.14 g too low instead of 0.05 g too high.
+
+Still off. Sinking faster than twice the hover airflow, thrust remains about 64% too high and is reported as out of range. Recordings with descents differ from older ones.
+
+## 2026-12-29 — Rear-rotor loss in descents
+
+**Forward-flight lift** took far too much lift from the rear rotors in fast descents. The loss now fades as the drone sinks and is zero once air rises through the front rotor.
+
+- **How it was found.** 106 NeuroBEM flight segments from 3 and 5 February 2021, with the thrust scale fitted on one date and scored on the other. Above 5 m/s forward and sinking faster than 6 m/s, thrust was 0.53 g too low. It is now 0.05 g too high.
+- **Thrust error over all samples.** 0.122 g before, 0.097 g now, and 0.100 g without forward-flight lift. Segments within limits: 82, 84 and 78 of 106.
+- **NASA comparison.** Unchanged to the printed precision, because NASA measured no descents.
+
+The fade was chosen on these same segments, so they do not prove it. The 13 test flights were not used. Above 8 m/s across the rotors, thrust is now 0.03 to 0.06 g too high on average.
+
+## 2026-12-29 — Lift in forward flight
+
+- **Lift.** A rotor gains lift as air crosses it, and a rotor behind another loses some in its wake. On by default under **Detailed physics → Forward-flight lift**, so forward and windy flights differ from older recordings.
+- **Against NASA/TM-20250004795.** Total lift error of four rotors fell from 21.6% to 9.4% at 6 m/s and from 36.4% to 15.3% at 12 m/s (RMS). The front-to-rear balance error fell from 13.6% to 6.5% and from 14.9% to 3.2%.
+- **Fit.** One wake length is fitted to the two-rotor runs. The four-rotor runs were not used for it.
+
+Still off. At 12 m/s lift is about 15% low, and rear rotors 0.33R or higher lose more than measured. At 6 m/s, four rotors at equal height lose much less than measured. Other rotor spacings and real flights are not checked. With the setting off, the 15 stored cases are unchanged.
+
+The three ready-made drones were flown in Wind hold and Gust recovery at 6 and 12 m/s. All stayed in the air. Sudden wind now tips them 7 to 25 degrees for a moment instead of about 1. The 15-inch endurance quad misses the 1 cm limit in both at 12 m/s, by 4 cm in Wind hold after 20 s.
+
+## 2026-12-29 — Wind scenarios with rotor airflow
+
+**Wind hold** and **Gust recovery** were refused whenever **Rotor airflow** was on, the default since 24 December 2026. The engine took the airflow settings for a ground. It now checks for real surfaces, and both scenarios still refuse those.
+
+## 2026-12-29 — S04: sensor faults, still open
+
+- **Faults.** The sensor suite can now add nine kinds of fault on a schedule. With none set, every reading is the same as before.
+- **Reference filter.** A separate test estimator sees only sensor readings. It is not PX4's and is not in the app.
+- **First version failed.** After a fault its position error could grow to hundreds of metres. That result is kept. The second version was scored on new seeds with the same limits.
+- **Result.** The filter met every frozen limit in 11 of 20 fault groups with ordinary GPS and 13 of 20 with RTK. Weak faults and multipath with a larger reported error often go unnoticed.
+- **GPS.** Seed 1234 still misses the 1.95 m limit, at 2.04 m. RTK stays inside 0.20 m.
+
+Not done. The 46 new PX4 flights, because PX4 needs Linux. [Evidence](validation/S04/README.md).
+
 ## 2026-12-28 — S02: aircraft versions and real flight logs
 
 - **Measured flights.** A new Telemetry tab saves aircraft versions, imports PX4 and CSV logs, and compares them with simulated runs. Gaps stay empty.

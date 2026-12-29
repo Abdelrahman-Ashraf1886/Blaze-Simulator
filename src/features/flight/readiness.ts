@@ -194,7 +194,7 @@ export function enginePayload(
       ?? ISA.t0 + ISA.lapseRate * (conditions.ambientAltitudeM ?? 0) - 273.15)
     if (thermal) definition.boardThermal = thermal
   }
-  const rotors = detailed?.rotorAirflow ? rotorAero(motorSlots(doc, geo, components)) : undefined
+  const rotors = detailed?.rotorAirflow ? rotorAero(motorSlots(doc, geo, components), detailed.forwardLift) : undefined
   const cd = doc.bodyDrag?.cd
   const area = bodyAreas(doc, geo, components, assets).area
   if (!vehicle || !definition || !cd || cd.some((v) => v === null) || !env.ok || area.some((a) => !(a > 0))) {

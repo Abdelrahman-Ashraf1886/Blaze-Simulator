@@ -13,10 +13,12 @@ export interface DetailedPhysics {
   escResponse: boolean
   /** Rotor inflow, wake, wall, ceiling and neighbour effects. */
   rotorAirflow: boolean
+  /** Extra lift from moving through the air, and the loss of rotors behind others. Part of the rotor airflow, so it needs `rotorAirflow`. */
+  forwardLift: boolean
   /** Copper heating of the PCB feed. Needs a board feed. */
   boardHeating: boolean
 }
-export const DETAILED_PHYSICS: DetailedPhysics = { escResponse: true, rotorAirflow: true, boardHeating: true }
+export const DETAILED_PHYSICS: DetailedPhysics = { escResponse: true, rotorAirflow: true, forwardLift: true, boardHeating: true }
 
 /** ASSUMED: 3 ms of delay, 6 % armed idle, full rise in 50 ms, full fall in 29 ms. */
 export const ESC_RESPONSE = { delayTicks: 3, idle: 0.06, risePerS: 20, fallPerS: 35 }
@@ -28,6 +30,8 @@ export interface RotorAero {
   /** ASSUMED: solidity 0.125 and lift slope 5.73 /rad (0.91 of thin-aerofoil 2π). */
   blade: { solidity: number; liftSlopePerRad: number }
   dynamicInflow: true; descent: true; coaxial: true; ceiling: true; wall: true; interaction: true
+  /** Left out when the user turns it off. */
+  forwardFlight?: true
 }
 
 export interface BoardThermal { solvedTempC: number; ambientC: number; thermalResistanceKPerW: number; heatCapacityJPerK: number }
@@ -40,7 +44,7 @@ const lengthOf = (motor: MotorSlot, key: 'diameter' | 'pitch'): number | null =>
 }
 
 /** One propeller size for the whole aircraft, or undefined (the engine takes a single radius). */
-export function rotorAero(motors: readonly MotorSlot[]): RotorAero | undefined {
+export function rotorAero(motors: readonly MotorSlot[], forwardLift = true): RotorAero | undefined {
   const diameters = motors.map((m) => lengthOf(m, 'diameter'))
   const d = diameters[0]
   if (d == null || diameters.some((x) => x === null || Math.abs(x - d) > 1e-6)) return undefined
@@ -52,6 +56,7 @@ export function rotorAero(motors: readonly MotorSlot[]): RotorAero | undefined {
     ...(ratio !== null && ratio >= 0.2 && ratio <= 1.5 && { advanceRatio: 'apc-sf-10x4.7', pitchToDiameter: ratio }),
     blade: { solidity: 0.125, liftSlopePerRad: 5.73 },
     dynamicInflow: true, descent: true, coaxial: true, ceiling: true, wall: true, interaction: true,
+    ...(forwardLift && { forwardFlight: true }),
   }
 }
 

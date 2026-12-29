@@ -28,6 +28,8 @@ Register for `A00.4`, checked on 24 December 2026, Linux x86-64. **open** needs 
 | KI-22 | Thrust turns negative at a high advance ratio | The measured APC curve crosses zero between J = 0.636 and 0.661, and the last row is held beyond J = 0.782. [S03](../validation/S03/README.md#ablation-and-screening) | limit | P04 |
 | KI-23 | Ground effect in strong crosswind misses the loss of lift reported above about the hover inflow speed | [S03 crosswind screen](../validation/S03/README.md#ablation-and-screening) | open | P04 |
 | KI-24 | Thrust predicted at 14.8 V from 11.1 V data is up to 30.3% high | RMSE 1.382 N. [S03 bench pair](../validation/S03/README.md#different-voltage-bench-pair) | open | P03 |
+| KI-25 | The S04 reference filter is overconfident with ordinary GPS and RTK | Error coverage 1.64% and 35.50% against an 85% limit, because the GNSS error is correlated. [S04](../validation/S04/README.md#reference-filter-consistency-and-false-alarms) | limit | P05 |
+| KI-26 | The S04 reference filter misses weak faults and can reset onto a faulty RTK fix | 145 of 245 RTK resets used faulted fixes. [S04](../validation/S04/README.md#reference-filter-fault-results) | open | P05 |
 
 ```sh
 npm run engine:build

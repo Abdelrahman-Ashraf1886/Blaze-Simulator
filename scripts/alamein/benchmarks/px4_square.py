@@ -8,10 +8,20 @@ import subprocess
 import tempfile
 import time
 
-from pymavlink import mavutil
-from position_trials import PositionTrial
-from phase5 import ROTOR_AERO
-from phase6 import BINARY, SOURCE, model, require, process
+def read_faults(path):
+    return validate_faults(json.loads(path.read_text(encoding="utf-8")))
+
+
+def validate_faults(faults):
+    if not isinstance(faults, list) or any(not isinstance(fault, dict) for fault in faults):
+        raise ValueError("faults must be a JSON list of objects")
+    return faults
+
+
+def add_faults(model, faults):
+    if faults is not None:
+        model["sensorSuite"]["faults"] = validate_faults(faults)
+    return model
 
 
 def reference(seconds):
@@ -34,7 +44,12 @@ def send(firmware, line):
     firmware.stdin.flush()
 
 
-def run(build, out, mode, loss, law="stock", seed=42, detailed=False):
+def run(build, out, mode, loss, law="stock", seed=42, detailed=False, faults=None):
+    from pymavlink import mavutil
+    from position_trials import PositionTrial
+    from phase5 import ROTOR_AERO
+    from phase6 import BINARY, SOURCE, model, require, process
+
     trial = None if law == "stock" else PositionTrial(law)
     require(not trial or (mode == "reference" and not loss), "Use reference sensors on the calm comparison")
     build = build.resolve()
@@ -46,7 +61,7 @@ def run(build, out, mode, loss, law="stock", seed=42, detailed=False):
     scene = dict(ground=dict(friction=.65, restitution=.05), obstacles=[])
     if detailed:
         scene["rotorAero"] = ROTOR_AERO
-    data = model(scene, start, mode, seed)
+    data = add_faults(model(scene, start, mode, seed), faults)
     if loss:
         data["gnssOutageMs"] = [22000, 25000, 43000]
     path = out.resolve() / "model.json"
@@ -115,7 +130,7 @@ def run(build, out, mode, loss, law="stock", seed=42, detailed=False):
                 wire.close()
                 for file in Path(temp).glob("log/*/*.ulg"):
                     file.rename(out / "flight.ulg")
-    (out / "run.json").write_text(json.dumps(dict(epoch=epoch, mode=mode, loss=loss, law=law, seed=seed, detailed=detailed), indent=2)+"\n")
+    (out / "run.json").write_text(json.dumps(dict(epoch=epoch, mode=mode, loss=loss, law=law, seed=seed, detailed=detailed, faults=faults), indent=2)+"\n")
 
 
 if __name__ == "__main__":
@@ -126,5 +141,7 @@ if __name__ == "__main__":
     parser.add_argument("--loss", action="store_true")
     parser.add_argument("--law", choices=["stock", "pid", "smc", "stsmc"], default="stock")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--faults", type=Path, help="JSON file containing a sensorSuite faults list")
     args = parser.parse_args()
-    run(args.px4, args.out, args.mode, args.loss, args.law, args.seed)
+    run(args.px4, args.out, args.mode, args.loss, args.law, args.seed,
+        faults=read_faults(args.faults) if args.faults else None)

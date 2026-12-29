@@ -1,0 +1,32 @@
+{
+  "receiver": {
+    "samples": 109020,
+    "residualLag1": -0.00625559367686416,
+    "nisLag1": 0.00414989373196881,
+    "windowLag1": 0.9478149844815267,
+    "windowOver": 42,
+    "singleStreaks": 0,
+    "windowStreaks": 0,
+    "combinedStreaks": 1,
+    "alarms": {
+      "gnss_position": 4,
+      "baro_height": 4,
+      "mag_yaw": 1
+    }
+  },
+  "rtk": {
+    "samples": 109020,
+    "residualLag1": -0.0062919016786732165,
+    "nisLag1": 0.004173381947654593,
+    "windowLag1": 0.9478030899594667,
+    "windowOver": 43,
+    "singleStreaks": 0,
+    "windowStreaks": 0,
+    "combinedStreaks": 1,
+    "alarms": {
+      "baro_height": 6,
+      "gnss_velocity": 1,
+      "mag_yaw": 1
+    }
+  }
+}

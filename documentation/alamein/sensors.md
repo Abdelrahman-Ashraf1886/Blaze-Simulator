@@ -90,6 +90,24 @@ The [component catalog](../../database/seed/components.v1.json) supplies the Pix
 - In every other mode the registered [Engineering footprint and roof](wind-field.yaml) define a signed distance independent of the wind switch. The outer 8 m increase correlated directional error and random noise on position and velocity. Inside the envelope the fix is absent. On exit the worse of the local exposure and a three-second recovery curve controls quality. The proxy covers Engineering only. It does not trace satellite paths.
 - Range uses the first fixed Rapier surface and rejects incidence above 60°, missed beams and out-of-range distances. Explicit obstacle ID prefixes `glass:` and `mesh:` suppress the return and block surfaces behind them. Untagged V8 solids remain opaque. The tags are a controlled policy pending material survey. The [4° wing probe](evidence/P02.png) remains a separate oblique geometry regression. Stereo, RGB, flow and 3D LiDAR belong to P10.
 
+## Scheduled faults
+
+A non-ideal `sensorSuite` can include a `faults` array. Each object has a `kind` and an acquisition window `[startMs, endMs)`. All fixture parameters are synthetic. Faults of the same kind on the same sensor need disjoint windows. Stochastic fixtures use independent streams keyed by seed, entity, kind, sensor and window start.
+
+| Kind | Parameters and units |
+| --- | --- |
+| `correlatedNoise` | `sensor`, `sigma` in the sensor's units, `tauS` in seconds. Applies to IMU acceleration, magnetic field, pressure, GNSS position or range. |
+| `clockSkew` | `sensor`, signed `ppm` and optional signed `stepUs`. Changes `device_us` only. |
+| `stale` | `sensor`. Repeats the last good packet with its original acquisition and device times and a new delivery time. |
+| `dropout` | `sensor` and optional `probability` in [0, 1]. Omission drops every acquisition in the window. |
+| `imuClipping` | `accelLimit` in m/s² and `gyroLimit` in rad/s. Both are positive and below the profile limits. |
+| `vibration` | `accelAmplitude` in m/s², `gyroAmplitude` in rad/s, `frequencyHz`, and optional relative second `harmonic`. The forward body axis sees the signal at 250 Hz. |
+| `magInterference` | Body FLU vector `fieldUt`, plus optional vector `perAmpUt` in µT/A. |
+| `pressureDisturbance` | Signed `pressurePa`. A step by default. Set `ramp: true` for a linear ramp across the window. Both enter before the pressure lag. |
+| `multipath` | `positionEnuM`, `sigma` in metres, `tauS` in seconds, optional `velocityEnuMps` and `growAccuracy`. The bias approaches its target with time constant `tauS` and position also gets correlated wander. With `growAccuracy: true`, the reported variances grow with the added errors. |
+
+The generic transport faults accept `imu`, `mag`, `baro`, `gnss`, `range` and `camera`. The JSON event schema is unchanged. PX4 HIL uses acquisition timestamps and receives held packets and gaps. The ROS bridge suppresses repeated acquisition timestamps and preserves gaps. The device clock is available in the event stream. See the [S04 protocol and evidence](../validation/S04/README.md).
+
 ## Clocks and consumers
 
 Each event has a unique session-local acquisition ID. Delivery can reorder IDs. A dropped acquisition leaves a gap. Use `sample_ms` for synchronized simulation time, `device_us` for the device clock, `delivery_ms` for scheduled release and `receipt_ms` for the host's simulation tick when it drained the queue. `host_receipt_us` is elapsed monotonic host time since plant creation. Exclude it from deterministic comparisons. The ROS adapter optionally logs its own monotonic read time. These clocks do not establish when a flight estimator fused a sample.

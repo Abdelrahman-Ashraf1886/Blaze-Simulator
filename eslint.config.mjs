@@ -53,4 +53,15 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
+  {
+    // The Unreal viewer's video test app: CommonJS in Electron's main and preload processes.
+    files: ['unreal-renderer/shared_video/*.cjs'],
+    languageOptions: { globals: globals.node },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
+    // The page that app shows.
+    files: ['unreal-renderer/shared_video/page.js'],
+    languageOptions: { globals: globals.browser },
+  },
 )
